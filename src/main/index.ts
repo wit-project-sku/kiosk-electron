@@ -302,10 +302,13 @@ async function bootstrap(): Promise<void> {
   // 자동 점검 runs once a few minutes later (packaged builds; see SelfTestService).
   if (!setupOnly) {
     const windows = windowManager;
-    container.screenState.start({
-      mainWindow: () => windows.getMainWindow(),
-      displayWindow: () => windows.getDisplayWindow(),
-    });
+    container.screenState.start(
+      {
+        mainWindow: () => windows.getMainWindow(),
+        displayWindow: () => windows.getDisplayWindow(),
+      },
+      { onProblem: () => container.updateCommands.pollSoon() },
+    );
     container.selfTest.start({ bootstrap: () => buildBootstrapData(container) });
   }
   // Pushes the day's counts at 21:30 local. With no FOOTFALL_API_URL configured

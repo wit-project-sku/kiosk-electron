@@ -54,12 +54,12 @@ export class HealthReporter {
   private lastErrorWriteAt = 0;
 
   /** The kiosk screen's state (ScreenStateMonitor), once the windows exist. */
-  private screenSource: (() => ScreenSnapshot) | null = null;
+  private screenSource: ((consume: boolean) => ScreenSnapshot) | null = null;
 
   constructor(private readonly kiosk: KioskService) {}
 
   /** Add the screen-state headers (windows, apps, foreground, frozen screen) to the poll. */
-  setScreenSource(source: () => ScreenSnapshot): void {
+  setScreenSource(source: (consume: boolean) => ScreenSnapshot): void {
     this.screenSource = source;
   }
 
@@ -146,19 +146,32 @@ export class HealthReporter {
     this.report({ kind: 'UNCAUGHT_EXCEPTION', processType: 'browser', message, stack });
   }
 
-  /** Headers for the update-command poll (version, channel, uptime, memory). */
+  /** Signal headers for reports other than the poll (version, channel, uptime, memory, screen) — reads without resetting the screen period. */
   signalHeaders(): Record<string, string> {
+    return this.safeHeaders(false);
+  }
+
+  /**
+   * The update-command poll's headers. The poll is what the server judges the
+   * screen by, so it takes the worst screen state since its previous run and
+   * starts a new period (ScreenStateMonitor.snapshot).
+   */
+  pollSignalHeaders(): Record<string, string> {
+    return this.safeHeaders(true);
+  }
+
+  private safeHeaders(consume: boolean): Record<string, string> {
     // Never let the headers break the poll: it is the server's liveness signal and the
     // remote update trigger. Without headers the kiosk reports exactly as before.
     try {
-      return this.buildSignalHeaders();
+      return this.buildSignalHeaders(consume);
     } catch (e) {
       this.log.warn('Signal headers skipped', { error: String(e) });
       return {};
     }
   }
 
-  private buildSignalHeaders(): Record<string, string> {
+  private buildSignalHeaders(consume: boolean): Record<string, string> {
     const base = signalHeaders({
       appVersion: app.getVersion(),
       channel: resolveUpdateChannel(),
@@ -169,7 +182,7 @@ export class HealthReporter {
     if (!this.screenSource) return base;
     // A screen-state failure must not cost the version/memory headers.
     try {
-      return { ...base, ...screenHeaders(this.screenSource()) };
+      return { ...base, ...screenHeaders(this.screenSource(consume)) };
     } catch (e) {
       this.log.warn('Screen-state headers skipped', { error: String(e) });
       return base;

@@ -249,7 +249,7 @@ export function createContainer(): AppContainer {
   const updater = new UpdateService();
   const health = new HealthReporter(kiosk);
   const screenState = new ScreenStateMonitor();
-  health.setScreenSource(() => screenState.snapshot());
+  health.setScreenSource((consume) => screenState.snapshot(consume));
   const updateCommands = new UpdateCommandService(updater, kiosk, health);
 
   const sync = new SyncService(syncRepo, analyticsRepo, failedRequests, cache, photoGeneration);

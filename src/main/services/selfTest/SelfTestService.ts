@@ -146,7 +146,7 @@ export class SelfTestService {
       }
     };
 
-    const snapshot = this.screenState.snapshot();
+    const snapshot = this.screenState.instant();
     await add(async () => windowsItem(snapshot));
     await add(async () => displaysItem(snapshot));
     await add(() => this.checkServer());

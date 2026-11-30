@@ -29,7 +29,9 @@ import {
   foreignForeground,
   parseProbe,
   productionRunning,
-  PROBE_SCRIPT,
+  probeScript,
+  problemsIn,
+  worseSnapshot,
   type ScreenSnapshot,
 } from './screenState';
 
@@ -40,8 +42,14 @@ const log = createLogger('screen-state');
  * Every two minutes: the poll reports every five, and the server's 'covered' rule is
  * three minutes — one PowerShell (C# compile + WMI query) a minute would cost more.
  */
-const SAMPLE_MS = 2 * 60_000;
+const PROBE_MS = 2 * 60_000;
+/** While something else is in front, probe every minute so the 3-minute rule is met in time. */
+const PROBE_FAST_MS = 60_000;
 const FIRST_SAMPLE_MS = 20_000;
+/** Windows, monitors and a frozen screen are cheap to read — every 15 s, so nothing between polls is missed. */
+const INSTANT_MS = 15_000;
+/** At most one early signal per this long (a flapping cable must not hammer the server). */
+const EARLY_SIGNAL_MIN_MS = 60_000;
 const PROBE_TIMEOUT_MS = 20_000;
 
 /** The windows the monitor can see (WindowManager). */
@@ -50,10 +58,21 @@ export interface KioskWindows {
   displayWindow(): BrowserWindow | null;
 }
 
+export interface ScreenStateOptions {
+  /** A new problem appeared — send the poll now instead of waiting up to five minutes. */
+  onProblem?: () => void;
+}
+
 export class ScreenStateMonitor {
   private readonly file = join(app.getPath('userData'), 'health', 'screen-state.json');
   private timer: NodeJS.Timeout | null = null;
+  private probeTimer: NodeJS.Timeout | null = null;
   private windows: KioskWindows | null = null;
+  private onProblem: (() => void) | null = null;
+  /** Worst state since the poll last read it (consume). */
+  private latch: ScreenSnapshot | null = null;
+  private lastProblems = '';
+  private lastEarlySignalAt = 0;
   private lastDualAt: number | null = null;
   private appInstances: number | null = null;
   private foreground: string | null = null;
@@ -63,16 +82,18 @@ export class ScreenStateMonitor {
   private probed = false;
   /** webContents id → since when it has been unresponsive or dead. */
   private readonly staleSince = new Map<number, number>();
-  private readonly encodedProbe = Buffer.from(PROBE_SCRIPT, 'utf16le').toString('base64');
+  private readonly encodedProbe = Buffer.from(probeScript(process.pid), 'utf16le').toString(
+    'base64',
+  );
 
-  start(windows: KioskWindows): void {
+  start(windows: KioskWindows, options: ScreenStateOptions = {}): void {
     if (this.timer) return;
     this.windows = windows;
+    this.onProblem = options.onProblem ?? null;
     this.lastDualAt = this.readLastDualAt();
-    const first = setTimeout(() => void this.sample(), FIRST_SAMPLE_MS);
-    first.unref?.();
-    this.timer = setInterval(() => void this.sample(), SAMPLE_MS);
+    this.timer = setInterval(() => this.observe(), INSTANT_MS);
     this.timer.unref?.();
+    this.scheduleProbe(FIRST_SAMPLE_MS);
   }
 
   /**
@@ -95,7 +116,21 @@ export class ScreenStateMonitor {
     win.once('closed', clear);
   }
 
-  snapshot(now = Date.now()): ScreenSnapshot {
+  /**
+   * What the server should see: the worst state since the poll last read it
+   * (`consume`), so a monitor unplugged for a minute between two polls is still
+   * reported once. Readers that are not the poll (crash reports, the self-test)
+   * leave the latch alone.
+   */
+  snapshot(consume = false, now = Date.now()): ScreenSnapshot {
+    const current = this.instant(now);
+    const worst = this.latch ? worseSnapshot(this.latch, current) : current;
+    if (consume) this.latch = current;
+    return worst;
+  }
+
+  /** The state right now. */
+  instant(now = Date.now()): ScreenSnapshot {
     const displays = screen.getAllDisplays().length;
     if (displays >= 2) this.rememberDual(now);
     const dual = expectsDualDisplay(displays, this.lastDualAt, now) || e2eForcesDisplayWindow();
@@ -124,12 +159,41 @@ export class ScreenStateMonitor {
 
   stop(): void {
     if (this.timer) clearInterval(this.timer);
+    if (this.probeTimer) clearTimeout(this.probeTimer);
     this.timer = null;
+    this.probeTimer = null;
+  }
+
+  /** Fold the current state into the latch; signal early when a new problem shows up. */
+  private observe(): void {
+    try {
+      const current = this.instant();
+      this.latch = this.latch ? worseSnapshot(this.latch, current) : current;
+      const problems = problemsIn(current).join(',');
+      const isNew = problems !== '' && problems !== this.lastProblems;
+      this.lastProblems = problems;
+      const now = Date.now();
+      if (isNew && this.onProblem && now - this.lastEarlySignalAt >= EARLY_SIGNAL_MIN_MS) {
+        this.lastEarlySignalAt = now;
+        log.warn('Kiosk screen problem; sending the signal early', { problems });
+        this.onProblem();
+      }
+    } catch (e) {
+      log.warn('Screen state not observed', { error: String(e) });
+    }
+  }
+
+  private scheduleProbe(delayMs: number): void {
+    if (this.probeTimer) clearTimeout(this.probeTimer);
+    this.probeTimer = setTimeout(() => {
+      void this.sample().finally(() => {
+        if (this.timer) this.scheduleProbe(this.foreignSince !== null ? PROBE_FAST_MS : PROBE_MS);
+      });
+    }, delayMs);
+    this.probeTimer.unref?.();
   }
 
   private async sample(): Promise<void> {
-    // Record the monitor count even off-Windows (dual-display memory).
-    this.snapshot();
     if (process.platform !== 'win32' || !app.isPackaged || this.probing) return;
     this.probing = true;
     try {
@@ -169,6 +233,7 @@ export class ScreenStateMonitor {
       }
       this.foreground = foreign;
       this.probed = true;
+      this.observe();
     } catch (e) {
       log.warn('Screen probe failed', { error: String(e) });
       this.forgetProbe();

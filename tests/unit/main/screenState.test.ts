@@ -8,7 +8,10 @@ import {
   expectsDualDisplay,
   foreignForeground,
   parseProbe,
+  probeScript,
+  problemsIn,
   productionRunning,
+  worseSnapshot,
   screenHeaders,
   type ProbeProcess,
 } from '@main/core/screenState';
@@ -25,11 +28,29 @@ describe('parseProbe', () => {
       parseProbe(
         '{"fgPid":10,"fgName":"chrome","procs":{"n":"witworldwide.exe","p":10,"pp":4}}\r\n',
       ),
-    ).toEqual({ fgPid: 10, fgName: 'chrome', procs: [{ n: 'witworldwide.exe', p: 10, pp: 4 }] });
-    expect(parseProbe('{"fgPid":0,"fgName":null,"procs":[]}')).toEqual({
+    ).toEqual({
+      fgPid: 10,
+      fgName: 'chrome',
+      coverPid: null,
+      coverName: null,
+      procs: [{ n: 'witworldwide.exe', p: 10, pp: 4 }],
+    });
+    expect(
+      parseProbe('{"fgPid":0,"fgName":null,"coverPid":0,"coverName":null,"procs":[]}'),
+    ).toEqual({
       fgPid: null,
       fgName: null,
+      coverPid: null,
+      coverName: null,
       procs: [],
+    });
+    expect(
+      parseProbe(
+        '{"fgPid":5,"fgName":"witworldwide","coverPid":9,"coverName":"chrome","procs":[]}',
+      ),
+    ).toMatchObject({
+      coverPid: 9,
+      coverName: 'chrome',
     });
   });
 
@@ -61,12 +82,47 @@ describe('counting kiosk apps', () => {
 describe('foreignForeground', () => {
   const own = new Set([100, 101]);
   it('is null when this app (any of its pids) is in front or the foreground is unknown', () => {
-    expect(foreignForeground({ fgPid: 100, fgName: 'witworldwide', procs: [] }, own)).toBeNull();
-    expect(foreignForeground({ fgPid: null, fgName: null, procs: [] }, own)).toBeNull();
+    expect(
+      foreignForeground(
+        { fgPid: 100, fgName: 'witworldwide', coverPid: null, coverName: null, procs: [] },
+        own,
+      ),
+    ).toBeNull();
+    expect(
+      foreignForeground(
+        { fgPid: null, fgName: null, coverPid: null, coverName: null, procs: [] },
+        own,
+      ),
+    ).toBeNull();
   });
+  it('names a window covering a kiosk screen even while the kiosk keeps the focus (Chrome on monitor 2)', () => {
+    expect(
+      foreignForeground(
+        { fgPid: 100, fgName: 'witworldwide', coverPid: 9, coverName: 'chrome', procs: [] },
+        own,
+      ),
+    ).toBe('chrome.exe');
+    expect(
+      foreignForeground(
+        { fgPid: 100, fgName: 'witworldwide', coverPid: 9, coverName: 'TextInputHost', procs: [] },
+        own,
+      ),
+    ).toBeNull();
+  });
+
   it('names another program, but not Windows touch keyboards', () => {
-    expect(foreignForeground({ fgPid: 7, fgName: 'chrome', procs: [] }, own)).toBe('chrome.exe');
-    expect(foreignForeground({ fgPid: 7, fgName: 'TextInputHost', procs: [] }, own)).toBeNull();
+    expect(
+      foreignForeground(
+        { fgPid: 7, fgName: 'chrome', coverPid: null, coverName: null, procs: [] },
+        own,
+      ),
+    ).toBe('chrome.exe');
+    expect(
+      foreignForeground(
+        { fgPid: 7, fgName: 'TextInputHost', coverPid: null, coverName: null, procs: [] },
+        own,
+      ),
+    ).toBeNull();
   });
 });
 
@@ -118,5 +174,62 @@ describe('screenHeaders', () => {
     expect(h).not.toHaveProperty('x-kiosk-foreground-sec');
     expect(h['x-kiosk-foreground']).toMatch(/^[0-9A-Za-z._ ()-]+$/);
     expect(h['x-kiosk-renderer-stale-sec']).toBe('96');
+  });
+});
+
+const snap = (over: Partial<Parameters<typeof screenHeaders>[0]> = {}) => ({
+  windowsOpen: 2,
+  windowsExpected: 2,
+  displays: 2,
+  appInstances: 1,
+  foreground: null,
+  foregroundSec: 0,
+  rendererStaleSec: 0,
+  ...over,
+});
+
+describe('worseSnapshot — what happened between two polls is kept', () => {
+  it('keeps a missing window, a lost monitor, a second app and the longest cover', () => {
+    const worst = [
+      snap({ windowsOpen: 1, displays: 1 }),
+      snap({ appInstances: 2 }),
+      snap({ foreground: 'chrome.exe', foregroundSec: 240 }),
+      snap(),
+    ].reduce(worseSnapshot);
+    expect(worst).toEqual(
+      snap({
+        windowsOpen: 1,
+        displays: 1,
+        appInstances: 2,
+        foreground: 'chrome.exe',
+        foregroundSec: 240,
+      }),
+    );
+  });
+
+  it('a healthy period stays healthy', () => {
+    expect(worseSnapshot(snap(), snap())).toEqual(snap());
+  });
+});
+
+describe('problemsIn — the server rules, for sending the signal early', () => {
+  it('flags each problem at the server threshold', () => {
+    expect(problemsIn(snap())).toEqual([]);
+    expect(problemsIn(snap({ windowsOpen: 1 }))).toEqual(['WINDOW_MISSING']);
+    expect(problemsIn(snap({ appInstances: 2 }))).toEqual(['DUPLICATE_APP']);
+    expect(problemsIn(snap({ foreground: 'chrome.exe', foregroundSec: 179 }))).toEqual([]);
+    expect(problemsIn(snap({ foreground: 'chrome.exe', foregroundSec: 180 }))).toEqual([
+      'SCREEN_COVERED',
+    ]);
+    expect(problemsIn(snap({ rendererStaleSec: 120 }))).toEqual(['SCREEN_FROZEN']);
+  });
+});
+
+describe('probeScript', () => {
+  it('asks about this process and ends with one JSON line', () => {
+    const script = probeScript(4321);
+    expect(script).toContain('[KioskZ]::Cover([uint32]4321)');
+    expect(script).toContain("@'\n");
+    expect(script.trim().endsWith('ConvertTo-Json -Compress -Depth 3')).toBe(true);
   });
 });

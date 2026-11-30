@@ -30,6 +30,9 @@ export interface ProbeProcess {
 export interface Probe {
   fgPid: number | null;
   fgName: string | null;
+  /** A window of another program stacked over a kiosk window (either screen), if any. */
+  coverPid: number | null;
+  coverName: string | null;
   procs: ProbeProcess[];
 }
 
@@ -46,18 +49,59 @@ export interface ScreenSnapshot {
 }
 
 /**
- * The probe script. One process per minute: GetForegroundWindow → its process,
- * plus the kiosk-app processes with their parents (an Electron app is a tree of
- * same-named processes; only the root is "an app").
+ * C# for the probe: walk the top-level windows from the top of the z-order and
+ * report the first window of ANOTHER process that sits above a big window of
+ * this app (a kiosk screen) and covers at least a fifth of it. The foreground
+ * window alone misses the customer display: Chrome on monitor 2 covers it
+ * while the touch window keeps the focus (W007, 2026-11-30).
  */
-export const PROBE_SCRIPT = [
-  "$ErrorActionPreference='SilentlyContinue'",
-  'Add-Type -Namespace KioskProbe -Name W -MemberDefinition \'[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr h, out uint p);\'',
-  '$h=[KioskProbe.W]::GetForegroundWindow(); $fp=[uint32]0; [void][KioskProbe.W]::GetWindowThreadProcessId($h,[ref]$fp)',
-  '$fn=$null; if($fp -gt 0){ $fn=(Get-Process -Id $fp).ProcessName }',
-  `$ps=@(Get-CimInstance Win32_Process -Filter "Name='${PRODUCTION_EXE}' OR Name='${BETA_EXE}'" | ForEach-Object { @{n=$_.Name;p=[int]$_.ProcessId;pp=[int]$_.ParentProcessId} })`,
-  '@{fgPid=[int]$fp;fgName=$fn;procs=$ps} | ConvertTo-Json -Compress -Depth 3',
-].join('; ');
+const COVER_CS = [
+  'using System; using System.Runtime.InteropServices; using System.Collections.Generic;',
+  'public static class KioskZ {',
+  '[DllImport("user32.dll")] static extern IntPtr GetTopWindow(IntPtr h);',
+  '[DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint c);',
+  '[DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);',
+  '[DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);',
+  '[DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out R r);',
+  '[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();',
+  '[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);',
+  '[DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int s);',
+  'public struct R { public int L, T, Rt, B; }',
+  'static long Ov(R a, R b) { long w = Math.Min(a.Rt, b.Rt) - Math.Max(a.L, b.L); long h = Math.Min(a.B, b.B) - Math.Max(a.T, b.T); return (w > 0 && h > 0) ? w * h : 0; }',
+  'public static uint Cover(uint own) {',
+  '  var above = new List<KeyValuePair<uint, R>>();',
+  '  for (IntPtr h = GetTopWindow(IntPtr.Zero); h != IntPtr.Zero; h = GetWindow(h, 2)) {',
+  '    if (!IsWindowVisible(h) || IsIconic(h)) continue;',
+  '    int cl; if (DwmGetWindowAttribute(h, 14, out cl, 4) == 0 && cl != 0) continue;',
+  '    R r; if (!GetWindowRect(h, out r)) continue;',
+  '    long a = (long)(r.Rt - r.L) * (r.B - r.T); if (a <= 0) continue;',
+  '    uint p; GetWindowThreadProcessId(h, out p);',
+  '    if (p == own) { if (a < 200L * 200L) continue; foreach (var o in above) if (Ov(o.Value, r) * 5 >= a) return o.Key; continue; }',
+  '    above.Add(new KeyValuePair<uint, R>(p, r));',
+  '  }',
+  '  return 0;',
+  '}',
+  '}',
+].join(' ');
+
+/**
+ * The probe script for this app's main process (it owns the kiosk windows). One
+ * PowerShell run: the foreground window's process, a window covering a kiosk
+ * screen, and the kiosk-app processes with their parents (an Electron app is a
+ * tree of same-named processes; only the root is "an app").
+ */
+export function probeScript(ownPid: number): string {
+  return [
+    "$ErrorActionPreference='SilentlyContinue'",
+    `Add-Type -TypeDefinition @'\n${COVER_CS}\n'@`,
+    '$h=[KioskZ]::GetForegroundWindow(); $fp=[uint32]0; [void][KioskZ]::GetWindowThreadProcessId($h,[ref]$fp)',
+    '$fn=$null; if($fp -gt 0){ $fn=(Get-Process -Id $fp).ProcessName }',
+    `$cp=[KioskZ]::Cover([uint32]${Math.max(0, Math.floor(ownPid))})`,
+    '$cn=$null; if($cp -gt 0){ $cn=(Get-Process -Id $cp).ProcessName }',
+    `$ps=@(Get-CimInstance Win32_Process -Filter "Name='${PRODUCTION_EXE}' OR Name='${BETA_EXE}'" | ForEach-Object { @{n=$_.Name;p=[int]$_.ProcessId;pp=[int]$_.ParentProcessId} })`,
+    '@{fgPid=[int]$fp;fgName=$fn;coverPid=[int]$cp;coverName=$cn;procs=$ps} | ConvertTo-Json -Compress -Depth 3',
+  ].join('\n');
+}
 
 /** Parse the probe's JSON. Null when the output is unusable (the probe then reports nothing). */
 export function parseProbe(stdout: string): Probe | null {
@@ -71,6 +115,8 @@ export function parseProbe(stdout: string): Probe | null {
   const r = raw as Record<string, unknown>;
   const fgPid = typeof r['fgPid'] === 'number' && r['fgPid'] > 0 ? r['fgPid'] : null;
   const fgName = typeof r['fgName'] === 'string' && r['fgName'] ? r['fgName'] : null;
+  const coverPid = typeof r['coverPid'] === 'number' && r['coverPid'] > 0 ? r['coverPid'] : null;
+  const coverName = typeof r['coverName'] === 'string' && r['coverName'] ? r['coverName'] : null;
   // ConvertTo-Json turns a one-element array into a bare object.
   const list = Array.isArray(r['procs']) ? r['procs'] : r['procs'] ? [r['procs']] : [];
   const procs = list.filter(
@@ -81,7 +127,7 @@ export function parseProbe(stdout: string): Probe | null {
       typeof (x as ProbeProcess).p === 'number' &&
       typeof (x as ProbeProcess).pp === 'number',
   );
-  return { fgPid, fgName, procs };
+  return { fgPid, fgName, coverPid, coverName, procs };
 }
 
 /** Root processes per image name — one per running app, however many helpers it has. */
@@ -114,13 +160,22 @@ export function productionRunning(procs: readonly ProbeProcess[]): boolean {
 }
 
 /**
- * The foreground program when it is NOT this app (by pid), as an executable
- * name — or null when this app is in front, the foreground is unknown, or it is
- * a touch keyboard.
+ * Another program's executable in the way of the kiosk — the window covering a
+ * kiosk screen first (it is what a visitor sees), else the foreground program
+ * when it is not this app (by pid). Null when nothing is in the way, it is
+ * unknown, or it is a Windows touch keyboard.
  */
 export function foreignForeground(probe: Probe, ownPids: ReadonlySet<number>): string | null {
+  const benign = (name: string): boolean => BENIGN_FOREGROUND.has(name.toLowerCase());
+  if (
+    probe.coverPid !== null &&
+    !ownPids.has(probe.coverPid) &&
+    probe.coverName &&
+    !benign(probe.coverName)
+  )
+    return `${probe.coverName}.exe`;
   if (probe.fgPid === null || ownPids.has(probe.fgPid) || !probe.fgName) return null;
-  if (BENIGN_FOREGROUND.has(probe.fgName.toLowerCase())) return null;
+  if (benign(probe.fgName)) return null;
   return `${probe.fgName}.exe`;
 }
 
@@ -150,4 +205,40 @@ export function screenHeaders(s: ScreenSnapshot): Record<string, string> {
     if (name) headers['x-kiosk-foreground'] = name;
   }
   return headers;
+}
+
+/**
+ * The worse of two snapshots, field by field — what happened since the last poll
+ * must not be lost because it was over by the time the poll went out.
+ */
+export function worseSnapshot(a: ScreenSnapshot, b: ScreenSnapshot): ScreenSnapshot {
+  const missingA = a.windowsExpected - a.windowsOpen;
+  const missingB = b.windowsExpected - b.windowsOpen;
+  const windows = missingB > missingA ? b : a;
+  const maxOrNull = (x: number | null, y: number | null): number | null =>
+    x === null ? y : y === null ? x : Math.max(x, y);
+  const coveredB = (b.foregroundSec ?? 0) > (a.foregroundSec ?? 0);
+  return {
+    windowsOpen: windows.windowsOpen,
+    windowsExpected: windows.windowsExpected,
+    displays: Math.min(a.displays, b.displays),
+    appInstances: maxOrNull(a.appInstances, b.appInstances),
+    foreground: coveredB ? b.foreground : (a.foreground ?? b.foreground),
+    foregroundSec: maxOrNull(a.foregroundSec, b.foregroundSec),
+    rendererStaleSec: Math.max(a.rendererStaleSec, b.rendererStaleSec),
+  };
+}
+
+/** Thresholds the server alerts on (admin-be KioskIssueJudge) — a problem worth an early signal. */
+export const SERVER_COVERED_SEC = 180;
+export const SERVER_FROZEN_SEC = 120;
+
+/** The problems in a snapshot, by the server's rules (for sending the signal early, not for judging). */
+export function problemsIn(s: ScreenSnapshot): string[] {
+  const out: string[] = [];
+  if (s.windowsOpen < s.windowsExpected) out.push('WINDOW_MISSING');
+  if ((s.appInstances ?? 0) > 1) out.push('DUPLICATE_APP');
+  if (s.foreground && (s.foregroundSec ?? 0) >= SERVER_COVERED_SEC) out.push('SCREEN_COVERED');
+  if (s.rendererStaleSec >= SERVER_FROZEN_SEC) out.push('SCREEN_FROZEN');
+  return out;
 }
