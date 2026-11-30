@@ -13,11 +13,30 @@ describe('self-test camera outcome at the IPC door', () => {
 
   it('keeps a well-formed capture and tidies its fields', () => {
     expect(
-      cleanCameraOutcome({ kind: 'captured', dataUrl: frame, clothingKey: 'female|1.1', backgroundId: 3, cameraMs: 3059.6 }),
-    ).toEqual({ kind: 'captured', dataUrl: frame, clothingKey: 'female|1.1', backgroundId: 3, cameraMs: 3060 });
+      cleanCameraOutcome({
+        kind: 'captured',
+        dataUrl: frame,
+        clothingKey: 'female|1.1',
+        backgroundId: 3,
+        cameraMs: 3059.6,
+        cameraLabel: 'Elgato Facecam',
+      }),
+    ).toEqual({
+      kind: 'captured',
+      dataUrl: frame,
+      clothingKey: 'female|1.1',
+      backgroundId: 3,
+      cameraMs: 3060,
+      cameraLabel: 'Elgato Facecam',
+    });
     expect(
-      cleanCameraOutcome({ kind: 'captured', dataUrl: frame, backgroundId: -1, cameraMs: Number.NaN }),
-    ).toMatchObject({ clothingKey: '', backgroundId: null, cameraMs: 0 });
+      cleanCameraOutcome({
+        kind: 'captured',
+        dataUrl: frame,
+        backgroundId: -1,
+        cameraMs: Number.NaN,
+      }),
+    ).toMatchObject({ clothingKey: '', backgroundId: null, cameraMs: 0, cameraLabel: '' });
   });
 
   it('clips messages and rejects anything that is not an image frame', () => {

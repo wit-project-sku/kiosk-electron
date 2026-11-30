@@ -104,6 +104,8 @@ export function SelfTestCamera(): JSX.Element {
         }
         const dataUrl = captureRef.current();
         const cameraMs = Date.now() - startedAt;
+        const stream = video.srcObject instanceof MediaStream ? video.srcObject : null;
+        const cameraLabel = stream?.getVideoTracks()[0]?.label ?? '';
         setCameraRotation(null);
         if (!dataUrl) {
           await send({ kind: 'failed', message: '카메라 화면을 받지 못함' });
@@ -119,6 +121,7 @@ export function SelfTestCamera(): JSX.Element {
           clothingKey: picked?.clothingKey ?? '',
           backgroundId: picked?.backgroundId ?? null,
           cameraMs,
+          cameraLabel,
         });
         return true;
       } catch (error) {

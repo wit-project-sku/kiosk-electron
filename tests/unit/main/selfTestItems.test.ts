@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CAMERA_ADOPT_AFTER,
+  EMPTY_CAMERA_MEMORY,
   arFailureMessage,
+  cameraItem,
   contentItem,
   displaysItem,
   menuItem,
   mergeMenuReports,
   windowsItem,
+  type CameraMemory,
 } from '@main/services/selfTest/selfTestItems';
 
 const snap = (open: number, expected: number, displays: number) => ({
@@ -78,5 +82,53 @@ describe('self-test items', () => {
     expect(arFailureMessage(new Error('AR request failed: fetch failed'))).toBe(
       'AR request failed: fetch failed',
     );
+  });
+});
+
+describe('camera item — the usual camera, not just any camera', () => {
+  it('remembers the first camera and passes while it is the one in use', () => {
+    const first = cameraItem('Elgato Facecam', 3000, EMPTY_CAMERA_MEMORY);
+    expect(first.item).toEqual({
+      name: 'CAMERA',
+      result: 'PASS',
+      ms: 3000,
+      message: 'Elgato Facecam',
+    });
+    expect(first.memory.usual).toBe('Elgato Facecam');
+    expect(cameraItem('Elgato Facecam', 10, first.memory).item.result).toBe('PASS');
+  });
+
+  it('fails when another camera opened (W007: photo camera unplugged, a webcam took over)', () => {
+    const memory = { usual: 'Elgato Facecam', candidate: null, candidateCount: 0 };
+    const out = cameraItem('USB2.0 HD UVC WebCam', 10, memory);
+    expect(out.item).toMatchObject({
+      result: 'FAIL',
+      message: '평소 카메라(Elgato Facecam) 대신 USB2.0 HD UVC WebCam 사용',
+    });
+    expect(out.memory).toEqual({
+      usual: 'Elgato Facecam',
+      candidate: 'USB2.0 HD UVC WebCam',
+      candidateCount: 1,
+    });
+  });
+
+  it('adopts a replacement camera after it is in use on consecutive checks, still reporting it', () => {
+    let memory: CameraMemory = { usual: 'Elgato Facecam', candidate: null, candidateCount: 0 };
+    let last;
+    for (let i = 0; i < CAMERA_ADOPT_AFTER; i += 1) {
+      last = cameraItem('New Cam', 10, memory);
+      memory = last.memory;
+    }
+    expect(last!.item.result).toBe('FAIL');
+    expect(memory.usual).toBe('New Cam');
+    expect(cameraItem('New Cam', 10, memory).item.result).toBe('PASS');
+  });
+
+  it('cannot judge a camera without a name', () => {
+    expect(cameraItem('', 10, EMPTY_CAMERA_MEMORY).item).toEqual({
+      name: 'CAMERA',
+      result: 'PASS',
+      ms: 10,
+    });
   });
 });

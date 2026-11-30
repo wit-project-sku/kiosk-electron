@@ -30,6 +30,7 @@ export function cleanCameraOutcome(raw: unknown): SelfTestCameraOutcome {
     clothingKey: typeof o['clothingKey'] === 'string' ? o['clothingKey'].slice(0, 40) : '',
     backgroundId: typeof bg === 'number' && Number.isInteger(bg) && bg > 0 ? bg : null,
     cameraMs: Number.isFinite(ms) && ms >= 0 ? Math.round(ms) : 0,
+    cameraLabel: typeof o['cameraLabel'] === 'string' ? o['cameraLabel'].slice(0, 80) : '',
   };
 }
 

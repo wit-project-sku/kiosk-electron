@@ -51,7 +51,10 @@ import { ARImageTransport } from '@main/services/ai/ARImageTransport';
 import { createSelfTestWindow } from '@main/windows/SelfTestWindow';
 import {
   arFailureMessage,
+  cameraItem,
   contentItem,
+  EMPTY_CAMERA_MEMORY,
+  type CameraMemory,
   displaysItem,
   menuItem,
   mergeMenuReports,
@@ -247,7 +250,9 @@ export class SelfTestService {
         { name: 'AR', result: 'SKIPPED', message: '카메라 실패로 생략' },
       ];
     }
-    const camera: SelfTestItem = { name: 'CAMERA', result: 'PASS', ms: outcome.cameraMs };
+    const judged = cameraItem(outcome.cameraLabel, outcome.cameraMs, this.readState().camera);
+    this.writeState({ camera: judged.memory });
+    const camera = judged.item;
     if (!outcome.clothingKey) {
       return [camera, { name: 'AR', result: 'FAIL', message: '의상 목록이 비어 있음' }];
     }
@@ -372,18 +377,36 @@ export class SelfTestService {
   }
 
   private lastRunAt(): number | null {
-    try {
-      const raw = JSON.parse(readFileSync(this.stateFile, 'utf8')) as { lastRunAt?: unknown };
-      return typeof raw.lastRunAt === 'number' ? raw.lastRunAt : null;
-    } catch {
-      return null;
-    }
+    return this.readState().lastRunAt;
   }
 
   private markRun(at: number): void {
+    this.writeState({ lastRunAt: at });
+  }
+
+  /** userData/health/self-test.json — when it last ran, and which camera this PC uses. */
+  private readState(): { lastRunAt: number | null; camera: CameraMemory } {
+    try {
+      const raw = JSON.parse(readFileSync(this.stateFile, 'utf8')) as Record<string, unknown>;
+      const cam = (raw['camera'] ?? {}) as Record<string, unknown>;
+      const str = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
+      return {
+        lastRunAt: typeof raw['lastRunAt'] === 'number' ? raw['lastRunAt'] : null,
+        camera: {
+          usual: str(cam['usual']),
+          candidate: str(cam['candidate']),
+          candidateCount: typeof cam['candidateCount'] === 'number' ? cam['candidateCount'] : 0,
+        },
+      };
+    } catch {
+      return { lastRunAt: null, camera: EMPTY_CAMERA_MEMORY };
+    }
+  }
+
+  private writeState(patch: Partial<{ lastRunAt: number | null; camera: CameraMemory }>): void {
     try {
       mkdirSync(join(this.stateFile, '..'), { recursive: true });
-      writeFileSync(this.stateFile, JSON.stringify({ lastRunAt: at }));
+      writeFileSync(this.stateFile, JSON.stringify({ ...this.readState(), ...patch }));
     } catch (e) {
       log.warn('Could not write self-test state', { error: String(e) });
     }

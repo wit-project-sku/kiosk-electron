@@ -55,6 +55,8 @@ export type SelfTestCameraOutcome =
       backgroundId: number | null;
       /** Camera open → frame, for the CAMERA item. */
       cameraMs: number;
+      /** The opened camera's name — checked against the PC's usual camera. */
+      cameraLabel: string;
     }
   | { kind: 'skipped'; message: string }
   | { kind: 'failed'; message: string };

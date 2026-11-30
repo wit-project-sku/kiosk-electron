@@ -75,3 +75,61 @@ export function arFailureMessage(error: unknown): string {
   if (json) return `${status ? status[1] + ' ' : ''}${json[1]}`.slice(0, 180);
   return text.slice(0, 180);
 }
+
+/**
+ * Which camera this PC normally takes photos with (userData/health/self-test.json).
+ * W007 2026-11-30: with the photo camera unplugged the check passed — the
+ * photo flow simply opened the next camera on the PC, so visitors would have
+ * been shot with the wrong one. A different camera is therefore a failure.
+ */
+export interface CameraMemory {
+  usual: string | null;
+  /** A different camera seen on consecutive checks — adopted after CAMERA_ADOPT_AFTER (hardware really changed). */
+  candidate: string | null;
+  candidateCount: number;
+}
+
+export const CAMERA_ADOPT_AFTER = 3;
+
+export const EMPTY_CAMERA_MEMORY: CameraMemory = {
+  usual: null,
+  candidate: null,
+  candidateCount: 0,
+};
+
+/**
+ * The CAMERA item for a camera that opened, and what to remember next. The first
+ * camera seen becomes the usual one; a different one fails the check each time,
+ * until it has been the one in use CAMERA_ADOPT_AFTER checks in a row.
+ */
+export function cameraItem(
+  label: string,
+  ms: number,
+  memory: CameraMemory,
+): { item: SelfTestItem; memory: CameraMemory } {
+  const name = label.trim();
+  if (!name) return { item: { name: 'CAMERA', result: 'PASS', ms }, memory };
+  if (memory.usual === null || memory.usual === name) {
+    return {
+      item: { name: 'CAMERA', result: 'PASS', ms, message: name },
+      memory: { usual: name, candidate: null, candidateCount: 0 },
+    };
+  }
+  const count = memory.candidate === name ? memory.candidateCount + 1 : 1;
+  const item: SelfTestItem = {
+    name: 'CAMERA',
+    result: 'FAIL',
+    ms,
+    message: `평소 카메라(${memory.usual}) 대신 ${name} 사용`,
+  };
+  if (count >= CAMERA_ADOPT_AFTER) {
+    return {
+      item: {
+        ...item,
+        message: `${item.message} — ${CAMERA_ADOPT_AFTER}회 연속이라 이 카메라를 새 기본으로 기억`,
+      },
+      memory: { usual: name, candidate: null, candidateCount: 0 },
+    };
+  }
+  return { item, memory: { usual: memory.usual, candidate: name, candidateCount: count } };
+}
