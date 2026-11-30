@@ -31,6 +31,7 @@ import { appPaths } from './core/paths';
 import { kioskConfigStore } from './core/KioskConfigStore';
 import { createContainer, getContainer } from './container';
 import { WindowManager } from './windows/WindowManager';
+import { buildBootstrapData } from './bootstrap';
 import { languageStore } from './core/LanguageStore';
 import { registerIpcHandlers } from './ipc/registerIpc';
 import type { AppContainer } from './container';
@@ -295,6 +296,18 @@ async function bootstrap(): Promise<void> {
   // is one, but the ordering should not depend on that) suppresses it. The
   // camera pipeline itself lives in the renderer; this half owns the counts.
   if (!setupOnly) container.footfall.start();
+
+  // "Running but broken" — the screen state rides the 5-minute poll (HealthReporter),
+  // and a beta build quits here when the production app is running on this PC.
+  // 자동 점검 runs once a few minutes later (packaged builds; see SelfTestService).
+  if (!setupOnly) {
+    const windows = windowManager;
+    container.screenState.start({
+      mainWindow: () => windows.getMainWindow(),
+      displayWindow: () => windows.getDisplayWindow(),
+    });
+    container.selfTest.start({ bootstrap: () => buildBootstrapData(container) });
+  }
   // Pushes the day's counts at 21:30 local. With no FOOTFALL_API_URL configured
   // it is a no-op that keeps the rows pending — pointing it at a real endpoint
   // later uploads the whole backlog on the first night.

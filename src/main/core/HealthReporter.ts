@@ -33,6 +33,7 @@ import {
   type RunState,
 } from './healthReport';
 import type { KioskService } from '@main/services/KioskService';
+import { screenHeaders, type ScreenSnapshot } from './screenState';
 
 const BEAT_MS = 60_000;
 const POST_TIMEOUT_MS = 10_000;
@@ -51,7 +52,15 @@ export class HealthReporter {
   private readonly lastErrorSent = new Map<string, number>();
   private lastErrorWriteAt = 0;
 
+  /** The kiosk screen's state (ScreenStateMonitor), once the windows exist. */
+  private screenSource: (() => ScreenSnapshot) | null = null;
+
   constructor(private readonly kiosk: KioskService) {}
+
+  /** Add the screen-state headers (windows, apps, foreground, frozen screen) to the poll. */
+  setScreenSource(source: () => ScreenSnapshot): void {
+    this.screenSource = source;
+  }
 
   start(): void {
     if (this.state) return;
@@ -149,13 +158,21 @@ export class HealthReporter {
   }
 
   private buildSignalHeaders(): Record<string, string> {
-    return signalHeaders({
+    const base = signalHeaders({
       appVersion: app.getVersion(),
       channel: resolveUpdateChannel(),
       kioskCode: this.kiosk.identityCode(),
       uptimeSec: process.uptime(),
       mainRssMb: rssMb(),
     });
+    if (!this.screenSource) return base;
+    // A screen-state failure must not cost the version/memory headers.
+    try {
+      return { ...base, ...screenHeaders(this.screenSource()) };
+    } catch (e) {
+      this.log.warn('Screen-state headers skipped', { error: String(e) });
+      return base;
+    }
   }
 
   private report(

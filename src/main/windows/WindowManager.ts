@@ -1,4 +1,4 @@
-import { BrowserWindow, screen, type Display } from 'electron';
+import { app, BrowserWindow, screen, type Display } from 'electron';
 import type { MonitorInfo } from '@shared/types/domain';
 import { IpcEvents } from '@shared/ipc/channels';
 import type { EventChannel, PayloadOf } from '@shared/ipc/contracts';
@@ -11,6 +11,14 @@ import { createSetupWindow } from './SetupWindow';
 import { e2eForcesDisplayWindow } from '../core/e2e';
 
 const log = createLogger('window-manager');
+
+/** Wait this long before bringing the customer display back (a monitor re-plug settles first). */
+const DISPLAY_REOPEN_DELAY_MS = 5_000;
+/** Reload a window whose renderer died after this long… */
+const CRASH_RELOAD_DELAY_MS = 3_000;
+/** …but at most this many times per window in CRASH_RELOAD_WINDOW_MS (a crash loop must not spin). */
+const CRASH_RELOAD_MAX = 3;
+const CRASH_RELOAD_WINDOW_MS = 10 * 60_000;
 
 /**
  * Owns the lifecycle of both application windows and all main->renderer
@@ -33,16 +41,26 @@ export class WindowManager {
   private unsubscribeExchange: (() => void) | null = null;
   private unsubscribeUpdater: (() => void) | null = null;
   private unsubscribeFootfall: (() => void) | null = null;
+  /** The app is quitting or relaunching — a window closing now must not be brought back. */
+  private quitting = false;
+  /** closeDisplayWindow() asked for this close — do not reopen. */
+  private displayClosingOnPurpose = false;
+  private displayReopenTimer: NodeJS.Timeout | null = null;
 
   constructor(private readonly container: AppContainer) {}
 
   /** Create the operator window and auto-open the display on a 2nd monitor. */
   bootstrap(): void {
     const bootstrap = buildBootstrapData(this.container);
+    app.once('before-quit', () => {
+      this.quitting = true;
+    });
     this.mainWindow = createMainWindow(bootstrap);
     this.mainWindow.on('closed', () => {
       this.mainWindow = null;
     });
+    this.container.screenState.trackWindow(this.mainWindow);
+    this.reloadOnCrash(this.mainWindow, 'main');
     this.mainWindow.webContents.once('did-finish-load', () => {
       const flights = this.container.flights.getCurrent();
       if (flights) this.broadcast(IpcEvents.FlightsChanged, flights);
@@ -137,6 +155,10 @@ export class WindowManager {
     this.mainWindow.focus();
   }
 
+  getDisplayWindow(): BrowserWindow | null {
+    return this.displayWindow;
+  }
+
   getSetupWindow(): BrowserWindow | null {
     return this.setupWindow;
   }
@@ -185,15 +207,64 @@ export class WindowManager {
       this.sendToDisplay(IpcEvents.DisplayStateChanged, this.container.display.getState());
     });
 
-    this.displayWindow.on('closed', () => {
-      this.displayWindow = null;
+    const win = this.displayWindow;
+    this.container.screenState.trackWindow(win);
+    this.reloadOnCrash(win, 'display');
+    win.on('closed', () => {
+      if (this.displayWindow === win) this.displayWindow = null;
+      const onPurpose = this.displayClosingOnPurpose;
+      this.displayClosingOnPurpose = false;
+      // Closed by something other than us (crash of the window, Alt+F4, a stray
+      // tool): the customer display is part of the kiosk — bring it back.
+      if (!onPurpose) this.scheduleDisplayReopen('display window closed');
     });
 
     return true;
   }
 
+  /**
+   * Bring the customer display back after it closed unexpectedly or a second
+   * monitor (re)appeared — only while a second monitor exists and the app is not
+   * on its way out.
+   */
+  private scheduleDisplayReopen(reason: string): void {
+    if (this.quitting || this.displayReopenTimer) return;
+    this.displayReopenTimer = setTimeout(() => {
+      this.displayReopenTimer = null;
+      if (this.quitting || !this.mainWindow) return;
+      if (this.displayWindow && !this.displayWindow.isDestroyed()) return;
+      if (!this.hasSecondaryDisplay()) return;
+      log.warn('Reopening the customer display window', { reason });
+      this.openDisplayWindow();
+      this.focusMain();
+    }, DISPLAY_REOPEN_DELAY_MS);
+  }
+
+  /** A dead renderer leaves a blank window; reload it (bounded, so a crash loop cannot spin). */
+  private reloadOnCrash(win: BrowserWindow, role: string): void {
+    const reloads: number[] = [];
+    win.webContents.on('render-process-gone', (_e, details) => {
+      if (details.reason === 'clean-exit' || this.quitting) return;
+      const now = Date.now();
+      while (reloads.length && now - reloads[0]! > CRASH_RELOAD_WINDOW_MS) reloads.shift();
+      if (reloads.length >= CRASH_RELOAD_MAX) {
+        log.error('Window renderer keeps dying; not reloading again', {
+          role,
+          reason: details.reason,
+        });
+        return;
+      }
+      reloads.push(now);
+      log.warn('Window renderer gone; reloading', { role, reason: details.reason });
+      setTimeout(() => {
+        if (!win.isDestroyed() && !this.quitting) win.webContents.reload();
+      }, CRASH_RELOAD_DELAY_MS);
+    });
+  }
+
   closeDisplayWindow(): boolean {
     if (this.displayWindow && !this.displayWindow.isDestroyed()) {
+      this.displayClosingOnPurpose = true;
       this.displayWindow.close();
       this.displayWindow = null;
       return true;
@@ -255,6 +326,7 @@ export class WindowManager {
    * already handing over, which shows up as a stuck black screen.
    */
   destroyAll(): void {
+    this.quitting = true;
     for (const win of BrowserWindow.getAllWindows()) {
       if (!win.isDestroyed()) win.destroy();
     }
@@ -265,6 +337,9 @@ export class WindowManager {
 
   /** Release listeners. Called on app shutdown. */
   dispose(): void {
+    this.quitting = true;
+    if (this.displayReopenTimer) clearTimeout(this.displayReopenTimer);
+    this.displayReopenTimer = null;
     this.unsubscribeDisplay?.();
     this.unsubscribeDisplay = null;
     this.unsubscribeSync?.();
@@ -301,6 +376,15 @@ export class WindowManager {
     const monitors = this.listMonitors();
     log.info('Monitor configuration changed', { count: monitors.length });
     this.broadcast(IpcEvents.MonitorsChanged, monitors);
+    const hasDisplayWindow = !!this.displayWindow && !this.displayWindow.isDestroyed();
+    if (this.hasSecondaryDisplay() && !hasDisplayWindow) {
+      this.scheduleDisplayReopen('second monitor connected');
+    } else if (!this.hasSecondaryDisplay() && hasDisplayWindow) {
+      // The second monitor is gone: Windows moves the fullscreen customer display
+      // onto the touch screen and covers it. Close it; it returns with the monitor.
+      log.warn('Second monitor removed; closing the customer display until it returns');
+      this.closeDisplayWindow();
+    }
   };
 
   private toMonitorInfo(display: Display, primaryId: number): MonitorInfo {
