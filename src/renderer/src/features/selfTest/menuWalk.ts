@@ -39,8 +39,23 @@ export function brokenReason(text: string): string | null {
  * language picker (KR/EN…) and the 저상 화면 toggle would leave every later label
  * in another language or layout. Navigation buttons go nowhere new.
  */
+const LANGUAGE_CODES = new Set([
+  'KR',
+  'KO',
+  'EN',
+  'JP',
+  'JA',
+  'CN',
+  'ZH',
+  'VN',
+  'VI',
+  'ID',
+  'TH',
+  'RU',
+]);
+
 export function skipLabel(label: string): boolean {
-  return /^[A-Z]{2,3}$/.test(label) || ['저상 화면', '홈', '홈으로', '뒤로'].includes(label);
+  return LANGUAGE_CODES.has(label) || ['저상 화면', '홈', '홈으로', '뒤로'].includes(label);
 }
 
 const OPEN_WAIT_MS = 700;
@@ -71,13 +86,17 @@ export async function walkMenus(
     await hooks.sleep(HOME_WAIT_MS);
     const button = hooks.buttons().find((b) => b.label === label);
     if (!button) continue;
+    const homeText = hooks.text();
     button.click();
     await hooks.sleep(OPEN_WAIT_MS);
     const screen = hooks.screen();
     // Not a menu tile (language toggle, weather popup, the photo button — disabled here).
     if (screen === 'home') continue;
     await hooks.sleep(RENDER_WAIT_MS);
-    const reason = brokenReason(hooks.text());
+    const shown = hooks.text();
+    // The header (clock, weather, home button) alone passes a length check, so a
+    // screen that drew nothing new is caught by comparing with home.
+    const reason = brokenReason(shown) ?? (shown === homeText ? '빈 화면' : null);
     if (reason) {
       broken.push({ label, reason });
       if (reason === '오류 화면') return { opened, broken, next: i + 1 };

@@ -32,6 +32,7 @@ describe('self-test items', () => {
 
   it('content fails on an empty cache', () => {
     expect(contentItem(18, 61).result).toBe('PASS');
+    expect(contentItem(null, 12).result).toBe('PASS'); // KADA: no CMS home rows by design
     expect(contentItem(0, 0)).toEqual({
       name: 'CONTENT',
       result: 'FAIL',

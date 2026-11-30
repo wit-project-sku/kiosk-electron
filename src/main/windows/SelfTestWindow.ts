@@ -38,6 +38,13 @@ export function createSelfTestWindow(bootstrap: BootstrapData): BrowserWindow {
   });
   markSelfTestSender(window.webContents);
   window.webContents.setAudioMuted(true);
+  // Nobody looks at it: one frame a second keeps CPU and memory down (layout and
+  // text — what the walk reads — do not depend on painting).
+  window.webContents.setFrameRate(1);
+  // Embedded sites (굿즈몰·기부·결제) share the kiosk's `persist:embeds` session —
+  // one loaded here could reset the cart or session a visitor is using. The
+  // screens around them still render and are checked.
+  window.webContents.on('will-attach-webview', (event) => event.preventDefault());
   applyWebContentsSecurity(window.webContents, rendererUrl());
 
   const devUrl = rendererUrl();

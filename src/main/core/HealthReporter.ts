@@ -27,6 +27,7 @@ import {
   isRunState,
   isoLocal,
   MAX_MESSAGE,
+  serverChannel,
   MAX_STACK,
   signalHeaders,
   type CrashReport,
@@ -78,7 +79,7 @@ export class HealthReporter {
     this.state = {
       pid: process.pid,
       appVersion: app.getVersion(),
-      channel: resolveUpdateChannel(),
+      channel: serverChannel(resolveUpdateChannel()),
       kioskCode: this.kiosk.identityCode().slice(0, 8),
       startedAt: now,
       lastBeatAt: now,
@@ -222,7 +223,8 @@ export class HealthReporter {
           const res = await fetch(url, {
             method: 'POST',
             headers: { 'content-type': 'application/json', ...this.signalHeaders() },
-            body: JSON.stringify(next),
+            // A report queued by an older version may still carry 'kdh'.
+            body: JSON.stringify({ ...next, channel: serverChannel(next!.channel) }),
             signal: controller.signal,
           });
           // 5xx = try again later. 4xx = the server will never take this one (e.g. an

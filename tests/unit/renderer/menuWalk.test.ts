@@ -68,6 +68,17 @@ describe('menu walk', () => {
     });
   });
 
+  it('treats a screen that drew nothing new (same text as home) as blank', async () => {
+    const k = kiosk({ A: { screen: 'a', text: '홈 화면 제목입니다' } });
+    expect((await walkMenus(k.hooks, 0)).broken).toEqual([{ label: 'A', reason: '빈 화면' }]);
+  });
+
+  it('does not skip short tiles that are not language codes', () => {
+    expect(skipLabel('AR')).toBe(false);
+    expect(skipLabel('QR')).toBe(false);
+    expect(skipLabel('EN')).toBe(true);
+  });
+
   it('stops at an error screen and says where to resume after the reload', async () => {
     const k = kiosk({
       A: { screen: 'a', text: 'Something went wrong Reload application' },

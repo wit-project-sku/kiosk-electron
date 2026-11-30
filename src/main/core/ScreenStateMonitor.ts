@@ -36,7 +36,11 @@ import {
 const exec = promisify(execFile);
 const log = createLogger('screen-state');
 
-const SAMPLE_MS = 60_000;
+/**
+ * Every two minutes: the poll reports every five, and the server's 'covered' rule is
+ * three minutes — one PowerShell (C# compile + WMI query) a minute would cost more.
+ */
+const SAMPLE_MS = 2 * 60_000;
 const FIRST_SAMPLE_MS = 20_000;
 const PROBE_TIMEOUT_MS = 20_000;
 
@@ -55,6 +59,8 @@ export class ScreenStateMonitor {
   private foreground: string | null = null;
   private foreignSince: number | null = null;
   private probing = false;
+  /** The last probe succeeded — the foreground and app-count values mean something. */
+  private probed = false;
   /** webContents id → since when it has been unresponsive or dead. */
   private readonly staleSince = new Map<number, number>();
   private readonly encodedProbe = Buffer.from(PROBE_SCRIPT, 'utf16le').toString('base64');
@@ -106,12 +112,12 @@ export class ScreenStateMonitor {
       displays,
       appInstances: this.appInstances,
       foreground: this.foreground,
-      foregroundSec:
-        process.platform !== 'win32'
-          ? null
-          : this.foreignSince === null
-            ? 0
-            : (now - this.foreignSince) / 1000,
+      // Unknown until a probe succeeded (off-Windows, or the probe keeps failing).
+      foregroundSec: !this.probed
+        ? null
+        : this.foreignSince === null
+          ? 0
+          : (now - this.foreignSince) / 1000,
       rendererStaleSec: staleFrom === null ? 0 : (now - staleFrom) / 1000,
     };
   }
@@ -142,6 +148,7 @@ export class ScreenStateMonitor {
       const probe = parseProbe(stdout);
       if (!probe) {
         log.warn('Screen probe output unreadable');
+        this.forgetProbe();
         return;
       }
       if (isBetaBuild() && productionRunning(probe.procs)) {
@@ -161,11 +168,21 @@ export class ScreenStateMonitor {
         this.foreignSince = null;
       }
       this.foreground = foreign;
+      this.probed = true;
     } catch (e) {
       log.warn('Screen probe failed', { error: String(e) });
+      this.forgetProbe();
     } finally {
       this.probing = false;
     }
+  }
+
+  /** A failed probe must not keep reporting the last foreground program (its seconds would keep growing). */
+  private forgetProbe(): void {
+    this.probed = false;
+    this.appInstances = null;
+    this.foreground = null;
+    this.foreignSince = null;
   }
 
   private rememberDual(now: number): void {

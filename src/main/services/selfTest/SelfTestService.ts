@@ -39,7 +39,7 @@ import type { KioskId } from '@shared/types/kiosk';
 import { isOfficePc } from '@shared/config/testRig';
 import { createLogger } from '@main/core/logger';
 import { witteriaApiBase } from '@main/core/apiBase';
-import { isoLocal } from '@main/core/healthReport';
+import { isoLocal, serverChannel } from '@main/core/healthReport';
 import { resolveUpdateChannel } from '@main/updater/updateChannel';
 import type { HealthReporter } from '@main/core/HealthReporter';
 import type { ScreenStateMonitor } from '@main/core/ScreenStateMonitor';
@@ -71,6 +71,7 @@ const MENU_MAX_PASSES = 6;
 const CAMERA_PLAN = { idleMs: 30_000, retryEveryMs: 30_000, giveUpAfterMs: 10 * 60_000 } as const;
 /** The touch-screen window answers within its give-up time; this is the backstop. */
 const CAMERA_WAIT_MS = CAMERA_PLAN.giveUpAfterMs + 2 * 60_000;
+const AR_TIMEOUT_MS = 3 * 60_000;
 const PAYMENT_AGENT = { host: '127.0.0.1', port: 8080 } as const;
 const REPORT_RETRIES = 3;
 const REPORT_RETRY_MS = 2 * 60_000;
@@ -149,7 +150,11 @@ export class SelfTestService {
     await add(async () => windowsItem(snapshot));
     await add(async () => displaysItem(snapshot));
     await add(() => this.checkServer());
-    await add(async () => contentItem(this.buttons.list().length, this.outfits.list().length));
+    // A venue without CMS rows (KADA) has no home-button cache by design.
+    const hasCms = getKioskLocation(this.kiosk.getConfig().kioskId as KioskId).region !== null;
+    await add(async () =>
+      contentItem(hasCms ? this.buttons.list().length : null, this.outfits.list().length),
+    );
     await add(() => this.checkMenu(deps.bootstrap()));
     await add(() => this.checkCameraAndAr());
     await add(async () => this.checkHeight());
@@ -261,13 +266,18 @@ export class SelfTestService {
         file,
         Buffer.from(outcome.dataUrl.replace(/^data:image\/\w+;base64,/, ''), 'base64'),
       );
-      const result = await new ARImageTransport().generate({
-        capturePath: file,
-        clothingKey: outcome.clothingKey,
-        styleKey: 'solo',
-        sessionId: `selftest-${randomUUID()}`,
-        backgroundId: outcome.backgroundId,
-      });
+      // The transport has no timeout of its own; never let one AR call hold the check.
+      const result = await withTimeout(
+        new ARImageTransport().generate({
+          capturePath: file,
+          clothingKey: outcome.clothingKey,
+          styleKey: 'solo',
+          sessionId: `selftest-${randomUUID()}`,
+          backgroundId: outcome.backgroundId,
+        }),
+        AR_TIMEOUT_MS,
+        'AR 응답 3분 넘게 없음',
+      );
       const ms = Date.now() - started;
       return result.buffer.length > 0
         ? { name: 'AR', result: 'PASS', ms, message: label }
@@ -332,7 +342,7 @@ export class SelfTestService {
       startedAt: isoLocal(startedAt),
       finishedAt: isoLocal(finishedAt),
       appVersion: app.getVersion(),
-      channel: resolveUpdateChannel(),
+      channel: serverChannel(resolveUpdateChannel()),
       kioskCode: this.kiosk.identityCode().slice(0, 8),
       items,
     });

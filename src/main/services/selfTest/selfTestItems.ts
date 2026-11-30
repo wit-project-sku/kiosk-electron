@@ -24,7 +24,8 @@ export function displaysItem(s: ScreenSnapshot): SelfTestItem {
   };
 }
 
-export function contentItem(buttons: number, outfits: number): SelfTestItem {
+/** `buttons` null = this venue has no home-button rows to check (KADA). */
+export function contentItem(buttons: number | null, outfits: number): SelfTestItem {
   const missing = [buttons === 0 ? '홈 버튼 0개' : null, outfits === 0 ? '의상 0벌' : null].filter(
     (m): m is string => m !== null,
   );

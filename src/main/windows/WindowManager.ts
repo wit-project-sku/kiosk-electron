@@ -16,6 +16,8 @@ const log = createLogger('window-manager');
 const DISPLAY_REOPEN_DELAY_MS = 5_000;
 /** Reload a window whose renderer died after this long… */
 const CRASH_RELOAD_DELAY_MS = 3_000;
+/** A photo session holds the customer display; look again this often until it ends. */
+const DISPLAY_REMOVAL_RETRY_MS = 30_000;
 /** …but at most this many times per window in CRASH_RELOAD_WINDOW_MS (a crash loop must not spin). */
 const CRASH_RELOAD_MAX = 3;
 const CRASH_RELOAD_WINDOW_MS = 10 * 60_000;
@@ -46,6 +48,7 @@ export class WindowManager {
   /** closeDisplayWindow() asked for this close — do not reopen. */
   private displayClosingOnPurpose = false;
   private displayReopenTimer: NodeJS.Timeout | null = null;
+  private displayRemovalTimer: NodeJS.Timeout | null = null;
 
   constructor(private readonly container: AppContainer) {}
 
@@ -340,6 +343,8 @@ export class WindowManager {
     this.quitting = true;
     if (this.displayReopenTimer) clearTimeout(this.displayReopenTimer);
     this.displayReopenTimer = null;
+    if (this.displayRemovalTimer) clearTimeout(this.displayRemovalTimer);
+    this.displayRemovalTimer = null;
     this.unsubscribeDisplay?.();
     this.unsubscribeDisplay = null;
     this.unsubscribeSync?.();
@@ -380,12 +385,30 @@ export class WindowManager {
     if (this.hasSecondaryDisplay() && !hasDisplayWindow) {
       this.scheduleDisplayReopen('second monitor connected');
     } else if (!this.hasSecondaryDisplay() && hasDisplayWindow) {
-      // The second monitor is gone: Windows moves the fullscreen customer display
-      // onto the touch screen and covers it. Close it; it returns with the monitor.
-      log.warn('Second monitor removed; closing the customer display until it returns');
-      this.closeDisplayWindow();
+      this.scheduleDisplayRemovalCheck();
     }
   };
+
+  /**
+   * The second monitor is gone: Windows moves the fullscreen customer display
+   * onto the touch screen and covers it — close it; it returns with the monitor.
+   * Not at once: a monitor waking from power-save drops out for a moment. And
+   * not during a photo session, whose state both screens share — wait for it to end.
+   */
+  private scheduleDisplayRemovalCheck(delayMs = DISPLAY_REOPEN_DELAY_MS): void {
+    if (this.quitting || this.displayRemovalTimer) return;
+    this.displayRemovalTimer = setTimeout(() => {
+      this.displayRemovalTimer = null;
+      if (this.quitting || this.hasSecondaryDisplay()) return;
+      if (!this.displayWindow || this.displayWindow.isDestroyed()) return;
+      if (this.container.photoWorkflow.getState().phase !== 'idle') {
+        this.scheduleDisplayRemovalCheck(DISPLAY_REMOVAL_RETRY_MS);
+        return;
+      }
+      log.warn('Second monitor removed; closing the customer display until it returns');
+      this.closeDisplayWindow();
+    }, delayMs);
+  }
 
   private toMonitorInfo(display: Display, primaryId: number): MonitorInfo {
     return {
