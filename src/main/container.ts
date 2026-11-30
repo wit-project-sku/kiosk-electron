@@ -204,7 +204,7 @@ export function createContainer(): AppContainer {
   // the capture flow itself, so nothing above needs to know it exists.
   const photoArchive = new PhotoArchiveService({
     store: new PhotoArchiveRepository(database),
-    // The machine's own id, not the preview site's: the W200 test rig must stay
+    // The machine's own id, not the preview site's: the W007 test rig must stay
     // 200 (excluded by the server) instead of archiving as the venue it previews.
     kioskNum: () => kiosk.identityNum(),
     photoDir: () => appPaths.generated,

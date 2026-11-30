@@ -41,7 +41,7 @@ export class KioskService {
 
   /**
    * Who this machine is to the server — the provisioned id, even on the test rig
-   * (W200 → 200) where {@link kioskNum} follows the preview site. Used for the
+   * (W007 → 7) where {@link kioskNum} follows the preview site. Used for the
    * liveness signal (update-command), crash reports, shot statistics and the photo
    * archive.
    */
@@ -50,7 +50,7 @@ export class KioskService {
     return kioskNumOf(cfg.identityKioskId ?? cfg.kioskId);
   }
 
-  /** The provisioned kiosk code (W200 on the test rig). */
+  /** The provisioned kiosk code (W007 on the test rig). */
   identityCode(): string {
     const cfg = this.getConfig();
     return cfg.identityKioskId ?? cfg.kioskId;

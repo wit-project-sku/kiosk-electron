@@ -138,7 +138,7 @@ tests/unit/        단위 테스트(Vitest)
 
 - 업데이트는 촬영 중에는 미루고, 설치에 두 번 실패한 버전은 다시 시도하지 않는다(`src/main/updater/`).
 - kdh 빌드는 베타와 같은 설치 정체성(`electron-builder.beta.yml`)이라 테스트 PC 의 베타 앱을 대신한다. 두 kdh 빌드(stage·운영)는 한 워크플로의 실행 번호를 나눠 써서 버전이 계속 오르고, 테스트 키오스크는 가장 새 것을 받는다 — 어느 서버용인지는 릴리스 설명에 적힌다. DEV_MODE 는 꺼져 있다.
-- **테스트 키오스크(`kioskId` = `W200`)**: 정체성(업데이트 명령·상태 보고·전원 일정)은 200 으로 고정하고, 화면·지역·서버 콘텐츠는 `kiosk-config.json` 의 `previewSite`(W001…W202, 없으면 W001) 지점으로 띄운다(`shared/config/testRig.ts`). 지점 전환 화면은 개발 모드가 아니어도 열린다. 카드 단말기 에이전트는 `testRigPayment: true` 일 때만 켠다.
+- **테스트 키오스크(`kioskId` = `W007`, 2026-11-30 까지 `W200`)**: 정체성(업데이트 명령·상태 보고·전원 일정)은 7 로 고정하고, 화면·지역·서버 콘텐츠는 `kiosk-config.json` 의 `previewSite`(W001…W202, 없으면 W001) 지점으로 띄운다(`shared/config/testRig.ts`). 지점 전환 화면은 개발 모드가 아니어도 열린다. 카드 단말기 에이전트는 `testRigPayment: true` 일 때만 켠다.
 - 설치본의 실행 설정(`.env`)은 저장소가 아니라 GitHub Environment 비밀값에서 빌드할 때 만든다.
 
 ---

@@ -17,16 +17,16 @@ describe('test rig identity', () => {
     });
   });
 
-  it('the test rig keeps W200 as identity and shows the preview site', () => {
+  it('the test rig keeps W007 as identity and shows the preview site', () => {
     expect(resolveKioskIdentity(TEST_RIG_KIOSK_ID, 'W008')).toEqual({
       kioskId: 'W008',
-      identityKioskId: 'W200',
+      identityKioskId: 'W007',
       testRig: true,
     });
   });
 
   it('every office PC keeps its own number as identity and shows the preview site', () => {
-    for (const code of ['W006', 'W010', 'W200', 'W201']) {
+    for (const code of ['W006', 'W007', 'W010', 'W201']) {
       expect(resolveKioskIdentity(code, 'W004')).toEqual({
         kioskId: 'W004',
         identityKioskId: code,
@@ -36,14 +36,15 @@ describe('test rig identity', () => {
   });
 
   it('an unknown or missing preview site falls back to the default site', () => {
-    expect(resolveKioskIdentity('W200').kioskId).toBe(DEFAULT_PREVIEW_SITE);
-    expect(resolveKioskIdentity('W200', 'W999').kioskId).toBe(DEFAULT_PREVIEW_SITE);
-    expect(resolveKioskIdentity('W200', 'W200').kioskId).toBe(DEFAULT_PREVIEW_SITE);
+    expect(resolveKioskIdentity('W007').kioskId).toBe(DEFAULT_PREVIEW_SITE);
+    expect(resolveKioskIdentity('W007', 'W999').kioskId).toBe(DEFAULT_PREVIEW_SITE);
+    expect(resolveKioskIdentity('W007', 'W007').kioskId).toBe(DEFAULT_PREVIEW_SITE);
   });
 
   it('kioskNumOf reads the digits', () => {
     expect(kioskNumOf('W004')).toBe(4);
-    expect(kioskNumOf('W200')).toBe(200);
+    expect(kioskNumOf('W007')).toBe(7);
+    expect(kioskNumOf('W201')).toBe(201);
     expect(kioskNumOf('W202')).toBe(202);
     expect(kioskNumOf('')).toBe(1);
   });
@@ -108,7 +109,7 @@ describe('planSiteSwitch', () => {
 
   it('the test rig always previews; dev mode elsewhere becomes the new kiosk', () => {
     expect(
-      planSiteSwitch({ kioskId: 'W001', identityKioskId: 'W200', testRig: true }, 'W004', false),
+      planSiteSwitch({ kioskId: 'W001', identityKioskId: 'W007', testRig: true }, 'W004', false),
     ).toEqual({ kind: 'preview', site: 'W004' });
     expect(planSiteSwitch(venue, 'W004', true)).toEqual({ kind: 'kioskId', site: 'W004' });
   });

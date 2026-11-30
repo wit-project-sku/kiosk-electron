@@ -16,6 +16,7 @@ import { witteriaApiBase } from './apiBase';
 import { e2eForcesStageServer } from './e2e';
 import {
   JEJU_ID_SHIFT_FLAG,
+  TEST_RIG_ID_SHIFT_FLAG,
   V224_ID_SHIFT_FLAG,
   migrateStoredSite,
 } from '@shared/config/kioskRenumber';
@@ -23,6 +24,7 @@ import {
 type KioskConfigFile = Partial<KioskConfig> & {
   jejuIdShift202610?: boolean;
   kioskIdShift202611?: boolean;
+  testRigIdShift202611?: boolean;
 };
 
 let store: Store<KioskConfigFile> | null = null;
@@ -45,14 +47,20 @@ function getStore(): Store<KioskConfigFile> {
 function migratedKioskId(s: Store<KioskConfigFile>, kioskId: string): string {
   const jejuShifted = s.get(JEJU_ID_SHIFT_FLAG) === true;
   const v224Shifted = s.get(V224_ID_SHIFT_FLAG) === true;
-  if (jejuShifted && v224Shifted) return kioskId;
+  const testRigShifted = s.get(TEST_RIG_ID_SHIFT_FLAG) === true;
+  if (jejuShifted && v224Shifted && testRigShifted) return kioskId;
   const previewSite = (s.get('previewSite' as never) as string | undefined)?.trim() || undefined;
-  const next = migrateStoredSite({ kioskId, previewSite, jejuShifted, v224Shifted });
+  const next = migrateStoredSite({
+    kioskId,
+    previewSite,
+    jejuShifted,
+    v224Shifted,
+    testRigShifted,
+  });
   if (next.changed.includes('kioskId')) s.set('kioskId', next.kioskId);
   if (next.changed.includes('previewSite'))
     s.set('previewSite' as never, next.previewSite as never);
-  s.set(JEJU_ID_SHIFT_FLAG, true);
-  s.set(V224_ID_SHIFT_FLAG, true);
+  markRenumbered(s);
   return next.kioskId;
 }
 
@@ -60,6 +68,7 @@ function migratedKioskId(s: Store<KioskConfigFile>, kioskId: string): string {
 function markRenumbered(s: Store<KioskConfigFile>): void {
   s.set(JEJU_ID_SHIFT_FLAG, true);
   s.set(V224_ID_SHIFT_FLAG, true);
+  s.set(TEST_RIG_ID_SHIFT_FLAG, true);
 }
 
 export const kioskConfigStore = {
@@ -106,8 +115,8 @@ export const kioskConfigStore = {
     // which writes {"kioskId":"W00x"} to %APPDATA%\kiosk-app\kiosk-config.json.
     // The default only applies to a machine that has not been provisioned yet.
     const s = getStore();
-    // Codes from before the 2026-10-26 / 2026-11-25 renumbers are moved once (migratedKioskId), THEN the office
-    // test rig (W200) — or, on a stage server, any machine — keeps its identity
+    // Codes from before the 2026-10-26 / 2026-11-25 / 2026-11-30 renumbers are moved once (migratedKioskId), THEN the office
+    // test rig (W007) — or, on a stage server, any machine — keeps its identity
     // but shows a switchable preview site.
     const storedId = migratedKioskId(
       s,

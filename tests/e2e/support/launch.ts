@@ -52,8 +52,8 @@ export interface LaunchedKiosk {
 }
 
 export interface LaunchOptions {
-  /** A site code, or the office test rig `W200` (then set `kioskConfig.previewSite`). */
-  site: Site | 'W200';
+  /** A site code, or the office test rig `W007` (then set `kioskConfig.previewSite`). */
+  site: Site | 'W007';
   /** Extra kiosk-config.json fields (e.g. `{ previewSite: 'W004' }` on the test rig). */
   kioskConfig?: Record<string, unknown>;
   apiBase: string;
@@ -98,12 +98,13 @@ export async function launchKiosk(opts: LaunchOptions): Promise<LaunchedKiosk> {
   if (!opts.fresh) {
     writeFileSync(
       join(userData, 'kiosk-config.json'),
-      // Both renumber flags are written by a fresh provision too — without them the app's
+      // All renumber flags are written by a fresh provision too — without them the app's
       // one-shot renumbers would read W008 as a pre-2026-10-26 id (→ W010 → W011).
       JSON.stringify({
         kioskId: opts.site,
         jejuIdShift202610: true,
         kioskIdShift202611: true,
+        testRigIdShift202611: true,
         ...opts.kioskConfig,
       }),
     );
