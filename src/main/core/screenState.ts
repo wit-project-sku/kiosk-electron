@@ -234,6 +234,24 @@ export const SERVER_COVERED_SEC = 180;
 export const SERVER_FROZEN_SEC = 120;
 
 /** The problems in a snapshot, by the server's rules (for sending the signal early, not for judging). */
+/**
+ * A problem counts only if it is still there this long after it first showed up.
+ * Quitting or relaunching closes the customer display a moment before the app is
+ * gone, and WindowManager brings a lost display window back within 5 s — neither
+ * is a kiosk out of service (11/30 W007: a normal quit raised '화면 창 부족').
+ */
+export const PROBLEM_CONFIRM_MS = 10_000;
+
+/** Every problem in `problems` was already seen (`known`) — nothing to confirm. */
+export function allKnown(problems: readonly string[], known: readonly string[]): boolean {
+  return problems.every((p) => known.includes(p));
+}
+
+/** Problems in `problems` that `known` did not have — the ones worth an early signal. */
+export function newProblems(problems: readonly string[], known: readonly string[]): string[] {
+  return problems.filter((p) => !known.includes(p));
+}
+
 export function problemsIn(s: ScreenSnapshot): string[] {
   const out: string[] = [];
   if (s.windowsOpen < s.windowsExpected) out.push('WINDOW_MISSING');

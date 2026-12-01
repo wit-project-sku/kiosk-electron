@@ -24,9 +24,12 @@ import { createLogger } from './logger';
 import { isBetaBuild } from './appIdentity';
 import { e2eForcesDisplayWindow } from './e2e';
 import {
+  PROBLEM_CONFIRM_MS,
+  allKnown,
   countApps,
   expectsDualDisplay,
   foreignForeground,
+  newProblems,
   parseProbe,
   productionRunning,
   probeScript,
@@ -71,7 +74,12 @@ export class ScreenStateMonitor {
   private onProblem: (() => void) | null = null;
   /** Worst state since the poll last read it (consume). */
   private latch: ScreenSnapshot | null = null;
-  private lastProblems = '';
+  /** The last state that counted (no problem, or every problem confirmed) and its problems. */
+  private settled: ScreenSnapshot | null = null;
+  private settledProblems: string[] = [];
+  private confirmTimer: NodeJS.Timeout | null = null;
+  /** The app is quitting — windows closing now are not a problem. */
+  private stopped = false;
   private lastEarlySignalAt = 0;
   private lastDualAt: number | null = null;
   private appInstances: number | null = null;
@@ -88,6 +96,7 @@ export class ScreenStateMonitor {
 
   start(windows: KioskWindows, options: ScreenStateOptions = {}): void {
     if (this.timer) return;
+    this.stopped = false;
     this.windows = windows;
     this.onProblem = options.onProblem ?? null;
     this.lastDualAt = this.readLastDualAt();
@@ -124,8 +133,11 @@ export class ScreenStateMonitor {
    */
   snapshot(consume = false, now = Date.now()): ScreenSnapshot {
     const current = this.instant(now);
-    const worst = this.latch ? worseSnapshot(this.latch, current) : current;
-    if (consume) this.latch = current;
+    // A problem not yet confirmed (PROBLEM_CONFIRM_MS) is reported as the last settled state.
+    const base =
+      this.settled && !allKnown(problemsIn(current), this.settledProblems) ? this.settled : current;
+    const worst = this.latch ? worseSnapshot(this.latch, base) : base;
+    if (consume) this.latch = base;
     return worst;
   }
 
@@ -157,29 +169,63 @@ export class ScreenStateMonitor {
     };
   }
 
+  /** Called first thing on before-quit: closing windows must not be reported as missing. */
   stop(): void {
+    this.stopped = true;
     if (this.timer) clearInterval(this.timer);
     if (this.probeTimer) clearTimeout(this.probeTimer);
+    if (this.confirmTimer) clearTimeout(this.confirmTimer);
     this.timer = null;
     this.probeTimer = null;
+    this.confirmTimer = null;
   }
 
-  /** Fold the current state into the latch; signal early when a new problem shows up. */
+  /**
+   * Fold the current state into the latch. A new problem first waits
+   * PROBLEM_CONFIRM_MS and counts only if it is still there (confirm).
+   */
   private observe(): void {
+    if (this.stopped) return;
     try {
       const current = this.instant();
-      this.latch = this.latch ? worseSnapshot(this.latch, current) : current;
-      const problems = problemsIn(current).join(',');
-      const isNew = problems !== '' && problems !== this.lastProblems;
-      this.lastProblems = problems;
-      const now = Date.now();
-      if (isNew && this.onProblem && now - this.lastEarlySignalAt >= EARLY_SIGNAL_MIN_MS) {
-        this.lastEarlySignalAt = now;
-        log.warn('Kiosk screen problem; sending the signal early', { problems });
-        this.onProblem();
+      const problems = problemsIn(current);
+      if (allKnown(problems, this.settledProblems)) {
+        this.settle(current, problems);
+        return;
       }
+      if (this.confirmTimer) return;
+      this.confirmTimer = setTimeout(() => this.confirm(problems), PROBLEM_CONFIRM_MS);
+      this.confirmTimer.unref?.();
     } catch (e) {
       log.warn('Screen state not observed', { error: String(e) });
+    }
+  }
+
+  private confirm(first: string[]): void {
+    this.confirmTimer = null;
+    if (this.stopped) return;
+    try {
+      const again = this.instant();
+      const problems = problemsIn(again);
+      // Still there (or gone) → it counts. A problem that only appeared during the
+      // wait is not settled here; the next observe() starts its own wait.
+      if (allKnown(problems, [...first, ...this.settledProblems])) this.settle(again, problems);
+    } catch (e) {
+      log.warn('Screen state not confirmed', { error: String(e) });
+    }
+  }
+
+  /** The state counts: into the latch, and an early signal if a problem is new. */
+  private settle(s: ScreenSnapshot, problems: string[]): void {
+    this.latch = this.latch ? worseSnapshot(this.latch, s) : s;
+    const added = newProblems(problems, this.settledProblems);
+    this.settled = s;
+    this.settledProblems = problems;
+    const now = Date.now();
+    if (added.length > 0 && this.onProblem && now - this.lastEarlySignalAt >= EARLY_SIGNAL_MIN_MS) {
+      this.lastEarlySignalAt = now;
+      log.warn('Kiosk screen problem; sending the signal early', { problems: problems.join(',') });
+      this.onProblem();
     }
   }
 
@@ -187,7 +233,8 @@ export class ScreenStateMonitor {
     if (this.probeTimer) clearTimeout(this.probeTimer);
     this.probeTimer = setTimeout(() => {
       void this.sample().finally(() => {
-        if (this.timer) this.scheduleProbe(this.foreignSince !== null ? PROBE_FAST_MS : PROBE_MS);
+        if (this.timer && !this.stopped)
+          this.scheduleProbe(this.foreignSince !== null ? PROBE_FAST_MS : PROBE_MS);
       });
     }, delayMs);
     this.probeTimer.unref?.();

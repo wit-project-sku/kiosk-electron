@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   BETA_EXE,
+  PROBLEM_CONFIRM_MS,
+  allKnown,
+  newProblems,
   DUAL_MEMORY_MS,
   PRODUCTION_EXE,
   appRoots,
@@ -231,5 +234,24 @@ describe('probeScript', () => {
     expect(script).toContain('[KioskZ]::Cover([uint32]4321)');
     expect(script).toContain("@'\n");
     expect(script.trim().endsWith('ConvertTo-Json -Compress -Depth 3')).toBe(true);
+  });
+});
+
+describe('problem confirmation helpers', () => {
+  it('allKnown: nothing new to confirm', () => {
+    expect(allKnown([], [])).toBe(true);
+    expect(allKnown(['WINDOW_MISSING'], ['WINDOW_MISSING', 'DUPLICATE_APP'])).toBe(true);
+    expect(allKnown(['WINDOW_MISSING'], [])).toBe(false);
+  });
+
+  it('newProblems: only the ones not seen before', () => {
+    expect(newProblems(['WINDOW_MISSING', 'SCREEN_COVERED'], ['WINDOW_MISSING'])).toEqual([
+      'SCREEN_COVERED',
+    ]);
+    expect(newProblems([], ['WINDOW_MISSING'])).toEqual([]);
+  });
+
+  it('waits 10 s — longer than the 5 s display reopen', () => {
+    expect(PROBLEM_CONFIRM_MS).toBe(10_000);
   });
 });

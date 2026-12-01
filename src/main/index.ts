@@ -412,6 +412,8 @@ app.on('before-quit', () => {
   markHealthCleanExit();
   paymentAgent.stop();
   try {
+    // First: the windows are about to close, and that must not read as '화면 창 부족'.
+    getContainer().screenState.stop();
     getContainer().sync.stop();
     getContainer().weather.stop();
     getContainer().exchange.stop();
