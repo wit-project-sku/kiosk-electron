@@ -2,9 +2,9 @@
  * 원격 작업용 점검 모드 — the kiosk steps aside for a technician.
  *
  * Every kiosk window is always on top and the touch window takes focus back
- * 1.5 s after anything else gets it (keepForeground). With the Windows lockdown
- * (scripts/lockdown-kiosk.ps1: no Win keys, no edge swipe) a technician on
- * TeamViewer had no way to reach anything else on the PC.
+ * 1.5 s after anything else gets it (keepForeground), so a technician on
+ * TeamViewer had no way to reach anything else on the PC — and none at all
+ * once Win keys and edge swipes are turned off in Windows.
  *
  * MAINTENANCE_SHORTCUT toggles it: the kiosk windows hide and stop reclaiming
  * the screen for MAINTENANCE_MS, then come back on their own (a forgotten pause
