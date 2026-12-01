@@ -24,7 +24,7 @@ import {
   APP_RESOURCE_SCHEME_PRIVILEGES,
   registerAppResourceProtocol,
 } from './core/appResourceProtocol';
-import { setupKioskPower } from './core/PowerManager';
+import { PowerScheduleSync } from './core/PowerScheduleSync';
 import { PaymentAgentManager } from './core/PaymentAgentManager';
 import { database } from './database/Database';
 import { appPaths } from './core/paths';
@@ -105,6 +105,7 @@ applyE2EUserData();
 
 initLogger();
 const log = createLogger('main');
+let powerSchedule: PowerScheduleSync | null = null;
 log.info('App identity', identity);
 
 let windowManager: WindowManager | null = null;
@@ -180,12 +181,16 @@ async function bootstrap(): Promise<void> {
   }
 
   // Provision OS-level kiosk power behavior + auto-start on boot so the fleet
-  // self-heals without anyone running the .bat helpers. Osaek (W004) gets an
-  // 08:00 시작 / 22:00 종료 cycle; every other kiosk keeps the 02:00 reboot; the
-  // beta channel opts out of both and reboots once at 09:00.
+  // self-heals without anyone running the .bat helpers. The admin web's 운영 시간
+  // decide when the PC restarts or powers off; without them PowerManager keeps
+  // its built-in per-site schedule; beta boxes reboot once at 09:00.
   // Best-effort: never blocks or fails startup.
-  // Power schedule follows the machine's own identity, not the test rig's preview site.
-  if (!setupOnly) void setupKioskPower(container.kiosk.identityCode());
+  // Power schedule follows the machine's own identity, not the test rig's preview site,
+  // and the admin web's 운영 시간 when the server has them (core/PowerScheduleSync).
+  if (!setupOnly) {
+    powerSchedule = new PowerScheduleSync(container.kiosk);
+    powerSchedule.start();
+  }
 
   // Seed rarely-changing config and local content before windows open so the
   // renderer renders instantly from injected bootstrap data — no network, no spinners.
@@ -424,6 +429,7 @@ app.on('before-quit', () => {
     // First: the windows are about to close, and that must not read as '화면 창 부족'.
     getContainer().screenState.stop();
     globalShortcut.unregisterAll();
+    powerSchedule?.stop();
     getContainer().sync.stop();
     getContainer().weather.stop();
     getContainer().exchange.stop();
