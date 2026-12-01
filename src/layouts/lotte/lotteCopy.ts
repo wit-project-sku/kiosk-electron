@@ -200,7 +200,8 @@ const BUILDING_KEYS: Record<string, string> = {
   롯데월드몰: 'Building_Btn_Mall',
   롯데월드타워: 'Building_Btn_Tower',
   롯데타워: 'Building_Btn_Tower',
-  롯데백화점: 'Building_Btn_Dept',
+  '롯데백화점 잠실점': 'Building_Btn_Dept',
+  롯데백화점: 'Building_Btn_Dept', // 2026-11-29 전 서버 이름(V229 전 데이터)
   롯데월드: 'Building_Btn_LotteWorld',
 };
 

@@ -95,10 +95,10 @@ const TOWER: BuildingGuide = {
   ],
 };
 const DEPARTMENT: BuildingGuide = {
-  name: '롯데백화점',
+  name: '롯데백화점 잠실점',
   events: [{ kind: 'STORE EVENT', title: '예시 시즌 오프 행사', when: '11.14 ~ 11.24 · 롯데백화점 잠실점 9F' }],
   hotspots: [
-    { name: '롯데백화점 잠실점', intro: '쇼핑과 미식을 한 곳에서', place: '롯데백화점 B1F ~ 12F', hours: '10:30 ~ 20:00', photoLabel: '백화점' },
+    { name: '롯데백화점 잠실점', intro: '쇼핑과 미식을 한 곳에서', place: '롯데백화점 잠실점 B1F ~ 12F', hours: '10:30 ~ 20:00', photoLabel: '백화점' },
   ],
 };
 const WORLD: BuildingGuide = {

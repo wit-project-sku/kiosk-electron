@@ -233,7 +233,7 @@ const SITE: Record<string, LotteSiteInfo> = {
     cinema: '월드타워',
     notice: NOTICE_A01,
     branch: '월드몰',
-    buildings: ['롯데월드', '롯데백화점', '롯데타워', '롯데월드몰'],
+    buildings: ['롯데월드', '롯데백화점 잠실점', '롯데타워', '롯데월드몰'],
     art: 'home-skyline',
     helloTitle: '안녕 로시',
     hours: '10:30 ~ 22:00',

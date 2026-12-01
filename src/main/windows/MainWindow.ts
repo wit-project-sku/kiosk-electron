@@ -8,7 +8,7 @@ import { baseWebPreferences, RENDERER_DIR, rendererUrl } from './windowConfig';
 import { e2eSuppressesDevTools } from '../core/e2e';
 import { keepKioskForeground } from './keepForeground';
 
-function bootstrapArguments(data: BootstrapData): string[] {
+export function bootstrapArguments(data: BootstrapData): string[] {
   // The bootstrap travels as a command-line argument, which the OS caps (~32k
   // chars on Windows). The translations/content/templates can be far larger
   // than that, so strip them here for instant first paint (theme/layout/language)

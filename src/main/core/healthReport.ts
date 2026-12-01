@@ -132,6 +132,15 @@ export function enqueue(pending: CrashReport[], report: CrashReport): CrashRepor
   return next.length > MAX_PENDING ? next.slice(next.length - MAX_PENDING) : next;
 }
 
+/**
+ * The server stores only `latest` / `beta` (admin-be: header ignored, report body 400).
+ * The kdh practice channel is a beta-identity build, so it reports as beta; the
+ * user-agent keeps the real channel for the logs.
+ */
+export function serverChannel(channel: string): 'latest' | 'beta' {
+  return channel === 'latest' ? 'latest' : 'beta';
+}
+
 /** Header values must be printable ASCII, or fetch throws — and the poll would fail with it. */
 export function asciiHeader(value: string, max: number): string {
   return value.replace(/[^\x20-\x7e]/g, '?').slice(0, max);
@@ -154,7 +163,7 @@ export function signalHeaders(meta: {
   return {
     'user-agent': `kiosk-app/${version} (${code}; ${channel})`,
     'x-kiosk-app-version': version,
-    'x-kiosk-channel': channel,
+    'x-kiosk-channel': serverChannel(channel),
     'x-kiosk-code': code,
     'x-kiosk-uptime-sec': String(Math.max(0, Math.round(meta.uptimeSec))),
     'x-kiosk-main-rss-mb': String(Math.max(0, Math.round(meta.mainRssMb))),
