@@ -1,0 +1,242 @@
+/**
+ * 건물 상세 (W012) — Figma 잠실-W012 (15:1174), 2026-12-01. Opened by a home building tile in place of
+ * 건물 안내 (LotteBuilding), which W013 · W014 keep until their frames are done.
+ *
+ * Photo hero fading into the page, the building's headline and introduction, '어떤 정보를
+ * 찾으시나요?' with two buttons, and three '지금 가장 핫한 곳은?' cards. Content is the frames' copy
+ * (lotteBuildingDetailData.ts); the server's /api/lotte/buildings replaces it next. The four frames
+ * differ slightly in type sizes and insets — one layout here, the 월드몰 frame's values.
+ *
+ * The first button (`opensIntro`) opens the building's 소개 page (잠실-롯데백화점상세 14:1105; 잠실
+ * GUI 19:1458 for 월드몰 · 롯데월드 · 타워) — a 4248 ~ 4480-tall page that scrolls under the 롯데
+ * scroll bar; 뒤로 there returns to the 상세. Each page's tops and photo boxes are in its data.
+ * The second button has no destination yet.
+ */
+import { useEffect, useRef, useState } from 'react';
+import type { KioskController } from '@renderer/hooks/useKioskController';
+import { lotteIconUrl } from '@renderer/assets/icons/lotte';
+import { buildingGuides } from './lotteBuildingData';
+import { buildingDetail, type BuildingDetail, type BuildingIntro } from './lotteBuildingDetailData';
+import { useLotteNav } from './lotteNav';
+import { LotteBuilding } from './LotteBuilding';
+import { LotteScrollbar } from './LotteScrollbar';
+import styles from './LotteBuildingDetail.module.css';
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const pad = (n: number): string => String(n).padStart(2, '0');
+/** The frames' top bar: the date alone, '2026-11-09(Mon)'. */
+const formatDate = (d: Date): string =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}(${DAY_NAMES[d.getDay()]})`;
+
+/** Card tops: 2454, then every 460 (390 card + 70 gap). */
+const SPOT_TOP = 2454;
+const SPOT_STEP = 460;
+
+const ARTBOARD_WIDTH = 2160;
+
+function useDate(): string {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  return formatDate(now);
+}
+
+/** Top bar, 홈, the title pill and 뒤로 — the same on the 상세 and its 소개 page. */
+function PageHeader({
+  detail,
+  onHome,
+  onBack,
+}: {
+  detail: BuildingDetail;
+  onHome: () => void;
+  onBack: () => void;
+}): JSX.Element {
+  const date = useDate();
+  const light = detail.light ? styles.light : '';
+  const location = lotteIconUrl('ico-location');
+  return (
+    <>
+      <div className={styles.topBar}>
+        <div className={styles.topLeft}>
+          {location && <img src={location} alt="" className={styles.locationIcon} draggable={false} />}
+          <span className={styles.siteName}>{detail.header}</span>
+        </div>
+        <span className={`${styles.date} ${light}`}>{date}</span>
+      </div>
+      <button type="button" className={styles.home} onClick={onHome} aria-label="홈">
+        <img src={lotteIconUrl('bldg-hdr-home')} alt="" draggable={false} />
+      </button>
+      <div className={`${styles.titlePill} ${light}`}>{detail.title}</div>
+      <button type="button" className={styles.back} onClick={onBack} aria-label="뒤로">
+        <img src={lotteIconUrl('bldg-hdr-back')} alt="" draggable={false} />
+      </button>
+    </>
+  );
+}
+
+function DetailPage({
+  controller,
+  detail,
+  onIntro,
+}: {
+  controller: KioskController;
+  detail: BuildingDetail;
+  onIntro: () => void;
+}): JSX.Element {
+  const goHome = (): void => controller.navigate('home', '홈');
+
+  return (
+    <div className={styles.root}>
+      <img
+        src={lotteIconUrl(detail.hero)}
+        alt=""
+        className={styles.hero}
+        style={{ opacity: detail.heroOpacity }}
+        draggable={false}
+      />
+      <div className={`${styles.fade} ${styles[detail.fade]}`} />
+
+      <PageHeader detail={detail} onHome={goHome} onBack={goHome} />
+
+      <div className={styles.intro}>
+        <p className={styles.headline}>{detail.headline}</p>
+        <p className={styles.body}>{detail.body}</p>
+      </div>
+
+      <div className={styles.infoCard}>
+        <p className={styles.infoTitle}>어떤 정보를 찾으시나요?</p>
+        {detail.buttons.map((b, i) => {
+          const cls = `${styles.infoBtn} ${i === 0 ? styles.infoBtnLeft : styles.infoBtnRight}`;
+          const content = (
+            <>
+              <span className={styles.infoIcon}>
+                <img src={lotteIconUrl(b.icon)} alt="" style={{ width: b.size, height: b.size }} draggable={false} />
+              </span>
+              <span className={styles.infoLabel}>{b.label}</span>
+            </>
+          );
+          /* Only the 소개 button has a destination yet (2026-12-01); the rest are drawn, not wired. */
+          return b.opensIntro && detail.intro ? (
+            <button key={i} type="button" className={`${cls} ${styles.infoBtnAction}`} onClick={onIntro}>
+              {content}
+            </button>
+          ) : (
+            <div key={i} className={cls}>
+              {content}
+            </div>
+          );
+        })}
+      </div>
+
+      <p className={styles.hotTitle}>{detail.hotTitle}</p>
+      <span className={styles.hotSort}>인기순</span>
+      {detail.spots.map((s, i) => (
+        <div key={s.name} className={styles.spot} style={{ top: SPOT_TOP + i * SPOT_STEP }}>
+          <span className={styles.spotName}>{s.name}</span>
+          <span className={styles.spotAddress}>{s.address}</span>
+          <span className={styles.spotDesc}>{s.desc}</span>
+          <img src={lotteIconUrl('bldg-thumb-sample')} alt="" className={styles.spotThumb} draggable={false} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The building's 소개 page — Figma 잠실-롯데백화점상세 (14:1105), 2160 × 4375, scrolled. */
+function IntroPage({
+  controller,
+  detail,
+  intro,
+  onBack,
+}: {
+  controller: KioskController;
+  detail: BuildingDetail;
+  intro: BuildingIntro;
+  onBack: () => void;
+}): JSX.Element {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const goHome = (): void => controller.navigate('home', '홈');
+
+  return (
+    <div className={styles.root} ref={rootRef}>
+      <div className={styles.scroller}>
+        <div className={styles.introPage} style={{ height: intro.height }}>
+          <img
+            src={lotteIconUrl(detail.hero)}
+            alt=""
+            className={styles.hero}
+            style={{ opacity: detail.heroOpacity }}
+            draggable={false}
+          />
+          <div className={`${styles.introFade} ${styles[intro.fade]}`} />
+
+          <PageHeader detail={detail} onHome={goHome} onBack={onBack} />
+
+          <p className={styles.introHeadline} style={{ top: intro.headlineTop }}>
+            {intro.headline}
+          </p>
+          <p className={styles.introLead} style={{ top: intro.leadTop }}>
+            {intro.lead.map((l) => (
+              <span key={l}>{l}</span>
+            ))}
+          </p>
+          <p className={styles.introSectionTitle} style={{ top: intro.sectionTop }}>
+            {intro.sectionTitle}
+          </p>
+          <p className={styles.introSectionBody} style={{ top: intro.bodyTop }}>
+            {intro.sectionBody.map((l) => (
+              <span key={l}>{l}</span>
+            ))}
+          </p>
+
+          {intro.features.map((f) => {
+            /* A flipped row's copy ends at textX (right-aligned); the others start there. */
+            const x = f.flip ? { right: ARTBOARD_WIDTH - f.textX } : { left: f.textX };
+            const flip = f.flip ? styles.featureFlip : '';
+            return (
+              <div key={f.photo}>
+                <img
+                  src={lotteIconUrl(f.photo)}
+                  alt=""
+                  className={styles.featurePhoto}
+                  style={{ ...f.box, objectPosition: f.photoPosition }}
+                  draggable={false}
+                />
+                <span className={`${styles.featureEyebrow} ${flip}`} style={{ ...x, top: f.tops[0] }}>
+                  {f.eyebrow}
+                </span>
+                <span className={`${styles.featureTitle} ${flip}`} style={{ ...x, top: f.tops[1] }}>
+                  {f.title}
+                </span>
+                <span className={`${styles.featureDesc} ${flip}`} style={{ ...x, top: f.tops[2] }}>
+                  {f.desc}
+                </span>
+              </div>
+            );
+          })}
+
+          <p className={styles.introFooter} style={{ top: intro.footerTop }}>
+            {intro.footer}
+          </p>
+        </div>
+      </div>
+      <LotteScrollbar rootRef={rootRef} />
+    </div>
+  );
+}
+
+/** The `building` screen: the new 건물 상세 (or its 소개 page) when this building has one, else 건물 안내. */
+export function LotteBuildingScreen({ controller }: { controller: KioskController }): JSX.Element {
+  const building = useLotteNav((s) => s.building);
+  const showIntro = useLotteNav((s) => s.buildingIntro);
+  const setIntro = useLotteNav((s) => s.setBuildingIntro);
+  const guides = buildingGuides(controller.kioskId);
+  const detail = buildingDetail((guides[building] ?? guides[0]!).name);
+  if (!detail) return <LotteBuilding controller={controller} />;
+  if (showIntro && detail.intro) {
+    return <IntroPage controller={controller} detail={detail} intro={detail.intro} onBack={() => setIntro(false)} />;
+  }
+  return <DetailPage controller={controller} detail={detail} onIntro={() => setIntro(true)} />;
+}

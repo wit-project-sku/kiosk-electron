@@ -1,8 +1,12 @@
 /**
  * 롯데 home (W012~W014) — Figma A-01 (화면정의서 2026-11-13; W012 8746:1402 · W013 8746:1585 ·
  * W014 8746:1754). 롯데시네마-led: 3 cards (뭐하지 = 영화 전후 코스 · 위드마켓 · 이벤트), 4 tiles
- * (롯데시네마 · 영화 나눔 · 뭐먹지 · 뭐사지), 3 cards (여기는 롯데 · 안녕 · 오늘의 사연), the building
- * art with one 건물 단추 per building (→ 건물 안내), and the bottom actions.
+ * (롯데시네마 · 영화 나눔 · 뭐먹지 · 뭐사지), 3 cards (여기는 롯데 · 안녕 · 오늘의 사연), one 건물 단추
+ * per building (→ 건물 안내), and the bottom actions.
+ *
+ * 건물 단추: a site whose every building has a BUILDING_TILE (W012, Figma 홈-W012 3:408,
+ * 2026-12-01) draws them as a third tile row — building icon on a coloured plate, the building's
+ * name under it. The others keep the building art with a pill per building under it.
  *
  * ♿ (배리어프리) re-lays the page low for a seated visitor — the 제주 home's low-reach shape
  * (mode bar · 573 promo · everything touchable re-stacked lower), in 롯데 colours. The 4 tiles
@@ -125,6 +129,17 @@ const SHEET_KEYS: Record<string, readonly [string, string]> = {
 /** 건물 단추 rows, in site.buildings order. A department store's one button is `Building_Btn@W012`. */
 const BUILDING_KEYS: Record<string, readonly string[]> = {
   W012: ['Building_Btn_LotteWorld', 'Building_Btn_Dept', 'Building_Btn_Tower', 'Building_Btn_Mall'],
+};
+
+/**
+ * 건물 단추 as tiles (Figma 홈-W012 3:408): the icon and its plate colour, by site.buildings name.
+ * A site with a building missing here keeps the building art and pills.
+ */
+const BUILDING_TILE: Record<string, { icon: string; plate: 'plateWorld' | 'plateDept' | 'plateTower' | 'plateMall' }> = {
+  롯데월드: { icon: 'bldg-lotte-world', plate: 'plateWorld' },
+  롯데백화점: { icon: 'bldg-dept-jamsil', plate: 'plateDept' },
+  롯데타워: { icon: 'bldg-lotte-tower', plate: 'plateTower' },
+  롯데월드몰: { icon: 'bldg-world-mall', plate: 'plateMall' },
 };
 
 interface CardDef {
@@ -264,6 +279,10 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   /* The label, not the pill: it is capped at two lines (max-height), so a third line or a word
      wider than its button reads as overflow and the group shrinks. */
   useFitText(buildingsRef, styles.buildingLabel, wide, 0.7, `${lang}|${lowReach}`);
+  /* The building tile row fits its own labels: the menu grid's --fit is set on .grid only. */
+  const buildingTilesRef = useRef<HTMLDivElement>(null);
+  useFitText(buildingTilesRef, styles.tileText, wide, 0.7, `${lang}|${lowReach}`);
+  const buildingTiles = site.buildings.length > 0 && site.buildings.every((b) => BUILDING_TILE[b]);
 
   const kioskId = controller.kioskId;
   const titleOf = (screen: string): string =>
@@ -411,7 +430,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         {!lowReach && <div className={`${styles.cards} ${styles.cardsMid}`}>{MID_CARDS.map(renderCard)}</div>}
       </div>
 
-      <div className={low(styles.panel, styles.panelLow)} />
+      <div className={`${low(styles.panel, styles.panelLow)} ${buildingTiles ? styles.panelBuildings : ''}`} />
       <div className={low(styles.grid, styles.gridLow)} ref={gridRef}>
         {tiles.map((tile, i) => (
           <button
@@ -443,14 +462,43 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         ))}
       </div>
 
-      {site.art && lotteIconUrl(site.art) ? (
+      {buildingTiles ? (
+        <div className={low(styles.buildingRow, styles.buildingRowLow)} ref={buildingTilesRef}>
+          {site.buildings.map((b, i) => {
+            const tile = BUILDING_TILE[b]!;
+            return (
+              <button
+                key={b}
+                type="button"
+                className={low(styles.tile, styles.tileLow)}
+                style={{ left: i * (lowReach ? COL_STEP_LOW : COL_STEP), top: 0 }}
+                onClick={() => {
+                  openBuilding(guideIndexFor(controller.kioskId, b));
+                  go('building', `건물 안내-${b}`);
+                }}
+              >
+                <span
+                  className={`${styles.tilePlate} ${styles.buildingPlate} ${styles[tile.plate]} ${lowReach ? styles.tilePlateLow : ''}`}
+                >
+                  <img src={lotteIconUrl(tile.icon)} alt="" draggable={false} />
+                </span>
+                <span
+                  className={`${styles.tileText} ${wide ? styles.tileTextFit : ''} ${lowReach ? styles.tileTextLow : ''}`}
+                >
+                  <span className={styles.tileTitle}>{buildingLabel(b, i)}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : site.art && lotteIconUrl(site.art) ? (
         <img src={lotteIconUrl(site.art)} alt="" className={low(styles.skyline, styles.skylineLow)} draggable={false} />
       ) : (
         <div className={`${styles.skyline} ${styles.skylineHold} ${lowReach ? styles.skylineLow : ''}`}>
           {site.buildings[0]} 건물 그림 자리
         </div>
       )}
-      <div ref={buildingsRef}>
+      {!buildingTiles && <div ref={buildingsRef}>
       {site.buildings.map((b, i) => {
         const single = site.buildings.length === 1;
         const pos: CSSProperties = single
@@ -479,7 +527,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           </button>
         );
       })}
-      </div>
+      </div>}
 
       <div className={styles.rail}>
         {lotteIconUrl('nav-left') && (

@@ -1,0 +1,431 @@
+/**
+ * PUBLISHING STAGE (2026-12-01): content for the W012 건물 상세 — Figma 잠실-W012 (15:1174), one frame
+ * per building (롯데백화점 · 롯데월드몰 · 롯데월드 · 롯데월드타워) — and each building's 소개 page
+ * (잠실-롯데백화점상세 14:1105; 잠실 GUI 19:1458 for 월드몰 · 롯데월드 · 타워).
+ *
+ * Copied from the frames as they stand, Korean only. The next step replaces the copy and the
+ * 핫스팟 rows with GET /api/lotte/buildings (summary · body · hotspots · images, 8 languages);
+ * the card photos here are the frame's one placeholder shot.
+ */
+
+export interface DetailButton {
+  label: string;
+  /** lotteIconUrl key. */
+  icon: string;
+  /** Drawn size of the icon box — the frames draw these art at 356 ~ 387. */
+  size: number;
+  /** Opens the building's 소개 page (BuildingDetail.intro). The others have no destination yet. */
+  opensIntro?: boolean;
+}
+
+/** A box on a 소개 page, in artboard px from the page's top-left. */
+export interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** One photo + copy row of a 소개 page; `flip` puts the copy left of the photo. */
+export interface IntroFeature {
+  photo: string;
+  /** Where the frame draws the photo (cropped to fill). */
+  box: Box;
+  /** CSS object-position when the frame crops the photo off-centre. */
+  photoPosition?: string;
+  /** The copy column's left edge — or, flipped, its right edge. */
+  textX: number;
+  /** Tops of the eyebrow, title and body lines. */
+  tops: readonly [number, number, number];
+  eyebrow: string;
+  title: string;
+  desc: string;
+  flip?: boolean;
+}
+
+/** Each page's fade class (LotteBuildingDetail.module.css). */
+export type IntroFade = 'introFadeDept' | 'introFadeMall' | 'introFadeWorld' | 'introFadeTower';
+
+/** A building's 소개 page: copy, and the frame's tops (the pages differ in length and rhythm). */
+export interface BuildingIntro {
+  /** Page height (the frames run 4248 ~ 4480; the artboard shows 3840 and scrolls). */
+  height: number;
+  fade: IntroFade;
+  /** English display line, set in Prata. */
+  headline: string;
+  headlineTop: number;
+  /** Lines under the headline. */
+  lead: readonly string[];
+  leadTop: number;
+  sectionTitle: string;
+  sectionTop: number;
+  sectionBody: readonly string[];
+  bodyTop: number;
+  features: readonly IntroFeature[];
+  footer: string;
+  footerTop: number;
+}
+
+export interface DetailSpot {
+  name: string;
+  address: string;
+  desc: string;
+}
+
+/** Which of the frame's gradients fades the photo into the page (LotteBuildingDetail.module.css). */
+export type DetailFade = 'fadeDept' | 'fadeMall' | 'fadeWorld' | 'fadeTower';
+
+export interface BuildingDetail {
+  /** Red site line in the top bar. */
+  header: string;
+  /** The translucent title pill between 홈 and 뒤로. */
+  title: string;
+  hero: string;
+  heroOpacity: number;
+  fade: DetailFade;
+  /** White date and title over a dark photo (타워). */
+  light?: boolean;
+  headline: string;
+  body: string;
+  /** '어떤 정보를 찾으시나요?' — the first opens the 소개 page; the second has no destination yet. */
+  buttons: readonly [DetailButton, DetailButton];
+  hotTitle: string;
+  spots: readonly DetailSpot[];
+  intro?: BuildingIntro;
+}
+
+const FOOTER = '당신의 모든 순간, 롯데와 함께.';
+
+/* ── 소개 pages ─────────────────────────────────────────────────────────────────────────── */
+
+/** 잠실-롯데백화점상세 (14:1105). */
+const DEPT_INTRO: BuildingIntro = {
+  height: 4375,
+  fade: 'introFadeDept',
+  headline: 'Where Every Moment Becomes Extraordinary.',
+  headlineTop: 772,
+  lead: ['당신의 모든 순간이 특별해지는 곳', '롯데 잠실점 입니다.'],
+  leadTop: 1176,
+  sectionTitle: '취향과 문화가 만나는 특별한 라이프스타일 공간',
+  sectionTop: 1485,
+  sectionBody: [
+    '트렌디한 패션과 다양한 브랜드,',
+    '맛있는 음식과 즐거운 문화생활까지',
+    '롯데백화점에서 일상의 새로운 즐거움을 만나보세요.',
+  ],
+  bodyTop: 1604,
+  features: [
+    {
+      photo: 'bldg-dept-intro-style',
+      box: { left: 83, top: 1940, width: 999, height: 646 },
+      textX: 1143,
+      tops: [2062, 2132, 2234],
+      eyebrow: 'SHOPPING & STYLE',
+      title: '나만의 취향을 발견하는 공간',
+      desc: '하이엔드 브랜드와 감각적인 스타일을 만나는 즐거움',
+    },
+    {
+      photo: 'bldg-dept-intro-food',
+      box: { left: 1080, top: 2693, width: 1001, height: 667 },
+      photoPosition: 'top',
+      textX: 1030,
+      tops: [2912, 2982, 3084],
+      eyebrow: 'FOOD & LIFE',
+      title: '일상을 채우는 특별한 미식',
+      desc: '엄선된 그로서리와 다채로운 다이닝의 품격',
+      flip: true,
+    },
+    {
+      photo: 'bldg-dept-intro-lounge',
+      box: { left: 77, top: 3468, width: 1003, height: 658 },
+      textX: 1143,
+      tops: [3651, 3721, 3823],
+      eyebrow: 'LEISURE & LOUNGE',
+      title: '영감과 여유가 흐르는 시간',
+      desc: '머무는 순간조차 특별해지는 프리미엄 여가 공간',
+    },
+  ],
+  footer: FOOTER,
+  footerTop: 4256,
+};
+
+/** 잠실 GUI · 월드몰 (19:1566). */
+const MALL_INTRO: BuildingIntro = {
+  height: 4480,
+  fade: 'introFadeMall',
+  headline: 'Curated Style, Inspired Everyday',
+  headlineTop: 909,
+  lead: ['글로벌 트렌드부터 감각적인 미식, 다채로운 문화까지 한곳에서 만나보세요.'],
+  leadTop: 1209,
+  sectionTitle: '취향과 문화가 만나는 복합 라이프스타일 공간',
+  sectionTop: 1518,
+  sectionBody: ['트렌디한 패션 플래그십부터 미식과 팝업까지,', '일상에 영감을 더하는 다채로운 경험을 한곳에서 만나보세요.'],
+  bodyTop: 1637,
+  features: [
+    {
+      photo: 'bldg-mall-intro-1',
+      box: { left: 82, top: 1947, width: 992, height: 662 },
+      textX: 1148,
+      tops: [2152, 2227, 2329],
+      eyebrow: 'FASHION & TREND',
+      title: '감각적인 스타일이 완성되는 곳',
+      desc: '국내외 트렌디한 패션 브랜드와 플래그십의 만남',
+    },
+    {
+      photo: 'bldg-mall-intro-2',
+      box: { left: 1076, top: 2719, width: 1002, height: 669 },
+      textX: 1003,
+      tops: [2957, 3027, 3129],
+      eyebrow: 'DINING & CAFE',
+      title: '미식의 즐거움이 머무는 시간',
+      desc: '감각적인 인테리어와 함께 즐기는 특별한 다이닝',
+      flip: true,
+    },
+    {
+      photo: 'bldg-mall-intro-3',
+      box: { left: 82, top: 3520, width: 992, height: 662 },
+      textX: 1144,
+      tops: [3736, 3806, 3908],
+      eyebrow: 'CULTURE & POP-UP',
+      title: '일상에 설렘을 더하는 체험 공간',
+      // The frame repeats the title here (2026-12-01).
+      desc: '일상에 설렘을 더하는 체험 공간',
+    },
+  ],
+  footer: FOOTER,
+  footerTop: 4333,
+};
+
+/** 잠실 GUI · 롯데월드 (19:1567). */
+const WORLD_INTRO: BuildingIntro = {
+  height: 4248,
+  fade: 'introFadeWorld',
+  headline: 'Where Every Day Becomes a Fantasy.',
+  headlineTop: 909,
+  lead: ['서울 도심 속에서 펼쳐지는 끝없는 스릴, 마법 같은 퍼레이드,', '그리고 잊지 못할 즐거움'],
+  leadTop: 1209,
+  sectionTitle: '매일 새로운 환상이 펼쳐지는 모험의 세계',
+  sectionTop: 1518,
+  sectionBody: ['짜릿한 어트랙션과 화려한 퍼레이드,', '밤하늘을 수놓는 매직캐슬까지 잊지 못할 설렘을 경험하세요.'],
+  bodyTop: 1637,
+  features: [
+    {
+      photo: 'bldg-world-intro-1',
+      box: { left: 87, top: 1959, width: 990, height: 657 },
+      textX: 1147,
+      tops: [2152, 2227, 2329],
+      eyebrow: 'THRILL & ADVENTURE',
+      title: '도심 속에서 만나는 짜릿한 모험',
+      desc: '사계절 내내 날씨 걱정 없이 즐기는 다이내믹 어트랙션',
+    },
+    {
+      photo: 'bldg-world-intro-2',
+      box: { left: 1079, top: 2719, width: 1002, height: 601 },
+      textX: 1006,
+      tops: [2871, 2941, 3043],
+      eyebrow: 'FESTIVAL & PARADE',
+      title: '눈앞에 펼쳐지는 환상적인 축제',
+      desc: '화려한 퍼레이드와 공연이 선사하는 동화 같은 순간',
+      flip: true,
+    },
+    {
+      photo: 'bldg-world-intro-3',
+      box: { left: 85, top: 3423, width: 998, height: 542 },
+      textX: 1147,
+      tops: [3579, 3649, 3751],
+      eyebrow: 'FANTASY & NIGHT',
+      title: '빛으로 물드는 로맨틱한 밤의 기억',
+      desc: '은은한 조명 아래 낭만이 피어나는 시그니처 포토스팟',
+    },
+  ],
+  footer: FOOTER,
+  footerTop: 4101,
+};
+
+/** 잠실 GUI · 타워 (19:1568). */
+const TOWER_INTRO: BuildingIntro = {
+  height: 4316,
+  fade: 'introFadeTower',
+  headline: 'Beyond the Skyline, Above the Ordinary.',
+  headlineTop: 909,
+  // The frame's second line names 건대스타시티점 (2026-12-01) — copied as drawn.
+  lead: ['당신의 모든 순간이 특별해지는 곳', '롯데 건대스타시티점 입니다.'],
+  leadTop: 1209,
+  sectionTitle: '하늘과 맞닿은 곳에서 누리는 최상의 품격',
+  sectionTop: 1518,
+  sectionBody: ['서울의 파노라마 전망부터 하이엔드 라운지와 클래식 공연장까지,', '대한민국 랜드마크의 가치를 경험하세요.'],
+  bodyTop: 1637,
+  features: [
+    {
+      photo: 'bldg-tower-intro-1',
+      box: { left: 90, top: 1967, width: 994, height: 578 },
+      textX: 1156,
+      tops: [2152, 2227, 2329],
+      eyebrow: 'SKY & PANORAMA',
+      title: '서울을 한눈에 담는 압도적 뷰',
+      desc: '구름 위 스카이데크에서 마주하는 짜릿한 도심 파노라마',
+    },
+    {
+      photo: 'bldg-tower-intro-2',
+      box: { left: 1091, top: 2740, width: 995, height: 560 },
+      textX: 1011,
+      tops: [2906, 2974, 3076],
+      eyebrow: 'LUXURY & LOUNGE',
+      title: '구름 위에서 누리는 프라이빗 휴식',
+      desc: '한강 뷰와 함께 여유를 만끽하는 최상위 라이프스타일',
+      flip: true,
+    },
+    {
+      photo: 'bldg-tower-intro-3',
+      box: { left: 90, top: 3504, width: 992, height: 523 },
+      textX: 1152,
+      tops: [3620, 3690, 3792],
+      eyebrow: 'ART & CLASSIC',
+      title: '깊은 울림과 예술적 영감의 공간',
+      desc: '세계적 수준의 음향으로 완성되는 품격 있는 문화 예술',
+    },
+  ],
+  footer: FOOTER,
+  footerTop: 4166,
+};
+
+/* ── 상세 ───────────────────────────────────────────────────────────────────────────────── */
+
+const MALL_BODY =
+  '글로벌 SPA 브랜드와 인기 맛집, 아쿠아리움, 시네마, 콘서트홀까지 다채로운 즐길 거리가 가득한 복합 쇼핑몰입니다.';
+
+/** By BuildingGuide.name (lotteBuildingData.ts) — the W012 guides only. */
+const DETAILS: Record<string, BuildingDetail> = {
+  롯데백화점: {
+    header: 'LOTTE DEPARTMENT STORE',
+    title: '롯데백화점',
+    hero: 'bldg-hero-dept',
+    heroOpacity: 0.67,
+    fade: 'fadeDept',
+    headline: '하이엔드 명품부터 트렌드 패션까지 아우르는 프리미엄 쇼핑 공간',
+    body: MALL_BODY,
+    buttons: [
+      { label: '롯데백화점', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
+      { label: '층별안내', icon: 'bldg-ico-floor', size: 362 },
+    ],
+    intro: DEPT_INTRO,
+    hotTitle: '지금 가장 핫한 곳은?',
+    spots: [
+      {
+        name: '에비뉴엘 명품관',
+        address: '서울특별시 송파구 올림픽로 300 (롯데월드타워·몰 에비뉴엘 월드타워점)',
+        desc: '해외 명품 & 하이랜드 주얼리',
+      },
+      {
+        name: '프리미엄 식품관',
+        address: '서울특별시 송파구 올림픽로 300 (에비뉴엘 월드타워점)',
+        desc: '푸듴토트 웨이팅 및 디저트 델리',
+      },
+      {
+        name: '키네틱 그라운드',
+        address: '서울특별시 송파구 올림픽로 240 (롯데백화점 잠실점 2층)',
+        desc: 'K-패션 브랜드와 인기 캐릭터 IP가 모인 트렌디 복합 공간',
+      },
+    ],
+  },
+  롯데월드몰: {
+    header: 'LOTTE WORLD MALL',
+    title: '롯데 월드 몰',
+    hero: 'bldg-hero-mall',
+    heroOpacity: 0.77,
+    fade: 'fadeMall',
+    headline: '트렌디한 브랜드부터 아쿠아리움, 콘서트홀까지 즐기는 도심 놀이터',
+    body: MALL_BODY,
+    buttons: [
+      { label: '롯데 몰', icon: 'bldg-ico-intro-mall', size: 362, opensIntro: true },
+      { label: '층별안내', icon: 'bldg-ico-floor', size: 362 },
+    ],
+    intro: MALL_INTRO,
+    hotTitle: '지금 가장 핫한 곳은?',
+    spots: [
+      {
+        name: '롯데뮤지엄',
+        address: '서울특별시 송파구 올림픽로 300 (롯데월드몰 7F)',
+        desc: '세계적인 현대미술 기획전을 만나는 도심 속 아트 공간',
+      },
+      {
+        name: '롯데월드 아쿠아리움',
+        address: '서울특별시 송파구 올림픽로 240 어드벤처 2층 (실내)',
+        desc: '도심 속 바다 생태 체험 & 수중 터널',
+      },
+      {
+        name: '맛집 거리 & 카페',
+        address: '서울특별시 송파구 올림픽로 240 어드벤처 2층 (실내)',
+        desc: '실내를 가로지르는 짜릿한 롤러코스터',
+      },
+    ],
+  },
+  롯데월드: {
+    header: 'LOTTE WORLD',
+    title: '롯데 월드 어드벤처',
+    hero: 'bldg-hero-world',
+    heroOpacity: 0.77,
+    fade: 'fadeWorld',
+    headline: '실내 어드벤처와 야외 매직아일랜드를 오가는 다이나믹 레저 공간',
+    body: "365일 쾌적하게 즐기는 실내 '어드벤처'와 석촌호수 위 낭만적인 야외 '매직아일랜드'가 어우러진 도심형 테마파크입니다.",
+    buttons: [
+      { label: '지점소개', icon: 'bldg-ico-world-castle', size: 360, opensIntro: true },
+      { label: '핵심시설안내', icon: 'bldg-ico-world-coaster', size: 360 },
+    ],
+    intro: WORLD_INTRO,
+    hotTitle: '지금 가장 인기있는 곳은?',
+    spots: [
+      {
+        name: '매직캐슬',
+        address: '서울특별시 송파구 올림픽로 240 (매직아일랜드 야외)',
+        desc: '석촌호수 위 동화 속 성에서 펼쳐지는 3D 미디어 맵핑쇼와 포토존',
+      },
+      {
+        name: '후렌치레볼루션',
+        address: '서울특별시 송파구 올림픽로 240 어드벤처 2층 (실내)',
+        desc: '실내를 가로지르는 짜릿한 롤러코스터',
+      },
+      {
+        name: '아트란티스',
+        address: '서울특별시 송파구 올림픽로 240 매직아일랜드 매직캐슬 우측 (야외)',
+        desc: '석촌호수 위를 질주하는 초고속 어드벤처',
+      },
+    ],
+  },
+  롯데타워: {
+    header: 'LOTTE WORLD TOWER',
+    title: '롯데 월드 타워',
+    hero: 'bldg-hero-tower',
+    heroOpacity: 0.77,
+    fade: 'fadeTower',
+    light: true,
+    headline: '지상 123층, 555m 높이의 대한민국 대표 랜드마크',
+    body: "국내 최고 높이 전망대 '서울스카이'와 럭셔리 호텔 '시그니엘', 프리미엄 오피스가 어우러진 복합 랜드마크입니다.",
+    buttons: [
+      { label: '서울스카이', icon: 'bldg-ico-seoulsky', size: 356, opensIntro: true },
+      { label: '편의.층별안내', icon: 'bldg-ico-guide', size: 356 },
+    ],
+    intro: TOWER_INTRO,
+    hotTitle: '지금 가장 핫한 곳은?',
+    spots: [
+      {
+        name: '서울스카이 전망대',
+        address: '서울특별시 송파구 올림픽로 300 (롯데월드타워 117~123층)',
+        desc: '국내 최고 높이 유리바닥 스카이테크',
+      },
+      {
+        name: '스카이브릿지 투어',
+        address: '서울특별시 송파구 올림픽로 300 (롯데월드타워 117층)',
+        desc: '지상 541m 상공의 두 타워 사이 다리를 건너는 야외 체험',
+      },
+      {
+        name: '123 라운지',
+        address: '서울특별시 송파구 올림픽로 300 (롯데월드타워 123층)',
+        desc: '타워 최상층에서 서울 야경과 함께 즐기는 프리미엄 라운지',
+      },
+    ],
+  },
+};
+
+/** The new 건물 상세 for this building, or undefined (W013 · W014 keep 건물 안내). */
+export const buildingDetail = (guideName: string): BuildingDetail | undefined => DETAILS[guideName];

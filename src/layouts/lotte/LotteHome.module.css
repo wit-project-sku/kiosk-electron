@@ -1404,6 +1404,20 @@
 .weather { background: rgba(255, 255, 255, 0.5); }
 .noticeText { word-break: normal; overflow-wrap: anywhere; }
 
+/* ── 건물 단추 as a third tile row (Figma 홈-W012 3:408, 2026-12-01) ─────────────
+   Replaces the building art and its pills on a site whose every building has an icon
+   (BUILDING_TILE in the TSX). The row keeps the frame's rhythm from the first tile row
+   (+886 → 2632) and the panel its frame height (1437 → ends 3121, 73 under the row). */
+.panelBuildings { height: 1437px; }
+.buildingRow { position: absolute; left: 198px; top: 2632px; width: 1740px; height: 412px; }
+.buildingPlate { display: flex; align-items: center; justify-content: center; }
+.buildingPlate img { width: 280px; height: 280px; object-fit: contain; }
+.plateWorld { background: #FFD8F4; }
+.plateDept { background: #EDE5FC; }
+.plateTower { background: #DCDFFF; }
+.plateTower img { width: 300px; height: 300px; }
+.plateMall { background: #DAFFF0; }
+
 /* ────────────────────────────────────────────────────────────────────────────
  * LOW-REACH (♿ 배리어프리) — 롯데 A-01 re-laid in the 제주 home's low-reach shape.
  *
@@ -1510,6 +1524,13 @@
 
 /* Building art: same size and x, 24 lower; its 건물 단추 follow via BUILDING_TOP_LOW. */
 .skylineLow { top: 2687px; }
+
+/* 건물 단추 tiles (W012): a second icon row under the first, same 210 plates and 261.67 step,
+   30 under a two-line label of the first row (2360 + 290 + 60); the panel ends 36 under it. */
+.buildingRowLow { left: 190px; top: 2710px; width: 1780px; height: 303px; }
+.panelLow.panelBuildings { height: 742px; }
+.tilePlateLow.buildingPlate img { width: 196px; height: 196px; }
+.tilePlateLow.plateTower img { width: 210px; height: 210px; }
 
 .fillmeLow { top: 3479px; }
 .cameraLow { top: 3420px; }

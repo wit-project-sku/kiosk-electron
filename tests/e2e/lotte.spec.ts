@@ -67,9 +67,9 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     for (const label of ['(준비중)', '롯데 시설안내', '숙박안내', '제주큐랑']) {
       await expect(main.getByText(label, { exact: true })).toHaveCount(0);
     }
-    // Building_Btn_*@W011 rows of the 롯데 sheet.
+    // Building_Btn_*@W011 rows of the 롯데 sheet — W012 draws them as building tiles (홈-W012 3:408).
     for (const b of ['롯데월드', '롯데백화점', '롯데월드타워', '롯데월드몰']) {
-      await expect(main.getByRole('button', { name: `${b} ›` })).toBeVisible();
+      await expect(main.getByRole('button', { name: b, exact: true })).toBeVisible();
     }
     // The third row is three buttons of one width.
     const third = await Promise.all(
@@ -123,15 +123,17 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await expect(main.getByText('앱으로 사연 보내기', { exact: true })).toBeVisible();
     await home(main);
 
-    // C-04 · A-07: a 건물 단추 opens 건물 안내 on that building.
-    await main.getByRole('button', { name: '롯데월드타워 ›' }).click();
-    await expect(main.getByRole('heading', { name: '롯데월드몰' })).toBeVisible();
-    await expect(main.getByText('예시 전망대 야경 이벤트', { exact: true })).toBeVisible();
+    // 잠실-W012 (2026-12-01): a building tile opens that building's 건물 상세.
+    await main.getByRole('button', { name: '롯데월드타워', exact: true }).click();
+    await expect(main.getByText('롯데 월드 타워', { exact: true })).toBeVisible();
+    await expect(main.getByText('어떤 정보를 찾으시나요?', { exact: true })).toBeVisible();
+    await expect(main.getByText('서울스카이 전망대', { exact: true })).toBeVisible();
+    await shot(main, 'building-detail-tower');
+    await home(main);
     await main.getByRole('button', { name: '롯데월드몰', exact: true }).click();
-    await shot(main, 'building-events');
-    await main.getByRole('button', { name: '핫스팟', exact: true }).click();
+    await expect(main.getByText('롯데 월드 몰', { exact: true })).toBeVisible();
     await expect(main.getByText('롯데월드 아쿠아리움', { exact: true })).toBeVisible();
-    await shot(main, 'building-hotspots');
+    await shot(main, 'building-detail-mall');
     await home(main);
 
     await open('롯데 이벤트', '롯데 이벤트', 'events');
