@@ -98,8 +98,8 @@ function applyProductionCsp(contents: WebContents): void {
  * NOTE: `before-input-event` only catches keys delivered to the focused window.
  * Some combos (Ctrl+Alt+Del, and on many systems the ⊞ Win key and Alt+Tab) are
  * intercepted by the Windows shell BEFORE the app sees them, so they can't be
- * blocked here — those require OS-level lockdown (see scripts/lockdown-kiosk.ps1
- * and Windows Assigned Access).
+ * blocked here — those need Windows settings on the kiosk PC (the kiosk PC
+ * setup guide; the PowerShell lockdown script was dropped 2026-12-01).
  */
 function blockReservedShortcuts(contents: WebContents): void {
   if (is.dev) return;
