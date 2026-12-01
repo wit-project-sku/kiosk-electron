@@ -15,6 +15,7 @@
 import type { Lang } from '@renderer/lib/i18n';
 import { hasLoc, sheetText, tExact } from '@renderer/lib/loc';
 import { screenTitle } from '@renderer/lib/i18n';
+import { sheetSiteOf } from '@shared/config/kioskLocations';
 import type { KioskId } from '@shared/types/kiosk';
 import { lotteFacilityRows } from './lotteFacilities';
 
@@ -199,14 +200,16 @@ const BUILDING_KEYS: Record<string, string> = {
   롯데월드몰: 'Building_Btn_Mall',
   롯데월드타워: 'Building_Btn_Tower',
   롯데타워: 'Building_Btn_Tower',
-  롯데백화점: 'Building_Btn_Dept',
+  '롯데백화점 잠실점': 'Building_Btn_Dept',
+  롯데백화점: 'Building_Btn_Dept', // 2026-11-29 전 서버 이름(V229 전 데이터)
   롯데월드: 'Building_Btn_LotteWorld',
 };
 
 export function buildingName(ko: string, kioskId: KioskId, lang: Lang): string {
   if (lang === 'ko') return ko;
   const key = BUILDING_KEYS[ko];
-  const siteKey = key && hasLoc(`${key}@${kioskId}`) ? `${key}@${kioskId}` : key;
+  const own = key ? `${key}@${sheetSiteOf(kioskId)}` : '';
+  const siteKey = own && hasLoc(own) ? own : key;
   return siteKey && hasLoc(siteKey) ? sheetText(siteKey, lang, { ko }) : placeName(ko, kioskId, lang);
 }
 

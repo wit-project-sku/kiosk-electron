@@ -74,9 +74,6 @@ extraResources:
       - '!.venv/**'
       - '!**/__pycache__'
       - '!**/__pycache__/**'
-  # OS-level touch/kiosk lockdown (disables edge-swipe, Win key, Task Manager).
-  - from: scripts/lockdown-kiosk.ps1
-    to: lockdown-kiosk.ps1
   # Display-video optimizer, run by hand on a kiosk whose C:\KioskVideos clips
   # make the customer display switch slowly (2160×3840 / ~200 Mbps / moov-at-end
   # masters — the 제주 "video switch delay"). optimize-videos.ps1 runs the .mjs

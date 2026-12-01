@@ -194,7 +194,7 @@ test('with the kiosk running, the shortcut opens one window and closing it leave
     await save(setup).click();
     await expect.poll(() => hasWindow(app, 'setup.html')).toBe(false);
     const stored = JSON.parse(readFileSync(join(kiosk.userData, 'kiosk-config.json'), 'utf8'));
-    expect(stored.kioskId).toBe('W200');
+    expect(stored.kioskId).toBe('W007');
   } finally {
     await kiosk.close();
   }
