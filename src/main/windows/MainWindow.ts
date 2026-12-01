@@ -39,9 +39,9 @@ export function createMainWindow(bootstrap: BootstrapData): BrowserWindow {
     fullscreen: true,
     frame: false,
     kiosk: !is.dev,
-    // Stay foremost in production so an OS gesture/notification can't surface
-    // over the kiosk. (Disabled in dev so devtools/editor stay reachable.)
-    alwaysOnTop: !is.dev,
+    // Always foremost, in every build (user decision 2026-12-01) — another
+    // program must never cover the kiosk. keepKioskForeground re-asserts it.
+    alwaysOnTop: true,
     autoHideMenuBar: true,
     title: 'witworldwide',
     backgroundColor: '#0b0d12',
@@ -65,7 +65,9 @@ export function createMainWindow(bootstrap: BootstrapData): BrowserWindow {
 
   // Window-open handling lives in applyWebContentsSecurity (above). A second
   // handler here used to replace it and send every link to the OS browser.
-  if (!is.dev) keepKioskForeground(window);
+  // Topmost in every build; taking focus back only when packaged — in dev it
+  // would pull focus from the editor and DevTools every 1.5 s.
+  keepKioskForeground(window, { reclaimFocus: !is.dev });
 
   const devUrl = rendererUrl();
   if (is.dev && devUrl) {

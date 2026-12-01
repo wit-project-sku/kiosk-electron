@@ -8,8 +8,19 @@ const RECLAIM_DELAY_MS = 1500;
 /** Re-assert topmost this often, for the cases that drop it without a blur. */
 const REASSERT_INTERVAL_MS = 60_000;
 
+export interface KeepOnTopOptions {
+  /**
+   * Take keyboard focus back when another app holds it (touch window, packaged
+   * builds). Never for the customer display: focus belongs to the touch window —
+   * 제주's keypad is a USB keyboard and drives whichever window has focus.
+   */
+  reclaimFocus: boolean;
+}
+
 /**
- * Keep the touch window above every other app on a production kiosk.
+ * Keep a kiosk window above every other app — the touch window and the
+ * customer display, in every build (user decision 2026-12-01: alwaysOnTop is
+ * always true).
  *
  * `alwaysOnTop` in the BrowserWindow options is not enough on Windows: it is
  * set once, at the default ('floating') level, and Windows can drop a window's
@@ -21,8 +32,16 @@ const REASSERT_INTERVAL_MS = 60_000;
  * drop it and once a minute; and when focus goes to ANOTHER app (not one of
  * ours — the 지점 설정 window and dialogs are ours, and owned by this window
  * so they stay above it), take it back after a short grace.
+ *
+ * The customer display had none of this until 2026-12-01, so Chrome opened on
+ * monitor 2 stayed over it (W007, 11/30). It gets the topmost part only — Windows
+ * places a window re-made topmost at the top of the topmost band without
+ * activating it, so focus stays on the touch window.
  */
-export function keepKioskForeground(window: BrowserWindow): void {
+export function keepKioskForeground(
+  window: BrowserWindow,
+  options: KeepOnTopOptions = { reclaimFocus: true },
+): void {
   let reclaimTimer: NodeJS.Timeout | null = null;
 
   const assertTopmost = (): void => {
@@ -31,11 +50,12 @@ export function keepKioskForeground(window: BrowserWindow): void {
     // believes is topmost, even when it has in fact lost that place.
     window.setAlwaysOnTop(false);
     window.setAlwaysOnTop(true, 'screen-saver');
-    window.moveTop();
+    // moveTop may activate the window — only where focus is ours to take.
+    if (options.reclaimFocus) window.moveTop();
   };
 
   const reclaim = (reason: string): void => {
-    if (window.isDestroyed()) return;
+    if (!options.reclaimFocus || window.isDestroyed()) return;
     // Focus is on one of our own windows (setup, display, a dialog): leave it.
     if (BrowserWindow.getFocusedWindow() != null) return;
     log.warn('Another app held focus over the kiosk; taking it back', { reason });
@@ -64,10 +84,12 @@ export function keepKioskForeground(window: BrowserWindow): void {
   };
 
   window.once('ready-to-show', assertTopmost);
-  window.on('blur', onBlur);
-  window.on('focus', onFocus);
-  window.on('minimize', onBlur);
-  window.on('hide', onBlur);
+  if (options.reclaimFocus) {
+    window.on('blur', onBlur);
+    window.on('focus', onFocus);
+    window.on('minimize', onBlur);
+    window.on('hide', onBlur);
+  }
 
   screen.on('display-added', onSystemChange);
   screen.on('display-removed', onSystemChange);
