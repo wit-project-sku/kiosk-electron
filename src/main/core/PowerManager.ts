@@ -124,7 +124,13 @@ const ALL_CYCLE_TASK_NAMES = [
  * 2026-11-10, and a kiosk that kept that task would still go dark at midnight,
  * an hour before the 01:00 task this build registers.
  */
-const RETIRED_POWER_TASKS = ['KioskShutdownAtMidnight'];
+const RETIRED_POWER_TASKS = [
+  'KioskShutdownAtMidnight',
+  // The hand-run SetAutoShutdown*.bat helpers (before the app provisioned its
+  // own tasks) registered a 2AM reboot under this name. Left behind, it reboots
+  // a kiosk the admin web now restarts at another time, or keeps one up at night.
+  'AutoRestartAt2AM',
+];
 
 /**
  * ── BETA (develop_1) power schedule ───────────────────────────────────
@@ -459,7 +465,11 @@ export async function setupKioskPower(kioskId?: string, plan?: PowerPlan | null)
     await ensureOperatingHoursPowerCycle(cycle);
   } else {
     // Hours removed in the admin web: the server-driven pair must not keep firing.
-    await deleteTasks([SERVER_CYCLE_TASKS.shutdownTask, SERVER_CYCLE_TASKS.startTask]);
+    await deleteTasks([
+      SERVER_CYCLE_TASKS.shutdownTask,
+      SERVER_CYCLE_TASKS.startTask,
+      ...RETIRED_POWER_TASKS,
+    ]);
     await ensureRestartTask();
   }
 }
