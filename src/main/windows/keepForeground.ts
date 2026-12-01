@@ -1,5 +1,6 @@
 import { BrowserWindow, powerMonitor, screen } from 'electron';
 import { createLogger } from '@main/core/logger';
+import { maintenancePaused, onMaintenanceChange } from './maintenance';
 
 const log = createLogger('kiosk-foreground');
 
@@ -45,7 +46,7 @@ export function keepKioskForeground(
   let reclaimTimer: NodeJS.Timeout | null = null;
 
   const assertTopmost = (): void => {
-    if (window.isDestroyed()) return;
+    if (window.isDestroyed() || maintenancePaused()) return;
     // Off then on: Windows ignores a "set topmost" on a window it still
     // believes is topmost, even when it has in fact lost that place.
     window.setAlwaysOnTop(false);
@@ -55,7 +56,7 @@ export function keepKioskForeground(
   };
 
   const reclaim = (reason: string): void => {
-    if (!options.reclaimFocus || window.isDestroyed()) return;
+    if (!options.reclaimFocus || window.isDestroyed() || maintenancePaused()) return;
     // Focus is on one of our own windows (setup, display, a dialog): leave it.
     if (BrowserWindow.getFocusedWindow() != null) return;
     log.warn('Another app held focus over the kiosk; taking it back', { reason });
@@ -97,6 +98,22 @@ export function keepKioskForeground(
   powerMonitor.on('resume', onSystemChange);
   powerMonitor.on('unlock-screen', onSystemChange);
 
+  // 원격 작업용 점검 모드 (maintenance.ts): step aside, then come back.
+  const offMaintenance = onMaintenanceChange((paused) => {
+    if (window.isDestroyed()) return;
+    if (paused) {
+      if (reclaimTimer) clearTimeout(reclaimTimer);
+      reclaimTimer = null;
+      window.setAlwaysOnTop(false);
+      window.hide();
+      return;
+    }
+    if (options.reclaimFocus) window.show();
+    else window.showInactive();
+    assertTopmost();
+    if (options.reclaimFocus) window.focus();
+  });
+
   const interval = setInterval(() => {
     assertTopmost();
     reclaim('interval');
@@ -105,6 +122,7 @@ export function keepKioskForeground(
   window.once('closed', () => {
     if (reclaimTimer) clearTimeout(reclaimTimer);
     clearInterval(interval);
+    offMaintenance();
     screen.removeListener('display-added', onSystemChange);
     screen.removeListener('display-removed', onSystemChange);
     screen.removeListener('display-metrics-changed', onSystemChange);

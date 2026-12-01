@@ -9,7 +9,7 @@
  * checkpoint and close the database.
  */
 
-import { app, BrowserWindow, protocol } from 'electron';
+import { app, BrowserWindow, globalShortcut, protocol } from 'electron';
 import { optimizer } from '@electron-toolkit/utils';
 import { APP_NAME } from '@shared/constants';
 import { IpcEvents } from '@shared/ipc/channels';
@@ -32,6 +32,7 @@ import { kioskConfigStore } from './core/KioskConfigStore';
 import { createContainer, getContainer } from './container';
 import { WindowManager } from './windows/WindowManager';
 import { buildBootstrapData } from './bootstrap';
+import { MAINTENANCE_SHORTCUT, toggleMaintenance } from './windows/maintenance';
 import { languageStore } from './core/LanguageStore';
 import { registerIpcHandlers } from './ipc/registerIpc';
 import type { AppContainer } from './container';
@@ -297,6 +298,14 @@ async function bootstrap(): Promise<void> {
   // camera pipeline itself lives in the renderer; this half owns the counts.
   if (!setupOnly) container.footfall.start();
 
+  // 원격 작업용 점검 모드: the shortcut hides the kiosk for 15 minutes so a
+  // technician on TeamViewer can reach the PC (windows/maintenance.ts).
+  if (!setupOnly && app.isPackaged) {
+    if (!globalShortcut.register(MAINTENANCE_SHORTCUT, () => toggleMaintenance())) {
+      log.warn('Maintenance shortcut not registered', { shortcut: MAINTENANCE_SHORTCUT });
+    }
+  }
+
   // "Running but broken" — the screen state rides the 5-minute poll (HealthReporter),
   // and a beta build quits here when the production app is running on this PC.
   // 자동 점검 runs once a few minutes later (packaged builds; see SelfTestService).
@@ -414,6 +423,7 @@ app.on('before-quit', () => {
   try {
     // First: the windows are about to close, and that must not read as '화면 창 부족'.
     getContainer().screenState.stop();
+    globalShortcut.unregisterAll();
     getContainer().sync.stop();
     getContainer().weather.stop();
     getContainer().exchange.stop();

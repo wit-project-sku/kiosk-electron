@@ -13,6 +13,7 @@ vi.mock('@main/core/logger', () => ({
 }));
 
 const { keepKioskForeground } = await import('@main/windows/keepForeground');
+const { resetMaintenanceForTest, toggleMaintenance } = await import('@main/windows/maintenance');
 
 /** Enough of a BrowserWindow for keepKioskForeground. */
 function fakeWindow() {
@@ -25,6 +26,8 @@ function fakeWindow() {
     focus: vi.fn(),
     moveTop: vi.fn(),
     setAlwaysOnTop: vi.fn(),
+    hide: vi.fn(),
+    showInactive: vi.fn(),
   });
   return w;
 }
@@ -34,7 +37,10 @@ describe('keepKioskForeground', () => {
     vi.useFakeTimers();
     focused = null;
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    resetMaintenanceForTest();
+    vi.useRealTimers();
+  });
 
   it('touch window: topmost when shown, and takes focus back 1.5 s after another app took it', () => {
     const w = fakeWindow();
@@ -60,5 +66,27 @@ describe('keepKioskForeground', () => {
     expect(w.focus).not.toHaveBeenCalled();
     expect(w.moveTop).not.toHaveBeenCalled();
     w.emit('closed');
+  });
+
+  it('maintenance pause: windows hide and stay out of the way, then come back', () => {
+    const touch = fakeWindow();
+    const display = fakeWindow();
+    keepKioskForeground(touch as never, { reclaimFocus: true });
+    keepKioskForeground(display as never, { reclaimFocus: false });
+    toggleMaintenance();
+    expect(touch.hide).toHaveBeenCalled();
+    expect(display.hide).toHaveBeenCalled();
+    touch.setAlwaysOnTop.mockClear();
+    touch.emit('blur');
+    vi.advanceTimersByTime(5 * 60_000);
+    expect(touch.focus).not.toHaveBeenCalled();
+    expect(touch.setAlwaysOnTop).not.toHaveBeenCalledWith(true, 'screen-saver');
+    toggleMaintenance(); // technician presses it again
+    expect(touch.show).toHaveBeenCalled();
+    expect(touch.focus).toHaveBeenCalled();
+    expect(display.showInactive).toHaveBeenCalled();
+    expect(display.focus).not.toHaveBeenCalled();
+    touch.emit('closed');
+    display.emit('closed');
   });
 });

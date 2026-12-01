@@ -23,6 +23,7 @@ import { app, screen, type BrowserWindow } from 'electron';
 import { createLogger } from './logger';
 import { isBetaBuild } from './appIdentity';
 import { e2eForcesDisplayWindow } from './e2e';
+import { maintenancePaused } from '../windows/maintenance';
 import {
   PROBLEM_CONFIRM_MS,
   allKnown,
@@ -158,11 +159,12 @@ export class ScreenStateMonitor {
       windowsExpected: dual ? 2 : 1,
       displays,
       appInstances: this.appInstances,
-      foreground: this.foreground,
+      // During a maintenance pause the technician's programs are meant to be in front.
+      foreground: maintenancePaused(now) ? null : this.foreground,
       // Unknown until a probe succeeded (off-Windows, or the probe keeps failing).
       foregroundSec: !this.probed
         ? null
-        : this.foreignSince === null
+        : this.foreignSince === null || maintenancePaused(now)
           ? 0
           : (now - this.foreignSince) / 1000,
       rendererStaleSec: staleFrom === null ? 0 : (now - staleFrom) / 1000,
