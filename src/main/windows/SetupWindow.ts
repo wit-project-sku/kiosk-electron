@@ -34,7 +34,8 @@ export function createSetupWindow(kiosk: BrowserWindow | null): BrowserWindow {
     height,
     show: false,
     parent: kiosk ?? undefined,
-    alwaysOnTop: kiosk != null && !is.dev,
+    // Above the kiosk, which is always on top.
+    alwaysOnTop: kiosk != null,
     title: '키오스크 지점 설정',
     autoHideMenuBar: true,
     maximizable: false,

@@ -44,6 +44,7 @@ import type { CameraDeviceInfo, PhotoOption, PhotoWorkflowState } from '../types
 import type { SpotDiffRound } from '../types/spotDiff';
 import type { FootfallReport, FootfallRuntime, FootfallStats } from '../types/footfall';
 import type { AutoShotPlan, AutoShotRunRequest, AutoShotRunResult } from '../types/autoShot';
+import type { SelfTestCameraOutcome, SelfTestCameraPlan } from '../types/selfTest';
 import type { OutfitCatalogue } from '../types/outfit';
 import type {
   JejuCourse,
@@ -331,6 +332,11 @@ export interface KioskBridge {
   autoShot: {
     plan(): Promise<Result<AutoShotPlan>>;
     run(request: AutoShotRunRequest): Promise<Result<AutoShotRunResult>>;
+  };
+  /** 자동 점검 — whether the boot self-test wants a camera frame, and handing it over. */
+  selfTest: {
+    cameraPlan(): Promise<Result<SelfTestCameraPlan>>;
+    cameraResult(outcome: SelfTestCameraOutcome): Promise<Result<boolean>>;
   };
   footfall: {
     /** What to run, on which camera, and whether to run it at all right now. */

@@ -10,12 +10,17 @@
  *    W010 → W011, 롯데 W011·W012·W013 → W012·W013·W014. Kiosk 10 is now the
  *    HQ 1-monitor PC, not a site. Also moves a test kiosk's `previewSite`.
  *
+ *  - `testRigIdShift202611` — the 2026-11-30 renumber (V232 / prod V215_2): the
+ *    office test rig (HQ 2-monitor PC) W200 → W007. Its identity only — a
+ *    `previewSite` is always a venue, never W200.
+ *
  * They chain in order, so a machine provisioned before 2026-10-26 as the old
  * 유산본부 code (W008) ends at W011.
  */
 
 export const JEJU_ID_SHIFT_FLAG = 'jejuIdShift202610';
 export const V224_ID_SHIFT_FLAG = 'kioskIdShift202611';
+export const TEST_RIG_ID_SHIFT_FLAG = 'testRigIdShift202611';
 
 export const JEJU_ID_SHIFT: Readonly<Record<string, string>> = {
   W006: 'W008',
@@ -30,11 +35,16 @@ export const V224_ID_SHIFT: Readonly<Record<string, string>> = {
   W013: 'W014',
 };
 
+export const TEST_RIG_ID_SHIFT: Readonly<Record<string, string>> = {
+  W200: 'W007',
+};
+
 export interface StoredSite {
   kioskId: string;
   previewSite?: string;
   jejuShifted: boolean;
   v224Shifted: boolean;
+  testRigShifted: boolean;
 }
 
 /** What the stored config should become. `changed` lists the keys to write back. */
@@ -50,6 +60,9 @@ export function migrateStoredSite(stored: StoredSite): {
     kioskId = V224_ID_SHIFT[kioskId] ?? kioskId;
     if (previewSite) previewSite = V224_ID_SHIFT[previewSite] ?? previewSite;
   }
+  // Last: W007 is also a 제주 move SOURCE (old 여객터미널), so it must never be
+  // produced before the 제주 move has run.
+  if (!stored.testRigShifted) kioskId = TEST_RIG_ID_SHIFT[kioskId] ?? kioskId;
   const changed: Array<'kioskId' | 'previewSite'> = [];
   if (kioskId !== stored.kioskId) changed.push('kioskId');
   if (previewSite !== stored.previewSite) changed.push('previewSite');

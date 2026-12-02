@@ -89,6 +89,16 @@ export class UpdateCommandService {
   }
 
   /** Cancel the poll loop (called on app quit). */
+  /**
+   * Poll now instead of at the next interval — the screen monitor calls this when
+   * a problem appears, so the server hears of it in a minute, not five. The
+   * regular cadence restarts from here. No-op before start() or in a dev build.
+   */
+  pollSoon(): void {
+    if (!this.started || !app.isPackaged || this.polling) return;
+    this.arm(0);
+  }
+
   stop(): void {
     if (this.timer) {
       clearTimeout(this.timer);
@@ -174,7 +184,7 @@ export class UpdateCommandService {
     try {
       // The poll doubles as the liveness signal; the headers tell the server which
       // version runs here and how much memory the main process holds.
-      const res = await fetch(url, { signal: controller.signal, headers: this.health?.signalHeaders() });
+      const res = await fetch(url, { signal: controller.signal, headers: this.health?.pollSignalHeaders() });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as UpdateCommandPayload;
       if (this.failures > 0) {

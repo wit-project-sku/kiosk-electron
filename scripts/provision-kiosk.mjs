@@ -116,6 +116,7 @@ function main() {
     layout: layout ?? preset?.layout ?? 'INSADONG',
     jejuIdShift202610: true,
     kioskIdShift202611: true,
+    testRigIdShift202611: true,
   };
   if (shopId != null && Number.isFinite(shopId) && shopId > 0) {
     config.shopApiKioskId = shopId;

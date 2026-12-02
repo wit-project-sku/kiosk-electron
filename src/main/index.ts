@@ -9,7 +9,7 @@
  * checkpoint and close the database.
  */
 
-import { app, BrowserWindow, protocol } from 'electron';
+import { app, BrowserWindow, globalShortcut, protocol } from 'electron';
 import { optimizer } from '@electron-toolkit/utils';
 import { APP_NAME } from '@shared/constants';
 import { IpcEvents } from '@shared/ipc/channels';
@@ -24,13 +24,15 @@ import {
   APP_RESOURCE_SCHEME_PRIVILEGES,
   registerAppResourceProtocol,
 } from './core/appResourceProtocol';
-import { setupKioskPower } from './core/PowerManager';
+import { PowerScheduleSync } from './core/PowerScheduleSync';
 import { PaymentAgentManager } from './core/PaymentAgentManager';
 import { database } from './database/Database';
 import { appPaths } from './core/paths';
 import { kioskConfigStore } from './core/KioskConfigStore';
 import { createContainer, getContainer } from './container';
 import { WindowManager } from './windows/WindowManager';
+import { buildBootstrapData } from './bootstrap';
+import { MAINTENANCE_SHORTCUT, toggleMaintenance } from './windows/maintenance';
 import { languageStore } from './core/LanguageStore';
 import { registerIpcHandlers } from './ipc/registerIpc';
 import type { AppContainer } from './container';
@@ -103,6 +105,7 @@ applyE2EUserData();
 
 initLogger();
 const log = createLogger('main');
+let powerSchedule: PowerScheduleSync | null = null;
 log.info('App identity', identity);
 
 let windowManager: WindowManager | null = null;
@@ -178,12 +181,16 @@ async function bootstrap(): Promise<void> {
   }
 
   // Provision OS-level kiosk power behavior + auto-start on boot so the fleet
-  // self-heals without anyone running the .bat helpers. Osaek (W004) gets an
-  // 08:00 시작 / 22:00 종료 cycle; every other kiosk keeps the 02:00 reboot; the
-  // beta channel opts out of both and reboots once at 09:00.
+  // self-heals without anyone running the .bat helpers. The admin web's 운영 시간
+  // decide when the PC restarts or powers off; without them PowerManager keeps
+  // its built-in per-site schedule; beta boxes reboot once at 09:00.
   // Best-effort: never blocks or fails startup.
-  // Power schedule follows the machine's own identity, not the test rig's preview site.
-  if (!setupOnly) void setupKioskPower(container.kiosk.identityCode());
+  // Power schedule follows the machine's own identity, not the test rig's preview site,
+  // and the admin web's 운영 시간 when the server has them (core/PowerScheduleSync).
+  if (!setupOnly) {
+    powerSchedule = new PowerScheduleSync(container.kiosk);
+    powerSchedule.start();
+  }
 
   // Seed rarely-changing config and local content before windows open so the
   // renderer renders instantly from injected bootstrap data — no network, no spinners.
@@ -295,6 +302,29 @@ async function bootstrap(): Promise<void> {
   // is one, but the ordering should not depend on that) suppresses it. The
   // camera pipeline itself lives in the renderer; this half owns the counts.
   if (!setupOnly) container.footfall.start();
+
+  // 원격 작업용 점검 모드: the shortcut hides the kiosk for 15 minutes so a
+  // technician on TeamViewer can reach the PC (windows/maintenance.ts).
+  if (!setupOnly && app.isPackaged) {
+    if (!globalShortcut.register(MAINTENANCE_SHORTCUT, () => toggleMaintenance())) {
+      log.warn('Maintenance shortcut not registered', { shortcut: MAINTENANCE_SHORTCUT });
+    }
+  }
+
+  // "Running but broken" — the screen state rides the 5-minute poll (HealthReporter),
+  // and a beta build quits here when the production app is running on this PC.
+  // 자동 점검 runs once a few minutes later (packaged builds; see SelfTestService).
+  if (!setupOnly) {
+    const windows = windowManager;
+    container.screenState.start(
+      {
+        mainWindow: () => windows.getMainWindow(),
+        displayWindow: () => windows.getDisplayWindow(),
+      },
+      { onProblem: () => container.updateCommands.pollSoon() },
+    );
+    container.selfTest.start({ bootstrap: () => buildBootstrapData(container) });
+  }
   // Pushes the day's counts at 21:30 local. With no FOOTFALL_API_URL configured
   // it is a no-op that keeps the rows pending — pointing it at a real endpoint
   // later uploads the whole backlog on the first night.
@@ -396,6 +426,10 @@ app.on('before-quit', () => {
   markHealthCleanExit();
   paymentAgent.stop();
   try {
+    // First: the windows are about to close, and that must not read as '화면 창 부족'.
+    getContainer().screenState.stop();
+    globalShortcut.unregisterAll();
+    powerSchedule?.stop();
     getContainer().sync.stop();
     getContainer().weather.stop();
     getContainer().exchange.stop();

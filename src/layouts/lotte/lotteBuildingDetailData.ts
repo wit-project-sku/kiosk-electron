@@ -417,9 +417,9 @@ const STARCITY_INTRO: BuildingIntro = {
 const MALL_BODY =
   '글로벌 SPA 브랜드와 인기 맛집, 아쿠아리움, 시네마, 콘서트홀까지 다채로운 즐길 거리가 가득한 복합 쇼핑몰입니다.';
 
-/** By BuildingGuide.name (lotteBuildingData.ts) — the W012 guides only. */
+/** By BuildingGuide.name (lotteBuildingData.ts) — 잠실점 is '롯데백화점 잠실점' since 2026-12-02 (dev 923a6a9). */
 const DETAILS: Record<string, BuildingDetail> = {
-  롯데백화점: {
+  '롯데백화점 잠실점': {
     code: 'Dept',
     header: 'LOTTE DEPARTMENT STORE',
     title: '롯데백화점',

@@ -35,7 +35,7 @@ export type SetupSiteCode = KioskLocationCode | OfficePcCode;
 export interface SetupSite {
   code: SetupSiteCode;
   name: string;
-  /** An office PC (W006·W010·W200·W201): keeps its own number and previews any site (testRig.ts). */
+  /** An office PC (W006·W007·W010·W201): keeps its own number and previews any site (testRig.ts). */
   testRig: boolean;
 }
 

@@ -189,6 +189,10 @@ export const IpcChannels = {
   // 자동 촬영 — main says when, the touch-screen window captures the frame.
   AutoShotPlan: 'autoShot:plan',
   AutoShotRun: 'autoShot:run',
+
+  // 자동 점검 — the touch-screen window captures the camera frame for the boot self-test.
+  SelfTestCameraPlan: 'selfTest:cameraPlan',
+  SelfTestCameraResult: 'selfTest:cameraResult',
 } as const;
 
 export type IpcInvokeChannel = (typeof IpcChannels)[keyof typeof IpcChannels];

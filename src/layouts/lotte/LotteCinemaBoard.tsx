@@ -27,9 +27,12 @@ const HEADS: Record<(typeof COLUMNS)[number], { ko: string; en: string }> = {
 interface Props {
   controller: KioskController;
   lang: Lang;
+  /** 홈-W011 (8869:21862): the 공지 panel grows to 787, so the board sits at 754 (216 tall) and
+   *  더보기 at 996. Off for ♿ and the A-01 sites. */
+  tall?: boolean;
 }
 
-export function LotteCinemaBoard({ controller, lang }: Props): JSX.Element {
+export function LotteCinemaBoard({ controller, lang, tall = false }: Props): JSX.Element {
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const boardRef = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(() => new Date());
@@ -56,7 +59,7 @@ export function LotteCinemaBoard({ controller, lang }: Props): JSX.Element {
 
   return (
     <>
-      <div ref={boardRef} className={`${styles.board} ${lowReach ? styles.boardLow : ''}`} role="button" aria-label="상영 시간표" onClick={open}>
+      <div ref={boardRef} className={`${styles.board} ${lowReach ? styles.boardLow : tall ? styles.boardTall : ''}`} role="button" aria-label="상영 시간표" onClick={open}>
         <p className={styles.title}>{lt('MainButton_Cinema_Subtext', lang, { ko: '상영 시간표', en: 'Showtimes' })}</p>
         <div className={styles.rule} />
         {COLUMNS.map((key) => (
@@ -69,7 +72,7 @@ export function LotteCinemaBoard({ controller, lang }: Props): JSX.Element {
           </div>
         ))}
       </div>
-      <button type="button" className={`${styles.more} ${lowReach ? styles.moreLow : ''}`} onClick={open}>
+      <button type="button" className={`${styles.more} ${lowReach ? styles.moreLow : tall ? styles.moreTall : ''}`} onClick={open}>
         {lotteIconUrl('ico-more-tri') && (
           <img src={lotteIconUrl('ico-more-tri')} alt="" className={styles.chevron} draggable={false} />
         )}
