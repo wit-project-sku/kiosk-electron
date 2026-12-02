@@ -15,8 +15,12 @@ const log = createLogger('lotte-service');
 const REQUEST_TIMEOUT_MS = 8000;
 /** The server caches showtimes for a minute; asking more often only re-reads the same value. */
 const SHOWTIMES_MIN_REFETCH_MS = 60 * 1000;
-/** The kiosk numbers the 롯데 endpoints accept — anything else is a 400 (CINEMA4001 / STORY4002). */
-const LOTTE_KIOSKS = new Set([11, 12, 13]);
+/**
+ * The kiosk numbers the 롯데 endpoints accept — anything else is a 400 (CINEMA4001 / STORY4002 /
+ * LOTTEBUILDING4001). 12 월드몰 · 13 청량리 · 14 건대스타시티 since V224 (stage Swagger and calls,
+ * 2026-12-01; 11 is now 유산본부 and answers 400).
+ */
+const LOTTE_KIOSKS = new Set([12, 13, 14]);
 
 interface ApiEnvelope {
   success?: boolean;

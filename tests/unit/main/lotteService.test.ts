@@ -71,7 +71,7 @@ describe('LotteService', () => {
       .mockResolvedValueOnce(ok([{ id: 7, type: 'PHOTO', title: '생일', body: null, mediaUrl: 'https://x/y.webp', displayName: '닉', approvedAt: '2026-11-13T10:00:00' }]))
       .mockRejectedValueOnce(new Error('offline'));
     vi.stubGlobal('fetch', fetch);
-    const s = new LotteService(kiosk(11));
+    const s = new LotteService(kiosk(14));
     const first = await s.getStories();
     expect(first).toHaveLength(1);
     expect(await s.getStories()).toBe(first);
@@ -84,7 +84,7 @@ describe('LotteService', () => {
 
   it('reads the movie-share total, and 0 is a real value', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok({ totalSharedCount: 0 })));
-    expect(await new LotteService(kiosk(11)).getMovieShareSummary()).toEqual({ totalSharedCount: 0 });
+    expect(await new LotteService(kiosk(14)).getMovieShareSummary()).toEqual({ totalSharedCount: 0 });
   });
 
   it('returns null before any answer when the server errors', async () => {
@@ -92,14 +92,22 @@ describe('LotteService', () => {
       'fetch',
       vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: false, code: 'CINEMA5032' }), { status: 503 })),
     );
-    expect(await new LotteService(kiosk(11)).getShowtimes()).toBeNull();
+    expect(await new LotteService(kiosk(12)).getShowtimes()).toBeNull();
+  });
+
+  it('serves 12 · 13 · 14 and treats 11 (유산본부 since V224) as another venue', async () => {
+    const fetch = vi.fn().mockResolvedValue(ok({ totalSharedCount: 3 }));
+    vi.stubGlobal('fetch', fetch);
+    expect(await new LotteService(kiosk(11)).getMovieShareSummary()).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await new LotteService(kiosk(14)).getMovieShareSummary()).toEqual({ totalSharedCount: 3 });
   });
 });
 
 describe('screen adapters', () => {
   it('turns showtimes into the cinema screens\' shape', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(SHOWTIMES)));
-    const s = (await new LotteService(kiosk(11)).getShowtimes())!;
+    const s = (await new LotteService(kiosk(12)).getShowtimes())!;
     const [a, b] = toCinemaMovies(s, '2026-11-18');
     expect(a).toMatchObject({ title: '겨울의 왈츠', grade: '12', runtimeMin: 118 });
     expect(a!.sessions[0]).toEqual({ start: '16:00', end: '17:58', screen: '1관', format: '', seatsLeft: 88, seatsTotal: 120 });
@@ -110,7 +118,7 @@ describe('screen adapters', () => {
 
   it('drops sessions from another day (a stale answer after midnight)', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(SHOWTIMES)));
-    const s = (await new LotteService(kiosk(11)).getShowtimes())!;
+    const s = (await new LotteService(kiosk(12)).getShowtimes())!;
     expect(toCinemaMovies(s, '2026-11-19')).toEqual([]);
   });
 
