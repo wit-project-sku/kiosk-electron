@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const probe = vi.fn();
@@ -43,7 +44,7 @@ class FakeChild extends EventEmitter {
 type ExecCb = (err: Error | null, stdout: string) => void;
 const { PaymentAgentManager } = await import('@main/core/PaymentAgentManager');
 const START = { terminalId: '0000000001', centralBaseUrl: 'https://api.example.test' };
-const PID_FILE = '/ud/payment-agent/agent.pid';
+const PID_FILE = join('/ud', 'payment-agent', 'agent.pid'); // OS separators (CI is Windows)
 const OK = { state: 'ok', outboxPending: 0, deadLettered: 0 } as const;
 
 describe('PaymentAgentManager', () => {
