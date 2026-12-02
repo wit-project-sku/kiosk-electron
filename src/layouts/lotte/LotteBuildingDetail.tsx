@@ -13,6 +13,8 @@
  * GUI 19:1458 for 월드몰 · 롯데월드 · 타워) — a 4248 ~ 4480-tall page that scrolls under the 롯데
  * scroll bar; 뒤로 there returns to the 상세. Each page's tops and photo boxes are in its data.
  * The second (`opensFloors`) opens 층별안내 (LotteFloorGuide) on that building's plans.
+ *
+ * 음성 안내: lotte.building.detail · lotte.building.intro (key 2 reads the 소개 copy) · lotte.floors.
  */
 import { useEffect, useRef, useState } from 'react';
 import { useFitText } from '@layouts/components/fitText';
@@ -33,6 +35,7 @@ import {
 import { lt, ltLines } from './lotteText';
 import { useLotteNav } from './lotteNav';
 import { LotteBuilding } from './LotteBuilding';
+import { useVoiceIntro } from '../jeju/voice/intro';
 import { LotteScrollbar } from './LotteScrollbar';
 import { LotteFloorGuide } from './LotteFloorGuide';
 import { useFloorGuideUi } from './lotteFloorGuideData';
@@ -60,6 +63,11 @@ const PAGE_FOOT = 76;
 const ARTBOARD_HEIGHT = 3840;
 
 const ARTBOARD_WIDTH = 2160;
+
+/** 음성 안내 (Text-to-speech_Script): the intro of whichever page of the `building` route shows. */
+const VOICE_DETAIL = ['lotte.building.detail'] as const;
+const VOICE_INTRO = ['lotte.building.intro'] as const;
+const VOICE_FLOORS = ['lotte.floors'] as const;
 /** 소개 rows: the copy column's distance from the artboard's edge, and its line heights (CSS). */
 const FEATURE_GUTTER = 80;
 const EYEBROW_LINE = 58;
@@ -284,15 +292,20 @@ function IntroPage({
               draggable={false}
             />
           </div>
-          <p className={styles.introLead} style={{ top: intro.leadTop }}>
+          <p className={styles.introLead} style={{ top: intro.leadTop }} data-voice-more>
             {sayLines(introKey(detail.code, 'Lead'), lang, intro.lead).map((l) => (
               <span key={l}>{l}</span>
             ))}
           </p>
-          <p className={styles.introSectionTitle} style={{ top: intro.sectionTop }} ref={sectionTitleRef}>
+          <p
+            className={styles.introSectionTitle}
+            style={{ top: intro.sectionTop }}
+            ref={sectionTitleRef}
+            data-voice-more
+          >
             {say(introKey(detail.code, 'SectionTitle'), lang, intro.sectionTitle)}
           </p>
-          <p className={styles.introSectionBody} style={{ top: intro.bodyTop }}>
+          <p className={styles.introSectionBody} style={{ top: intro.bodyTop }} data-voice-more>
             {sayLines(introKey(detail.code, 'SectionBody'), lang, intro.sectionBody).map((l) => (
               <span key={l}>{l}</span>
             ))}
@@ -323,10 +336,18 @@ function IntroPage({
                   <span className={styles.featureEyebrow}>
                     {say(introKey(detail.code, `F${n}_Eyebrow`), lang, f.eyebrow)}
                   </span>
-                  <span className={styles.featureTitle} style={{ marginTop: f.tops[1] - f.tops[0] - EYEBROW_LINE }}>
+                  <span
+                    className={styles.featureTitle}
+                    style={{ marginTop: f.tops[1] - f.tops[0] - EYEBROW_LINE }}
+                    data-voice-more
+                  >
                     {say(introKey(detail.code, `F${n}_Title`), lang, f.title)}
                   </span>
-                  <span className={styles.featureDesc} style={{ marginTop: f.tops[2] - f.tops[1] - TITLE_LINE }}>
+                  <span
+                    className={styles.featureDesc}
+                    style={{ marginTop: f.tops[2] - f.tops[1] - TITLE_LINE }}
+                    data-voice-more
+                  >
                     {say(introKey(detail.code, `F${n}_Desc`), lang, f.desc)}
                   </span>
                 </div>
@@ -347,17 +368,29 @@ function IntroPage({
 /** The `building` screen: the new 건물 상세 (or its 소개 / 층별안내) when this building has one, else 건물 안내. */
 export function LotteBuildingScreen({ controller }: { controller: KioskController }): JSX.Element {
   const building = useLotteNav((s) => s.building);
-  const page = useLotteNav((s) => s.buildingPage);
-  const setPage = useLotteNav((s) => s.setBuildingPage);
   const guides = buildingGuides(controller.kioskId);
   const detail = buildingDetail((guides[building] ?? guides[0]!).name);
   if (!detail) return <LotteBuilding controller={controller} />;
+  return <BuildingPages controller={controller} detail={detail} />;
+}
+
+/**
+ * The 상세 and the pages it opens. They swap without a route change, so this one component, which
+ * stays mounted across them, declares the voice intro (a page mounting by itself would not be
+ * announced — see useVoiceIntro).
+ */
+function BuildingPages({ controller, detail }: { controller: KioskController; detail: BuildingDetail }): JSX.Element {
+  const page = useLotteNav((s) => s.buildingPage);
+  const setPage = useLotteNav((s) => s.setBuildingPage);
+  const showIntro = page === 'intro' && !!detail.intro;
+  const showFloors = page === 'floors' && !!detail.floors;
+  useVoiceIntro(showIntro ? VOICE_INTRO : showFloors ? VOICE_FLOORS : VOICE_DETAIL);
   const back = (): void => setPage('detail');
   if (page === 'intro' && detail.intro) {
     return <IntroPage controller={controller} detail={detail} intro={detail.intro} onBack={back} />;
   }
   if (page === 'floors' && detail.floors) {
-    return <LotteFloorGuide controller={controller} onBack={back} />;
+    return <LotteFloorGuide controller={controller} onBack={back} only={detail.floors} />;
   }
   return (
     <DetailPage

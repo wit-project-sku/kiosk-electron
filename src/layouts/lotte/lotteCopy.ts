@@ -45,10 +45,6 @@ export const COPY = {
 
   // ── 화장실 ──
   WC_Subtitle: L('층별 화장실을 확인하세요', 'Restrooms by floor.', '階ごとのトイレをご確認ください', '按楼层查看洗手间', 'Xem nhà vệ sinh theo tầng.', 'ดูห้องน้ำแต่ละชั้น', 'Туалеты по этажам.', 'Lihat toilet per lantai.'),
-  WC_Plan_Slot: L('{place} 도면 자리', '{place} floor plan', '{place} フロアマップ', '{place} 楼层平面图', 'Sơ đồ tầng {place}', 'แผนผังชั้น {place}', 'План этажа: {place}', 'Denah lantai {place}'),
-  WC_Preparing: L('층별 화장실 위치를 준비 중입니다', 'Restroom locations are being prepared.', 'トイレの位置情報は準備中です', '洗手间位置信息正在准备中', 'Vị trí nhà vệ sinh đang được cập nhật.', 'กำลังเตรียมข้อมูลตำแหน่งห้องน้ำ', 'Расположение туалетов скоро появится.', 'Lokasi toilet sedang disiapkan.'),
-  WC_AskDesk: L('{place}에 문의해 주세요', 'Please ask at {place}.', '{place}にお問い合わせください', '请咨询{place}', 'Vui lòng hỏi tại {place}.', 'โปรดสอบถามที่ {place}', 'Обратитесь: {place}.', 'Silakan tanyakan di {place}.'),
-  WC_AskStaff: L('가까운 직원에게 문의해 주세요', 'Please ask a nearby staff member.', 'お近くのスタッフにお尋ねください', '请咨询附近的工作人员', 'Vui lòng hỏi nhân viên gần nhất.', 'โปรดสอบถามพนักงานที่อยู่ใกล้', 'Обратитесь к ближайшему сотруднику.', 'Silakan tanyakan petugas terdekat.'),
 
   // ── 롯데 이벤트 · 여기는 롯데 ──
   Event_Subtitle: L('진행 중인 행사와 혜택을 확인하세요', 'See current events and offers.', '開催中のイベントと特典をご確認ください', '查看正在进行的活动和优惠', 'Xem sự kiện và ưu đãi đang diễn ra.', 'ดูกิจกรรมและสิทธิพิเศษที่กำลังจัด', 'Текущие события и предложения.', 'Lihat acara dan promo yang sedang berlangsung.'),
