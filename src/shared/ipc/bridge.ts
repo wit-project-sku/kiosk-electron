@@ -60,6 +60,7 @@ import type { WeatherPlayKey } from '../config/weatherVideo';
 import type { KioskLocationCode } from '../config/kioskLocations';
 import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
+import type { DonationGetRequest, DonationPhoto, DonationSubmitRequest } from '../types/donation';
 import type { VideoEntry, VideoFilesBySet } from '../types/subtitle';
 import type { Shop } from '../types/shop';
 import type { Attraction } from '../types/attraction';
@@ -369,6 +370,15 @@ export interface KioskBridge {
     getFloorGuide(): Promise<Result<LotteFloorGuide[] | null>>;
     /** Each building's 핫스팟 (건물 상세's 지금 가장 인기있는 곳은?). */
     getBuildings(): Promise<Result<LotteBuildingHotspots[] | null>>;
+  };
+  /** 기부 — the admin-be donation API, called from main (the screens never fetch). */
+  donations: {
+    /** A read on the allow list (campaigns · schools · payment history · outfits). */
+    get(request: DonationGetRequest): Promise<Result<unknown>>;
+    /** Save the donation after payment (data + optional photo). */
+    submit(request: DonationSubmitRequest): Promise<Result<unknown>>;
+    /** Upload a photo for the phone QR; resolves to an absolute URL. */
+    uploadPhoto(photo: DonationPhoto): Promise<Result<string>>;
   };
   /**
    * Local display-scaling controls for the operator window. These act on the

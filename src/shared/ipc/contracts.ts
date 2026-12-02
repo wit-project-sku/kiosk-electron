@@ -47,6 +47,7 @@ import type { WeatherPlayKey } from '../config/weatherVideo';
 import type { KioskLocationCode } from '../config/kioskLocations';
 import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
+import type { DonationGetRequest, DonationPhoto, DonationSubmitRequest } from '../types/donation';
 import type { VideoEntry, VideoFilesBySet } from '../types/subtitle';
 import type { Shop } from '../types/shop';
 import type { Attraction } from '../types/attraction';
@@ -506,6 +507,21 @@ export interface IpcContract {
   [IpcChannels.LotteBuildingsGet]: {
     request: void;
     response: Result<LotteBuildingHotspots[] | null>;
+  };
+  /** 기부 — a read from the donation API; `data` of the server envelope. */
+  [IpcChannels.DonationsGet]: {
+    request: DonationGetRequest;
+    response: Result<unknown>;
+  };
+  /** 기부 — save the donation after payment; the saved record, or null if already saved. */
+  [IpcChannels.DonationsSubmit]: {
+    request: DonationSubmitRequest;
+    response: Result<unknown>;
+  };
+  /** 기부 — upload a photo for the phone QR; an absolute URL. */
+  [IpcChannels.DonationsUploadPhoto]: {
+    request: DonationPhoto;
+    response: Result<string>;
   };
 
   /**

@@ -44,6 +44,7 @@ import { SubtitleService } from './services/SubtitleService';
 import { EventsService } from './services/EventsService';
 import { TrafficService } from './services/TrafficService';
 import { LotteService } from './services/LotteService';
+import { DonationService } from './services/DonationService';
 import { SyncService } from './services/sync/SyncService';
 import { CameraService } from './services/camera/CameraService';
 import { CaptureService } from './services/camera/CaptureService';
@@ -116,6 +117,8 @@ export interface AppContainer {
   /** 화성휴게소 도로교통상황 — live, last good value kept. */
   traffic: TrafficService;
   lotte: LotteService;
+  /** 기부 — admin-be donation API for the in-app donation screens. */
+  donations: DonationService;
   updater: UpdateService;
   updateCommands: UpdateCommandService;
   health: HealthReporter;
@@ -296,6 +299,7 @@ export function createContainer(): AppContainer {
     events,
     traffic,
     lotte,
+    donations: new DonationService(),
     updater,
     updateCommands,
     health,
