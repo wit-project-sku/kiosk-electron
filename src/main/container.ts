@@ -52,6 +52,7 @@ import { GoogleDriveService } from './services/drive/GoogleDriveService';
 import { PhotoGenerationService } from './services/photo/PhotoGenerationService';
 import { ImageHostService } from './services/photo/ImageHostService';
 import { PhotoWorkflowService } from './services/photo/PhotoWorkflowService';
+import { AutoShotService } from './services/photo/AutoShotService';
 import { PhotoArchiveService } from './services/photoArchive/PhotoArchiveService';
 import type { ShotLedger } from './services/shotLedger/ShotLedger';
 import { SqliteShotLedger } from './services/shotLedger/SqliteShotLedger';
@@ -59,6 +60,8 @@ import { MotionGameService } from './services/motion/MotionGameService';
 import { FootfallService } from './services/footfall/FootfallService';
 import { FootfallUploader } from './services/footfall/FootfallUploader';
 import { HeightService } from './services/height/HeightService';
+import { ScreenStateMonitor } from './core/ScreenStateMonitor';
+import { SelfTestService } from './services/selfTest/SelfTestService';
 import { ZedSidecarManager } from './core/ZedSidecarManager';
 import { appPaths } from './core/paths';
 import { createLogger } from './core/logger';
@@ -118,10 +121,16 @@ export interface AppContainer {
   health: HealthReporter;
   /** 유동인구 — anonymous passer-by counting (camera pipeline lives in the renderer). */
   footfall: FootfallService;
+  /** 자동 촬영 — the daily minimum at venues that have one. */
+  autoShot: AutoShotService;
   /** Nightly 21:30 push of the day's 유동인구 counts. */
   footfallUploader: FootfallUploader;
   /** 키 측정 — anonymous ZED height analytics, 제주 only. Inert everywhere else. */
   height: HeightService;
+  /** "Running but broken" — windows, apps, foreground, frozen screen (5-minute poll headers). */
+  screenState: ScreenStateMonitor;
+  /** 자동 점검 — the one self-check after the app starts. */
+  selfTest: SelfTestService;
 }
 
 let container: AppContainer | null = null;
@@ -201,7 +210,7 @@ export function createContainer(): AppContainer {
   // the capture flow itself, so nothing above needs to know it exists.
   const photoArchive = new PhotoArchiveService({
     store: new PhotoArchiveRepository(database),
-    // The machine's own id, not the preview site's: the W200 test rig must stay
+    // The machine's own id, not the preview site's: the W007 test rig must stay
     // 200 (excluded by the server) instead of archiving as the venue it previews.
     kioskNum: () => kiosk.identityNum(),
     photoDir: () => appPaths.generated,
@@ -212,6 +221,7 @@ export function createContainer(): AppContainer {
   // open the camera. Subscribing here rather than editing those services keeps
   // the capture pipeline unaware that anything else wants the device.
   const footfall = new FootfallService(footfallRepo, kiosk, camera);
+  const autoShot = new AutoShotService(kiosk, stats, photoGeneration, photoWorkflow);
   photoWorkflow.subscribe((state) => footfall.onPhotoWorkflowChanged(state));
   display.subscribe((state) => footfall.onDisplayStateChanged(state));
   const footfallUploader = new FootfallUploader(footfallRepo, kiosk, footfall);
@@ -238,6 +248,8 @@ export function createContainer(): AppContainer {
   // in the container literal below.
   const updater = new UpdateService();
   const health = new HealthReporter(kiosk);
+  const screenState = new ScreenStateMonitor();
+  health.setScreenSource((consume) => screenState.snapshot(consume));
   const updateCommands = new UpdateCommandService(updater, kiosk, health);
 
   const sync = new SyncService(syncRepo, analyticsRepo, failedRequests, cache, photoGeneration);
@@ -288,8 +300,11 @@ export function createContainer(): AppContainer {
     updateCommands,
     health,
     footfall,
+    autoShot,
     footfallUploader,
     height,
+    screenState,
+    selfTest: new SelfTestService(kiosk, health, screenState, buttons, outfits, height),
   };
 
   return container;

@@ -1,4 +1,4 @@
-// 롯데 home (W011~W013): the 화면정의서 (2026-11-13) home, and every destination opens.
+// 롯데 home (W012~W014): the 화면정의서 (2026-11-13) home, and every destination opens.
 // Set LOTTE_SHOTS_DIR to also save a screenshot of each screen for review.
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -43,7 +43,10 @@ const home = async (main: Page): Promise<void> => {
 };
 
 test('home draws the 화면정의서 rows and each destination opens', async () => {
-  const kiosk = await launchKiosk({ site: 'W011', apiBase: api.url });
+  // Walks every destination: on the Windows CI runner each click takes ~8 s (2026-11-30 trace),
+  // which outruns the default 90 s.
+  test.slow();
+  const kiosk = await launchKiosk({ site: 'W012', apiBase: api.url });
   try {
     const { main } = kiosk;
     // A-01 (2026-11-13): 3 cards · 롯데시네마 · 영화 나눔 · 뭐먹지 · 뭐사지 · 3 cards · 건물 단추.
@@ -68,7 +71,7 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
       await expect(main.getByText(label, { exact: true })).toHaveCount(0);
     }
     // Building_Btn_*@W011 rows of the 롯데 sheet.
-    for (const b of ['롯데월드', '롯데백화점', '롯데월드타워', '롯데월드몰']) {
+    for (const b of ['롯데월드', '롯데백화점 잠실점', '롯데월드타워', '롯데월드몰']) {
       await expect(main.getByRole('button', { name: `${b} ›` })).toBeVisible();
     }
     // The third row is three buttons of one width.
@@ -109,7 +112,8 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await expect(main.getByText('상영관 입장', { exact: true })).toBeVisible();
     await shot(main, 'course-result');
     await main.getByRole('button', { name: '다시 고르기' }).click();
-    await expect(main.getByText('보실 영화와 시간', { exact: true })).toBeVisible();
+    // Course_PickMovie — the 롯데 sheet copy (2026-11-29 sync).
+    await expect(main.getByText('영화 · 회차 선택', { exact: true })).toBeVisible();
     await home(main);
 
     await open('영화 나눔', '영화 나눔', 'movie-share');
@@ -177,8 +181,8 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
   }
 });
 
-test('a department store lists its own shops and has no restroom data to guess from', async () => {
-  const kiosk = await launchKiosk({ site: 'W012', apiBase: api.url });
+test('a department store lists its own shops and its own facilities', async () => {
+  const kiosk = await launchKiosk({ site: 'W013', apiBase: api.url });
   try {
     const { main } = kiosk;
     await expect(main.getByText('오늘의 사연', { exact: true })).toBeVisible({ timeout: 30_000 });
@@ -193,7 +197,9 @@ test('a department store lists its own shops and has no restroom data to guess f
     await shot(main, 'w012-hotspots');
     await home(main);
     await main.getByRole('button', { name: '화장실' }).click();
-    await expect(main.getByText('층별 화장실 위치를 준비 중입니다')).toBeVisible();
+    // 청량리 has its own facility rows now (building guide data): its chip, its floors, no plan yet.
+    await expect(main.getByRole('button', { name: '청량리점', exact: true })).toBeVisible();
+    await expect(main.getByText('층 도면은 준비 중입니다')).toBeVisible();
     await shot(main, 'w012-restroom');
     await home(main);
     await main.getByText("'롯데' 뭐사지", { exact: true }).click();

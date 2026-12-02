@@ -123,17 +123,30 @@ function shotV2Data(body: ShotBody, measurement: ShotMeasurement | null): ShotV2
   };
 }
 
-/** The plain shot record of a ledger row. A composite that never finished counts as failed. */
+/**
+ * The plain shot record of a ledger row. A composite that never finished counts as failed.
+ * The 배경 and AR failure fields are added only when there is a value — older
+ * rows and plain shots send exactly the body they always did.
+ */
 function bodyOf(row: ShotRow): ShotBody {
-  return {
+  const isSuccess = row.isSuccess ?? false;
+  const body: ShotBody = {
     kioskId: row.kioskId,
     shotAt: row.shotAt,
-    isSuccess: row.isSuccess ?? false,
+    isSuccess,
     shotType: row.shotType,
     outfitCode: row.outfitCode,
     eventId: row.eventId,
     language: row.language,
   };
+  if (row.backgroundId !== null) body.backgroundId = row.backgroundId;
+  if (row.autoShot) body.autoShot = true;
+  if (!isSuccess && row.arFailure) {
+    body.arErrorKind = row.arFailure.kind;
+    if (row.arFailure.status !== null) body.arErrorStatus = row.arFailure.status;
+    if (row.arFailure.message) body.arErrorMessage = row.arFailure.message;
+  }
+  return body;
 }
 
 /** Server caps each sync batch at 1000 items (over → 400). */
@@ -239,7 +252,7 @@ export class StatsService {
     return process.env['STATS_SHOTS_V2_URL'] ?? `${witteriaApiBase()}/api/stats/shots/measurement`;
   }
 
-  /** 제주 (W008–W010) and 롯데 (W011–W013) carry the ZED; every other venue stays on v1. */
+  /** 제주 (W008/W009/W011) and 롯데 (W012–W014) carry the ZED; every other venue stays on v1. */
   private usesShotsV2(): boolean {
     return usesHeightMeasurement(this.kiosk.getConfig().layout);
   }
@@ -283,6 +296,21 @@ export class StatsService {
   }
 
   /**
+   * Shots this PC has recorded since `since` (epoch ms) — visitor and 자동 촬영
+   * alike, finished or not. The 자동 촬영 schedule counts the day with it.
+   */
+  shotsSince(since: number): number {
+    try {
+      return this.ledger.countSince(since);
+    } catch (error) {
+      // Unknown means "do not add shots": a broken count must never make the
+      // kiosk shoot on its own.
+      log.warn('Could not count the ledger', error);
+      return Number.POSITIVE_INFINITY;
+    }
+  }
+
+  /**
    * The original capture is on disk: write the shot to the ledger BEFORE the
    * composite starts, so an app that quits mid-composite still leaves a record.
    * Never throws — the capture flow must not notice the ledger.
@@ -312,6 +340,9 @@ export class StatsService {
     let row: ShotRow = {
       ...(existing ?? this.newRow(eventId, input, input.isSuccess, 'pending')),
       isSuccess: input.isSuccess,
+      backgroundId: input.backgroundId ?? existing?.backgroundId ?? null,
+      arFailure: input.isSuccess ? null : (input.arFailure ?? null),
+      autoShot: input.autoShot ?? existing?.autoShot ?? false,
       state: 'pending',
       photoPath: input.photoPath ?? existing?.photoPath ?? null,
       nextAttemptAt: this.now(),
@@ -351,6 +382,9 @@ export class StatsService {
       shotType: input.shotType ?? null,
       outfitCode: input.outfitCode,
       language: input.language ?? null,
+      backgroundId: input.backgroundId ?? null,
+      arFailure: null,
+      autoShot: input.autoShot ?? false,
       photoPath: input.photoPath ?? null,
       v2Data: null,
       state,

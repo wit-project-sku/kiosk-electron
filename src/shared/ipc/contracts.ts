@@ -77,6 +77,8 @@ import type {
   FootfallRuntime,
   FootfallStats,
 } from '../types/footfall';
+import type { AutoShotPlan, AutoShotRunRequest, AutoShotRunResult } from '../types/autoShot';
+import type { SelfTestCameraOutcome, SelfTestCameraPlan } from '../types/selfTest';
 
 /** Request payload for importing one or more image files. */
 export interface ImportImagesRequest {
@@ -530,6 +532,22 @@ export interface IpcContract {
     response: Result<boolean>;
   };
 
+  [IpcChannels.AutoShotPlan]: {
+    request: void;
+    response: Result<AutoShotPlan>;
+  };
+  [IpcChannels.AutoShotRun]: {
+    request: AutoShotRunRequest;
+    response: Result<AutoShotRunResult>;
+  };
+  [IpcChannels.SelfTestCameraPlan]: {
+    request: void;
+    response: Result<SelfTestCameraPlan>;
+  };
+  [IpcChannels.SelfTestCameraResult]: {
+    request: SelfTestCameraOutcome;
+    response: Result<boolean>;
+  };
   [IpcChannels.FootfallGetRuntime]: {
     request: void;
     response: Result<FootfallRuntime>;
