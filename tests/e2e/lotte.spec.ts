@@ -145,11 +145,18 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await expect(main.getByRole('heading', { name: '화장실' })).toBeVisible();
     await home(main);
 
-    // A-06: the tile and the strip's 더보기 both open the timetable.
+    // A-06: the tile and the strip's 더보기 both open the timetable (상영관 안내); the other tab is
+    // 롯데시네마의 모든 것, whose hall carousel steps with ›.
     await main.getByText('롯데시네마', { exact: true }).first().click();
     await expect(main.getByRole('heading', { name: '롯데시네마' })).toBeVisible();
     await expect(main.getByText('롯데시네마 월드타워')).toBeVisible();
     await shot(main, 'cinema');
+    await main.getByRole('button', { name: '롯데시네마의 모든 것', exact: true }).click();
+    await expect(main.getByText('영화 그 이상의 즐거움', { exact: true })).toBeVisible();
+    await expect(main.getByText('샤롯데', { exact: true })).toBeVisible();
+    await main.getByRole('button', { name: '다음 상영관' }).click();
+    await expect(main.getByText('광음시네마', { exact: true })).toBeVisible();
+    await shot(main, 'cinema-about');
     await home(main);
     await main.getByRole('button', { name: '상영 정보 더보기' }).click();
     await expect(main.getByText('롯데시네마 월드타워')).toBeVisible();

@@ -1,0 +1,12 @@
+/*
+ * 롯데시네마's two tabs (Figma A-06 상영시간표 2026-12-02, 27:269 · 27:387 · 27:470): the shared
+ * LotteTabRow at y570 — right under the title-only header — as two 900 × 170 pills, gap 20.
+ * (Element + class, so these outrank the row's own single-class rules.)
+ */
+div.tabs { justify-content: flex-start; gap: 20px; }
+div.tabs > button { flex: 1 1 0; width: auto; }
+/* Not under ♿, where the row stays at the foot (LotteTabRow .tabsLow). */
+div.tabsTop { top: 570px; }
+
+/* 상영관 안내: the timetable from under the tabs (the panel's 850) to y3700, as before. */
+div.body { top: 850px; height: 2850px; }

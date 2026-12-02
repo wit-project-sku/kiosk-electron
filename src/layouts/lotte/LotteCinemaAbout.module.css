@@ -1,0 +1,84 @@
+/*
+ * 롯데시네마의 모든 것 (Figma A-06 상영시간표 27:241 · 27:369 · 27:442) — the white panel under
+ * the tab row, 1816 × 2796 from y850 (drawn at the body column, 1820). Children sit at the
+ * frames' artboard tops minus 850, centred on the panel.
+ */
+.scroll {
+  position: absolute;
+  left: 170px;
+  top: 850px;
+  width: 1820px;
+  height: 2796px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  font-family: var(--kiosk-font, 'Pretendard', 'Noto Sans KR', sans-serif);
+  color: #000;
+}
+.scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* ♿: under the header (ends 846) to 40 above the tab row at the foot (3600) — the panel scrolls. */
+.scrollLow { top: 846px; height: 2714px; }
+
+.panel {
+  position: relative;
+  width: 1820px;
+  height: 2796px;
+  border-radius: 40px;
+  background: #fff;
+}
+
+.title,
+.lead,
+.caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+/* 영화 그 이상의 즐거움 · 취향에 따라 즐기는 특별한 영화 경험 — Pretendard Bold 78 / 101.4, −3. */
+.title { font-size: 78px; font-weight: 700; line-height: 101.4px; letter-spacing: -3px; }
+/* Their lines — Light 32 / 46, −3. */
+.lead { font-size: 32px; font-weight: 300; line-height: 46px; letter-spacing: -3px; }
+/* The hall's name under the carousel — Medium 60 / 101.4, −2. */
+.caption { font-size: 60px; font-weight: 500; line-height: 101.4px; letter-spacing: -2px; }
+
+.photo {
+  position: absolute;
+  left: 50%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+.lobby { border-radius: 40px; }
+/* The carousel's photo takes the swipe; a new hall fades in. */
+.hall {
+  border-radius: 30px;
+  pointer-events: auto;
+  touch-action: pan-y;
+  user-select: none;
+  animation: hallIn 0.35s ease-out;
+}
+@keyframes hallIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ‹ › — the header's back art (hdr-back, 175 drawn at 103), the right one mirrored; y2902. */
+.arrow {
+  position: absolute;
+  top: 2052px;
+  width: 103px;
+  height: 103px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.arrow img { display: block; width: 103px; height: 103px; pointer-events: none; }
+.arrow:active { transform: scale(0.94); }
+.arrowPrev { left: 0; }
+.arrowNext { right: 0; }
+.arrowNext img { transform: scaleX(-1); }
