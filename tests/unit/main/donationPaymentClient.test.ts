@@ -41,16 +41,14 @@ describe('paymentAgentBase', () => {
 
 describe('DonationPaymentClient.pay', () => {
   it('posts the request to the agent and answers ok', async () => {
-    const fetch = vi
-      .fn()
-      .mockResolvedValue(
-        json({
-          success: true,
-          code: 200,
-          message: '기부 결제 성공',
-          data: { message: '기부 결제 성공' },
-        }),
-      );
+    const fetch = vi.fn().mockResolvedValue(
+      json({
+        success: true,
+        code: 200,
+        message: '기부 결제 성공',
+        data: { message: '기부 결제 성공' },
+      }),
+    );
     vi.stubGlobal('fetch', fetch);
 
     await expect(new DonationPaymentClient().pay(request)).resolves.toEqual({
@@ -59,7 +57,6 @@ describe('DonationPaymentClient.pay', () => {
     });
     const [url, init] = firstCall(fetch);
     expect(url).toBe(`${paymentAgentBase()}/api/donations/payments`);
-    expect(url.startsWith(paymentAgentBase())).toBe(true);
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body as string)).toEqual(request);
   });
@@ -118,15 +115,16 @@ describe('DonationPaymentClient.pay', () => {
     await expect(new DonationPaymentClient().pay(request)).resolves.toEqual({ kind: 'connection' });
   });
 
-  it('answers timeout after 180 s and aborts the request', async () => {
+  it('answers timeout after 210 s, aborts the request and cancels the terminal', async () => {
     vi.useFakeTimers();
     let signal: AbortSignal | undefined;
+    const fetch = vi.fn();
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockImplementation(
+      fetch.mockImplementation(
         (_url: string, init: RequestInit) =>
           new Promise((_resolve, reject) => {
-            signal = init.signal ?? undefined;
+            signal ??= init.signal ?? undefined; // the pay request, not the cancel after it
             signal?.addEventListener('abort', () =>
               reject(new DOMException('aborted', 'AbortError')),
             );
@@ -141,7 +139,45 @@ describe('DonationPaymentClient.pay', () => {
 
     await expect(answer).resolves.toEqual({ kind: 'timeout' });
     expect(signal?.aborted).toBe(true);
-    expect(DONATION_PAYMENT_TIMEOUT_MS).toBe(180_000);
+    const calls = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls as [
+      string,
+      RequestInit,
+    ][];
+    expect(calls[1]?.[0]).toBe(`${paymentAgentBase()}/api/donations/payments/cancel-pending`);
+    expect(JSON.parse(calls[1]?.[1].body as string)).toEqual({ merchantUid: request.merchantUid });
+    expect(DONATION_PAYMENT_TIMEOUT_MS).toBe(210_000);
+    // Outlasts the agent's 180 s terminal window + 10 s central prepare.
+    expect(DONATION_PAYMENT_TIMEOUT_MS).toBeGreaterThan(190_000);
+  });
+
+  it.each([
+    ['an empty 200', () => new Response('', { status: 200 })],
+    ['a JSON 200 without success', () => json({})],
+    ['a JSON 200 from another program', () => json({ status: 'ok' })],
+  ])('never reports %s as paid', async (_name, make) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(make()));
+
+    await expect(new DonationPaymentClient().pay(request)).resolves.toEqual({ kind: 'connection' });
+  });
+
+  it('answers connection when the body cannot be read after the status', async () => {
+    const res = new Response('x', { status: 200 });
+    vi.spyOn(res, 'text').mockRejectedValue(new Error('socket hang up'));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(res));
+
+    await expect(new DonationPaymentClient().pay(request)).resolves.toEqual({ kind: 'connection' });
+  });
+
+  it('answers declined on a 5xx without an errorCode', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(json({ success: false, message: '오류' }, 500)),
+    );
+
+    await expect(new DonationPaymentClient().pay(request)).resolves.toEqual({
+      kind: 'declined',
+      message: '오류',
+    });
   });
 
   it("answers timeout on the agent's own terminal timeout", async () => {

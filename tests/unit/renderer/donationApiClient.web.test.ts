@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, apiGet, toPage } from '@renderer/features/donation/api/client';
-import { fetchCampaignsPage } from '@renderer/features/donation/api/campaigns';
+import { fetchCampaignById, fetchCampaignsPage } from '@renderer/features/donation/api/campaigns';
 import { fetchSchoolsPage } from '@renderer/features/donation/api/schools';
 import { submitDonation } from '@renderer/features/donation/api/submitDonation';
 import {
@@ -66,6 +66,16 @@ describe('list answers are cleaned at the door', () => {
     stubDonations({ get: vi.fn().mockResolvedValue({ ok: true, value: { content: null } }) });
 
     await expect(fetchSchoolsPage()).resolves.toMatchObject({ content: [] });
+  });
+
+  it('drops null rows instead of failing the list', () => {
+    expect(toPage({ content: [1, null, 2] as unknown as number[] }).content).toEqual([1, 2]);
+  });
+
+  it('a missing campaign is an ApiError, not a crash', async () => {
+    stubDonations({ get: vi.fn().mockResolvedValue({ ok: true, value: null }) });
+
+    await expect(fetchCampaignById(9)).rejects.toBeInstanceOf(ApiError);
   });
 
   it('keeps a real page as it is', () => {
@@ -153,6 +163,12 @@ describe('dataUrlToPhoto', () => {
     const photo = dataUrlToPhoto(`data:image/jpeg;base64,${btoa('\xff\xd8\xff')}`);
     expect(photo?.mime).toBe('image/jpeg');
     expect(Array.from(photo?.bytes ?? [])).toEqual([0xff, 0xd8, 0xff]);
+  });
+
+  it('decodes a percent-encoded data: URL byte for byte', () => {
+    expect(Array.from(dataUrlToPhoto('data:image/jpeg,%FF%D8a')?.bytes ?? [])).toEqual([
+      0xff, 0xd8, 0x61,
+    ]);
   });
 
   it.each([null, '', 'https://example.com/a.jpg', 'blob:abc', 'data:image/jpeg;base64,'])(

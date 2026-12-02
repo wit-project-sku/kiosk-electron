@@ -1,4 +1,4 @@
-import { apiGet, toPage } from './client';
+import { ApiError, apiGet, toPage } from './client';
 import type { CampaignDto, CampaignListParams, PaginatedData } from './types';
 import type { Campaign } from '../types';
 
@@ -74,6 +74,7 @@ export async function fetchCampaignsPage(
 }
 
 export async function fetchCampaignById(id: string | number): Promise<Campaign> {
-  const data = await apiGet<CampaignDto>(`${CAMPAIGNS_PATH}/${id}`);
+  const data = await apiGet<CampaignDto | null>(`${CAMPAIGNS_PATH}/${id}`);
+  if (!data || typeof data !== 'object') throw new ApiError('campaign not found');
   return mapCampaignDto(data);
 }

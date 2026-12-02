@@ -42,3 +42,8 @@ export function setKioskBridge(bridge: KioskBridge | null): void {
 export function getKioskBridge(): KioskBridge | null {
   return current;
 }
+
+/** Clear the bridge only if it is still `bridge` (an unmount must not clear a newer one). */
+export function clearKioskBridge(bridge: KioskBridge): void {
+  if (current === bridge) current = null;
+}
