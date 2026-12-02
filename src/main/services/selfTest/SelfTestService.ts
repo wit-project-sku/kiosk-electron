@@ -16,14 +16,14 @@
  *                       like a 혼자찍기 — the result is thrown away: never saved,
  *                       uploaded, counted as a shot or reported as an AR failure
  *   HEIGHT              제주 ZED sidecar up and calibrated (only where enabled)
- *   PAYMENT             the card-terminal agent answers on 127.0.0.1:8080 (venues with one)
+ *   PAYMENT             the card-payment agent answers /health on 127.0.0.1:8080 (venues
+ *                       with a terminal; office PCs with testRigPayment) — embedded or not
  *
  * Runs on packaged builds only (KIOSK_SELF_TEST=force for a dev run, =off to
  * disable), and at most once an hour so a crash-restart loop cannot flood the room.
  */
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { createConnection } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { app, type BrowserWindow } from 'electron';
@@ -38,6 +38,8 @@ import { getKioskLocation } from '@shared/config/kioskLocations';
 import type { KioskId } from '@shared/types/kiosk';
 import { isOfficePc } from '@shared/config/testRig';
 import { createLogger } from '@main/core/logger';
+import { paymentAgentManager } from '@main/core/PaymentAgentManager';
+import { paymentSelfTestItem, probePaymentAgent } from '@main/core/paymentAgentProbe';
 import { witteriaApiBase } from '@main/core/apiBase';
 import { isoLocal, serverChannel } from '@main/core/healthReport';
 import { resolveUpdateChannel } from '@main/updater/updateChannel';
@@ -75,7 +77,8 @@ const CAMERA_PLAN = { idleMs: 30_000, retryEveryMs: 30_000, giveUpAfterMs: 10 * 
 /** The touch-screen window answers within its give-up time; this is the backstop. */
 const CAMERA_WAIT_MS = CAMERA_PLAN.giveUpAfterMs + 2 * 60_000;
 const AR_TIMEOUT_MS = 3 * 60_000;
-const PAYMENT_AGENT = { host: '127.0.0.1', port: 8080 } as const;
+const PAYMENT_RETRIES = 2;
+const PAYMENT_RETRY_MS = 10_000;
 const REPORT_RETRIES = 3;
 const REPORT_RETRY_MS = 2 * 60_000;
 
@@ -315,25 +318,26 @@ export class SelfTestService {
     };
   }
 
-  /** Venues with a card terminal: the external payment agent must accept a connection. */
+  /**
+   * Venues with a card terminal (and office PCs testing payment): the payment
+   * agent must answer `/health` on 127.0.0.1:8080 — embedded or the separate
+   * program. Retried for ~20 s so an embedded agent that is (re)starting is not
+   * reported as down; the message says which case it is (paymentAgentProbe).
+   */
   private async checkPayment(): Promise<SelfTestItem | null> {
-    const identity = this.kiosk.identityCode();
-    if (isOfficePc(identity)) return null;
-    if (!getKioskLocation(this.kiosk.getConfig().kioskId as KioskId).hasCardTerminal) return null;
+    const cfg = this.kiosk.getConfig();
+    if (isOfficePc(this.kiosk.identityCode())) {
+      if (!cfg.testRigPayment) return null;
+    } else if (!getKioskLocation(cfg.kioskId as KioskId).hasCardTerminal) {
+      return null;
+    }
     const started = Date.now();
-    const ok = await new Promise<boolean>((resolve) => {
-      const socket = createConnection(PAYMENT_AGENT);
-      const done = (value: boolean): void => {
-        socket.destroy();
-        resolve(value);
-      };
-      socket.setTimeout(3_000, () => done(false));
-      socket.once('connect', () => done(true));
-      socket.once('error', () => done(false));
-    });
-    return ok
-      ? { name: 'PAYMENT', result: 'PASS', ms: Date.now() - started }
-      : { name: 'PAYMENT', result: 'FAIL', message: '카드 결제 프로그램(8080)이 응답하지 않음' };
+    let probe = await probePaymentAgent();
+    for (let i = 0; i < PAYMENT_RETRIES && probe.state === 'down'; i++) {
+      await new Promise((r) => setTimeout(r, PAYMENT_RETRY_MS));
+      probe = await probePaymentAgent();
+    }
+    return paymentSelfTestItem(probe, paymentAgentManager.status(), Date.now() - started);
   }
 
   private async report(

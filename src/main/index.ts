@@ -25,7 +25,11 @@ import {
   registerAppResourceProtocol,
 } from './core/appResourceProtocol';
 import { PowerScheduleSync } from './core/PowerScheduleSync';
-import { PaymentAgentManager } from './core/PaymentAgentManager';
+import { paymentAgentManager } from './core/PaymentAgentManager';
+import { resolvePaymentAgentPlan } from './core/paymentAgentPlan';
+import { witteriaApiBase } from './core/apiBase';
+import { isOfficePc } from '@shared/config/testRig';
+import { getKioskLocation } from '@shared/config/kioskLocations';
 import { database } from './database/Database';
 import { appPaths } from './core/paths';
 import { kioskConfigStore } from './core/KioskConfigStore';
@@ -109,7 +113,7 @@ let powerSchedule: PowerScheduleSync | null = null;
 log.info('App identity', identity);
 
 let windowManager: WindowManager | null = null;
-const paymentAgent = new PaymentAgentManager();
+const paymentAgent = paymentAgentManager;
 
 // A kiosk must be a singleton; focus the existing window on a second launch.
 // The desktop 지점 설정 shortcut IS a second launch (with --setup): it opens the
@@ -260,16 +264,30 @@ async function bootstrap(): Promise<void> {
   container.exchange.start();
   container.subtitles.start();
 
-  // Launch the embedded payment agent ONLY on kiosks with a physical card
-  // terminal (hasCardTerminal — W003 남인사마당 / W004 오색시장 / W005 화성휴게소).
-  // Runs as an isolated child process; best-effort.
-  //
-  // DISABLED: the kiosks run an external Node payment agent on the same
-  // 127.0.0.1:8080, and a second embedded one would fight it for the port.
-  // Re-enable by restoring the call below.
-  // if (getKioskLocation(container.kiosk.getConfig().kioskId).hasCardTerminal) {
-  //   paymentAgent.start();
-  // }
+  // Card payment: run the embedded payment agent where this PC is switched to it
+  // (kiosk-config.json "paymentAgent": "embedded" + "paymentTerminalId"; office PCs
+  // only with testRigPayment). Everywhere else the separate payment program keeps
+  // serving 127.0.0.1:8080 as before. The supervisor never spawns while anything
+  // answers on that port, so a PC switched before its old program is removed
+  // cannot end up with two agents on one terminal. See core/paymentAgentPlan.ts.
+  {
+    const cfg = container.kiosk.getConfig();
+    const payment = kioskConfigStore.paymentSettings();
+    const plan = resolvePaymentAgentPlan({
+      hasCardTerminal: getKioskLocation(cfg.kioskId).hasCardTerminal,
+      officePc: isOfficePc(cfg.identityKioskId ?? cfg.kioskId),
+      testRigPayment: cfg.testRigPayment === true,
+      mode: payment.mode,
+      terminalId: payment.terminalId,
+    });
+    if (plan.run) {
+      log.info('Starting the embedded payment agent');
+      paymentAgent.start({ terminalId: plan.terminalId, centralBaseUrl: witteriaApiBase() });
+    } else {
+      log.info('Embedded payment agent not started', { reason: plan.reason, mode: payment.mode });
+      paymentAgent.skip(plan.reason);
+    }
+  }
 
   // Background auto-update (electron-updater + GitHub Releases). Packaged builds
   // only. Production checks on a weekly maintenance window (UPDATE_DAY/UPDATE_TIME,

@@ -13,10 +13,16 @@
  * stack fails `net.Server.listen` with `UNKNOWN (-4094)`. Running as Electron's
  * Node keeps the native-module ABI (serialport / better-sqlite3) compatible.
  *
- * Lifecycle: started once after `app.whenReady` (card-terminal kiosks only —
- * W003/W004/W005, i.e. hasCardTerminal), killed on app quit, and respawned with capped backoff if it exits
- * unexpectedly. Every step is best-effort and swallows errors so payment
- * problems never affect kiosk startup or runtime.
+ * Lifecycle: started once after `app.whenReady` when resolvePaymentAgentPlan says
+ * so (a card-terminal venue switched to `"paymentAgent": "embedded"`, or an office
+ * PC with testRigPayment), killed on app quit, and respawned with capped backoff
+ * if it exits unexpectedly. Every step is best-effort and swallows errors so
+ * payment problems never affect kiosk startup or runtime.
+ *
+ * Port guard: before every spawn it asks who answers on 8080. If anything does —
+ * the separate payment program not yet removed, or another program — it does NOT
+ * spawn (two agents on one terminal would fight) and looks again every 30 s, so
+ * it takes over only once the port is free. status() feeds the PAYMENT self-test.
  */
 
 import { existsSync, mkdirSync } from 'node:fs';
@@ -24,18 +30,46 @@ import { join, dirname } from 'node:path';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { app } from 'electron';
 import { createLogger } from './logger';
+import type { PaymentAgentSkipReason } from './paymentAgentPlan';
+import { probePaymentAgent, type PaymentAgentStatus } from './paymentAgentProbe';
 
 const log = createLogger('payment-agent');
 
 /** Restart backoff: starts at 2s, doubles, capped at 30s. */
 const RESTART_MIN_MS = 2_000;
 const RESTART_MAX_MS = 30_000;
+/** While another program holds the port, look again this often. */
+const PORT_RECHECK_MS = 30_000;
+/** Agent output lines that explain a failure (kept for the self-test message). */
+const ERROR_LINE = /\b(error|exception|failed|invalid|EADDRINUSE|ENOENT)\b/i;
 
 export class PaymentAgentManager {
   private child: ChildProcess | null = null;
   private restartTimer: NodeJS.Timeout | null = null;
   private backoffMs = RESTART_MIN_MS;
-  private stopped = false;
+  private stopped = true;
+  private terminalId = '';
+  private skipReason: PaymentAgentSkipReason | null = null;
+  private restarts = 0;
+  private lastError: string | null = null;
+  private portHeldBy: PaymentAgentStatus['portHeldBy'] = null;
+  private spawning = false;
+
+  /** Record that the plan decided against the embedded agent (for the self-test message). */
+  skip(reason: PaymentAgentSkipReason): void {
+    this.skipReason = reason;
+  }
+
+  status(): PaymentAgentStatus {
+    return {
+      active: !this.stopped,
+      skipReason: this.skipReason,
+      running: this.child !== null,
+      restarts: this.restarts,
+      lastError: this.lastError,
+      portHeldBy: this.portHeldBy,
+    };
+  }
 
   /** Absolute path to the vendored agent entry (works in dev and packaged). */
   private entryPath(): string {
@@ -66,8 +100,9 @@ export class PaymentAgentManager {
       CORS_ORIGINS:
         process.env['PAYMENT_CORS_ORIGINS'] ??
         'https://witmarket.net,https://witglobaldonation.vercel.app,https://witglobaldonation.netlify.app,http://localhost:3000,http://localhost:5173',
-      CENTRAL_BASE_URL: process.env['PAYMENT_CENTRAL_BASE_URL'] ?? '',
-      TL3800_TERMINAL_ID: process.env['PAYMENT_TL3800_TERMINAL_ID'] ?? '',
+      CENTRAL_BASE_URL: process.env['PAYMENT_CENTRAL_BASE_URL'] || this.centralBaseUrl,
+      // Per PC (kiosk-config.json paymentTerminalId) — resolvePaymentAgentPlan.
+      TL3800_TERMINAL_ID: this.terminalId,
     };
 
     // Optional pass-throughs: PAYMENT_<NAME> → <NAME>. Only forwarded when set,
@@ -99,20 +134,56 @@ export class PaymentAgentManager {
     return env;
   }
 
-  /** Spawn the agent. No-op if already running. */
-  start(): void {
-    this.stopped = false;
-    if (this.child) return;
+  private centralBaseUrl = '';
 
+  /**
+   * Start supervising the agent. `centralBaseUrl` = the admin-be base it reports
+   * payments to (PAYMENT_CENTRAL_BASE_URL in the env wins). No-op if running.
+   */
+  start(opts: { terminalId: string; centralBaseUrl: string }): void {
+    this.terminalId = opts.terminalId;
+    this.centralBaseUrl = opts.centralBaseUrl;
+    this.skipReason = null;
+    this.stopped = false;
+    void this.spawnIfPortFree();
+  }
+
+  /** Spawn unless something already answers on the payment port. */
+  private async spawnIfPortFree(): Promise<void> {
+    if (this.stopped || this.child || this.spawning) return;
+    this.spawning = true;
+    try {
+      const probe = await probePaymentAgent({
+        host: process.env['PAYMENT_HTTP_HOST'] || undefined,
+        port: Number(process.env['PAYMENT_HTTP_PORT']) || undefined,
+      });
+      if (this.stopped || this.child) return;
+      if (probe.state !== 'down') {
+        const holder = probe.state === 'ok' ? 'payment-agent' : 'other';
+        if (this.portHeldBy !== holder) {
+          log.warn('Payment port already in use; not spawning the embedded agent', {
+            holder,
+            detail: probe.state === 'foreign' ? probe.detail : undefined,
+          });
+        }
+        this.portHeldBy = holder;
+        this.scheduleRestart(PORT_RECHECK_MS);
+        return;
+      }
+      if (this.portHeldBy) log.info('Payment port is free now; starting the embedded agent');
+      this.portHeldBy = null;
+      this.spawn();
+    } finally {
+      this.spawning = false;
+    }
+  }
+
+  private spawn(): void {
     const entry = this.entryPath();
     if (!existsSync(entry)) {
       log.warn('Payment agent entry not found; skipping', { entry });
+      this.lastError = 'payment-agent/dist/main.js 없음';
       return;
-    }
-    if (!process.env['PAYMENT_CENTRAL_BASE_URL'] || !process.env['PAYMENT_TL3800_TERMINAL_ID']) {
-      log.warn(
-        'PAYMENT_CENTRAL_BASE_URL / PAYMENT_TL3800_TERMINAL_ID not set; the agent will fail validation and respawn. Configure resources/.env.',
-      );
     }
 
     try {
@@ -138,8 +209,20 @@ export class PaymentAgentManager {
       const startedAt = Date.now();
       log.info('Payment agent starting', { pid: child.pid });
 
-      child.stdout?.on('data', (b: Buffer) => log.info(b.toString().trimEnd()));
-      child.stderr?.on('data', (b: Buffer) => log.warn(b.toString().trimEnd()));
+      const remember = (text: string): void => {
+        const line = text.split(/\r?\n/).find((l) => ERROR_LINE.test(l));
+        if (line) this.lastError = line.trim().slice(0, 200);
+      };
+      child.stdout?.on('data', (b: Buffer) => {
+        const text = b.toString().trimEnd();
+        log.info(text);
+        remember(text);
+      });
+      child.stderr?.on('data', (b: Buffer) => {
+        const text = b.toString().trimEnd();
+        log.warn(text);
+        remember(text);
+      });
 
       child.on('error', (err) => log.error('Payment agent spawn error', err));
 
@@ -151,22 +234,25 @@ export class PaymentAgentManager {
         }
         // Reset backoff if it had been running stably (not a boot-crash loop).
         if (Date.now() - startedAt > 20_000) this.backoffMs = RESTART_MIN_MS;
+        this.restarts++;
         log.warn('Payment agent exited; scheduling restart', { code, backoffMs: this.backoffMs });
         this.scheduleRestart();
       });
     } catch (error) {
       log.error('Failed to spawn payment agent; scheduling restart', error);
+      this.lastError = error instanceof Error ? error.message.slice(0, 200) : String(error);
       this.scheduleRestart();
     }
   }
 
-  private scheduleRestart(): void {
+  /** Try again later: after `fixedMs`, or on the doubling backoff (2 s → 30 s). */
+  private scheduleRestart(fixedMs?: number): void {
     if (this.stopped || this.restartTimer) return;
-    const delay = this.backoffMs;
-    this.backoffMs = Math.min(this.backoffMs * 2, RESTART_MAX_MS);
+    const delay = fixedMs ?? this.backoffMs;
+    if (fixedMs === undefined) this.backoffMs = Math.min(this.backoffMs * 2, RESTART_MAX_MS);
     this.restartTimer = setTimeout(() => {
       this.restartTimer = null;
-      this.start();
+      void this.spawnIfPortFree();
     }, delay);
     if (typeof this.restartTimer.unref === 'function') this.restartTimer.unref();
   }
@@ -188,3 +274,6 @@ export class PaymentAgentManager {
     }
   }
 }
+
+/** The one supervisor (main process) — index.ts starts it, the self-test reads it. */
+export const paymentAgentManager = new PaymentAgentManager();

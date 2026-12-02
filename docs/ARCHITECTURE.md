@@ -119,7 +119,8 @@ tests/unit/        단위 테스트(Vitest)
   통계(메뉴 터치·촬영)는 바로 보내고, 실패하면 로컬 DB 에 쌓아 밤에 다시 보낸다(`FailedRequestService`).
 - **오프라인 우선**: 받은 콘텐츠는 SQLite `local_cache` 에 저장하고, 켜질 때 그것부터 보여 준 뒤 서버에서 새로 받는다. 서버가 죽어도 마지막 내용으로 돈다.
 - **외부 API**: 날씨·환율·항공·선박·AI 사진 합성·구글 시트(번역·자막)·FillMe. 키는 `.env`(설치본에 포함, 저장소에는 없음)에 있다.
-- **카드 결제**: 화면이 직접 하지 않는다. 결제 웹페이지(webview)가 PC 안의 `payment-agent`(127.0.0.1)를 부르고, 그것이 시리얼로 단말기와 통신한다. main 의 `core/PaymentAgentManager.ts` 가 이 프로세스를 띄우고 죽으면 다시 띄운다.
+- **카드 결제**: 화면이 직접 하지 않는다. 결제 웹페이지(webview)가 PC 안의 `payment-agent`(127.0.0.1)를 부르고, 그것이 시리얼로 단말기와 통신한다. 지금은 PC 마다 별도 프로그램으로 돌고, 앱이 같은 에이전트를 직접 띄우는 방식(`core/PaymentAgentManager.ts`, 죽으면 다시 띄움)으로 한 대씩 옮긴다.
+  PC 의 `kiosk-config.json` 에 `"paymentAgent": "embedded"` 와 `"paymentTerminalId"` 가 있을 때만 앱이 띄운다(`core/paymentAgentPlan.ts`, 사무실 PC 는 `testRigPayment`). 8080 에 무엇이든 응답하면 띄우지 않고 30초마다 다시 본다 — 한 단말기에 에이전트 둘이 붙지 않게. 자동 점검의 PAYMENT 항목은 `/health` 로 내장·외부·다른 프로그램·미응답을 구분한다(`core/paymentAgentProbe.ts`).
 
 서버 API 의 정본은 서버 Swagger 다. 서버 쪽 변경은 옛 버전 앱이 깨지지 않게(하위 호환) 먼저 하고, 앱은 그다음에 바꾼다 — 키오스크마다 업데이트 시점이 달라 옛 버전이 오래 남는다.
 
