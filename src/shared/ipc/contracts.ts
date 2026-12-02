@@ -70,7 +70,12 @@ import type {
   EventsRecommendQuery,
 } from '../types/events';
 import type { ExpresswayTrafficSnapshot } from '../types/traffic';
-import type { LotteMovieShareSummary, LotteShowtimes, LotteStory } from '../types/lotte';
+import type {
+  LotteFloorGuide,
+  LotteMovieShareSummary,
+  LotteShowtimes,
+  LotteStory,
+} from '../types/lotte';
 import type { UpdateStatus } from '../types/update';
 import type {
   FootfallReport,
@@ -489,6 +494,11 @@ export interface IpcContract {
   [IpcChannels.LotteMovieShareSummaryGet]: {
     request: void;
     response: Result<LotteMovieShareSummary | null>;
+  };
+  /** 층별안내 — every building of this kiosk with its floor plans. */
+  [IpcChannels.LotteFloorGuideGet]: {
+    request: void;
+    response: Result<LotteFloorGuide[] | null>;
   };
 
   /**

@@ -104,6 +104,60 @@ describe('LotteService', () => {
   });
 });
 
+describe('floor guide (층별안내)', () => {
+  const GUIDE = [
+    {
+      building: 'DEPT_KONDAE',
+      floors: [
+        {
+          floor: '1F',
+          mapUrl: 'https://cdn.example/kd_1f.svg',
+          width: 1820,
+          height: 1172,
+          labels: [
+            { id: '1F-001', kind: 'shop', x: 0.5, y: 0.4, box: [0.4, 0.3, 0.6, 0.5], size: 0.01, zoomOnly: false, name: { kr: '디올', en: 'DIOR' }, krText: '디올', shopNo: '120' },
+            { kind: 'shop' },
+          ],
+          pins: [
+            { category: 'RESTROOM', type: 'restroom', number: null, x: 0.2, y: 0.1, size: 0.02, labelId: null, shopNo: null, name: { kr: '화장실', en: '' } },
+          ],
+        },
+        { floor: '2F', mapUrl: '', width: 1820, height: 1000, labels: [], pins: [] },
+      ],
+    },
+    { building: 'SOMEWHERE_ELSE', floors: [] },
+  ];
+
+  it('asks for this kiosk, keeps good floors only and fills a missing English name', async () => {
+    const fetch = vi.fn().mockResolvedValue(ok(GUIDE));
+    vi.stubGlobal('fetch', fetch);
+    const g = await new LotteService(kiosk(14)).getFloorGuide();
+    expect(String(fetch.mock.calls[0]![0])).toMatch(/\/api\/lotte\/floor-guide\?kioskId=14$/);
+    expect(g).toHaveLength(1);
+    expect(g![0]!.building).toBe('DEPT_KONDAE');
+    expect(g![0]!.floors.map((f) => f.floor)).toEqual(['1F']);
+    expect(g![0]!.floors[0]!.labels).toHaveLength(1);
+    expect(g![0]!.floors[0]!.labels[0]).toMatchObject({ shopNo: '120', box: [0.4, 0.3, 0.6, 0.5] });
+    expect(g![0]!.floors[0]!.pins[0]!.name).toEqual({ kr: '화장실', en: '화장실' });
+  });
+
+  it('hands out the local copy of a plan once the mirror has it', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(GUIDE)));
+    const warm = vi.fn().mockResolvedValue(1);
+    const localize = (u: string): string => u.replace('https://cdn.example/', 'media://remote/floor-maps/');
+    const g = await new LotteService(kiosk(14), { warm, localize }).getFloorGuide();
+    expect(warm).toHaveBeenCalledWith(['https://cdn.example/kd_1f.svg']);
+    expect(g![0]!.floors[0]!.mapUrl).toBe('media://remote/floor-maps/kd_1f.svg');
+  });
+
+  it('keeps the last plans when a refresh fails, and never asks from another venue', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    expect(await new LotteService(kiosk(8)).getFloorGuide()).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
 describe('screen adapters', () => {
   it('turns showtimes into the cinema screens\' shape', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(SHOWTIMES)));

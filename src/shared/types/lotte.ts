@@ -55,3 +55,74 @@ export interface LotteStory {
 export interface LotteMovieShareSummary {
   totalSharedCount: number;
 }
+
+/* ── 층별안내 — GET /api/lotte/floor-guide?kioskId= (Figma 도면 25:2825) ───────────────────── */
+
+/** The 롯데 buildings with floor plans, in the kiosk's 건물 단추 order. */
+export type LotteFloorBuilding =
+  | 'WORLD_MALL'
+  | 'LOTTE_TOWER'
+  | 'DEPT_JAMSIL'
+  | 'LOTTE_WORLD'
+  | 'DEPT_CHEONGNYANGNI'
+  | 'DEPT_KONDAE';
+
+/** Korean and English only — every other language shows the English. */
+export interface LotteFloorText {
+  kr: string;
+  en: string;
+}
+
+/** A name drawn on the plan. Coordinates are ratios (0~1) of the plan's width / height. */
+export interface LotteFloorLabel {
+  id: string;
+  /** shop · food · popup · rest · zone · closed · mark · place */
+  kind: string;
+  x: number;
+  y: number;
+  /** The cell [left, top, right, bottom] — the touch target and the English wrap width. */
+  box: readonly [number, number, number, number] | null;
+  /** Korean type size as a ratio of the drawn plan width. */
+  size: number;
+  /** Drawn only once zoomed in. */
+  zoomOnly: boolean;
+  name: LotteFloorText;
+  /** The Korean name with the plan's own line breaks (\n). */
+  krText: string;
+  /** shops/v2 `no` when the cell is a shop. */
+  shopNo: string | null;
+}
+
+/** A facility icon, shop or food spot. A category chip shows only its own pins. */
+export interface LotteFloorPin {
+  /** RESTROOM · ELEVATOR · ESCALATOR · INFO · NURSING · LOCKER · ATM · TAX_REFUND · FOOD ·
+   *  SHOPPING (롯데월드: ATTRACTION · FOOD · GIFT); null for facilities with no chip. */
+  category: string | null;
+  /** The icon (restroom · accessible · elevator …) or the cell kind (shop · food). */
+  type: string;
+  number: number | null;
+  x: number;
+  y: number;
+  /** Icon size as a ratio of the plan width (icons only). */
+  size: number | null;
+  labelId: string | null;
+  shopNo: string | null;
+  name: LotteFloorText;
+}
+
+export interface LotteFloorMap {
+  /** B2F · B1F · 1F … (롯데월드 MAGIC = 매직아일랜드). */
+  floor: string;
+  /** The plan with no lettering — a local media:// copy once cached. */
+  mapUrl: string;
+  width: number;
+  height: number;
+  labels: LotteFloorLabel[];
+  pins: LotteFloorPin[];
+}
+
+export interface LotteFloorGuide {
+  building: LotteFloorBuilding;
+  /** Bottom floor first. */
+  floors: LotteFloorMap[];
+}

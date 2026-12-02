@@ -180,7 +180,7 @@ export function createContainer(): AppContainer {
   const subtitles = new SubtitleService(cache, kiosk);
   const events = new EventsService();
   const traffic = new TrafficService();
-  const lotte = new LotteService(kiosk);
+  const lotte = new LotteService(kiosk, new RemoteImageCache('floor-maps'));
 
   const display = new DisplayService();
   const camera = new CameraService();
