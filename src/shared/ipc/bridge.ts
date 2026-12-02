@@ -62,6 +62,8 @@ import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
 import type {
   DonationGetRequest,
+  DonationPayRequest,
+  DonationPaymentOutcome,
   DonationPhoto,
   DonationSubmitRequest,
   DonationSubmitResult,
@@ -384,6 +386,10 @@ export interface KioskBridge {
     submit(request: DonationSubmitRequest): Promise<Result<DonationSubmitResult>>;
     /** Upload a photo for the phone QR; resolves to an absolute URL. */
     uploadPhoto(photo: DonationPhoto): Promise<Result<string>>;
+    /** Card payment on the terminal (local payment agent, up to 180 s). Declines come back as an outcome. */
+    pay(request: DonationPayRequest): Promise<Result<DonationPaymentOutcome>>;
+    /** Cancel the payment the terminal is waiting on. */
+    cancelPending(merchantUid: string): Promise<Result<DonationPaymentOutcome>>;
   };
   /**
    * Local display-scaling controls for the operator window. These act on the

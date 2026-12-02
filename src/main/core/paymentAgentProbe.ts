@@ -16,6 +16,13 @@ import type { PaymentAgentSkipReason } from './paymentAgentPlan';
 export const PAYMENT_AGENT_HOST = '127.0.0.1';
 export const PAYMENT_AGENT_PORT = 8080;
 
+/** The payment agent's address — the same env overrides the health probe has always used. */
+export function paymentAgentBase(): string {
+  const host = process.env['PAYMENT_HTTP_HOST'] || PAYMENT_AGENT_HOST;
+  const port = Number(process.env['PAYMENT_HTTP_PORT']) || PAYMENT_AGENT_PORT;
+  return `http://${host}:${port}`;
+}
+
 export type PaymentAgentProbe =
   | { state: 'ok'; outboxPending: number; deadLettered: number }
   | { state: 'down' }

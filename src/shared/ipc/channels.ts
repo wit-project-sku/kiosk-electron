@@ -170,6 +170,8 @@ export const IpcChannels = {
   DonationsGet: 'donations:get', // GET, path held to DonationService's allow list
   DonationsSubmit: 'donations:submit', // POST /api/donations/details (multipart)
   DonationsUploadPhoto: 'donations:uploadPhoto', // POST /api/photo-booth (phone QR)
+  DonationsPay: 'donations:pay', // local payment agent — card terminal, up to 180 s
+  DonationsCancelPending: 'donations:cancelPending', // local payment agent — stop the waiting terminal
 
   // 제주 AI 코스 추천 (live POST; 제주 kiosks only)
   JejuCourseRecommend: 'jejuCourse:recommend',

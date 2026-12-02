@@ -82,6 +82,8 @@ describe('self-test window IPC guard', () => {
       'autoShot:run',
       'donations:submit',
       'donations:uploadPhoto',
+      'donations:pay',
+      'donations:cancelPending',
     ])
       expect(SELF_TEST_BLOCKED_CHANNELS.has(c)).toBe(true);
   });

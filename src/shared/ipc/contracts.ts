@@ -49,6 +49,8 @@ import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
 import type {
   DonationGetRequest,
+  DonationPayRequest,
+  DonationPaymentOutcome,
   DonationPhoto,
   DonationSubmitRequest,
   DonationSubmitResult,
@@ -527,6 +529,16 @@ export interface IpcContract {
   [IpcChannels.DonationsUploadPhoto]: {
     request: DonationPhoto;
     response: Result<string>;
+  };
+  /** 기부 — card payment on the terminal via the local payment agent; a failed payment is an outcome, not an error. */
+  [IpcChannels.DonationsPay]: {
+    request: DonationPayRequest;
+    response: Result<DonationPaymentOutcome>;
+  };
+  /** 기부 — cancel the payment the terminal is waiting on. */
+  [IpcChannels.DonationsCancelPending]: {
+    request: { merchantUid: string };
+    response: Result<DonationPaymentOutcome>;
   };
 
   /**
