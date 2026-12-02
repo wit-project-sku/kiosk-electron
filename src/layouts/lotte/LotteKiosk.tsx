@@ -24,6 +24,7 @@ import { LotteDetail } from './LotteDetail';
 import { LotteEvents } from './LotteEvents';
 import { LotteHello } from './LotteHello';
 import { LotteHome } from './LotteHome';
+import { LotteRestroomGuide } from './LotteFloorGuide';
 import { LotteLanguage } from './LotteLanguage';
 import { LotteListScreen } from './LotteListScreen';
 import { LotteMovieCourse } from './LotteMovieCourse';
@@ -31,7 +32,6 @@ import { LotteMovieShare } from './LotteMovieShare';
 import { LotteSearch } from './LotteSearch';
 import { LotteStories } from './LotteStories';
 import { LotteWebScreen } from './LotteWebScreen';
-import { LotteRestroom } from './LotteRestroom';
 import { withLotteFallback } from './lotteFacilities';
 
 const PHOTO_THEME = {
@@ -95,7 +95,7 @@ export function LotteKiosk(): JSX.Element {
   ) : cur === 'hello' ? (
     <LotteHello controller={controller} />
   ) : cur === 'restroom' ? (
-    <LotteRestroom controller={controller} />
+    <LotteRestroomGuide controller={controller} />
   ) : cur === 'market' ? (
     <LotteWebScreen
       controller={controller}

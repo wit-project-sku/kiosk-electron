@@ -34,6 +34,7 @@ import { LotteVoiceButton } from './LotteVoiceButton';
 import { LotteWeatherPanel } from './LotteWeatherPanel';
 import { guideIndexFor } from './lotteBuildingData';
 import { useLotteNav } from './lotteNav';
+import { useFloorGuideUi } from './lotteFloorGuideData';
 import { lt } from './lotteText';
 import { lotteSite } from './lotteSample';
 import { useVoiceIntro } from '../jeju/voice/intro';
@@ -613,7 +614,11 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
       <button
         type="button"
         className={low(styles.restroom, styles.restroomLow)}
-        onClick={() => go('restroom', '화장실')}
+        onClick={() => {
+          // 화장실 is the 층별안내 on the kiosk's own building with 화장실 marked (LotteRestroomGuide).
+          useFloorGuideUi.getState().open(null, 'RESTROOM');
+          go('restroom', '화장실');
+        }}
         aria-label="화장실"
       >
         <img

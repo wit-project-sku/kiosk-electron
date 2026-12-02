@@ -25,6 +25,7 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useShopStore } from '@renderer/store/shopStore';
+import type { KioskScreenId } from '@shared/types/kiosk';
 import type { LotteFloorLabel, LotteFloorMap, LotteFloorPin } from '@shared/types/lotte';
 import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
 import { HangulComposer } from '../insadong/keyboard/hangul';
@@ -52,6 +53,8 @@ import {
   type SheetCopy,
 } from './lotteFloorGuideData';
 import { belowModeBar } from './lowReach';
+import { lt } from './lotteText';
+import { tc } from './lotteCopy';
 import s from './LotteFloorGuide.module.css';
 
 /** The plan's window inside the card (Figma 25:3393): 30 in, 53 down, 1760 × 1133. */
@@ -147,9 +150,17 @@ function LabelText({ label, lang, w }: { label: LotteFloorLabel; lang: FloorLang
 export function LotteFloorGuide({
   controller,
   onBack,
+  from = 'building',
+  title,
+  subtitle,
 }: {
   controller: KioskController;
   onBack: () => void;
+  /** The screen a store's 상세 returns to: 건물 안내, or the home's 화장실. */
+  from?: KioskScreenId;
+  /** Header lines when this is not 층별안내 itself (the home's 화장실). */
+  title?: string;
+  subtitle?: string;
 }): JSX.Element {
   const rawLang = useLanguageStore((st) => st.currentLanguage);
   const lang = floorLang(rawLang);
@@ -380,7 +391,7 @@ export function LotteFloorGuide({
             className={s.infoButton}
             onClick={(e) => {
               e.stopPropagation();
-              setDetail(shopDetail(shop, 'building', say(COPY.title), rawLang as Lang));
+              setDetail(shopDetail(shop, from, title ?? say(COPY.title), rawLang as Lang));
               controller.navigate('detail', `층별안내-${name}`);
             }}
           >
@@ -461,8 +472,8 @@ export function LotteFloorGuide({
   return (
     <LottePageFrame
       controller={controller}
-      title={say(COPY.title)}
-      subtitle={say(COPY.subtitle)}
+      title={title ?? say(COPY.title)}
+      subtitle={subtitle ?? say(COPY.subtitle)}
       showBanner={false}
       onBack={onBack}
       lowReachModeBar
@@ -700,4 +711,22 @@ function iconBox(x: number, y: number, size: number, w: number, h: number): { le
 function markerTip(p: LotteFloorPin, label: LotteFloorLabel | undefined, w: number, h: number): { x: number; y: number } {
   if (label?.box) return { x: ((label.box[0] + label.box[2]) / 2) * w, y: label.box[1] * h };
   return { x: p.x * w, y: p.y * h - ((p.size ?? 0) * w) / 2 };
+}
+
+/**
+ * 홈의 화장실 — the same 층별안내 under the 화장실 header. The home button opens it on the kiosk's
+ * own building (the server lists it first) with 화장실 marked (useFloorGuideUi.open), so a store's
+ * 상세 opened from here comes back to what was on screen; 뒤로 goes home.
+ */
+export function LotteRestroomGuide({ controller }: { controller: KioskController }): JSX.Element {
+  const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
+  return (
+    <LotteFloorGuide
+      controller={controller}
+      from="restroom"
+      title={lt('MainButton_WC', lang, { ko: '화장실', en: 'Restroom' })}
+      subtitle={tc('WC_Subtitle', lang)}
+      onBack={() => controller.navigate('home', '홈')}
+    />
+  );
 }
