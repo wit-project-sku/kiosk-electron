@@ -17,6 +17,7 @@ import { useLanguageStore } from '@renderer/store/languageStore';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteTabRow } from './LotteTabRow';
 import { LotteCinemaAbout } from './LotteCinemaAbout';
+import { useVoiceIntro } from '../jeju/voice/intro';
 import { belowModeBar } from './lowReach';
 import { useCinemaMovies } from './lotteLive';
 import { lotteSite } from './lotteSample';
@@ -26,6 +27,12 @@ import c from './lotteContent.module.css';
 import k from './LotteCinema.module.css';
 
 type CinemaTab = 'showtimes' | 'about';
+
+/** 음성 안내: each tab's intro — the timetable's is also the route's (lotteVoice). */
+const VOICE_INTROS: Record<CinemaTab, readonly string[]> = {
+  showtimes: ['lotte.cinema.schedule'],
+  about: ['lotte.cinema.about'],
+};
 
 const hmNow = (d: Date): string =>
   `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -60,6 +67,7 @@ export function LotteCinema({ controller }: { controller: KioskController }): JS
   const site = lotteSite(controller.kioskId);
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const [tab, setTab] = useState<CinemaTab>('showtimes');
+  useVoiceIntro(VOICE_INTROS[tab]);
   const tabs: { id: CinemaTab; label: string }[] = [
     { id: 'showtimes', label: lt('Cinema_Tab_Showtimes', lang, { ko: '상영관 안내', en: 'Showtimes' }) },
     { id: 'about', label: lt('Cinema_Tab_About', lang, { ko: '롯데시네마의 모든 것', en: 'All about LOTTE CINEMA' }) },
