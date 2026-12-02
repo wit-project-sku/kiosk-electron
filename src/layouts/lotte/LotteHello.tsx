@@ -1,5 +1,5 @@
 /**
- * 안녕 로씨 — the 안녕 '하영' page: 소개 keeps the portrait card, 취미생활 and 건강습관 stack text and
+ * 안녕 로씨 — the 안녕 '하영' page: 소개 is the B-08 card (8723:6681 — LotteHello.module.css), 취미생활 and 건강습관 stack text and
  * photo in turn, and the hashtags close all three.
  *
  * Every line is the 롯데 sheet's `Greeting_*` row (Localization_Lotte, 2026-11-24 — the same keys
@@ -18,7 +18,11 @@ import { LotteTabRow } from './LotteTabRow';
 import { lt } from './lotteText';
 import { slot, tc, type CopyKey } from './lotteCopy';
 import { useVoiceIntro } from '../jeju/voice/intro';
+import { LotteQr } from './LotteQr';
+import { LOTTE_LINKS } from './lotteLinks';
+import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import c from './lotteContent.module.css';
+import h from './LotteHello.module.css';
 
 type Tab = 'intro' | 'hobby' | 'health';
 const TABS: ReadonlyArray<{ id: Tab; label: string }> = [
@@ -33,15 +37,20 @@ const TAB_KEYS: Record<Tab, readonly [string, CopyKey]> = {
   hobby: ['Greeting_Category2', 'Hello_Tab_Hobby'],
   health: ['Greeting_Category3', 'Hello_Tab_Health'],
 };
-/** Profile rows in the sheet's order: [label row, authored label]; the value is `<row>Content`. */
-const PROFILE: ReadonlyArray<readonly [string, string]> = [
+/**
+ * Profile rows as B-08 splits them: [label row, authored label]; the value is `<row>Content`.
+ * FACTS sit beside the portrait under 이름, DETAILS run full width below the hairline.
+ */
+const FACTS: ReadonlyArray<readonly [string, string]> = [
   ['Greeting_BirthDay', '생일'],
   ['Greeting_HomeTown', '출신'],
   ['Greeting_Nationality', '국적'],
   ['Greeting_BloodType', '혈액형'],
   ['Greeting_MBTI', 'MBTI'],
-  ['Greeting_Hobby', '취미'],
+];
+const DETAILS: ReadonlyArray<readonly [string, string]> = [
   ['Greeting_Specialty', '특기'],
+  ['Greeting_Hobby', '취미'],
   ['Greeting_FutureHope', '장래희망'],
   ['Greeting_Introdution', '자기소개'], // the sheet's own spelling
 ];
@@ -59,6 +68,7 @@ const STORIES: Record<Exclude<Tab, 'intro'>, ReadonlyArray<readonly [string, str
   ],
 };
 const TAG_KEYS = ['Greeting_Tag1', 'Greeting_Tag2', 'Greeting_Tag3'] as const;
+const TAG_SLOT = ['#해시태그 자리', '#해시태그 자리'];
 
 /** 음성 안내 per tab (the 롯데 sheet's Text-to-speech_Script). */
 const VOICE_INTROS: Record<Tab, readonly string[]> = {
@@ -96,21 +106,42 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
       <div className={`${c.body} ${lowReach ? c.bodyAboveTabs : c.bodyBelowTabs}`}>
         <div className={c.scroll}>
           {tab === 'intro' ? (
-            <div className={c.panel}>
-              <div className={c.profile}>
-                <div className={c.portrait}>{slot('캐릭터 이미지 자리', lang)}</div>
-                <div className={c.profileRows}>
-                  <span className={c.helloName}>{lt('Greeting_NameContent', lang, '캐릭터 이름 자리')}</span>
-                  <div className={c.profileRow}>
-                    <span className={c.profileKey}>{tc('Hello_Label_Role', lang)}</span>
-                    <span>{value('Greeting_Role')}</span>
+            <div className={`${h.card} ${lowReach ? '' : h.cardBelowTabs}`}>
+              <div className={h.top}>
+                <img className={h.portrait} src={lotteIconUrl('hello-portrait')} alt="" draggable={false} />
+                <div className={h.facts}>
+                  <div className={`${h.fact} ${h.factName}`}>
+                    <span className={h.key}>{lt('Greeting_Name', lang, '이름')}</span>
+                    <span className={h.nameChip}>{lt('Greeting_NameContent', lang, '캐릭터 이름')}</span>
                   </div>
-                  {PROFILE.map(([label, authored]) => (
-                    <div key={label} className={c.profileRow}>
-                      <span className={c.profileKey}>{lt(label, lang, authored)}</span>
-                      <span>{value(`${label}Content`)}</span>
+                  {FACTS.map(([label, authored]) => (
+                    <div key={label} className={h.fact}>
+                      <span className={h.key}>{lt(label, lang, authored)}</span>
+                      <span className={h.val}>{value(`${label}Content`)}</span>
                     </div>
                   ))}
+                </div>
+              </div>
+              <img className={h.divider} src={lotteIconUrl('hello-divider')} alt="" draggable={false} />
+              <div className={h.details}>
+                {DETAILS.map(([label, authored]) => (
+                  <div key={label} className={h.detail}>
+                    <span className={h.key}>{lt(label, lang, authored)}</span>
+                    <span className={h.val}>{value(`${label}Content`)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className={h.foot}>
+                {(tags.length > 0 ? tags : TAG_SLOT).map((t, i) => (
+                  <span key={`${t}-${i}`} className={h.tag}>
+                    {t}
+                  </span>
+                ))}
+                <div className={h.sns}>
+                  <img className={`${h.snsLogo} ${h.snsLogoRound}`} src={lotteIconUrl('sns-tiktok')} alt="TikTok" draggable={false} />
+                  <LotteQr className={h.qr} value={LOTTE_LINKS.snsTiktok} />
+                  <img className={h.snsLogo} src={lotteIconUrl('sns-instagram')} alt="Instagram" draggable={false} />
+                  <LotteQr className={h.qr} value={LOTTE_LINKS.snsInstagram} />
                 </div>
               </div>
             </div>
@@ -131,13 +162,15 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
               );
             })
           )}
-          <div className={c.tags}>
-            {(tags.length > 0 ? tags : ['#해시태그 자리', '#해시태그 자리']).map((h, i) => (
-              <span key={`${h}-${i}`} className={c.hash}>
-                {h}
-              </span>
-            ))}
-          </div>
+          {tab !== 'intro' && (
+            <div className={c.tags}>
+              {(tags.length > 0 ? tags : TAG_SLOT).map((t, i) => (
+                <span key={`${t}-${i}`} className={c.hash}>
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </LottePageFrame>

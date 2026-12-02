@@ -137,23 +137,29 @@ button.thumb:active {
   padding: 52px 40px 40px;
   border-radius: 42.905px;
   background: #fbf8f3;
-  display: flex;
-  align-items: flex-start;
+  /* Columns are set inline (one per step, an auto one per chevron); rows: icon · title · line. */
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-items: start;
 }
+/* The step box dissolves into the grid so its three lines share rows with the chevrons. */
 .step {
-  flex: 1 1 0;
+  display: contents;
+}
+.step > * {
+  grid-column: var(--col);
+  justify-self: center;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   text-align: center;
 }
 .stepIcon {
+  grid-row: 1;
   font-size: 40px;
   font-weight: 700;
   line-height: 1.3;
 }
 .stepWhen {
+  grid-row: 2;
   margin-top: 27px;
   font-size: 40px;
   font-weight: 700;
@@ -162,6 +168,7 @@ button.thumb:active {
   white-space: nowrap;
 }
 .stepWhat {
+  grid-row: 3;
   margin-top: 56px;
   font-size: 38px;
   font-weight: 300;
@@ -169,12 +176,17 @@ button.thumb:active {
   color: var(--글씨-main, #999);
   word-break: keep-all;
 }
-/* Chevron centre is level with the labels (y1071 + 16 against labels at y1052). */
+/*
+ * Chevron: in the title row (row 2), centred on the title line — .stepWhen's 27px top margin
+ * plus half of (its 52px line − the chevron's 33px). Pinned to the top, not centred in the row,
+ * because some fonts make the row a little taller than the line.
+ */
 .chevron {
-  flex: none;
+  grid-row: 2;
+  align-self: start;
   width: 17px;
   height: 33px;
-  margin-top: 150px;
+  margin: 36.5px 6px 0;
   display: flex;
   align-items: center;
   justify-content: center;
