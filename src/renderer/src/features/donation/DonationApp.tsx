@@ -24,7 +24,7 @@ import { PaymentPage } from './pages/PaymentPage';
 import { WallPage } from './pages/WallPage';
 import { ThemeProvider } from './theme/ThemeContext';
 import { useKioskPhotoBridge } from './hooks/useKioskPhotoBridge';
-import { setKioskBridge, type KioskBridge } from './utils/kioskBridge';
+import { clearKioskBridge, setKioskBridge, type KioskBridge } from './utils/kioskBridge';
 
 /**
  * One cache for every opening of the donation screens: campaign and school lists
@@ -68,7 +68,8 @@ export function DonationApp({
   // Set during render, not in an effect: child effects (the photo listeners) run
   // before this component's own effects and must already see the bridge.
   setKioskBridge(bridge);
-  useEffect(() => () => setKioskBridge(null), []);
+  // Clear only our own bridge: a newer DonationApp may already have set its own.
+  useEffect(() => () => clearKioskBridge(bridge), [bridge]);
 
   return (
     <QueryClientProvider client={queryClient}>

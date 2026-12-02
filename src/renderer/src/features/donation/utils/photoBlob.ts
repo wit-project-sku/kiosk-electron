@@ -23,7 +23,17 @@ export function dataUrlToPhoto(url: string | null | undefined): DonationPhoto | 
       bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
     } else {
-      bytes = new TextEncoder().encode(decodeURIComponent(payload));
+      // Percent-encoded: each %XX is one byte (decodeURIComponent would read UTF-8).
+      const out: number[] = [];
+      for (let i = 0; i < payload.length; i += 1) {
+        if (payload[i] === '%' && /^[0-9a-f]{2}$/i.test(payload.slice(i + 1, i + 3))) {
+          out.push(parseInt(payload.slice(i + 1, i + 3), 16));
+          i += 2;
+        } else {
+          out.push(payload.charCodeAt(i) & 0xff);
+        }
+      }
+      bytes = new Uint8Array(out);
     }
     if (bytes.byteLength === 0) {
       console.warn('[photoBlob] photo is empty');

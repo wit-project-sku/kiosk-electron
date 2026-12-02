@@ -53,7 +53,10 @@ export async function apiGet<T>(
  * `content` becomes an empty last page, so a list screen never dies on it.
  */
 export function toPage<T>(data: Partial<PaginatedData<T>> | null | undefined): PaginatedData<T> {
-  const content = Array.isArray(data?.content) ? data.content : [];
+  // Null items are dropped too: one bad row must not take the whole list down.
+  const content = Array.isArray(data?.content)
+    ? data.content.filter((item): item is T => item !== null && item !== undefined)
+    : [];
   return {
     content,
     totalElements: data?.totalElements ?? content.length,

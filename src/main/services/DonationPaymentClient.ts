@@ -6,8 +6,13 @@ import type { DonationPayRequest, DonationPaymentOutcome } from '@shared/types/d
 
 const log = createLogger('donation-payment');
 
-/** The terminal waits for the card; the web app gave it the same 180 s. */
-export const DONATION_PAYMENT_TIMEOUT_MS = 180_000;
+/**
+ * How long main waits for the card. The agent's own terminal window is 180 s
+ * (TL3800_FOLLOWUP_WINDOW_MS) and starts only after its central prepare call (up
+ * to 10 s), so main must outlast both: at exactly 180 s (the web app's value) a
+ * card tapped at the very end could be charged after the screen said "timeout".
+ */
+export const DONATION_PAYMENT_TIMEOUT_MS = 210_000;
 /** Cancelling a waiting terminal answers fast — the web app's 30 s. */
 export const DONATION_CANCEL_TIMEOUT_MS = 30_000;
 
@@ -42,7 +47,13 @@ interface AgentEnvelope {
 export class DonationPaymentClient {
   async pay(request: DonationPayRequest): Promise<DonationPaymentOutcome> {
     const body = parseOrThrow(payRequestSchema, request);
-    return this.post(PAY_PATH, body, DONATION_PAYMENT_TIMEOUT_MS, body.merchantUid);
+    const outcome = await this.post(PAY_PATH, body, DONATION_PAYMENT_TIMEOUT_MS, body.merchantUid);
+    if (outcome.kind === 'timeout') {
+      // We stopped waiting, so stop the terminal too: a card tapped now would be
+      // charged with no donation saved behind it.
+      void this.cancelPending({ merchantUid: body.merchantUid }).catch(() => undefined);
+    }
+    return outcome;
   }
 
   async cancelPending(request: { merchantUid: string }): Promise<DonationPaymentOutcome> {
@@ -73,7 +84,9 @@ export class DonationPaymentClient {
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
-      outcome = classify(res.status, res.ok, await res.text().catch(() => ''));
+      const text = await res.text().catch(() => null);
+      // A status but no readable body: we cannot tell what happened on the terminal.
+      outcome = text === null ? { kind: 'connection' } : classify(res.status, res.ok, text);
     } catch {
       // Refused, reset, DNS … or our own abort.
       outcome = timedOut ? { kind: 'timeout' } : { kind: 'connection' };
@@ -104,10 +117,13 @@ function classify(status: number, ok: boolean, text: string): DonationPaymentOut
     }
   }
 
-  if (ok && body.success !== false) {
+  // Only an explicit `success: true` is a payment (the agent's BaseResponse.ok always
+  // sends it). An empty 200 or someone else's JSON must never look paid.
+  if (ok && body.success === true) {
     const data = body.data?.message;
     return { kind: 'ok', message: typeof data === 'string' ? data : body.message || 'OK' };
   }
+  if (ok && body.success === undefined) return { kind: 'connection' };
   if (body.errorCode === AGENT_TIMEOUT_CODE) return { kind: 'timeout' };
   return {
     kind: 'declined',
