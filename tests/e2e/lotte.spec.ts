@@ -208,9 +208,10 @@ test('a department store lists its own shops and its own facilities', async () =
     await shot(main, 'w012-intro');
     await home(main);
     await main.getByRole('button', { name: '화장실' }).click();
-    // 청량리 has its own facility rows now (building guide data): its chip, its floors, no plan yet.
-    await expect(main.getByRole('button', { name: '청량리점', exact: true })).toBeVisible();
-    await expect(main.getByText('층 도면은 준비 중입니다')).toBeVisible();
+    // 화장실 is the 층별안내 under its own header (the plans come from /api/lotte/floor-guide,
+    // which the fixtures do not record — so the screen says they are on the way).
+    await expect(main.getByRole('heading', { name: '화장실' })).toBeVisible();
+    await expect(main.getByText('층별 안내도를 준비 중입니다', { exact: true })).toBeVisible();
     await shot(main, 'w012-restroom');
     await home(main);
     await main.getByText("'롯데' 뭐사지", { exact: true }).click();

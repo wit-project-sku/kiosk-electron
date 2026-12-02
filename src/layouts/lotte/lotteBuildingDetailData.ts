@@ -64,8 +64,11 @@ export interface BuildingIntro {
   /** Page height (the frames run 4248 ~ 4480; the artboard shows 3840 and scrolls). */
   height: number;
   fade: IntroFade;
-  /** English display line, set in Prata. */
+  /** English display line — set in Prata, which the app does not ship, so it is drawn as the
+   *  frame's own render (headlineArt); the text stays as its alt. */
   headline: string;
+  /** The headline exported from the frame (Figma render bounds, 1×), centred on the headline box. */
+  headlineArt: string;
   headlineTop: number;
   /** Lines under the headline. */
   lead: readonly string[];
@@ -124,6 +127,7 @@ const DEPT_INTRO: BuildingIntro = {
   height: 4375,
   fade: 'introFadeDept',
   headline: 'Where Every Moment Becomes Extraordinary.',
+  headlineArt: 'bldg-intro-title-moment',
   headlineTop: 772,
   lead: ['당신의 모든 순간이 특별해지는 곳', '롯데 잠실점 입니다.'],
   leadTop: 1176,
@@ -175,6 +179,7 @@ const MALL_INTRO: BuildingIntro = {
   height: 4480,
   fade: 'introFadeMall',
   headline: 'Curated Style, Inspired Everyday',
+  headlineArt: 'bldg-intro-title-mall',
   headlineTop: 909,
   lead: ['글로벌 트렌드부터 감각적인 미식, 다채로운 문화까지 한곳에서 만나보세요.'],
   leadTop: 1209,
@@ -222,6 +227,7 @@ const WORLD_INTRO: BuildingIntro = {
   height: 4248,
   fade: 'introFadeWorld',
   headline: 'Where Every Day Becomes a Fantasy.',
+  headlineArt: 'bldg-intro-title-world',
   headlineTop: 909,
   lead: ['서울 도심 속에서 펼쳐지는 끝없는 스릴, 마법 같은 퍼레이드,', '그리고 잊지 못할 즐거움'],
   leadTop: 1209,
@@ -268,6 +274,7 @@ const TOWER_INTRO: BuildingIntro = {
   height: 4316,
   fade: 'introFadeTower',
   headline: 'Beyond the Skyline, Above the Ordinary.',
+  headlineArt: 'bldg-intro-title-tower',
   headlineTop: 909,
   // The frame's second line names 건대스타시티점 (2026-12-01) — copied as drawn.
   lead: ['당신의 모든 순간이 특별해지는 곳', '롯데 건대스타시티점 입니다.'],
@@ -323,6 +330,7 @@ const CHEONGNYANGNI_INTRO: BuildingIntro = {
   height: 4231,
   fade: 'introFadeCheongnyangni',
   headline: 'Where Every Moment Becomes Extraordinary.',
+  headlineArt: 'bldg-intro-title-moment',
   headlineTop: 763,
   lead: ['당신의 모든 순간이 특별해지는 곳', '롯데 청량리점 입니다.'],
   leadTop: 1167,
@@ -369,6 +377,7 @@ const STARCITY_INTRO: BuildingIntro = {
   height: 4375,
   fade: 'introFadeStarcity',
   headline: 'Where Every Moment Becomes Extraordinary.',
+  headlineArt: 'bldg-intro-title-moment',
   headlineTop: 766,
   lead: ['당신의 모든 순간이 특별해지는 곳', '롯데 건대스타시티점 입니다.'],
   leadTop: 1170,
