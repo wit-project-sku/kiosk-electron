@@ -26,7 +26,7 @@ import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useShopStore } from '@renderer/store/shopStore';
 import type { KioskScreenId } from '@shared/types/kiosk';
-import type { LotteFloorLabel, LotteFloorMap, LotteFloorPin } from '@shared/types/lotte';
+import type { LotteFloorBuilding, LotteFloorLabel, LotteFloorMap, LotteFloorPin } from '@shared/types/lotte';
 import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
 import { HangulComposer } from '../insadong/keyboard/hangul';
 import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
@@ -153,9 +153,13 @@ export function LotteFloorGuide({
   from = 'building',
   title,
   subtitle,
+  only,
 }: {
   controller: KioskController;
   onBack: () => void;
+  /** Show this building alone — a 건물 상세's 층별안내 is that building's, not the whole site's
+   *  (W012 has four). Without it every building of the kiosk gets a tab (the home's 화장실). */
+  only?: LotteFloorBuilding;
   /** The screen a store's 상세 returns to: 건물 안내, or the home's 화장실. */
   from?: KioskScreenId;
   /** Header lines when this is not 층별안내 itself (the home's 화장실). */
@@ -176,7 +180,10 @@ export function LotteFloorGuide({
   const set = useFloorGuideUi.setState;
 
   /* ── What is on screen ─────────────────────────────────────────────────────────────────── */
-  const usable = useMemo(() => (guides ?? []).filter((g) => g.floors.length > 0), [guides]);
+  const usable = useMemo(
+    () => (guides ?? []).filter((g) => g.floors.length > 0 && (!only || g.building === only)),
+    [guides, only],
+  );
   const guide = usable.find((g) => g.building === ui.building) ?? usable[0] ?? null;
   const floor: LotteFloorMap | null =
     guide?.floors.find((f) => f.floor === ui.floor) ??

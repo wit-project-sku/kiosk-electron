@@ -357,7 +357,7 @@ export function LotteBuildingScreen({ controller }: { controller: KioskControlle
     return <IntroPage controller={controller} detail={detail} intro={detail.intro} onBack={back} />;
   }
   if (page === 'floors' && detail.floors) {
-    return <LotteFloorGuide controller={controller} onBack={back} />;
+    return <LotteFloorGuide controller={controller} onBack={back} only={detail.floors} />;
   }
   return (
     <DetailPage
