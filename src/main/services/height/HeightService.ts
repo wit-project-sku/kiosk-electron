@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { PhotoWorkflowState } from '@shared/types/photo';
 import type { HeightMeasurement, HeightRuntime } from '@shared/types/height';
-import { isJejuLayout } from '@shared/config/kioskLocations';
+import { usesHeightMeasurement } from '@shared/config/kioskLocations';
 import { createLogger } from '@main/core/logger';
 import type { SidecarEvent, ZedSidecarManager } from '@main/core/ZedSidecarManager';
 import type { KioskService } from '@main/services/KioskService';
@@ -35,7 +35,7 @@ export interface ShotMeasurement extends HeightMeasurement {
 type MeasurementWaiter = (measurement: ShotMeasurement | null) => void;
 
 /**
- * 키 측정 — anonymous visitor-height analytics. 제주 only.
+ * 키 측정 — anonymous visitor-height analytics. 제주 and 롯데 (usesHeightMeasurement).
  *
  * Owns the ZED sidecar and decides when it samples. It writes rows and hands
  * each capture's result to `/shots/v2` via `claimShotMeasurement`; no IPC to
@@ -69,7 +69,7 @@ export class HeightService {
     private readonly kiosk: KioskService,
   ) {
     const { layout } = this.kiosk.getConfig();
-    this.enabled = isJejuLayout(layout) && process.env['HEIGHT_ENABLED'] !== 'false';
+    this.enabled = usesHeightMeasurement(layout) && process.env['HEIGHT_ENABLED'] !== 'false';
     this.runtime = {
       enabled: this.enabled,
       running: false,

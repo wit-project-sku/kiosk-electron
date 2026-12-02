@@ -170,7 +170,8 @@ const TILES_LOW: typeof TILES = [
   ...MID_CARDS.map((c) => ({ screen: c.screen, label: c.label, icon: c.icon, plate: 'tilePlateCard' as const })),
 ];
 
-/** 건물 단추 lefts (A-01 W011, y3194). A single-building site centres its one button (y3200). */
+/** 건물 단추 lefts (A-01 W011, y3194). A single-building site centres its one button
+ *  at site.buildingBtnTop (W012 3233 · W013 3220 in the current frames; 3200 if unset). */
 const BUILDING_X = [306, 805, 1193, 1533];
 /**
  * Other languages place the same four 건물 단추 by their CENTRES — Korean's left + half its
@@ -185,11 +186,16 @@ const buildingMaxWidth = (i: number): number => {
   return Math.min(...gaps, 2 * (BUILDING_CX[i]! - 150)) - 14;
 };
 const SEARCH_ROW_BOTTOM = 1277;
+/** 홈-W011 (8869:21862): the search row sits at y1169. */
+const SEARCH_ROW_BOTTOM_TILES = 1351;
+/** Subtitle under a building tile — the frame still carries placeholder copy there. */
+const BUILDING_SUB: Copy = { ko: '건물 안내', en: 'Building guide', ja: '館内案内', zh: '建筑指南' };
 /** ♿: the search row drops to y1796 (182 tall). */
 const SEARCH_ROW_BOTTOM_LOW = 1978;
 /** ♿: 건물 단추 tops — the art drops 24 (2663 → 2687), the buttons with it. */
 const BUILDING_TOP_LOW = 3218;
-const BUILDING_TOP_LOW_SINGLE = 3224;
+const BUILDING_TOP_SINGLE = 3200;
+const ART_DROP_LOW = 24;
 const FILLME_LABEL: Copy = {
   ko: '스마트 헬스케어',
   en: 'Smart Healthcare',
@@ -215,6 +221,9 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   const low = (base?: string, alt?: string): string => `${base ?? ''} ${lowReach ? alt ?? '' : ''}`;
   const promo = useRotatingBanner(lotteIconUrl('banner-page'));
   const tiles = lowReach ? TILES_LOW : TILES;
+  /** 홈-W011 (8869:21862): buildings as a third tile row instead of the art. ♿ keeps the art. */
+  const tileHome = !lowReach && !!site.buildingTiles;
+  const homeBg = site.homeBg ? lotteIconUrl(site.homeBg) : undefined;
 
   const [weatherOpen, setWeatherOpen] = useState(false);
   useVoiceIntro(weatherOpen ? VOICE_WEATHER : null);
@@ -258,12 +267,14 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   const gridRef = useRef<HTMLDivElement>(null);
   /* The 건물 단추 share one --fit: four labels at four sizes would read as broken. */
   const buildingsRef = useRef<HTMLDivElement>(null);
+  const buildingGridRef = useRef<HTMLDivElement>(null);
   useFitText(cardsRef, styles.cardText, wide, 0.75, lang);
   /* lowReach is in the key: ♿ swaps the 4-tile grid for the 7-icon row, a different column. */
   useFitText(gridRef, styles.tileText, wide, 0.7, `${lang}|${lowReach}`);
   /* The label, not the pill: it is capped at two lines (max-height), so a third line or a word
      wider than its button reads as overflow and the group shrinks. */
   useFitText(buildingsRef, styles.buildingLabel, wide, 0.7, `${lang}|${lowReach}`);
+  useFitText(buildingGridRef, styles.tileText, wide, 0.7, `${lang}|${tileHome}`);
 
   const kioskId = controller.kioskId;
   const titleOf = (screen: string): string =>
@@ -305,7 +316,12 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
 
   return (
     /* --lotte-mode-bar sizes the ♿ bar and places the promo flush under it (lowReach.ts). */
-    <div className={styles.root} style={modeBarVars} lang={lang}>
+    <div
+      className={`${styles.root} ${homeBg ? styles.rootPhoto : ''} ${tileHome ? styles.tileHome : ''}`}
+      style={modeBarVars}
+      lang={lang}
+    >
+      {homeBg && <img src={homeBg} alt="" className={styles.homeBg} draggable={false} />}
       {lowReach && (
         <div className={styles.modeBar}>
           {sheetText('BarrierFree_Title', lang as Lang, BARRIER_FREE)}
@@ -360,7 +376,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
             )}
           </div>
         </div>
-        <LotteCinemaBoard controller={controller} lang={lang} />
+        <LotteCinemaBoard controller={controller} lang={lang} tall={tileHome} />
       </div>
 
       <div className={low(styles.searchRow, styles.searchRowLow)}>
@@ -423,7 +439,12 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           >
             {tile.plate ? (
               <span className={`${styles.tilePlate} ${styles[tile.plate]} ${lowReach ? styles.tilePlateLow : ''}`}>
-                <img src={lotteIconUrl(tile.icon)} alt="" draggable={false} />
+                {/* 홈-W011 draws 영화 나눔's icon 260 on the full squircle (A-01: 190 on a 60 radius). */}
+                <img
+                  src={lotteIconUrl(tileHome && tile.icon === 'tile-share' ? 'tile-share-a02' : tile.icon)}
+                  alt=""
+                  draggable={false}
+                />
               </span>
             ) : (
               <img
@@ -443,18 +464,60 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         ))}
       </div>
 
-      {site.art && lotteIconUrl(site.art) ? (
-        <img src={lotteIconUrl(site.art)} alt="" className={low(styles.skyline, styles.skylineLow)} draggable={false} />
+      {tileHome && site.buildingTiles ? (
+        <div className={styles.buildingGrid} ref={buildingGridRef}>
+          {site.buildings.map((b, i) => {
+            const t = site.buildingTiles![i];
+            if (!t) return null;
+            return (
+              <button
+                key={b}
+                type="button"
+                className={styles.tile}
+                style={{ left: i * COL_STEP, top: 0 }}
+                onClick={() => {
+                  openBuilding(guideIndexFor(controller.kioskId, b));
+                  go('building', `건물 안내-${b}`);
+                }}
+              >
+                <span className={`${styles.tilePlate} ${styles.tilePlateBuilding}`} style={{ background: t.plate }}>
+                  <img
+                    src={lotteIconUrl(t.icon)}
+                    alt=""
+                    draggable={false}
+                    style={{ width: t.size, height: t.size }}
+                  />
+                </span>
+                <span className={`${styles.tileText} ${wide ? styles.tileTextFit : ''}`}>
+                  <span className={styles.tileTitle}>{buildingLabel(b, i)}</span>
+                  <span className={styles.tileSub}>{lt('Building_Btn_Subtext', lang, BUILDING_SUB, kioskId)}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : site.art && lotteIconUrl(site.art) ? (
+        <img
+          src={lotteIconUrl(site.art)}
+          alt=""
+          className={low(styles.skyline, styles.skylineLow)}
+          style={site.artPosition ? { objectFit: 'cover', objectPosition: site.artPosition } : undefined}
+          draggable={false}
+        />
       ) : (
         <div className={`${styles.skyline} ${styles.skylineHold} ${lowReach ? styles.skylineLow : ''}`}>
           {site.buildings[0]} 건물 그림 자리
         </div>
       )}
       <div ref={buildingsRef}>
-      {site.buildings.map((b, i) => {
+      {!tileHome && site.buildings.map((b, i) => {
         const single = site.buildings.length === 1;
         const pos: CSSProperties = single
-          ? { left: '50%', top: lowReach ? BUILDING_TOP_LOW_SINGLE : 3200, transform: 'translateX(-50%)' }
+          ? {
+              left: '50%',
+              top: (site.buildingBtnTop ?? BUILDING_TOP_SINGLE) + (lowReach ? ART_DROP_LOW : 0),
+              transform: 'translateX(-50%)',
+            }
           : wide
             ? {
                 left: BUILDING_CX[i] ?? BUILDING_X[i],
@@ -565,7 +628,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         onKey={applyKey}
         onClose={() => setSearching(false)}
         lang={lang}
-        top={lowReach ? SEARCH_ROW_BOTTOM_LOW : SEARCH_ROW_BOTTOM}
+        top={lowReach ? SEARCH_ROW_BOTTOM_LOW : tileHome ? SEARCH_ROW_BOTTOM_TILES : SEARCH_ROW_BOTTOM}
       />
     </div>
   );

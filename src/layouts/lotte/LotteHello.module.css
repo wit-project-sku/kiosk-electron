@@ -1,0 +1,105 @@
+/*
+ * 안녕 로씨 — 소개 card (Figma B-08 8723:6681). One white 1820×2160 card: the portrait circle and
+ * the profile facts side by side, a hairline at y1080, the longer rows below, and the hashtag
+ * pills with the SNS logos + QRs on the bottom line. Coordinates are the frame's, card-relative.
+ */
+.card {
+  position: relative;
+  flex: none;
+  height: 2160px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border-radius: 42.9px;
+  background: #fff;
+  box-shadow: 0 21.45px 21.45px rgba(143, 147, 157, 0.1);
+  color: #000;
+}
+/* Card top y972 = tabs (700 + 170) + 102; the body starts at 920. */
+.cardBelowTabs { margin-top: 52px; }
+
+.top {
+  flex: none;
+  height: 1080px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  padding: 83px 0 0 44px;
+}
+.portrait { flex: none; display: block; width: 903px; height: 903px; }
+
+/* Facts column x1053 y230 — 106 past the circle, 147 below its top. */
+.facts {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 147px 44px 0 106px;
+  display: flex;
+  flex-direction: column;
+  gap: 45px;
+}
+.fact { display: flex; align-items: center; gap: 50px; min-height: 60px; font-size: 50px; line-height: 60px; }
+.factName { gap: 40px; }
+.key { flex: none; font-weight: 700; }
+.val { min-width: 0; font-weight: 400; overflow-wrap: anywhere; }
+.nameChip {
+  flex: none;
+  height: 85px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 23px;
+  background: #FFEAC7;
+  color: #DC3124;
+  font-weight: 700;
+}
+
+.divider { flex: none; display: block; width: 1731px; height: 2.145px; margin-left: 44px; }
+
+/* The longer rows: x92 (1635 wide, centred), y1156. */
+.details {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding: 74px 93px 0 92px;
+  font-size: 50px;
+}
+.detail { display: flex; align-items: flex-start; gap: 40px; }
+.detail > .key { line-height: 65px; }
+.detail > .val { flex: 1 1 0; line-height: 65px; }
+
+/* Hashtags + SNS: 1582 wide, centred (−2), bottom at y2074. */
+.foot {
+  flex: none;
+  width: 1582px;
+  height: 100px;
+  margin: 0 auto 86px;
+  transform: translateX(-2px);
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+.tag {
+  flex: none;
+  min-width: 322px;
+  height: 100px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 30px;
+  border-radius: 42.9px;
+  background: #DC3124;
+  color: #fff;
+  font-size: 50px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sns { flex: none; margin-left: auto; display: flex; align-items: center; gap: 25px; }
+.snsLogo { flex: none; display: block; width: 100px; height: 100px; object-fit: cover; }
+.snsLogoRound { border-radius: 21.45px; }
+/* LotteQr's red ring at the Figma 100px size: 5px ring, 21.45 corner, art at 66%. */
+.qr { width: 100px; height: 100px; border-width: 5px; border-radius: 21.45px; }
+.qr > img,
+.qr > svg { width: 66px; height: 66px; }

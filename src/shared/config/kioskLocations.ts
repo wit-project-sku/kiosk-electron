@@ -353,6 +353,22 @@ export function usesGestureCapture(layout: KioskLayoutId): boolean {
 }
 
 /**
+ * True where a ZED 2i measures the visitor during the photo (HeightService) and the
+ * sizes ride the shot upload (StatsService → /api/stats/shots/measurement).
+ *
+ * ★ One predicate for both, because they must agree: sampling without the v2 upload
+ * throws every measurement away, and the v2 upload without sampling sends nulls.
+ *
+ * 제주 (W008/W009/W010) since 2026-10; 롯데 (W011–W013) joined 2026-11-25. Both arm
+ * the palm gate first (usesGestureCapture), which is what gives the sidecar its
+ * 15–30 s still window. A kiosk with no ZED plugged in only costs a null height.
+ * HEIGHT_ENABLED=false still switches it off per machine.
+ */
+export function usesHeightMeasurement(layout: KioskLayoutId): boolean {
+  return isJejuLayout(layout) || layout === 'LOTTE';
+}
+
+/**
  * True for the KADA design family (W202). Used wherever a subsystem built for
  * the Korean venues has to be switched OFF rather than reconfigured — the CMS
  * localization sheets, the buttons/banners catalogues, the 8-language selector.

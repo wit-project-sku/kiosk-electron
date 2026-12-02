@@ -21,10 +21,15 @@ export const LOTTE_LINKS: {
   missions: string | null;
   /** WITS app — one mission's detail (M-02 · M-03). Receives `?mission=<id>`. */
   missionDetail: string | null;
+  /** 안녕 로씨 (B-08) — the character's TikTok / Instagram, the QR beside each logo. */
+  snsTiktok: string | null;
+  snsInstagram: string | null;
 } = {
   course: `${AI_COURSE_SAVE_ORIGIN}/lotte`,
   missions: null,
   missionDetail: null,
+  snsTiktok: null,
+  snsInstagram: null,
 };
 
 const WITS_WEB = 'https://www.witsapp.net/with/kiosks';

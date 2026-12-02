@@ -211,10 +211,25 @@ export interface LotteSiteInfo {
   notice: string;
   /** Name on the 화장실 building tab for the main building. */
   branch: string;
-  /** Captions under the home's building art; only 롯데월드몰 has art so far. Each is a 건물 단추
+  /** Captions under the home's building art (스타시티 has only a placeholder so far). Each is a 건물 단추
    *  that opens 건물 안내 (C-04 · A-07) for that building. */
   buildings: readonly string[];
   art: string | null;
+  /**
+   * When set, the art FILLS the 1808×548 box (object-fit: cover) at this object-position, as the
+   * frame crops it — W012's is 1847.6 wide, cut 39 on the left. Unset: contained (W011).
+   */
+  artPosition?: string;
+  /** Top of a single-building site's one 건물 단추 (the frames differ: W012 3233, W013 3220). */
+  buildingBtnTop?: number;
+  /**
+   * Figma 홈-W011 (8869:21862, 2026-11-26): the building art becomes a third tile row inside the
+   * panel — one 300×300 plate per building, in `buildings` order (`plate` colour, `icon` drawn
+   * `size` square on it). null keeps the art + 건물 단추 (the A-01 home). ♿ always keeps the art.
+   */
+  buildingTiles: readonly { icon: string; plate: string; size: number }[] | null;
+  /** Full-page home picture, drawn at 70% over white (the same frame). null keeps the flat field. */
+  homeBg: string | null;
   /** Title of the home's 안녕 card — the A-01 frames name it per site (W011 '안녕 로시'). */
   helloTitle: string;
   /** 영업시간 shown on the department stores' 지점 소개 (A-07). */
@@ -235,6 +250,13 @@ const SITE: Record<string, LotteSiteInfo> = {
     branch: '월드몰',
     buildings: ['롯데월드', '롯데백화점', '롯데타워', '롯데월드몰'],
     art: 'home-skyline',
+    buildingTiles: [
+      { icon: 'bldg-lotteworld', plate: '#FFD8F4', size: 280 },
+      { icon: 'bldg-dept', plate: '#EDE5FC', size: 280 },
+      { icon: 'bldg-tower', plate: '#DCDFFF', size: 300 },
+      { icon: 'bldg-mall', plate: '#DAFFF0', size: 280 },
+    ],
+    homeBg: 'home-bg-lwm',
     helloTitle: '안녕 로시',
     hours: '10:30 ~ 22:00',
     title: '롯데월드몰',
@@ -245,7 +267,11 @@ const SITE: Record<string, LotteSiteInfo> = {
     notice: NOTICE_A01,
     branch: '청량리점',
     buildings: ['롯데백화점 청량리점'],
-    art: null,
+    art: 'home-art-cheongnyangni',
+    artPosition: '99% 50%',
+    buildingBtnTop: 3233,
+    buildingTiles: null,
+    homeBg: null,
     helloTitle: '안녕 롯데',
     hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
     title: '롯데백화점 청량리점',
@@ -257,6 +283,9 @@ const SITE: Record<string, LotteSiteInfo> = {
     branch: '건대스타시티점',
     buildings: ['롯데백화점 건대스타시티점'],
     art: null,
+    buildingBtnTop: 3220,
+    buildingTiles: null,
+    homeBg: null,
     helloTitle: '안녕 롯데',
     hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
     title: '롯데백화점 건대스타시티점',
