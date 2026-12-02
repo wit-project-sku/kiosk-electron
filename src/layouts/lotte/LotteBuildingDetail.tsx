@@ -275,9 +275,15 @@ function IntroPage({
 
           <PageHeader detail={detail} onHome={goHome} onBack={onBack} />
 
-          <p className={styles.introHeadline} style={{ top: intro.headlineTop }}>
-            {say(introKey(detail.code, 'Headline'), lang, intro.headline)}
-          </p>
+          {/* Prata (not shipped) — the frame's own render of the line (14:1122 · 19:1509/1510/1543 ·
+              21:1744 · 21:1691), centred on the frame's 1293-wide headline box. */}
+          <div className={styles.introHeadline} style={{ top: intro.headlineTop }}>
+            <img
+              src={lotteIconUrl(intro.headlineArt)}
+              alt={say(introKey(detail.code, 'Headline'), lang, intro.headline)}
+              draggable={false}
+            />
+          </div>
           <p className={styles.introLead} style={{ top: intro.leadTop }}>
             {sayLines(introKey(detail.code, 'Lead'), lang, intro.lead).map((l) => (
               <span key={l}>{l}</span>

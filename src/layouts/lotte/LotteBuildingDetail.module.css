@@ -472,13 +472,13 @@
   position: absolute;
   left: 433.5px;
   width: 1293px;
-  margin: 0;
-  text-align: center;
-  /* Prata is not bundled (the app ships no web fonts) — the nearest serif stands in. */
-  font-family: 'Prata', Georgia, 'Times New Roman', serif;
-  font-size: 128px;
-  font-weight: 400;
-  line-height: 128px;
+  display: flex;
+  justify-content: center;
+}
+/* The frame's Prata line as an image (the app ships no Prata), at its own 1× size. */
+.introHeadline img {
+  display: block;
+  pointer-events: none;
 }
 .introLead,
 .introSectionBody {
