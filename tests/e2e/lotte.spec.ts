@@ -185,13 +185,15 @@ test('a department store lists its own shops and has no restroom data to guess f
     const { main } = kiosk;
     await expect(main.getByText('오늘의 사연', { exact: true })).toBeVisible({ timeout: 30_000 });
     await shot(main, 'w012-home');
-    // One building: no chips, and 핫스팟 opens with the 지점 소개 card.
-    await main.getByRole('button', { name: '청량리점 안내 ›' } /* Building_Btn@W012 */).click();
-    await expect(main.getByRole('heading', { name: '롯데백화점 청량리점' })).toBeVisible();
-    await main.getByRole('button', { name: '핫스팟', exact: true }).click();
-    await expect(main.getByText('쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00')).toBeVisible();
-    await expect(main.getByText('킨더라운지', { exact: true })).toBeVisible();
-    await shot(main, 'w012-hotspots');
+    // 청량리 GUI (2026-12-01): the one 건물 단추 over the building art opens the 상세, and its
+    // 롯데백화점 button the 소개 page.
+    await main.getByRole('button', { name: /청량리점/ } /* Building_Btn@W012 */).click();
+    await expect(main.getByText('어떤 정보를 찾으시나요?', { exact: true })).toBeVisible();
+    await expect(main.getByText('7층 프리미엄 식당가', { exact: true })).toBeVisible();
+    await shot(main, 'w012-detail');
+    await main.getByRole('button', { name: '롯데백화점', exact: true }).click();
+    await expect(main.getByText('롯데 청량리점 입니다.', { exact: true })).toBeVisible();
+    await shot(main, 'w012-intro');
     await home(main);
     await main.getByRole('button', { name: '화장실' }).click();
     await expect(main.getByText('층별 화장실 위치를 준비 중입니다')).toBeVisible();

@@ -28,9 +28,10 @@ export interface Box {
 
 /** One photo + copy row of a 소개 page; `flip` puts the copy left of the photo. */
 export interface IntroFeature {
-  photo: string;
+  /** Absent where the frame has no photo yet (청량리's third row, 2026-12-01). */
+  photo?: string;
   /** Where the frame draws the photo (cropped to fill). */
-  box: Box;
+  box?: Box;
   /** CSS object-position when the frame crops the photo off-centre. */
   photoPosition?: string;
   /** The copy column's left edge — or, flipped, its right edge. */
@@ -44,7 +45,13 @@ export interface IntroFeature {
 }
 
 /** Each page's fade class (LotteBuildingDetail.module.css). */
-export type IntroFade = 'introFadeDept' | 'introFadeMall' | 'introFadeWorld' | 'introFadeTower';
+export type IntroFade =
+  | 'introFadeDept'
+  | 'introFadeMall'
+  | 'introFadeWorld'
+  | 'introFadeTower'
+  | 'introFadeCheongnyangni'
+  | 'introFadeStarcity';
 
 /** A building's 소개 page: copy, and the frame's tops (the pages differ in length and rhythm). */
 export interface BuildingIntro {
@@ -73,7 +80,7 @@ export interface DetailSpot {
 }
 
 /** Which of the frame's gradients fades the photo into the page (LotteBuildingDetail.module.css). */
-export type DetailFade = 'fadeDept' | 'fadeMall' | 'fadeWorld' | 'fadeTower';
+export type DetailFade = 'fadeDept' | 'fadeMall' | 'fadeWorld' | 'fadeTower' | 'fadeStore';
 
 export interface BuildingDetail {
   /** Red site line in the top bar. */
@@ -289,6 +296,108 @@ const TOWER_INTRO: BuildingIntro = {
   footerTop: 4166,
 };
 
+/** The 백화점 pages' shared section copy (잠실 · 청량리 · 건대스타시티). */
+const STORE_SECTION_TITLE = '취향과 문화가 만나는 특별한 라이프스타일 공간';
+const STORE_SECTION_BODY = [
+  '트렌디한 패션과 다양한 브랜드,',
+  '맛있는 음식과 즐거운 문화생활까지',
+  '롯데백화점에서 일상의 새로운 즐거움을 만나보세요.',
+] as const;
+
+/** 청량리 GUI - W013 · 소개 (21:1728). */
+const CHEONGNYANGNI_INTRO: BuildingIntro = {
+  height: 4231,
+  fade: 'introFadeCheongnyangni',
+  headline: 'Where Every Moment Becomes Extraordinary.',
+  headlineTop: 763,
+  lead: ['당신의 모든 순간이 특별해지는 곳', '롯데 청량리점 입니다.'],
+  leadTop: 1167,
+  sectionTitle: STORE_SECTION_TITLE,
+  sectionTop: 1476,
+  sectionBody: STORE_SECTION_BODY,
+  bodyTop: 1595,
+  features: [
+    {
+      photo: 'bldg-cheongnyangni-intro-1',
+      box: { left: 83, top: 1869, width: 1000, height: 634 },
+      photoPosition: 'top',
+      textX: 1145,
+      tops: [2071, 2141, 2243],
+      eyebrow: 'SHOPPING & STYLE',
+      title: '나만의 취향을 발견하는 공간',
+      desc: '다양한 브랜드와 새로운 스타일을 만나는 즐거움',
+    },
+    {
+      photo: 'bldg-cheongnyangni-intro-2',
+      box: { left: 1080, top: 2572, width: 998, height: 560 },
+      textX: 1030,
+      tops: [2737, 2807, 2909],
+      eyebrow: 'FOOD & LIFE',
+      title: '일상을 채우는 특별한 공간',
+      desc: '다채로운 미식과 여유로운 라이프스타일',
+      flip: true,
+    },
+    {
+      // The frame has no photo here yet and repeats the first row's copy (2026-12-01).
+      textX: 1143,
+      tops: [3478, 3548, 3650],
+      eyebrow: 'SHOPPING & STYLE',
+      title: '나만의 취향을 발견하는 공간',
+      desc: '다양한 브랜드와 새로운 스타일을 만나는 즐거움',
+    },
+  ],
+  footer: FOOTER,
+  footerTop: 4107,
+};
+
+/** 건대스타시티 GUI - W014 · 소개 (21:1687). */
+const STARCITY_INTRO: BuildingIntro = {
+  height: 4375,
+  fade: 'introFadeStarcity',
+  headline: 'Where Every Moment Becomes Extraordinary.',
+  headlineTop: 766,
+  lead: ['당신의 모든 순간이 특별해지는 곳', '롯데 건대스타시티점 입니다.'],
+  leadTop: 1170,
+  sectionTitle: STORE_SECTION_TITLE,
+  sectionTop: 1479,
+  sectionBody: STORE_SECTION_BODY,
+  bodyTop: 1598,
+  features: [
+    {
+      photo: 'bldg-starcity-intro-1',
+      box: { left: 81, top: 1920, width: 990, height: 626 },
+      photoPosition: 'top',
+      textX: 1141,
+      tops: [2113, 2188, 2290],
+      eyebrow: 'BEAUTY & STYLE',
+      title: '나만의 아름다움을 찾는 시간',
+      desc: '다채로운 뷰티 브랜드와 트렌디한 스타일 제안',
+    },
+    {
+      photo: 'bldg-starcity-intro-2',
+      box: { left: 1072, top: 2676, width: 1003, height: 592 },
+      photoPosition: 'top',
+      textX: 1000,
+      tops: [2801, 2871, 2973],
+      eyebrow: 'CULTURE & POP-UP',
+      title: '일상에 설렘을 더하는 공간',
+      desc: '시즌마다 펼쳐지는 색다른 팝업과 도심 속 쉼표',
+      flip: true,
+    },
+    {
+      photo: 'bldg-starcity-intro-3',
+      box: { left: 79, top: 3370, width: 994, height: 651 },
+      textX: 1141,
+      tops: [3581, 3651, 3753],
+      eyebrow: 'LIFE & LOUNGE',
+      title: '여유로운 휴식이 머무는 곳',
+      desc: '쇼핑의 여운을 채우는 감각적인 생활 여가 공간',
+    },
+  ],
+  footer: FOOTER,
+  footerTop: 4247,
+};
+
 /* ── 상세 ───────────────────────────────────────────────────────────────────────────────── */
 
 const MALL_BODY =
@@ -425,7 +534,75 @@ const DETAILS: Record<string, BuildingDetail> = {
       },
     ],
   },
+  /* 청량리 GUI - W013 · 상세 (21:1571). */
+  '롯데백화점 청량리점': {
+    header: 'LOTTE DEPARTMENT STORE',
+    title: '롯데백화점',
+    hero: 'bldg-hero-cheongnyangni',
+    heroOpacity: 0.94,
+    fade: 'fadeStore',
+    light: true,
+    headline: '감각적인 쇼핑부터 다채로운 미식까지 일상에 품격을 더하는 프리미엄 쇼핑 공간',
+    body: '인기 패션·뷰티 브랜드와 프리미엄 식당가, 시네마까지 머무는 모든 순간이 즐거워지는 복합 문화 공간입니다.',
+    buttons: [
+      { label: '롯데백화점', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
+      { label: '층별안내', icon: 'bldg-ico-floor', size: 357 },
+    ],
+    intro: CHEONGNYANGNI_INTRO,
+    hotTitle: '지금 가장 핫한 곳은?',
+    spots: [
+      {
+        name: '7층 프리미엄 식당가',
+        address: '서울특별시 동대문구 왕산로 214 (롯데백화점 청량리점 7층)',
+        desc: '베이징덕 중식 코스부터 한우 전골까지 즐기는 대표 미식 공간',
+      },
+      {
+        name: '나폴레옹과자점 & 델리 푸드홀',
+        address: '서울특별시 동대문구 왕산로 214 (롯데백화점 청량리점 B2층)',
+        desc: '서울 3대 ㅉ빵집 베이커리와 다양한 델리 메뉴가 모인 식품관',
+      },
+      {
+        name: '롯데시네마 청량리점',
+        address: '서울특별시 동대문구 왕산로 214 (롯데백화점 청량리점 8층)',
+        desc: '쇼핑과 식사 후 쾌적하게 영화를 즐기는 멀티프렉스 영화관',
+      },
+    ],
+  },
+  /* 건대스타시티 GUI - W014 · 상세 (21:1613). */
+  '롯데백화점 건대스타시티점': {
+    header: 'LOTTE DEPARTMENT STORE',
+    title: '롯데백화점',
+    hero: 'bldg-hero-starcity',
+    heroOpacity: 0.83,
+    fade: 'fadeStore',
+    light: true,
+    headline: '트렌디한 패션부터 감각적인 미식까지 일상에 활력을 더하는 라이프스타일 공간',
+    body: '인기 패션 브랜드와 다이닝 맛집, 대형 서점과 시네마까지 다채로운 즐길 거리가 가득한 복합 쇼핑몰입니다.',
+    buttons: [
+      { label: '롯데백화점', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
+      { label: '층별안내', icon: 'bldg-ico-floor', size: 357 },
+    ],
+    intro: STARCITY_INTRO,
+    hotTitle: '지금 가장 핫한 곳은?',
+    spots: [
+      {
+        name: '샤브샤브 & 솥밥 다이닝',
+        address: '서울특별시 광진구 능동로 92 (건대 스타시티몰 연결 구역)',
+        desc: '프리미엄 샤브샤브 샐러드바와 정갈한 솥밥 맛집이 모인 핫플',
+      },
+      {
+        name: '카페 젠젠(ZENZEN)',
+        address: '서울특별시 광진구 능동로 92 (롯데백화점 건대스타시티점 1층)',
+        desc: '폭신한 수플레 팬케이크와 스페셜티 커피를 즐기는 인기 카페',
+      },
+      {
+        name: '영풍문고 & 롯데시네마 건대입구',
+        address: '서울특별시 광진구 능동로 92 (스타시티몰 B1층.2층)',
+        desc: '대형 서점과 프리미엄 영화관이 어우러진 복합 문화 공간',
+      },
+    ],
+  },
 };
 
-/** The new 건물 상세 for this building, or undefined (W013 · W014 keep 건물 안내). */
+/** The new 건물 상세 for this building (W012 · W013 · W014), or undefined → 건물 안내. */
 export const buildingDetail = (guideName: string): BuildingDetail | undefined => DETAILS[guideName];

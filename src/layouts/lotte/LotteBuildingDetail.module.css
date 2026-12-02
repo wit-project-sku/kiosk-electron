@@ -92,6 +92,19 @@
   );
 }
 
+/* 청량리 · 건대스타시티 (W013 · W014 GUI, 2026-12-01): the 백화점 colours, 75 higher. */
+.fadeStore {
+  top: 674px;
+  height: 1610px;
+  background: linear-gradient(
+    180deg,
+    rgba(176, 180, 193, 0.02) 0%,
+    rgba(205, 203, 210, 0.68) 25.481%,
+    rgb(219, 213, 212) 50.962%,
+    rgb(255, 241, 240) 100%
+  );
+}
+
 /* ── Top bar ─────────────────────────────────────────────────────────── */
 .topBar {
   position: absolute;
@@ -392,6 +405,19 @@
     #FFF1F0 1554px
   );
 }
+
+.introFadeCheongnyangni,
+.introFadeStarcity {
+  background: linear-gradient(
+    180deg,
+    rgba(176, 180, 193, 0.02) 0%,
+    rgba(205, 203, 210, 0.68) 25.481%,
+    rgb(219, 213, 212) 50.962%,
+    rgb(255, 241, 240) 100%
+  );
+}
+.introFadeCheongnyangni { top: 571px; height: 1713px; }
+.introFadeStarcity { top: 607px; height: 1677px; }
 
 .introHeadline {
   position: absolute;

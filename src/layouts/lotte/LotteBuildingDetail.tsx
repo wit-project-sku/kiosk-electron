@@ -191,19 +191,21 @@ function IntroPage({
             ))}
           </p>
 
-          {intro.features.map((f) => {
+          {intro.features.map((f, i) => {
             /* A flipped row's copy ends at textX (right-aligned); the others start there. */
             const x = f.flip ? { right: ARTBOARD_WIDTH - f.textX } : { left: f.textX };
             const flip = f.flip ? styles.featureFlip : '';
             return (
-              <div key={f.photo}>
-                <img
-                  src={lotteIconUrl(f.photo)}
-                  alt=""
-                  className={styles.featurePhoto}
-                  style={{ ...f.box, objectPosition: f.photoPosition }}
-                  draggable={false}
-                />
+              <div key={i}>
+                {f.photo && f.box && (
+                  <img
+                    src={lotteIconUrl(f.photo)}
+                    alt=""
+                    className={styles.featurePhoto}
+                    style={{ ...f.box, objectPosition: f.photoPosition }}
+                    draggable={false}
+                  />
+                )}
                 <span className={`${styles.featureEyebrow} ${flip}`} style={{ ...x, top: f.tops[0] }}>
                   {f.eyebrow}
                 </span>
