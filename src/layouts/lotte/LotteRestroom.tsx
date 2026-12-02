@@ -24,7 +24,7 @@ import { useLanguageStore } from '@renderer/store/languageStore';
 import { useShopStore } from '@renderer/store/shopStore';
 import { shopName, shopSecondCategory } from '@renderer/lib/shops';
 import { LottePageFrame } from './LottePageFrame';
-import { LOTTE_FACILITY, floorRank, lotteSite, shopFloor } from './lotteSample';
+import { LOTTE_FACILITY, facilityBuilding, floorRank, isAvenuel, lotteSite, shopFloor } from './lotteSample';
 import { lt } from './lotteText';
 import { placeName, tc, tcRow } from './lotteCopy';
 import s from './LotteRestroom.module.css';
@@ -40,12 +40,12 @@ export function LotteRestroom({ controller }: { controller: KioskController }): 
   const lowReach = useAccessibilityStore((st) => st.lowReach);
   const en = lang !== 'ko';
   const site = lotteSite(controller.kioskId);
-  const buildingOf = (shop: Shop): string =>
-    shop.addressKr.includes('에비뉴엘')
-      ? '에비뉴엘'
-      : shop.addressKr.includes('타워')
-        ? '타워'
-        : site.branch;
+  const buildingOf = (shop: Shop): string => facilityBuilding(shop.addressKr, site.branch);
+  /** A building's representative row — 에비뉴엘 rows only when the tab has nothing else. */
+  const repOf = (b: string): Shop | undefined => {
+    const inB = facilities.filter((x) => buildingOf(x) === b);
+    return inB.find((x) => !isAvenuel(x.addressKr)) ?? inB[0];
+  };
 
   const facilities = useMemo(() => shops.filter((x) => x.baseCategoryKr === LOTTE_FACILITY), [shops]);
 
@@ -82,13 +82,13 @@ export function LotteRestroom({ controller }: { controller: KioskController }): 
   /** A tab's building named in full in the visitor's language ("타워" → "LOTTE WORLD TOWER"). */
   const tabLabel = (b: string): string => {
     if (lang === 'ko') return b;
-    const f = facilities.find((x) => buildingOf(x) === b);
+    const f = repOf(b);
     return f ? placeName(placeOf(f), controller.kioskId, lang) : b;
   };
   const tabsRef = useRef<HTMLDivElement>(null);
   useFitText(tabsRef, s.tab, en, 0.6, `${lang}|${buildings.join(',')}`, 'ink');
   const place =
-    placeOf(facilities.find((f) => buildingOf(f) === activeBuilding) ?? ({ addressKr: '' } as Shop)) ||
+    placeOf(repOf(activeBuilding) ?? ({ addressKr: '' } as Shop)) ||
     activeBuilding;
   /* Long kind names ("Repair·After-sales", "修理・アフターサービス") wrap, then the row shrinks as one. */
   const kindsRef = useRef<HTMLDivElement>(null);

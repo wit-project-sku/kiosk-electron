@@ -59,6 +59,14 @@ export function lotteShopsFor(kioskId: KioskId): Shop[] {
 /** The sheet keeps the floor as the address's last word. */
 export const shopFloor = (shop: Pick<Shop, 'addressKr'>): string =>
   shop.addressKr.split(' ').at(-1) ?? '';
+/**
+ * 시설 안내 건물 탭 — 월드몰(W012)은 몰 · 타워로 나눈다. 에비뉴엘은 몰·타워 단지 안의 공간이라 따로 탭을 두지
+ * 않고 몰 탭에 넣는다(2026-12-01 결정 — "에비뉴엘 5F" 처럼 주소에는 그대로 남는다).
+ */
+export const facilityBuilding = (addressKr: string, branch: string): string =>
+  addressKr.includes('타워') && !addressKr.includes('에비뉴엘') ? '타워' : branch;
+/** 탭의 대표 장소 — 몰 탭은 에비뉴엘이 아닌 행을 먼저(도면 자리·영어 탭 이름이 "에비뉴엘"이 되지 않게). */
+export const isAvenuel = (addressKr: string): boolean => addressKr.includes('에비뉴엘');
 export const floorRank = (floor: string): number => {
   const basement = /^B(\d+)F$/.exec(floor);
   if (basement) return -Number(basement[1]);
