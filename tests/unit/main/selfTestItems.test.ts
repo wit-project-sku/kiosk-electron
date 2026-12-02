@@ -131,4 +131,23 @@ describe('camera item — the usual camera, not just any camera', () => {
       ms: 10,
     });
   });
+
+  it('never remembers a virtual camera, and drops one an older version remembered (W003)', () => {
+    const virtual = cameraItem('EƖgato Virtual Camera', 10, EMPTY_CAMERA_MEMORY);
+    expect(virtual.item.result).toBe('PASS');
+    expect(virtual.memory).toEqual(EMPTY_CAMERA_MEMORY);
+
+    const stale: CameraMemory = {
+      usual: 'EƖgato Virtual Camera',
+      candidate: null,
+      candidateCount: 0,
+    };
+    const real = cameraItem('Elgato Facecam Pro (0fd9:0079)', 10, stale);
+    expect(real.item.result).toBe('PASS');
+    expect(real.memory.usual).toBe('Elgato Facecam Pro (0fd9:0079)');
+    // A virtual one afterwards leaves the real usual camera alone.
+    expect(cameraItem('OBS Virtual Camera', 10, real.memory).memory.usual).toBe(
+      'Elgato Facecam Pro (0fd9:0079)',
+    );
+  });
 });

@@ -106,4 +106,22 @@ describe('menu walk', () => {
     expect(brokenReason('짧음')).toBe('빈 화면');
     expect(brokenReason('충분히 긴 정상 화면')).toBeNull();
   });
+
+  it('passes a screen that is only an embedded website (blocked in the self-test window)', async () => {
+    const k = kiosk({ '기부 교복 기부': { screen: 'donation', text: '' } });
+    const report = await walkMenus({ ...k.hooks, hasEmbed: () => true }, 0);
+    expect(report).toEqual({ opened: 1, broken: [], next: null });
+  });
+
+  it('still flags a blank screen when no website is embedded', async () => {
+    const k = kiosk({ '기부 교복 기부': { screen: 'donation', text: '' } });
+    const report = await walkMenus({ ...k.hooks, hasEmbed: () => false }, 0);
+    expect(report.broken).toEqual([{ label: '기부 교복 기부', reason: '빈 화면' }]);
+  });
+
+  it('does not hide an error screen behind an embed', async () => {
+    const k = kiosk({ 기부: { screen: 'donation', text: 'Something went wrong' } });
+    const report = await walkMenus({ ...k.hooks, hasEmbed: () => true }, 0);
+    expect(report.broken).toEqual([{ label: '기부', reason: '오류 화면' }]);
+  });
 });

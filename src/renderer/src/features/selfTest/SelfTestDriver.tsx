@@ -31,6 +31,17 @@ function visibleButtons(): WalkButton[] {
     .map((el) => ({ label: labelOf(el), click: () => el.click() }));
 }
 
+/**
+ * A webview that takes up room on screen. Insadong/Osan keep 기부 mounted in a
+ * 0×0 layer while hidden, so presence in the DOM alone is not enough.
+ */
+function embedOnScreen(): boolean {
+  return [...document.querySelectorAll<HTMLElement>('webview')].some((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && isVisible(el);
+  });
+}
+
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -51,6 +62,7 @@ export function SelfTestDriver(): null {
             sleep,
             buttons: visibleButtons,
             text: () => document.body.innerText,
+            hasEmbed: embedOnScreen,
           },
           from,
         );
