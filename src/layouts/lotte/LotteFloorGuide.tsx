@@ -360,7 +360,6 @@ export function LotteFloorGuide({
     const shop = shopOf(pl.label?.shopNo ?? pl.pin?.shopNo ?? null);
     const named = pl.label ?? pl.pin;
     const name = shop ? shopName(shop, rawLang as Lang) : named ? pick(named.name, lang) : '';
-    const tag = pl.pin?.category ? categoryName(pl.pin.category, rawLang) : '';
     const meta1 = [place, shop ? shopSecondCategory(shop, rawLang as Lang).replace(/^\d+-/, '') : '']
       .filter(Boolean)
       .join(' · ');
@@ -373,15 +372,7 @@ export function LotteFloorGuide({
         onClick={() => pickPlace(pl)}
       >
         <div className={s.rowText}>
-          <div className={s.rowNameRow}>
-            <span className={s.rowName}>{name}</span>
-            {tag && (
-              <span className={s.rowTag}>
-                <span className={s.rowDot} />
-                {tag}
-              </span>
-            )}
-          </div>
+          <span className={s.rowName}>{name}</span>
           {meta1 && <span className={s.rowMeta}>{meta1}</span>}
           {meta2 && <span className={s.rowMeta}>{meta2}</span>}
         </div>
