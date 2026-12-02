@@ -56,6 +56,8 @@ export const SELF_TEST_BLOCKED_CHANNELS: ReadonlySet<string> = new Set([
   'footfall:report',
   'autoShot:run',
   'selfTest:cameraResult',
+  'donations:submit',
+  'donations:uploadPhoto',
 ]);
 
 const selfTestSenders = new Set<number>();
