@@ -522,7 +522,9 @@ export function LotteFloorGuide({
                 <button
                   key={f.floor}
                   type="button"
-                  className={`${s.floor} ${f.floor === floor.floor ? s.floorOn : ''}`}
+                  className={`${s.floor} ${f.floor === floor.floor ? s.floorOn : ''} ${
+                    floorChip(f.floor, rawLang).length > 3 ? s.floorLong : ''
+                  }`}
                   style={{ width: floorW }}
                   onClick={() => pickFloor(f.floor)}
                 >

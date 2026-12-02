@@ -172,7 +172,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 78px;
+  box-sizing: border-box;
+  padding: 0 48px;
+  /* --fit: a longer title in another language shrinks to the pill (useFitText). */
+  font-size: calc(78px * var(--fit, 1));
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -187,21 +190,25 @@
   left: 455.5px;
   top: 947px;
   width: 1249px;
+  /* To 30 above the info card (1449): a longer language's headline and text shrink together
+     into it (useFitText, height). Korean fits as drawn. */
+  height: 472px;
   text-align: center;
 }
 .headline {
   margin: 0;
-  font-size: 78px;
+  font-size: calc(78px * var(--fit, 1));
   font-weight: 700;
-  line-height: 101.4px;
-  word-break: keep-all;
+  line-height: calc(101.4px * var(--fit, 1));
 }
+/* Korean breaks only between words; Japanese and Chinese (no spaces) may break anywhere. */
+.headline:lang(ko) { word-break: keep-all; }
 .body {
   width: 1071px;
-  margin: 64px auto 0;
-  font-size: 40px;
+  margin: calc(64px * var(--fit, 1)) auto 0;
+  font-size: calc(40px * var(--fit, 1));
   font-weight: 300;
-  line-height: 58px;
+  line-height: calc(58px * var(--fit, 1));
   letter-spacing: -2px;
 }
 
@@ -255,12 +262,21 @@
   left: 0;
   top: 373px;
   width: 100%;
+  height: 101.4px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  /* One line sits centred in the frame's 101.4 row; another language's longer label takes two
+     lines there, and the pair shrinks together if that is still not enough (useFitText). */
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  font-size: 48px;
+  text-wrap: balance;
+  font-size: calc(48px * var(--fit, 1));
   font-weight: 700;
-  line-height: 101.4px;
-  white-space: nowrap;
+  line-height: 1.05;
 }
+.infoLabel:lang(ko) { word-break: keep-all; }
 
 /* ── 지금 가장 핫한 곳은? ─────────────────────────────────────────────────── */
 .hotTitle {
@@ -278,11 +294,14 @@
   position: absolute;
   left: 1865px;
   top: 2289px;
-  font-size: 48px;
+  font-size: calc(48px * var(--fit, 1));
   font-weight: 500;
   line-height: 101.4px;
   white-space: nowrap;
 }
+/* Other languages ("По популярности"): anchored to the column's right edge and kept in a box
+   that ends before the centred title, shrinking to it (useFitText). */
+.hotSort:not(:lang(ko)) { left: auto; right: 150px; max-width: 320px; text-align: right; }
 
 .spot {
   position: absolute;
@@ -305,7 +324,24 @@
 }
 .spotName { top: 29px; font-size: 68px; font-weight: 700; }
 .spotAddress { top: 144px; font-size: 48px; font-weight: 500; color: #999; }
-.spotDesc { top: 255px; font-size: 48px; font-weight: 500; }
+.spotDesc {
+  /* Two lines when the server's line is long (other languages), centred where the frame's one
+     line sits (255 + 101.4 / 2); "…" only past the second. */
+  top: 240px;
+  height: 135px;
+  display: flex;
+  align-items: center;
+  white-space: normal;
+  font-size: 48px;
+  font-weight: 500;
+}
+.spotDescText {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 56px;
+}
 /* A server 핫스팟: the card is a button that opens its 상세. */
 .spotAction {
   display: block;
@@ -462,11 +498,14 @@
 }
 .introSectionTitle {
   position: absolute;
-  left: 0;
-  width: 2160px;
+  /* A box (not padding) 120 in from each edge, so useFitText's width test sees an overflow. */
+  left: 120px;
+  width: 1920px;
   margin: 0;
   text-align: center;
-  font-size: 70px;
+  /* One line, as the frame draws it — a longer language shrinks to it (useFitText). */
+  white-space: nowrap;
+  font-size: calc(70px * var(--fit, 1));
   font-weight: 500;
   line-height: 101.4px;
 }
@@ -477,12 +516,16 @@
   pointer-events: none;
 }
 /* The copy is three lines at the frame's own tops; a flipped row ends at its x, right-aligned. */
-.featureEyebrow,
-.featureTitle,
-.featureDesc {
+/* One column per row (LotteBuildingDetail: eyebrow, title, line with the frame's gaps). Korean
+   keeps the frame's single lines; other languages wrap inside the column. */
+.featureText {
   position: absolute;
-  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
+.featureText.featureFlip { align-items: flex-end; }
+.featureText:lang(ko) > span { white-space: nowrap; }
 .featureFlip { text-align: right; }
 .featureEyebrow {
   font-size: 36px;

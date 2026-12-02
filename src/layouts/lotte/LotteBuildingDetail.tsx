@@ -15,6 +15,7 @@
  * The second (`opensFloors`) opens 층별안내 (LotteFloorGuide) on that building's plans.
  */
 import { useEffect, useRef, useState } from 'react';
+import { useFitText } from '@layouts/components/fitText';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { buildingGuides } from './lotteBuildingData';
@@ -59,6 +60,10 @@ const PAGE_FOOT = 76;
 const ARTBOARD_HEIGHT = 3840;
 
 const ARTBOARD_WIDTH = 2160;
+/** 소개 rows: the copy column's distance from the artboard's edge, and its line heights (CSS). */
+const FEATURE_GUTTER = 80;
+const EYEBROW_LINE = 58;
+const TITLE_LINE = 101.4;
 
 /** The sheet's row for this language, else the frame's Korean. */
 const say = (key: string, lang: Lang, ko: string): string => lt(key, lang, ko);
@@ -86,6 +91,10 @@ function PageHeader({
 }): JSX.Element {
   const date = useDate();
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
+  /* A long title (other languages: "LOTTE DEPARTMENT STORE") shrinks to the pill. */
+  const title = say(detailKey(detail.code, 'Title'), lang, detail.title);
+  const pillRef = useRef<HTMLDivElement>(null);
+  useFitText(pillRef, styles.titlePill, true, 0.5, `${lang}|${title}`);
   const light = detail.light ? styles.light : '';
   const location = lotteIconUrl('ico-location');
   return (
@@ -100,7 +109,9 @@ function PageHeader({
       <button type="button" className={styles.home} onClick={onHome} aria-label="홈">
         <img src={lotteIconUrl('bldg-hdr-home')} alt="" draggable={false} />
       </button>
-      <div className={`${styles.titlePill} ${light}`}>{say(detailKey(detail.code, 'Title'), lang, detail.title)}</div>
+      <div ref={pillRef} className={`${styles.titlePill} ${light}`}>
+        {title}
+      </div>
       <button type="button" className={styles.back} onClick={onBack} aria-label="뒤로">
         <img src={lotteIconUrl('bldg-hdr-back')} alt="" draggable={false} />
       </button>
@@ -128,13 +139,21 @@ function DetailPage({
   const live = buildings && detail.floors ? buildings.find((x) => x.building === detail.floors)?.hotspots ?? [] : null;
   const count = live ? live.length : detail.spots.length;
   const height = Math.max(ARTBOARD_HEIGHT, SPOT_TOP + count * SPOT_STEP - SPOT_GAP + PAGE_FOOT);
+  /* Other languages: the 상세 button labels shrink together to fit; '인기순' within its box. */
+  const infoRef = useRef<HTMLDivElement>(null);
+  useFitText(infoRef, styles.infoLabel, true, 0.55, lang);
+  const sortRef = useRef<HTMLSpanElement>(null);
+  useFitText(sortRef, styles.hotSort, lang !== 'ko', 0.5, lang);
+  /* Headline + introduction shrink together to stay above the info card (ja · ru run 3 lines). */
+  const introRef = useRef<HTMLDivElement>(null);
+  useFitText(introRef, styles.intro, true, 0.6, `${lang}|${detail.code}`, 'height');
   const openSpot = (row: Attraction): void => {
     setDetail(shopDetail(row, 'building', detail.title, lang));
     controller.navigate('detail', `${detail.title}-${shopName(row, lang)}`);
   };
 
   return (
-    <div className={styles.root} ref={rootRef}>
+    <div className={styles.root} ref={rootRef} lang={lang}>
       <div className={styles.scroller}>
         <div className={styles.detailPage} style={{ height }}>
           <img
@@ -148,12 +167,12 @@ function DetailPage({
 
           <PageHeader detail={detail} onHome={goHome} onBack={goHome} />
 
-          <div className={styles.intro}>
+          <div className={styles.intro} ref={introRef}>
             <p className={styles.headline}>{say(detailKey(detail.code, 'Headline'), lang, detail.headline)}</p>
             <p className={styles.body}>{say(detailKey(detail.code, 'Body'), lang, detail.body)}</p>
           </div>
 
-          <div className={styles.infoCard}>
+          <div className={styles.infoCard} ref={infoRef}>
             <p className={styles.infoTitle}>{say(ASK_KEY, lang, '어떤 정보를 찾으시나요?')}</p>
             {detail.buttons.map((b, i) => {
               const cls = `${styles.infoBtn} ${i === 0 ? styles.infoBtnLeft : styles.infoBtnRight}`;
@@ -180,7 +199,9 @@ function DetailPage({
           </div>
 
           <p className={styles.hotTitle}>{say(detail.hotKey, lang, detail.hotTitle)}</p>
-          <span className={styles.hotSort}>{say(SORT_KEY, lang, '인기순')}</span>
+          <span className={styles.hotSort} ref={sortRef}>
+            {say(SORT_KEY, lang, '인기순')}
+          </span>
           {live
             ? live.map((row, i) => (
                 <button
@@ -192,7 +213,9 @@ function DetailPage({
                 >
                   <span className={styles.spotName}>{shopName(row, lang)}</span>
                   <span className={styles.spotAddress}>{shopAddress(row, lang)}</span>
-                  <span className={styles.spotDesc}>{shopDescription(row, lang)}</span>
+                  <span className={styles.spotDesc}>
+                    <span className={styles.spotDescText}>{shopDescription(row, lang)}</span>
+                  </span>
                   <img
                     src={shopImages(row)[0] ?? lotteIconUrl('bldg-thumb-sample')}
                     alt=""
@@ -205,7 +228,9 @@ function DetailPage({
                 <div key={s.name} className={styles.spot} style={{ top: SPOT_TOP + i * SPOT_STEP }}>
                   <span className={styles.spotName}>{s.name}</span>
                   <span className={styles.spotAddress}>{s.address}</span>
-                  <span className={styles.spotDesc}>{s.desc}</span>
+                  <span className={styles.spotDesc}>
+                    <span className={styles.spotDescText}>{s.desc}</span>
+                  </span>
                   <img src={lotteIconUrl('bldg-thumb-sample')} alt="" className={styles.spotThumb} draggable={false} />
                 </div>
               ))}
@@ -231,9 +256,12 @@ function IntroPage({
   const rootRef = useRef<HTMLDivElement>(null);
   const goHome = (): void => controller.navigate('home', '홈');
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
+  /* The section title keeps its one line (the body sits under it), shrinking if it must. */
+  const sectionTitleRef = useRef<HTMLParagraphElement>(null);
+  useFitText(sectionTitleRef, styles.introSectionTitle, true, 0.55, `${lang}|${detail.code}`);
 
   return (
-    <div className={styles.root} ref={rootRef}>
+    <div className={styles.root} ref={rootRef} lang={lang}>
       <div className={styles.scroller}>
         <div className={styles.introPage} style={{ height: intro.height }}>
           <img
@@ -255,7 +283,7 @@ function IntroPage({
               <span key={l}>{l}</span>
             ))}
           </p>
-          <p className={styles.introSectionTitle} style={{ top: intro.sectionTop }}>
+          <p className={styles.introSectionTitle} style={{ top: intro.sectionTop }} ref={sectionTitleRef}>
             {say(introKey(detail.code, 'SectionTitle'), lang, intro.sectionTitle)}
           </p>
           <p className={styles.introSectionBody} style={{ top: intro.bodyTop }}>
@@ -265,8 +293,11 @@ function IntroPage({
           </p>
 
           {intro.features.map((f, i) => {
-            /* A flipped row's copy ends at textX (right-aligned); the others start there. */
-            const x = f.flip ? { right: ARTBOARD_WIDTH - f.textX } : { left: f.textX };
+            /* A flipped row's copy ends at textX (right-aligned); the others start there. The column
+               runs to FEATURE_GUTTER from the artboard's edge, where other languages wrap. */
+            const col = f.flip
+              ? { right: ARTBOARD_WIDTH - f.textX, width: f.textX - FEATURE_GUTTER }
+              : { left: f.textX, width: ARTBOARD_WIDTH - f.textX - FEATURE_GUTTER };
             const flip = f.flip ? styles.featureFlip : '';
             const n = (i + 1) as 1 | 2 | 3;
             return (
@@ -280,15 +311,19 @@ function IntroPage({
                     draggable={false}
                   />
                 )}
-                <span className={`${styles.featureEyebrow} ${flip}`} style={{ ...x, top: f.tops[0] }}>
-                  {say(introKey(detail.code, `F${n}_Eyebrow`), lang, f.eyebrow)}
-                </span>
-                <span className={`${styles.featureTitle} ${flip}`} style={{ ...x, top: f.tops[1] }}>
-                  {say(introKey(detail.code, `F${n}_Title`), lang, f.title)}
-                </span>
-                <span className={`${styles.featureDesc} ${flip}`} style={{ ...x, top: f.tops[2] }}>
-                  {say(introKey(detail.code, `F${n}_Desc`), lang, f.desc)}
-                </span>
+                {/* Eyebrow, title and line flow in one column, spaced so one-line copy sits at the
+                    frame's tops; a second line (other languages) pushes the rest down. */}
+                <div className={`${styles.featureText} ${flip}`} style={{ ...col, top: f.tops[0] }}>
+                  <span className={styles.featureEyebrow}>
+                    {say(introKey(detail.code, `F${n}_Eyebrow`), lang, f.eyebrow)}
+                  </span>
+                  <span className={styles.featureTitle} style={{ marginTop: f.tops[1] - f.tops[0] - EYEBROW_LINE }}>
+                    {say(introKey(detail.code, `F${n}_Title`), lang, f.title)}
+                  </span>
+                  <span className={styles.featureDesc} style={{ marginTop: f.tops[2] - f.tops[1] - TITLE_LINE }}>
+                    {say(introKey(detail.code, `F${n}_Desc`), lang, f.desc)}
+                  </span>
+                </div>
               </div>
             );
           })}
