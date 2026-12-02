@@ -1,12 +1,17 @@
 /**
- * 롯데 live data in the renderer — 상영 시간표, 오늘의 사연 and 영화 나눔 from LotteService (main),
+ * 롯데 live data in the renderer — 상영 시간표, 오늘의 사연, 영화 나눔 and the 건물 핫스팟 from LotteService (main),
  * polled while a screen that shows them is mounted, the way useExpresswayTraffic polls 화성's board.
  * Kept in a store so leaving and re-entering a screen does not blank it while the next poll runs.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { isOk, type Result } from '@shared/types/result';
-import type { LotteMovieShareSummary, LotteShowtimes, LotteStory } from '@shared/types/lotte';
+import type {
+  LotteBuildingHotspots,
+  LotteMovieShareSummary,
+  LotteShowtimes,
+  LotteStory,
+} from '@shared/types/lotte';
 import { localDate, toCinemaMovies } from './lotteCinemaData';
 import { sampleCinema, type CinemaMovie } from './lotteSample';
 
@@ -15,12 +20,14 @@ interface LotteLiveState {
   showtimes: LotteShowtimes | null;
   stories: LotteStory[] | null;
   summary: LotteMovieShareSummary | null;
+  buildings: LotteBuildingHotspots[] | null;
 }
 
 export const useLotteLive = create<LotteLiveState>(() => ({
   showtimes: null,
   stories: null,
   summary: null,
+  buildings: null,
 }));
 
 /** The server caches showtimes for a minute. */
@@ -107,4 +114,17 @@ export function useCinemaMovies(): {
         : { movies: sampleCinema(new Date()), live: false, cinemaName: null },
     [showtimes, today],
   );
+}
+
+/**
+ * GET /api/lotte/buildings — this kiosk's buildings with their 핫스팟, read once per visit to a
+ * 건물 상세 (main keeps it 10 min and keeps the last good answer). null until it answers.
+ */
+export function useLotteBuildings(): LotteBuildingHotspots[] | null {
+  usePoll<LotteBuildingHotspots[]>(
+    window.api?.lotte?.getBuildings,
+    (buildings) => useLotteLive.setState({ buildings }),
+    null,
+  );
+  return useLotteLive((s) => s.buildings);
 }

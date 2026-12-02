@@ -306,6 +306,18 @@
 .spotName { top: 29px; font-size: 68px; font-weight: 700; }
 .spotAddress { top: 144px; font-size: 48px; font-weight: 500; color: #999; }
 .spotDesc { top: 255px; font-size: 48px; font-weight: 500; }
+/* A server 핫스팟: the card is a button that opens its 상세. */
+.spotAction {
+  display: block;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.spotAction:active { transform: scale(0.995); }
 .spotThumb {
   position: absolute;
   left: 1483px;
@@ -342,7 +354,8 @@
   scrollbar-width: none;
 }
 .scroller::-webkit-scrollbar { display: none; width: 0; height: 0; }
-.introPage {
+.introPage,
+.detailPage {
   position: relative;
   width: 2160px;
   overflow: hidden;

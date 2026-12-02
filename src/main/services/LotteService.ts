@@ -1,6 +1,7 @@
 import { createLogger } from '@main/core/logger';
 import { witteriaApiBase } from '@main/core/apiBase';
 import type {
+  LotteBuildingHotspots,
   LotteFloorBuilding,
   LotteFloorGuide,
   LotteFloorLabel,
@@ -16,6 +17,8 @@ import type {
 } from '@shared/types/lotte';
 import type { KioskService } from './KioskService';
 import type { RemoteImageCache } from './RemoteImageCache';
+import { normalizeShops } from './normalizeShop';
+import type { Attraction } from '@shared/types/attraction';
 
 const log = createLogger('lotte-service');
 /** Give up on a slow/offline network rather than hold a screen. */
@@ -30,6 +33,8 @@ const SHOWTIMES_MIN_REFETCH_MS = 60 * 1000;
 const LOTTE_KIOSKS = new Set([12, 13, 14]);
 /** Floor plans change with a store's layout, not by the minute. */
 const FLOOR_GUIDE_MIN_REFETCH_MS = 30 * 60 * 1000;
+/** 핫스팟 are picked in the admin, not live — a few changes a day at most. */
+const BUILDINGS_MIN_REFETCH_MS = 10 * 60 * 1000;
 const FLOOR_BUILDINGS: readonly LotteFloorBuilding[] = [
   'WORLD_MALL',
   'LOTTE_TOWER',
@@ -177,6 +182,16 @@ function normalizeGuide(raw: unknown): LotteFloorGuide | null {
   return { building, floors };
 }
 
+/** One /api/lotte/buildings entry → its building code and 핫스팟 (the sights row shape). */
+function normalizeBuildingHotspots(raw: unknown): LotteBuildingHotspots | null {
+  const r = rec(raw);
+  const building = FLOOR_BUILDINGS.find((b) => b === r?.['building']);
+  if (!r || !building) return null;
+  const rows = Array.isArray(r['hotspots']) ? (r['hotspots'] as unknown[]) : [];
+  const { shops } = normalizeShops(rows, `lotte-buildings:${building}`);
+  return { building, hotspots: shops as Attraction[] };
+}
+
 /**
  * The 롯데-only kiosk endpoints. The shared content (shops, banners, backgrounds, subtitles …)
  * comes through the region-keyed services like every other kiosk; these three are keyed by the
@@ -197,6 +212,10 @@ export class LotteService {
   private floorGuide: LotteFloorGuide[] | null = null;
   private floorGuideAt = 0;
   private floorGuideKiosk = 0;
+  private buildings: LotteBuildingHotspots[] | null = null;
+  private buildingsAt = 0;
+  private buildingsKiosk = 0;
+  private buildingsInflight: Promise<LotteBuildingHotspots[] | null> | null = null;
   private floorGuideInflight: Promise<LotteFloorGuide[] | null> | null = null;
 
   /**
@@ -298,6 +317,32 @@ export class LotteService {
     // Mirror the plans in the background; the next call hands out the local copies.
     void this.floorMaps?.warm(this.floorGuide.flatMap((g) => g.floors.map((f) => f.mapUrl)));
     return this.floorGuide;
+  }
+
+  /**
+   * 건물 상세's 지금 가장 인기있는 곳은? — each building of this kiosk with its 핫스팟 (sights rows,
+   * normalized like the shop catalogue). The last good answer stays when a refresh fails.
+   */
+  async getBuildings(): Promise<LotteBuildingHotspots[] | null> {
+    const n = this.lotteNum();
+    if (n === null) return null;
+    if (n !== this.buildingsKiosk) {
+      this.buildings = null;
+      this.buildingsKiosk = n;
+    }
+    if (this.buildings && Date.now() - this.buildingsAt < BUILDINGS_MIN_REFETCH_MS) return this.buildings;
+    this.buildingsInflight ??= this.fetchBuildings(n).finally(() => {
+      this.buildingsInflight = null;
+    });
+    return this.buildingsInflight;
+  }
+
+  private async fetchBuildings(n: number): Promise<LotteBuildingHotspots[] | null> {
+    const data = await this.get(`/api/lotte/buildings?kioskId=${n}`);
+    if (!Array.isArray(data)) return this.buildings;
+    this.buildings = data.map(normalizeBuildingHotspots).filter((b): b is LotteBuildingHotspots => b !== null);
+    this.buildingsAt = Date.now();
+    return this.buildings;
   }
 
   private localizeMaps(guide: LotteFloorGuide[]): LotteFloorGuide[] {

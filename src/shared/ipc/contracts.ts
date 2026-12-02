@@ -71,6 +71,7 @@ import type {
 } from '../types/events';
 import type { ExpresswayTrafficSnapshot } from '../types/traffic';
 import type {
+  LotteBuildingHotspots,
   LotteFloorGuide,
   LotteMovieShareSummary,
   LotteShowtimes,
@@ -499,6 +500,11 @@ export interface IpcContract {
   [IpcChannels.LotteFloorGuideGet]: {
     request: void;
     response: Result<LotteFloorGuide[] | null>;
+  };
+  /** 건물 상세 — each building of this kiosk with its 핫스팟. */
+  [IpcChannels.LotteBuildingsGet]: {
+    request: void;
+    response: Result<LotteBuildingHotspots[] | null>;
   };
 
   /**

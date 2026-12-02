@@ -5,7 +5,10 @@
  *   GET /api/cinema/showtimes?kioskId=   오늘 남은 상영 (server caches 1 min)
  *   GET /api/stories?kioskId=            승인된 오늘의 사연 (7 days, ≤ 30)
  *   GET /api/movie-share/summary         영화 나눔 누적 편수 (all sites together)
+ *   GET /api/lotte/floor-guide?kioskId=  층별안내 도면
+ *   GET /api/lotte/buildings?kioskId=    건물별 핫스팟 (건물 상세의 지금 가장 인기있는 곳은?)
  */
+import type { Attraction } from './attraction';
 
 export interface LotteShowing {
   /** KST local ISO without offset, '2026-11-18T16:00:00'. */
@@ -125,4 +128,14 @@ export interface LotteFloorGuide {
   building: LotteFloorBuilding;
   /** Bottom floor first. */
   floors: LotteFloorMap[];
+}
+
+/**
+ * GET /api/lotte/buildings — one building's 핫스팟, the 건물 상세's 지금 가장 인기있는 곳은? cards.
+ * Only the hotspots are read so far; the rest of the payload (소개 · 층별 시설) is not.
+ */
+export interface LotteBuildingHotspots {
+  building: LotteFloorBuilding;
+  /** '여기는 롯데' sights rows of the building's area, in the server's order (= the shop shape). */
+  hotspots: Attraction[];
 }

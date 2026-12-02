@@ -158,6 +158,41 @@ describe('floor guide (층별안내)', () => {
   });
 });
 
+describe('building hotspots (건물 상세)', () => {
+  const row = (id: number, name: string) => ({
+    id,
+    no: `여기는 롯데=2-볼거리=${id}`,
+    kioskId: 12,
+    shopNameKr: name,
+    addressKr: '롯데월드몰 B1F',
+    descriptionKr: '몰 지하 1층의 대형 수족관',
+    images: [{ id: 1, imageUrl: 'https://cdn.example/a.jpg', sortOrder: 0 }],
+  });
+
+  it('keeps known buildings with their hotspots in the server order', async () => {
+    const fetch = vi.fn().mockResolvedValue(
+      ok([
+        { building: 'WORLD_MALL', hotspots: [row(7539, '롯데월드 아쿠아리움'), row(7546, '롯데시네마')] },
+        { building: 'LOTTE_TOWER', hotspots: null },
+        { building: 'SOMEWHERE_ELSE', hotspots: [row(1, 'x')] },
+      ]),
+    );
+    vi.stubGlobal('fetch', fetch);
+    const b = await new LotteService(kiosk(12)).getBuildings();
+    expect(String(fetch.mock.calls[0]![0])).toMatch(/\/api\/lotte\/buildings\?kioskId=12$/);
+    expect(b!.map((x) => x.building)).toEqual(['WORLD_MALL', 'LOTTE_TOWER']);
+    expect(b![0]!.hotspots.map((h) => h.shopNameKr)).toEqual(['롯데월드 아쿠아리움', '롯데시네마']);
+    expect(b![1]!.hotspots).toEqual([]);
+  });
+
+  it('never asks from another venue', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    expect(await new LotteService(kiosk(8)).getBuildings()).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
 describe('screen adapters', () => {
   it('turns showtimes into the cinema screens\' shape', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(SHOWTIMES)));
