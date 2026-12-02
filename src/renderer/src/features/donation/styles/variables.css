@@ -1,0 +1,59 @@
+:root {
+  /* Design base: 1820 � 2290 (native kiosk Unity webview size) */
+  --kiosk-width: 1820;
+  --kiosk-height: 2290;
+  /* Full render-stage width (see KioskShell.css .kiosk-stage). Used to make the
+     on-screen keyboard span the full body width (edge to edge) on every page. */
+  --kiosk-stage-width: 2162.207px;
+
+  /* Semantic � use these for UI */
+  --color-primary: #ff7bb7;
+  --color-primary-dark: #cc5090;
+  --color-primary-light: #ffb3d1;
+  --color-primary-muted: #fff0f7;
+  --color-on-primary: #ffffff;
+
+  --color-secondary: #e0d8d0;
+  --color-secondary-dark: #9a9090;
+  --color-on-secondary: #5a5050;
+
+  --color-disabled: #c0b8b0;
+  --color-on-disabled: #ffffff;
+
+  /* Surfaces & text */
+  --color-bg: #ffffff;
+  --color-white: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-secondary: #636363;
+  --color-text-muted: #999999;
+  --main: #999;
+  --main-01: #fe6c50;
+  --color-border: #e8e8e8;
+  --5: #e8e8e8;
+  --color-input-bg: #ffe8f3;
+  --color-card-overlay: rgba(0, 0, 0, 0.5);
+
+  /* Accents */
+  --color-accent-blue: #4a7fd4;
+
+  /* Legacy aliases */
+  --color-purple: var(--color-primary-dark);
+  --color-purple-light: var(--color-primary-light);
+  --color-purple-dark: var(--color-primary-dark);
+  --color-purple-bg: var(--color-primary);
+  --color-blue: var(--color-accent-blue);
+
+  /* Border radii � scaled for 1820�2290 canvas */
+  --radius-sm: 18px;
+  --radius-md: 28px;
+  --radius-lg: 42.9px;
+  --radius-xl: 52px;
+  --radius-pill: 999px;
+  --radius-default: var(--radius-lg);
+
+  /* Shadows � scaled for 1820�2290 canvas */
+  --shadow-card: 0 6px 36px rgba(180, 80, 140, 0.08);
+  --shadow-primary: 0 12px 42px rgba(255, 123, 183, 0.45);
+
+  --font-family: 'Noto Sans', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+}

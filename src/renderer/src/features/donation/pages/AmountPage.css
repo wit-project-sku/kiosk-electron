@@ -1,0 +1,150 @@
+.amount-page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 금액 선택: 헤더/푸터 풀블리드 (PageBody 기본 패딩/gap 제거) */
+.page-body.amount-page {
+  padding: 0;
+  gap: 0;
+}
+
+/* 본문 — 좌우 170px, 헤더 아래(칩 y≈750, 헤더 699 → 상단 여백 ≈50) */
+.amount-page__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  padding: 50px 170px 0;
+}
+
+/* 선택 캠페인 칩 (Figma 5535:18003: bg 테마색, w1270/h180, radius45, 좌측정렬) */
+.amount-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 38px;
+  align-self: flex-start;
+  width: 1270px;
+  max-width: 100%;
+  height: 180px;
+  padding: 0 64px;
+  border: none;
+  border-radius: 45px;
+  color: #fff;
+  font-size: 80px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.amount-chip__heart {
+  width: 74px;
+  height: 66px;
+  object-fit: contain;
+}
+
+/* 금액 프리셋 그리드 — 2×2 (Figma 5535:18011: w772/h350, col-gap30, 중앙 1574).
+   칩(하단 y≈930) → 그리드(y≈1070) 간격 ≈140. */
+.amount-grid {
+  margin-top: 140px;
+  display: grid;
+  grid-template-columns: repeat(2, 772px);
+  justify-content: center;
+  column-gap: 30px;
+  row-gap: 63px;
+}
+
+.amount-opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 350px;
+  border: 5px solid #e8e8e8;
+  border-radius: 45px;
+  background: #fff;
+  font-family: var(--font-paperlogy, 'Paperlogy'), 'Noto Sans KR', sans-serif;
+  font-size: 90px;
+  font-weight: 700;
+  color: #636363;
+  cursor: pointer;
+}
+
+.amount-empty {
+  font-size: 50px;
+  color: var(--color-text-muted, #999999);
+  text-align: center;
+  padding: 80px 0;
+}
+
+/* CTA — 전폭(1820), h208, radius45, 비활성 #999 · 선택 시 테마색(인라인) (Figma 5535:18004) */
+.amount-cta {
+  width: 100%;
+  margin: 90px 0 0;
+  height: 208px;
+  border: none;
+  border-radius: 45px;
+  background: #999999;
+  color: #fff;
+  font-size: 80px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* "이 캠페인은 [로고] 와 함께합니다." Figma 5535:18010 Regular 70 #636363, 중앙 */
+.amount-partner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin: 90px 0;
+  font-size: 70px;
+  font-weight: 400;
+  color: #636363;
+}
+
+.amount-partner__logo {
+  height: 70px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* 모금 현황 카드 Figma 5535:21564: 흰 배경, border5 #e8e8e8, radius45, h416 */
+.amount-funding {
+  box-sizing: border-box;
+  min-height: 416px;
+  border: 5px solid #e8e8e8;
+  border-radius: 45px;
+  padding: 60px 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 44px;
+  margin-bottom: 100px;
+}
+
+/* 모금 현황 라벨 Figma 5535:21562 Bold 76 테마색 */
+.amount-funding__label {
+  margin: 0;
+  font-size: 76px;
+  font-weight: 700;
+}
+
+.amount-funding__bar {
+  height: 24px;
+  border-radius: 999px;
+  background: #e8e8e8;
+  overflow: hidden;
+}
+
+.amount-funding__fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+/* 금액 Figma 5535:21554 Bold 76 테마색, 우측 정렬 */
+.amount-funding__amount {
+  margin: 0;
+  text-align: right;
+  font-size: 76px;
+  font-weight: 700;
+}
