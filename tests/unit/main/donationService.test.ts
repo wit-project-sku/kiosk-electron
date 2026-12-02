@@ -4,8 +4,12 @@ vi.mock('@main/core/logger', () => ({
   createLogger: () => ({ warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() }),
 }));
 
-const { DonationService, isAllowedDonationGetPath, DONATION_REQUEST_TIMEOUT_MS } =
-  await import('@main/services/DonationService');
+const {
+  DonationService,
+  isAllowedDonationGetPath,
+  DONATION_REQUEST_TIMEOUT_MS,
+  DONATION_PHOTO_MAX_BYTES,
+} = await import('@main/services/DonationService');
 const { witteriaApiBase } = await import('@main/core/apiBase');
 
 const envelope = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -34,6 +38,12 @@ describe('isAllowedDonationGetPath', () => {
     '/api/kiosks/1',
     '/api/admin/donations/campaigns',
     'api/donations/campaigns',
+    '/api/donations/%2e%2e/admin',
+    '/API/donations/campaigns',
+    '/api/donations/campaigns/',
+    '/api/donations/campaigns#x',
+    '/api/donations/campaigns\n',
+    '/api/donations\\campaigns',
     '',
   ])('refuses %s', (path) => expect(isAllowedDonationGetPath(path)).toBe(false));
 });
@@ -164,6 +174,35 @@ describe('DonationService.submit', () => {
     );
 
     await expect(new DonationService().submit({ data })).rejects.toThrow('결제 정보가 없습니다');
+  });
+});
+
+describe('DonationService answers without a body', () => {
+  it.each([
+    ['JSON null', () => new Response('null', { status: 200 })],
+    ['204 No Content', () => new Response(null, { status: 204 })],
+  ])('submit resolves to null on %s', async (_name, make) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(make()));
+
+    await expect(
+      new DonationService().submit({ data: { merchantUid: 'M-1' } }),
+    ).resolves.toBeNull();
+  });
+});
+
+describe('DonationService photo size', () => {
+  it('refuses a photo over the server limit before any network call', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const bytes = new Uint8Array(DONATION_PHOTO_MAX_BYTES + 1);
+
+    await expect(new DonationService().uploadPhoto({ bytes, mime: 'image/jpeg' })).rejects.toThrow(
+      'too large',
+    );
+    await expect(
+      new DonationService().submit({ data: {}, photo: { bytes, mime: 'image/jpeg' } }),
+    ).rejects.toThrow('too large');
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 

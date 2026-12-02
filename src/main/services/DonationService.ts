@@ -45,9 +45,16 @@ function isAlreadySaved(message: string | undefined): boolean {
   );
 }
 
+/** admin-be's multipart limit; a larger photo would only be refused after the upload. */
+export const DONATION_PHOTO_MAX_BYTES = 20 * 1024 * 1024;
+
 async function readEnvelope(res: Response): Promise<Envelope> {
+  const text = await res.text().catch(() => '');
+  // No body (204) or a JSON `null`: an envelope with nothing in it, judged by the status.
+  if (!text.trim()) return {};
   try {
-    return (await res.json()) as Envelope;
+    const parsed: unknown = JSON.parse(text);
+    return parsed && typeof parsed === 'object' ? (parsed as Envelope) : {};
   } catch {
     // An HTML error page from a proxy: keep the status, not a JSON parse error.
     return { success: false, message: `HTTP ${res.status}` };
@@ -55,6 +62,11 @@ async function readEnvelope(res: Response): Promise<Envelope> {
 }
 
 function toBlob(photo: DonationPhoto): Blob {
+  const size = photo?.bytes?.byteLength;
+  if (typeof size !== 'number') throw AppError.validation('donation photo has no bytes');
+  if (size > DONATION_PHOTO_MAX_BYTES) {
+    throw AppError.validation(`donation photo too large: ${size} bytes`);
+  }
   return new Blob([photo.bytes], { type: photo.mime || 'application/octet-stream' });
 }
 
