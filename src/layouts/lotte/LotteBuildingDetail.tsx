@@ -18,7 +18,18 @@ import { useEffect, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { buildingGuides } from './lotteBuildingData';
-import { buildingDetail, type BuildingDetail, type BuildingIntro } from './lotteBuildingDetailData';
+import {
+  ASK_KEY,
+  FOOTER_KEY,
+  SORT_KEY,
+  buildingDetail,
+  detailKey,
+  headerKey,
+  introKey,
+  type BuildingDetail,
+  type BuildingIntro,
+} from './lotteBuildingDetailData';
+import { lt, ltLines } from './lotteText';
 import { useLotteNav } from './lotteNav';
 import { LotteBuilding } from './LotteBuilding';
 import { LotteScrollbar } from './LotteScrollbar';
@@ -49,6 +60,11 @@ const ARTBOARD_HEIGHT = 3840;
 
 const ARTBOARD_WIDTH = 2160;
 
+/** The sheet's row for this language, else the frame's Korean. */
+const say = (key: string, lang: Lang, ko: string): string => lt(key, lang, ko);
+/** Multi-line copy: one cell, its lines split at the breaks (`\n` in the sheet). */
+const sayLines = (key: string, lang: Lang, ko: readonly string[]): string[] => ltLines(key, lang, ko.join('\n'));
+
 function useDate(): string {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -69,6 +85,7 @@ function PageHeader({
   onBack: () => void;
 }): JSX.Element {
   const date = useDate();
+  const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
   const light = detail.light ? styles.light : '';
   const location = lotteIconUrl('ico-location');
   return (
@@ -76,14 +93,14 @@ function PageHeader({
       <div className={styles.topBar}>
         <div className={styles.topLeft}>
           {location && <img src={location} alt="" className={styles.locationIcon} draggable={false} />}
-          <span className={styles.siteName}>{detail.header}</span>
+          <span className={styles.siteName}>{say(headerKey(detail.code), lang, detail.header)}</span>
         </div>
         <span className={`${styles.date} ${light}`}>{date}</span>
       </div>
       <button type="button" className={styles.home} onClick={onHome} aria-label="홈">
         <img src={lotteIconUrl('bldg-hdr-home')} alt="" draggable={false} />
       </button>
-      <div className={`${styles.titlePill} ${light}`}>{detail.title}</div>
+      <div className={`${styles.titlePill} ${light}`}>{say(detailKey(detail.code, 'Title'), lang, detail.title)}</div>
       <button type="button" className={styles.back} onClick={onBack} aria-label="뒤로">
         <img src={lotteIconUrl('bldg-hdr-back')} alt="" draggable={false} />
       </button>
@@ -132,12 +149,12 @@ function DetailPage({
           <PageHeader detail={detail} onHome={goHome} onBack={goHome} />
 
           <div className={styles.intro}>
-            <p className={styles.headline}>{detail.headline}</p>
-            <p className={styles.body}>{detail.body}</p>
+            <p className={styles.headline}>{say(detailKey(detail.code, 'Headline'), lang, detail.headline)}</p>
+            <p className={styles.body}>{say(detailKey(detail.code, 'Body'), lang, detail.body)}</p>
           </div>
 
           <div className={styles.infoCard}>
-            <p className={styles.infoTitle}>어떤 정보를 찾으시나요?</p>
+            <p className={styles.infoTitle}>{say(ASK_KEY, lang, '어떤 정보를 찾으시나요?')}</p>
             {detail.buttons.map((b, i) => {
               const cls = `${styles.infoBtn} ${i === 0 ? styles.infoBtnLeft : styles.infoBtnRight}`;
               const content = (
@@ -145,7 +162,7 @@ function DetailPage({
                   <span className={styles.infoIcon}>
                     <img src={lotteIconUrl(b.icon)} alt="" style={{ width: b.size, height: b.size }} draggable={false} />
                   </span>
-                  <span className={styles.infoLabel}>{b.label}</span>
+                  <span className={styles.infoLabel}>{say(b.key, lang, b.label)}</span>
                 </>
               );
               /* 소개 → the intro page, 층별안내 → the floor guide; a button with neither is drawn only. */
@@ -162,8 +179,8 @@ function DetailPage({
             })}
           </div>
 
-          <p className={styles.hotTitle}>{detail.hotTitle}</p>
-          <span className={styles.hotSort}>인기순</span>
+          <p className={styles.hotTitle}>{say(detail.hotKey, lang, detail.hotTitle)}</p>
+          <span className={styles.hotSort}>{say(SORT_KEY, lang, '인기순')}</span>
           {live
             ? live.map((row, i) => (
                 <button
@@ -213,6 +230,7 @@ function IntroPage({
 }): JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null);
   const goHome = (): void => controller.navigate('home', '홈');
+  const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
 
   return (
     <div className={styles.root} ref={rootRef}>
@@ -230,18 +248,18 @@ function IntroPage({
           <PageHeader detail={detail} onHome={goHome} onBack={onBack} />
 
           <p className={styles.introHeadline} style={{ top: intro.headlineTop }}>
-            {intro.headline}
+            {say(introKey(detail.code, 'Headline'), lang, intro.headline)}
           </p>
           <p className={styles.introLead} style={{ top: intro.leadTop }}>
-            {intro.lead.map((l) => (
+            {sayLines(introKey(detail.code, 'Lead'), lang, intro.lead).map((l) => (
               <span key={l}>{l}</span>
             ))}
           </p>
           <p className={styles.introSectionTitle} style={{ top: intro.sectionTop }}>
-            {intro.sectionTitle}
+            {say(introKey(detail.code, 'SectionTitle'), lang, intro.sectionTitle)}
           </p>
           <p className={styles.introSectionBody} style={{ top: intro.bodyTop }}>
-            {intro.sectionBody.map((l) => (
+            {sayLines(introKey(detail.code, 'SectionBody'), lang, intro.sectionBody).map((l) => (
               <span key={l}>{l}</span>
             ))}
           </p>
@@ -250,6 +268,7 @@ function IntroPage({
             /* A flipped row's copy ends at textX (right-aligned); the others start there. */
             const x = f.flip ? { right: ARTBOARD_WIDTH - f.textX } : { left: f.textX };
             const flip = f.flip ? styles.featureFlip : '';
+            const n = (i + 1) as 1 | 2 | 3;
             return (
               <div key={i}>
                 {f.photo && f.box && (
@@ -262,20 +281,20 @@ function IntroPage({
                   />
                 )}
                 <span className={`${styles.featureEyebrow} ${flip}`} style={{ ...x, top: f.tops[0] }}>
-                  {f.eyebrow}
+                  {say(introKey(detail.code, `F${n}_Eyebrow`), lang, f.eyebrow)}
                 </span>
                 <span className={`${styles.featureTitle} ${flip}`} style={{ ...x, top: f.tops[1] }}>
-                  {f.title}
+                  {say(introKey(detail.code, `F${n}_Title`), lang, f.title)}
                 </span>
                 <span className={`${styles.featureDesc} ${flip}`} style={{ ...x, top: f.tops[2] }}>
-                  {f.desc}
+                  {say(introKey(detail.code, `F${n}_Desc`), lang, f.desc)}
                 </span>
               </div>
             );
           })}
 
           <p className={styles.introFooter} style={{ top: intro.footerTop }}>
-            {intro.footer}
+            {say(FOOTER_KEY, lang, intro.footer)}
           </p>
         </div>
       </div>

@@ -8,8 +8,11 @@
  */
 import { useRef, useState, type CSSProperties } from 'react';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
+import type { Lang } from '@renderer/lib/i18n';
+import { useLanguageStore } from '@renderer/store/languageStore';
 import type { KioskId } from '@shared/types/kiosk';
 import { CINEMA_ABOUT_COPY as COPY, cinemaAbout, type CinemaPhoto } from './lotteCinemaAboutData';
+import { lt, ltLines } from './lotteText';
 import s from './LotteCinemaAbout.module.css';
 
 /** The panel's top on the artboard (27:259) — the data's tops are artboard px. */
@@ -26,6 +29,9 @@ const box = (b: Omit<CinemaPhoto, 'photo' | 'position'>): CSSProperties => ({
 
 export function LotteCinemaAbout({ kioskId, lowReach }: { kioskId: KioskId; lowReach: boolean }): JSX.Element {
   const about = cinemaAbout(kioskId);
+  const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
+  /** The sheet's row for this language, else the frame's Korean. */
+  const say = (c: { key: string; ko: string }): string => lt(c.key, lang, c.ko);
   const halls = about.halls;
   const [at, setAt] = useState(0);
   const step = (d: number): void => setAt((i) => (i + d + halls.length) % halls.length);
@@ -48,12 +54,14 @@ export function LotteCinemaAbout({ kioskId, lowReach }: { kioskId: KioskId; lowR
     <div className={`${s.scroll} ${lowReach ? s.scrollLow : ''}`}>
       <div className={s.panel}>
         <p className={s.title} style={{ top: 1015 - PANEL_TOP }}>
-          {COPY.title}
+          {say(COPY.title)}
         </p>
         <p className={s.lead} style={{ top: 1126 - PANEL_TOP }}>
-          {COPY.lead[0]}
-          <br />
-          {COPY.lead[1]}
+          {ltLines(COPY.lead.key, lang, COPY.lead.ko).map((l, i) => (
+              <span key={i} className={s.line}>
+                {l}
+              </span>
+            ))}
         </p>
         <img
           src={lotteIconUrl(about.lobby.photo)}
@@ -64,15 +72,15 @@ export function LotteCinemaAbout({ kioskId, lowReach }: { kioskId: KioskId; lowR
         />
 
         <p className={s.title} style={{ top: 2368 - PANEL_TOP }}>
-          {COPY.hallsTitle}
+          {say(COPY.hallsTitle)}
         </p>
         <p className={s.lead} style={{ top: about.hallsLineTop - PANEL_TOP }}>
-          {COPY.hallsLine}
+          {say(COPY.hallsLine)}
         </p>
         <img
           key={hall.photo}
           src={lotteIconUrl(hall.photo)}
-          alt={hall.name}
+          alt={say({ key: hall.key, ko: hall.name })}
           className={`${s.photo} ${s.hall}`}
           style={box(about.hallBox)}
           draggable={false}
@@ -91,7 +99,7 @@ export function LotteCinemaAbout({ kioskId, lowReach }: { kioskId: KioskId; lowR
           </>
         )}
         <p className={s.caption} style={{ top: 3441 - PANEL_TOP }} aria-live="polite">
-          {hall.name}
+          {say({ key: hall.key, ko: hall.name })}
         </p>
       </div>
     </div>

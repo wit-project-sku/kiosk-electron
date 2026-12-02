@@ -37,17 +37,19 @@ import {
   categoryName,
   categoryPins,
   countByName,
+  countLine,
   defaultFloor,
   floorChip,
   floorLang,
   floorName,
   pick,
   searchFloorGuide,
-  tx,
+  sx,
   useFloorGuides,
   useFloorGuideUi,
   type FloorLang,
   type FloorSelection,
+  type SheetCopy,
 } from './lotteFloorGuideData';
 import { belowModeBar } from './lowReach';
 import s from './LotteFloorGuide.module.css';
@@ -69,31 +71,42 @@ const PLAN_TOP = 1035;
 const PIN_W = 72;
 const PIN_H = 96;
 
+/** The screen's words — the sheet's FloorGuide_* rows (Localization_Lotte), these until a row is there. */
 const COPY = {
-  title: { ko: '층별안내', en: 'Floor Guide' },
-  subtitle: { ko: '매장·시설을 찾아 위치를 확인하세요', en: 'Find stores and facilities on the map' },
-  search: { ko: '매장·시설 이름으로 찾기 (예: 나이키, 화장실)', en: 'Find a store or facility (e.g. Nike, restroom)' },
-  hint: { ko: '매장이나 아이콘을 눌러 보세요', en: 'Tap a store or an icon' },
-  hintSub: { ko: '손가락으로 벌리면 확대 · 위 검색으로 바로 찾기', en: 'Pinch to zoom · or search above' },
-  tapOne: { ko: '마커나 목록을 누르면 그곳만 보여요', en: 'tap a marker or a row to see just that one' },
-  showAll: { ko: '전체 보기', en: 'Show all' },
-  none: { ko: '이 층에는 없어요', en: 'None on this floor' },
-  details: { ko: '자세히 보기', en: 'Details' },
-  loading: { ko: '층별 안내도를 불러오는 중이에요', en: 'Loading the floor plans…' },
-  notReady: { ko: '층별 안내도를 준비 중입니다', en: 'Floor plans are on the way' },
-} as const;
+  title: { key: 'FloorGuide_Title', ko: '층별안내', en: 'Floor Guide' },
+  subtitle: { key: 'FloorGuide_Subtitle', ko: '매장·시설을 찾아 위치를 확인하세요', en: 'Find stores and facilities on the map' },
+  search: {
+    key: 'FloorGuide_Search',
+    ko: '매장·시설 이름으로 찾기 (예: 나이키, 화장실)',
+    en: 'Find a store or facility (e.g. Nike, restroom)',
+  },
+  hint: { key: 'FloorGuide_Hint_Title', ko: '매장이나 아이콘을 눌러 보세요', en: 'Tap a store or an icon' },
+  hintSub: { key: 'FloorGuide_Hint_Sub', ko: '손가락으로 벌리면 확대 · 위 검색으로 바로 찾기', en: 'Pinch to zoom · or search above' },
+  selected: { key: 'FloorGuide_Selected_Title', ko: '{floor} {category}', en: '{floor} {category}' },
+  tapOne: {
+    key: 'FloorGuide_Selected_TapOne',
+    ko: '마커나 목록을 누르면 그곳만 보여요',
+    en: 'tap a marker or a row to see just that one',
+  },
+  showAll: { key: 'FloorGuide_ShowAll', ko: '전체 보기', en: 'Show all' },
+  none: { key: 'FloorGuide_None', ko: '이 층에는 없어요', en: 'None on this floor' },
+  elsewhere: { key: 'FloorGuide_Elsewhere', ko: '{floors}에 있어요', en: 'on {floors}' },
+  noMatch: { key: 'FloorGuide_NoMatch', ko: '‘{query}’을(를) 찾지 못했어요', en: 'No match for ‘{query}’' },
+  details: { key: 'FloorGuide_Detail', ko: '자세히 보기', en: 'Details' },
+  loading: { key: 'FloorGuide_Loading', ko: '층별 안내도를 불러오는 중이에요', en: 'Loading the floor plans…' },
+  notReady: { key: 'FloorGuide_NotReady', ko: '층별 안내도를 준비 중입니다', en: 'Floor plans are on the way' },
+} as const satisfies Record<string, SheetCopy>;
 
 const LEGEND = [
-  { key: 'shop', name: { ko: '쇼핑', en: 'Shopping' } },
-  { key: 'food', name: { ko: '식음료', en: 'Food' } },
-  { key: 'rest', name: { ko: '휴게·서비스', en: 'Rest · Service' } },
-  { key: 'closed', name: { ko: '준비 중', en: 'Coming soon' } },
+  { key: 'shop', name: { key: 'FloorGuide_Legend_Shop', ko: '쇼핑', en: 'Shopping' } },
+  { key: 'food', name: { key: 'FloorGuide_Legend_Food', ko: '식음료', en: 'Food' } },
+  { key: 'rest', name: { key: 'FloorGuide_Legend_Rest', ko: '휴게·서비스', en: 'Rest · Service' } },
+  { key: 'closed', name: { key: 'FloorGuide_Legend_Soon', ko: '준비 중', en: 'Coming soon' } },
 ] as const;
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 /** Chips whose places are stores, not facilities — the card counts them instead of naming each. */
 const STORE_CATEGORIES = new Set(['SHOPPING', 'FOOD', 'ATTRACTION', 'GIFT']);
-const countAll = (n: number, what: string, lang: FloorLang): string => (lang === 'ko' ? `${what} ${n}곳` : `${what} ${n}`);
 
 interface Pan {
   x: number;
@@ -140,6 +153,10 @@ export function LotteFloorGuide({
 }): JSX.Element {
   const rawLang = useLanguageStore((st) => st.currentLanguage);
   const lang = floorLang(rawLang);
+  /** The screen's words in this language (sheet row, else the authored ko/en). */
+  const say = (c: SheetCopy): string => sx(c, rawLang);
+  const selectedTitle = (f: string, category: string): string =>
+    say(COPY.selected).replace('{floor}', floorName(f, rawLang)).replace('{category}', categoryName(category, rawLang));
   const lowReach = useAccessibilityStore((st) => st.lowReach);
   const shops = useShopStore((st) => st.shops);
   const setDetail = useDetailStore((st) => st.setItem);
@@ -154,7 +171,7 @@ export function LotteFloorGuide({
     guide?.floors.find((f) => f.floor === ui.floor) ??
     guide?.floors.find((f) => f.floor === defaultFloor(guide)) ??
     null;
-  const chips = useMemo(() => (guide ? buildingChips(guide, lang) : []), [guide, lang]);
+  const chips = useMemo(() => (guide ? buildingChips(guide, rawLang) : []), [guide, rawLang]);
 
   /** The page under the header — it scrolls as one (pickers, plan, list). */
   const pageRef = useRef<HTMLDivElement>(null);
@@ -294,7 +311,7 @@ export function LotteFloorGuide({
   };
 
   /* ── Places: what a chip marks (markers + the list under the map), or the one picked ────── */
-  const place = guide && floor ? `${buildingName(guide.building, lang)} ${floorName(floor.floor, lang)}` : '';
+  const place = guide && floor ? `${buildingName(guide.building, rawLang)} ${floorName(floor.floor, rawLang)}` : '';
   const placeOfPin = (p: LotteFloorPin, index: number): Place => {
     const label = p.labelId ? labels.find((l) => l.id === p.labelId) ?? null : null;
     return label
@@ -332,7 +349,7 @@ export function LotteFloorGuide({
     const shop = shopOf(pl.label?.shopNo ?? pl.pin?.shopNo ?? null);
     const named = pl.label ?? pl.pin;
     const name = shop ? shopName(shop, rawLang as Lang) : named ? pick(named.name, lang) : '';
-    const tag = pl.pin?.category ? categoryName(pl.pin.category, lang) : '';
+    const tag = pl.pin?.category ? categoryName(pl.pin.category, rawLang) : '';
     const meta1 = [place, shop ? shopSecondCategory(shop, rawLang as Lang).replace(/^\d+-/, '') : '']
       .filter(Boolean)
       .join(' · ');
@@ -363,11 +380,11 @@ export function LotteFloorGuide({
             className={s.infoButton}
             onClick={(e) => {
               e.stopPropagation();
-              setDetail(shopDetail(shop, 'building', tx(COPY.title, lang), rawLang as Lang));
+              setDetail(shopDetail(shop, 'building', say(COPY.title), rawLang as Lang));
               controller.navigate('detail', `층별안내-${name}`);
             }}
           >
-            {tx(COPY.details, lang)}
+            {say(COPY.details)}
           </button>
         )}
       </div>
@@ -378,20 +395,20 @@ export function LotteFloorGuide({
   if (cards.length > 0) {
     const count = ui.category
       ? STORE_CATEGORIES.has(ui.category)
-        ? countAll(places.length, categoryName(ui.category, lang), lang)
-        : countByName(lit, lang)
+        ? countLine(categoryName(ui.category, rawLang), places.length, rawLang)
+        : countByName(lit, rawLang)
       : '';
     bottom = (
       <div className={s.list}>
         {ui.category && (
           <div className={s.listHead}>
-            <span className={s.listTitle}>{`${floorName(floor!.floor, lang)} ${categoryName(ui.category, lang)}`}</span>
+            <span className={s.listTitle}>{selectedTitle(floor!.floor, ui.category)}</span>
             {picked ? (
               <button type="button" className={s.listAll} onClick={() => set({ selected: null, missed: null })}>
-                {tx(COPY.showAll, lang)}
+                {say(COPY.showAll)}
               </button>
             ) : (
-              <span className={s.listSub}>{`${count} — ${tx(COPY.tapOne, lang)}`}</span>
+              <span className={s.listSub}>{`${count} — ${say(COPY.tapOne)}`}</span>
             )}
           </div>
         )}
@@ -402,14 +419,14 @@ export function LotteFloorGuide({
     const elsewhere = guide
       ? guide.floors.filter((f) => f.floor !== floor.floor && categoryPins(f, ui.category!).length > 0)
       : [];
-    const where = elsewhere.map((f) => floorChip(f.floor, lang)).join(' · ');
+    const where = elsewhere.map((f) => floorChip(f.floor, rawLang)).join(' · ');
     bottom = (
       <div className={s.info}>
         <div className={s.infoText}>
-          <span className={s.infoTitle}>{`${floorName(floor.floor, lang)} ${categoryName(ui.category, lang)}`}</span>
+          <span className={s.infoTitle}>{selectedTitle(floor.floor, ui.category)}</span>
           <span className={s.infoSub}>
-            {tx(COPY.none, lang)}
-            {where ? (lang === 'ko' ? ` · ${where}에 있어요` : ` · on ${where}`) : ''}
+            {say(COPY.none)}
+            {where ? ` · ${say(COPY.elsewhere).replace('{floors}', where)}` : ''}
           </span>
         </div>
       </div>
@@ -419,19 +436,15 @@ export function LotteFloorGuide({
       <div className={s.info}>
         <div className={s.infoText}>
           <span className={s.infoTitle}>
-            {ui.missed
-              ? lang === 'ko'
-                ? `‘${ui.missed}’을(를) 찾지 못했어요`
-                : `No match for ‘${ui.missed}’`
-              : tx(COPY.hint, lang)}
+            {ui.missed ? say(COPY.noMatch).replace('{query}', ui.missed) : say(COPY.hint)}
           </span>
-          <span className={s.infoSub}>{tx(COPY.hintSub, lang)}</span>
+          <span className={s.infoSub}>{say(COPY.hintSub)}</span>
         </div>
         <div className={s.legend}>
           {LEGEND.map((l) => (
             <span key={l.key} className={s.legendItem}>
               <span className={`${s.legendDot} ${s[`legend_${l.key}`]}`} />
-              {tx(l.name, lang)}
+              {say(l.name)}
             </span>
           ))}
         </div>
@@ -448,8 +461,8 @@ export function LotteFloorGuide({
   return (
     <LottePageFrame
       controller={controller}
-      title={tx(COPY.title, lang)}
-      subtitle={tx(COPY.subtitle, lang)}
+      title={say(COPY.title)}
+      subtitle={say(COPY.subtitle)}
       showBanner={false}
       onBack={onBack}
       lowReachModeBar
@@ -468,13 +481,13 @@ export function LotteFloorGuide({
         >
           <img src={lotteIconUrl(query ? 'fg-search-on' : 'fg-search')} alt="" className={s.searchIcon} draggable={false} />
           <span className={query ? s.searchValue : s.searchPlaceholder}>
-            {query || tx(COPY.search, lang)}
+            {query || say(COPY.search)}
             {searching && <span className={s.caret} />}
           </span>
         </div>
 
         {!guide || !floor ? (
-          <div className={s.empty}>{tx(loaded ? COPY.notReady : COPY.loading, lang)}</div>
+          <div className={s.empty}>{say(loaded ? COPY.notReady : COPY.loading)}</div>
         ) : (
           <>
             {/* 건물 탭 (25:3300 · 25:3302) */}
@@ -487,7 +500,7 @@ export function LotteFloorGuide({
                   style={{ width: tabW }}
                   onClick={() => pickBuilding(g.building)}
                 >
-                  {buildingName(g.building, lang)}
+                  {buildingName(g.building, rawLang)}
                 </button>
               ))}
             </div>
@@ -502,7 +515,7 @@ export function LotteFloorGuide({
                   style={{ width: floorW }}
                   onClick={() => pickFloor(f.floor)}
                 >
-                  {floorChip(f.floor, lang)}
+                  {floorChip(f.floor, rawLang)}
                 </button>
               ))}
             </div>

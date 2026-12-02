@@ -2,11 +2,15 @@
  * 층별안내 data — GET /api/lotte/floor-guide through window.api.lotte.getFloorGuide (LotteService),
  * and the screen's names for buildings, floors and category chips (Figma 도면 25:2825).
  *
- * The API speaks Korean and English only; every other language reads the English.
+ * The API speaks Korean and English only; every other language reads the English. The screen's own
+ * words (names, chips, notes) come from the 롯데 sheet's Localization_Lotte rows (`FloorGuide_*`,
+ * 8 languages) through `sx`, the ko/en here standing in while a row is missing.
  */
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { isOk } from '@shared/types/result';
+import type { Lang } from '@renderer/lib/i18n';
+import { lt } from './lotteText';
 import type {
   LotteFloorBuilding,
   LotteFloorGuide,
@@ -22,42 +26,57 @@ export const pick = (t: LotteFloorText, lang: FloorLang): string => (lang === 'k
 type Copy = { ko: string; en: string };
 export const tx = (c: Copy, lang: FloorLang): string => c[lang];
 
+/** Screen copy with its sheet row. */
+export type SheetCopy = Copy & { key: string };
+/**
+ * The sheet's cell for this language (`lang` is the visitor's, all 8), else the authored ko/en —
+ * English for every language but Korean, as before the sheet had the row.
+ */
+export const sx = (c: SheetCopy, lang: string): string =>
+  lt(c.key, lang as Lang, { ko: c.ko, [lang]: lang === 'ko' ? c.ko : c.en });
+
 /** Tab and badge names (the 도면 frames' own: '잠실점 4F', '건대스타시티점 1F'). */
-const BUILDING_NAME: Record<LotteFloorBuilding, Copy> = {
-  WORLD_MALL: { ko: '롯데월드몰', en: 'LOTTE WORLD MALL' },
-  LOTTE_TOWER: { ko: '롯데월드타워', en: 'LOTTE WORLD TOWER' },
-  DEPT_JAMSIL: { ko: '잠실점', en: 'JAMSIL' },
-  LOTTE_WORLD: { ko: '롯데월드', en: 'LOTTE WORLD' },
-  DEPT_CHEONGNYANGNI: { ko: '청량리점', en: 'CHEONGNYANGNI' },
-  DEPT_KONDAE: { ko: '건대스타시티점', en: 'KONKUK STAR CITY' },
+const BUILDING_NAME: Record<LotteFloorBuilding, SheetCopy> = {
+  WORLD_MALL: { key: 'FloorGuide_Building_WorldMall', ko: '롯데월드몰', en: 'LOTTE WORLD MALL' },
+  LOTTE_TOWER: { key: 'FloorGuide_Building_Tower', ko: '롯데월드타워', en: 'LOTTE WORLD TOWER' },
+  DEPT_JAMSIL: { key: 'FloorGuide_Building_Jamsil', ko: '잠실점', en: 'JAMSIL' },
+  LOTTE_WORLD: { key: 'FloorGuide_Building_LotteWorld', ko: '롯데월드', en: 'LOTTE WORLD' },
+  DEPT_CHEONGNYANGNI: { key: 'FloorGuide_Building_Cheongnyangni', ko: '청량리점', en: 'CHEONGNYANGNI' },
+  DEPT_KONDAE: { key: 'FloorGuide_Building_StarCity', ko: '건대스타시티점', en: 'KONKUK STAR CITY' },
 };
-export const buildingName = (b: LotteFloorBuilding, lang: FloorLang): string => tx(BUILDING_NAME[b], lang);
+export const buildingName = (b: LotteFloorBuilding, lang: string): string => sx(BUILDING_NAME[b], lang);
+
+const MAGIC_CHIP: SheetCopy = { key: 'FloorGuide_Floor_Magic', ko: '매직', en: 'MAGIC' };
+const MAGIC_NAME: SheetCopy = { key: 'FloorGuide_Floor_MagicIsland', ko: '매직아일랜드', en: 'MAGIC ISLAND' };
 
 /** The floor row's chip: 'B1F' → 'B1' as the frames write basements; 롯데월드's MAGIC → 매직. */
-export function floorChip(floor: string, lang: FloorLang): string {
-  if (floor === 'MAGIC') return lang === 'ko' ? '매직' : 'MAGIC';
+export function floorChip(floor: string, lang: string): string {
+  if (floor === 'MAGIC') return sx(MAGIC_CHIP, lang);
   return /^B\d+F$/.test(floor) ? floor.slice(0, -1) : floor;
 }
 /** The badge and info card: the chip, except MAGIC → 매직아일랜드. */
-export function floorName(floor: string, lang: FloorLang): string {
-  if (floor === 'MAGIC') return lang === 'ko' ? '매직아일랜드' : 'MAGIC ISLAND';
+export function floorName(floor: string, lang: string): string {
+  if (floor === 'MAGIC') return sx(MAGIC_NAME, lang);
   return floorChip(floor, lang);
 }
 
-/** The category chips in the frames' order (5 × 2); a building shows the ones its pins carry. */
-const CATEGORIES: readonly { code: string; name: Copy }[] = [
-  { code: 'RESTROOM', name: { ko: '화장실', en: 'Restrooms' } },
-  { code: 'ELEVATOR', name: { ko: '엘리베이터', en: 'Elevators' } },
-  { code: 'ESCALATOR', name: { ko: '에스컬레이터', en: 'Escalators' } },
-  { code: 'INFO', name: { ko: '안내·분실물', en: 'Info · Lost' } },
-  { code: 'NURSING', name: { ko: '유아휴게실', en: 'Nursing room' } },
-  { code: 'LOCKER', name: { ko: '물품보관', en: 'Lockers' } },
-  { code: 'ATM', name: { ko: 'ATM·환전', en: 'ATM · Exchange' } },
-  { code: 'TAX_REFUND', name: { ko: '택스리펀드', en: 'Tax refund' } },
-  { code: 'ATTRACTION', name: { ko: '어트랙션', en: 'Attractions' } },
-  { code: 'FOOD', name: { ko: '식당·카페', en: 'Food · Cafe' } },
-  { code: 'GIFT', name: { ko: '기프트샵', en: 'Gift shops' } },
-  { code: 'SHOPPING', name: { ko: '쇼핑', en: 'Shopping' } },
+/**
+ * The category chips in the frames' order (5 × 2); a building shows the ones its pins carry. The
+ * ko/en names are also what the search matches; the chip shows the sheet's row.
+ */
+const CATEGORIES: readonly { code: string; name: SheetCopy }[] = [
+  { code: 'RESTROOM', name: { key: 'FloorGuide_Cat_Restroom', ko: '화장실', en: 'Restrooms' } },
+  { code: 'ELEVATOR', name: { key: 'FloorGuide_Cat_Elevator', ko: '엘리베이터', en: 'Elevators' } },
+  { code: 'ESCALATOR', name: { key: 'FloorGuide_Cat_Escalator', ko: '에스컬레이터', en: 'Escalators' } },
+  { code: 'INFO', name: { key: 'FloorGuide_Cat_Info', ko: '안내·분실물', en: 'Info · Lost' } },
+  { code: 'NURSING', name: { key: 'FloorGuide_Cat_Nursing', ko: '유아휴게실', en: 'Nursing room' } },
+  { code: 'LOCKER', name: { key: 'FloorGuide_Cat_Locker', ko: '물품보관', en: 'Lockers' } },
+  { code: 'ATM', name: { key: 'FloorGuide_Cat_Atm', ko: 'ATM·환전', en: 'ATM · Exchange' } },
+  { code: 'TAX_REFUND', name: { key: 'FloorGuide_Cat_TaxRefund', ko: '택스리펀드', en: 'Tax refund' } },
+  { code: 'ATTRACTION', name: { key: 'FloorGuide_Cat_Attraction', ko: '어트랙션', en: 'Attractions' } },
+  { code: 'FOOD', name: { key: 'FloorGuide_Cat_Food', ko: '식당·카페', en: 'Food · Cafe' } },
+  { code: 'GIFT', name: { key: 'FloorGuide_Cat_Gift', ko: '기프트샵', en: 'Gift shops' } },
+  { code: 'SHOPPING', name: { key: 'FloorGuide_Cat_Shopping', ko: '쇼핑', en: 'Shopping' } },
 ];
 const CHIP_LIMIT = 10;
 
@@ -67,31 +86,34 @@ export interface FloorChip {
 }
 
 /** The chips this building can light up — categories present on any of its floors, ≤ 10. */
-export function buildingChips(guide: LotteFloorGuide, lang: FloorLang): FloorChip[] {
+export function buildingChips(guide: LotteFloorGuide, lang: string): FloorChip[] {
   const present = new Set(guide.floors.flatMap((f) => f.pins.map((p) => p.category)));
   return CATEGORIES.filter((c) => present.has(c.code))
     .slice(0, CHIP_LIMIT)
-    .map((c) => ({ code: c.code, label: tx(c.name, lang) }));
+    .map((c) => ({ code: c.code, label: sx(c.name, lang) }));
 }
-export const categoryName = (code: string, lang: FloorLang): string => {
+export const categoryName = (code: string, lang: string): string => {
   const c = CATEGORIES.find((x) => x.code === code);
-  return c ? tx(c.name, lang) : code;
+  return c ? sx(c.name, lang) : code;
 };
+
+/** '화장실 2곳' — the sheet's count line. */
+const COUNT: SheetCopy = { key: 'FloorGuide_Selected_Count', ko: '{name} {count}곳', en: '{name} {count}' };
+export const countLine = (name: string, n: number, lang: string): string =>
+  sx(COUNT, lang).replace('{name}', name).replace('{count}', String(n));
 
 /** A category's pins on one floor. */
 export const categoryPins = (floor: LotteFloorMap, code: string): LotteFloorPin[] =>
   floor.pins.filter((p) => p.category === code);
 
 /** "화장실 1곳 · 장애인 화장실 1곳" — the floor's pins of a category, grouped by name. */
-export function countByName(pins: readonly LotteFloorPin[], lang: FloorLang): string {
+export function countByName(pins: readonly LotteFloorPin[], lang: string): string {
   const counts = new Map<string, number>();
   for (const p of pins) {
-    const name = pick(p.name, lang) || p.type;
+    const name = pick(p.name, floorLang(lang)) || p.type;
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
-  return [...counts]
-    .map(([name, n]) => (lang === 'ko' ? `${name} ${n}곳` : `${name} ${n}`))
-    .join(' · ');
+  return [...counts].map(([name, n]) => countLine(name, n, lang)).join(' · ');
 }
 
 /** The default floor: 1F where there is one, else the lowest. */

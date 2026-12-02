@@ -43,6 +43,8 @@
 .lead { font-size: 32px; font-weight: 300; line-height: 46px; letter-spacing: -3px; }
 /* The hall's name under the carousel — Medium 60 / 101.4, −2. */
 .caption { font-size: 60px; font-weight: 500; line-height: 101.4px; letter-spacing: -2px; }
+/* A line of a multi-line cell. */
+.line { display: block; }
 
 .photo {
   position: absolute;

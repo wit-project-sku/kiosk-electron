@@ -16,6 +16,8 @@ export interface DetailButton {
   icon: string;
   /** Drawn size of the icon box — the frames draw these art at 356 ~ 387. */
   size: number;
+  /** Its Localization_Lotte row (the label is the fallback while the sheet has none). */
+  key: string;
   /** Opens the building's 소개 page (BuildingDetail.intro). */
   opensIntro?: boolean;
   /** Opens 층별안내 on BuildingDetail.floors (Figma 도면 25:2825). */
@@ -86,7 +88,11 @@ export interface DetailSpot {
 /** Which of the frame's gradients fades the photo into the page (LotteBuildingDetail.module.css). */
 export type DetailFade = 'fadeDept' | 'fadeMall' | 'fadeWorld' | 'fadeTower' | 'fadeStore';
 
+/** A building's part of its sheet keys (Localization_Lotte): Building_Mall_Headline … */
+export type BuildingCode = 'Dept' | 'Mall' | 'World' | 'Tower' | 'Cheongnyangni' | 'StarCity';
+
 export interface BuildingDetail {
+  code: BuildingCode;
   /** Red site line in the top bar. */
   header: string;
   /** The translucent title pill between 홈 and 뒤로. */
@@ -101,6 +107,8 @@ export interface BuildingDetail {
   /** '어떤 정보를 찾으시나요?' — the first opens the 소개 page, the second 층별안내. */
   buttons: readonly [DetailButton, DetailButton];
   hotTitle: string;
+  /** hotTitle's sheet row — the frames use two titles (핫한 / 인기있는). */
+  hotKey: 'Building_Hot_Title' | 'Building_Hot_Title_Popular';
   spots: readonly DetailSpot[];
   intro?: BuildingIntro;
   /** The floor-guide building its 층별안내 button opens (GET /api/lotte/floor-guide). */
@@ -412,6 +420,7 @@ const MALL_BODY =
 /** By BuildingGuide.name (lotteBuildingData.ts) — the W012 guides only. */
 const DETAILS: Record<string, BuildingDetail> = {
   롯데백화점: {
+    code: 'Dept',
     header: 'LOTTE DEPARTMENT STORE',
     title: '롯데백화점',
     hero: 'bldg-hero-dept',
@@ -420,12 +429,13 @@ const DETAILS: Record<string, BuildingDetail> = {
     headline: '하이엔드 명품부터 트렌드 패션까지 아우르는 프리미엄 쇼핑 공간',
     body: MALL_BODY,
     buttons: [
-      { label: '롯데백화점', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
-      { label: '층별안내', icon: 'bldg-ico-floor', size: 362, opensFloors: true },
+      { label: '롯데백화점', key: 'Building_Btn_DeptIntro', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
+      { label: '층별안내', key: 'Building_Btn_FloorGuide', icon: 'bldg-ico-floor', size: 362, opensFloors: true },
     ],
     intro: DEPT_INTRO,
     floors: 'DEPT_JAMSIL',
     hotTitle: '지금 가장 핫한 곳은?',
+    hotKey: 'Building_Hot_Title',
     spots: [
       {
         name: '에비뉴엘 명품관',
@@ -445,6 +455,7 @@ const DETAILS: Record<string, BuildingDetail> = {
     ],
   },
   롯데월드몰: {
+    code: 'Mall',
     header: 'LOTTE WORLD MALL',
     title: '롯데 월드 몰',
     hero: 'bldg-hero-mall',
@@ -453,12 +464,13 @@ const DETAILS: Record<string, BuildingDetail> = {
     headline: '트렌디한 브랜드부터 아쿠아리움, 콘서트홀까지 즐기는 도심 놀이터',
     body: MALL_BODY,
     buttons: [
-      { label: '롯데 몰', icon: 'bldg-ico-intro-mall', size: 362, opensIntro: true },
-      { label: '층별안내', icon: 'bldg-ico-floor', size: 362, opensFloors: true },
+      { label: '롯데 몰', key: 'Building_Btn_MallIntro', icon: 'bldg-ico-intro-mall', size: 362, opensIntro: true },
+      { label: '층별안내', key: 'Building_Btn_FloorGuide', icon: 'bldg-ico-floor', size: 362, opensFloors: true },
     ],
     intro: MALL_INTRO,
     floors: 'WORLD_MALL',
     hotTitle: '지금 가장 핫한 곳은?',
+    hotKey: 'Building_Hot_Title',
     spots: [
       {
         name: '롯데뮤지엄',
@@ -478,6 +490,7 @@ const DETAILS: Record<string, BuildingDetail> = {
     ],
   },
   롯데월드: {
+    code: 'World',
     header: 'LOTTE WORLD',
     title: '롯데 월드 어드벤처',
     hero: 'bldg-hero-world',
@@ -486,12 +499,13 @@ const DETAILS: Record<string, BuildingDetail> = {
     headline: '실내 어드벤처와 야외 매직아일랜드를 오가는 다이나믹 레저 공간',
     body: "365일 쾌적하게 즐기는 실내 '어드벤처'와 석촌호수 위 낭만적인 야외 '매직아일랜드'가 어우러진 도심형 테마파크입니다.",
     buttons: [
-      { label: '지점소개', icon: 'bldg-ico-world-castle', size: 360, opensIntro: true },
-      { label: '핵심시설안내', icon: 'bldg-ico-world-coaster', size: 360, opensFloors: true },
+      { label: '지점소개', key: 'Building_Btn_WorldIntro', icon: 'bldg-ico-world-castle', size: 360, opensIntro: true },
+      { label: '핵심시설안내', key: 'Building_Btn_KeyFacilities', icon: 'bldg-ico-world-coaster', size: 360, opensFloors: true },
     ],
     intro: WORLD_INTRO,
     floors: 'LOTTE_WORLD',
     hotTitle: '지금 가장 인기있는 곳은?',
+    hotKey: 'Building_Hot_Title_Popular',
     spots: [
       {
         name: '매직캐슬',
@@ -511,6 +525,7 @@ const DETAILS: Record<string, BuildingDetail> = {
     ],
   },
   롯데타워: {
+    code: 'Tower',
     header: 'LOTTE WORLD TOWER',
     title: '롯데 월드 타워',
     hero: 'bldg-hero-tower',
@@ -520,12 +535,13 @@ const DETAILS: Record<string, BuildingDetail> = {
     headline: '지상 123층, 555m 높이의 대한민국 대표 랜드마크',
     body: "국내 최고 높이 전망대 '서울스카이'와 럭셔리 호텔 '시그니엘', 프리미엄 오피스가 어우러진 복합 랜드마크입니다.",
     buttons: [
-      { label: '서울스카이', icon: 'bldg-ico-seoulsky', size: 356, opensIntro: true },
-      { label: '편의.층별안내', icon: 'bldg-ico-guide', size: 356, opensFloors: true },
+      { label: '서울스카이', key: 'Building_Btn_SeoulSky', icon: 'bldg-ico-seoulsky', size: 356, opensIntro: true },
+      { label: '편의.층별안내', key: 'Building_Btn_FacilityFloor', icon: 'bldg-ico-guide', size: 356, opensFloors: true },
     ],
     intro: TOWER_INTRO,
     floors: 'LOTTE_TOWER',
     hotTitle: '지금 가장 핫한 곳은?',
+    hotKey: 'Building_Hot_Title',
     spots: [
       {
         name: '서울스카이 전망대',
@@ -546,6 +562,7 @@ const DETAILS: Record<string, BuildingDetail> = {
   },
   /* 청량리 GUI - W013 · 상세 (21:1571). */
   '롯데백화점 청량리점': {
+    code: 'Cheongnyangni',
     header: 'LOTTE DEPARTMENT STORE',
     title: '롯데백화점',
     hero: 'bldg-hero-cheongnyangni',
@@ -555,12 +572,13 @@ const DETAILS: Record<string, BuildingDetail> = {
     headline: '감각적인 쇼핑부터 다채로운 미식까지 일상에 품격을 더하는 프리미엄 쇼핑 공간',
     body: '인기 패션·뷰티 브랜드와 프리미엄 식당가, 시네마까지 머무는 모든 순간이 즐거워지는 복합 문화 공간입니다.',
     buttons: [
-      { label: '롯데백화점', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
-      { label: '층별안내', icon: 'bldg-ico-floor', size: 357, opensFloors: true },
+      { label: '롯데백화점', key: 'Building_Btn_DeptIntro', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
+      { label: '층별안내', key: 'Building_Btn_FloorGuide', icon: 'bldg-ico-floor', size: 357, opensFloors: true },
     ],
     intro: CHEONGNYANGNI_INTRO,
     floors: 'DEPT_CHEONGNYANGNI',
     hotTitle: '지금 가장 핫한 곳은?',
+    hotKey: 'Building_Hot_Title',
     spots: [
       {
         name: '7층 프리미엄 식당가',
@@ -581,6 +599,7 @@ const DETAILS: Record<string, BuildingDetail> = {
   },
   /* 건대스타시티 GUI - W014 · 상세 (21:1613). */
   '롯데백화점 건대스타시티점': {
+    code: 'StarCity',
     header: 'LOTTE DEPARTMENT STORE',
     title: '롯데백화점',
     hero: 'bldg-hero-starcity',
@@ -590,12 +609,13 @@ const DETAILS: Record<string, BuildingDetail> = {
     headline: '트렌디한 패션부터 감각적인 미식까지 일상에 활력을 더하는 라이프스타일 공간',
     body: '인기 패션 브랜드와 다이닝 맛집, 대형 서점과 시네마까지 다채로운 즐길 거리가 가득한 복합 쇼핑몰입니다.',
     buttons: [
-      { label: '롯데백화점', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
-      { label: '층별안내', icon: 'bldg-ico-floor', size: 357, opensFloors: true },
+      { label: '롯데백화점', key: 'Building_Btn_DeptIntro', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
+      { label: '층별안내', key: 'Building_Btn_FloorGuide', icon: 'bldg-ico-floor', size: 357, opensFloors: true },
     ],
     intro: STARCITY_INTRO,
     floors: 'DEPT_KONDAE',
     hotTitle: '지금 가장 핫한 곳은?',
+    hotKey: 'Building_Hot_Title',
     spots: [
       {
         name: '샤브샤브 & 솥밥 다이닝',
@@ -618,3 +638,18 @@ const DETAILS: Record<string, BuildingDetail> = {
 
 /** The new 건물 상세 for this building (W012 · W013 · W014), or undefined → 건물 안내. */
 export const buildingDetail = (guideName: string): BuildingDetail | undefined => DETAILS[guideName];
+
+/* ── Sheet keys (롯데 sheet, Localization_Lotte) ───────────────────────────────────────────────
+ * The copy above is the frames' Korean; each piece has a row so the sheet can carry all 8
+ * languages. A row the sheet does not have yet shows the Korean here. Multi-line copy is one
+ * cell with line breaks. */
+
+/** The top bar's red line — one row per kind of building. */
+export const headerKey = (code: BuildingCode): string =>
+  code === 'Mall' || code === 'World' || code === 'Tower' ? `Building_Header_${code}` : 'Building_Header_Dept';
+export const detailKey = (code: BuildingCode, field: 'Title' | 'Headline' | 'Body'): string => `Building_${code}_${field}`;
+export type IntroField = 'Headline' | 'Lead' | 'SectionTitle' | 'SectionBody' | `F${1 | 2 | 3}_${'Eyebrow' | 'Title' | 'Desc'}`;
+export const introKey = (code: BuildingCode, field: IntroField): string => `BuildingIntro_${code}_${field}`;
+export const FOOTER_KEY = 'Building_Footer';
+export const ASK_KEY = 'Building_Ask';
+export const SORT_KEY = 'Building_Sort_Popular';
