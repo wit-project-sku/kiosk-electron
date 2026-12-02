@@ -1,7 +1,15 @@
+import { randomUUID } from 'node:crypto';
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { createLogger } from '@main/core/logger';
 import { AppError } from '@main/core/AppError';
 import { witteriaApiBase } from '@main/core/apiBase';
-import type { DonationPhoto, DonationSubmitRequest } from '@shared/types/donation';
+import type { FailedRequestService } from '@main/services/FailedRequestService';
+import type {
+  DonationPhoto,
+  DonationSubmitRequest,
+  DonationSubmitResult,
+} from '@shared/types/donation';
 
 const log = createLogger('donation-service');
 
@@ -9,6 +17,33 @@ const log = createLogger('donation-service');
 export const DONATION_REQUEST_TIMEOUT_MS = 15_000;
 
 const SUBMIT_PATH = '/api/donations/details';
+
+/** failed_requests type of a save kept for night sync (SyncService leaves it to retryPendingSubmits). */
+export const DONATION_SUBMIT_REQUEST_TYPE = 'donation_submit';
+/** Saves re-sent per night sync run. */
+const DONATION_RETRY_LIMIT = 50;
+
+/** A kept save: the JSON part, and the photo written to disk (never bytes in SQLite). */
+interface PendingSubmit {
+  data: Record<string, unknown>;
+  photoPath: string | null;
+  mime: string | null;
+}
+
+type SendOutcome =
+  | { kind: 'saved'; record: unknown }
+  | { kind: 'already' }
+  /** Network · timeout · 5xx · a proxy page: the server never judged it. */
+  | { kind: 'retry'; message: string }
+  /** The server judged it and said no (4xx) — sending the same again will not help. */
+  | { kind: 'rejected'; message: string };
+
+export interface DonationServiceOptions {
+  /** Where a save that could not reach the server is kept (night sync re-sends it). */
+  failedRequests?: FailedRequestService;
+  /** Folder for the photos of kept saves (appPaths.donationPending). */
+  pendingDir?: () => string;
+}
 const PHOTO_BOOTH_PATH = '/api/photo-booth';
 
 /**
@@ -96,28 +131,120 @@ export class DonationService {
     return body.data ?? null;
   }
 
+  constructor(private readonly options: DonationServiceOptions = {}) {}
+
   /**
    * Save the donation after payment (`POST /api/donations/details`): a JSON
-   * `data` part plus the optional `photo` image. Resolves to the saved record, or
-   * null when the server had no body or answered that it was already saved.
+   * `data` part plus the optional `photo` image.
+   *
+   * The card is already charged, so a save the server never received must not be
+   * lost: on a network error, timeout or 5xx it is kept (failed_requests + the
+   * photo on disk) and night sync re-sends it — the answer is `queued`. A save the
+   * server refused (4xx) is thrown to the screen as before.
    */
-  async submit(request: DonationSubmitRequest): Promise<unknown> {
-    const form = new FormData();
-    form.append('data', new Blob([JSON.stringify(request.data)], { type: 'application/json' }));
-    if (request.photo) form.append('photo', toBlob(request.photo), 'photo.jpg');
+  async submit(request: DonationSubmitRequest): Promise<DonationSubmitResult> {
+    const photo = request.photo ? toBlob(request.photo) : null;
+    const outcome = await this.send(request.data, photo);
+    if (outcome.kind === 'saved') return { status: 'saved', record: outcome.record };
+    if (outcome.kind === 'already') return { status: 'already' };
+    if (outcome.kind === 'retry' && this.options.failedRequests) {
+      await this.keep(request, outcome.message);
+      return { status: 'queued' };
+    }
+    throw new Error(outcome.message);
+  }
 
-    const res = await fetch(`${witteriaApiBase()}${SUBMIT_PATH}`, {
-      method: 'POST',
-      body: form,
-      signal: AbortSignal.timeout(DONATION_REQUEST_TIMEOUT_MS),
-    });
+  /**
+   * Night sync: re-send the kept saves. Saved or already saved → removed (and the
+   * photo file deleted). Anything else stays for the next night — nothing is
+   * dropped, a refused save stays visible in failed_requests. Never throws.
+   */
+  async retryPendingSubmits(): Promise<void> {
+    const failed = this.options.failedRequests;
+    if (!failed) return;
+    const pending = failed.listByType(DONATION_SUBMIT_REQUEST_TYPE, DONATION_RETRY_LIMIT);
+    let sent = 0;
+    for (const r of pending) {
+      try {
+        const { data, photoPath, mime } = r.payload as unknown as PendingSubmit;
+        let photo: Blob | null = null;
+        if (photoPath) {
+          const bytes = await readFile(photoPath).catch(() => null);
+          if (bytes) photo = new Blob([bytes], { type: mime || 'image/jpeg' });
+          else log.warn('kept donation photo is gone; re-sending without it', { id: r.id });
+        }
+        const outcome = await this.send(data, photo);
+        if (outcome.kind === 'saved' || outcome.kind === 'already') {
+          failed.resolve(r.id);
+          if (photoPath) await rm(photoPath, { force: true }).catch(() => undefined);
+          sent += 1;
+        } else {
+          failed.markRetried(r.id, outcome.message);
+        }
+      } catch (error) {
+        failed.markRetried(r.id, error instanceof Error ? error.message : String(error));
+      }
+    }
+    if (pending.length > 0) {
+      log.info('donation saves re-sent', { sent, kept: pending.length - sent });
+    }
+  }
+
+  private async keep(request: DonationSubmitRequest, message: string): Promise<void> {
+    const failed = this.options.failedRequests!;
+    const merchantUid = request.data['merchantUid'];
+    // One row per payment: a second failed try of the same payment bumps the row.
+    const requestId =
+      typeof merchantUid === 'string' && merchantUid
+        ? `donation:${merchantUid}`
+        : `donation:${randomUUID()}`;
+    let photoPath: string | null = null;
+    if (request.photo && this.options.pendingDir) {
+      const name = `${requestId.replace(/[^A-Za-z0-9_-]/g, '_')}.jpg`;
+      photoPath = join(this.options.pendingDir(), name);
+      try {
+        await writeFile(photoPath, request.photo.bytes);
+      } catch (error) {
+        log.warn('could not keep the donation photo; keeping the save without it', { error });
+        photoPath = null;
+      }
+    }
+    const payload: PendingSubmit = {
+      data: request.data,
+      photoPath,
+      mime: request.photo?.mime ?? null,
+    };
+    failed.record(
+      DONATION_SUBMIT_REQUEST_TYPE,
+      payload as unknown as Record<string, unknown>,
+      message,
+      requestId,
+    );
+  }
+
+  private async send(data: Record<string, unknown>, photo: Blob | null): Promise<SendOutcome> {
+    const form = new FormData();
+    form.append('data', new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    if (photo) form.append('photo', photo, 'photo.jpg');
+
+    let res: Response;
+    try {
+      res = await fetch(`${witteriaApiBase()}${SUBMIT_PATH}`, {
+        method: 'POST',
+        body: form,
+        signal: AbortSignal.timeout(DONATION_REQUEST_TIMEOUT_MS),
+      });
+    } catch (error) {
+      return { kind: 'retry', message: error instanceof Error ? error.message : String(error) };
+    }
     const body = await readEnvelope(res);
-    if (res.ok && body.success !== false) return body.data ?? null;
+    if (res.ok && body.success !== false) return { kind: 'saved', record: body.data ?? null };
     if (isAlreadySaved(body.message)) {
       log.info('donation already saved', { status: res.status });
-      return null;
+      return { kind: 'already' };
     }
-    throw new Error(body.message || `HTTP ${res.status}`);
+    const message = body.message || `HTTP ${res.status}`;
+    return res.status >= 500 || res.ok ? { kind: 'retry', message } : { kind: 'rejected', message };
   }
 
   /** Upload a photo for the phone QR (`POST /api/photo-booth`, kept an hour). Returns an absolute URL. */

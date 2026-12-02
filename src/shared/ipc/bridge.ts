@@ -60,7 +60,12 @@ import type { WeatherPlayKey } from '../config/weatherVideo';
 import type { KioskLocationCode } from '../config/kioskLocations';
 import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
-import type { DonationGetRequest, DonationPhoto, DonationSubmitRequest } from '../types/donation';
+import type {
+  DonationGetRequest,
+  DonationPhoto,
+  DonationSubmitRequest,
+  DonationSubmitResult,
+} from '../types/donation';
 import type { VideoEntry, VideoFilesBySet } from '../types/subtitle';
 import type { Shop } from '../types/shop';
 import type { Attraction } from '../types/attraction';
@@ -375,8 +380,8 @@ export interface KioskBridge {
   donations: {
     /** A read on the allow list (campaigns · schools · payment history · outfits). */
     get(request: DonationGetRequest): Promise<Result<unknown>>;
-    /** Save the donation after payment (data + optional photo). */
-    submit(request: DonationSubmitRequest): Promise<Result<unknown>>;
+    /** Save the donation after payment (data + optional photo); kept and re-sent at night if the server is unreachable. */
+    submit(request: DonationSubmitRequest): Promise<Result<DonationSubmitResult>>;
     /** Upload a photo for the phone QR; resolves to an absolute URL. */
     uploadPhoto(photo: DonationPhoto): Promise<Result<string>>;
   };

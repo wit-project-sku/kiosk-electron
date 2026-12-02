@@ -47,7 +47,12 @@ import type { WeatherPlayKey } from '../config/weatherVideo';
 import type { KioskLocationCode } from '../config/kioskLocations';
 import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
-import type { DonationGetRequest, DonationPhoto, DonationSubmitRequest } from '../types/donation';
+import type {
+  DonationGetRequest,
+  DonationPhoto,
+  DonationSubmitRequest,
+  DonationSubmitResult,
+} from '../types/donation';
 import type { VideoEntry, VideoFilesBySet } from '../types/subtitle';
 import type { Shop } from '../types/shop';
 import type { Attraction } from '../types/attraction';
@@ -513,10 +518,10 @@ export interface IpcContract {
     request: DonationGetRequest;
     response: Result<unknown>;
   };
-  /** 기부 — save the donation after payment; the saved record, or null if already saved. */
+  /** 기부 — save the donation after payment: saved · already saved · queued for night sync. */
   [IpcChannels.DonationsSubmit]: {
     request: DonationSubmitRequest;
-    response: Result<unknown>;
+    response: Result<DonationSubmitResult>;
   };
   /** 기부 — upload a photo for the phone QR; an absolute URL. */
   [IpcChannels.DonationsUploadPhoto]: {
