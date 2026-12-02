@@ -3,8 +3,11 @@
  *
  * `GET /health` on the payment agent returns `{status:'ok', outbox:{pending,
  * deadLettered}, …}`. That tells three cases apart that a bare TCP connect
- * cannot: our agent is up (and how many central notifications are stuck),
- * nothing listens, or ANOTHER program holds the port (W005 had one).
+ * cannot: a payment agent is up (and how many central notifications are stuck),
+ * nothing listens, ANOTHER program holds the port (W005 had one), or something
+ * holds it but does not answer in time (a hung agent — never treated as free).
+ * An older separate agent that answers `{status:'ok'}` without `outbox` still
+ * counts as a payment agent.
  */
 import { request } from 'node:http';
 import type { SelfTestItem } from '@shared/types/selfTest';
@@ -16,22 +19,22 @@ export const PAYMENT_AGENT_PORT = 8080;
 export type PaymentAgentProbe =
   | { state: 'ok'; outboxPending: number; deadLettered: number }
   | { state: 'down' }
+  | { state: 'hung' }
   | { state: 'foreign'; detail: string };
 
 /** Classify a `/health` answer. */
 export function parseHealthResponse(statusCode: number, body: string): PaymentAgentProbe {
   try {
-    const json = JSON.parse(body) as { status?: unknown; outbox?: Record<string, unknown> };
-    if (
-      statusCode === 200 &&
-      json?.status === 'ok' &&
-      json.outbox &&
-      typeof json.outbox === 'object'
-    ) {
+    const json = JSON.parse(body) as { status?: unknown; outbox?: unknown };
+    if (statusCode === 200 && json?.status === 'ok') {
+      const outbox =
+        json.outbox && typeof json.outbox === 'object'
+          ? (json.outbox as Record<string, unknown>)
+          : {};
       return {
         state: 'ok',
-        outboxPending: Number(json.outbox['pending']) || 0,
-        deadLettered: Number(json.outbox['deadLettered']) || 0,
+        outboxPending: Number(outbox['pending']) || 0,
+        deadLettered: Number(outbox['deadLettered']) || 0,
       };
     }
   } catch {
@@ -43,7 +46,11 @@ export function parseHealthResponse(statusCode: number, body: string): PaymentAg
 export function probePaymentAgent(
   opts: { host?: string; port?: number; timeoutMs?: number } = {},
 ): Promise<PaymentAgentProbe> {
-  const { host = PAYMENT_AGENT_HOST, port = PAYMENT_AGENT_PORT, timeoutMs = 3_000 } = opts;
+  const {
+    host = process.env['PAYMENT_HTTP_HOST'] || PAYMENT_AGENT_HOST,
+    port = Number(process.env['PAYMENT_HTTP_PORT']) || PAYMENT_AGENT_PORT,
+    timeoutMs = 3_000,
+  } = opts;
   return new Promise((resolve) => {
     let settled = false;
     const done = (p: PaymentAgentProbe): void => {
@@ -65,7 +72,8 @@ export function probePaymentAgent(
     );
     req.on('timeout', () => {
       req.destroy();
-      done({ state: 'down' });
+      // Connected (or connecting) but no answer: the port is NOT free.
+      done({ state: 'hung' });
     });
     req.on('error', (err: NodeJS.ErrnoException) => {
       // Something accepted the connection but did not speak HTTP → another program.
@@ -91,7 +99,7 @@ export interface PaymentAgentStatus {
   /** Last error line the agent printed (clipped). */
   lastError: string | null;
   /** Who held the port when the supervisor last looked (it then does not spawn). */
-  portHeldBy: 'payment-agent' | 'other' | null;
+  portHeldBy: 'payment-agent' | 'other' | 'unresponsive' | null;
 }
 
 const clip = (s: string, n: number): string => (s.length > n ? `${s.slice(0, n)}…` : s);
@@ -126,6 +134,15 @@ export function paymentSelfTestItem(
       name: 'PAYMENT',
       result: 'FAIL',
       message: `8080 을 결제 프로그램이 아닌 다른 프로그램이 쓰는 중(${probe.detail})`,
+    };
+  }
+  if (probe.state === 'hung') {
+    return {
+      name: 'PAYMENT',
+      result: 'FAIL',
+      message: agent.running
+        ? '내장 결제 프로그램(8080)이 멈춤 — 자동 재시작 대기'
+        : '8080 을 잡은 프로그램이 응답하지 않음(멈춤) — 재부팅 필요',
     };
   }
   if (agent.active) {

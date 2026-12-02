@@ -48,6 +48,19 @@ describe('parseHealthResponse', () => {
     ).toEqual({ state: 'ok', outboxPending: 3, deadLettered: 1 });
   });
 
+  it('an older separate agent without outbox info still counts as the payment agent', () => {
+    expect(parseHealthResponse(200, JSON.stringify({ status: 'ok' }))).toEqual({
+      state: 'ok',
+      outboxPending: 0,
+      deadLettered: 0,
+    });
+    // @nestjs/terminus shape
+    expect(
+      parseHealthResponse(200, JSON.stringify({ status: 'ok', info: {}, error: {}, details: {} }))
+        .state,
+    ).toBe('ok');
+  });
+
   it('anything else on the port is another program', () => {
     expect(parseHealthResponse(404, '<html>Not Found</html>')).toEqual({
       state: 'foreign',
@@ -97,9 +110,9 @@ describe('probePaymentAgent', () => {
     expect(await probePaymentAgent({ port })).toEqual({ state: 'down' });
   });
 
-  it('down when the port accepts but never answers (hung)', async () => {
+  it('hung — not free — when the port accepts but never answers', async () => {
     const port = await listen(createTcpServer((s) => void sockets.push(s)));
-    expect(await probePaymentAgent({ port, timeoutMs: 200 })).toEqual({ state: 'down' });
+    expect(await probePaymentAgent({ port, timeoutMs: 200 })).toEqual({ state: 'hung' });
   });
 });
 
@@ -163,6 +176,15 @@ describe('paymentSelfTestItem', () => {
     expect(paymentSelfTestItem(down, status(), 5).message).toBe(
       '카드 결제 프로그램(8080)이 응답하지 않음 — 외부 결제 프로그램이 꺼져 있음',
     );
+  });
+
+  it('a hung holder is named as hung, not as "off"', () => {
+    expect(paymentSelfTestItem({ state: 'hung' }, status(), 5).message).toBe(
+      '8080 을 잡은 프로그램이 응답하지 않음(멈춤) — 재부팅 필요',
+    );
+    expect(
+      paymentSelfTestItem({ state: 'hung' }, status({ active: true, running: true }), 5).message,
+    ).toBe('내장 결제 프로그램(8080)이 멈춤 — 자동 재시작 대기');
   });
 
   it('keeps the message within the server limit', () => {

@@ -22,12 +22,21 @@
  * Port guard: before every spawn it asks who answers on 8080. If anything does —
  * the separate payment program not yet removed, or another program — it does NOT
  * spawn (two agents on one terminal would fight) and looks again every 30 s, so
- * it takes over only once the port is free. status() feeds the PAYMENT self-test.
+ * it takes over only once the port is free. A holder that does not answer in
+ * time counts as holding it. status() feeds the PAYMENT self-test.
+ *
+ * Watchdog: while its child runs it asks /health every minute; three misses in a
+ * row (alive but hung) → kill it, and the exit handler respawns it.
+ *
+ * Orphans: on Windows a crashed main does not take the child with it, and the
+ * orphan would hold 8080 outside supervision. The child's pid is kept in
+ * userData; on start a still-running process with that pid AND this app's
+ * executable name is ended before the port check.
  */
 
-import { existsSync, mkdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, join, dirname } from 'node:path';
+import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { app } from 'electron';
 import { createLogger } from './logger';
 import type { PaymentAgentSkipReason } from './paymentAgentPlan';
@@ -40,8 +49,14 @@ const RESTART_MIN_MS = 2_000;
 const RESTART_MAX_MS = 30_000;
 /** While another program holds the port, look again this often. */
 const PORT_RECHECK_MS = 30_000;
-/** Agent output lines that explain a failure (kept for the self-test message). */
-const ERROR_LINE = /\b(error|exception|failed|invalid|EADDRINUSE|ENOENT)\b/i;
+/** Agent output lines that explain a failure (kept for the self-test message):
+ *  its JSON logger's error level, a thrown `…Error:` line, or a listen failure. */
+const ERROR_LINE = /"level":"error"|^\s*[A-Za-z]*Error\b|EADDRINUSE|EACCES/;
+/** The agent printed this once its HTTP server is up. */
+const LISTENING_LINE = /HTTP server listening/;
+/** Watchdog: ask /health this often while the child runs; kill after this many misses. */
+const WATCHDOG_MS = 60_000;
+const WATCHDOG_MISSES = 3;
 
 export class PaymentAgentManager {
   private child: ChildProcess | null = null;
@@ -54,6 +69,8 @@ export class PaymentAgentManager {
   private lastError: string | null = null;
   private portHeldBy: PaymentAgentStatus['portHeldBy'] = null;
   private spawning = false;
+  private watchdog: NodeJS.Timeout | null = null;
+  private orphanChecked = false;
 
   /** Record that the plan decided against the embedded agent (for the self-test message). */
   skip(reason: PaymentAgentSkipReason): void {
@@ -69,6 +86,36 @@ export class PaymentAgentManager {
       lastError: this.lastError,
       portHeldBy: this.portHeldBy,
     };
+  }
+
+  private pidFile(): string {
+    return join(app.getPath('userData'), 'payment-agent', 'agent.pid');
+  }
+
+  /** End an agent left running by a previous app run that crashed (see header). */
+  private async killOrphan(): Promise<void> {
+    let pid = 0;
+    try {
+      pid = Number(readFileSync(this.pidFile(), 'utf8').trim());
+    } catch {
+      return; // no pid file — nothing left behind
+    }
+    try {
+      if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid) return;
+      try {
+        process.kill(pid, 0);
+      } catch {
+        return; // not running
+      }
+      if (!(await isProcessOfThisExecutable(pid))) return; // pid reused by something else
+      log.warn('Ending a payment agent left by a previous run', { pid });
+      process.kill(pid);
+      await new Promise((r) => setTimeout(r, 1_500)); // let the port go
+    } catch (error) {
+      log.warn('Could not end the leftover payment agent', error);
+    } finally {
+      rmSync(this.pidFile(), { force: true });
+    }
   }
 
   /** Absolute path to the vendored agent entry (works in dev and packaged). */
@@ -153,13 +200,20 @@ export class PaymentAgentManager {
     if (this.stopped || this.child || this.spawning) return;
     this.spawning = true;
     try {
-      const probe = await probePaymentAgent({
-        host: process.env['PAYMENT_HTTP_HOST'] || undefined,
-        port: Number(process.env['PAYMENT_HTTP_PORT']) || undefined,
-      });
+      if (!this.orphanChecked) {
+        this.orphanChecked = true;
+        await this.killOrphan();
+        if (this.stopped || this.child) return;
+      }
+      const probe = await probePaymentAgent();
       if (this.stopped || this.child) return;
       if (probe.state !== 'down') {
-        const holder = probe.state === 'ok' ? 'payment-agent' : 'other';
+        const holder =
+          probe.state === 'ok'
+            ? 'payment-agent'
+            : probe.state === 'hung'
+              ? 'unresponsive'
+              : 'other';
         if (this.portHeldBy !== holder) {
           log.warn('Payment port already in use; not spawning the embedded agent', {
             holder,
@@ -208,8 +262,17 @@ export class PaymentAgentManager {
       this.child = child;
       const startedAt = Date.now();
       log.info('Payment agent starting', { pid: child.pid });
+      if (child.pid) {
+        try {
+          writeFileSync(this.pidFile(), String(child.pid));
+        } catch {
+          /* best-effort: only used to end an orphan after a crash */
+        }
+      }
+      this.startWatchdog(child);
 
       const remember = (text: string): void => {
+        if (LISTENING_LINE.test(text)) this.lastError = null;
         const line = text.split(/\r?\n/).find((l) => ERROR_LINE.test(l));
         if (line) this.lastError = line.trim().slice(0, 200);
       };
@@ -227,7 +290,10 @@ export class PaymentAgentManager {
       child.on('error', (err) => log.error('Payment agent spawn error', err));
 
       child.on('exit', (code) => {
+        if (this.child !== child) return;
         this.child = null;
+        this.stopWatchdog();
+        rmSync(this.pidFile(), { force: true });
         if (this.stopped) {
           log.info('Payment agent stopped');
           return;
@@ -245,6 +311,40 @@ export class PaymentAgentManager {
     }
   }
 
+  /** Kill a child that is alive but stopped answering /health; the exit handler respawns. */
+  private startWatchdog(child: ChildProcess): void {
+    this.stopWatchdog();
+    let misses = 0;
+    const timer = setInterval(() => {
+      void probePaymentAgent().then((probe) => {
+        if (this.child !== child) return;
+        if (probe.state === 'ok') {
+          misses = 0;
+          this.lastError = null;
+          return;
+        }
+        misses++;
+        log.warn('Payment agent health check missed', { state: probe.state, misses });
+        if (misses >= WATCHDOG_MISSES) {
+          this.lastError = `/health ${WATCHDOG_MISSES}회 연속 무응답 — 강제 재시작`;
+          log.error('Payment agent unresponsive; killing it for a restart', { pid: child.pid });
+          try {
+            child.kill();
+          } catch {
+            /* already gone */
+          }
+        }
+      });
+    }, WATCHDOG_MS);
+    timer.unref?.();
+    this.watchdog = timer;
+  }
+
+  private stopWatchdog(): void {
+    if (this.watchdog) clearInterval(this.watchdog);
+    this.watchdog = null;
+  }
+
   /** Try again later: after `fixedMs`, or on the doubling backoff (2 s → 30 s). */
   private scheduleRestart(fixedMs?: number): void {
     if (this.stopped || this.restartTimer) return;
@@ -260,6 +360,7 @@ export class PaymentAgentManager {
   /** Stop the agent and cancel any pending restart (called on app quit). */
   stop(): void {
     this.stopped = true;
+    this.stopWatchdog();
     if (this.restartTimer) {
       clearTimeout(this.restartTimer);
       this.restartTimer = null;
@@ -271,8 +372,24 @@ export class PaymentAgentManager {
         /* already gone */
       }
       this.child = null;
+      rmSync(this.pidFile(), { force: true });
     }
   }
+}
+
+/** True when `pid` runs this app's executable (Kiosk.exe / Electron) — guards pid reuse. */
+function isProcessOfThisExecutable(pid: number): Promise<boolean> {
+  const exe = basename(process.execPath).toLowerCase();
+  return new Promise((resolve) => {
+    const [cmd, args] =
+      process.platform === 'win32'
+        ? ['tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH']]
+        : ['ps', ['-p', String(pid), '-o', 'comm=']];
+    execFile(cmd, args, { timeout: 5_000, windowsHide: true }, (err, stdout) => {
+      if (err) return resolve(false);
+      resolve(stdout.toLowerCase().includes(exe.replace(/\.exe$/, '')));
+    });
+  });
 }
 
 /** The one supervisor (main process) — index.ts starts it, the self-test reads it. */
