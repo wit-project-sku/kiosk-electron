@@ -47,6 +47,8 @@ const READS = new Set([
   'lotte:showtimes',
   'lotte:stories',
   'lotte:movie-share-summary',
+  'lotte:floor-guide',
+  'lotte:buildings',
   'jejuCourse:recommend',
   'jejuCourse:picker',
   'insaCourse:recommend',

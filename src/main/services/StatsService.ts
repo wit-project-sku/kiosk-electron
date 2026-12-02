@@ -10,7 +10,7 @@ import type {
   ShotInput,
   ShotV2Data,
 } from '@shared/types/data';
-import { isJejuLayout } from '@shared/config/kioskLocations';
+import { usesHeightMeasurement } from '@shared/config/kioskLocations';
 import { createLogger } from '@main/core/logger';
 import type { ShotMeasurement } from './height/HeightService';
 import type { KioskService } from './KioskService';
@@ -252,9 +252,9 @@ export class StatsService {
     return process.env['STATS_SHOTS_V2_URL'] ?? `${witteriaApiBase()}/api/stats/shots/measurement`;
   }
 
-  /** 제주 kiosks (W008/W009/W011) carry the ZED; every other venue stays on v1. */
+  /** 제주 (W008/W009/W011) and 롯데 (W012–W014) carry the ZED; every other venue stays on v1. */
   private usesShotsV2(): boolean {
-    return isJejuLayout(this.kiosk.getConfig().layout);
+    return usesHeightMeasurement(this.kiosk.getConfig().layout);
   }
 
   private photoShotsSyncUrl(): string {

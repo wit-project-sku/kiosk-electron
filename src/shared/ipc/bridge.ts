@@ -75,7 +75,13 @@ import type {
   EventsRecommendQuery,
 } from '../types/events';
 import type { ExpresswayTrafficSnapshot } from '../types/traffic';
-import type { LotteMovieShareSummary, LotteShowtimes, LotteStory } from '../types/lotte';
+import type {
+  LotteBuildingHotspots,
+  LotteFloorGuide,
+  LotteMovieShareSummary,
+  LotteShowtimes,
+  LotteStory,
+} from '../types/lotte';
 
 /** Unsubscribe handle returned by every event subscription. */
 export type Unsubscribe = () => void;
@@ -359,6 +365,10 @@ export interface KioskBridge {
     getShowtimes(): Promise<Result<LotteShowtimes | null>>;
     getStories(): Promise<Result<LotteStory[] | null>>;
     getMovieShareSummary(): Promise<Result<LotteMovieShareSummary | null>>;
+    /** 층별안내 plans, maps served from the local cache once mirrored. */
+    getFloorGuide(): Promise<Result<LotteFloorGuide[] | null>>;
+    /** Each building's 핫스팟 (건물 상세's 지금 가장 인기있는 곳은?). */
+    getBuildings(): Promise<Result<LotteBuildingHotspots[] | null>>;
   };
   /**
    * Local display-scaling controls for the operator window. These act on the

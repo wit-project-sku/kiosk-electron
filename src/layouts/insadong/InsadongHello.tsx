@@ -17,8 +17,7 @@ import hobbyTennis from '@renderer/assets/photos/insadong/hello/hobby-tennis.jpg
 import stretch1 from '@renderer/assets/photos/insadong/hello/stretch-1.jpg';
 import stretch2 from '@renderer/assets/photos/insadong/hello/stretch-2.jpg';
 import stretch3 from '@renderer/assets/photos/insadong/hello/stretch-3.jpg';
-import qrInsaTiktok from '@renderer/assets/photos/insadong/hello/qr-insa-tiktok.png';
-import qrInsaInsta from '@renderer/assets/photos/insadong/hello/qr-insa-insta.png';
+import { QRCodeSVG } from 'qrcode.react';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongHello.module.css';
@@ -86,9 +85,11 @@ const HEALTH = [
 ] as const;
 
 const TAGS = ['Greeting_Tag1', 'Greeting_Tag2', 'Greeting_Tag3'] as const;
+/** 인사's accounts. The codes are generated from these URLs — the shipped PNG
+ *  codes they replace no longer opened the accounts. */
 const SOCIAL_LINKS = [
-  { icon: tiktokIcon, qr: qrInsaTiktok },
-  { icon: instaIcon, qr: qrInsaInsta },
+  { id: 'tiktok', icon: tiktokIcon, url: 'https://www.tiktok.com/@insa.world' },
+  { id: 'instagram', icon: instaIcon, url: 'https://www.instagram.com/insa_stagram' },
 ];
 
 function HelloFooter({ lang, wide }: { lang: Lang; wide: boolean }): JSX.Element {
@@ -100,11 +101,11 @@ function HelloFooter({ lang, wide }: { lang: Lang; wide: boolean }): JSX.Element
         </span>
       ))}
       <div className={styles.socials}>
-        {SOCIAL_LINKS.map((s, i) => (
-          <Fragment key={i}>
+        {SOCIAL_LINKS.map((s) => (
+          <Fragment key={s.id}>
             <img className={styles.socialIcon} src={s.icon} alt="" draggable={false} />
             <div className={styles.socialQr}>
-              <img src={s.qr} alt="" draggable={false} />
+              <QRCodeSVG value={s.url} level="M" />
             </div>
           </Fragment>
         ))}

@@ -262,6 +262,8 @@ const api: KioskBridge = {
     getShowtimes: () => invoke(IpcChannels.LotteShowtimesGet),
     getStories: () => invoke(IpcChannels.LotteStoriesGet),
     getMovieShareSummary: () => invoke(IpcChannels.LotteMovieShareSummaryGet),
+    getFloorGuide: () => invoke(IpcChannels.LotteFloorGuideGet),
+    getBuildings: () => invoke(IpcChannels.LotteBuildingsGet),
   },
   view: {
     bounds: ZOOM_BOUNDS,

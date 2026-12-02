@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="xMidYMid meet" overflow="visible" style="display: block;" width="175" height="171.599" viewBox="0 0 175 171.599" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 312">
+<g id="Ellipse 37">
+<ellipse cx="87.5" cy="85.7994" rx="87.5" ry="85.7994" fill="white"/>
+<mask id="stroke0_0_4" fill="white">
+<path d="M175 85.7994C175 133.185 135.825 171.599 87.5 171.599C39.1751 171.599 0 133.185 0 85.7994C0 38.4137 39.1751 0 87.5 0C135.825 0 175 38.4137 175 85.7994Z"/>
+</mask>
+<ellipse cx="87.5" cy="85.7994" rx="87.5" ry="85.7994" stroke-width="12.8699" stroke="#DC3124" mask="url(#stroke0_0_4)"/>
+</g>
+<path id="Vector 16" d="M100.628 49.3347L63.44 85.7994L100.628 122.264" stroke-width="10.7249" stroke-linecap="round" stroke-linejoin="round" stroke="#DC3124"/>
+</g>
+</svg>

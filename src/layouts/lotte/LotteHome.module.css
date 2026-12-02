@@ -1515,3 +1515,81 @@
 .cameraLow { top: 3420px; }
 .restroomLow { top: 3471px; }
 .actionLabelLow { top: 3730px; }
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * 홈-W011 (Figma 8869:21862, 2026-11-26) — 롯데월드몰 only (site.buildingTiles), never under ♿.
+ *
+ * What moved against A-01 (8746:1402):
+ *  - the page sits on a picture (cherry blossoms · the lake · 롯데타워) at 70% over white;
+ *  - the 공지 panel grows to 787 (board 754, 더보기 996 — LotteCinemaBoard `tall`), so the
+ *    search row drops to 1169, the cards to 1430, the panel to 1813 (1437 tall);
+ *  - the building art and its 건물 단추 become a third tile row in the panel (y2757): one
+ *    coloured plate per building, the same 300-wide column as the tiles above;
+ *  - 영화 나눔 draws its icon 260 on the full 85.8 squircle.
+ * ──────────────────────────────────────────────────────────────────────────── */
+.rootPhoto { background: #fff; }
+.homeBg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2160px;
+  height: 3840px;
+  object-fit: cover;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.tileHome .notice { height: 787px; }
+/* Rule 6.4×242 at y416.6 (panel-relative 119.6); the copy stays centred on it. */
+.tileHome .noticeLead { top: 119.6px; }
+/* 665×348 at y369.4; the 589×290 temp + art group centred in it. The picture now shows behind
+   it (blossoms), so the frame's background blur (42.9 → 21.45 in CSS) is kept here. */
+.tileHome .weather {
+  top: 72.4px;
+  height: 348.4px;
+  backdrop-filter: blur(21.45px);
+}
+.tileHome .weatherTemp,
+.tileHome .weatherIcon { top: 29.2px; }
+
+.tileHome .searchRow { left: 88px; top: 1169px; }
+.tileHome .cards { left: 116px; top: 1430px; }
+.tileHome .panel { left: 143px; top: 1813px; height: 1437px; }
+/* The panel's column: tiles 1875 (412) · 80 · cards 2367 (310) · 80 · buildings 2757 (420). */
+.tileHome .grid { left: 206.5px; top: 1875px; }
+.tileHome .cardsMid { left: 206.5px; top: 2367px; }
+
+.tileHome .tilePlateShare { border-radius: 85.8px; }
+.tileHome .tilePlateShare img { width: 260px; height: 259px; }
+
+.buildingGrid {
+  position: absolute;
+  left: 206.5px;
+  top: 2757px;
+  width: 1740px;
+  height: 420px;
+}
+.tilePlateBuilding {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.tilePlateBuilding img { flex: none; object-fit: contain; }
+
+/* ── 백화점 홈 하단 (청량리 GUI 21:2632 · 건대스타시티 GUI 21:2817, 2026-12-01) ─────────────────
+   W013 · W014's building art: the panel's full width, flush with its bottom (3281 − 573) — the
+   frames' transparent drawing at 50% over the panel, its bottom corners rounded to the panel's 50.
+   The files are the source images cropped to the frame's window. W012's ♿ art keeps .skyline. */
+.skylineStore { left: 135px; top: 2708px; width: 1889px; height: 573px; opacity: 0.5; border-radius: 0 0 50px 50px; object-fit: fill; }
+/* ♿: flush with the low panel's bottom (3365 − 573); the pill follows via ART_DROP_LOW. */
+.skylineStoreLow { top: 2792px; }
+/* The store's one 건물 단추 over its art: 113 tall, 64px type, 20 to the ›. Two classes, so it
+   outranks .buildingBtn and its other-language rules. */
+.buildingBtn.buildingBtnLarge {
+  height: 113px;
+  min-height: 113px;
+  gap: 20px;
+  border-radius: 100px;
+  font-size: calc(64px * var(--fit, 1));
+}

@@ -1,0 +1,522 @@
+/*
+ * 층별안내 — Figma 도면 (25:2825), body 25:3363: 1820 wide at x170, y700 on the 2160 × 3840
+ * artboard, under the shared 롯데 header (LottePageFrame).
+ *
+ *   0     검색          1820 × 150
+ *   210   건물 탭        565 × 170 (narrower when there are more), centred, gap 30
+ *   440   층            144 × 100, gap 8, centred
+ *   600   분류 칩        5 × 2 of 340 × 170, col gap 30, row gap 35
+ *   1035  도면 카드      1820 × 1240 — plan window 1760 × 1133 at (30, 53); badge (40, 40);
+ *                       ± at (1670, 960 / 1090)
+ *   2335  안내 카드      1820 × 240
+ */
+.body {
+  /* The whole page under the header scrolls as one (제주 시설안내 .scroll): pickers, plan and
+     the list under it. The 롯데 scroll bar (LottePageFrame) follows it. */
+  position: absolute;
+  left: 0;
+  top: 700px;
+  bottom: 0;
+  width: 2160px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  font-family: var(--kiosk-font, 'Noto Sans KR', 'Noto Sans', sans-serif);
+  color: #232323;
+}
+.body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.bodyLow { top: calc(700px + var(--lotte-mode-bar, 0px)); }
+/* The frame's 1820 column; the blocks above the list keep their frame tops, the list (or the
+   안내 카드) flows from 2335 so the page grows with it. */
+.content {
+  position: relative;
+  /* flow-root: the list's 2335 top margin stays inside (it would otherwise collapse through
+     and push the whole column, absolute blocks included, down the page). */
+  display: flow-root;
+  left: 170px;
+  width: 1820px;
+  min-height: 2575px;
+  padding-bottom: 120px;
+}
+
+/* ── 검색 ─────────────────────────────────────────────────────────────────── */
+.search {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1820px;
+  height: 150px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 0 56px;
+  border: 4px solid #E8E8E8;
+  border-radius: 75px;
+  background: #fff;
+  cursor: text;
+}
+.searchOn { border-color: #DC3124; }
+.searchIcon { width: 72px; height: 72px; flex: none; }
+.searchPlaceholder,
+.searchValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 50px;
+}
+.searchPlaceholder { color: #B0B0B0; font-weight: 500; }
+.searchValue { color: #232323; font-weight: 700; }
+.caret {
+  display: inline-block;
+  width: 4px;
+  height: 56px;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: #DC3124;
+  animation: caretBlink 1s steps(1) infinite;
+}
+@keyframes caretBlink { 50% { opacity: 0; } }
+
+.empty {
+  position: absolute;
+  left: 0;
+  top: 1035px;
+  width: 1820px;
+  height: 1240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 42.9px;
+  background: #fff;
+  font-size: 56px;
+  font-weight: 500;
+  color: #999;
+}
+
+/* ── 건물 탭 · 층 · 분류 칩 ────────────────────────────────────────────────── */
+.tabs {
+  position: absolute;
+  left: 0;
+  top: 210px;
+  width: 1820px;
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+}
+.tab {
+  font-family: inherit;
+  height: 170px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 42.9px;
+  background: #fff;
+  font-size: 50px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #999;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab:not(:lang(ko)) { font-size: 40px; }
+.tabOn { background: #DC3124; color: #fff; font-weight: 700; }
+
+.floors {
+  position: absolute;
+  left: 0;
+  top: 440px;
+  width: 1820px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.floor {
+  font-family: inherit;
+  height: 100px;
+  padding: 0;
+  border: 0;
+  border-radius: 50px;
+  background: none;
+  font-size: 50px;
+  font-weight: 700;
+  color: #999;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.floorOn { background: #DC3124; color: #fff; }
+/* A name longer than a floor number (롯데월드's MAGIC in other languages) in the same chip. */
+.floorLong { font-size: 28px; letter-spacing: -1px; }
+
+.chips {
+  position: absolute;
+  left: 0;
+  top: 600px;
+  width: 1820px;
+  display: grid;
+  grid-template-columns: repeat(5, 340px);
+  column-gap: 30px;
+  row-gap: 35px;
+}
+.chip {
+  font-family: inherit;
+  width: 340px;
+  height: 170px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 5px solid transparent;
+  border-radius: 42.9px;
+  background: #fff;
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #999;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip:not(:lang(ko)) { font-size: 38px; }
+.chipOn { border-color: #DC3124; background: #FFEAC7; color: #DC3124; font-weight: 700; }
+
+/* ── 도면 카드 ─────────────────────────────────────────────────────────────── */
+.card {
+  position: absolute;
+  left: 0;
+  top: 1035px;
+  width: 1820px;
+  height: 1240px;
+  border-radius: 42.9px;
+  background: #fff;
+}
+.view {
+  position: absolute;
+  left: 30px;
+  top: 53px;
+  width: 1760px;
+  height: 1133px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.plan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* Names drawn over the plan, centred on their point. */
+.label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  white-space: nowrap;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #4F4A46;
+}
+.label:not(:lang(ko)) .labelLine { white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.labelLine { display: block; }
+.labelClosed { color: #8A8580; }
+
+/* Tap target over a named cell. */
+.hit {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A picked facility icon: the plan's own icon, its #5E5955 plate pushed to black and lightened
+   over red so the white glyph stays. */
+.pinMark {
+  position: absolute;
+  border-radius: 20.8%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #DC3124;
+  pointer-events: none;
+}
+.pinMarkPlan {
+  position: absolute;
+  max-width: none;
+  filter: grayscale(1) contrast(12);
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+
+/* A chip's marker (제주 시설안내 .pinMarker): tip on the place, dropped in with one bounce,
+   staggered per marker. The button is wider than the art so a finger finds it. */
+.marker {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  margin: -84px 0 0 -42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.markerImg {
+  width: 48px;
+  height: 64px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+  transform-origin: 50% 100%;
+  transition: transform 120ms ease-out;
+  animation: markerDrop 650ms ease-out calc(min(var(--pin-i, 0), 10) * 60ms) backwards;
+  pointer-events: none;
+}
+.marker:active .markerImg { transform: scale(1.18); }
+@keyframes markerDrop {
+  0% { translate: 0 -70px; opacity: 0; animation-timing-function: ease-in; }
+  55% { translate: 0 0; opacity: 1; animation-timing-function: ease-out; }
+  75% { translate: 0 -14px; animation-timing-function: ease-in; }
+  100% { translate: 0 0; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .markerImg { animation: none; }
+}
+/* The picked store (25:3684): red cell, white name. */
+.cellPicked {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #DC3124;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  pointer-events: none;
+}
+.cellPicked .labelLine { white-space: normal; overflow-wrap: anywhere; }
+.locationPin {
+  position: absolute;
+  width: 72px;
+  height: 96px;
+  pointer-events: none;
+}
+
+.badge {
+  position: absolute;
+  left: 40px;
+  top: 40px;
+  height: 76px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 36px;
+  border-radius: 38px;
+  background: #232323;
+  color: #fff;
+  font-size: 40px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.zoom {
+  position: absolute;
+  left: 1670px;
+  width: 110px;
+  height: 110px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.zoom img { display: block; width: 110px; height: 110px; }
+.zoomIn { top: 960px; }
+.zoomOut { top: 1090px; }
+
+/* ── 목록 (제주 시설안내 .list / .card → .row here; .card is the plan's) ────────────────────
+   Under a chip, all its places from y2335 down — the page scrolls, not the list. One picked,
+   only its card stays, with 자세히 보기 for a store. */
+.list {
+  position: relative;
+  margin-top: 2335px;
+  width: 1820px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+.listHead {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+  padding: 0 20px;
+  min-width: 0;
+}
+.listTitle { flex: none; font-size: 50px; font-weight: 700; color: #232323; white-space: nowrap; }
+.listSub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 36px;
+  color: #707070;
+}
+.listAll {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 40px;
+  font-weight: 700;
+  color: #DC3124;
+  cursor: pointer;
+}
+.row {
+  flex: none;
+  box-sizing: border-box;
+  width: 1820px;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 36px 56px;
+  border: 5px solid transparent;
+  border-radius: 42.9px;
+  background: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.row:active { transform: scale(0.995); }
+.rowOn { border-color: #DC3124; }
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.rowNameRow { display: flex; align-items: center; gap: 24px; min-width: 0; }
+.rowName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 58px;
+  font-weight: 700;
+  color: #2B2B2B;
+}
+.rowTag {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 20px;
+  border-radius: 30px;
+  background: #FFF1F0;
+  font-size: 32px;
+  font-weight: 600;
+  color: #DC3124;
+}
+.rowDot { width: 14px; height: 14px; border-radius: 50%; background: #DC3124; }
+.rowMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 40px;
+  font-weight: 500;
+  color: #999;
+}
+
+/* ── 안내 카드 ─────────────────────────────────────────────────────────────── */
+.info {
+  position: relative;
+  margin-top: 2335px;
+  width: 1820px;
+  height: 240px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 0 60px;
+  border-radius: 42.9px;
+  background: #fff;
+}
+.infoText {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.infoTitle,
+.infoSub {
+  /* Two lines before "…" — other languages run longer than the card's Korean. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.infoTitle { font-size: 52px; font-weight: 700; line-height: 1.15; color: #232323; }
+.infoSub { font-size: 38px; font-weight: 400; line-height: 1.25; color: #707070; }
+.infoButton {
+  font-family: inherit;
+  flex: none;
+  height: 110px;
+  padding: 0 44px;
+  border: 0;
+  border-radius: 55px;
+  background: #DC3124;
+  color: #fff;
+  font-size: 44px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.legend {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+/* Other languages: the legend folds 2 × 2 so the hint beside it keeps room for its words. */
+.legend:not(:lang(ko)) {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 18px 32px;
+}
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 34px;
+  font-weight: 500;
+  color: #707070;
+  white-space: nowrap;
+}
+.legendDot {
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid #C9C2BC;
+}
+.legend_shop { background: #F4EEE8; }
+.legend_food { background: #FCE6CC; }
+.legend_rest { background: #E5EFDA; }
+.legend_closed { background: #D2CDC8; }

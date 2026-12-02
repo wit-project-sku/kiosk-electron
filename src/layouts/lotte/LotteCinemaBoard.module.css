@@ -125,3 +125,10 @@
 /* ♿ — the board rides down with the 공지 panel (297 → 998), at the same place inside it. */
 .boardLow { top: 1433px; }
 .moreLow { top: 1664px; }
+
+/* 홈-W011 (Figma 8869:21862): board 1850×216 at y754 — the title stays centred on it (76 → 81) —
+   and 더보기 at y996. */
+.boardTall { top: 754px; height: 216px; }
+.boardTall .title:lang(ko) { top: 81px; }
+.moreTall { top: 996px; }
+.boardTall .title:not(:lang(ko)) { top: 33px; }

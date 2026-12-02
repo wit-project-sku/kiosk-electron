@@ -26,6 +26,13 @@ export function lt(key: string, lang: Lang, authored: Authored, kioskId?: KioskI
   return sheetText(siteKey(key, kioskId), lang, typeof authored === 'string' ? { ko: authored } : authored);
 }
 
+/**
+ * A multi-line cell as its lines. The sheet marks a break with the two characters `\n` — a real
+ * line break does not survive a CSV paste or the build-time gviz export — and a real break works too.
+ */
+export const ltLines = (key: string, lang: Lang, authored: Authored, kioskId?: KioskId): string[] =>
+  lt(key, lang, authored, kioskId).split(/\\n|\r?\n/);
+
 /** `lt` for rows with a `{n}` slot ('함께 나눈 영화 {n}편'). */
 export function ltn(key: string, lang: Lang, authored: Authored, n: string | number, kioskId?: KioskId): string {
   return lt(key, lang, authored, kioskId).replace('{n}', String(n));

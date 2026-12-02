@@ -374,8 +374,8 @@ const TOPICS_BY_MASCOT: Record<
  * The code is a SHIPPED IMAGE, not one generated from a URL. 하영's account URLs
  * are still unknown, and the supplied export is one code for both networks
  * (confirmed with the designer: same person, one destination) — so there is
- * nothing to generate from. Insadong ships its codes the same way
- * (qr-insa-tiktok.png / qr-insa-insta.png).
+ * nothing to generate from. (Insadong used to ship its codes the same way;
+ * it now generates them from 인사's account URLs.)
  *
  * 하영's artwork carries its own orange rounded frame, which is why it renders
  * through `.socialQrImg` rather than a box that draws the frame in CSS.

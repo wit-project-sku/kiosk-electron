@@ -163,6 +163,8 @@ export const IpcChannels = {
   LotteShowtimesGet: 'lotte:showtimes', // GET /api/cinema/showtimes
   LotteStoriesGet: 'lotte:stories', // GET /api/stories
   LotteMovieShareSummaryGet: 'lotte:movie-share-summary', // GET /api/movie-share/summary
+  LotteFloorGuideGet: 'lotte:floor-guide', // GET /api/lotte/floor-guide
+  LotteBuildingsGet: 'lotte:buildings', // GET /api/lotte/buildings
 
   // 제주 AI 코스 추천 (live POST; 제주 kiosks only)
   JejuCourseRecommend: 'jejuCourse:recommend',
