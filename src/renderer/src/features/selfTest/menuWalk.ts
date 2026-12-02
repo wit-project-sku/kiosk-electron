@@ -25,6 +25,12 @@ export interface MenuWalkHooks {
   buttons(): WalkButton[];
   /** Visible text of the whole window. */
   text(): string;
+  /**
+   * Whether an embedded website (webview — 기부·굿즈몰·TAX-FREE) is on screen.
+   * The self-test window refuses to load those (they share the visitor's
+   * session), so a screen that is only a webview reads as blank there.
+   */
+  hasEmbed?(): boolean;
 }
 
 /** Why the current screen is broken, or null when it rendered. */
@@ -97,6 +103,12 @@ export async function walkMenus(
     // The header (clock, weather, home button) alone passes a length check, so a
     // screen that drew nothing new is caught by comparing with home.
     const reason = brokenReason(shown) ?? (shown === homeText ? '빈 화면' : null);
+    // 화성 기부 (W005, 2026-12-01·02): a fullscreen webview with no app text
+    // around it — blank only because this window does not load the site.
+    if (reason === '빈 화면' && hooks.hasEmbed?.()) {
+      opened += 1;
+      continue;
+    }
     if (reason) {
       broken.push({ label, reason });
       if (reason === '오류 화면') return { opened, broken, next: i + 1 };

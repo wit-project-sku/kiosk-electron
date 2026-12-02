@@ -98,6 +98,16 @@ export const EMPTY_CAMERA_MEMORY: CameraMemory = {
 };
 
 /**
+ * A software camera (Elgato Camera Hub's, OBS's …) — it relays some real camera,
+ * so it says nothing about which one is plugged in. W003 2026-12-01: the first
+ * check saw "Elgato Virtual Camera", remembered it, and every later check with
+ * the real Facecam failed as "a different camera".
+ */
+export function isVirtualCamera(label: string): boolean {
+  return /virtual/i.test(label);
+}
+
+/**
  * The CAMERA item for a camera that opened, and what to remember next. The first
  * camera seen becomes the usual one; a different one fails the check each time,
  * until it has been the one in use CAMERA_ADOPT_AFTER checks in a row.
@@ -109,7 +119,15 @@ export function cameraItem(
 ): { item: SelfTestItem; memory: CameraMemory } {
   const name = label.trim();
   if (!name) return { item: { name: 'CAMERA', result: 'PASS', ms }, memory };
-  if (memory.usual === null || memory.usual === name) {
+  // Never remembered, never compared.
+  if (isVirtualCamera(name)) {
+    return {
+      item: { name: 'CAMERA', result: 'PASS', ms, message: `${name}(가상 카메라)` },
+      memory,
+    };
+  }
+  // A virtual camera remembered by an older version gives way to the real one.
+  if (memory.usual === null || memory.usual === name || isVirtualCamera(memory.usual)) {
     return {
       item: { name: 'CAMERA', result: 'PASS', ms, message: name },
       memory: { usual: name, candidate: null, candidateCount: 0 },
