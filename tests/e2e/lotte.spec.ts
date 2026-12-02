@@ -70,9 +70,10 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     for (const label of ['(준비중)', '롯데 시설안내', '숙박안내', '제주큐랑']) {
       await expect(main.getByText(label, { exact: true })).toHaveCount(0);
     }
-    // Building_Btn_*@W011 rows of the 롯데 sheet.
+    // Building_Btn_*@W011 rows of the 롯데 sheet — W012 draws them as tiles with a '건물 안내' line
+    // (홈-W011 8869:21862); the '›' pills are the department stores' and ♿'s.
     for (const b of ['롯데월드', '롯데백화점 잠실점', '롯데월드타워', '롯데월드몰']) {
-      await expect(main.getByRole('button', { name: `${b} ›` })).toBeVisible();
+      await expect(main.getByRole('button', { name: `${b} 건물 안내`, exact: true })).toBeVisible();
     }
     // The third row is three buttons of one width.
     const third = await Promise.all(
@@ -127,15 +128,17 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await expect(main.getByText('앱으로 사연 보내기', { exact: true })).toBeVisible();
     await home(main);
 
-    // C-04 · A-07: a 건물 단추 opens 건물 안내 on that building.
-    await main.getByRole('button', { name: '롯데월드타워 ›' }).click();
-    await expect(main.getByRole('heading', { name: '롯데월드몰' })).toBeVisible();
-    await expect(main.getByText('예시 전망대 야경 이벤트', { exact: true })).toBeVisible();
-    await main.getByRole('button', { name: '롯데월드몰', exact: true }).click();
-    await shot(main, 'building-events');
-    await main.getByRole('button', { name: '핫스팟', exact: true }).click();
+    // 잠실-W012 (2026-12-01): a building tile opens that building's 건물 상세.
+    await main.getByRole('button', { name: '롯데월드타워 건물 안내', exact: true }).click();
+    await expect(main.getByText('롯데 월드 타워', { exact: true })).toBeVisible();
+    await expect(main.getByText('어떤 정보를 찾으시나요?', { exact: true })).toBeVisible();
+    await expect(main.getByText('서울스카이 전망대', { exact: true })).toBeVisible();
+    await shot(main, 'building-detail-tower');
+    await home(main);
+    await main.getByRole('button', { name: '롯데월드몰 건물 안내', exact: true }).click();
+    await expect(main.getByText('롯데 월드 몰', { exact: true })).toBeVisible();
     await expect(main.getByText('롯데월드 아쿠아리움', { exact: true })).toBeVisible();
-    await shot(main, 'building-hotspots');
+    await shot(main, 'building-detail-mall');
     await home(main);
 
     await open('롯데 이벤트', '롯데 이벤트', 'events');
@@ -147,11 +150,18 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await expect(main.getByRole('heading', { name: '화장실' })).toBeVisible();
     await home(main);
 
-    // A-06: the tile and the strip's 더보기 both open the timetable.
+    // A-06: the tile and the strip's 더보기 both open the timetable (상영관 안내); the other tab is
+    // 롯데시네마의 모든 것, whose hall carousel steps with ›.
     await main.getByText('롯데시네마', { exact: true }).first().click();
     await expect(main.getByRole('heading', { name: '롯데시네마' })).toBeVisible();
     await expect(main.getByText('롯데시네마 월드타워')).toBeVisible();
     await shot(main, 'cinema');
+    await main.getByRole('button', { name: '롯데시네마의 모든 것', exact: true }).click();
+    await expect(main.getByText('영화 그 이상의 즐거움', { exact: true })).toBeVisible();
+    await expect(main.getByText('샤롯데', { exact: true })).toBeVisible();
+    await main.getByRole('button', { name: '다음 상영관' }).click();
+    await expect(main.getByText('광음시네마', { exact: true })).toBeVisible();
+    await shot(main, 'cinema-about');
     await home(main);
     await main.getByRole('button', { name: '상영 정보 더보기' }).click();
     await expect(main.getByText('롯데시네마 월드타워')).toBeVisible();
@@ -186,15 +196,16 @@ test('a department store lists its own shops and its own facilities', async () =
   try {
     const { main } = kiosk;
     await expect(main.getByText('오늘의 사연', { exact: true })).toBeVisible({ timeout: 30_000 });
-    await expect(main.getByText('롯데백화점 청량리점 건물 그림 자리')).toBeVisible();
     await shot(main, 'w012-home');
-    // One building: no chips, and 핫스팟 opens with the 지점 소개 card.
-    await main.getByRole('button', { name: '청량리점 안내 ›' } /* Building_Btn@W012 */).click();
-    await expect(main.getByRole('heading', { name: '롯데백화점 청량리점' })).toBeVisible();
-    await main.getByRole('button', { name: '핫스팟', exact: true }).click();
-    await expect(main.getByText('쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00')).toBeVisible();
-    await expect(main.getByText('킨더라운지', { exact: true })).toBeVisible();
-    await shot(main, 'w012-hotspots');
+    // 청량리 GUI (2026-12-01): the one 건물 단추 over the building art opens the 상세, and its
+    // 롯데백화점 button the 소개 page.
+    await main.getByRole('button', { name: /청량리점/ } /* Building_Btn@W012 */).click();
+    await expect(main.getByText('어떤 정보를 찾으시나요?', { exact: true })).toBeVisible();
+    await expect(main.getByText('7층 프리미엄 식당가', { exact: true })).toBeVisible();
+    await shot(main, 'w012-detail');
+    await main.getByRole('button', { name: '롯데백화점', exact: true }).click();
+    await expect(main.getByText('롯데 청량리점 입니다.', { exact: true })).toBeVisible();
+    await shot(main, 'w012-intro');
     await home(main);
     await main.getByRole('button', { name: '화장실' }).click();
     // 청량리 has its own facility rows now (building guide data): its chip, its floors, no plan yet.

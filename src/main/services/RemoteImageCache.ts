@@ -239,7 +239,7 @@ const CONCURRENCY = 6;
  * without a probe. The list is short and the check is a Set hit, so probing all
  * of them costs less than keeping a second index in step with the directory.
  */
-const CANDIDATE_EXT = ['.webp', '.jpg', '.png', '.gif', '.avif', '.bin'] as const;
+const CANDIDATE_EXT = ['.webp', '.jpg', '.png', '.gif', '.avif', '.svg', '.bin'] as const;
 
 const EXT_BY_MIME: Record<string, string> = {
   'image/webp': '.webp',
@@ -247,6 +247,8 @@ const EXT_BY_MIME: Record<string, string> = {
   'image/png': '.png',
   'image/gif': '.gif',
   'image/avif': '.avif',
+  // 롯데 층별안내 plans (floor-maps scope); mediaProtocol serves .svg as image/svg+xml.
+  'image/svg+xml': '.svg',
 };
 
 /**
