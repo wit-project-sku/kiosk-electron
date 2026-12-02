@@ -68,7 +68,8 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
       await expect(main.getByText(label, { exact: true })).toHaveCount(0);
     }
     // Building_Btn_*@W011 rows of the 롯데 sheet — W012 draws them as building tiles (홈-W012 3:408).
-    for (const b of ['롯데월드', '롯데백화점', '롯데월드타워', '롯데월드몰']) {
+    // The sheet names the store '롯데백화점 잠실점' since 2026-12-02.
+    for (const b of ['롯데월드', '롯데백화점 잠실점', '롯데월드타워', '롯데월드몰']) {
       await expect(main.getByRole('button', { name: b, exact: true })).toBeVisible();
     }
     // The third row is three buttons of one width.
