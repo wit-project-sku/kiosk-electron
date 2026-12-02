@@ -19,7 +19,7 @@ at least one issue.
 | A3 | Home | The top cards (뭐하지 · 위드마켓 · 이벤트) wrap to 3–4 small lines, e.g. "ロッテイベン/ト", "Sự kiện/LOTTE" | ja, vi, th, ru, id | `LotteHome .cardTitle` |
 | A4 | Home | Tile subtitles sit 6px below their tile, and "Рестораны" sits 40px below | all; ru worst | `LotteHome .tileSub` |
 | A5 | Home ♿ | The 7-icon row's labels run into each other ("今日のストーリー", "ロッテで何食べる"). Each label is one line in a 260px column with 261px between columns | en, ja, vi, th, ru, id | `.tileTextLow` |
-| A6 | 화장실 | Every facility-type chip but the shortest is cut with "…" ("Customer S…", "修理・アフ…"), and some overlap their neighbour | all but ko, zh | `LotteRestroom .kind` (340 wide, one line) |
+| A6 | 화장실 | ~~Every facility-type chip but the shortest is cut with "…" ("Customer S…", "修理・アフ…"), and some overlap their neighbour~~ — gone 2026-12-02: 화장실 is the 층별안내 screen now (`LotteFloorGuide`, chips wrap) and `LotteRestroom` was removed | all but ko, zh | ~~`LotteRestroom .kind`~~ |
 | A7 | 시설안내 list | Category chips overflow or overlap ("Culture·Convenience" +141px over "Medical"); in th they wrap to 3 lines | en, ja, th, ru, id | `lotteContent .cat` |
 | A8 | 여기는 롯데 | Sight/nearby descriptions are cut after 2 lines with "…" | en, ja, vi, th, ru, id | `.placeTag` line clamp |
 | A9 | 안녕 로씨 | The profile label column is too narrow: "Специальность", "สถานที่เกิด" wrap to 2–3 lines and push the rows apart | th, ru | `LotteHello` label column |
