@@ -18,7 +18,7 @@ import { useJejuVoice } from '../jeju/voice/useJejuVoice';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { LotteFillme } from './fillme/LotteFillme';
 import { LotteAbout } from './LotteAbout';
-import { LotteBuilding } from './LotteBuilding';
+import { LotteBuildingScreen } from './LotteBuildingDetail';
 import { LotteCinema } from './LotteCinema';
 import { LotteDetail } from './LotteDetail';
 import { LotteEvents } from './LotteEvents';
@@ -86,7 +86,7 @@ export function LotteKiosk(): JSX.Element {
   ) : cur === 'stories' ? (
     <LotteStories controller={controller} />
   ) : cur === 'building' ? (
-    <LotteBuilding controller={controller} />
+    <LotteBuildingScreen controller={controller} />
 
   ) : cur === 'fillme' ? (
     <LotteFillme controller={controller} />
