@@ -10,7 +10,7 @@
  * The first button (`opensIntro`) opens the building's 소개 page (잠실-롯데백화점상세 14:1105; 잠실
  * GUI 19:1458 for 월드몰 · 롯데월드 · 타워) — a 4248 ~ 4480-tall page that scrolls under the 롯데
  * scroll bar; 뒤로 there returns to the 상세. Each page's tops and photo boxes are in its data.
- * The second button has no destination yet.
+ * The second (`opensFloors`) opens 층별안내 (LotteFloorGuide) on that building's plans.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
@@ -20,6 +20,8 @@ import { buildingDetail, type BuildingDetail, type BuildingIntro } from './lotte
 import { useLotteNav } from './lotteNav';
 import { LotteBuilding } from './LotteBuilding';
 import { LotteScrollbar } from './LotteScrollbar';
+import { LotteFloorGuide } from './LotteFloorGuide';
+import { useFloorGuideUi } from './lotteFloorGuideData';
 import styles from './LotteBuildingDetail.module.css';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -80,10 +82,12 @@ function DetailPage({
   controller,
   detail,
   onIntro,
+  onFloors,
 }: {
   controller: KioskController;
   detail: BuildingDetail;
   onIntro: () => void;
+  onFloors: () => void;
 }): JSX.Element {
   const goHome = (): void => controller.navigate('home', '홈');
 
@@ -117,9 +121,10 @@ function DetailPage({
               <span className={styles.infoLabel}>{b.label}</span>
             </>
           );
-          /* Only the 소개 button has a destination yet (2026-12-01); the rest are drawn, not wired. */
-          return b.opensIntro && detail.intro ? (
-            <button key={i} type="button" className={`${cls} ${styles.infoBtnAction}`} onClick={onIntro}>
+          /* 소개 → the intro page, 층별안내 → the floor guide; a button with neither is drawn only. */
+          const go = b.opensIntro && detail.intro ? onIntro : b.opensFloors && detail.floors ? onFloors : null;
+          return go ? (
+            <button key={i} type="button" className={`${cls} ${styles.infoBtnAction}`} onClick={go}>
               {content}
             </button>
           ) : (
@@ -229,16 +234,30 @@ function IntroPage({
   );
 }
 
-/** The `building` screen: the new 건물 상세 (or its 소개 page) when this building has one, else 건물 안내. */
+/** The `building` screen: the new 건물 상세 (or its 소개 / 층별안내) when this building has one, else 건물 안내. */
 export function LotteBuildingScreen({ controller }: { controller: KioskController }): JSX.Element {
   const building = useLotteNav((s) => s.building);
-  const showIntro = useLotteNav((s) => s.buildingIntro);
-  const setIntro = useLotteNav((s) => s.setBuildingIntro);
+  const page = useLotteNav((s) => s.buildingPage);
+  const setPage = useLotteNav((s) => s.setBuildingPage);
   const guides = buildingGuides(controller.kioskId);
   const detail = buildingDetail((guides[building] ?? guides[0]!).name);
   if (!detail) return <LotteBuilding controller={controller} />;
-  if (showIntro && detail.intro) {
-    return <IntroPage controller={controller} detail={detail} intro={detail.intro} onBack={() => setIntro(false)} />;
+  const back = (): void => setPage('detail');
+  if (page === 'intro' && detail.intro) {
+    return <IntroPage controller={controller} detail={detail} intro={detail.intro} onBack={back} />;
   }
-  return <DetailPage controller={controller} detail={detail} onIntro={() => setIntro(true)} />;
+  if (page === 'floors' && detail.floors) {
+    return <LotteFloorGuide controller={controller} onBack={back} />;
+  }
+  return (
+    <DetailPage
+      controller={controller}
+      detail={detail}
+      onIntro={() => setPage('intro')}
+      onFloors={() => {
+        useFloorGuideUi.getState().open(detail.floors!);
+        setPage('floors');
+      }}
+    />
+  );
 }

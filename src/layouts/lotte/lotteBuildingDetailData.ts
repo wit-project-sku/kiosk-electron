@@ -1,3 +1,5 @@
+import type { LotteFloorBuilding } from '@shared/types/lotte';
+
 /**
  * PUBLISHING STAGE (2026-12-01): content for the W012 건물 상세 — Figma 잠실-W012 (15:1174), one frame
  * per building (롯데백화점 · 롯데월드몰 · 롯데월드 · 롯데월드타워) — and each building's 소개 page
@@ -14,8 +16,10 @@ export interface DetailButton {
   icon: string;
   /** Drawn size of the icon box — the frames draw these art at 356 ~ 387. */
   size: number;
-  /** Opens the building's 소개 page (BuildingDetail.intro). The others have no destination yet. */
+  /** Opens the building's 소개 page (BuildingDetail.intro). */
   opensIntro?: boolean;
+  /** Opens 층별안내 on BuildingDetail.floors (Figma 도면 25:2825). */
+  opensFloors?: boolean;
 }
 
 /** A box on a 소개 page, in artboard px from the page's top-left. */
@@ -94,11 +98,13 @@ export interface BuildingDetail {
   light?: boolean;
   headline: string;
   body: string;
-  /** '어떤 정보를 찾으시나요?' — the first opens the 소개 page; the second has no destination yet. */
+  /** '어떤 정보를 찾으시나요?' — the first opens the 소개 page, the second 층별안내. */
   buttons: readonly [DetailButton, DetailButton];
   hotTitle: string;
   spots: readonly DetailSpot[];
   intro?: BuildingIntro;
+  /** The floor-guide building its 층별안내 button opens (GET /api/lotte/floor-guide). */
+  floors?: LotteFloorBuilding;
 }
 
 const FOOTER = '당신의 모든 순간, 롯데와 함께.';
@@ -415,9 +421,10 @@ const DETAILS: Record<string, BuildingDetail> = {
     body: MALL_BODY,
     buttons: [
       { label: '롯데백화점', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
-      { label: '층별안내', icon: 'bldg-ico-floor', size: 362 },
+      { label: '층별안내', icon: 'bldg-ico-floor', size: 362, opensFloors: true },
     ],
     intro: DEPT_INTRO,
+    floors: 'DEPT_JAMSIL',
     hotTitle: '지금 가장 핫한 곳은?',
     spots: [
       {
@@ -447,9 +454,10 @@ const DETAILS: Record<string, BuildingDetail> = {
     body: MALL_BODY,
     buttons: [
       { label: '롯데 몰', icon: 'bldg-ico-intro-mall', size: 362, opensIntro: true },
-      { label: '층별안내', icon: 'bldg-ico-floor', size: 362 },
+      { label: '층별안내', icon: 'bldg-ico-floor', size: 362, opensFloors: true },
     ],
     intro: MALL_INTRO,
+    floors: 'WORLD_MALL',
     hotTitle: '지금 가장 핫한 곳은?',
     spots: [
       {
@@ -479,9 +487,10 @@ const DETAILS: Record<string, BuildingDetail> = {
     body: "365일 쾌적하게 즐기는 실내 '어드벤처'와 석촌호수 위 낭만적인 야외 '매직아일랜드'가 어우러진 도심형 테마파크입니다.",
     buttons: [
       { label: '지점소개', icon: 'bldg-ico-world-castle', size: 360, opensIntro: true },
-      { label: '핵심시설안내', icon: 'bldg-ico-world-coaster', size: 360 },
+      { label: '핵심시설안내', icon: 'bldg-ico-world-coaster', size: 360, opensFloors: true },
     ],
     intro: WORLD_INTRO,
+    floors: 'LOTTE_WORLD',
     hotTitle: '지금 가장 인기있는 곳은?',
     spots: [
       {
@@ -512,9 +521,10 @@ const DETAILS: Record<string, BuildingDetail> = {
     body: "국내 최고 높이 전망대 '서울스카이'와 럭셔리 호텔 '시그니엘', 프리미엄 오피스가 어우러진 복합 랜드마크입니다.",
     buttons: [
       { label: '서울스카이', icon: 'bldg-ico-seoulsky', size: 356, opensIntro: true },
-      { label: '편의.층별안내', icon: 'bldg-ico-guide', size: 356 },
+      { label: '편의.층별안내', icon: 'bldg-ico-guide', size: 356, opensFloors: true },
     ],
     intro: TOWER_INTRO,
+    floors: 'LOTTE_TOWER',
     hotTitle: '지금 가장 핫한 곳은?',
     spots: [
       {
@@ -546,9 +556,10 @@ const DETAILS: Record<string, BuildingDetail> = {
     body: '인기 패션·뷰티 브랜드와 프리미엄 식당가, 시네마까지 머무는 모든 순간이 즐거워지는 복합 문화 공간입니다.',
     buttons: [
       { label: '롯데백화점', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
-      { label: '층별안내', icon: 'bldg-ico-floor', size: 357 },
+      { label: '층별안내', icon: 'bldg-ico-floor', size: 357, opensFloors: true },
     ],
     intro: CHEONGNYANGNI_INTRO,
+    floors: 'DEPT_CHEONGNYANGNI',
     hotTitle: '지금 가장 핫한 곳은?',
     spots: [
       {
@@ -580,9 +591,10 @@ const DETAILS: Record<string, BuildingDetail> = {
     body: '인기 패션 브랜드와 다이닝 맛집, 대형 서점과 시네마까지 다채로운 즐길 거리가 가득한 복합 쇼핑몰입니다.',
     buttons: [
       { label: '롯데백화점', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
-      { label: '층별안내', icon: 'bldg-ico-floor', size: 357 },
+      { label: '층별안내', icon: 'bldg-ico-floor', size: 357, opensFloors: true },
     ],
     intro: STARCITY_INTRO,
+    floors: 'DEPT_KONDAE',
     hotTitle: '지금 가장 핫한 곳은?',
     spots: [
       {

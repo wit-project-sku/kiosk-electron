@@ -5,25 +5,26 @@
 import { create } from 'zustand';
 
 export type BuildingTab = 'events' | 'hotspots';
+export type BuildingPage = 'detail' | 'intro' | 'floors';
 
 interface LotteNavState {
   /** Index into lotteSite(kioskId).buildings. */
   building: number;
   buildingTab: BuildingTab;
-  /** W012 건물 상세: its 소개 page (잠실-롯데백화점상세) is open over it. */
-  buildingIntro: boolean;
+  /** The new 건물 상세 and the pages it opens: its 소개 (잠실-롯데백화점상세) or 층별안내 (도면). */
+  buildingPage: BuildingPage;
   openBuilding: (building: number, tab?: BuildingTab) => void;
   setBuilding: (building: number) => void;
   setBuildingTab: (tab: BuildingTab) => void;
-  setBuildingIntro: (open: boolean) => void;
+  setBuildingPage: (page: BuildingPage) => void;
 }
 
 export const useLotteNav = create<LotteNavState>((set) => ({
   building: 0,
   buildingTab: 'events',
-  buildingIntro: false,
-  openBuilding: (building, tab = 'events') => set({ building, buildingTab: tab, buildingIntro: false }),
+  buildingPage: 'detail',
+  openBuilding: (building, tab = 'events') => set({ building, buildingTab: tab, buildingPage: 'detail' }),
   setBuilding: (building) => set({ building }),
   setBuildingTab: (buildingTab) => set({ buildingTab }),
-  setBuildingIntro: (buildingIntro) => set({ buildingIntro }),
+  setBuildingPage: (buildingPage) => set({ buildingPage }),
 }));
