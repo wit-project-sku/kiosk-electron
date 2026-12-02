@@ -259,6 +259,12 @@ export function createContainer(): AppContainer {
   sync.setTransport(SyncService.createTransport(cache, failedRequests, kiosk, translations));
   // Let night sync retry any menu-touch POSTs that failed while offline.
   sync.setStatsService(stats);
+  // 기부 saves the server missed after payment are kept and re-sent at night.
+  const donations = new DonationService({
+    failedRequests,
+    pendingDir: () => appPaths.donationPending,
+  });
+  sync.setDonationService(donations);
 
   container = {
     database,
@@ -299,7 +305,7 @@ export function createContainer(): AppContainer {
     events,
     traffic,
     lotte,
-    donations: new DonationService(),
+    donations,
     updater,
     updateCommands,
     health,

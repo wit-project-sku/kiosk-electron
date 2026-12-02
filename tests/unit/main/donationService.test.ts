@@ -1,4 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mkdtempSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { FailedRequestService } from '@main/services/FailedRequestService';
 
 vi.mock('@main/core/logger', () => ({
   createLogger: () => ({ warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() }),
@@ -9,6 +13,7 @@ const {
   isAllowedDonationGetPath,
   DONATION_REQUEST_TIMEOUT_MS,
   DONATION_PHOTO_MAX_BYTES,
+  DONATION_SUBMIT_REQUEST_TYPE,
 } = await import('@main/services/DonationService');
 const { witteriaApiBase } = await import('@main/core/apiBase');
 
@@ -133,7 +138,7 @@ describe('DonationService.submit', () => {
       photo: { bytes: new Uint8Array([0xff, 0xd8, 0xff]), mime: 'image/jpeg' },
     });
 
-    expect(res).toEqual({ campaignName: '덕성여고', amount: 5000 });
+    expect(res).toEqual({ status: 'saved', record: { campaignName: '덕성여고', amount: 5000 } });
     const [url, init] = firstCall(fetch);
     expect(url).toBe(`${witteriaApiBase()}/api/donations/details`);
     expect(init.method).toBe('POST');
@@ -152,7 +157,7 @@ describe('DonationService.submit', () => {
 
     const res = await new DonationService().submit({ data });
 
-    expect(res).toBeNull();
+    expect(res).toEqual({ status: 'saved', record: null });
     expect((firstCall(fetch)[1].body as FormData).has('photo')).toBe(false);
   });
 
@@ -164,7 +169,7 @@ describe('DonationService.submit', () => {
         .mockResolvedValue(envelope({ success: false, message: '이미 저장된 기부입니다' }, 409)),
     );
 
-    await expect(new DonationService().submit({ data })).resolves.toBeNull();
+    await expect(new DonationService().submit({ data })).resolves.toEqual({ status: 'already' });
   });
 
   it('throws other failures', async () => {
@@ -181,12 +186,13 @@ describe('DonationService answers without a body', () => {
   it.each([
     ['JSON null', () => new Response('null', { status: 200 })],
     ['204 No Content', () => new Response(null, { status: 204 })],
-  ])('submit resolves to null on %s', async (_name, make) => {
+  ])('submit resolves to a saved null record on %s', async (_name, make) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(make()));
 
-    await expect(
-      new DonationService().submit({ data: { merchantUid: 'M-1' } }),
-    ).resolves.toBeNull();
+    await expect(new DonationService().submit({ data: { merchantUid: 'M-1' } })).resolves.toEqual({
+      status: 'saved',
+      record: null,
+    });
   });
 });
 
@@ -239,5 +245,187 @@ describe('DonationService.uploadPhoto', () => {
     await expect(
       new DonationService().uploadPhoto({ bytes: new Uint8Array([1]), mime: 'image/jpeg' }),
     ).rejects.toThrow('imageUrl');
+  });
+});
+
+/** In-memory stand-in for FailedRequestService (same request_id upsert rule). */
+function fakeFailedRequests() {
+  type Row = {
+    id: number;
+    requestId: string;
+    type: string;
+    payload: Record<string, unknown>;
+    error: string | null;
+    retryCount: number;
+  };
+  const rows: Row[] = [];
+  let next = 1;
+  return {
+    rows,
+    record(
+      type: string,
+      payload: Record<string, unknown>,
+      error: string | null,
+      requestId?: string,
+    ) {
+      const found = rows.find((r) => r.requestId === requestId);
+      if (found) {
+        found.error = error;
+        found.retryCount += 1;
+        return found;
+      }
+      const row = {
+        id: next++,
+        requestId: requestId ?? `r${next}`,
+        type,
+        payload,
+        error,
+        retryCount: 0,
+      };
+      rows.push(row);
+      return row;
+    },
+    listByType: (type: string, limit: number) =>
+      rows.filter((r) => r.type === type).slice(0, limit),
+    markRetried(id: number, error: string | null) {
+      const r = rows.find((x) => x.id === id)!;
+      r.retryCount += 1;
+      r.error = error;
+    },
+    resolve(id: number) {
+      rows.splice(
+        rows.findIndex((x) => x.id === id),
+        1,
+      );
+    },
+  };
+}
+
+describe('DonationService keeps a save the server never got (night sync re-sends it)', () => {
+  let dir: string;
+  let failed: ReturnType<typeof fakeFailedRequests>;
+  const make = () =>
+    new DonationService({
+      failedRequests: failed as unknown as FailedRequestService,
+      pendingDir: () => dir,
+    });
+  const data = { merchantUid: 'M-7', donatorName: '익명' };
+  const photo = { bytes: new Uint8Array([0xff, 0xd8, 0x01]), mime: 'image/jpeg' };
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'donation-pending-'));
+    failed = fakeFailedRequests();
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it.each([
+    ['a network error', () => Promise.reject(new TypeError('fetch failed'))],
+    ['a timeout', () => Promise.reject(new DOMException('timed out', 'TimeoutError'))],
+    ['HTTP 503', () => Promise.resolve(envelope({ success: false, message: '점검 중' }, 503))],
+    ['a proxy error page', () => Promise.resolve(new Response('<html>', { status: 502 }))],
+  ])('queues it on %s, with the photo on disk', async (_name, answer) => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(answer));
+
+    await expect(make().submit({ data, photo })).resolves.toEqual({ status: 'queued' });
+
+    expect(failed.rows).toHaveLength(1);
+    const row = failed.rows[0]!;
+    expect(row.type).toBe(DONATION_SUBMIT_REQUEST_TYPE);
+    expect(row.requestId).toBe('donation:M-7');
+    expect(row.payload['data']).toEqual(data);
+    const photoPath = row.payload['photoPath'] as string;
+    expect(photoPath.startsWith(dir)).toBe(true);
+    expect(new Uint8Array(readFileSync(photoPath))).toEqual(photo.bytes);
+  });
+
+  it('keeps one row per payment when the same save fails twice', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
+
+    await make().submit({ data });
+    await make().submit({ data });
+
+    expect(failed.rows).toHaveLength(1);
+    expect(failed.rows[0]!.retryCount).toBe(1);
+  });
+
+  it('does not queue a save the server refused (4xx) — the screen gets the error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(envelope({ success: false, message: '결제 정보가 없습니다' }, 400)),
+    );
+
+    await expect(make().submit({ data })).rejects.toThrow('결제 정보가 없습니다');
+    expect(failed.rows).toHaveLength(0);
+  });
+
+  it('throws as before when no queue is wired', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
+
+    await expect(new DonationService().submit({ data })).rejects.toThrow('fetch failed');
+  });
+
+  it('re-sends at night with the kept photo, then forgets it and deletes the file', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
+    await make().submit({ data, photo });
+    const photoPath = failed.rows[0]!.payload['photoPath'] as string;
+
+    const fetch = vi.fn().mockResolvedValue(ok({ id: 1 }));
+    vi.stubGlobal('fetch', fetch);
+    await make().retryPendingSubmits();
+
+    expect(failed.rows).toHaveLength(0);
+    expect(existsSync(photoPath)).toBe(false);
+    const form = firstCall(fetch)[1].body as FormData;
+    expect(JSON.parse(await (form.get('data') as Blob).text())).toEqual(data);
+    const sent = form.get('photo') as unknown as File;
+    expect(new Uint8Array(await sent.arrayBuffer())).toEqual(photo.bytes);
+  });
+
+  it('treats an already-saved answer at night as done', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
+    await make().submit({ data });
+
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(envelope({ success: false, message: '이미 저장된 기부입니다' }, 409)),
+    );
+    await make().retryPendingSubmits();
+
+    expect(failed.rows).toHaveLength(0);
+  });
+
+  it.each([
+    ['still unreachable', () => Promise.reject(new TypeError('fetch failed')), 'fetch failed'],
+    [
+      'refused',
+      () => Promise.resolve(envelope({ success: false, message: '결제 정보가 없습니다' }, 400)),
+      '결제 정보가 없습니다',
+    ],
+  ])('keeps it for the next night when %s', async (_name, answer, message) => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
+    await make().submit({ data, photo });
+    const photoPath = failed.rows[0]!.payload['photoPath'] as string;
+
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(answer));
+    await expect(make().retryPendingSubmits()).resolves.toBeUndefined();
+
+    expect(failed.rows).toHaveLength(1);
+    expect(failed.rows[0]!.error).toBe(message);
+    expect(existsSync(photoPath)).toBe(true);
+  });
+
+  it('re-sends without the photo when the file is gone', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
+    await make().submit({ data, photo });
+    rmSync(failed.rows[0]!.payload['photoPath'] as string);
+
+    const fetch = vi.fn().mockResolvedValue(ok(null));
+    vi.stubGlobal('fetch', fetch);
+    await make().retryPendingSubmits();
+
+    expect(failed.rows).toHaveLength(0);
+    expect((firstCall(fetch)[1].body as FormData).has('photo')).toBe(false);
   });
 });

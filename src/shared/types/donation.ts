@@ -20,3 +20,13 @@ export interface DonationSubmitRequest {
   data: Record<string, unknown>;
   photo?: DonationPhoto;
 }
+
+/**
+ * What happened to a save after payment. `queued`: the server could not be
+ * reached (network · timeout · 5xx), so main kept it and night sync re-sends it —
+ * the payment is done, the screen goes on to the thank-you page.
+ */
+export type DonationSubmitResult =
+  | { status: 'saved'; record: unknown }
+  | { status: 'already' }
+  | { status: 'queued' };
