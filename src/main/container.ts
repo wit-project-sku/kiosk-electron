@@ -45,6 +45,7 @@ import { EventsService } from './services/EventsService';
 import { TrafficService } from './services/TrafficService';
 import { LotteService } from './services/LotteService';
 import { DonationService } from './services/DonationService';
+import { DonationPaymentClient } from './services/DonationPaymentClient';
 import { SyncService } from './services/sync/SyncService';
 import { CameraService } from './services/camera/CameraService';
 import { CaptureService } from './services/camera/CaptureService';
@@ -119,6 +120,8 @@ export interface AppContainer {
   lotte: LotteService;
   /** 기부 — admin-be donation API for the in-app donation screens. */
   donations: DonationService;
+  /** 기부 card payments through the local payment agent. */
+  donationPayments: DonationPaymentClient;
   updater: UpdateService;
   updateCommands: UpdateCommandService;
   health: HealthReporter;
@@ -306,6 +309,7 @@ export function createContainer(): AppContainer {
     traffic,
     lotte,
     donations,
+    donationPayments: new DonationPaymentClient(),
     updater,
     updateCommands,
     health,
