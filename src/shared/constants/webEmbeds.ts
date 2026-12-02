@@ -80,6 +80,12 @@ export function taxfreeUrl(kioskId: string): string {
  * Anything else (incl. W001/W002, which have no 기부 tile) resolves to 1.
  * 6 is the office rig WITH-I-001, not a 제주 venue.
  */
+/**
+ * The public donation web app. Its mobile-certificate page (`#/mobile-certificate`)
+ * is what the 기부증서 QR opens on a phone — also from the in-app donation screens.
+ */
+export const DONATION_PUBLIC_APP_URL = 'https://witglobaldonation.vercel.app';
+
 export function donationUrl(kioskId: string): string {
   const param =
     kioskId === 'W004' ? 4
@@ -88,7 +94,7 @@ export function donationUrl(kioskId: string): string {
     : kioskId === 'W009' ? 9
     : kioskId === 'W011' ? 10
     : 1;
-  return `https://witglobaldonation.vercel.app/#/?kiosk=${param}`;
+  return `${DONATION_PUBLIC_APP_URL}/#/?kiosk=${param}`;
 }
 
 /** Body-only render area for embedded sites, in artboard px (2160×3840). */

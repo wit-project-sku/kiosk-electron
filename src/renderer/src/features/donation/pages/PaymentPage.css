@@ -1,0 +1,199 @@
+.payment-page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 헤더/푸터 풀블리드 (PageBody 기본 패딩/gap 제거) */
+.page-body.payment-page {
+  padding: 0;
+  gap: 0;
+}
+
+/* 본문 — 좌우 170px */
+.payment-page__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  padding: 0 170px;
+}
+
+/* 캠페인 칩 — AmountPage와 동일 (1270×180, r45, theme.primary, 흰 글씨 80px) */
+.pay-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 38px;
+  align-self: flex-start;
+  width: 1270px;
+  max-width: 100%;
+  height: 180px;
+  padding: 0 64px;
+  border: none;
+  border-radius: 45px;
+  color: #fff;
+  font-size: 80px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pay-chip__heart {
+  width: 74px;
+  height: 66px;
+  object-fit: contain;
+}
+
+/* 기부 금액 카드 — Figma 5535:18087: 1299×445, r35.49, border5 #e8e8e8(회색, 강조색 아님) */
+.pay-amount-card {
+  box-sizing: border-box;
+  width: 1299px;
+  max-width: 100%;
+  min-height: 445px;
+  margin: 64px auto 0;
+  border: 5px solid #e8e8e8;
+  border-radius: 35.49px;
+  box-shadow: 0 4px 4px 3px rgba(0, 0, 0, 0.1);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 60px;
+  text-align: center;
+}
+
+.pay-amount-card__label {
+  margin: 0;
+  font-size: 70px;
+  font-weight: 400;
+  color: #636363;
+}
+
+.pay-amount-card__value {
+  margin: 0;
+  font-family: var(--font-paperlogy, 'Paperlogy'), 'Noto Sans KR', sans-serif;
+  font-size: 100px;
+  font-weight: 700;
+  color: #636363;
+}
+
+/* "카드" 라벨 — Figma 5535:18068 Display Bold 63 #6d6d6d */
+.pay-method-title {
+  margin: 64px 0 40px;
+  font-size: 63px;
+  font-weight: 700;
+  color: #6d6d6d;
+}
+
+/* 결제수단 카드 — Figma 5535:18070: 400×400, r45, shadow.
+   미선택: 중립 회색 테두리(#e8e8e8) · 선택 시 테마색(인라인) */
+.pay-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  align-self: flex-start;
+  width: 400px;
+  height: 400px;
+  border: 5px solid #e8e8e8;
+  border-radius: 45px;
+  background: #fff;
+  box-shadow: 0 4px 4px 3px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+/* 신용카드 아이콘 (Figma image273, public/icons) */
+.pay-card__icon {
+  width: 235px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* 신용/체크카드 라벨 — 미선택 중립 회색, 선택 시 테마색(인라인) */
+.pay-card__label {
+  font-size: 48px;
+  font-weight: 400;
+  color: #999999;
+}
+
+.pay-error {
+  margin: 32px 0 0;
+  padding: 28px 36px;
+  border-radius: 24px;
+  background: #fdecec;
+  color: #b42318;
+  font-size: 40px;
+  text-align: center;
+}
+
+/* 결제하기 — Figma 5535:18074: 1820×208, r45, 비활성 #999, 선택 시 theme.primary */
+.pay-cta {
+  width: 100%;
+  margin: 90px 0 0;
+  height: 208px;
+  border: none;
+  border-radius: 45px;
+  background: #999999;
+  color: #fff;
+  font-size: 80px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* "이 캠페인은 [로고] 와 함께합니다." Figma 5558:18562 Regular 70 #636363, 중앙 */
+.pay-partner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin: 90px 0;
+  font-size: 70px;
+  font-weight: 400;
+  color: #636363;
+}
+
+.pay-partner__logo {
+  height: 70px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* 모금 현황 카드 Figma 5558:18565: 흰 배경, border5 #e8e8e8, radius45, h416 */
+.pay-funding {
+  box-sizing: border-box;
+  min-height: 416px;
+  border: 5px solid #e8e8e8;
+  border-radius: 45px;
+  padding: 60px 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 44px;
+  margin-bottom: 100px;
+}
+
+.pay-funding__label {
+  margin: 0;
+  font-size: 76px;
+  font-weight: 700;
+}
+
+.pay-funding__bar {
+  height: 24px;
+  border-radius: 999px;
+  background: #e8e8e8;
+  overflow: hidden;
+}
+
+.pay-funding__fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.pay-funding__amount {
+  margin: 0;
+  text-align: right;
+  font-size: 76px;
+  font-weight: 700;
+}
