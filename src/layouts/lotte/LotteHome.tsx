@@ -171,7 +171,8 @@ const TILES_LOW: typeof TILES = [
 ];
 
 /** 건물 단추 lefts (A-01 W012, y3194). A single-building site centres its one button
- *  at site.buildingBtnTop (W013 3233 · W014 3220 in the current frames; 3200 if unset). */
+ *  at site.buildingBtnTop (W013 · W014 3098: 청량리 · 건대스타시티 GUI, 2026-12-01 — the 113-tall
+ *  pill 390 under its art's top; 3200 if unset). */
 const BUILDING_X = [306, 805, 1193, 1533];
 /**
  * Other languages place the same four 건물 단추 by their CENTRES — Korean's left + half its
@@ -195,7 +196,8 @@ const SEARCH_ROW_BOTTOM_LOW = 1978;
 /** ♿: 건물 단추 tops — the art drops 24 (2663 → 2687), the buttons with it. */
 const BUILDING_TOP_LOW = 3218;
 const BUILDING_TOP_SINGLE = 3200;
-const ART_DROP_LOW = 24;
+/** ♿: a department store's art sits flush with the low panel's bottom (2708 → 2792), its pill with it. */
+const ART_DROP_LOW = 84;
 const FILLME_LABEL: Copy = {
   ko: '스마트 헬스케어',
   en: 'Smart Healthcare',
@@ -219,6 +221,8 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   const openBuilding = useLotteNav((s) => s.openBuilding);
   /** `base` always, plus `alt` while ♿ is on. */
   const low = (base?: string, alt?: string): string => `${base ?? ''} ${lowReach ? alt ?? '' : ''}`;
+  /** A department store (W013 · W014): one building, drawn as the frames' art over the panel's foot. */
+  const storeArt = site.buildings.length === 1;
   const promo = useRotatingBanner(lotteIconUrl('banner-page'));
   const tiles = lowReach ? TILES_LOW : TILES;
   /** 홈-W011 (8869:21862): buildings as a third tile row instead of the art. ♿ keeps the art. */
@@ -500,7 +504,9 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         <img
           src={lotteIconUrl(site.art)}
           alt=""
-          className={low(styles.skyline, styles.skylineLow)}
+          className={`${low(styles.skyline, styles.skylineLow)} ${
+            storeArt ? low(styles.skylineStore, styles.skylineStoreLow) : ''
+          }`}
           style={site.artPosition ? { objectFit: 'cover', objectPosition: site.artPosition } : undefined}
           draggable={false}
         />
@@ -530,7 +536,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           <button
             key={b}
             type="button"
-            className={styles.buildingBtn}
+            className={`${styles.buildingBtn} ${single ? styles.buildingBtnLarge : ''}`}
             style={pos}
             onClick={() => {
               openBuilding(guideIndexFor(controller.kioskId, b));

@@ -1576,3 +1576,20 @@
   overflow: hidden;
 }
 .tilePlateBuilding img { flex: none; object-fit: contain; }
+
+/* ── 백화점 홈 하단 (청량리 GUI 21:2632 · 건대스타시티 GUI 21:2817, 2026-12-01) ─────────────────
+   W013 · W014's building art: the panel's full width, flush with its bottom (3281 − 573) — the
+   frames' transparent drawing at 50% over the panel, its bottom corners rounded to the panel's 50.
+   The files are the source images cropped to the frame's window. W012's ♿ art keeps .skyline. */
+.skylineStore { left: 135px; top: 2708px; width: 1889px; height: 573px; opacity: 0.5; border-radius: 0 0 50px 50px; object-fit: fill; }
+/* ♿: flush with the low panel's bottom (3365 − 573); the pill follows via ART_DROP_LOW. */
+.skylineStoreLow { top: 2792px; }
+/* The store's one 건물 단추 over its art: 113 tall, 64px type, 20 to the ›. Two classes, so it
+   outranks .buildingBtn and its other-language rules. */
+.buildingBtn.buildingBtnLarge {
+  height: 113px;
+  min-height: 113px;
+  gap: 20px;
+  border-radius: 100px;
+  font-size: calc(64px * var(--fit, 1));
+}
