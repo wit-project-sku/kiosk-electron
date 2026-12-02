@@ -211,8 +211,9 @@ export interface LotteSiteInfo {
   notice: string;
   /** Name on the 화장실 building tab for the main building. */
   branch: string;
-  /** Captions under the home's building art; only 롯데월드몰 has art so far. Each is a 건물 단추
-   *  that opens 건물 안내 (C-04 · A-07) for that building. */
+  /** The home's 건물 단추, one per building — W012 draws them as tiles, the department stores as
+   *  one pill over their building art (청량리 GUI · 건대스타시티 GUI, 2026-12-01). Each opens that
+   *  building's 상세 (or 건물 안내). */
   buildings: readonly string[];
   art: string | null;
   /** Title of the home's 안녕 card — the A-01 frames name it per site (W012 '안녕 로시'). */
@@ -245,7 +246,7 @@ const SITE: Record<string, LotteSiteInfo> = {
     notice: NOTICE_A01,
     branch: '청량리점',
     buildings: ['롯데백화점 청량리점'],
-    art: null,
+    art: 'home-art-cheongnyangni',
     helloTitle: '안녕 롯데',
     hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
     title: '롯데백화점 청량리점',
@@ -256,7 +257,7 @@ const SITE: Record<string, LotteSiteInfo> = {
     notice: NOTICE_A01,
     branch: '건대스타시티점',
     buildings: ['롯데백화점 건대스타시티점'],
-    art: null,
+    art: 'home-art-starcity',
     helloTitle: '안녕 롯데',
     hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
     title: '롯데백화점 건대스타시티점',

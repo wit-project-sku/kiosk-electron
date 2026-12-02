@@ -204,7 +204,12 @@ const SEARCH_ROW_BOTTOM = 1277;
 const SEARCH_ROW_BOTTOM_LOW = 1978;
 /** ♿: 건물 단추 tops — the art drops 24 (2663 → 2687), the buttons with it. */
 const BUILDING_TOP_LOW = 3218;
-const BUILDING_TOP_LOW_SINGLE = 3224;
+/**
+ * A department store's one 건물 단추 (청량리 · 건대스타시티 GUI, 2026-12-01): the 113-tall pill over
+ * its building art, 390 under the art's top (art 2708 → 3098; ♿ art 2792 → 3182).
+ */
+const BUILDING_TOP_SINGLE = 3098;
+const BUILDING_TOP_LOW_SINGLE = 3182;
 const FILLME_LABEL: Copy = {
   ko: '스마트 헬스케어',
   en: 'Smart Healthcare',
@@ -492,7 +497,12 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           })}
         </div>
       ) : site.art && lotteIconUrl(site.art) ? (
-        <img src={lotteIconUrl(site.art)} alt="" className={low(styles.skyline, styles.skylineLow)} draggable={false} />
+        <img
+          src={lotteIconUrl(site.art)}
+          alt=""
+          className={`${low(styles.skyline, styles.skylineLow)} ${styles.skylineArt}`}
+          draggable={false}
+        />
       ) : (
         <div className={`${styles.skyline} ${styles.skylineHold} ${lowReach ? styles.skylineLow : ''}`}>
           {site.buildings[0]} 건물 그림 자리
@@ -502,7 +512,11 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
       {site.buildings.map((b, i) => {
         const single = site.buildings.length === 1;
         const pos: CSSProperties = single
-          ? { left: '50%', top: lowReach ? BUILDING_TOP_LOW_SINGLE : 3200, transform: 'translateX(-50%)' }
+          ? {
+              left: '50%',
+              top: lowReach ? BUILDING_TOP_LOW_SINGLE : BUILDING_TOP_SINGLE,
+              transform: 'translateX(-50%)',
+            }
           : wide
             ? {
                 left: BUILDING_CX[i] ?? BUILDING_X[i],
@@ -515,7 +529,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           <button
             key={b}
             type="button"
-            className={styles.buildingBtn}
+            className={`${styles.buildingBtn} ${single ? styles.buildingBtnLarge : ''}`}
             style={pos}
             onClick={() => {
               openBuilding(guideIndexFor(controller.kioskId, b));

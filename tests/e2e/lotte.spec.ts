@@ -184,7 +184,6 @@ test('a department store lists its own shops and has no restroom data to guess f
   try {
     const { main } = kiosk;
     await expect(main.getByText('오늘의 사연', { exact: true })).toBeVisible({ timeout: 30_000 });
-    await expect(main.getByText('롯데백화점 청량리점 건물 그림 자리')).toBeVisible();
     await shot(main, 'w012-home');
     // One building: no chips, and 핫스팟 opens with the 지점 소개 card.
     await main.getByRole('button', { name: '청량리점 안내 ›' } /* Building_Btn@W012 */).click();

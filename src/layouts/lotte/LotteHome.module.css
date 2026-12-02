@@ -1297,7 +1297,13 @@
 .comingSoon { position: absolute; top: 1746px; width: 300px; height: 412px; text-align: center; }
 .comingPlate { position: absolute; left: 0; top: 0; width: 300px; height: 300px; border-radius: 85.799px; background: #E3F0FB; }
 .comingLabel { position: absolute; left: 0; top: 335px; width: 300px; font-size: 38px; font-weight: 500; line-height: 1; color: #000; }
-.skyline { position: absolute; left: 173px; top: 2663px; width: 1808px; height: 548px; object-fit: contain; pointer-events: none; }
+/* The department stores' building art (청량리 · 건대스타시티 GUI, 2026-12-01): the panel's full
+   width, flush with its bottom (3281 − 573). W012 draws building tiles instead. */
+.skyline { position: absolute; left: 135px; top: 2708px; width: 1889px; height: 573px; object-fit: contain; pointer-events: none; }
+/* The art itself: a transparent-backed drawing at 50% over the panel, its bottom corners rounded
+   to the panel's 50 — the frames' Gemini_Generated_Image layers (21:2632 · 21:2817). The files
+   are the source images cropped to the frame's window. */
+.skylineArt { opacity: 0.5; border-radius: 0 0 50px 50px; object-fit: fill; }
 .skylineHold { display: flex; align-items: center; justify-content: center; border-radius: 40px; background: #EDE8E3; font-size: 56px; font-weight: 700; color: #8C807A; }
 .skylineLabel { position: absolute; top: 3213px; width: 300px; text-align: center; font-size: 38px; font-weight: 500; line-height: 1; color: #000; }
 .cardAi .cardText { left: 426px; width: 300px; }
@@ -1378,6 +1384,16 @@
   overflow-wrap: normal;
 }
 .buildingBtn:not(:lang(ko)) > .buildingChevron { flex: none; }
+
+/* A department store's one 건물 단추 over its art (청량리 · 건대스타시티 GUI): 113 tall, 64px type,
+   20 to the ›. Two classes, so it outranks both rules above. */
+.buildingBtn.buildingBtnLarge {
+  height: 113px;
+  min-height: 113px;
+  gap: 20px;
+  border-radius: 100px;
+  font-size: calc(64px * var(--fit, 1));
+}
 
 /* Left rail: 홈 · 뒤로 (y2163), ♿ (2403), 음성 안내 (2523). */
 .rail { position: absolute; left: 50px; top: 2163px; width: 85px; height: 205px; }
@@ -1522,8 +1538,9 @@
 .tileTextLow .tileSub { display: none; }
 .tileTextLow.tileTextFit { height: 82px; }
 
-/* Building art: same size and x, 24 lower; its 건물 단추 follow via BUILDING_TOP_LOW. */
-.skylineLow { top: 2687px; }
+/* Building art: same size and x, flush with the low panel's bottom (3365 − 573); its 건물 단추
+   follow via BUILDING_TOP_LOW_SINGLE. */
+.skylineLow { top: 2792px; }
 
 /* 건물 단추 tiles (W012): a second icon row under the first, same 210 plates and 261.67 step,
    30 under a two-line label of the first row (2360 + 290 + 60); the panel ends 36 under it. */
