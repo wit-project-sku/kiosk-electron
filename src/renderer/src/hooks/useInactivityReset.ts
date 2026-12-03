@@ -34,19 +34,31 @@ export function useInactivityReset({ enabled = true, timeoutMs, onIdle }: UseIna
 
   useEffect(() => {
     if (!enabled) return;
-
-    let timer = 0;
-    const arm = (): void => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => onIdleRef.current(), timeoutMs);
-    };
-
-    for (const evt of ACTIVITY_EVENTS) window.addEventListener(evt, arm, { passive: true });
-    arm(); // start the first countdown immediately
-
-    return () => {
-      window.clearTimeout(timer);
-      for (const evt of ACTIVITY_EVENTS) window.removeEventListener(evt, arm);
-    };
+    return startInactivityTimer(window, timeoutMs, () => onIdleRef.current());
   }, [enabled, timeoutMs]);
+}
+
+/**
+ * The countdown behind useInactivityReset, without React: calls `onIdle` once
+ * `timeoutMs` passes with no activity event on `target`, re-arming on each one.
+ * Returns the stop function.
+ */
+export function startInactivityTimer(
+  target: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>,
+  timeoutMs: number,
+  onIdle: () => void,
+): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const arm = (): void => {
+    clearTimeout(timer);
+    timer = setTimeout(onIdle, timeoutMs);
+  };
+
+  for (const evt of ACTIVITY_EVENTS) target.addEventListener(evt, arm, { passive: true });
+  arm(); // start the first countdown immediately
+
+  return () => {
+    clearTimeout(timer);
+    for (const evt of ACTIVITY_EVENTS) target.removeEventListener(evt, arm);
+  };
 }

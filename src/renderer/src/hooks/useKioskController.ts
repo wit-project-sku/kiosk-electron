@@ -5,6 +5,7 @@ import { useLanguageStore } from '@renderer/store/languageStore';
 import { useKioskStore } from '@renderer/store/kioskStore';
 import { usePhotoStore } from '@renderer/store/photoStore';
 import { useAiStore } from '@renderer/store/aiStore';
+import { selectIdleHeld, useIdleHold } from '@renderer/store/idleHoldStore';
 import { localIso, recordMenuTouch, trackEvent } from '@renderer/lib/analytics';
 import { useResolveButton } from '@renderer/lib/buttonLayout';
 import { useInactivityReset } from './useInactivityReset';
@@ -192,7 +193,9 @@ export function useKioskController(): KioskController {
     void trackEvent({ name: 'session_timeout', payload: { from, kioskId } });
   }, [kioskId, resetPhoto, setScreen]);
 
-  useInactivityReset({ timeoutMs: IDLE_TIMEOUT_MS, onIdle: handleIdle });
+  // Off while a card payment or a donation capture is running (useIdleHold).
+  const idleHeld = useIdleHold(selectIdleHeld);
+  useInactivityReset({ enabled: !idleHeld, timeoutMs: IDLE_TIMEOUT_MS, onIdle: handleIdle });
 
   return { screen, photoActive, kioskId, navigate, startPhoto };
 }
