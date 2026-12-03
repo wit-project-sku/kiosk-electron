@@ -2,12 +2,11 @@ import type { CSSProperties } from 'react';
 import { useKioskController } from '@renderer/hooks/useKioskController';
 import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { useExchangeSync } from '@renderer/hooks/useExchangeSync';
-import { donationUrl } from '@shared/constants/webEmbeds';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLang } from '@renderer/lib/i18n';
 import { barrierFreeTitle } from '../insadong/barrierFree';
 import { KioskArtboard } from '../components/KioskScreenImage';
-import { DonationWebScreen } from '../components/DonationWebScreen';
+import { DonationView } from '../components/DonationView';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { HwaseongExchange } from './HwaseongExchange';
 import { HwaseongHome } from './HwaseongHome';
@@ -135,7 +134,7 @@ export function HwaseongKiosk(): JSX.Element {
     ) : cur === 'donation' ? (
       // Mounted on demand, matching this layout's other webview screens (TAX-FREE)
       // — Hwaseong pre-warms nothing, unlike Insadong/Osan.
-      <DonationWebScreen url={donationUrl(controller.kioskId)} controller={controller} />
+      <DonationView controller={controller} />
     ) : cur === 'exchange' ? (
       <HwaseongExchange controller={controller} />
     ) : (

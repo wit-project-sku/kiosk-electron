@@ -103,7 +103,7 @@ export async function walkMenus(
     // The header (clock, weather, home button) alone passes a length check, so a
     // screen that drew nothing new is caught by comparing with home.
     const reason = brokenReason(shown) ?? (shown === homeText ? '빈 화면' : null);
-    // 화성 기부 (W005, 2026-12-01·02): a fullscreen webview with no app text
+    // 화성 기부 (W005, 2026-12-01·02) with DONATION_NATIVE=false: a fullscreen webview with no app text
     // around it — blank only because this window does not load the site.
     if (reason === '빈 화면' && hooks.hasEmbed?.()) {
       opened += 1;

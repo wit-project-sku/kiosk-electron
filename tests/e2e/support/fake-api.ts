@@ -69,6 +69,22 @@ export function maskPhones(value: unknown): unknown {
   }
   return value;
 }
+/**
+ * Donor fields (기부 내역·기부의 벽) are replaced in fixtures: they are visitors'
+ * names and messages, and the repo is public.
+ */
+const DONOR_KEYS = /^(donatorName|donorName|donator|message|email|buyerName)$/i;
+export function maskDonors(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(maskDonors);
+  if (value && typeof value === 'object') {
+    const out: Row = {};
+    for (const [k, v] of Object.entries(value as Row)) {
+      out[k] = DONOR_KEYS.test(k) && typeof v === 'string' && v ? '기부자' : maskDonors(v);
+    }
+    return out;
+  }
+  return value;
+}
 /** Upper bound on list sizes kept in a fixture — keeps the repo small, keeps variety. */
 const MAX_ITEMS = 20;
 
@@ -249,7 +265,7 @@ export async function startFakeApi({
         } catch {
           return send(r.status, text, r.headers.get('content-type') ?? 'text/plain');
         }
-        const saved = rewriteImages(JSON.stringify(maskPhones(trimBody(json))));
+        const saved = rewriteImages(JSON.stringify(maskDonors(maskPhones(trimBody(json)))));
         const fx: Fixture = { key, status: r.status, body: JSON.parse(saved) };
         mkdirSync(FIXTURE_DIR, { recursive: true });
         writeFileSync(join(FIXTURE_DIR, fileFor(key)), JSON.stringify(fx) + '\n');
