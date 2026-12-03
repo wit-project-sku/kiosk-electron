@@ -39,6 +39,8 @@ export interface DonationAppProps {
   bridge: KioskBridge;
   /** Every route change, for the kiosk's screen state (`donationScreenFor`, B6). */
   onScreen(id: string): void;
+  /** English site title for the header (`getKioskTitle`) — matches the layout header. */
+  siteTitle: string;
 }
 
 function ScreenReporter({ onScreen }: { onScreen(id: string): void }): null {
@@ -58,7 +60,7 @@ function PhotoBridge(): null {
  * starts at the entry screen. Colours come from the kiosk theme (`--kiosk-*`), not
  * the web app's `?location=` / `?kiosk=`.
  */
-export function DonationApp({ bridge, onScreen }: DonationAppProps): JSX.Element {
+export function DonationApp({ bridge, onScreen, siteTitle }: DonationAppProps): JSX.Element {
   // Set during render, not in an effect: child effects (the photo listeners) run
   // before this component's own effects and must already see the bridge.
   setKioskBridge(bridge);
@@ -70,7 +72,7 @@ export function DonationApp({ bridge, onScreen }: DonationAppProps): JSX.Element
       <MemoryRouter initialEntries={['/']}>
         <ScreenReporter onScreen={onScreen} />
         <PhotoBridge />
-        <ThemeProvider>
+        <ThemeProvider siteTitle={siteTitle}>
           <KioskShell>
             <Routes>
               <Route element={<AppLayout />}>

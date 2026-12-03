@@ -83,7 +83,7 @@ export function AppHeader({
       <div className="app-header__meta">
         <span className="app-header__location" style={{ color: accentColor }}>
           <LocationPin color={accentColor} />
-          {theme.name.toUpperCase()}
+          {theme.name}
         </span>
         <span className="app-header__date" style={light ? { color: '#ffffff' } : undefined}>
           {formatKioskDate()}

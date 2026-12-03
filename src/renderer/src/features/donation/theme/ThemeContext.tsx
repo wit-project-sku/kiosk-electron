@@ -1,6 +1,5 @@
 import { createContext, useContext, useMemo, type CSSProperties } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useKioskStore } from '@renderer/store/kioskStore';
 import { ORGANIZERS, resolveOrganizer, type Organizer } from './organizers';
 import { donationTheme, isSchoolFlowRoute } from './donationTheme';
 import { useDonationStore } from '../store/donationStore';
@@ -12,7 +11,7 @@ import type { DonationCategory } from '../types';
  * colour follows the route (kiosk theme vs. 단체·학교 색, 계획서 D6).
  */
 export interface DonationThemeColors {
-  /** 키오스크 지점 이름(머리의 위치 표시). */
+  /** 지점 영문 타이틀(머리의 위치 표시) — 레이아웃 머리와 같은 글자. */
   name: string;
   /** 강조색 — 키오스크 테마 / 주최 단체 / 학교 초록 (라우트에 따라). */
   primary: string;
@@ -43,8 +42,13 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | null>(null);
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const kioskName = useKioskStore((state) => state.theme.name);
+export function ThemeProvider({
+  children,
+  siteTitle,
+}: {
+  children: React.ReactNode;
+  siteTitle: string;
+}) {
   const category = useDonationStore((state) => state.donationCategory);
   const selectedCampaign = useDonationStore((state) => state.selectedCampaign);
   const { pathname } = useLocation();
@@ -60,12 +64,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(
     () => ({
-      theme: { ...THEME_COLORS, name: kioskName },
+      theme: { ...THEME_COLORS, name: siteTitle },
       category,
       organizer,
-      rootStyle: donationTheme(organizer, pathname),
+      rootStyle: donationTheme(pathname),
     }),
-    [kioskName, category, organizer, pathname],
+    [siteTitle, category, organizer, pathname],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

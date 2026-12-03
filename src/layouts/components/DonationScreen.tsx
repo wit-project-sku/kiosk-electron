@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type JSX } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { DonationApp } from '@renderer/features/donation/DonationApp';
+import { getKioskTitle } from '@shared/config/kioskLocations';
 import { cancelInFlightPayment } from '@renderer/features/donation/api/payments';
 import { createPhotoBridge } from '@renderer/features/donation/kiosk/photoBridge';
 import { donationScreenFor } from '@renderer/features/donation/kiosk/screenMap';
@@ -56,7 +57,11 @@ export function DonationScreen({ controller }: { controller: KioskController }):
 
   return (
     <div className={styles.root}>
-      <DonationApp bridge={bridge} onScreen={onScreen} />
+      <DonationApp
+        bridge={bridge}
+        onScreen={onScreen}
+        siteTitle={getKioskTitle(controller.kioskId)}
+      />
     </div>
   );
 }
