@@ -35,6 +35,7 @@ import { useEffect, useRef } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { IDLE_TIMEOUT_MS } from '@renderer/hooks/useKioskController';
 import { useInactivityReset } from '@renderer/hooks/useInactivityReset';
+import { selectIdleHeld, useIdleHold } from '@renderer/store/idleHoldStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { usePhotoStore } from '@renderer/store/photoStore';
@@ -283,8 +284,12 @@ export function useJejuVoice(controller: KioskController, enabled = true): void 
   usePhotoVoice();
   useStateVoice();
 
+  // Quiet while the kiosk's own idle reset is held (card payment, donation capture):
+  // no "still there?" warning and no goodbye during a 180 s terminal wait.
+  const idleHeld = useIdleHold(selectIdleHeld);
+
   useInactivityReset({
-    enabled: on,
+    enabled: on && !idleHeld,
     timeoutMs: IDLE_WARN_MS,
     onIdle: () => {
       if (!visitedRef.current) return;
@@ -294,7 +299,7 @@ export function useJejuVoice(controller: KioskController, enabled = true): void 
   });
 
   useInactivityReset({
-    enabled: on || dismissed,
+    enabled: (on || dismissed) && !idleHeld,
     timeoutMs: IDLE_GOODBYE_MS,
     onIdle: () => {
       const lang = toVoiceLang(useLanguageStore.getState().currentLanguage);
