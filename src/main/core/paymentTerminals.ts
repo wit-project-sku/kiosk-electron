@@ -27,10 +27,10 @@ export const PAYMENT_TERMINAL_IDS: Readonly<Record<string, string>> = {
 };
 
 /**
- * BETA builds only: the one test terminal every beta kiosk uses, whatever its
- * site (2026-12 beta test: one kiosk, one terminal). Production builds never
- * read this — they use PAYMENT_TERMINAL_IDS. Set to '' to make beta use the
- * per-site table too.
+ * BETA and DEMO (showroom) builds only: the one test terminal every such kiosk
+ * uses, whatever its site (2026-12 payment test: one terminal). Production
+ * builds never read this — they use PAYMENT_TERMINAL_IDS. Set to '' to make
+ * beta/demo use the per-site table too.
  */
 export const BETA_TEST_TERMINAL_ID = '7804097003';
 

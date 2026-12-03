@@ -18,7 +18,7 @@ import { getKioskLocation } from '@shared/config/kioskLocations';
 import { initLogger, createLogger } from './core/logger';
 import { loadEnvFile } from './core/env';
 import { enforceSingleInstance, suppressEmbedAuthDialog } from './core/security';
-import { applyAppIdentity, appDisplayName, isBetaBuild } from './core/appIdentity';
+import { applyAppIdentity, appDisplayName, isBetaBuild, isDemoBuild } from './core/appIdentity';
 import { applyE2EUserData, e2eSkipsPaymentAgent } from './core/e2e';
 import { MEDIA_SCHEME_PRIVILEGES, registerMediaProtocol } from './core/mediaProtocol';
 import {
@@ -275,10 +275,10 @@ async function bootstrap(): Promise<void> {
       ? kioskConfig.testRigPayment === true
       : getKioskLocation(ownSite).hasCardTerminal;
     // Terminal ID: this site's entry in PAYMENT_TERMINAL_IDS (core/paymentTerminals),
-    // or on a BETA build the shared test terminal; a kiosk-config.json override
-    // on this one machine wins over both.
+    // or on a BETA or DEMO (showroom) build the shared test terminal; a
+    // kiosk-config.json override on this one machine wins over both.
     if (hasTerminal) {
-      const beta = isBetaBuild();
+      const beta = isBetaBuild() || isDemoBuild();
       paymentAgent.start(() => {
         const local = kioskConfigStore.paymentTerminal();
         return { ...local, terminalId: local.terminalId ?? paymentTerminalIdFor(ownSite, { beta }) };
