@@ -9,7 +9,20 @@
  * null = no hours set → PowerManager keeps its built-in per-site schedule.
  */
 
+import { isStageApiBase } from '@shared/config/testRig';
+
 export type PowerPlan = { kind: 'reboot'; at: string } | { kind: 'cycle'; off: string; on: string };
+
+/**
+ * Power provisioning (scheduled reboot / 종료·시작 and login auto-start) is for
+ * PRODUCTION kiosks only. A machine on a stage server is a test or office PC with
+ * someone working on it — a scheduled shutdown or reboot cuts their session, and
+ * auto-start puts the kiosk over their desktop at every login (user decision
+ * 2026-12-03). On stage the app removes what it provisioned instead.
+ */
+export function skipsPowerProvisioning(apiBase: string): boolean {
+  return isStageApiBase(apiBase);
+}
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 

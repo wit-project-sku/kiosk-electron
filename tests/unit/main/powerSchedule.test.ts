@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { describePlan, planFromServer, samePlan } from '@main/core/powerSchedule';
+import {
+  describePlan,
+  planFromServer,
+  samePlan,
+  skipsPowerProvisioning,
+} from '@main/core/powerSchedule';
+
+describe('power provisioning is production-only', () => {
+  it('a stage server skips it', () => {
+    expect(skipsPowerProvisioning('https://api-stage-v3.witmarket.net')).toBe(true);
+    expect(skipsPowerProvisioning('https://api-stage-v3.witteria.com')).toBe(true);
+  });
+
+  it('a production server, or an unparseable base, keeps it', () => {
+    expect(skipsPowerProvisioning('https://api-v3.witmarket.net')).toBe(false);
+    expect(skipsPowerProvisioning('https://api.backstage-tools.example')).toBe(false);
+    expect(skipsPowerProvisioning('')).toBe(false);
+  });
+});
 
 describe('power schedule from the admin web 운영 시간', () => {
   it('REBOOT → a daily restart at offAt', () => {
