@@ -384,21 +384,40 @@
    box is the frame's, carried in lotteBuildingDetailData.ts (BuildingIntro); this file holds
    the type and each page's fade. Centred copy is centred on the artboard (the frames sit it
    0 ~ 35 right of centre). */
-.scroller {
+/* The page does not scroll as a whole: its upper part (photo, header, copy, buttons) stays, and
+   only the lower window does — 상세: the 핫스팟 cards; 소개: the photo rows and the closing line. */
+.stage {
   position: absolute;
   inset: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: none;
+  overflow: hidden;
 }
-.scroller::-webkit-scrollbar { display: none; width: 0; height: 0; }
 /* ♿ low layout: the mode bar (LottePageFrame .modeBar) takes the top, the page starts under it. */
-.rootLow .scroller { top: var(--lotte-mode-bar); }
+.rootLow .stage { top: var(--lotte-mode-bar); }
 .introPage,
 .detailPage {
   position: relative;
   width: 2160px;
+  height: 100%;
   overflow: hidden;
+}
+/* The scrolling window, from its `top` (inline) to the page's foot. No scroll bar is drawn. Its
+   first 40px (LOWER_FADE) fade the content in, so a row passing under the fixed part dissolves. */
+.lower {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2160px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 40px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 40px);
+}
+.lower::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.lowerInner {
+  position: relative;
+  width: 2160px;
 }
 
 /* The fades: the 상세 colours, stretched to each page's own rectangle. */
