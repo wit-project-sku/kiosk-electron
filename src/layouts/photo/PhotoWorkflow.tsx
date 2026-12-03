@@ -362,7 +362,7 @@ export function PhotoWorkflow(): JSX.Element {
           /* 오산: the shared rail (home · back · ♿), as on every other 오산 page. */
           <OsanLeftNav onHome={handleReset} onBack={handleReset} />
         ) : (
-        <div className={`${styles.leftNav} ${isJeju ? styles.leftNavJeju : ''}`}>
+        <div className={`${styles.leftNav} ${isJeju || isLotte ? styles.leftNavJeju : ''}`}>
           <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="홈으로">
             {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
           </button>
@@ -517,7 +517,7 @@ export function PhotoWorkflow(): JSX.Element {
           /* 오산: the shared rail (home · back · ♿), as on every other 오산 page. */
           <OsanLeftNav onHome={handleReset} onBack={handleReset} />
         ) : (
-          <div className={`${styles.leftNav} ${isJeju ? styles.leftNavJeju : ''}`}>
+          <div className={`${styles.leftNav} ${isJeju || isLotte ? styles.leftNavJeju : ''}`}>
             <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="홈으로">
               {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
             </button>

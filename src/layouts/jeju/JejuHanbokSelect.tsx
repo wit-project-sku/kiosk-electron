@@ -812,7 +812,7 @@ export function JejuHanbokSelect({
       .flatMap((name) => byCategory[name] ?? [])
       .filter((o) => Boolean(o.url) && !brokenCodes.has(o.code));
     return (
-      <div className={`${styles.root} ${lowReach ? styles.rootLowReach : ''}`} style={modeBarVars}>
+      <div className={`${styles.root} ${lowReach ? styles.rootLowReach : ''} ${isLotte ? styles.rootLotte : ''}`} style={modeBarVars}>
         {pageBg && <img src={pageBg} alt="" className={styles.bg} draggable={false} />}
       {icon('bg-page') && !isLotte && <JejuBgMotion />}
         {/* This page has no low-reach frame of its own — so ♿ gives it the mode
@@ -924,6 +924,7 @@ export function JejuHanbokSelect({
         isThemeTab ? styles.rootTheme : '',
         lowReach ? styles.rootLowReach : '',
         lowReachTheme ? styles.rootLowReachTheme : '',
+        isLotte ? styles.rootLotte : '',
       ]
         .filter(Boolean)
         .join(' ')}

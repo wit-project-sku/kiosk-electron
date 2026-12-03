@@ -5,7 +5,7 @@
  * lay out their own artboard (건물 상세 · 소개) draw it themselves, outside whatever they scroll.
  *
  * ♿ toggles the low layout from any page (it is also the way back out of it), 음성 안내 turns voice
- * guidance on and off (LotteVoiceButton). In the low layout the rail drops to the home rail's tops.
+ * guidance on and off (LotteVoiceButton). The rail sits where the home's does, in both layouts.
  */
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
@@ -24,10 +24,9 @@ export function LotteSideRail({ onHome, onBack, disabled = false }: Props): JSX.
   const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
   const art = lotteIconUrl('nav-left');
   const a11y = lotteIconUrl('rail-a11y');
-  const low = lowReach ? styles.low : '';
   return (
     <>
-      <div className={`${styles.nav} ${low} ${disabled ? styles.navOff : ''}`}>
+      <div className={`${styles.nav} ${disabled ? styles.navOff : ''}`}>
         {art && <img src={art} alt="" className={styles.navImg} draggable={false} />}
         <button
           type="button"
@@ -48,7 +47,7 @@ export function LotteSideRail({ onHome, onBack, disabled = false }: Props): JSX.
       {a11y && (
         <button
           type="button"
-          className={`${styles.btn} ${styles.a11y} ${low} ${lowReach ? styles.on : ''}`}
+          className={`${styles.btn} ${styles.a11y} ${lowReach ? styles.on : ''}`}
           onClick={toggleLowReach}
           aria-label="낮은 화면"
           aria-pressed={lowReach}
@@ -57,7 +56,7 @@ export function LotteSideRail({ onHome, onBack, disabled = false }: Props): JSX.
         </button>
       )}
       {/* 음성 안내 (화면정의서 2026-11-13): under ♿ as on the home rail — see lotteVoice.ts. */}
-      <LotteVoiceButton className={`${styles.btn} ${styles.voice} ${low}`} onClass={styles.on} />
+      <LotteVoiceButton className={`${styles.btn} ${styles.voice}`} onClass={styles.on} />
     </>
   );
 }

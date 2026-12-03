@@ -1102,6 +1102,12 @@
   top: 2523px;
 }
 
+/* 롯데: the rail sits at its home rail's tops on every page (LotteSideRail) — which are the low
+   layout's above, so on a 롯데 kiosk the rail does not move with ♿ either. */
+.rootLotte .leftNav { top: 2163px; }
+.rootLotte .accessibility { top: 2403px; }
+.rootLotte .voiceToggle { top: 2523px; }
+
 /* ── 한복 설명 page (Figma 6258:49124) ──────────────────────
  *
  * 제주's own frame for the page behind the 사진촬영안내 card, and NOT the shared

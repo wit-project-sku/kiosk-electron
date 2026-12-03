@@ -1,12 +1,14 @@
 /*
- * The 롯데 left rail (LotteSideRail) — 화면정의서 (2026-11-13): 홈 · 뒤로 at x46 y2040 (nav-left.svg
- * covers the pair), then ♿ and 음성 안내 one step (120) apart under it — the home rail's order.
+ * The 롯데 left rail (LotteSideRail) — the HOME rail's place (LotteHome .rail, 홈-W012: x50, 홈 ·
+ * 뒤로 at y2163 under one piece of art, ♿ y2403, 음성 안내 y2523), so the four buttons do not move
+ * between the home and any other page (2026-12-03; the 화면정의서 had drawn them at x46 y2040).
+ * These are also the low layout's tops (Figma 6442:105429), so ♿ does not move the rail either.
  * Positioned on the 2160 × 3840 artboard, so the parent must be the page's artboard-sized root.
  */
 .nav {
   position: absolute;
-  left: 46px;
-  top: 2040px;
+  left: 50px;
+  top: 2163px;
   width: 85px;
   height: 205px;
 }
@@ -42,7 +44,7 @@
 
 .btn {
   position: absolute;
-  left: 46px;
+  left: 50px;
   width: 85px;
   height: 85px;
   padding: 0;
@@ -59,17 +61,11 @@
   pointer-events: none;
 }
 
-.a11y { top: 2280px; }
-.voice { top: 2400px; }
+.a11y { top: 2403px; }
+.voice { top: 2523px; }
 
 /* ♿ while the low layout is on, 음성 안내 while voice is on. */
 .on {
   border-radius: 50%;
   box-shadow: 0 0 0 6px rgba(218, 41, 28, 0.35);
 }
-
-/* Low layout — Figma 6442:105429 (제주 홈 ♿): the rail drops to y2163 and the two buttons follow it,
-   so seated reach matches the home frame. ♿ must stay reachable there — it is the way back out. */
-.nav.low { top: 2163px; }
-.a11y.low { top: 2403px; }
-.voice.low { top: 2523px; }
