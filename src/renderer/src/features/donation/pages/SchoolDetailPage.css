@@ -1,229 +1,231 @@
-/* 학교 상세 (Figma 5591:40524) — 히어로 오버레이 + 흰 시트 본문 */
-.school-detail {
-  display: flex;
-  flex-direction: column;
-}
+.donation-root {
+  /* 학교 상세 (Figma 5591:40524) — 히어로 오버레이 + 흰 시트 본문 */
+  .school-detail {
+    display: flex;
+    flex-direction: column;
+  }
 
-/* 헤더가 히어로에 오버레이되도록 풀블리드 (PageBody 패딩/gap 제거) */
-.page-body.school-detail {
-  position: relative;
-  padding: 0;
-  gap: 0;
-}
+  /* 헤더가 히어로에 오버레이되도록 풀블리드 (PageBody 패딩/gap 제거) */
+  .page-body.school-detail {
+    position: relative;
+    padding: 0;
+    gap: 0;
+  }
 
-.sd-header-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 2;
-}
+  .sd-header-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+  }
 
-/* Hero — Figma 5776:25998 image284 h1242(보임 987) + 0.2 어두운 오버레이 */
-.sd-hero {
-  position: relative;
-  flex: 0 0 auto;
-  height: 1242px;
-  overflow: hidden;
-}
+  /* Hero — Figma 5776:25998 image284 h1242(보임 987) + 0.2 어두운 오버레이 */
+  .sd-hero {
+    position: relative;
+    flex: 0 0 auto;
+    height: 1242px;
+    overflow: hidden;
+  }
 
-.sd-hero__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
+  .sd-hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
 
-.sd-hero__overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.2);
-}
+  .sd-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.2);
+  }
 
-/* White sheet — Figma 5776:26002 rounded-top 100, 히어로 위로 겹침(≈255) */
-.sd-body {
-  position: relative;
-  z-index: 1;
-  margin-top: -255px;
-  background: #ffffff;
-  border-radius: 100px 100px 0 0;
-  padding: 130px 170px 0;
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-}
+  /* White sheet — Figma 5776:26002 rounded-top 100, 히어로 위로 겹침(≈255) */
+  .sd-body {
+    position: relative;
+    z-index: 1;
+    margin-top: -255px;
+    background: #ffffff;
+    border-radius: 100px 100px 0 0;
+    padding: 130px 170px 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
 
-/* 학교명 + 모금등수 한 줄 (Figma 5776:26005 / 5846:90687) */
-.sd-title-row {
-  display: flex;
-  align-items: baseline;
-  gap: 30px;
-  margin: 0 0 130px;
-}
+  /* 학교명 + 모금등수 한 줄 (Figma 5776:26005 / 5846:90687) */
+  .sd-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 30px;
+    margin: 0 0 130px;
+  }
 
-/* 학교명 — Figma 5776:26005 불릿 리스트 + Bold 80 검정 */
-.sd-title {
-  margin: 0;
-  font-size: 80px;
-  font-weight: 700;
-  color: #000000;
-}
+  /* 학교명 — Figma 5776:26005 불릿 리스트 + Bold 80 검정 */
+  .sd-title {
+    margin: 0;
+    font-size: 80px;
+    font-weight: 700;
+    color: #000000;
+  }
 
-.sd-title::before {
-  content: '•';
-  margin-right: 34px;
-}
+  .sd-title::before {
+    content: '•';
+    margin-right: 34px;
+  }
 
-/* 모금등수 — Figma 5846:90687 Bold 50, 테마색(학교=초록 #30b95c) */
-.sd-rank {
-  font-size: 50px;
-  font-weight: 700;
-  white-space: nowrap;
-}
+  /* 모금등수 — Figma 5846:90687 Bold 50, 테마색(학교=초록 --donation-accent) */
+  .sd-rank {
+    font-size: 50px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
 
-/* 기부하기 — Figma 5776:26006: 하단 전체폭 버튼(초록, h210, radius45, 흰 80) */
-.sd-cta {
-  flex: 0 0 auto;
-  height: 210px;
-  margin-bottom: 100px;
-  padding: 0 40px;
-  border: none;
-  border-radius: 45px;
-  color: #ffffff;
-  font-size: 80px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
+  /* 기부하기 — Figma 5776:26006: 하단 전체폭 버튼(초록, h210, radius45, 흰 80) */
+  .sd-cta {
+    flex: 0 0 auto;
+    height: 210px;
+    margin-bottom: 100px;
+    padding: 0 40px;
+    border: none;
+    border-radius: 45px;
+    color: #ffffff;
+    font-size: 80px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
 
-/* 사용처 카드 3개 — Figma 5591:40607: w529/h350, border5 #00a937, radius45 */
-.sd-programs {
-  display: grid;
-  grid-template-columns: repeat(3, 529px);
-  justify-content: space-between;
-  margin-bottom: 120px;
-  overflow: visible;
-}
+  /* 사용처 카드 3개 — Figma 5591:40607: w529/h350, border5 #00a937, radius45 */
+  .sd-programs {
+    display: grid;
+    grid-template-columns: repeat(3, 529px);
+    justify-content: space-between;
+    margin-bottom: 120px;
+    overflow: visible;
+  }
 
-.sd-prog {
-  box-sizing: border-box;
-  position: relative;
-  height: 297px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 40px;
-  background: #ffffff;
-  border: 5px solid #00a937;
-  border-radius: 45px;
-  cursor: pointer;
-}
+  .sd-prog {
+    box-sizing: border-box;
+    position: relative;
+    height: 297px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 40px;
+    background: #ffffff;
+    border: 5px solid var(--donation-accent);
+    border-radius: 45px;
+    cursor: pointer;
+  }
 
-/* 선택 카드 — Figma 5591:40609 연초록 배경 */
-.sd-prog.is-selected {
-  background: #e5ffed;
-}
+  /* 선택 카드 — Figma 5591:40609 연초록 배경 */
+  .sd-prog.is-selected {
+    background: #e5ffed;
+  }
 
-/* 번호 뱃지 — Figma 5591:40614 초록 원 72px, Paperlogy 7Bold 51, 카드 상단 걸침 */
-.sd-prog__num {
-  position: absolute;
-  top: -36px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 999px;
-  background: #00a937;
-  color: #ffffff;
-  font-family: var(--font-paperlogy, 'Paperlogy'), 'Noto Sans KR', sans-serif;
-  font-size: 51px;
-  font-weight: 700;
-}
+  /* 번호 뱃지 — Figma 5591:40614 초록 원 72px, Paperlogy 7Bold 51, 카드 상단 걸침 */
+  .sd-prog__num {
+    position: absolute;
+    top: -36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 999px;
+    background: var(--donation-accent);
+    color: #ffffff;
+    font-family: var(--font-paperlogy);
+    font-size: 51px;
+    font-weight: 700;
+  }
 
-/* 활동명 — Figma 5776:26012 Display Bold 55 #00a937 (체크 위로) */
-.sd-prog__label {
-  position: relative;
-  z-index: 1;
-  font-size: 55px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  color: #00a937;
-}
+  /* 활동명 — Figma 5776:26012 Display Bold 55 #00a937 (체크 위로) */
+  .sd-prog__label {
+    position: relative;
+    z-index: 1;
+    font-size: 55px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--donation-accent);
+  }
 
-/* 선택 표시 체크 — 여백을 제거한 체크 글리프(check-green.png), 선택 카드 좌상단.
-   원본(Mask group.png)은 투명 여백이 커서 글리프가 안쪽으로 밀렸다 → 트림 에셋 사용.
-   라벨 뒤(z-index 0)에 깔려 텍스트 가독성을 유지한다. */
-.sd-prog__check {
-  position: absolute;
-  top: -70px;
-  left: 76px;
-  z-index: 0;
-  width: 124px;
-  height: 107px;
-  object-fit: contain;
-  pointer-events: none;
-}
+  /* 선택 표시 체크 — 여백을 제거한 체크 글리프(check-green.png), 선택 카드 좌상단.
+     원본(Mask group.png)은 투명 여백이 커서 글리프가 안쪽으로 밀렸다 → 트림 에셋 사용.
+     라벨 뒤(z-index 0)에 깔려 텍스트 가독성을 유지한다. */
+  .sd-prog__check {
+    position: absolute;
+    top: -70px;
+    left: 76px;
+    z-index: 0;
+    width: 124px;
+    height: 107px;
+    object-fit: contain;
+    pointer-events: none;
+  }
 
-/* 소개문 — Figma 5591:40690 Noto Sans Medium 55 #636363 */
-.sd-desc {
-  margin: 0 0 90px;
-  font-size: 55px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: #636363;
-}
+  /* 소개문 — Figma 5591:40690 Noto Sans Medium 55 #636363 */
+  .sd-desc {
+    margin: 0 0 90px;
+    font-size: 55px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #636363;
+  }
 
-/* 모금 현황 카드 — Figma 5591:40723 흰 배경, border5 #e8e8e8, radius45, h416 */
-.sd-funding {
-  box-sizing: border-box;
-  min-height: 416px;
-  border: 5px solid #e8e8e8;
-  border-radius: 45px;
-  padding: 60px 70px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 44px;
-  margin-bottom: 60px;
-}
+  /* 모금 현황 카드 — Figma 5591:40723 흰 배경, border5 #e8e8e8, radius45, h416 */
+  .sd-funding {
+    box-sizing: border-box;
+    min-height: 416px;
+    border: 5px solid #e8e8e8;
+    border-radius: 45px;
+    padding: 60px 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 44px;
+    margin-bottom: 60px;
+  }
 
-/* 모금 현황 라벨 — Figma 5591:40728 Bold 76 초록 */
-.sd-funding__label {
-  margin: 0;
-  font-size: 76px;
-  font-weight: 700;
-}
+  /* 모금 현황 라벨 — Figma 5591:40728 Bold 76 초록 */
+  .sd-funding__label {
+    margin: 0;
+    font-size: 76px;
+    font-weight: 700;
+  }
 
-/* 진행바 — Figma 5776:26034 h24 */
-.sd-funding__bar {
-  height: 24px;
-  border-radius: 999px;
-  background: #e8e8e8;
-  overflow: hidden;
-}
+  /* 진행바 — Figma 5776:26034 h24 */
+  .sd-funding__bar {
+    height: 24px;
+    border-radius: 999px;
+    background: #e8e8e8;
+    overflow: hidden;
+  }
 
-.sd-funding__fill {
-  height: 100%;
-  border-radius: 999px;
-}
+  .sd-funding__fill {
+    height: 100%;
+    border-radius: 999px;
+  }
 
-/* 금액 — Figma 5591:40724 Bold 76 초록, 우측 정렬 */
-.sd-funding__amount {
-  margin: 0;
-  text-align: right;
-  font-size: 76px;
-  font-weight: 700;
-}
+  /* 금액 — Figma 5591:40724 Bold 76 초록, 우측 정렬 */
+  .sd-funding__amount {
+    margin: 0;
+    text-align: right;
+    font-size: 76px;
+    font-weight: 700;
+  }
 
-/* 참여자·수혜자 — Figma 5776:26038 Regular 55 #636363, 중앙 */
-.sd-stats {
-  margin: 0 0 90px;
-  text-align: center;
-  font-size: 55px;
-  font-weight: 400;
-  color: #636363;
+  /* 참여자·수혜자 — Figma 5776:26038 Regular 55 #636363, 중앙 */
+  .sd-stats {
+    margin: 0 0 90px;
+    text-align: center;
+    font-size: 55px;
+    font-weight: 400;
+    color: #636363;
+  }
 }

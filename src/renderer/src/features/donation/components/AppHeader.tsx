@@ -41,16 +41,14 @@ interface AppHeaderProps {
   backStatic?: boolean;
   /** 히어로 위에 오버레이되는 화면(캠페인/상세)에서 타이틀·날짜를 흰색으로 (Figma). */
   light?: boolean;
-  /** 아이콘/위치 강조색 override — 기본은 조직 테마색(theme.primary).
-      교복 사주기(학교) 캠페인처럼 페이지 고유 브랜드색이 필요할 때 사용. */
+  /** @deprecated 무시된다 — 머리는 모든 화면에서 키오스크 테마색(계획서 D6). */
   accent?: string;
 }
 
 /**
  * Shared kiosk top chrome (Figma 5535:18545 등):
  * 📍LOCATION · date  /  home · title · back  /  ★ subtitle.
- * 위치핀·홈·뒤로 아이콘은 Figma 실 에셋 모양을 쓰되 색은 활성 테마(theme.primary)를
- * 따라간다 — 인사동 coral, 유니세프 blue, 세이브더칠드런 red, 굿네이버스 green 등.
+ * 위치핀·홈·뒤로 아이콘은 Figma 실 에셋 모양을 쓰되 색은 키오스크 테마(theme.chrome).
  * (홈: 테마색 원 + 흰 집 / 뒤로·핀: 에셋 실루엣을 테마색으로 마스크 틴트)
  */
 export function AppHeader({
@@ -61,13 +59,12 @@ export function AppHeader({
   onBack,
   backStatic = false,
   light = false,
-  accent,
 }: AppHeaderProps) {
   const { theme } = useTheme();
   const navigate = useAppNavigate();
   const { pathname } = useLocation();
   const resetSession = useDonationStore((state) => state.resetSession);
-  const accentColor = accent ?? theme.primary;
+  const accentColor = theme.chrome;
 
   const backTarget = backTo ?? getBackRoute(pathname);
   // backStatic 이면 경로에 상관없이 뒤로 버튼을 노출(하지만 비활성).

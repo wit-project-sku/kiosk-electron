@@ -1,153 +1,155 @@
-.wall-page {
-  display: flex;
-  flex-direction: column;
-}
+.donation-root {
+  .wall-page {
+    display: flex;
+    flex-direction: column;
+  }
 
-/* 헤더/푸터 풀블리드 + 한 화면 고정 (PageBody 기본 패딩/gap 제거) */
-.page-body.wall-page {
-  padding: 0;
-  gap: 0;
-}
+  /* 헤더/푸터 풀블리드 + 한 화면 고정 (PageBody 기본 패딩/gap 제거) */
+  .page-body.wall-page {
+    padding: 0;
+    gap: 0;
+  }
 
-/* 본문(제목·검색·그리드 포함) 전체가 스크롤 컨테이너 — 스크롤바는 본문 우측
-   가장자리에 위치해 카드에서 멀리 떨어진다. */
-.wall-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 35px 170px 56px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  /* Firefox */
-  scrollbar-width: auto;
-  scrollbar-color: var(--wall-primary, #fe6c50) transparent;
-}
+  /* 본문(제목·검색·그리드 포함) 전체가 스크롤 컨테이너 — 스크롤바는 본문 우측
+     가장자리에 위치해 카드에서 멀리 떨어진다. */
+  .wall-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 35px 170px 56px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    /* Firefox */
+    scrollbar-width: auto;
+    scrollbar-color: var(--donation-accent) transparent;
+  }
 
-/* 스크롤바 — 디자인 지정 규격: width 34.32, radius 21.45, 페이지 강조색 필 */
-.wall-body::-webkit-scrollbar {
-  width: 34.32px;
-}
+  /* 스크롤바 — 디자인 지정 규격: width 34.32, radius 21.45, 페이지 강조색 필 */
+  .wall-body::-webkit-scrollbar {
+    width: 34.32px;
+  }
 
-.wall-body::-webkit-scrollbar-track {
-  background: transparent;
-}
+  .wall-body::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-.wall-body::-webkit-scrollbar-thumb {
-  background: var(--wall-primary, #fe6c50);
-  border-radius: 21.45px;
-}
+  .wall-body::-webkit-scrollbar-thumb {
+    background: var(--donation-accent);
+    border-radius: 21.45px;
+  }
 
-.wall-title {
-  margin: 0 0 74px;
-  font-size: 68px;
-  font-weight: 500;
-  color: var(--color-text-muted, #999999);
-  white-space: nowrap;
-}
+  .wall-title {
+    margin: 0 0 74px;
+    font-size: 68px;
+    font-weight: 500;
+    color: var(--color-text-muted, #999999);
+    white-space: nowrap;
+  }
 
-/* 검색 영역 — 키보드를 검색창 바로 아래 절대배치하기 위한 기준 */
-.wall-search-area {
-  position: relative;
-  flex: 0 0 auto;
-  margin-bottom: 152px;
-  z-index: 20;
-}
+  /* 검색 영역 — 키보드를 검색창 바로 아래 절대배치하기 위한 기준 */
+  .wall-search-area {
+    position: relative;
+    flex: 0 0 auto;
+    margin-bottom: 152px;
+    z-index: 20;
+  }
 
-.wall-search {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  height: 182px;
-  border: 4px solid var(--wall-primary, #fe6c50);
-  border-radius: 120px;
-  padding: 0 75px;
-  background: #fff;
-}
+  .wall-search {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 182px;
+    border: 4px solid var(--donation-accent);
+    border-radius: 120px;
+    padding: 0 75px;
+    background: #fff;
+  }
 
-.wall-search__input {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: none;
-  font-size: 60px;
-  font-weight: 500;
-  color: var(--color-text-secondary, #636363);
-}
+  .wall-search__input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: none;
+    font-size: 60px;
+    font-weight: 500;
+    color: var(--color-text-secondary, #636363);
+  }
 
-.wall-search__input:focus,
-.wall-search__input:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
+  .wall-search__input:focus,
+  .wall-search__input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 
-.wall-search__input::placeholder {
-  color: var(--color-text-muted, #999999);
-}
+  .wall-search__input::placeholder {
+    color: var(--color-text-muted, #999999);
+  }
 
-.wall-search__clear {
-  flex: 0 0 auto;
-  border: none;
-  background: none;
-  font-size: 40px;
-  color: var(--color-text-muted, #999999);
-  cursor: pointer;
-}
+  .wall-search__clear {
+    flex: 0 0 auto;
+    border: none;
+    background: none;
+    font-size: 40px;
+    color: var(--color-text-muted, #999999);
+    cursor: pointer;
+  }
 
-.wall-search__icon {
-  flex: 0 0 auto;
-}
+  .wall-search__icon {
+    flex: 0 0 auto;
+  }
 
-/* 그리드 래퍼 — 스크롤은 상위 .wall-body 가 담당 (여기선 자연 높이) */
-.wall-grid-panel {
-  flex: 0 0 auto;
-}
+  /* 그리드 래퍼 — 스크롤은 상위 .wall-body 가 담당 (여기선 자연 높이) */
+  .wall-grid-panel {
+    flex: 0 0 auto;
+  }
 
-/* Figma 5706:13096: 4열, 카드 369, 열간격 115, 행간격 150 */
-.wall-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 369px);
-  column-gap: 115px;
-  row-gap: 150px;
-  justify-content: center;
-  justify-items: center;
-}
+  /* Figma 5706:13096: 4열, 카드 369, 열간격 115, 행간격 150 */
+  .wall-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 369px);
+    column-gap: 115px;
+    row-gap: 150px;
+    justify-content: center;
+    justify-items: center;
+  }
 
-.wall-status {
-  padding: 200px 0;
-  text-align: center;
-  font-size: 50px;
-  color: var(--color-text-muted, #999999);
-}
+  .wall-status {
+    padding: 200px 0;
+    text-align: center;
+    font-size: 50px;
+    color: var(--color-text-muted, #999999);
+  }
 
-.wall-status--error {
-  color: #b42318;
-}
+  .wall-status--error {
+    color: #b42318;
+  }
 
-.wall-load-more {
-  display: block;
-  margin: 56px auto 0;
-  padding: 36px 80px;
-  border: 4px solid var(--wall-soft-border, #e8e8e8);
-  border-radius: 999px;
-  background: var(--wall-card-bg, #fff);
-  font-size: 44px;
-  font-weight: 700;
-  color: var(--color-text-secondary, #636363);
-  cursor: pointer;
-}
+  .wall-load-more {
+    display: block;
+    margin: 56px auto 0;
+    padding: 36px 80px;
+    border: 4px solid var(--wall-soft-border, #e8e8e8);
+    border-radius: 999px;
+    background: var(--wall-card-bg, #fff);
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--color-text-secondary, #636363);
+    cursor: pointer;
+  }
 
-/* 키보드 — 검색창 바로 아래 절대배치. 본문이 스크롤 컨테이너(overflow)가 되면서
-   음수 좌우로 빼내면 잘리므로 본문 폭 안(0~0)에 맞춘다. */
-/* 키보드는 본문 폭을 꽉 채우도록 전체 스테이지 폭으로 풀블리드 (다른 페이지와 동일) */
-.wall-keyboard {
-  position: absolute;
-  top: calc(100% + 20px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: var(--kiosk-stage-width);
-  z-index: 30;
-  overflow: hidden;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+  /* 키보드 — 검색창 바로 아래 절대배치. 본문이 스크롤 컨테이너(overflow)가 되면서
+     음수 좌우로 빼내면 잘리므로 본문 폭 안(0~0)에 맞춘다. */
+  /* 키보드는 본문 폭을 꽉 채우도록 전체 스테이지 폭으로 풀블리드 (다른 페이지와 동일) */
+  .wall-keyboard {
+    position: absolute;
+    top: calc(100% + 20px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: var(--donation-stage-width);
+    z-index: 30;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+  }
 }
