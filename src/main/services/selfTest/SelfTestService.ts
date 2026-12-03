@@ -315,7 +315,7 @@ export class SelfTestService {
     };
   }
 
-  /** Venues with a card terminal: the external payment agent must accept a connection. */
+  /** Venues with a card terminal: the payment agent (built-in, or pm2 during migration) must accept a connection. */
   private async checkPayment(): Promise<SelfTestItem | null> {
     const identity = this.kiosk.identityCode();
     if (isOfficePc(identity)) return null;
