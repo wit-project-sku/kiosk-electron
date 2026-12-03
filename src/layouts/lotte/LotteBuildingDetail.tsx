@@ -38,16 +38,21 @@ import { LotteBuilding } from './LotteBuilding';
 import { useVoiceIntro } from '../jeju/voice/intro';
 import { LotteScrollbar } from './LotteScrollbar';
 import { LotteSideRail } from './LotteSideRail';
+import { BARRIER_FREE, modeBarVars } from './lowReach';
 import { LotteFloorGuide } from './LotteFloorGuide';
 import { useFloorGuideUi } from './lotteFloorGuideData';
 import { useLotteBuildings } from './lotteLive';
 import { shopDetail } from './lotteDetailItem';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
+import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
+import { sheetText } from '@renderer/lib/loc';
 import { shopAddress, shopDescription, shopImages, shopName } from '@renderer/lib/shops';
 import type { Lang } from '@renderer/lib/i18n';
 import type { Attraction } from '@shared/types/attraction';
 import styles from './LotteBuildingDetail.module.css';
+/* The ♿ mode bar is the shared frame's (one rule, sized by --lotte-mode-bar). */
+import frame from './LottePageFrame.module.css';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const pad = (n: number): string => String(n).padStart(2, '0');
@@ -87,6 +92,21 @@ function useDate(): string {
   }, []);
   return formatDate(now);
 }
+
+/**
+ * ♿ low layout, as on the 롯데 pages that have no layout of their own: the mode bar over the top and
+ * the page (photo, header, everything it scrolls) starting under it — `.rootLow` moves the scroller.
+ */
+function ModeBar(): JSX.Element | null {
+  const lowReach = useAccessibilityStore((s) => s.lowReach);
+  const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
+  if (!lowReach) return null;
+  return <div className={frame.modeBar}>{sheetText('BarrierFree_Title', lang, BARRIER_FREE)}</div>;
+}
+const useRootClass = (): string => {
+  const lowReach = useAccessibilityStore((s) => s.lowReach);
+  return `${styles.root} ${lowReach ? styles.rootLow : ''}`;
+};
 
 /**
  * Top bar, 홈, the title pill and 뒤로 — the same on the 상세 and its 소개 page. The top bar is the
@@ -147,6 +167,7 @@ function DetailPage({
 }): JSX.Element {
   const goHome = (): void => controller.navigate('home', '홈');
   const rootRef = useRef<HTMLDivElement>(null);
+  const rootClass = useRootClass();
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
   const setDetail = useDetailStore((st) => st.setItem);
   const buildings = useLotteBuildings();
@@ -168,7 +189,8 @@ function DetailPage({
   };
 
   return (
-    <div className={styles.root} ref={rootRef} lang={lang}>
+    <div className={rootClass} ref={rootRef} lang={lang} style={modeBarVars}>
+      <ModeBar />
       <div className={styles.scroller}>
         <div className={styles.detailPage} style={{ height }}>
           <img
@@ -270,6 +292,7 @@ function IntroPage({
   onBack: () => void;
 }): JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null);
+  const rootClass = useRootClass();
   const goHome = (): void => controller.navigate('home', '홈');
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
   /* The section title keeps its one line (the body sits under it), shrinking if it must. */
@@ -277,7 +300,8 @@ function IntroPage({
   useFitText(sectionTitleRef, styles.introSectionTitle, true, 0.55, `${lang}|${detail.code}`);
 
   return (
-    <div className={styles.root} ref={rootRef} lang={lang}>
+    <div className={rootClass} ref={rootRef} lang={lang} style={modeBarVars}>
+      <ModeBar />
       <div className={styles.scroller}>
         <div className={styles.introPage} style={{ height: intro.height }}>
           <img
