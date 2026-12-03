@@ -88,7 +88,7 @@ export function PhotoWorkflow(): JSX.Element {
   const { isHwaseong, isJeju, isKada, isLotte, icon, Header, photoTitle, banner: chromeBanner } = chrome;
   /** Result page without 굿즈제작 (Save + Retake only) — see the button. */
   const noGoods = isKada || isJeju || isLotte;
-  // The 위드마켓 rail's ♿ toggle (제주 only) — see the button for what it does
+  // The 위드마켓 rail's ♿ toggle (제주 · 롯데) — see the button for what it does
   // and does not affect on this screen.
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
@@ -370,17 +370,18 @@ export function PhotoWorkflow(): JSX.Element {
             {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
           </button>
           {/* The rail's third control, which 6980:17803 draws and this screen
-              did not have. 제주 only — W003/W004 have no ♿ mode at all.
+              did not have. 제주 and 롯데 — W003/W004 have no ♿ mode at all.
 
               NOTE it changes nothing on THIS page: the market result has no
               low-reach layout of its own. It is still worth drawing, because
               the flag is global and 다시찍기 goes back to the picker, which does
               have one — and the icon swaps to its active art either way, so the
               press is acknowledged. */}
-          {isJeju && accessibilityIcon && (
+          {(isJeju || isLotte) && accessibilityIcon && (
             <button
               type="button"
               className={styles.leftNavBtn}
+              style={lowReach ? chrome.railOnStyle : undefined}
               onClick={toggleLowReach}
               aria-label="저상 화면"
               aria-pressed={lowReach}
@@ -523,10 +524,11 @@ export function PhotoWorkflow(): JSX.Element {
             <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="뒤로">
               {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
             </button>
-            {isJeju && accessibilityIcon && (
+            {(isJeju || isLotte) && accessibilityIcon && (
               <button
                 type="button"
                 className={styles.leftNavBtn}
+                style={lowReach ? chrome.railOnStyle : undefined}
                 onClick={toggleLowReach}
                 aria-label="저상 화면"
                 aria-pressed={lowReach}
