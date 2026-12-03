@@ -5,13 +5,13 @@
  * Photo hero fading into the page, the building's headline and introduction, '어떤 정보를
  * 찾으시나요?' with two buttons, and the '지금 가장 핫한 곳은?' cards. Copy is the frames'
  * (lotteBuildingDetailData.ts) except the cards: GET /api/lotte/buildings' 핫스팟 for this building,
- * all of them (4 ~ 8; the page scrolls under the 롯데 scroll bar), each opening the shared 상세
+ * all of them (4 ~ 8; the page scrolls, with no scroll bar drawn — 2026-12-03), each opening the shared 상세
  * (LotteDetail, as '롯데' 뭐먹지 does) — the frame's three until the server first answers. The frames
  * differ slightly in type sizes and insets — one layout here, the 월드몰 frame's values.
  *
  * The first button (`opensIntro`) opens the building's 소개 page (잠실-롯데백화점상세 14:1105; 잠실
- * GUI 19:1458 for 월드몰 · 롯데월드 · 타워) — a 4248 ~ 4480-tall page that scrolls under the 롯데
- * scroll bar; 뒤로 there returns to the 상세. Each page's tops and photo boxes are in its data.
+ * GUI 19:1458 for 월드몰 · 롯데월드 · 타워) — a 4248 ~ 4480-tall page that scrolls, also without
+ * a scroll bar; 뒤로 there returns to the 상세. Each page's tops and photo boxes are in its data.
  * The second (`opensFloors`) opens 층별안내 (LotteFloorGuide) on that building's plans.
  *
  * 음성 안내: lotte.building.detail · lotte.building.intro (key 2 reads the 소개 copy) · lotte.floors.
@@ -36,7 +36,6 @@ import { lt, ltLines } from './lotteText';
 import { useLotteNav } from './lotteNav';
 import { LotteBuilding } from './LotteBuilding';
 import { useVoiceIntro } from '../jeju/voice/intro';
-import { LotteScrollbar } from './LotteScrollbar';
 import { LotteSideRail } from './LotteSideRail';
 import { BARRIER_FREE, modeBarVars } from './lowReach';
 import { LotteFloorGuide } from './LotteFloorGuide';
@@ -166,7 +165,6 @@ function DetailPage({
   onFloors: () => void;
 }): JSX.Element {
   const goHome = (): void => controller.navigate('home', '홈');
-  const rootRef = useRef<HTMLDivElement>(null);
   const rootClass = useRootClass();
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
   const setDetail = useDetailStore((st) => st.setItem);
@@ -189,7 +187,7 @@ function DetailPage({
   };
 
   return (
-    <div className={rootClass} ref={rootRef} lang={lang} style={modeBarVars}>
+    <div className={rootClass} lang={lang} style={modeBarVars}>
       <ModeBar />
       <div className={styles.scroller}>
         <div className={styles.detailPage} style={{ height }}>
@@ -273,7 +271,6 @@ function DetailPage({
               ))}
         </div>
       </div>
-      <LotteScrollbar rootRef={rootRef} />
       <LotteSideRail onHome={goHome} onBack={goHome} />
     </div>
   );
@@ -291,7 +288,6 @@ function IntroPage({
   intro: BuildingIntro;
   onBack: () => void;
 }): JSX.Element {
-  const rootRef = useRef<HTMLDivElement>(null);
   const rootClass = useRootClass();
   const goHome = (): void => controller.navigate('home', '홈');
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
@@ -300,7 +296,7 @@ function IntroPage({
   useFitText(sectionTitleRef, styles.introSectionTitle, true, 0.55, `${lang}|${detail.code}`);
 
   return (
-    <div className={rootClass} ref={rootRef} lang={lang} style={modeBarVars}>
+    <div className={rootClass} lang={lang} style={modeBarVars}>
       <ModeBar />
       <div className={styles.scroller}>
         <div className={styles.introPage} style={{ height: intro.height }}>
@@ -392,7 +388,6 @@ function IntroPage({
           </p>
         </div>
       </div>
-      <LotteScrollbar rootRef={rootRef} />
       <LotteSideRail onHome={goHome} onBack={onBack} />
     </div>
   );
