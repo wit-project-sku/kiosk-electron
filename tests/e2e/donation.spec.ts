@@ -3,6 +3,7 @@
 // clean on every opening, keep their styles to themselves and draw their font
 // with no network.
 import { expect, test, type Page } from '@playwright/test';
+import { getKioskTitle } from '@shared/config/kioskLocations';
 import { startFakeApi, type FakeApi } from './support/fake-api';
 import { appWindowErrors, launchKiosk, type Site } from './support/launch';
 import {
@@ -126,6 +127,8 @@ for (const site of SITES_WITH_DONATION) {
       const { main } = kiosk;
       await openDonation(main);
       await expect(shown(main, ENTRY_TITLE_KO)).toBeVisible();
+      // The header carries the layout header's English site title (INSADONG, OSAEK MARKET, …).
+      await expect(main.locator('.app-header__location')).toHaveText(getKioskTitle(site));
       await main.screenshot({ path: testInfo.outputPath(`${site}-entry.png`) });
       await donationHome(main);
 

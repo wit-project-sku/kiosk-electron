@@ -404,6 +404,26 @@ export function getKioskLocation(kioskId: KioskId): KioskLocation {
   return KIOSK_LOCATIONS[kioskId as KioskLocationCode] ?? KIOSK_LOCATIONS.W001;
 }
 
+/**
+ * The English site title each layout's header shows (INSADONG, OSAEK MARKET, …) —
+ * screens that sit outside the layout header (기부) reuse it so the two match.
+ */
+const LAYOUT_TITLES: Record<KioskLayoutId, string> = {
+  INSADONG: 'INSADONG',
+  NAM_INSADONG: 'INSADONG',
+  OSAN: 'OSAEK MARKET',
+  HWASEONG: 'HWASEONG S/A',
+  JEJU_AIRPORT: 'JEJU',
+  JEJU_HERITAGE: 'JEJU',
+  KADA: 'KADA',
+  LOTTE: 'LOTTE',
+};
+
+/** English site title for a kiosk's header — see {@link LAYOUT_TITLES}. */
+export function getKioskTitle(kioskId: KioskId): string {
+  return LAYOUT_TITLES[getKioskLayout(kioskId)];
+}
+
 /** React layout family for a kiosk — derived from kioskId. */
 export function getKioskLayout(kioskId: KioskId): KioskLayoutId {
   return getKioskLocation(kioskId).layout;

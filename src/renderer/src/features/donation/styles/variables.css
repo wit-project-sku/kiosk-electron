@@ -1,5 +1,5 @@
 /* Donation tokens — scoped to the 기부 screens, never on :root. Colours that
-   follow the route (D6) come from donationTheme(): --donation-bg / -surface /
+   follow the route (entry = kiosk, school = green, NGO = sky blue) come from donationTheme(): --donation-bg / -surface /
    -chrome / -chrome-hover / -accent / -accent-soft. */
 .donation-root {
   /* Full render-stage width — the on-screen keyboard spans it edge to edge. */

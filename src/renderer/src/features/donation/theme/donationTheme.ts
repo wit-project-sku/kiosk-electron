@@ -2,44 +2,40 @@ import type { CSSProperties } from 'react';
 import { ORGANIZER_COLORS, type OrganizerColors } from './organizerColors';
 
 /**
- * 기부 화면 색 (계획서 §색 정책, D6).
+ * 기부 화면 색 (2026-12-03 사용자 지시로 D6 를 고침).
  *
+ * - 진입 화면(`/`)만 키오스크 테마(`--kiosk-*`) — 지점마다 색이 다르다.
+ * - 교복 기부(`/school`, `/school-*`)는 학교 초록이 메인 테마 — 조작부·강조 모두.
+ * - NGO 기부(그 밖 전부)는 NGO 하늘색이 메인 테마 — 조작부·강조 모두.
  * - 배경은 모든 화면에서 키오스크 배경(`--kiosk-bg`).
- * - 머리·바닥·홈/뒤로·키패드·자판·결제 안내·확인 창은 키오스크 테마(`--donation-chrome`).
- * - 강조색(`--donation-accent`)은 여러 단체가 섞여 보이는 화면(진입·캠페인 목록·학교 고르기·
- *   기부의 벽)에선 키오스크 테마, NGO 흐름에선 주최 단체 색, 학교 흐름에선 학교 초록.
  *
  * 값은 전부 `.donation-root` 에 거는 CSS 변수라 기부 화면 밖으로 새지 않는다.
  */
 
-/** 키오스크 테마 색을 강조색으로 쓰는 화면. */
-const KIOSK_ACCENT_ROUTES = new Set(['/', '/campaigns', '/school', '/wall']);
+/** NGO 기부 흐름의 메인 테마 — 하늘색. */
+export const NGO_COLORS: OrganizerColors = { primary: '#009FE3', secondary: '#33B4EC' };
 
-/** 학교 기부 흐름(학교 상세 → … → 학교 벽 상세). `/school`(학교 고르기)은 빠진다. */
+/** 교복 기부 흐름 — 학교 고르기(`/school`)부터 학교 벽 상세까지. */
+export function isSchoolRoute(route: string): boolean {
+  return route === '/school' || route.startsWith('/school-');
+}
+
+/** 학교 상세 이후(`/school-*`). 학교 고르기(`/school`)는 빠진다. */
 export function isSchoolFlowRoute(route: string): boolean {
   return route.startsWith('/school-');
 }
 
-export function isKioskAccentRoute(route: string): boolean {
-  return KIOSK_ACCENT_ROUTES.has(route);
-}
-
-export function donationTheme(organizer: OrganizerColors | null, route: string): CSSProperties {
-  let accent = 'var(--kiosk-primary)';
-  let accentSoft = 'var(--kiosk-secondary)';
-  if (!isKioskAccentRoute(route)) {
-    const owner = isSchoolFlowRoute(route) ? ORGANIZER_COLORS.school : organizer;
-    if (owner) {
-      accent = owner.primary;
-      accentSoft = owner.secondary;
-    }
-  }
+export function donationTheme(route: string): CSSProperties {
+  const kiosk = route === '/';
+  const flow = isSchoolRoute(route) ? ORGANIZER_COLORS.school : NGO_COLORS;
+  const primary = kiosk ? 'var(--kiosk-primary)' : flow.primary;
+  const soft = kiosk ? 'var(--kiosk-secondary)' : flow.secondary;
   return {
     '--donation-bg': 'var(--kiosk-bg)',
-    '--donation-surface': 'var(--kiosk-secondary)',
-    '--donation-chrome': 'var(--kiosk-primary)',
-    '--donation-chrome-hover': 'var(--kiosk-primary-hover)',
-    '--donation-accent': accent,
-    '--donation-accent-soft': accentSoft,
+    '--donation-surface': soft,
+    '--donation-chrome': primary,
+    '--donation-chrome-hover': kiosk ? 'var(--kiosk-primary-hover)' : flow.secondary,
+    '--donation-accent': primary,
+    '--donation-accent-soft': soft,
   } as CSSProperties;
 }
