@@ -31,11 +31,27 @@ export type CampaignStatus = 'ACTIVE' | 'INACTIVE' | string;
 /** 기부 종류 (payment-be DonationType) */
 export type DonationTypeDto = 'NGO' | 'SCHOOL';
 
+/**
+ * 8개 언어 글 한 묶음 (admin-be `LocalizedText`). 서버가 빈 번역을 한국어로 채워 보내지만,
+ * 옛 서버·새 캠페인은 필드 자체가 없을 수 있다 → 모두 optional.
+ */
+export interface LocalizedText {
+  kr?: string | null;
+  en?: string | null;
+  jp?: string | null;
+  ch?: string | null;
+  vn?: string | null;
+  id?: string | null;
+  th?: string | null;
+  ru?: string | null;
+}
+
 /** 주최 단체 (payment-be DonationOrganization) */
 export interface CampaignOrganizationDto {
   id: number;
   type: DonationTypeDto;
   name: string;
+  nameI18n?: LocalizedText | null;
 }
 
 export interface CampaignAmountOptionDto {
@@ -78,6 +94,12 @@ export interface CampaignDto {
   /** 홈 하단 배너 문구 (큰 글씨/작은 글씨). 미설정 시 null. */
   bannerTitle?: string | null;
   bannerSubtitle?: string | null;
+  nameI18n?: LocalizedText | null;
+  descriptionI18n?: LocalizedText | null;
+  bannerTitleI18n?: LocalizedText | null;
+  bannerSubtitleI18n?: LocalizedText | null;
+  /** effects 와 같은 순서 */
+  effectsI18n?: (LocalizedText | null)[] | null;
   createdAt: string;
 }
 
@@ -91,6 +113,7 @@ export interface PaymentHistoryDto {
   id: number;
   /** 대상(학교·캠페인) 이름 */
   targetName: string;
+  targetNameI18n?: LocalizedText | null;
   /** 대상 유형 (CAMPAIGN | SCHOOL) */
   targetType: TargetTypeDto | string;
   totalAmount: number;
@@ -131,6 +154,7 @@ export interface WallEntry {
   amount: number;
   /** 대상(학교/캠페인) 이름 */
   campaignName: string;
+  campaignNameI18n?: LocalizedText | null;
   targetType: TargetTypeDto | string;
   paymentMethod: string;
   donatedAt: string;
@@ -198,6 +222,8 @@ export interface SchoolDto {
   /** 정식 이름(예: 덕성여자고등학교). name 은 줄임말일 수 있다(덕성여고). */
   officialName?: string | null;
   description: string;
+  nameI18n?: LocalizedText | null;
+  descriptionI18n?: LocalizedText | null;
   /**
    * 학교 로고(엠블럼). 기부증서 등에서 학교를 표시할 때 쓴다.
    * 백엔드가 안 내려주는 학교가 있을 수 있어 optional — 없으면 기본 엠블럼으로 폴백한다.

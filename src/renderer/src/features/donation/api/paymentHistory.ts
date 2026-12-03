@@ -51,6 +51,7 @@ function mapPaymentToWallEntry(item: PaymentHistoryDto): WallEntry {
     donorName: item.donatorName?.trim() ?? '',
     amount: item.totalAmount,
     campaignName: item.targetName?.trim() ?? '',
+    campaignNameI18n: item.targetNameI18n ?? null,
     targetType: item.targetType,
     paymentMethod: formatPaymentMethod(item.paymentMethod),
     donatedAt: item.donatedAt,

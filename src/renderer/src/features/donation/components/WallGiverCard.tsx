@@ -3,6 +3,7 @@ import { formatDonationDate } from '../utils/format';
 import unicefLogo from '../assets/logo-unicef.png';
 import heartDefault from '../assets/donated.webp';
 import './WallGiverCard.css';
+import { useDonationText } from '../i18n/useDonationText';
 
 interface WallGiverCardProps {
   donorName: string;
@@ -26,16 +27,17 @@ export function WallGiverCard({
   donatedAt,
   isNew,
 }: WallGiverCardProps) {
-  const dateLabel = donatedAt ? formatDonationDate(donatedAt) : '';
+  const { t } = useDonationText();
+  const dateLabel = donatedAt ? formatDonationDate(donatedAt, t('Donation_Common_Date')) : '';
   const hasPhoto = Boolean(photoUrl?.trim());
   // No donor photo → show the default heart illustration (contained, not cropped).
   const imageUrl = hasPhoto ? resolveDonationPhotoUrl(photoUrl, campaignImageUrl) : heartDefault;
-  const label = campaignName.trim() || '소중한 나눔';
+  const label = campaignName.trim() || t('Donation_Wall_DefaultCampaign');
 
   return (
     <article
       className={`wall-giver-card${isNew ? ' wall-giver-card--new' : ''}`}
-      aria-label="기부 증서"
+      aria-label={t('Donation_Wall_CardAria')}
     >
       <span
         className={`wall-giver-card__photo${hasPhoto ? '' : ' wall-giver-card__photo--placeholder'}`}
@@ -51,7 +53,9 @@ export function WallGiverCard({
         <span className="wall-giver-card__overlay">
           <img className="wall-giver-card__emblem" src={unicefLogo} alt={label} />
         </span>
-        {isNew ? <span className="wall-giver-card__badge">방금 참여</span> : null}
+        {isNew ? (
+          <span className="wall-giver-card__badge">{t('Donation_Wall_JustJoined')}</span>
+        ) : null}
       </span>
 
       <span className="wall-giver-card__meta">

@@ -5,9 +5,10 @@ import type { Campaign } from '../types';
 const CAMPAIGNS_PATH = '/api/donations/campaigns';
 
 function mapCampaignDto(dto: CampaignDto): Campaign {
-  const effectPrograms = (dto.effects ?? []).map((effect) => ({
+  const effectPrograms = (dto.effects ?? []).map((effect, index) => ({
     title: effect,
     desc: '',
+    titleI18n: dto.effectsI18n?.[index] ?? null,
   }));
   const programDtos = dto.programs ?? [];
   const programs =
@@ -22,12 +23,15 @@ function mapCampaignDto(dto: CampaignDto): Campaign {
     id: String(dto.id),
     title: dto.name,
     description: dto.description,
+    titleI18n: dto.nameI18n ?? null,
+    descriptionI18n: dto.descriptionI18n ?? null,
     imageUrl: dto.imageUrl,
     organization: dto.organization
       ? {
           id: dto.organization.id,
           type: dto.organization.type,
           name: dto.organization.name,
+          nameI18n: dto.organization.nameI18n ?? null,
         }
       : undefined,
     amountOptions: (dto.amountOptions ?? []).map((option) => ({
@@ -51,6 +55,8 @@ function mapCampaignDto(dto: CampaignDto): Campaign {
     createdAt: dto.createdAt,
     bannerTitle: dto.bannerTitle ?? null,
     bannerSubtitle: dto.bannerSubtitle ?? null,
+    bannerTitleI18n: dto.bannerTitleI18n ?? null,
+    bannerSubtitleI18n: dto.bannerSubtitleI18n ?? null,
   };
 }
 

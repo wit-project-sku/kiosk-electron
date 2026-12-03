@@ -10,17 +10,24 @@ import { useTheme } from '../theme/ThemeContext';
 import { resolveOrganizer } from '../theme/organizers';
 import type { Campaign } from '../types';
 import './CampaignsPage.css';
+import { useDonationText } from '../i18n/useDonationText';
+import { Lines } from '../i18n/Lines';
 
 // 모든 캠페인을 한 번에 받아 가로 스크롤로 노출 (개수 제한 없음).
 const CAMPAIGNS_PAGE_SIZE = 100;
 
 export function CampaignsPage() {
+  const { t, pick, org } = useDonationText();
   const navigate = useAppNavigate();
   const { setSelectedCampaign } = useDonationStore();
   const { theme, category } = useTheme();
   const [query, setQuery] = useState('');
 
   const isSchool = category === 'school';
+  const headerTitle = t(isSchool ? 'Donation_Common_School' : 'Donation_Common_Ngo');
+  const headerSubtitle = t(
+    isSchool ? 'Donation_Common_SelectSchool' : 'Donation_Campaigns_Subtitle',
+  );
 
   // The hero and the white sheet share ONE scroll container. Scrolling moves both
   // at 1:1 (no resizing → no card jitter); the hero simply scrolls up and away
@@ -86,11 +93,8 @@ export function CampaignsPage() {
   if (isLoading) {
     return (
       <PageBody className="campaigns-page" scroll={false}>
-        <AppHeader
-          title={isSchool ? '학교' : 'NGO'}
-          subtitle={`기부할 ${isSchool ? '학교를' : '캠페인을'} 선택해주세요`}
-        />
-        <p className="campaigns-page__state">불러오는 중...</p>
+        <AppHeader title={headerTitle} subtitle={headerSubtitle} />
+        <p className="campaigns-page__state">{t('Donation_Common_Loading')}</p>
       </PageBody>
     );
   }
@@ -98,12 +102,9 @@ export function CampaignsPage() {
   if (isError || campaigns.length === 0) {
     return (
       <PageBody className="campaigns-page" scroll={false}>
-        <AppHeader
-          title={isSchool ? '학교' : 'NGO'}
-          subtitle={`기부할 ${isSchool ? '학교를' : '캠페인을'} 선택해주세요`}
-        />
+        <AppHeader title={headerTitle} subtitle={headerSubtitle} />
         <p className="campaigns-page__state campaigns-page__state--error">
-          캠페인을 불러오지 못했습니다
+          {t('Donation_Campaigns_LoadFailed')}
         </p>
       </PageBody>
     );
@@ -116,19 +117,13 @@ export function CampaignsPage() {
           <img className="campaigns-hero__img" src={heroCampaign.imageUrl} alt="" />
           <div className="campaigns-hero__overlay" aria-hidden />
           <h2 className="campaigns-hero__headline">
-            당신의 따뜻한 마음이
-            <br />
-            누군가의 희망이 됩니다
+            <Lines text={t('Donation_Campaigns_Headline')} />
           </h2>
         </div>
       )}
 
       <div className="campaigns-header-overlay">
-        <AppHeader
-          title={isSchool ? '학교' : 'NGO'}
-          subtitle={`기부할 ${isSchool ? '학교를' : '캠페인을'} 선택해주세요`}
-          light
-        />
+        <AppHeader title={headerTitle} subtitle={headerSubtitle} light />
       </div>
 
       <div
@@ -146,7 +141,7 @@ export function CampaignsPage() {
               className="campaigns-search__input"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="학교를 검색해 찾아보세요"
+              placeholder={t('Donation_Common_SearchSchool')}
             />
             <IconSearch
               className="campaigns-search__icon"
@@ -158,11 +153,12 @@ export function CampaignsPage() {
         )}
 
         {/* 안내문 — Figma 5535:18379 body 상단(히어로 바로 아래), 카드 위로 이동 */}
-        <p className="campaigns-note">우리가 함께하지 않으면 아무것도 바뀌지 않습니다.</p>
+        <p className="campaigns-note">{t('Donation_Common_Note')}</p>
 
         <div className="campaigns-grid" role="list">
           {visibleCampaigns.map((campaign) => {
             const organizer = resolveOrganizer(campaign, category);
+            const title = pick(campaign.titleI18n, campaign.title);
             return (
               <button
                 key={campaign.id}
@@ -170,7 +166,7 @@ export function CampaignsPage() {
                 className="campaign-card"
                 role="listitem"
                 onClick={() => handleOpen(campaign)}
-                aria-label={`${campaign.title} 캠페인 보기`}
+                aria-label={t('Donation_Campaigns_OpenCampaign', { title })}
               >
                 <span className="campaign-card__visual">
                   <img
@@ -182,17 +178,21 @@ export function CampaignsPage() {
                   {/* 상단 어두운 바 — Figma image287: rgba(0,0,0,.5), h93, radius 45 45 0 0.
                       주최단체 로고 가독성 확보용. */}
                   <span className="campaign-card__orgbar" aria-hidden />
-                  <img className="campaign-card__logo" src={organizer.logo} alt={organizer.label} />
+                  <img
+                    className="campaign-card__logo"
+                    src={organizer.logo}
+                    alt={org(organizer, campaign)}
+                  />
                 </span>
                 {/* 캠페인명 — 카드 하단, 가운데. 제목이 길어 최대 10자만 노출(초과 시 …). */}
                 <span className="campaign-card__title">
-                  {campaign.title.length > 10 ? `${campaign.title.slice(0, 10)}…` : campaign.title}
+                  {title.length > 10 ? `${title.slice(0, 10)}…` : title}
                 </span>
               </button>
             );
           })}
           {visibleCampaigns.length === 0 && (
-            <p className="campaigns-grid__empty">검색 결과가 없습니다</p>
+            <p className="campaigns-grid__empty">{t('Donation_Common_NoResults')}</p>
           )}
         </div>
       </div>

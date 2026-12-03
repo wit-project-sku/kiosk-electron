@@ -6,9 +6,10 @@ import { FooterBanner } from '../components/FooterBanner';
 import { IconHeart } from '../components/Icon';
 import { useDonationStore } from '../store/donationStore';
 import { useTheme } from '../theme/ThemeContext';
-import { formatCurrency } from '../utils/format';
 import { getCampaignProgressPercent } from '../utils/campaignProgress';
 import './SchoolAmountPage.css';
+import { useDonationText } from '../i18n/useDonationText';
+import { formatCurrency } from '../utils/format';
 
 /** Figma 5591:41169~41172 기부금 프리셋 */
 const PRESETS = [1000, 2000, 10000, 20000];
@@ -19,6 +20,7 @@ const PRESETS = [1000, 2000, 10000, 20000];
  * + 캠페인/모금 현황. 프리셋 선택 시 카드 테두리·기부하기 버튼이 테마 초록으로 활성화된다.
  */
 export function SchoolAmountPage() {
+  const { t, pick, won } = useDonationText();
   const navigate = useAppNavigate();
   const { theme } = useTheme();
   const { selectedCampaign, setAmount } = useDonationStore();
@@ -38,17 +40,19 @@ export function SchoolAmountPage() {
 
   return (
     <PageBody className="school-amount" scroll={false}>
-      <AppHeader title="기부" subtitle="기부금을 선택해주세요" backTo="/outfit" />
+      <AppHeader subtitle={t('Donation_Common_SelectAmount')} backTo="/outfit" />
 
       <div className="sa-body">
         {/* 학교 배지 — Figma 5535:18168 초록 pill + 하트 + 학교명 */}
         <div className="sa-badge" style={{ backgroundColor: theme.primary }}>
           <IconHeart size={68} aria-hidden />
-          <span className="sa-badge__name">{selectedCampaign.title}</span>
+          <span className="sa-badge__name">
+            {pick(selectedCampaign.titleI18n, selectedCampaign.title)}
+          </span>
         </div>
 
         {/* Figma 5591:41164 */}
-        <p className="sa-label">기부금을 선택해 주세요</p>
+        <p className="sa-label">{t('Donation_Common_SelectAmount')}</p>
 
         {/* 기부금 프리셋 — Figma 5591:41165~41172 (2×2) */}
         <div className="sa-amounts">
@@ -62,7 +66,7 @@ export function SchoolAmountPage() {
                 style={isSelected ? { borderColor: theme.primary } : undefined}
                 onClick={() => setSelected(amount)}
               >
-                +{amount.toLocaleString()}원
+                +{won(amount)}
               </button>
             );
           })}
@@ -76,13 +80,13 @@ export function SchoolAmountPage() {
           onClick={donate}
           disabled={selected == null}
         >
-          기부하기
+          {t('Donation_Common_Donate')}
         </button>
 
         {/* 모금 현황 — Figma 5591:41174~41180 */}
         <div className="sa-funding">
           <p className="sa-funding__label" style={{ color: theme.primary }}>
-            모금 현황
+            {t('Donation_Common_FundingStatus')}
           </p>
           <div className="sa-funding__bar">
             <div
@@ -95,14 +99,16 @@ export function SchoolAmountPage() {
           </div>
           <p className="sa-funding__amount" style={{ color: theme.primary }}>
             {formatCurrency(selectedCampaign.accumulatedAmount)} /{' '}
-            {formatCurrency(selectedCampaign.targetAmount)}원
+            {won(selectedCampaign.targetAmount)}
           </p>
         </div>
 
         {/* 참여자·수혜자 — 모금 현황 카드 바로 아래 (Regular 70 #636363, 중앙) */}
         <p className="sa-stats">
-          기부 참여자 : {selectedCampaign.participantCount ?? 0}명 / 기부 수혜자 :{' '}
-          {selectedCampaign.studentCount ?? 0}명
+          {t('Donation_Common_Stats', {
+            participants: selectedCampaign.participantCount ?? 0,
+            beneficiaries: selectedCampaign.studentCount ?? 0,
+          })}
         </p>
       </div>
 

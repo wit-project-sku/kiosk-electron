@@ -1,3 +1,5 @@
+import type { LocalizedText } from '../api/types';
+
 export type DonationType = 'one-time' | 'regular';
 
 /** Which donation experience the donor picked on the entry screen — drives accent theming (NGO=blue, 학교=green). */
@@ -11,6 +13,7 @@ export interface CampaignOrganization {
   id: number;
   type: DonationTypeCode;
   name: string;
+  nameI18n?: LocalizedText | null;
 }
 
 export type PaymentMethod = 'card' | 'kakao' | 'naver' | null;
@@ -36,12 +39,17 @@ export interface CampaignSection {
 export interface CampaignProgram {
   title: string;
   desc: string;
+  titleI18n?: LocalizedText | null;
+  /** 앱이 가진 고정 문구(학교 사용처)의 Donation_* 키 — 있으면 title 대신 쓴다. */
+  titleKey?: string;
 }
 
 export interface Campaign {
   id: string;
   title: string;
   description: string;
+  titleI18n?: LocalizedText | null;
+  descriptionI18n?: LocalizedText | null;
   imageUrl: string;
   /** 주최 단체(강조색·로고 결정). 운영자 미지정 시 undefined → 프론트 기본값. */
   organization?: CampaignOrganization;
@@ -55,6 +63,8 @@ export interface Campaign {
   /** 홈 하단 배너 문구: bannerTitle=큰 글씨, bannerSubtitle=작은 글씨 */
   bannerTitle?: string | null;
   bannerSubtitle?: string | null;
+  bannerTitleI18n?: LocalizedText | null;
+  bannerSubtitleI18n?: LocalizedText | null;
   /** 기부 참여자 수 / 수혜(학생) 수 — 학교 캠페인의 모금 현황 지표 */
   participantCount?: number;
   studentCount?: number;

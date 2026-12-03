@@ -4,11 +4,12 @@ import { useAppNavigate } from '../hooks/useAppNavigate';
 import { useDonationStore } from '../store/donationStore';
 import { fetchSchoolsPage, type SchoolDto } from '../api/schools';
 import type { SchoolRegionCode, SchoolSort } from '../api/types';
-import { buildSchoolCampaignFromDto } from '../data/schoolCampaign';
+import { buildSchoolCampaignFromDto, toChipLabel } from '../data/schoolCampaign';
 import { AppHeader } from '../components/AppHeader';
 import { VirtualKeyboard } from '../components/VirtualKeyboard';
 import { appendKeyboardInput, removeLastHangul } from '../utils/hangulInput';
 import './SchoolSelectPage.css';
+import { useDonationText } from '../i18n/useDonationText';
 
 /** 강조색 — 학교 고르기는 키오스크 테마(계획서 D6), donationTheme 이 정한다. */
 const SCHOOL_ACCENT = 'var(--donation-accent)';
@@ -38,17 +39,17 @@ function SchoolSearchIcon({ color }: { color: string }) {
 
 /** Figma 5656:54452 — 지역 필터 탭 (5열 × 2행) */
 const REGIONS = [
-  '서울',
-  '경기도',
-  '충청남도',
-  '충청북도',
-  '경상남도',
-  '경상북도',
-  '전라남도',
-  '전라북도',
-  '강원도',
-  '제주',
-] as const;
+  'SEOUL',
+  'GYEONGGI',
+  'CHUNGNAM',
+  'CHUNGBUK',
+  'GYEONGNAM',
+  'GYEONGBUK',
+  'JEONNAM',
+  'JEONBUK',
+  'GANGWON',
+  'JEJU',
+] as const satisfies readonly SchoolRegionCode[];
 
 type RegionName = (typeof REGIONS)[number];
 
@@ -70,17 +71,18 @@ const CONSONANTS = [
   'ㅎ',
 ];
 
-const REGION_CODE_MAP: Record<RegionName, SchoolRegionCode> = {
-  서울: 'SEOUL',
-  경기도: 'GYEONGGI',
-  충청남도: 'CHUNGNAM',
-  충청북도: 'CHUNGBUK',
-  경상남도: 'GYEONGNAM',
-  경상북도: 'GYEONGBUK',
-  전라남도: 'JEONNAM',
-  전라북도: 'JEONBUK',
-  강원도: 'GANGWON',
-  제주: 'JEJU',
+/** Tab label key per region (Donation_SchoolSelect_Region*). */
+const REGION_LABEL_KEY: Record<RegionName, string> = {
+  SEOUL: 'Donation_SchoolSelect_RegionSeoul',
+  GYEONGGI: 'Donation_SchoolSelect_RegionGyeonggi',
+  CHUNGNAM: 'Donation_SchoolSelect_RegionChungnam',
+  CHUNGBUK: 'Donation_SchoolSelect_RegionChungbuk',
+  GYEONGNAM: 'Donation_SchoolSelect_RegionGyeongnam',
+  GYEONGBUK: 'Donation_SchoolSelect_RegionGyeongbuk',
+  JEONNAM: 'Donation_SchoolSelect_RegionJeonnam',
+  JEONBUK: 'Donation_SchoolSelect_RegionJeonbuk',
+  GANGWON: 'Donation_SchoolSelect_RegionGangwon',
+  JEJU: 'Donation_SchoolSelect_RegionJeju',
 };
 
 /** Figma 5659:86855~87026 — 7열 × 8행이 한 화면에 보이고, 넘치면 세로 스크롤 */
@@ -89,16 +91,13 @@ const GRID_ROWS = 8;
 const GRID_PAGE_SIZE = GRID_COLS * GRID_ROWS * 3;
 
 /** 진입 시 기본 선택 지역 (Figma 5656:54454 서울 선택 상태) */
-const DEFAULT_REGION: RegionName = '서울';
+const DEFAULT_REGION: RegionName = 'SEOUL';
 
-/** "○○고등학교" → "○○고" 로 축약 (칩 라벨) */
-function toChipLabel(name: string): string {
-  return name.replace(/등학교$/, '');
-}
-
-/** "서울" → "서울시", "경기도" → "경기도" (학교 수 문구용) */
-function regionCountLabel(region: RegionName): string {
-  return /도$|시$/.test(region) ? region : `${region}시`;
+/** The school-count line names a city ("서울시") where the tab says "서울"; provinces stay as they are. */
+function regionCountKey(region: RegionName): string {
+  if (region === 'SEOUL') return 'Donation_SchoolSelect_RegionSeoulCity';
+  if (region === 'JEJU') return 'Donation_SchoolSelect_RegionJejuCity';
+  return REGION_LABEL_KEY[region];
 }
 
 /**
@@ -110,6 +109,7 @@ function regionCountLabel(region: RegionName): string {
  * 정렬한다.
  */
 export function SchoolSelectPage() {
+  const { t, pick } = useDonationText();
   const navigate = useAppNavigate();
   const setSelectedCampaign = useDonationStore((state) => state.setSelectedCampaign);
   const setDonationCategory = useDonationStore((state) => state.setDonationCategory);
@@ -132,7 +132,7 @@ export function SchoolSelectPage() {
 
   const keyword = query.trim();
   // 검색어가 있으면 지역·초성 필터 없이 전체에서 이름으로 찾는다.
-  const regionCode = keyword ? undefined : REGION_CODE_MAP[selectedRegion];
+  const regionCode = keyword ? undefined : selectedRegion;
   const initial = keyword ? undefined : (consonant ?? undefined);
   const sort: SchoolSort = regionRank && !keyword ? 'DONATION_REGION' : 'NAME';
 
@@ -186,8 +186,8 @@ export function SchoolSelectPage() {
       <div className="school-page__header">
         {/* Figma 5656:26074 — 타이틀 "후배에게 교복 사주기" + ★부제, 초록 강조 */}
         <AppHeader
-          title="후배에게 교복 사주기"
-          subtitle="기부할 학교를 선택해주세요"
+          title={t('Donation_Common_SchoolCampaignTitle')}
+          subtitle={t('Donation_Common_SelectSchool')}
           accent={SCHOOL_ACCENT}
         />
       </div>
@@ -201,7 +201,7 @@ export function SchoolSelectPage() {
           onChange={(event) => setQuery(event.target.value)}
           onFocus={() => setKeyboardOpen(true)}
           onClick={() => setKeyboardOpen(true)}
-          placeholder="학교를 검색해 찾아보세요"
+          placeholder={t('Donation_Common_SearchSchool')}
         />
         <SchoolSearchIcon color={SCHOOL_ACCENT} />
       </div>
@@ -212,7 +212,7 @@ export function SchoolSelectPage() {
           <button
             type="button"
             className="school-page__kb-backdrop"
-            aria-label="키보드 닫기"
+            aria-label={t('Donation_Common_KeyboardClose')}
             onClick={() => setKeyboardOpen(false)}
           />
           <div className="school-page__keyboard">
@@ -238,7 +238,7 @@ export function SchoolSelectPage() {
               className={`school-region${isSelected ? ' is-selected' : ''}`}
               onClick={() => selectRegion(name)}
             >
-              {name}
+              {t(REGION_LABEL_KEY[name])}
             </button>
           );
         })}
@@ -260,7 +260,10 @@ export function SchoolSelectPage() {
 
       {/* 학교 수 — Figma 5776:25795 */}
       <p className="school-page__count">
-        • {regionCountLabel(selectedRegion)} 참여 고등학교 수 : 총 {totalCount.toLocaleString()}개교
+        {t('Donation_SchoolSelect_Count', {
+          region: t(regionCountKey(selectedRegion)),
+          count: totalCount.toLocaleString(),
+        })}
       </p>
 
       {/* 지역 순위 토글 — Figma 5846:93667. 켜면 그리드를 지역 내 기부액순으로 정렬 */}
@@ -270,17 +273,17 @@ export function SchoolSelectPage() {
         onClick={() => setRegionRank((prev) => !prev)}
         aria-pressed={regionRank}
       >
-        지역 순위
+        {t('Donation_SchoolSelect_RegionRank')}
       </button>
 
       {/* 학교 칩 그리드 — Figma 5659:86855 (7열, 250×120, 행간격 78, 초록 스크롤바) */}
       <div className="school-grid">
         {isLoading ? (
-          <div className="school-grid__msg">불러오는 중...</div>
+          <div className="school-grid__msg">{t('Donation_Common_Loading')}</div>
         ) : isError ? (
-          <div className="school-grid__msg">학교 목록을 불러오지 못했습니다</div>
+          <div className="school-grid__msg">{t('Donation_SchoolSelect_LoadFailed')}</div>
         ) : schools.length === 0 ? (
-          <div className="school-grid__msg">검색 결과가 없습니다</div>
+          <div className="school-grid__msg">{t('Donation_Common_NoResults')}</div>
         ) : (
           schools.map((school) => (
             <button
@@ -289,7 +292,7 @@ export function SchoolSelectPage() {
               className="school-chip"
               onClick={() => openSchool(school)}
             >
-              {toChipLabel(school.name)}
+              {pick(school.nameI18n, toChipLabel(school.name))}
             </button>
           ))
         )}

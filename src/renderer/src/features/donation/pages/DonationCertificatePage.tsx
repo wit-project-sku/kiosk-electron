@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useAppNavigate } from '../hooks/useAppNavigate';
 import { QRCodeSVG } from 'qrcode.react';
-import { ApiError } from '../api/client';
+import { isAlreadySavedError } from '../utils/donationErrors';
 import { AppHeader } from '../components/AppHeader';
 import { FooterBanner } from '../components/FooterBanner';
 import { PageBody } from '../components/layout/PageBody';
@@ -12,19 +12,8 @@ import { useDonationStore } from '../store/donationStore';
 import { useTheme } from '../theme/ThemeContext';
 import heartIllustration from '../assets/donated.webp';
 import './DonationCertificatePage.css';
-
-function isAlreadySavedError(error: unknown) {
-  if (!(error instanceof ApiError)) return false;
-  const message = error.message.toLowerCase();
-  return (
-    error.status === 409 ||
-    error.code === 409 ||
-    message.includes('already') ||
-    message.includes('duplicate') ||
-    message.includes('이미') ||
-    message.includes('중복')
-  );
-}
+import { useDonationText } from '../i18n/useDonationText';
+import { Lines } from '../i18n/Lines';
 
 /** 저장하기 옆 좌향 화살표 (Figma 5706:13081 Frame487) — 테마색 채색 */
 function ArrowLeft({ color }: { color: string }) {
@@ -48,6 +37,7 @@ function ArrowLeft({ color }: { color: string }) {
 }
 
 export function DonationCertificatePage() {
+  const { t, org } = useDonationText();
   const navigate = useAppNavigate();
   const { theme, organizer } = useTheme();
   const queryClient = useQueryClient();
@@ -121,7 +111,7 @@ export function DonationCertificatePage() {
 
   if (!selectedCampaign) return null;
 
-  const displayName = donorName.trim() || '후원자';
+  const displayName = donorName.trim() || t('Donation_Common_DonorDefault');
   const hasPhoto = Boolean(capturedPhotoUrl);
   const photoSrc = capturedPhotoUrl || heartIllustration;
   // Monitor-2 AI still running: wait before letting the user save the certificate
@@ -147,7 +137,7 @@ export function DonationCertificatePage() {
       <AppHeader backStatic />
 
       <div className="cert-body">
-        <p className="cert-caption">귀하의 따뜻한 마음과 의미 있는 기여에 깊은 감사를 전합니다</p>
+        <p className="cert-caption">{t('Donation_Cert_Caption')}</p>
 
         <div
           className={`cert-photo${hasPhoto ? '' : ' cert-photo--illust'}${photoPending ? ' cert-photo--loading' : ''}`}
@@ -159,14 +149,18 @@ export function DonationCertificatePage() {
                 style={{ borderTopColor: theme.primary }}
                 aria-hidden
               />
-              <p>AI 이미지 생성 중입니다...</p>
+              <p>{t('Donation_Cert_AiGenerating')}</p>
             </div>
           ) : (
             <>
               <img src={photoSrc} alt="" loading="lazy" />
               {/* 하단 오버레이 — 주최단체 로고만(이름은 로고에 포함되어 별도 표기 안 함) */}
               <div className="cert-photo__overlay">
-                <img className="cert-photo__logo" src={organizer.logo} alt={organizer.label} />
+                <img
+                  className="cert-photo__logo"
+                  src={organizer.logo}
+                  alt={org(organizer, selectedCampaign)}
+                />
               </div>
             </>
           )}
@@ -181,12 +175,12 @@ export function DonationCertificatePage() {
 
         {submitMutation.isError && !isSaved && (
           <p className="cert-error" role="alert">
-            기부 내역을 저장하지 못했습니다. 다시 시도해 주세요.
+            {t('Donation_Cert_SaveFailed')}
           </p>
         )}
 
         <div className="cert-actions">
-          <div className="cert-qr" aria-label="모바일 증서 QR">
+          <div className="cert-qr" aria-label={t('Donation_Cert_QrLabel')}>
             <QRCodeSVG
               value={qrValue}
               size={143}
@@ -206,7 +200,13 @@ export function DonationCertificatePage() {
             disabled={submitMutation.isPending || photoPending}
             style={{ backgroundColor: theme.primary }}
           >
-            {submitMutation.isPending ? '저장 중...' : photoPending ? '생성 중...' : '저장하기'}
+            {t(
+              submitMutation.isPending
+                ? 'Donation_Common_Saving'
+                : photoPending
+                  ? 'Donation_Common_Generating'
+                  : 'Donation_Common_Save',
+            )}
           </button>
 
           <button
@@ -215,7 +215,7 @@ export function DonationCertificatePage() {
             onClick={handleHistory}
             disabled={submitMutation.isPending || photoPending}
           >
-            기부내역보기
+            {t('Donation_Common_ViewHistory')}
           </button>
         </div>
       </div>
@@ -225,7 +225,7 @@ export function DonationCertificatePage() {
           className="cert-qr-modal"
           role="dialog"
           aria-modal="true"
-          aria-label="모바일 기부증서 QR"
+          aria-label={t('Donation_Cert_QrModalTitle')}
           onClick={() => setQrOpen(false)}
         >
           <div className="cert-qr-modal__card" onClick={(event) => event.stopPropagation()}>
@@ -233,15 +233,13 @@ export function DonationCertificatePage() {
               type="button"
               className="cert-qr-modal__close"
               onClick={() => setQrOpen(false)}
-              aria-label="닫기"
+              aria-label={t('Donation_Common_Close')}
             >
               ✕
             </button>
-            <h3 className="cert-qr-modal__title">모바일 기부증서</h3>
+            <h3 className="cert-qr-modal__title">{t('Donation_Cert_QrModalTitle')}</h3>
             <p className="cert-qr-modal__desc">
-              휴대폰 카메라로 QR 코드를 스캔하면
-              <br />
-              기부증서를 저장할 수 있습니다
+              <Lines text={t('Donation_Cert_QrModalDesc')} />
             </p>
             <div className="cert-qr-modal__qr">
               <QRCodeSVG
