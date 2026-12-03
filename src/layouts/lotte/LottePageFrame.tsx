@@ -12,7 +12,7 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { LotteHeader } from './LotteHeader';
 import { LotteScrollbar } from './LotteScrollbar';
-import { LotteVoiceButton } from './LotteVoiceButton';
+import { LotteSideRail } from './LotteSideRail';
 import { BARRIER_FREE, modeBarVars } from './lowReach';
 import styles from './LottePageFrame.module.css';
 
@@ -136,7 +136,6 @@ export function LottePageFrame({
   const rootRef = useRef<HTMLDivElement>(null);
 
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
   const lang = useLanguageStore((s) => s.currentLanguage) as Lang;
   const barrierFreeTitle = sheetText('BarrierFree_Title', lang, BARRIER_FREE);
   /*
@@ -177,7 +176,6 @@ export function LottePageFrame({
         autoBar && !shifted && !heroSrc ? styles.rootLowReachBar : '',
         heroSrc ? styles.rootLowReachHero : '',
         shifted && lowReachSelfLayout ? styles.rootBodyUnshifted : '',
-        lowReach ? styles.lowReachSideControls : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -226,45 +224,8 @@ export function LottePageFrame({
       {/* The Figma scroll bar for whatever this page scrolls (native bars are hidden below). */}
       <LotteScrollbar rootRef={rootRef} />
 
-      <div className={`${styles.leftNav} ${navDisabled ? styles.leftNavOff : ''}`}>
-        {lotteIconUrl('nav-left') && (
-          <img
-            src={lotteIconUrl('nav-left')}
-            alt=""
-            className={styles.leftNavImg}
-            draggable={false}
-          />
-        )}
-        <button
-          type="button"
-          className={`${styles.leftNavZone} ${styles.leftNavHome}`}
-          onClick={goHome}
-          disabled={navDisabled}
-          aria-label="홈"
-        />
-        <button
-          type="button"
-          className={`${styles.leftNavZone} ${styles.leftNavBack}`}
-          onClick={onBack ?? goHome}
-          disabled={navDisabled}
-          aria-label="뒤로"
-        />
-      </div>
-      {/* ♿ 배리어프리 — the home rail's third button (LotteHome .railA11y), on every page too, so a
-          visitor can turn the low layout on or off wherever they are. Same art and label as home. */}
-      {lotteIconUrl('rail-a11y') && (
-        <button
-          type="button"
-          className={`${styles.a11y} ${lowReach ? styles.voiceOn : ''}`}
-          onClick={toggleLowReach}
-          aria-label="낮은 화면"
-          aria-pressed={lowReach}
-        >
-          <img src={lotteIconUrl('rail-a11y')} alt="" draggable={false} />
-        </button>
-      )}
-      {/* 음성 안내 (화면정의서 2026-11-13): on every page, under ♿ as on the home rail — see lotteVoice.ts. */}
-      <LotteVoiceButton className={styles.voice} onClass={styles.voiceOn} />
+      {/* 홈 · 뒤로 · ♿ · 음성 안내 — the home rail's four, on every page (LotteSideRail). */}
+      <LotteSideRail onHome={goHome} onBack={onBack ?? goHome} disabled={navDisabled} />
 
       {drawBanner && (
         <div

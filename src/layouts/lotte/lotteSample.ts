@@ -225,7 +225,7 @@ export interface LotteSiteInfo {
   /**
    * Figma 홈-W011 (8869:21862, 2026-11-26): the building art becomes a third tile row inside the
    * panel — one 300×300 plate per building, in `buildings` order (`plate` colour, `icon` drawn
-   * `size` square on it). null keeps the art + 건물 단추 (the A-01 home). ♿ always keeps the art.
+   * `size` square on it). null keeps the art + 건물 단추 (the A-01 home). ♿ draws the same tiles in its panel.
    */
   buildingTiles: readonly { icon: string; plate: string; size: number }[] | null;
   /** Full-page home picture, drawn at 70% over white (the same frame). null keeps the flat field. */
