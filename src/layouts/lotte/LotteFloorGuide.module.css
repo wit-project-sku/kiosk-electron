@@ -147,6 +147,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 .floorOn { background: #DC3124; color: #fff; }
+/* A name longer than a floor number (롯데월드's MAGIC in other languages) in the same chip. */
+.floorLong { font-size: 28px; letter-spacing: -1px; }
 
 .chips {
   position: absolute;
@@ -409,7 +411,6 @@
   flex-direction: column;
   gap: 20px;
 }
-.rowNameRow { display: flex; align-items: center; gap: 24px; min-width: 0; }
 .rowName {
   min-width: 0;
   overflow: hidden;
@@ -419,19 +420,6 @@
   font-weight: 700;
   color: #2B2B2B;
 }
-.rowTag {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 20px;
-  border-radius: 30px;
-  background: #FFF1F0;
-  font-size: 32px;
-  font-weight: 600;
-  color: #DC3124;
-}
-.rowDot { width: 14px; height: 14px; border-radius: 50%; background: #DC3124; }
 .rowMeta {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -464,12 +452,14 @@
 }
 .infoTitle,
 .infoSub {
+  /* Two lines before "…" — other languages run longer than the card's Korean. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.infoTitle { font-size: 52px; font-weight: 700; color: #232323; }
-.infoSub { font-size: 38px; font-weight: 400; color: #707070; }
+.infoTitle { font-size: 52px; font-weight: 700; line-height: 1.15; color: #232323; }
+.infoSub { font-size: 38px; font-weight: 400; line-height: 1.25; color: #707070; }
 .infoButton {
   font-family: inherit;
   flex: none;
@@ -489,6 +479,12 @@
   display: flex;
   align-items: center;
   gap: 36px;
+}
+/* Other languages: the legend folds 2 × 2 so the hint beside it keeps room for its words. */
+.legend:not(:lang(ko)) {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 18px 32px;
 }
 .legendItem {
   display: flex;

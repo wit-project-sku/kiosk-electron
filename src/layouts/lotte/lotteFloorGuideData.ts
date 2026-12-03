@@ -224,7 +224,11 @@ interface FloorGuideUi {
   selected: FloorSelection;
   /** Set by the search when nothing matched — the info card says so. */
   missed: string | null;
-  open: (building: LotteFloorBuilding) => void;
+  /**
+   * Start fresh on a building (null = the server's first, the kiosk's own) with a chip on or off —
+   * 건물 상세's 층별안내 opens one building plain, the home's 화장실 opens the kiosk's with 화장실 marked.
+   */
+  open: (building: LotteFloorBuilding | null, category?: string | null) => void;
 }
 
 export const useFloorGuideUi = create<FloorGuideUi>((set) => ({
@@ -233,5 +237,5 @@ export const useFloorGuideUi = create<FloorGuideUi>((set) => ({
   category: null,
   selected: null,
   missed: null,
-  open: (building) => set({ building, floor: null, category: null, selected: null, missed: null }),
+  open: (building, category = null) => set({ building, floor: null, category, selected: null, missed: null }),
 }));

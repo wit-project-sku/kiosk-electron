@@ -54,17 +54,30 @@
   pointer-events: none;
 }
 .lobby { border-radius: 40px; }
-/* The carousel's photo takes the swipe; a new hall fades in. */
-.hall {
+/* The hall carousel: a window the size of the frame's photo box over a track of every hall side
+   by side. The track follows the finger and slides to the next hall (LotteCinemaAbout sets its
+   transform); the page still scrolls up and down through it (pan-y). */
+.hallView {
+  position: absolute;
+  left: 50%;
+  overflow: hidden;
   border-radius: 30px;
-  pointer-events: auto;
   touch-action: pan-y;
   user-select: none;
-  animation: hallIn 0.35s ease-out;
+  cursor: grab;
 }
-@keyframes hallIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.hallView:active { cursor: grabbing; }
+.hallTrack {
+  display: flex;
+  height: 100%;
+  will-change: transform;
+}
+.hallSlide {
+  flex: none;
+  display: block;
+  object-fit: cover;
+  border-radius: 30px;
+  pointer-events: none;
 }
 
 /* ‹ › — the header's back art (hdr-back, 175 drawn at 103), the right one mirrored; y2902. */
