@@ -67,7 +67,7 @@ export function ThemeProvider({
       theme: { ...THEME_COLORS, name: siteTitle },
       category,
       organizer,
-      rootStyle: donationTheme(pathname),
+      rootStyle: donationTheme(organizer, pathname),
     }),
     [siteTitle, category, organizer, pathname],
   );
