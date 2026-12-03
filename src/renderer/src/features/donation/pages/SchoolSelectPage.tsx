@@ -10,8 +10,8 @@ import { VirtualKeyboard } from '../components/VirtualKeyboard';
 import { appendKeyboardInput, removeLastHangul } from '../utils/hangulInput';
 import './SchoolSelectPage.css';
 
-/** 교복 사주기 캠페인 강조색 (Figma 5659:87407 초록) */
-const SCHOOL_ACCENT = '#08b741';
+/** 강조색 — 학교 고르기는 키오스크 테마(계획서 D6), donationTheme 이 정한다. */
+const SCHOOL_ACCENT = 'var(--donation-accent)';
 
 /** 학교 목록은 하루 1회만 갱신 (24시간 캐시 + 마운트 중 24시간마다 재요청). */
 const SCHOOLS_REFETCH_MS = 24 * 60 * 60 * 1000;

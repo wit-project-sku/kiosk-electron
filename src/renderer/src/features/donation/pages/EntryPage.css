@@ -1,269 +1,271 @@
-.entry-page {
-  display: flex;
-  flex-direction: column;
-}
+.donation-root {
+  .entry-page {
+    display: flex;
+    flex-direction: column;
+  }
 
-/* 진입: 헤더/본문이 Figma 좌표(1px=1디자인px)대로 흐르도록 PageBody 기본 패딩·gap 제거 */
-.page-body.entry-page {
-  padding: 0;
-  gap: 0;
-}
+  /* 진입: 헤더/본문이 Figma 좌표(1px=1디자인px)대로 흐르도록 PageBody 기본 패딩·gap 제거 */
+  .page-body.entry-page {
+    padding: 0;
+    gap: 0;
+  }
 
-/* 헤드라인 + 서브 (Figma 5535:18556 헤드라인 80/Bold 한 줄, 5535:18547 서브 55/Medium) */
-/* 헤드라인 영역 — 헤더(pb 80)와 카드(pt 90) 사이에서 상하 여백을 동일하게 맞춤
-   위 여백 = 80(header) + 40 = 120, 아래 여백 = 30 + 90(cards) = 120 */
-.entry-page__hero {
-  padding: 40px 170px 30px;
-  text-align: center;
-}
+  /* 헤드라인 + 서브 (Figma 5535:18556 헤드라인 80/Bold 한 줄, 5535:18547 서브 55/Medium) */
+  /* 헤드라인 영역 — 헤더(pb 80)와 카드(pt 90) 사이에서 상하 여백을 동일하게 맞춤
+     위 여백 = 80(header) + 40 = 120, 아래 여백 = 30 + 90(cards) = 120 */
+  .entry-page__hero {
+    padding: 40px 170px 30px;
+    text-align: center;
+  }
 
-.entry-page__headline {
-  margin: 0;
-  font-size: 80px;
-  font-weight: 700;
-  line-height: normal;
-  white-space: nowrap;
-  color: #000000;
-}
+  .entry-page__headline {
+    margin: 0;
+    font-size: 80px;
+    font-weight: 700;
+    line-height: normal;
+    white-space: nowrap;
+    color: #000000;
+  }
 
-/* 선택 카드 영역 — 각 컬럼 = [메인 카드] + gap + [기부내역 박스] (Figma 5535:21503/21502)
-   메인 카드 854×1064 radius80, 기부내역 854×279 radius78, 둘 사이 gap 42, 컬럼 간격 150, 좌우 156 */
-.entry-page__cards {
-  display: grid;
-  grid-template-columns: 854px 854px;
-  justify-content: center;
-  gap: 150px;
-  padding: 90px 156px 0;
-}
+  /* 선택 카드 영역 — 각 컬럼 = [메인 카드] + gap + [기부내역 박스] (Figma 5535:21503/21502)
+     메인 카드 854×1064 radius80, 기부내역 854×279 radius78, 둘 사이 gap 42, 컬럼 간격 150, 좌우 156 */
+  .entry-page__cards {
+    display: grid;
+    grid-template-columns: 854px 854px;
+    justify-content: center;
+    gap: 150px;
+    padding: 90px 156px 0;
+  }
 
-.entry-col {
-  display: flex;
-  flex-direction: column;
-  gap: 42px;
-}
+  .entry-col {
+    display: flex;
+    flex-direction: column;
+    gap: 42px;
+  }
 
-/* 메인 카드 (Figma 5535:18549/18550): tint 배경, radius 80, 테두리 없음 */
-.entry-card {
-  box-sizing: border-box;
-  width: 854px;
-  height: 1064px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0;
-  padding: 160px 60px 0;
-  border: none;
-  border-radius: 80px;
-  text-align: center;
-  cursor: pointer;
-}
+  /* 메인 카드 (Figma 5535:18549/18550): tint 배경, radius 80, 테두리 없음 */
+  .entry-card {
+    box-sizing: border-box;
+    width: 854px;
+    height: 1064px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 160px 60px 0;
+    border: none;
+    border-radius: 80px;
+    text-align: center;
+    cursor: pointer;
+  }
 
-.entry-card--ngo {
-  background: #e0f6c9;
-}
+  .entry-card--ngo {
+    background: #e0f6c9;
+  }
 
-/* 준비중(비활성) 카드/기부내역 — 색상은 그대로, 클릭만 불가 */
-.entry-card--disabled,
-.entry-history--disabled {
-  cursor: default;
-  pointer-events: none;
-}
+  /* 준비중(비활성) 카드/기부내역 — 색상은 그대로, 클릭만 불가 */
+  .entry-card--disabled,
+  .entry-history--disabled {
+    cursor: default;
+    pointer-events: none;
+  }
 
-.entry-card--school {
-  background: #daedf9;
-}
+  .entry-card--school {
+    background: #daedf9;
+  }
 
-/* 기부내역 보기 박스 (Figma 5535:18569/5707:13651): 카드와 같은 tint, radius 78, 별도 박스 */
-.entry-history {
-  box-sizing: border-box;
-  width: 854px;
-  height: 279px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 78px;
-  font-family: 'Noto Sans', 'Noto Sans KR', sans-serif;
-  font-size: 63px;
-  font-weight: 700;
-  color: #636363;
-  cursor: pointer;
-}
+  /* 기부내역 보기 박스 (Figma 5535:18569/5707:13651): 카드와 같은 tint, radius 78, 별도 박스 */
+  .entry-history {
+    box-sizing: border-box;
+    width: 854px;
+    height: 279px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 78px;
+    font-family: var(--font-sans);
+    font-size: 63px;
+    font-weight: 700;
+    color: #636363;
+    cursor: pointer;
+  }
 
-.entry-history--ngo {
-  background: #e0f6c9;
-}
+  .entry-history--ngo {
+    background: #e0f6c9;
+  }
 
-.entry-history--school {
-  background: #daedf9;
-}
+  .entry-history--school {
+    background: #daedf9;
+  }
 
-/* 아이콘 흰 원 (Figma image289 / ellipse48 ~480) */
-.entry-card__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 480px;
-  height: 480px;
-  border-radius: 999px;
-  background: #ffffff;
-  overflow: hidden;
-}
+  /* 아이콘 흰 원 (Figma image289 / ellipse48 ~480) */
+  .entry-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 480px;
+    height: 480px;
+    border-radius: 999px;
+    background: #ffffff;
+    overflow: hidden;
+  }
 
-.entry-card__icon-img {
-  width: 62%;
-  height: 62%;
-  object-fit: contain;
-}
+  .entry-card__icon-img {
+    width: 62%;
+    height: 62%;
+    object-fit: contain;
+  }
 
-.entry-card__icon-img--school {
-  width: 54%;
-  height: 54%;
-}
+  .entry-card__icon-img--school {
+    width: 54%;
+    height: 54%;
+  }
 
-/* 라벨: Figma 5535:18554/18555 Paperlogy 8 ExtraBold 63 #636363 */
-.entry-card__label {
-  margin-top: 100px;
-  font-family: var(--font-paperlogy, 'Paperlogy'), 'Noto Sans KR', sans-serif;
-  font-size: 63px;
-  font-weight: 700;
-  color: #636363;
-}
+  /* 라벨: Figma 5535:18554/18555 Paperlogy 8 ExtraBold 63 #636363 */
+  .entry-card__label {
+    margin-top: 100px;
+    font-family: var(--font-paperlogy);
+    font-size: 63px;
+    font-weight: 700;
+    color: #636363;
+  }
 
-/* 설명: Figma 5535:18553/18552 Noto Sans Medium 50 #636363 */
-.entry-card__desc {
-  margin-top: 40px;
-  font-size: 50px;
-  font-weight: 500;
-  line-height: 1.35;
-  color: #636363;
-}
+  /* 설명: Figma 5535:18553/18552 Noto Sans Medium 50 #636363 */
+  .entry-card__desc {
+    margin-top: 40px;
+    font-size: 50px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #636363;
+  }
 
-/* featured 배너 (Figma 5896:103080/103081: w1819/h830, radius 45) */
-.entry-page__featured {
-  position: relative;
-  margin: 200px 170px 0;
-  height: 830px;
-  border-radius: 45px;
-  overflow: hidden;
-}
+  /* featured 배너 (Figma 5896:103080/103081: w1819/h830, radius 45) */
+  .entry-page__featured {
+    position: relative;
+    margin: 200px 170px 0;
+    height: 830px;
+    border-radius: 45px;
+    overflow: hidden;
+  }
 
-/* Swiper 컨테이너/슬라이드가 배너 영역을 꽉 채움 */
-.entry-featured-swiper {
-  width: 100%;
-  height: 100%;
-}
+  /* Swiper 컨테이너/슬라이드가 배너 영역을 꽉 채움 */
+  .entry-featured-swiper {
+    width: 100%;
+    height: 100%;
+  }
 
-.entry-featured-slide {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
+  .entry-featured-slide {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
 
-/* 배너 전체를 감싼 클릭 영역(해당 캠페인 상세로 이동) — 슬라이드를 꽉 채우는 리셋 버튼 */
-/* NGO 배너 — NGO(준비중)이라 노출만 하고 클릭은 받지 않는다(색/레이아웃은 그대로) */
-.entry-page__featured-hit {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  color: #fff;
-  text-align: left;
-  cursor: default;
-}
+  /* 배너 전체를 감싼 클릭 영역(해당 캠페인 상세로 이동) — 슬라이드를 꽉 채우는 리셋 버튼 */
+  /* NGO 배너 — NGO(준비중)이라 노출만 하고 클릭은 받지 않는다(색/레이아웃은 그대로) */
+  .entry-page__featured-hit {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #fff;
+    text-align: left;
+    cursor: default;
+  }
 
-.entry-page__featured-bg-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+  .entry-page__featured-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
-/* 좌우 화살표 (Figma 5896:103074/103077 Vector: 23.834×47, 흰 stroke 5, y=391)
-   두 화살표는 같은 에셋이며 오른쪽은 좌우 반전이다(Figma 도 동일). */
-.entry-page__featured-nav {
-  position: absolute;
-  top: 391px;
-  z-index: 10;
-  width: 23.834px;
-  height: 47px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
+  /* 좌우 화살표 (Figma 5896:103074/103077 Vector: 23.834×47, 흰 stroke 5, y=391)
+     두 화살표는 같은 에셋이며 오른쪽은 좌우 반전이다(Figma 도 동일). */
+  .entry-page__featured-nav {
+    position: absolute;
+    top: 391px;
+    z-index: 10;
+    width: 23.834px;
+    height: 47px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
 
-/* 화살표 자체는 시안 크기 그대로 두고, 키오스크 터치 영역만 넓힌다 */
-.entry-page__featured-nav::before {
-  content: '';
-  position: absolute;
-  inset: -40px;
-}
+  /* 화살표 자체는 시안 크기 그대로 두고, 키오스크 터치 영역만 넓힌다 */
+  .entry-page__featured-nav::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+  }
 
-.entry-page__featured-nav--prev {
-  left: 43px;
-}
+  .entry-page__featured-nav--prev {
+    left: 43px;
+  }
 
-.entry-page__featured-nav--next {
-  right: 20.196px;
-  transform: scaleX(-1);
-}
+  .entry-page__featured-nav--next {
+    right: 20.196px;
+    transform: scaleX(-1);
+  }
 
-/* stroke(5px, round cap)가 vector 박스 밖으로 번지는 만큼(-5.32% / -10.49%) 키운 실제 svg 크기 */
-.entry-page__featured-nav-icon {
-  position: absolute;
-  top: -2.5px;
-  left: -2.5px;
-  width: 28.834px;
-  height: 52px;
-}
+  /* stroke(5px, round cap)가 vector 박스 밖으로 번지는 만큼(-5.32% / -10.49%) 키운 실제 svg 크기 */
+  .entry-page__featured-nav-icon {
+    position: absolute;
+    top: -2.5px;
+    left: -2.5px;
+    width: 28.834px;
+    height: 52px;
+  }
 
-/* 하단 → 상단 그라디언트 (Figma: rgba(0,0,0,0.7) → rgba(102,102,102,0)) */
-.entry-page__featured-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(102, 102, 102, 0) 100%);
-  color: #fff;
-}
+  /* 하단 → 상단 그라디언트 (Figma: rgba(0,0,0,0.7) → rgba(102,102,102,0)) */
+  .entry-page__featured-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(102, 102, 102, 0) 100%);
+    color: #fff;
+  }
 
-/* 아이브로우 Figma 5896:103072/103056 Noto Sans Regular 48 #fff (x96 / y477 / h65) */
-.entry-page__featured-eyebrow {
-  position: absolute;
-  left: 96px;
-  top: 477px;
-  margin: 0;
-  font-size: 48px;
-  font-weight: 400;
-  line-height: 65px;
-  color: #ffffff;
-}
+  /* 아이브로우 Figma 5896:103072/103056 Noto Sans Regular 48 #fff (x96 / y477 / h65) */
+  .entry-page__featured-eyebrow {
+    position: absolute;
+    left: 96px;
+    top: 477px;
+    margin: 0;
+    font-size: 48px;
+    font-weight: 400;
+    line-height: 65px;
+    color: #ffffff;
+  }
 
-/* 타이틀 Figma 5896:103071/103055 Noto Sans Bold 80 #bef2ce (x96 / y542 / 2줄 h206) */
-.entry-page__featured-title {
-  position: absolute;
-  left: 96px;
-  top: 542px;
-  margin: 0;
-  font-size: 80px;
-  font-weight: 700;
-  line-height: 103px;
-  color: #bef2ce;
-}
+  /* 타이틀 Figma 5896:103071/103055 Noto Sans Bold 80 #bef2ce (x96 / y542 / 2줄 h206) */
+  .entry-page__featured-title {
+    position: absolute;
+    left: 96px;
+    top: 542px;
+    margin: 0;
+    font-size: 80px;
+    font-weight: 700;
+    line-height: 103px;
+    color: #bef2ce;
+  }
 
-/* 하단 세액공제 안내문 (Figma 5535:18551 Noto Sans Medium 55 #999999, w1951 한 줄) */
-.entry-page__note {
-  margin: 120px 105px 80px;
-  text-align: center;
-  font-size: 55px;
-  font-weight: 500;
-  line-height: normal;
-  white-space: nowrap;
-  color: #999999;
+  /* 하단 세액공제 안내문 (Figma 5535:18551 Noto Sans Medium 55 #999999, w1951 한 줄) */
+  .entry-page__note {
+    margin: 120px 105px 80px;
+    text-align: center;
+    font-size: 55px;
+    font-weight: 500;
+    line-height: normal;
+    white-space: nowrap;
+    color: #999999;
+  }
 }

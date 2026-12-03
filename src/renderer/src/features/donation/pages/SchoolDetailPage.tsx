@@ -10,8 +10,8 @@ import { fetchSchoolById, fetchSchoolsPage } from '../api/schools';
 import { buildSchoolCampaignFromDto } from '../data/schoolCampaign';
 import './SchoolDetailPage.css';
 
-/** 교복 사주기 캠페인 강조색 (Figma 5776:25995 초록) */
-const SCHOOL_ACCENT = '#00a937';
+/** 학교 흐름 강조색(학교 초록 #30B95C) — donationTheme 이 정한다. */
+const SCHOOL_ACCENT = 'var(--donation-accent)';
 
 /** 선택한 사용처에 따라 바뀌는 CTA 부제.
  *  Figma 5776:26007 "기부하기 - 후배들에게 교복을 사줍시다" — 마침표 없음. */

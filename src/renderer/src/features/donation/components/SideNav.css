@@ -1,37 +1,39 @@
-/* Figma 5535:18546: 좌측 가장자리, 세로 중앙 (버튼 85px, 간격 35) */
-.side-nav {
-  position: absolute;
-  left: 30px;
-  top: 2010px;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 35px;
-}
+.donation-root {
+  /* Figma 5535:18546: 좌측 가장자리, 세로 중앙 (버튼 85px, 간격 35) */
+  .side-nav {
+    position: absolute;
+    left: 30px;
+    top: 2010px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+  }
 
-/* 홈/뒤로 — 색상별 실 에셋(원형 포함) */
-.side-nav__home,
-.side-nav__back {
-  width: 85px;
-  height: 85px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: none;
-  cursor: pointer;
-  padding: 0;
-}
+  /* 홈/뒤로 — 색상별 실 에셋(원형 포함) */
+  .side-nav__home,
+  .side-nav__back {
+    width: 85px;
+    height: 85px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+  }
 
-.side-nav__icon-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
+  .side-nav__icon-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
 
-/* 증서 화면: 뒤로 버튼 외형은 유지하고 클릭만 막는다. */
-.side-nav__back--static {
-  pointer-events: none;
-  cursor: default;
+  /* 증서 화면: 뒤로 버튼 외형은 유지하고 클릭만 막는다. */
+  .side-nav__back--static {
+    pointer-events: none;
+    cursor: default;
+  }
 }

@@ -1,9 +1,9 @@
 import type { Campaign, DonationCategory } from '../types';
-import type { LocationTheme } from './locations';
 import savethechildrenLogo from '../assets/logo-savethechildren.png';
 import unicefLogo from '../assets/logo-unicef.png';
 import goodneighborsLogo from '../assets/logo-goodneighbors.png';
 import schoolLogo from '../assets/logo-school.svg';
+import { ORGANIZER_COLORS } from './organizerColors';
 
 /**
  * 기부 캠페인을 주최하는 단체. 선택한 캠페인의 주최단체에 따라 강조색과 로고가
@@ -29,24 +29,21 @@ export const ORGANIZERS: Record<OrganizerId, Organizer> = {
   savethechildren: {
     id: 'savethechildren',
     label: '세이브더칠드런',
-    primary: '#DA291C',
-    secondary: '#E8584E',
+    ...ORGANIZER_COLORS.savethechildren,
     logo: savethechildrenLogo,
     keywords: ['세이브더칠드런', '세이브 더 칠드런', 'save the children', 'savethechildren'],
   },
   unicef: {
     id: 'unicef',
     label: '유니세프',
-    primary: '#009FE3',
-    secondary: '#33B4EC',
+    ...ORGANIZER_COLORS.unicef,
     logo: unicefLogo,
     keywords: ['유니세프', 'unicef'],
   },
   goodneighbors: {
     id: 'goodneighbors',
     label: '굿네이버스',
-    primary: '#89A330',
-    secondary: '#A6BD55',
+    ...ORGANIZER_COLORS.goodneighbors,
     logo: goodneighborsLogo,
     keywords: ['굿네이버스', 'good neighbors', 'goodneighbors'],
   },
@@ -54,8 +51,7 @@ export const ORGANIZERS: Record<OrganizerId, Organizer> = {
     id: 'school',
     // 학교 기부. 현재는 단일 초록 테마이지만, 추후 학교별 테마색으로 확장 가능.
     label: '학교',
-    primary: '#30B95C',
-    secondary: '#5ECA80',
+    ...ORGANIZER_COLORS.school,
     logo: schoolLogo, // image 448 자리표시(예시) — 실제 학교 엠블럼 제공 시 교체
     keywords: ['학교', '장학', 'school'],
   },
@@ -100,22 +96,4 @@ export function resolveOrganizer(campaign: Campaign | null, category: DonationCa
     if (matched) return ORGANIZERS[matched];
   }
   return ORGANIZERS[DEFAULT_NGO_ORGANIZER];
-}
-
-/**
- * 위치 테마의 강조색을 주최단체 색으로 덮어쓴다.
- * (기존 applyCategoryTheme 의 "단체별" 버전 — 색만 바뀌고 배경/텍스트는 위치 테마 유지)
- */
-export function applyOrganizerTheme(base: LocationTheme, organizer: Organizer): LocationTheme {
-  return {
-    ...base,
-    primary: organizer.primary,
-    secondary: organizer.secondary,
-    button: {
-      ...base.button,
-      border: organizer.primary,
-      text: organizer.primary,
-    },
-    card: { ...base.card, border: organizer.primary },
-  };
 }

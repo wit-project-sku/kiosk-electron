@@ -1,350 +1,352 @@
-/* 학교 기부한컷 등록 (Figma 5659:87121 / 5597:41982) */
-.school-register {
-  display: flex;
-  flex-direction: column;
-}
+.donation-root {
+  /* 학교 기부한컷 등록 (Figma 5659:87121 / 5597:41982) */
+  .school-register {
+    display: flex;
+    flex-direction: column;
+  }
 
-.page-body.school-register {
-  padding: 0;
-  gap: 0;
-}
+  .page-body.school-register {
+    padding: 0;
+    gap: 0;
+  }
 
-/* 서브타이틀 — Figma I5597:41985;1233:2178: brown02 */
-.school-register .app-header__subtitle {
-  color: #8b7355;
-}
+  /* 서브타이틀 — Figma I5597:41985;1233:2178: brown02 */
+  .school-register .app-header__subtitle {
+    color: #8b7355;
+  }
 
-/* 카드는 헤더(699) 바로 아래(Figma card top 699) */
-.sr-body {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 170px;
-}
+  /* 카드는 헤더(699) 바로 아래(Figma card top 699) */
+  .sr-body {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 170px;
+  }
 
-/* 기부한컷 받기 카드 — Figma 5597:42001: 1668×658, 초록 테두리 15, radius 80.
-   내부 절대좌표(카드 상단 기준): 제목 top88, 라벨 top258, 입력 top375. */
-.sr-card {
-  box-sizing: border-box;
-  width: 1668px;
-  height: 658px;
-  display: flex;
-  flex-direction: column;
-  padding: 88px 114px 103px 94px;
-  background: #ffffff;
-  border: 15px solid #30b95c;
-  border-radius: 80px;
-}
+  /* 기부한컷 받기 카드 — Figma 5597:42001: 1668×658, 초록 테두리 15, radius 80.
+     내부 절대좌표(카드 상단 기준): 제목 top88, 라벨 top258, 입력 top375. */
+  .sr-card {
+    box-sizing: border-box;
+    width: 1668px;
+    height: 658px;
+    display: flex;
+    flex-direction: column;
+    padding: 88px 114px 103px 94px;
+    background: #ffffff;
+    border: 15px solid var(--donation-accent);
+    border-radius: 80px;
+  }
 
-/* 제목 "기부한컷 받기" — Figma 5597:42002 Medium 68 강조색. top88 → 라벨258 간격 77 */
-.sr-card__title {
-  margin: 0 0 77px;
-  text-align: center;
-  font-size: 68px;
-  font-weight: 500;
-  line-height: 93px;
-}
+  /* 제목 "기부한컷 받기" — Figma 5597:42002 Medium 68 강조색. top88 → 라벨258 간격 77 */
+  .sr-card__title {
+    margin: 0 0 77px;
+    text-align: center;
+    font-size: 68px;
+    font-weight: 500;
+    line-height: 93px;
+  }
 
-/* 졸업연도(423) + 이름/닉네임 — Figma: 간격 46 */
-.sr-fields {
-  display: flex;
-  gap: 46px;
-  align-items: flex-start;
-}
+  /* 졸업연도(423) + 이름/닉네임 — Figma: 간격 46 */
+  .sr-fields {
+    display: flex;
+    gap: 46px;
+    align-items: flex-start;
+  }
 
-/* 라벨 top258 → 입력 top375 간격 45 */
-.sr-field {
-  display: flex;
-  flex-direction: column;
-  gap: 45px;
-}
+  /* 라벨 top258 → 입력 top375 간격 45 */
+  .sr-field {
+    display: flex;
+    flex-direction: column;
+    gap: 45px;
+  }
 
-.sr-field--year {
-  flex: 0 0 423px;
-  position: relative;
-}
+  .sr-field--year {
+    flex: 0 0 423px;
+    position: relative;
+  }
 
-.sr-field--name {
-  flex: 1 1 auto;
-}
+  .sr-field--name {
+    flex: 1 1 auto;
+  }
 
-/* 라벨 — Figma 5597:42005/42006: Regular 60 #636363.
-   입력창보다 28px 안쪽에서 시작(졸업연도 376 vs 셀렉트 348) */
-.sr-field__label {
-  padding-left: 28px;
-  font-size: 60px;
-  font-weight: 400;
-  line-height: 72px;
-  color: #636363;
-}
+  /* 라벨 — Figma 5597:42005/42006: Regular 60 #636363.
+     입력창보다 28px 안쪽에서 시작(졸업연도 376 vs 셀렉트 348) */
+  .sr-field__label {
+    padding-left: 28px;
+    font-size: 60px;
+    font-weight: 400;
+    line-height: 72px;
+    color: #636363;
+  }
 
-/* 졸업연도 셀렉트 — Figma 5597:42004 border5 #e8e8e8, radius 90, 423×180 */
-.sr-select {
-  box-sizing: border-box;
-  width: 423px;
-  height: 180px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 50px;
-  background: #ffffff;
-  border: 5px solid #e8e8e8;
-  border-radius: 90px;
-  cursor: pointer;
-}
+  /* 졸업연도 셀렉트 — Figma 5597:42004 border5 #e8e8e8, radius 90, 423×180 */
+  .sr-select {
+    box-sizing: border-box;
+    width: 423px;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 50px;
+    background: #ffffff;
+    border: 5px solid #e8e8e8;
+    border-radius: 90px;
+    cursor: pointer;
+  }
 
-.sr-select__value {
-  font-size: 60px;
-  color: #636363;
-}
+  .sr-select__value {
+    font-size: 60px;
+    color: #636363;
+  }
 
-.sr-select__arrow {
-  font-size: 68px;
-  line-height: 1;
-}
+  .sr-select__arrow {
+    font-size: 68px;
+    line-height: 1;
+  }
 
-/* 열린 연도 목록 — Figma 5659:87149 흰 박스, radius 90.
-   1980~현재(약 47개)라 스크롤은 필요하되 스크롤바는 숨김(터치 스크롤). */
-.sr-options {
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 0;
-  width: 423px;
-  max-height: 900px;
-  overflow-y: auto;
-  -ms-overflow-style: none; /* IE/Edge */
-  scrollbar-width: none; /* Firefox */
-  margin: 0;
-  padding: 20px 0;
-  list-style: none;
-  background: #ffffff;
-  border: 5px solid #e8e8e8;
-  border-radius: 90px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-  z-index: 40;
-}
+  /* 열린 연도 목록 — Figma 5659:87149 흰 박스, radius 90.
+     1980~현재(약 47개)라 스크롤은 필요하되 스크롤바는 숨김(터치 스크롤). */
+  .sr-options {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    width: 423px;
+    max-height: 900px;
+    overflow-y: auto;
+    -ms-overflow-style: none; /* IE/Edge */
+    scrollbar-width: none; /* Firefox */
+    margin: 0;
+    padding: 20px 0;
+    list-style: none;
+    background: #ffffff;
+    border: 5px solid #e8e8e8;
+    border-radius: 90px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    z-index: 40;
+  }
 
-/* Chromium(키오스크): 스크롤바 숨김 */
-.sr-options::-webkit-scrollbar {
-  display: none;
-}
+  /* Chromium(키오스크): 스크롤바 숨김 */
+  .sr-options::-webkit-scrollbar {
+    display: none;
+  }
 
-.sr-option {
-  width: 100%;
-  height: 130px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: none;
-  background: none;
-  font-size: 60px;
-  font-weight: 400;
-  color: #636363;
-  cursor: pointer;
-}
+  .sr-option {
+    width: 100%;
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 60px;
+    font-weight: 400;
+    color: #636363;
+    cursor: pointer;
+  }
 
-.sr-option.is-selected {
-  font-weight: 700;
-}
+  .sr-option.is-selected {
+    font-weight: 700;
+  }
 
-/* 이름/닉네임 입력 — Figma 5597:42003 border5 #e8e8e8, radius 80, 961×180 */
-.sr-input {
-  box-sizing: border-box;
-  width: 100%;
-  height: 180px;
-  display: flex;
-  align-items: center;
-  padding: 0 60px;
-  background: #ffffff;
-  border: 5px solid #e8e8e8;
-  border-radius: 80px;
-}
+  /* 이름/닉네임 입력 — Figma 5597:42003 border5 #e8e8e8, radius 80, 961×180 */
+  .sr-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    padding: 0 60px;
+    background: #ffffff;
+    border: 5px solid #e8e8e8;
+    border-radius: 80px;
+  }
 
-.sr-input__value {
-  font-size: 70px;
-  font-weight: 700;
-  color: #000000;
-}
+  .sr-input__value {
+    font-size: 70px;
+    font-weight: 700;
+    color: #000000;
+  }
 
-/* 동의 — 카드(하단 1357)→체크(1402) 간격 45, 카드 좌측(≈76)과 정렬 */
-.sr-consent {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  align-self: flex-start;
-  margin: 45px 0 0 76px;
-}
+  /* 동의 — 카드(하단 1357)→체크(1402) 간격 45, 카드 좌측(≈76)과 정렬 */
+  .sr-consent {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    align-self: flex-start;
+    margin: 45px 0 0 76px;
+  }
 
-/* 체크 토글 — [개인보호정책] 링크와 버튼이 중첩되지 않도록 분리 */
-.sr-consent__toggle {
-  display: inline-flex;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
+  /* 체크 토글 — [개인보호정책] 링크와 버튼이 중첩되지 않도록 분리 */
+  .sr-consent__toggle {
+    display: inline-flex;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
 
-/* [개인보호정책] — 눌러서 처리방침 팝업 열기 (밑줄 없음, 행 텍스트와 동일 스타일) */
-.sr-policy-link {
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  font-style: inherit;
-  line-height: inherit;
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
+  /* [개인보호정책] — 눌러서 처리방침 팝업 열기 (밑줄 없음, 행 텍스트와 동일 스타일) */
+  .sr-policy-link {
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    font-style: inherit;
+    line-height: inherit;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
 
-/* 동의 체크 — Figma 5597:42019 88×88 */
-.sr-check {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background: #c5c5c1;
-  color: #ffffff;
-}
+  /* 동의 체크 — Figma 5597:42019 88×88 */
+  .sr-check {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: #c5c5c1;
+    color: #ffffff;
+  }
 
-.sr-consent__text {
-  margin: 0;
-  color: #d0d2d3;
-  font-family: 'Noto Sans', 'Noto Sans KR', sans-serif;
-  font-size: 48px;
-  font-style: normal;
-  font-weight: 700;
-  line-height: normal;
-  white-space: nowrap;
-}
+  .sr-consent__text {
+    margin: 0;
+    color: #d0d2d3;
+    font-family: var(--font-sans);
+    font-size: 48px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    white-space: nowrap;
+  }
 
-/* ── 개인정보 처리방침 팝업 — Figma 5827:170940 ───────────────────────── */
+  /* ── 개인정보 처리방침 팝업 — Figma 5827:170940 ───────────────────────── */
 
-.sr-policy-dim {
-  position: absolute;
-  inset: 0;
-  z-index: 70;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.2);
-}
+  .sr-policy-dim {
+    position: absolute;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.2);
+  }
 
-/* 카드 — Figma 5827:170941: 1820×2574, radius 53.625, 흰 배경 */
-.sr-policy {
-  position: relative;
-  box-sizing: border-box;
-  width: 1820px;
-  height: 2574px;
-  background: #ffffff;
-  border-radius: 53.625px;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
-}
+  /* 카드 — Figma 5827:170941: 1820×2574, radius 53.625, 흰 배경 */
+  .sr-policy {
+    position: relative;
+    box-sizing: border-box;
+    width: 1820px;
+    height: 2574px;
+    background: #ffffff;
+    border-radius: 53.625px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+  }
 
-/* 닫기 — Figma 5827:170943: 125px, 카드 기준 left 1634 / top 78.
-   본문(.sr-policy__body)이 DOM 상 뒤라 그대로 두면 위를 덮어 클릭이 막힌다 → z-index 필수 */
-.sr-policy__close {
-  position: absolute;
-  z-index: 2;
-  top: 78px;
-  left: 1634px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 125px;
-  height: 125px;
-  padding: 0;
-  background: none;
-  border: 4px solid #333333;
-  border-radius: 999px;
-  color: #333333;
-  font-size: 64px;
-  line-height: 1;
-  cursor: pointer;
-}
+  /* 닫기 — Figma 5827:170943: 125px, 카드 기준 left 1634 / top 78.
+     본문(.sr-policy__body)이 DOM 상 뒤라 그대로 두면 위를 덮어 클릭이 막힌다 → z-index 필수 */
+  .sr-policy__close {
+    position: absolute;
+    z-index: 2;
+    top: 78px;
+    left: 1634px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 125px;
+    height: 125px;
+    padding: 0;
+    background: none;
+    border: 4px solid #333333;
+    border-radius: 999px;
+    color: #333333;
+    font-size: 64px;
+    line-height: 1;
+    cursor: pointer;
+  }
 
-/* 본문 — Figma 5827:170942: left 40, top 108, w1740, #333, 자간 -2.36 */
-.sr-policy__body {
-  position: absolute;
-  left: 40px;
-  top: 108px;
-  width: 1740px;
-  /* 카드(2574) 안에서 본문이 넘치면 세로 스크롤 (스크롤바는 숨김 — 터치) */
-  max-height: 2394px;
-  overflow-y: auto;
-  scrollbar-width: none;
-  color: #333333;
-  letter-spacing: -2.36px;
-}
+  /* 본문 — Figma 5827:170942: left 40, top 108, w1740, #333, 자간 -2.36 */
+  .sr-policy__body {
+    position: absolute;
+    left: 40px;
+    top: 108px;
+    width: 1740px;
+    /* 카드(2574) 안에서 본문이 넘치면 세로 스크롤 (스크롤바는 숨김 — 터치) */
+    max-height: 2394px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    color: #333333;
+    letter-spacing: -2.36px;
+  }
 
-.sr-policy__body::-webkit-scrollbar {
-  display: none;
-}
+  .sr-policy__body::-webkit-scrollbar {
+    display: none;
+  }
 
-/* 제목 — SemiBold 60, 자간 -3 */
-.sr-policy__title {
-  margin: 0 0 47px;
-  font-size: 60px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -3px;
-}
+  /* 제목 — SemiBold 60, 자간 -3 */
+  .sr-policy__title {
+    margin: 0 0 47px;
+    font-size: 60px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -3px;
+  }
 
-.sr-policy__section {
-  margin-bottom: 47px;
-}
+  .sr-policy__section {
+    margin-bottom: 47px;
+  }
 
-/* 소제목 — Medium 51 */
-.sr-policy__heading {
-  margin: 0;
-  font-size: 51px;
-  font-weight: 500;
-  line-height: 1.3;
-}
+  /* 소제목 — Medium 51 */
+  .sr-policy__heading {
+    margin: 0;
+    font-size: 51px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
 
-/* 본문 줄 — Regular 47 */
-.sr-policy__line {
-  margin: 0;
-  font-size: 47px;
-  font-weight: 400;
-  line-height: 1.3;
-}
+  /* 본문 줄 — Regular 47 */
+  .sr-policy__line {
+    margin: 0;
+    font-size: 47px;
+    font-weight: 400;
+    line-height: 1.3;
+  }
 
-/* 등록하기 — Figma 5659:96272/96273: 1660×150, radius45, 회색(#999)→완성 시 초록.
-   Figma 는 카드(하단 1357) → 버튼(1610) 간격이 253.
-   동의 체크(45 + 88)를 그 사이에 유지하므로 남는 120 을 버튼 위 여백으로 준다. */
-.sr-submit {
-  width: 1660px;
-  height: 150px;
-  margin-top: 120px;
-  border: none;
-  border-radius: 45px;
-  background: #999999;
-  color: #ffffff;
-  font-size: 63px;
-  font-weight: 700;
-  cursor: pointer;
-}
+  /* 등록하기 — Figma 5659:96272/96273: 1660×150, radius45, 회색(#999)→완성 시 초록.
+     Figma 는 카드(하단 1357) → 버튼(1610) 간격이 253.
+     동의 체크(45 + 88)를 그 사이에 유지하므로 남는 120 을 버튼 위 여백으로 준다. */
+  .sr-submit {
+    width: 1660px;
+    height: 150px;
+    margin-top: 120px;
+    border: none;
+    border-radius: 45px;
+    background: #999999;
+    color: #ffffff;
+    font-size: 63px;
+    font-weight: 700;
+    cursor: pointer;
+  }
 
-.sr-submit:disabled {
-  background: #999999;
-  cursor: default;
-}
+  .sr-submit:disabled {
+    background: #999999;
+    cursor: default;
+  }
 
-/* 키보드 — Figma 5597:42009: 버튼(하단 1760) → 키보드(1892) 간격 132 */
-.sr-keyboard {
-  flex: 0 0 auto;
-  margin-top: 132px;
-}
+  /* 키보드 — Figma 5597:42009: 버튼(하단 1760) → 키보드(1892) 간격 132 */
+  .sr-keyboard {
+    flex: 0 0 auto;
+    margin-top: 132px;
+  }
 
-/* 좌측 홈/뒤로 네비가 키보드 키와 겹치지 않도록 왼쪽 여백(키 없는 영역)으로 이동 */
-.kiosk-content:has(.school-register) .side-nav {
-  left: 8px;
+  /* 좌측 홈/뒤로 네비가 키보드 키와 겹치지 않도록 왼쪽 여백(키 없는 영역)으로 이동 */
+  .kiosk-content:has(.school-register) .side-nav {
+    left: 8px;
+  }
 }
