@@ -282,7 +282,7 @@ function IntroPage({
             src={lotteIconUrl(detail.hero)}
             alt=""
             className={styles.hero}
-            style={{ opacity: detail.heroOpacity }}
+            style={{ opacity: intro.heroOpacity ?? detail.heroOpacity }}
             draggable={false}
           />
           <div className={`${styles.introFade} ${styles[intro.fade]}`} />

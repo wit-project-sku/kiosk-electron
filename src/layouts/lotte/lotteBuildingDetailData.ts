@@ -64,6 +64,8 @@ export interface BuildingIntro {
   /** Page height (the frames run 4248 ~ 4480; the artboard shows 3840 and scrolls). */
   height: number;
   fade: IntroFade;
+  /** The top photo's opacity where the 소개 frame differs from the 상세's (청량리: 0.9 vs 0.94). */
+  heroOpacity?: number;
   /** English display line — set in Prata, which the app does not ship, so it is drawn as the
    *  frame's own render (headlineArt); the text stays as its alt. */
   headline: string;
@@ -327,6 +329,7 @@ const STORE_SECTION_BODY = [
 const CHEONGNYANGNI_INTRO: BuildingIntro = {
   height: 4231,
   fade: 'introFadeCheongnyangni',
+  heroOpacity: 0.9,
   headline: 'Where Every Moment Becomes Extraordinary.',
   headlineArt: 'bldg-intro-title-moment',
   headlineTop: 763,
