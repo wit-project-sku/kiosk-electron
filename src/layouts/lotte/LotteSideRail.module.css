@@ -1,0 +1,75 @@
+/*
+ * The 롯데 left rail (LotteSideRail) — 화면정의서 (2026-11-13): 홈 · 뒤로 at x46 y2040 (nav-left.svg
+ * covers the pair), then ♿ and 음성 안내 one step (120) apart under it — the home rail's order.
+ * Positioned on the 2160 × 3840 artboard, so the parent must be the page's artboard-sized root.
+ */
+.nav {
+  position: absolute;
+  left: 46px;
+  top: 2040px;
+  width: 85px;
+  height: 205px;
+}
+
+.navImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.zone {
+  position: absolute;
+  left: 0;
+  width: 85px;
+  height: 85px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home { top: 0; }
+.back { top: 120px; }
+
+/* disabled — the rail half of the treatment LotteHeader gives 홈/뒤로. Dimmed and dead rather than
+   hidden, for the reason spelled out on LotteHeader's `navDisabled`. */
+.navOff { opacity: 0.3; }
+.navOff .zone { pointer-events: none; }
+
+.btn {
+  position: absolute;
+  left: 46px;
+  width: 85px;
+  height: 85px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn img {
+  display: block;
+  width: 85px;
+  height: 85px;
+  pointer-events: none;
+}
+
+.a11y { top: 2280px; }
+.voice { top: 2400px; }
+
+/* ♿ while the low layout is on, 음성 안내 while voice is on. */
+.on {
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(218, 41, 28, 0.35);
+}
+
+/* Low layout — Figma 6442:105429 (제주 홈 ♿): the rail drops to y2163 and the two buttons follow it,
+   so seated reach matches the home frame. ♿ must stay reachable there — it is the way back out. */
+.nav.low { top: 2163px; }
+.a11y.low { top: 2403px; }
+.voice.low { top: 2523px; }

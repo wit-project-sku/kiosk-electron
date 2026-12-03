@@ -32,8 +32,8 @@
  * resolves against the artboard.
  *
  * The left rail used to stay put at y2043; Figma 6442:105429 (홈 ♿) now draws
- * it at y2163 with ♿ at y2403, and every low-reach page that opts into
- * `.lowReachSideControls` follows those tops.
+ * it at y2163 with ♿ at y2403, and LotteSideRail follows those tops in the low
+ * layout.
  *
  * NORMALISED to 573. 언어선택 states 573/1273 outright, and 573 is the banner's
  * own height, so the header lands flush under it. The 상세 low-reach frames
@@ -191,103 +191,7 @@
   pointer-events: auto;
 }
 
-/* ── Left nav: home / back / accessibility (x50; y2043 / 2163 / 2283) ──
-   Note x=50 here — the home screen draws the same rail at x=29. */
-.leftNav {
-  position: absolute;
-  left: 50px;
-  top: 2043px;
-  width: 85px;
-  height: 205px;
-}
-
-.leftNavImg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.leftNavZone {
-  position: absolute;
-  left: 0;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.leftNavHome { top: 0; }
-.leftNavBack { top: 120px; }
-
-/* navDisabled — the rail half of the treatment LotteHeader gives 홈/뒤로. Dimmed
-   and dead rather than hidden, for the reason spelled out on that prop. */
-.leftNavOff {
-  opacity: 0.3;
-}
-
-.leftNavOff .leftNavZone {
-  pointer-events: none;
-}
-
-/*
- * Barrier-free side controls — Figma 6442:105429 (제주 홈 ♿). Left rail at
- * y2163 (home+back) and ♿ at y2403; right-hand ▲▼ siblings use the same band
- * (2223 / 2428). Every 제주 page that opts into `.lowReachSideControls` shares
- * these tops so seated reach matches the home frame.
- */
-.lowReachSideControls .leftNav {
-  top: 2163px;
-}
-
-.lowReachSideControls .accessibility {
-  top: 2403px;
-}
-
-/* The ♿ toggle. Sits apart from .leftNav because the rail art (nav-left.svg)
-   covers only the home/back pair; this third icon is its own asset in Figma. */
-.accessibility {
-  position: absolute;
-  left: 50px;
-  top: 2283px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.accessibilityImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-/* 음성 안내 — under the ♿ toggle, one rail step (85 + 35) down. */
-.voiceToggle {
-  position: absolute;
-  left: 50px;
-  top: 2403px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.lowReachSideControls .voiceToggle {
-  top: 2523px;
-}
+/* The left rail (홈 · 뒤로 · ♿ · 음성 안내) is LotteSideRail's — see LotteSideRail.module.css. */
 
 /* ── Banner: bottom normally, top in the low-reach variant ── */
 .banner {
@@ -322,32 +226,6 @@
 /* 롯데 시안 A */
 .bgBase { background: #FFF4F3 !important; }
 .topBand { position: absolute; left: 0; top: 0; width: 2160px; height: 24px; background: #DA291C; }
-
-/* ── 화면정의서 (2026-11-13): rail at x46 y2040, then ♿ and 음성 안내 one step (120) apart under it —
-   the home rail's order (홈 · 뒤로 · ♿ · 음성 안내). ── */
-.leftNav { left: 46px; top: 2040px; }
-.a11y,
-.voice {
-  position: absolute;
-  left: 46px;
-  top: 2400px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: default;
-  -webkit-tap-highlight-color: transparent;
-}
-.a11y { top: 2280px; cursor: pointer; }
-.voice { cursor: pointer; }
-.a11y img,
-.voice img { display: block; width: 85px; height: 85px; pointer-events: none; }
-.voiceOn { border-radius: 50%; box-shadow: 0 0 0 6px rgba(218, 41, 28, 0.35); }
-/* Low layout: the rail drops to y2163 (.lowReachSideControls .leftNav), the two buttons follow it.
-   ♿ must stay reachable there — it is the way back out of the low layout. */
-.lowReachSideControls .a11y { top: 2403px; }
-.lowReachSideControls .voice { top: 2523px; }
 
 /* ── ♿ on the pages not yet laid out by hand (see `autoBar` in LottePageFrame) ──
    No bottom banner: the whole page drops by the bar, so the header lands flush under it. */

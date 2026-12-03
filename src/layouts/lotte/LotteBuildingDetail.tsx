@@ -37,6 +37,7 @@ import { useLotteNav } from './lotteNav';
 import { LotteBuilding } from './LotteBuilding';
 import { useVoiceIntro } from '../jeju/voice/intro';
 import { LotteScrollbar } from './LotteScrollbar';
+import { LotteSideRail } from './LotteSideRail';
 import { LotteFloorGuide } from './LotteFloorGuide';
 import { useFloorGuideUi } from './lotteFloorGuideData';
 import { useLotteBuildings } from './lotteLive';
@@ -251,6 +252,7 @@ function DetailPage({
         </div>
       </div>
       <LotteScrollbar rootRef={rootRef} />
+      <LotteSideRail onHome={goHome} onBack={goHome} />
     </div>
   );
 }
@@ -367,6 +369,7 @@ function IntroPage({
         </div>
       </div>
       <LotteScrollbar rootRef={rootRef} />
+      <LotteSideRail onHome={goHome} onBack={onBack} />
     </div>
   );
 }
