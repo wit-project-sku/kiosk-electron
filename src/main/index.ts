@@ -14,11 +14,12 @@ import { optimizer } from '@electron-toolkit/utils';
 import { APP_NAME } from '@shared/constants';
 import { IpcEvents } from '@shared/ipc/channels';
 import { SETUP_ARG } from '@shared/config/kioskSetup';
+import { getKioskLocation } from '@shared/config/kioskLocations';
 import { initLogger, createLogger } from './core/logger';
 import { loadEnvFile } from './core/env';
 import { enforceSingleInstance, suppressEmbedAuthDialog } from './core/security';
-import { applyAppIdentity, appDisplayName } from './core/appIdentity';
-import { applyE2EUserData } from './core/e2e';
+import { applyAppIdentity, appDisplayName, isBetaBuild } from './core/appIdentity';
+import { applyE2EUserData, e2eSkipsPaymentAgent } from './core/e2e';
 import { MEDIA_SCHEME_PRIVILEGES, registerMediaProtocol } from './core/mediaProtocol';
 import {
   APP_RESOURCE_SCHEME_PRIVILEGES,
@@ -27,9 +28,9 @@ import {
 import { PowerScheduleSync } from './core/PowerScheduleSync';
 import { paymentAgentManager } from './core/PaymentAgentManager';
 import { resolvePaymentAgentPlan } from './core/paymentAgentPlan';
+import { paymentTerminalIdFor } from './core/paymentTerminals';
 import { witteriaApiBase } from './core/apiBase';
 import { isOfficePc } from '@shared/config/testRig';
-import { getKioskLocation } from '@shared/config/kioskLocations';
 import { database } from './database/Database';
 import { appPaths } from './core/paths';
 import { kioskConfigStore } from './core/KioskConfigStore';
@@ -40,10 +41,7 @@ import { MAINTENANCE_SHORTCUT, toggleMaintenance } from './windows/maintenance';
 import { languageStore } from './core/LanguageStore';
 import { registerIpcHandlers } from './ipc/registerIpc';
 import type { AppContainer } from './container';
-import {
-  DEFAULT_CLOTHING_OPTIONS,
-  DEFAULT_STYLE_OPTIONS,
-} from '@shared/constants/photoOptions';
+import { DEFAULT_CLOTHING_OPTIONS, DEFAULT_STYLE_OPTIONS } from '@shared/constants/photoOptions';
 
 /** Ensures cached kiosk content exists locally before first paint. */
 // test:seedLocalContent
@@ -130,10 +128,7 @@ if (!hasLock) {
   log.warn('Another instance is already running; exiting.');
 } else {
   // ONE call, every custom scheme — Electron honours only the first.
-  protocol.registerSchemesAsPrivileged([
-    MEDIA_SCHEME_PRIVILEGES,
-    APP_RESOURCE_SCHEME_PRIVILEGES,
-  ]);
+  protocol.registerSchemesAsPrivileged([MEDIA_SCHEME_PRIVILEGES, APP_RESOURCE_SCHEME_PRIVILEGES]);
   void bootstrap();
 }
 
@@ -264,27 +259,38 @@ async function bootstrap(): Promise<void> {
   container.exchange.start();
   container.subtitles.start();
 
-  // Card payment: run the embedded payment agent where this PC is switched to it
-  // (kiosk-config.json "paymentAgent": "embedded" + "paymentTerminalId"; office PCs
-  // only with testRigPayment). Everywhere else the separate payment program keeps
-  // serving 127.0.0.1:8080 as before. The supervisor never spawns while anything
-  // answers on that port, so a PC switched before its old program is removed
-  // cannot end up with two agents on one terminal. See core/paymentAgentPlan.ts.
-  {
-    const cfg = container.kiosk.getConfig();
-    const payment = kioskConfigStore.paymentSettings();
+  // Launch the embedded payment agent ONLY on machines with a physical card
+  // terminal. Decided by the machine's OWN identity, not a preview site: a
+  // stage/venue machine previewing another site has its own terminal (or none),
+  // and an office PC opts in with testRigPayment. Runs as an isolated child
+  // process; best-effort. Where the old pm2 agent still holds 8080 it stands by
+  // and takes over once pm2 is removed (see PaymentAgentManager).
+  if (!setupOnly && !e2eSkipsPaymentAgent()) {
+    const kioskConfig = container.kiosk.getConfig();
+    const ownSite = kioskConfig.identityKioskId ?? kioskConfig.kioskId;
     const plan = resolvePaymentAgentPlan({
-      hasCardTerminal: getKioskLocation(cfg.kioskId).hasCardTerminal,
-      officePc: isOfficePc(cfg.identityKioskId ?? cfg.kioskId),
-      testRigPayment: cfg.testRigPayment === true,
-      mode: payment.mode,
-      terminalId: payment.terminalId,
+      hasCardTerminal: getKioskLocation(ownSite).hasCardTerminal,
+      officePc: isOfficePc(ownSite),
+      testRigPayment: kioskConfig.testRigPayment === true,
     });
     if (plan.run) {
+      // Terminal ID: this site's entry in PAYMENT_TERMINAL_IDS (core/paymentTerminals),
+      // or on a BETA build the shared test terminal; a kiosk-config.json override
+      // on this one machine wins over both.
+      const beta = isBetaBuild();
       log.info('Starting the embedded payment agent');
-      paymentAgent.start({ terminalId: plan.terminalId, centralBaseUrl: witteriaApiBase() });
+      paymentAgent.start(
+        () => {
+          const local = kioskConfigStore.paymentTerminal();
+          return {
+            ...local,
+            terminalId: local.terminalId ?? paymentTerminalIdFor(ownSite, { beta }),
+          };
+        },
+        { centralBaseUrl: witteriaApiBase() },
+      );
     } else {
-      log.info('Embedded payment agent not started', { reason: plan.reason, mode: payment.mode });
+      log.info('Embedded payment agent not started', { reason: plan.reason });
       paymentAgent.skip(plan.reason);
     }
   }
@@ -302,6 +308,9 @@ async function bootstrap(): Promise<void> {
   // `photo:reset`, so a customer who walks away mid-flow would otherwise leave
   // the phase non-idle forever and defer the install indefinitely.
   container.updater.setBusyCheck(() => {
+    // A card payment in flight on the terminal: a restart would kill the agent
+    // mid-transaction (card charged, result never reported back to the site).
+    if (paymentAgent.isBusy()) return true;
     const { phase } = container.photoWorkflow.getState();
     return phase === 'countdown' || phase === 'generating';
   });

@@ -152,6 +152,14 @@ export function paymentSelfTestItem(
         : '8080 을 잡은 프로그램이 응답하지 않음(멈춤) — 재부팅 필요',
     };
   }
+  if (agent.skipReason === 'no-terminal-id') {
+    return {
+      name: 'PAYMENT',
+      result: 'FAIL',
+      message:
+        '내장 결제 프로그램을 켜지 못함 — 이 지점의 단말기 ID 없음(paymentTerminals.ts 또는 provision-payment.ps1)',
+    };
+  }
   if (agent.active) {
     const why = agent.lastError
       ? clip(agent.lastError, 120)
@@ -162,13 +170,6 @@ export function paymentSelfTestItem(
       name: 'PAYMENT',
       result: 'FAIL',
       message: `내장 결제 프로그램(8080)이 응답하지 않음 — ${why}`,
-    };
-  }
-  if (agent.skipReason === 'no-terminal-id') {
-    return {
-      name: 'PAYMENT',
-      result: 'FAIL',
-      message: '내장 결제 프로그램을 켜지 못함 — 단말기 ID(paymentTerminalId) 미설정',
     };
   }
   return {

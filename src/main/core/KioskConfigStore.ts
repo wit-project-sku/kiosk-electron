@@ -6,7 +6,6 @@
  */
 
 import { existsSync } from 'node:fs';
-import { app } from 'electron';
 import Store from 'electron-store';
 import type { KioskConfig } from '@shared/types/kiosk';
 import { DEFAULT_KIOSK_CONFIG } from '@shared/constants';
@@ -15,7 +14,6 @@ import { isOfficePc, isStageApiBase, resolveKioskIdentity } from '@shared/config
 import { setupStateFor, type KioskSetupState, type SetupSiteCode } from '@shared/config/kioskSetup';
 import { witteriaApiBase } from './apiBase';
 import { e2eForcesStageServer } from './e2e';
-import { parsePaymentAgentMode, type PaymentAgentMode } from './paymentAgentPlan';
 import {
   JEJU_ID_SHIFT_FLAG,
   TEST_RIG_ID_SHIFT_FLAG,
@@ -147,6 +145,26 @@ export const kioskConfigStore = {
     };
   },
 
+  /**
+   * This machine's TL-3800 card-terminal settings for the embedded payment agent
+   * (PaymentAgentManager). Per machine because every terminal has its own
+   * 단말기 ID, while the installer's `.env` is the same file on every kiosk.
+   * Written by provision-payment.ps1; main-process only, never sent to the
+   * renderer. Each value is undefined when not provisioned.
+   */
+  paymentTerminal(): { terminalId?: string; port?: string; baudRate?: string } {
+    const s = getStore();
+    const read = (key: string): string | undefined => {
+      const v = s.get(key as never) as unknown;
+      return v == null ? undefined : String(v).trim() || undefined;
+    };
+    return {
+      terminalId: read('paymentTerminalId'),
+      port: read('paymentPort'),
+      baudRate: read('paymentBaudRate'),
+    };
+  },
+
   update(changes: Partial<KioskConfig>): KioskConfig {
     const s = getStore();
     for (const [key, value] of Object.entries(changes)) {
@@ -166,22 +184,5 @@ export const kioskConfigStore = {
    */
   delete(key: keyof KioskConfig): void {
     getStore().delete(key as never);
-  },
-
-  /**
-   * This PC's card-payment settings (main only — never sent to the renderer):
-   * `paymentAgent` ("embedded" runs the agent inside the app, anything else keeps
-   * the separate program) and `paymentTerminalId` (the TL-3800's id). The env's
-   * PAYMENT_TL3800_TERMINAL_ID is a fallback on a DEV run only: the installer's
-   * .env is shared by every kiosk, so one id there would land on every PC.
-   */
-  paymentSettings(): { mode: PaymentAgentMode; terminalId: string | undefined } {
-    const s = getStore();
-    const stored = s.get('paymentTerminalId' as never) as unknown;
-    const terminalId =
-      (typeof stored === 'string' || typeof stored === 'number' ? String(stored).trim() : '') ||
-      (app.isPackaged ? '' : process.env['PAYMENT_TL3800_TERMINAL_ID']?.trim()) ||
-      undefined;
-    return { mode: parsePaymentAgentMode(s.get('paymentAgent' as never)), terminalId };
   },
 };

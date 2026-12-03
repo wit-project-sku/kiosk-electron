@@ -118,7 +118,7 @@ describe('probePaymentAgent', () => {
 
 const status = (over: Partial<PaymentAgentStatus> = {}): PaymentAgentStatus => ({
   active: false,
-  skipReason: 'external-mode',
+  skipReason: 'no-card-terminal',
   running: false,
   restarts: 0,
   lastError: null,
@@ -171,8 +171,8 @@ describe('paymentSelfTestItem', () => {
       '재시작 4회',
     );
     expect(
-      paymentSelfTestItem(down, status({ skipReason: 'no-terminal-id' }), 5).message,
-    ).toContain('단말기 ID(paymentTerminalId) 미설정');
+      paymentSelfTestItem(down, status({ active: true, skipReason: 'no-terminal-id' }), 5).message,
+    ).toContain('이 지점의 단말기 ID 없음');
     expect(paymentSelfTestItem(down, status(), 5).message).toBe(
       '카드 결제 프로그램(8080)이 응답하지 않음 — 외부 결제 프로그램이 꺼져 있음',
     );

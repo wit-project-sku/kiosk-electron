@@ -49,10 +49,22 @@ if (-not $dir) {
 
 $file = Join-Path $dir 'kiosk-config.json'
 if ($ShopId -gt 0) {
-  $json = '{"kioskId":"' + $id + '","shopApiKioskId":' + $ShopId + ',"jejuIdShift202610":true}'
+  $json = '{"kioskId":"' + $id + '","shopApiKioskId":' + $ShopId + ',"jejuIdShift202610":true'
 } else {
-  $json = '{"kioskId":"' + $id + '","jejuIdShift202610":true}'
+  $json = '{"kioskId":"' + $id + '","jejuIdShift202610":true'
 }
+# Keep the card-terminal settings provision-payment.ps1 wrote: this script
+# rewrites the whole file, and losing paymentTerminalId stops the payment agent.
+if (Test-Path $file) {
+  try {
+    $old = [System.IO.File]::ReadAllText($file) | ConvertFrom-Json
+    foreach ($key in @('paymentTerminalId', 'paymentPort', 'paymentBaudRate')) {
+      $v = $old.$key
+      if ($null -ne $v -and "$v" -ne '') { $json += ',"' + $key + '":"' + ("$v" -replace '"', '') + '"' }
+    }
+  } catch { }
+}
+$json += '}'
 
 # WriteAllText = UTF-8 without BOM (a BOM breaks JSON.parse / electron-store).
 [System.IO.File]::WriteAllText($file, $json)

@@ -27,8 +27,10 @@ export function applyE2EUserData(): string | null {
 export const e2eForcesDisplayWindow = (): boolean =>
   isE2E() && process.env['KIOSK_E2E_DISPLAY_WINDOW'] === '1';
 
-/** Skip the real card-terminal agent; tests run a fake one on the loopback instead. */
-export const e2eSkipsPaymentAgent = (): boolean => isE2E();
+/** Skip the real card-terminal agent (tests run a fake one on the loopback), except in
+ *  the spec that exercises the embedded agent itself (KIOSK_E2E_PAYMENT_AGENT=1). */
+export const e2eSkipsPaymentAgent = (): boolean =>
+  isE2E() && process.env['KIOSK_E2E_PAYMENT_AGENT'] !== '1';
 
 /** No detached DevTools window — it would be one more window for the test to sort out. */
 export const e2eSuppressesDevTools = (): boolean => isE2E();

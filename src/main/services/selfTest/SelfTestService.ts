@@ -320,15 +320,15 @@ export class SelfTestService {
 
   /**
    * Venues with a card terminal (and office PCs testing payment): the payment
-   * agent must answer `/health` on 127.0.0.1:8080 — embedded or the separate
-   * program. Retried for ~20 s so an embedded agent that is (re)starting is not
+   * agent must answer `/health` on 127.0.0.1:8080 — built-in, or pm2 during the
+   * migration. Retried for ~20 s so an embedded agent that is (re)starting is not
    * reported as down; the message says which case it is (paymentAgentProbe).
    */
   private async checkPayment(): Promise<SelfTestItem | null> {
     const cfg = this.kiosk.getConfig();
     if (isOfficePc(this.kiosk.identityCode())) {
       if (!cfg.testRigPayment) return null;
-    } else if (!getKioskLocation(cfg.kioskId as KioskId).hasCardTerminal) {
+    } else if (!getKioskLocation((cfg.identityKioskId ?? cfg.kioskId) as KioskId).hasCardTerminal) {
       return null;
     }
     const started = Date.now();

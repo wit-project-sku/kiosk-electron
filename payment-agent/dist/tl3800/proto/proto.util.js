@@ -7,6 +7,7 @@ exports.nowYYYYMMDDhhmmss = nowYYYYMMDDhhmmss;
 exports.bccXor = bccXor;
 exports.toHex = toHex;
 exports.asciiTrim = asciiTrim;
+exports.eucKrTrim = eucKrTrim;
 exports.hexDump = hexDump;
 exports.isPrintableAscii = isPrintableAscii;
 exports.printableOrHex = printableOrHex;
@@ -66,6 +67,20 @@ function toHex(buf) {
 }
 function asciiTrim(buf) {
     return buf.toString('ascii').replace(/\u0000+$/, '').trim();
+}
+let eucKrDecoder;
+function eucKrTrim(buf) {
+    if (eucKrDecoder === undefined) {
+        try {
+            eucKrDecoder = new TextDecoder('euc-kr');
+        }
+        catch {
+            eucKrDecoder = null;
+        }
+    }
+    if (!eucKrDecoder)
+        return asciiTrim(buf);
+    return eucKrDecoder.decode(buf).replace(/\u0000/g, '').trim();
 }
 function hexDump(buf, bytesPerRow = 16) {
     if (!buf || buf.length === 0)
