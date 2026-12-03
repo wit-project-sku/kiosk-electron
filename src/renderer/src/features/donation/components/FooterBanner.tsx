@@ -20,10 +20,14 @@ export function FooterBanner() {
       <div className="footer-banner__photo">
         <img src={bannerPhoto} alt="" className="footer-banner__photo-img" />
       </div>
-      <p className="footer-banner__title">
-        <Lines text={t('Donation_Footer_Title')} />
-      </p>
-      <p className="footer-banner__eyebrow">{t('Donation_Footer_Eyebrow')}</p>
+      {/* One column, centred in the banner: a longer translation adds a line
+          and pushes the sub line down instead of running off the screen. */}
+      <div className="footer-banner__text">
+        <p className="footer-banner__title">
+          <Lines text={t('Donation_Footer_Title')} />
+        </p>
+        <p className="footer-banner__eyebrow">{t('Donation_Footer_Eyebrow')}</p>
+      </div>
     </div>
   );
 }

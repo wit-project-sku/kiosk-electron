@@ -5,11 +5,77 @@
 import { expect, test, type Page } from '@playwright/test';
 import { startFakeApi, type FakeApi } from './support/fake-api';
 import { appWindowErrors, launchKiosk, type Site } from './support/launch';
+import {
+  DONATION_STRINGS,
+  type DonationLang,
+} from '../../src/renderer/src/features/donation/i18n/donationStrings';
 
 /** One site per layout that runs 기부 (제주: 유산본부 — its button set has the tile). */
 const SITES_WITH_DONATION: Site[] = ['W003', 'W004', 'W005', 'W011'];
 
-const ENTRY_TITLE_KO = '기부할 대상을 선택해주세요';
+const LANGS: DonationLang[] = ['ko', 'en', 'ja', 'zh', 'vi', 'th', 'ru', 'id'];
+const entryTitle = (lang: DonationLang): string =>
+  DONATION_STRINGS['Donation_Entry_Subtitle']![lang];
+const ENTRY_TITLE_KO = entryTitle('ko');
+
+/** Switch the kiosk language the way the home picker does (main broadcasts it). */
+async function setLanguage(main: Page, lang: DonationLang): Promise<void> {
+  await main.evaluate(async (l) => {
+    await (
+      window as unknown as { api: { language: { set(l: string): Promise<unknown> } } }
+    ).api.language.set(l);
+  }, lang);
+  await main.waitForTimeout(300);
+}
+
+/**
+ * Text that does not fit its box: elements with their own text whose content is
+ * wider than the box (Review Focus 2). Horizontal scrollers are meant to scroll.
+ */
+async function overflowing(main: Page): Promise<string[]> {
+  return main.evaluate(() => {
+    const out: string[] = [];
+    const root = document.querySelector('.donation-root')?.getBoundingClientRect();
+    const left = root?.left ?? 0;
+    const right = root?.right ?? window.innerWidth;
+    for (const el of document.querySelectorAll<HTMLElement>('.donation-root *')) {
+      if (!el.offsetParent) continue;
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim());
+      if (!own) continue;
+      const cs = getComputedStyle(el);
+      if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') continue;
+      const r = el.getBoundingClientRect();
+      const wider = el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0;
+      // Text running past the edge of what clips it (the screen, or a banner
+      // with overflow hidden). A carousel slide parked wholly outside is waiting,
+      // not cut.
+      let clip = { left, right, top: -Infinity, bottom: Infinity };
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        if (getComputedStyle(p).overflowX !== 'visible') {
+          const pr = p.getBoundingClientRect();
+          clip = {
+            left: Math.max(left, pr.left),
+            right: Math.min(right, pr.right),
+            top: getComputedStyle(p).overflowY === 'visible' ? -Infinity : pr.top,
+            bottom: getComputedStyle(p).overflowY === 'visible' ? Infinity : pr.bottom,
+          };
+          break;
+        }
+      }
+      const inside = r.left < clip.right && r.right > clip.left;
+      const pastEdge =
+        inside &&
+        (r.right > clip.right + 1 ||
+          r.left < clip.left - 1 ||
+          (r.top < clip.bottom &&
+            r.bottom > clip.top &&
+            (r.top < clip.top - 1 || r.bottom > clip.bottom + 1)));
+      if (wider || pastEdge)
+        out.push(`${el.className || el.tagName}: ${el.innerText.slice(0, 40)}`);
+    }
+    return out;
+  });
+}
 
 let api: FakeApi;
 test.beforeAll(async () => {
@@ -20,13 +86,34 @@ test.afterAll(async () => api.close());
 const shown = (page: Page, text: string | RegExp) =>
   page.getByText(text).locator('visible=true').first();
 
+/** The 기부 home tile, whatever the language (its label comes from the sheet). */
+async function openDonationTile(main: Page): Promise<void> {
+  await main
+    .getByRole('button', { name: /^(기부|Donat|寄付|捐|Quyên|บริจาค|Пожертв|Благотвор|Donasi)/ })
+    .locator('visible=true')
+    .first()
+    .click();
+  await expect(main.locator('.donation-root')).toBeVisible();
+}
+
 async function openDonation(main: Page): Promise<void> {
   await main.getByRole('button', { name: /^기부/ }).locator('visible=true').first().click();
   await expect(main.locator('.donation-root')).toBeVisible();
 }
 
 async function donationHome(main: Page): Promise<void> {
-  await main.locator('.donation-root').getByRole('button', { name: '처음으로' }).first().click();
+  const home = DONATION_STRINGS['Donation_Common_Home']!;
+  await main
+    .locator('.donation-root')
+    .getByRole('button', {
+      name: new RegExp(
+        `^(${Object.values(home)
+          .filter((v) => v !== home.screen)
+          .join('|')})$`,
+      ),
+    })
+    .first()
+    .click();
   await expect(main.locator('.donation-root')).toHaveCount(0);
 }
 
@@ -40,10 +127,17 @@ for (const site of SITES_WITH_DONATION) {
       await openDonation(main);
       await expect(shown(main, ENTRY_TITLE_KO)).toBeVisible();
       await main.screenshot({ path: testInfo.outputPath(`${site}-entry.png`) });
+      await donationHome(main);
+
+      // English, chosen at home, is the donation screens' language too (D5).
+      await setLanguage(main, 'en');
+      await openDonationTile(main);
+      await expect(shown(main, entryTitle('en'))).toBeVisible();
 
       await donationHome(main);
+      // Home again, with the language the visitor picked.
       await expect(
-        main.getByRole('button', { name: /^기부/ }).locator('visible=true').first(),
+        main.getByRole('button', { name: 'EN' }).or(main.getByText('EN')).first(),
       ).toBeVisible();
 
       expect(api.unmatched.slice(unmatchedBefore), 'requests without a recorded fixture').toEqual(
@@ -120,6 +214,39 @@ test('the donation font loads offline, with no CSP violation', async () => {
     });
     expect(loaded).toBe(true);
     expect(kiosk.errors.filter((e) => /Content Security Policy|jsdelivr/i.test(e))).toEqual([]);
+  } finally {
+    await kiosk.close();
+  }
+});
+
+// eslint-disable-next-line no-empty-pattern -- Playwright requires the fixture object pattern
+test('fits in every language', async ({}, testInfo) => {
+  const kiosk = await launchKiosk({ site: 'W003', apiBase: api.url });
+  try {
+    const { main } = kiosk;
+    const found: string[] = [];
+    const check = async (lang: DonationLang, screen: string) => {
+      for (const o of await overflowing(main)) found.push(`${lang} ${screen} · ${o}`);
+      await main.screenshot({ path: testInfo.outputPath(`${lang}-${screen}.png`) });
+    };
+    for (const lang of LANGS) {
+      await setLanguage(main, lang);
+      await main.locator('[data-tile], button').locator('visible=true').first().waitFor();
+      await openDonationTile(main);
+      await expect(shown(main, entryTitle(lang))).toBeVisible();
+      await check(lang, 'entry');
+
+      const school = DONATION_STRINGS['Donation_Entry_SchoolLabel']![lang];
+      await main.locator('.donation-root button').filter({ hasText: school }).first().click();
+      await main.locator('.school-chip').first().waitFor();
+      await check(lang, 'school-list');
+
+      await main.locator('.school-chip').first().click();
+      await expect(shown(main, '경복')).toBeVisible();
+      await check(lang, 'school-detail');
+      await donationHome(main);
+    }
+    expect(found).toEqual([]);
   } finally {
     await kiosk.close();
   }

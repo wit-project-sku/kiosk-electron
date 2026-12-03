@@ -47,31 +47,41 @@
     object-fit: cover;
   }
 
-  /* 타이틀 (Figma 5890:101618: x1125 / y120 / Paperlogy 7 Bold 90 #bef2ce, 줄간격 120, 2줄 h240) */
-  .footer-banner__title {
+  /* 문구 칸 (Figma 5890:101618·102988: x1125 부터 오른쪽 끝까지). 원본은 두 줄
+     고정(nowrap)이라 한국어도 끝이 잘렸다 — 칸 안에서 줄을 바꾼다. */
+  .footer-banner__text {
     position: absolute;
     left: 1125px;
-    top: 120px;
+    right: 60px;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  /* 타이틀 (Paperlogy 7 Bold 90 #bef2ce, 줄간격 110) */
+  .footer-banner__title {
     margin: 0;
     font-family: var(--font-paperlogy);
     font-size: 90px;
     font-weight: 700;
-    line-height: 120px;
-    white-space: nowrap;
+    line-height: 110px;
+    word-break: keep-all;
+    overflow-wrap: break-word;
     color: #bef2ce;
   }
 
-  /* 서브 문구 (Figma 5890:102988: x1125 / y375 / Paperlogy 4 Regular 32 #e8e8e8, 자간 1.6) */
+  /* 서브 문구 (Paperlogy 4 Regular 32 #e8e8e8, 자간 1.6) */
   .footer-banner__eyebrow {
-    position: absolute;
-    left: 1125px;
-    top: 375px;
     margin: 0;
     font-family: var(--font-paperlogy);
     font-size: 32px;
     font-weight: 400;
     line-height: 1.1;
     letter-spacing: 1.6px;
+    word-break: keep-all;
     color: #e8e8e8;
   }
 }

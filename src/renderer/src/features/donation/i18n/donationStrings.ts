@@ -1920,14 +1920,14 @@ export const DONATION_STRINGS: Record<string, DonationString> = {
   // ── Footer banner / school promo card ─────────────────────────────────────
   Donation_Footer_Title: {
     screen: 'Footer banner',
-    ko: '키오스크에서 교복 사진을 찍고\n후배들에게 교복을 사 주세요',
-    en: 'Take a uniform photo at the kiosk\nand buy uniforms for juniors',
+    ko: '교복 사진을 찍고\n후배들에게 교복을 선물하세요',
+    en: 'Snap your uniform photo,\ngift juniors a uniform',
     ja: 'キオスクで制服写真を撮って\n後輩に制服を贈ろう',
     zh: '在自助机拍校服照\n为学弟学妹送校服',
-    vi: 'Chụp ảnh đồng phục tại kiosk\nvà tặng đồng phục cho đàn em',
-    th: 'ถ่ายรูปชุดนักเรียนที่ตู้คีออสก์\nแล้วมอบชุดให้รุ่นน้อง',
-    ru: 'Сфотографируйтесь в форме\nи подарите форму младшим',
-    id: 'Foto berseragam di kios\ndan belikan seragam adik kelas',
+    vi: 'Chụp ảnh đồng phục,\ntặng đồng phục đàn em',
+    th: 'ถ่ายรูปชุดนักเรียน\nมอบชุดให้รุ่นน้อง',
+    ru: 'Фото в форме —\nформа младшим',
+    id: 'Foto berseragam,\nhadiahkan seragam adik',
   },
   Donation_Footer_Eyebrow: {
     screen: 'Footer banner',
