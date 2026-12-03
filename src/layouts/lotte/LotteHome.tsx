@@ -226,8 +226,11 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   const storeArt = site.buildings.length === 1;
   const promo = useRotatingBanner(lotteIconUrl('banner-page'));
   const tiles = lowReach ? TILES_LOW : TILES;
-  /** 홈-W011 (8869:21862): buildings as a third tile row instead of the art. ♿ keeps the art. */
+  /** 홈-W011 (8869:21862): buildings as a third tile row instead of the art. */
   const tileHome = !lowReach && !!site.buildingTiles;
+  /** ♿ on such a site: the same building tiles, in the low panel under its icon row (no frame —
+   *  the art + small 건물 단추 it used to keep did not match the home it is the low layout of). */
+  const buildingTiles = site.buildingTiles;
   const homeBg = site.homeBg ? lotteIconUrl(site.homeBg) : undefined;
 
   const [weatherOpen, setWeatherOpen] = useState(false);
@@ -279,7 +282,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   /* The label, not the pill: it is capped at two lines (max-height), so a third line or a word
      wider than its button reads as overflow and the group shrinks. */
   useFitText(buildingsRef, styles.buildingLabel, wide, 0.7, `${lang}|${lowReach}`);
-  useFitText(buildingGridRef, styles.tileText, wide, 0.7, `${lang}|${tileHome}`);
+  useFitText(buildingGridRef, styles.tileText, wide, 0.7, `${lang}|${lowReach}`);
 
   const kioskId = controller.kioskId;
   const titleOf = (screen: string): string =>
@@ -469,10 +472,10 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         ))}
       </div>
 
-      {tileHome && site.buildingTiles ? (
-        <div className={styles.buildingGrid} ref={buildingGridRef}>
+      {buildingTiles ? (
+        <div className={low(styles.buildingGrid, styles.buildingGridLow)} ref={buildingGridRef}>
           {site.buildings.map((b, i) => {
-            const t = site.buildingTiles![i];
+            const t = buildingTiles[i];
             if (!t) return null;
             return (
               <button
@@ -517,7 +520,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         </div>
       )}
       <div ref={buildingsRef}>
-      {!tileHome && site.buildings.map((b, i) => {
+      {!buildingTiles && site.buildings.map((b, i) => {
         const single = site.buildings.length === 1;
         const pos: CSSProperties = single
           ? {

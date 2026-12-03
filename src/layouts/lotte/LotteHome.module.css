@@ -1569,6 +1569,9 @@
   width: 1740px;
   height: 420px;
 }
+/* ♿: the same four tiles in the low panel (150 · 2324, 1860 × 1041), under its icon row — the
+   1740 row centred on the panel, midway between the icon labels (≈2680) and the panel's foot. */
+.buildingGridLow { left: 210px; top: 2800px; }
 .tilePlateBuilding {
   display: flex;
   align-items: center;
