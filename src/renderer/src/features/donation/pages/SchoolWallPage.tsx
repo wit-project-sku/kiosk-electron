@@ -12,6 +12,7 @@ import { useTheme } from '../theme/ThemeContext';
 import { appendKeyboardInput, removeLastHangul } from '../utils/hangulInput';
 import schoolEmblem from '../assets/school-emblem.png';
 import './SchoolWallPage.css';
+import { useDonationText } from '../i18n/useDonationText';
 
 type Filter = 'name' | 'school';
 
@@ -35,6 +36,7 @@ function formatDotDate(isoDate: string): string {
  * GET /api/donations/payment/history (targetType=SCHOOL) 연동.
  */
 export function SchoolWallPage() {
+  const { t, pick } = useDonationText();
   const navigate = useAppNavigate();
   const { theme } = useTheme();
   const selectedCampaign = useDonationStore((s) => s.selectedCampaign);
@@ -99,7 +101,7 @@ export function SchoolWallPage() {
 
   return (
     <PageBody className="school-wall" scroll={false}>
-      <AppHeader title="기부" backTo="/school-certificate" subtitle="함께해주셔서 감사합니다" />
+      <AppHeader backTo="/school-certificate" subtitle={t('Donation_Common_ThanksSubtitle')} />
 
       <div className="sw-body" style={{ ['--sw-accent' as string]: theme.primary }}>
         {/* 필터 탭 — Figma 5659:87298/87305 (검색 줄 위) */}
@@ -110,7 +112,7 @@ export function SchoolWallPage() {
             style={filter === 'name' ? { backgroundColor: theme.primary } : undefined}
             onClick={() => setFilter(filter === 'name' ? null : 'name')}
           >
-            이름으로 찾기
+            {t('Donation_SchoolWall_FilterName')}
           </button>
           <button
             type="button"
@@ -118,7 +120,7 @@ export function SchoolWallPage() {
             style={filter === 'school' ? { backgroundColor: theme.primary } : undefined}
             onClick={() => setFilter(filter === 'school' ? null : 'school')}
           >
-            학교로 찾기
+            {t('Donation_SchoolWall_FilterSchool')}
           </button>
         </div>
 
@@ -146,7 +148,7 @@ export function SchoolWallPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setKeyboardOpen(true)}
                 onClick={() => setKeyboardOpen(true)}
-                placeholder="검색으로 찾아보세요!"
+                placeholder={t('Donation_SchoolWall_SearchPlaceholder')}
               />
               <IconSearch
                 className="sw-search__icon"
@@ -179,8 +181,8 @@ export function SchoolWallPage() {
         </div>
 
         {/* 기부한컷 그리드 */}
-        {isLoading && <p className="sw-empty">불러오는 중...</p>}
-        {isError && <p className="sw-empty">기부 내역을 불러오지 못했습니다</p>}
+        {isLoading && <p className="sw-empty">{t('Donation_Common_Loading')}</p>}
+        {isError && <p className="sw-empty">{t('Donation_Common_HistoryLoadFailed')}</p>}
         {!isLoading && !isError && (
           <div className="sw-grid">
             {/* 카드 탭 → 기부한컷 크게 보기 (선택 항목을 라우터 state 로 전달) */}
@@ -209,7 +211,9 @@ export function SchoolWallPage() {
                       {schoolLogo && (
                         <img className="sw-card__badge" src={schoolLogo} alt="" loading="lazy" />
                       )}
-                      <span className="sw-card__grad">{entry.campaignName}</span>
+                      <span className="sw-card__grad">
+                        {pick(entry.campaignNameI18n, entry.campaignName)}
+                      </span>
                     </span>
                   </span>
                   <span className="sw-card__meta">
@@ -221,7 +225,7 @@ export function SchoolWallPage() {
                 </button>
               );
             })}
-            {entries.length === 0 && <p className="sw-empty">검색 결과가 없습니다</p>}
+            {entries.length === 0 && <p className="sw-empty">{t('Donation_Common_NoResults')}</p>}
           </div>
         )}
 
@@ -232,7 +236,7 @@ export function SchoolWallPage() {
             onClick={() => fetchNextPage()}
             disabled={isFetchingNextPage}
           >
-            {isFetchingNextPage ? '불러오는 중...' : '더 보기'}
+            {t(isFetchingNextPage ? 'Donation_Common_Loading' : 'Donation_Common_LoadMore')}
           </button>
         )}
       </div>
@@ -244,7 +248,7 @@ export function SchoolWallPage() {
           <button
             type="button"
             className="sw-kb-backdrop"
-            aria-label="키보드 닫기"
+            aria-label={t('Donation_Common_KeyboardClose')}
             onClick={() => setKeyboardOpen(false)}
           />
           <div className="sw-keyboard">

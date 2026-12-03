@@ -6,6 +6,7 @@ import { finishDonationFlow, getBackRoute } from '../config/navigation';
 import { IconHomeCircle, IconBackCircle } from './Icon';
 import { formatKioskDate } from '../utils/format';
 import './AppHeader.css';
+import { useDonationText } from '../i18n/useDonationText';
 
 /** 위치 핀 — 조직 primary 색으로 동적 채색 (Figma 제공 SVG) */
 function LocationPin({ color }: { color: string }) {
@@ -52,7 +53,7 @@ interface AppHeaderProps {
  * (홈: 테마색 원 + 흰 집 / 뒤로·핀: 에셋 실루엣을 테마색으로 마스크 틴트)
  */
 export function AppHeader({
-  title = '기부',
+  title,
   subtitle,
   showBack,
   backTo,
@@ -60,6 +61,7 @@ export function AppHeader({
   backStatic = false,
   light = false,
 }: AppHeaderProps) {
+  const { t } = useDonationText();
   const { theme } = useTheme();
   const navigate = useAppNavigate();
   const { pathname } = useLocation();
@@ -93,19 +95,19 @@ export function AppHeader({
           type="button"
           className="app-header__home"
           onClick={handleHome}
-          aria-label="처음으로"
+          aria-label={t('Donation_Common_Home')}
         >
           <IconHomeCircle color={accentColor} className="app-header__icon-img" />
         </button>
         <h1 className="app-header__title" style={light ? { color: '#ffffff' } : undefined}>
-          {title}
+          {title ?? t('Donation_Common_Title')}
         </h1>
         {canBack ? (
           <button
             type="button"
             className={`app-header__back${backStatic ? ' app-header__back--static' : ''}`}
             onClick={backStatic ? undefined : handleBack}
-            aria-label="뒤로"
+            aria-label={t('Donation_Common_Back')}
             aria-disabled={backStatic || undefined}
             tabIndex={backStatic ? -1 : undefined}
           >

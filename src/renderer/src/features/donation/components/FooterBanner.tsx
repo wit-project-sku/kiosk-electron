@@ -1,6 +1,8 @@
 import bannerBg from '../assets/school-banner-bg.webp';
 import bannerPhoto from '../assets/school-banner-photo.png';
 import './FooterBanner.css';
+import { useDonationText } from '../i18n/useDonationText';
+import { Lines } from '../i18n/Lines';
 
 /**
  * 공통 하단 배너 (Figma 5890:102990): 2160×573 풀블리드.
@@ -8,6 +10,7 @@ import './FooterBanner.css';
  * 기존 검정 파트너 바(AppFooter/PartnerBar)를 대체하며, 검정 바가 있던 모든 화면에서 쓴다.
  */
 export function FooterBanner() {
+  const { t } = useDonationText();
   return (
     <div className="footer-banner">
       <div className="footer-banner__bg">
@@ -18,11 +21,9 @@ export function FooterBanner() {
         <img src={bannerPhoto} alt="" className="footer-banner__photo-img" />
       </div>
       <p className="footer-banner__title">
-        키오스크에서 교복 사진찍고
-        <br />
-        후배들에게 교복을 사주세요
+        <Lines text={t('Donation_Footer_Title')} />
       </p>
-      <p className="footer-banner__eyebrow">기부도 하고 우리학교 교복도 입어보세요!</p>
+      <p className="footer-banner__eyebrow">{t('Donation_Footer_Eyebrow')}</p>
     </div>
   );
 }

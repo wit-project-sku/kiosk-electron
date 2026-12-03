@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppNavigate } from '../hooks/useAppNavigate';
-import { ApiError } from '../api/client';
 import {
   buildPaymentRequest,
   cancelPendingPayment,
@@ -14,11 +13,13 @@ import { PageBody } from '../components/layout/PageBody';
 import { useDonationStore } from '../store/donationStore';
 import { useTheme } from '../theme/ThemeContext';
 import { formatCampaignProgressAmounts } from '../utils/campaignProgress';
-import { formatCurrency } from '../utils/format';
 import type { PaymentMethod } from '../types';
 import './PaymentPage.css';
+import { paymentErrorText, splitAroundLogo, useDonationText } from '../i18n/useDonationText';
+import { formatCurrency } from '../utils/format';
 
 export function PaymentPage() {
+  const { t, pick, won, org, lang } = useDonationText();
   const navigate = useAppNavigate();
   const { theme, organizer } = useTheme();
   const { selectedCampaign, amount, setPaymentMethod, setMerchantUid } = useDonationStore();
@@ -67,12 +68,7 @@ export function PaymentPage() {
   const handlePaymentError = (err: unknown) => {
     merchantUidRef.current = null;
     setMerchantUid(null);
-    if (err instanceof ApiError) {
-      const detail = err.errorCode ? ` (${err.errorCode})` : '';
-      setError(`${err.message}${detail}`);
-      return;
-    }
-    setError('결제 처리 중 오류가 발생했습니다');
+    setError(paymentErrorText(err, lang));
   };
 
   const finishPayment = () => {
@@ -96,10 +92,12 @@ export function PaymentPage() {
   if (!selectedCampaign) return null;
 
   const progress = formatCampaignProgressAmounts(selectedCampaign);
+  const orgName = org(organizer, selectedCampaign);
+  const [partnerBefore, partnerAfter] = splitAroundLogo(t('Donation_Common_PartnerLine'));
 
   return (
     <PageBody className="payment-page">
-      <AppHeader subtitle="결제 수단을 선택해주세요" />
+      <AppHeader subtitle={t('Donation_Payment_Subtitle')} />
 
       <div className="payment-page__body">
         <button
@@ -109,16 +107,16 @@ export function PaymentPage() {
           style={{ backgroundColor: theme.primary }}
         >
           <img src="/icons/heart.png" alt="" className="pay-chip__heart" />
-          <span>{selectedCampaign.title}</span>
+          <span>{pick(selectedCampaign.titleI18n, selectedCampaign.title)}</span>
         </button>
 
         {/* 기부 금액 박스 — Figma 5535:18087: 회색 테두리(#e8e8e8), 강조색 아님 */}
         <div className="pay-amount-card">
-          <p className="pay-amount-card__label">기부 금액</p>
-          <p className="pay-amount-card__value">{formatCurrency(amount)}원</p>
+          <p className="pay-amount-card__label">{t('Donation_Common_DonationAmount')}</p>
+          <p className="pay-amount-card__value">{won(amount)}</p>
         </div>
 
-        <h2 className="pay-method-title">카드</h2>
+        <h2 className="pay-method-title">{t('Donation_Common_Card')}</h2>
 
         <button
           type="button"
@@ -132,7 +130,7 @@ export function PaymentPage() {
             className="pay-card__label"
             style={cardSelected ? { color: theme.primary } : undefined}
           >
-            신용/체크카드
+            {t('Donation_Common_CreditDebitCard')}
           </span>
         </button>
 
@@ -149,18 +147,18 @@ export function PaymentPage() {
           disabled={!cardSelected}
           style={cardSelected ? { backgroundColor: theme.primary } : undefined}
         >
-          결제하기
+          {t('Donation_Common_Pay')}
         </button>
 
         <p className="pay-partner">
-          <span>이 캠페인은</span>
-          <img src={organizer.logo} alt={organizer.label} className="pay-partner__logo" />
-          <span>와 함께합니다.</span>
+          <span>{partnerBefore}</span>
+          <img src={organizer.logo} alt={orgName} className="pay-partner__logo" />
+          <span>{partnerAfter}</span>
         </p>
 
         <div className="pay-funding">
           <p className="pay-funding__label" style={{ color: theme.primary }}>
-            모금 현황
+            {t('Donation_Common_FundingStatus')}
           </p>
           <div className="pay-funding__bar">
             <div
@@ -172,7 +170,7 @@ export function PaymentPage() {
             />
           </div>
           <p className="pay-funding__amount" style={{ color: theme.primary }}>
-            {formatCurrency(progress.accumulated)} / {formatCurrency(progress.target)}원
+            {formatCurrency(progress.accumulated)} / {won(progress.target)}
           </p>
         </div>
       </div>

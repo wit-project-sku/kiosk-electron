@@ -4,11 +4,12 @@ import { PageBody } from '../components/layout/PageBody';
 import { AppHeader } from '../components/AppHeader';
 import { FooterBanner } from '../components/FooterBanner';
 import { useDonationStore } from '../store/donationStore';
-import { formatCurrency } from '../utils/format';
 import { getCampaignProgressPercent } from '../utils/campaignProgress';
 import { fetchSchoolById, fetchSchoolsPage } from '../api/schools';
 import { buildSchoolCampaignFromDto } from '../data/schoolCampaign';
 import './SchoolDetailPage.css';
+import { useDonationText } from '../i18n/useDonationText';
+import { formatCurrency } from '../utils/format';
 
 /** 학교 흐름 강조색(학교 초록 #30B95C) — donationTheme 이 정한다. */
 const SCHOOL_ACCENT = 'var(--donation-accent)';
@@ -16,9 +17,9 @@ const SCHOOL_ACCENT = 'var(--donation-accent)';
 /** 선택한 사용처에 따라 바뀌는 CTA 부제.
  *  Figma 5776:26007 "기부하기 - 후배들에게 교복을 사줍시다" — 마침표 없음. */
 const PROGRAM_SUBTITLES: Record<string, string> = {
-  '우수학생 장학금': '후배들의 배움을 응원합시다',
-  '학교 시설 개선': '더 나은 배움터를 만듭시다',
-  '교복 지원': '후배들에게 교복을 사줍시다',
+  Donation_SchoolDetail_ProgramScholarship: 'Donation_SchoolDetail_ProgramScholarshipCta',
+  Donation_SchoolDetail_ProgramFacilities: 'Donation_SchoolDetail_ProgramFacilitiesCta',
+  Donation_SchoolDetail_ProgramUniforms: 'Donation_SchoolDetail_ProgramUniformsCta',
 };
 
 /**
@@ -28,6 +29,7 @@ const PROGRAM_SUBTITLES: Record<string, string> = {
  * 상단 크롬(AppHeader)·하단 배너(FooterBanner)는 공통 컴포넌트 재사용.
  */
 export function SchoolDetailPage() {
+  const { t, pick, won } = useDonationText();
   const navigate = useAppNavigate();
   const { selectedCampaign, setSelectedCampaign, setDonationCategory } = useDonationStore();
   // Figma 기본 선택: 교복 지원(3번째)
@@ -99,7 +101,8 @@ export function SchoolDetailPage() {
   if (!selectedCampaign) return null;
 
   const programs = selectedCampaign.programs.slice(0, 3);
-  const subtitle = PROGRAM_SUBTITLES[programs[selected]?.title ?? ''] ?? '';
+  const subtitleKey = PROGRAM_SUBTITLES[programs[selected]?.titleKey ?? ''];
+  const subtitle = subtitleKey ? t(subtitleKey) : '';
 
   return (
     <PageBody className="school-detail" scroll={false}>
@@ -109,16 +112,16 @@ export function SchoolDetailPage() {
       </div>
 
       <div className="sd-header-overlay">
-        <AppHeader title="후배에게 교복 사주기" light accent={SCHOOL_ACCENT} />
+        <AppHeader title={t('Donation_Common_SchoolCampaignTitle')} light accent={SCHOOL_ACCENT} />
       </div>
 
       <div className="sd-body">
         {/* 학교명 + 모금등수 — Figma 5591:40540 Bold 80 / 5846:90687 Bold 50 테마색 */}
         <div className="sd-title-row">
-          <h2 className="sd-title">{selectedCampaign.title}</h2>
+          <h2 className="sd-title">{pick(selectedCampaign.titleI18n, selectedCampaign.title)}</h2>
           {selectedCampaign.donationRank != null && (
             <span className="sd-rank" style={{ color: SCHOOL_ACCENT }}>
-              모금등수 : {selectedCampaign.donationRank}등
+              {t('Donation_SchoolDetail_Rank', { rank: selectedCampaign.donationRank })}
             </span>
           )}
         </div>
@@ -133,21 +136,32 @@ export function SchoolDetailPage() {
               onClick={() => setSelected(index)}
             >
               <span className="sd-prog__num">{index + 1}</span>
-              <span className="sd-prog__label">{program.title}</span>
+              <span className="sd-prog__label">
+                {program.titleKey ? t(program.titleKey) : pick(program.titleI18n, program.title)}
+              </span>
               {index === selected && (
-                <img className="sd-prog__check" src="/icons/check-green.png" alt="선택됨" />
+                <img
+                  className="sd-prog__check"
+                  src="/icons/check-green.png"
+                  alt={t('Donation_SchoolDetail_Selected')}
+                />
               )}
             </button>
           ))}
         </div>
 
         {/* 소개문 — Figma 5591:40690 Medium 55 #636363 */}
-        <p className="sd-desc">{selectedCampaign.description}</p>
+        <p className="sd-desc">
+          {pick(
+            selectedCampaign.descriptionI18n,
+            selectedCampaign.description || t('Donation_SchoolDetail_DefaultDescription'),
+          )}
+        </p>
 
         {/* 모금 현황 — Figma 5591:40722 흰 박스 + 진행바 */}
         <div className="sd-funding">
           <p className="sd-funding__label" style={{ color: SCHOOL_ACCENT }}>
-            모금 현황
+            {t('Donation_Common_FundingStatus')}
           </p>
           <div className="sd-funding__bar">
             <div
@@ -160,14 +174,16 @@ export function SchoolDetailPage() {
           </div>
           <p className="sd-funding__amount" style={{ color: SCHOOL_ACCENT }}>
             {formatCurrency(selectedCampaign.accumulatedAmount)} /{' '}
-            {formatCurrency(selectedCampaign.targetAmount)}원
+            {won(selectedCampaign.targetAmount)}
           </p>
         </div>
 
         {/* 참여자·수혜자 — Figma 5776:26038 Regular 55 #636363, 중앙 */}
         <p className="sd-stats">
-          기부 참여자 : {selectedCampaign.participantCount ?? 0}명 / 기부 수혜자 :{' '}
-          {selectedCampaign.studentCount ?? 0}명
+          {t('Donation_Common_Stats', {
+            participants: selectedCampaign.participantCount ?? 0,
+            beneficiaries: selectedCampaign.studentCount ?? 0,
+          })}
         </p>
 
         {/* 기부하기 — Figma 5776:26006: 하단 전체폭 버튼(초록, radius45) */}
@@ -177,7 +193,8 @@ export function SchoolDetailPage() {
           style={{ backgroundColor: SCHOOL_ACCENT }}
           onClick={() => navigate('/outfit')}
         >
-          기부하기{subtitle ? ` - ${subtitle}` : ''}
+          {t('Donation_Common_Donate')}
+          {subtitle ? ` - ${subtitle}` : ''}
         </button>
       </div>
 

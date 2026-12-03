@@ -9,10 +9,12 @@ import { useDonationStore } from '../store/donationStore';
 import { useTheme } from '../theme/ThemeContext';
 import { appendKeyboardInput, removeLastHangul } from '../utils/hangulInput';
 import './MessagePage.css';
+import { useDonationText } from '../i18n/useDonationText';
 
 const MAX_DONOR_NAME_LENGTH = 20;
 
 export function MessagePage() {
+  const { t } = useDonationText();
   const navigate = useAppNavigate();
   const { theme } = useTheme();
   const {
@@ -85,16 +87,16 @@ export function MessagePage() {
 
   return (
     <PageBody className="message-page" scroll={false}>
-      <AppHeader subtitle="당신의 마음이 필요한 곳에 전해집니다" />
+      <AppHeader subtitle={t('Donation_Common_HeartDelivered')} />
 
       <div className="msg-body">
         <div className="msg-card" style={{ borderColor: theme.primary }}>
           <h2 className="msg-card__title" style={{ color: theme.primary }}>
-            기부한컷 발급
+            {t('Donation_Common_IssuePhoto')}
           </h2>
 
           <div className="msg-field-group">
-            <span className="msg-field-label">이름/닉네임 :</span>
+            <span className="msg-field-label">{t('Donation_Common_NameLabel')}</span>
             <button type="button" className="msg-field" onClick={() => setActiveField('name')}>
               {donorName && <span className="msg-field__value">{donorName}</span>}
             </button>
@@ -112,9 +114,7 @@ export function MessagePage() {
             <span className={`msg-check${imageConsent ? ' msg-check--on' : ''}`}>
               <IconCheck size={48} />
             </span>
-            <span className="msg-consent__text">
-              서비스 제공을 위해 이용자의 합성된 이미지는 WITH 플랫폼에 저장됩니다.
-            </span>
+            <span className="msg-consent__text">{t('Donation_Message_Consent')}</span>
           </button>
           <div className="msg-buttons">
             <button
@@ -123,7 +123,7 @@ export function MessagePage() {
               onClick={() => goNext(true)}
               disabled={!canProceed}
             >
-              기부증서 바로 발급
+              {t('Donation_Message_IssueNow')}
             </button>
             <button
               type="button"
@@ -132,7 +132,7 @@ export function MessagePage() {
               disabled={!canCapture}
             >
               <IconCamera size={72} aria-hidden />
-              <span>사진 촬영</span>
+              <span>{t('Donation_Message_TakePhoto')}</span>
             </button>
           </div>
         </div>

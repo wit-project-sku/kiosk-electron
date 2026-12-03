@@ -6,10 +6,12 @@ import { useAppNavigate } from '../hooks/useAppNavigate';
 import { useDonationStore } from '../store/donationStore';
 import { useTheme } from '../theme/ThemeContext';
 import { formatCampaignProgressAmounts } from '../utils/campaignProgress';
-import { formatCurrency } from '../utils/format';
 import './AmountPage.css';
+import { splitAroundLogo, useDonationText } from '../i18n/useDonationText';
+import { formatCurrency } from '../utils/format';
 
 export function AmountPage() {
+  const { t, pick, won, org } = useDonationText();
   const navigate = useAppNavigate();
   const { selectedCampaign, setAmount } = useDonationStore();
   const { theme, organizer } = useTheme();
@@ -40,10 +42,12 @@ export function AmountPage() {
   if (!selectedCampaign || !progress) return null;
 
   const hasSelection = selectedIndex != null;
+  const orgName = org(organizer, selectedCampaign);
+  const [partnerBefore, partnerAfter] = splitAroundLogo(t('Donation_Common_PartnerLine'));
 
   return (
     <PageBody className="amount-page">
-      <AppHeader subtitle="기부금을 선택해주세요" />
+      <AppHeader subtitle={t('Donation_Common_SelectAmount')} />
 
       <div className="amount-page__body">
         <button
@@ -53,11 +57,11 @@ export function AmountPage() {
           style={{ backgroundColor: theme.primary }}
         >
           <img src="/icons/heart.png" alt="" className="amount-chip__heart" />
-          <span>{selectedCampaign.title}</span>
+          <span>{pick(selectedCampaign.titleI18n, selectedCampaign.title)}</span>
         </button>
 
         {amountOptions.length === 0 ? (
-          <p className="amount-empty">선택 가능한 기부 금액이 없습니다.</p>
+          <p className="amount-empty">{t('Donation_Amount_Empty')}</p>
         ) : (
           <div className="amount-grid">
             {amountOptions.slice(0, 4).map((option, index) => {
@@ -71,7 +75,7 @@ export function AmountPage() {
                   aria-pressed={active}
                   style={active ? { borderColor: theme.primary, color: theme.primary } : undefined}
                 >
-                  +{formatCurrency(option.amount)}원
+                  +{won(option.amount)}
                 </button>
               );
             })}
@@ -85,18 +89,18 @@ export function AmountPage() {
           disabled={!hasSelection}
           style={hasSelection ? { backgroundColor: theme.primary } : undefined}
         >
-          기부하기
+          {t('Donation_Common_Donate')}
         </button>
 
         <p className="amount-partner">
-          <span>이 캠페인은</span>
-          <img src={organizer.logo} alt={organizer.label} className="amount-partner__logo" />
-          <span>와 함께합니다.</span>
+          <span>{partnerBefore}</span>
+          <img src={organizer.logo} alt={orgName} className="amount-partner__logo" />
+          <span>{partnerAfter}</span>
         </p>
 
         <div className="amount-funding">
           <p className="amount-funding__label" style={{ color: theme.primary }}>
-            모금 현황
+            {t('Donation_Common_FundingStatus')}
           </p>
           <div className="amount-funding__bar">
             <div
@@ -108,7 +112,7 @@ export function AmountPage() {
             />
           </div>
           <p className="amount-funding__amount" style={{ color: theme.primary }}>
-            {formatCurrency(progress.accumulated)} / {formatCurrency(progress.target)}원
+            {formatCurrency(progress.accumulated)} / {won(progress.target)}
           </p>
         </div>
       </div>

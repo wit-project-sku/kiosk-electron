@@ -8,6 +8,7 @@ import type { WallEntry } from '../api/wall';
 import { useSchoolLogoByName } from '../hooks/useSchoolLogo';
 import schoolEmblem from '../assets/school-emblem.png';
 import './SchoolWallDetailPage.css';
+import { useDonationText } from '../i18n/useDonationText';
 
 /** "2026-05-22T…" → "2026.05.22" */
 function formatDotDate(isoDate: string): string {
@@ -25,6 +26,7 @@ function formatDotDate(isoDate: string): string {
  * 선택한 항목은 라우터 state 로 전달받는다(목록에서 이미 불러온 데이터 재사용).
  */
 export function SchoolWallDetailPage() {
+  const { t, pick } = useDonationText();
   const navigate = useAppNavigate();
   const { state } = useLocation();
   const entry = (state as { entry?: WallEntry } | null)?.entry ?? null;
@@ -44,14 +46,18 @@ export function SchoolWallDetailPage() {
 
   return (
     <PageBody className="school-wall-detail" scroll={false}>
-      <AppHeader title="기부" backTo="/school-wall" />
+      <AppHeader backTo="/school-wall" />
 
       <div className="swd-body">
         {/* 기부한컷 카드 — Figma 5843:90593: 1078×1916, radius 38.
             사진 있음 → 사진 / 없음 → 어두운 배경 + 학교 엠블럼 중앙 (벽·증서와 동일 규칙) */}
         <div className={`swd-photo${hasPhoto ? '' : ' swd-photo--empty'}`}>
           {hasPhoto ? (
-            <img className="swd-photo__img" src={entry.photoUrl} alt="기부한컷" />
+            <img
+              className="swd-photo__img"
+              src={entry.photoUrl}
+              alt={t('Donation_Common_PhotoAlt')}
+            />
           ) : (
             <img className="swd-photo__emblem" src={schoolLogo} alt="" />
           )}
@@ -59,7 +65,9 @@ export function SchoolWallDetailPage() {
           {/* 하단 오버레이 — Figma 5843:90594: rgba(0,0,0,.5), h161 */}
           <div className="swd-photo__overlay">
             <img className="swd-photo__badge" src={schoolLogo} alt="" />
-            <span className="swd-photo__caption">{entry.campaignName}</span>
+            <span className="swd-photo__caption">
+              {pick(entry.campaignNameI18n, entry.campaignName)}
+            </span>
           </div>
         </div>
 

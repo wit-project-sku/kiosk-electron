@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTheme } from '../theme/ThemeContext';
-import { ApiError } from '../api/client';
-import { PAYMENT_CONNECTION_CODE, PAYMENT_TIMEOUT_CODE } from '../api/payments';
+import { classifyCardError, type CardErrorKind } from '../utils/donationErrors';
 import cardReader from '../assets/card-reader-illust.png';
 import errComm from '../assets/error-comm.png';
 import errTimeout from '../assets/error-timeout.png';
 import errInsufficient from '../assets/error-insufficient.png';
-import { formatCurrency } from '../utils/format';
 import './PaymentStatusOverlay.css';
+import { useDonationText } from '../i18n/useDonationText';
 
-type ErrorKind = 'comm' | 'timeout' | 'insufficient';
+type ErrorKind = CardErrorKind;
 /** 결제 성공 시엔 팝업에서 완료 화면을 띄우지 않고 바로 다음 페이지로 넘어간다
  *  (완료 화면은 /school-complete · /certificate-prompt 가 담당) → "success" 단계 없음. */
 type Step = 'insert' | 'processing' | 'error';
@@ -23,43 +22,24 @@ interface PaymentStatusOverlayProps {
   onPaymentFailed: (error: unknown) => void;
 }
 
+/** Title/desc are Donation_* keys. */
 const ERROR_META: Record<ErrorKind, { title: string; desc: string; img: string }> = {
   comm: {
-    title: '통신 오류가 발생했습니다',
-    desc: '잠시 후 자동으로 재시도합니다',
+    title: 'Donation_Overlay_CommTitle',
+    desc: 'Donation_Overlay_CommDesc',
     img: errComm,
   },
   timeout: {
-    title: '시간이 초과되었습니다',
-    desc: '처음부터 다시 시도해 주세요',
+    title: 'Donation_Overlay_TimeoutTitle',
+    desc: 'Donation_Overlay_TimeoutDesc',
     img: errTimeout,
   },
   insufficient: {
-    title: '잔액이 부족합니다',
-    desc: '카드 잔액 또는 한도가 부족하여 결제할 수 없습니다',
+    title: 'Donation_Overlay_InsufficientTitle',
+    desc: 'Donation_Overlay_InsufficientDesc',
     img: errInsufficient,
   },
 };
-
-function classifyError(error: unknown): ErrorKind {
-  if (error instanceof ApiError) {
-    if (error.errorCode === PAYMENT_TIMEOUT_CODE) return 'timeout';
-    if (error.errorCode === PAYMENT_CONNECTION_CODE) return 'comm';
-    const code = (error.errorCode || '').toUpperCase();
-    const msg = error.message || '';
-    if (
-      code.includes('BALANCE') ||
-      code.includes('LIMIT') ||
-      msg.includes('잔액') ||
-      msg.includes('한도')
-    )
-      return 'insufficient';
-    if (msg.includes('초과') || msg.includes('시간')) return 'timeout';
-    return 'comm';
-  }
-  if (error instanceof DOMException && error.name === 'AbortError') return 'timeout';
-  return 'comm';
-}
 
 /**
  * Card payment overlay — visual states from the Figma mockups
@@ -75,6 +55,7 @@ export function PaymentStatusOverlay({
   onCancel,
   onPaymentFailed,
 }: PaymentStatusOverlayProps) {
+  const { t, won } = useDonationText();
   const { theme } = useTheme();
   const [step, setStep] = useState<Step>('insert');
   const [errorKind, setErrorKind] = useState<ErrorKind>('comm');
@@ -102,7 +83,7 @@ export function PaymentStatusOverlay({
       } catch (err) {
         if (cancelledRef.current) return;
         window.clearTimeout(toProcessing);
-        setErrorKind(classifyError(err));
+        setErrorKind(classifyCardError(err));
         setStep('error');
         refs.current.onPaymentFailed(err);
       }
@@ -133,8 +114,8 @@ export function PaymentStatusOverlay({
 
   const amountCard = (
     <div className="pso__amount-card">
-      <p className="pso__amount-label">기부 금액</p>
-      <p className="pso__amount-value">{formatCurrency(amount)}원</p>
+      <p className="pso__amount-label">{t('Donation_Common_DonationAmount')}</p>
+      <p className="pso__amount-value">{won(amount)}</p>
     </div>
   );
 
@@ -152,40 +133,46 @@ export function PaymentStatusOverlay({
     >
       <div className={`pso__card${isError ? ' pso__card--error' : ''}`}>
         {!isError && (
-          <span className="pso__timer" style={{ backgroundColor: theme.chrome }}>
-            {timer}초
+          <span className="pso__timer" style={{ backgroundColor: theme.primary }}>
+            {t('Donation_Overlay_Seconds', { n: timer })}
           </span>
         )}
 
         {waiting && (
           <>
             <h2 className="pso__title">
-              {step === 'insert' ? '카드를 넣어주세요' : '결제 진행 중...'}
+              {t(
+                step === 'insert'
+                  ? 'Donation_Overlay_InsertTitle'
+                  : 'Donation_Overlay_ProcessingTitle',
+              )}
             </h2>
             <p className="pso__desc">
-              {step === 'insert'
-                ? '기기 하단에 있는 리더기에 카드를 넣어주세요'
-                : '카드를 빼지 마시고 잠시만 기다려주세요'}
+              {t(
+                step === 'insert'
+                  ? 'Donation_Overlay_InsertDesc'
+                  : 'Donation_Overlay_ProcessingDesc',
+              )}
             </p>
             {amountCard}
             <img className="pso__reader" src={cardReader} alt="" />
             <div className="pso__bar">
-              <div className="pso__bar-fill" style={{ backgroundColor: theme.chrome }} />
+              <div className="pso__bar-fill" style={{ backgroundColor: theme.primary }} />
             </div>
             <button type="button" className="pso__cancel" onClick={handleCancel}>
-              취소
+              {t('Donation_Common_Cancel')}
             </button>
           </>
         )}
 
         {isError && (
           <>
-            <h2 className="pso__title pso__title--error">{ERROR_META[errorKind].title}</h2>
-            <p className="pso__desc">{ERROR_META[errorKind].desc}</p>
+            <h2 className="pso__title pso__title--error">{t(ERROR_META[errorKind].title)}</h2>
+            <p className="pso__desc">{t(ERROR_META[errorKind].desc)}</p>
             {amountCard}
             <img className="pso__error-icon" src={ERROR_META[errorKind].img} alt="" />
             <button type="button" className="pso__retry" onClick={run}>
-              다시 시도
+              {t('Donation_Common_Retry')}
             </button>
           </>
         )}
