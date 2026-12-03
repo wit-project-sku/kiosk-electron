@@ -34,7 +34,7 @@ export interface Box {
 
 /** One photo + copy row of a 소개 page; `flip` puts the copy left of the photo. */
 export interface IntroFeature {
-  /** Absent where the frame has no photo yet (청량리's third row, 2026-12-01). */
+  /** Absent where the frame draws the row without a photo. */
   photo?: string;
   /** Where the frame draws the photo (cropped to fill). */
   box?: Box;
@@ -325,7 +325,7 @@ const STORE_SECTION_BODY = [
   '롯데백화점에서 일상의 새로운 즐거움을 만나보세요.',
 ] as const;
 
-/** 청량리 GUI - W013 · 소개 (21:1728). */
+/** 청량리 GUI - W013 · 소개 (44:8635). */
 const CHEONGNYANGNI_INTRO: BuildingIntro = {
   height: 4231,
   fade: 'introFadeCheongnyangni',
@@ -360,7 +360,9 @@ const CHEONGNYANGNI_INTRO: BuildingIntro = {
       flip: true,
     },
     {
-      // The frame has no photo here yet and repeats the first row's copy (2026-12-01).
+      // The frame repeats the first row's copy here (photo added 2026-12-03, 44:8667).
+      photo: 'bldg-cheongnyangni-intro-3',
+      box: { left: 86, top: 3234, width: 994, height: 661 },
       textX: 1143,
       tops: [3478, 3548, 3650],
       eyebrow: 'SHOPPING & STYLE',
