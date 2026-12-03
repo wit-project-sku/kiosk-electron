@@ -223,38 +223,40 @@ test('the donation font loads offline, with no CSP violation', async () => {
 });
 
 // eslint-disable-next-line no-empty-pattern -- Playwright requires the fixture object pattern
-test('fits in every language', async ({}, testInfo) => {
-  // Eight languages × three screens in one app run (Windows CI is several times slower).
-  test.setTimeout(300_000);
-  const kiosk = await launchKiosk({ site: 'W003', apiBase: api.url });
-  try {
-    const { main } = kiosk;
-    const found: string[] = [];
-    const check = async (lang: DonationLang, screen: string) => {
-      const cut = await overflowing(main);
-      for (const o of cut) found.push(`${lang} ${screen} · ${o}`);
-      // Pictures only of what failed: 24 full-size shots outlast the CI timeout on Windows.
-      if (cut.length) await main.screenshot({ path: testInfo.outputPath(`${lang}-${screen}.png`) });
-    };
-    for (const lang of LANGS) {
+// One app run per language: a single run of all eight slowed to a crawl on some
+// Windows CI runners (clicks of ~10 s each) and ran out of time.
+for (const lang of LANGS) {
+  // eslint-disable-next-line no-empty-pattern -- Playwright requires the fixture object pattern
+  test(`fits in ${lang}`, async ({}, testInfo) => {
+    test.setTimeout(120_000);
+    const kiosk = await launchKiosk({ site: 'W003', apiBase: api.url });
+    try {
+      const { main } = kiosk;
+      const found: string[] = [];
+      const check = async (screen: string) => {
+        const cut = await overflowing(main);
+        for (const o of cut) found.push(`${lang} ${screen} · ${o}`);
+        // Pictures only of what failed: full-size shots are slow on Windows.
+        if (cut.length)
+          await main.screenshot({ path: testInfo.outputPath(`${lang}-${screen}.png`) });
+      };
       await setLanguage(main, lang);
       await main.locator('[data-tile], button').locator('visible=true').first().waitFor();
       await openDonationTile(main);
       await expect(shown(main, entryTitle(lang))).toBeVisible();
-      await check(lang, 'entry');
+      await check('entry');
 
       const school = DONATION_STRINGS['Donation_Entry_SchoolLabel']![lang];
       await main.locator('.donation-root button').filter({ hasText: school }).first().click();
       await main.locator('.school-chip').first().waitFor();
-      await check(lang, 'school-list');
+      await check('school-list');
 
       await main.locator('.school-chip').first().click();
       await expect(shown(main, '경복')).toBeVisible();
-      await check(lang, 'school-detail');
-      await donationHome(main);
+      await check('school-detail');
+      expect(found).toEqual([]);
+    } finally {
+      await kiosk.close();
     }
-    expect(found).toEqual([]);
-  } finally {
-    await kiosk.close();
-  }
-});
+  });
+}
