@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppNavigate } from '../hooks/useAppNavigate';
-import { ApiError } from '../api/client';
 import {
   buildPaymentRequest,
   cancelPendingPayment,
@@ -15,10 +14,11 @@ import { IconHeart } from '../components/Icon';
 import { useDonationStore } from '../store/donationStore';
 import { useTheme } from '../theme/ThemeContext';
 import { formatCampaignProgressAmounts } from '../utils/campaignProgress';
-import { formatCurrency } from '../utils/format';
 import type { PaymentMethod } from '../types';
 import cardImg from '../assets/card-credit.png';
 import './SchoolPaymentPage.css';
+import { paymentErrorText, useDonationText } from '../i18n/useDonationText';
+import { formatCurrency } from '../utils/format';
 
 /**
  * 학교 결제 화면 (Figma 5535:18132).
@@ -27,6 +27,7 @@ import './SchoolPaymentPage.css';
  * 학교 기부 완료(/school-complete)로 이동한다. (NGO 결제와 동일한 실결제 흐름)
  */
 export function SchoolPaymentPage() {
+  const { t, pick, won, lang } = useDonationText();
   const navigate = useAppNavigate();
   const { theme } = useTheme();
   const { selectedCampaign, amount, setPaymentMethod, setMerchantUid } = useDonationStore();
@@ -67,12 +68,7 @@ export function SchoolPaymentPage() {
   const handlePaymentError = (err: unknown) => {
     merchantUidRef.current = null;
     setMerchantUid(null);
-    if (err instanceof ApiError) {
-      const detail = err.errorCode ? ` (${err.errorCode})` : '';
-      setError(`${err.message}${detail}`);
-      return;
-    }
-    setError('결제 처리 중 오류가 발생했습니다');
+    setError(paymentErrorText(err, lang));
   };
 
   const finishPayment = () => {
@@ -98,25 +94,27 @@ export function SchoolPaymentPage() {
 
   return (
     <PageBody className="school-payment" scroll={false}>
-      <AppHeader title="기부" subtitle="기부금을 선택해주세요" backTo="/school-amount" />
+      <AppHeader subtitle={t('Donation_Common_SelectAmount')} backTo="/school-amount" />
 
       <div className="sp-body">
         {/* 학교 배지 — Figma 5535:18139 */}
         <div className="sp-badge" style={{ backgroundColor: theme.primary }}>
           <IconHeart size={68} aria-hidden />
-          <span className="sp-badge__name">{selectedCampaign.title}</span>
+          <span className="sp-badge__name">
+            {pick(selectedCampaign.titleI18n, selectedCampaign.title)}
+          </span>
         </div>
 
         {/* 기부 금액 — Figma 5591:41248 */}
         <div className="sp-amount">
-          <p className="sp-amount__label">기부 금액</p>
+          <p className="sp-amount__label">{t('Donation_Common_DonationAmount')}</p>
           <div className="sp-amount__gap" aria-hidden />
-          <p className="sp-amount__value">{formatCurrency(amount)}원</p>
+          <p className="sp-amount__value">{won(amount)}</p>
         </div>
 
         {/* 결제수단 — Figma 5591:41242/41243 카드(신용/체크) 선택 */}
-        <p className="sp-method-label">카드</p>
-        <p className="sp-method-desc">카드를 넣고 ‘결제하기’를 눌러주세요.</p>
+        <p className="sp-method-label">{t('Donation_Common_Card')}</p>
+        <p className="sp-method-desc">{t('Donation_Payment_CardGuide')}</p>
         <div className="sp-methods">
           <button
             type="button"
@@ -125,7 +123,7 @@ export function SchoolPaymentPage() {
           >
             <img className="sp-method__img" src={cardImg} alt="" />
             <span className="sp-method__name" style={{ color: theme.primary }}>
-              신용/체크카드
+              {t('Donation_Common_CreditDebitCard')}
             </span>
           </button>
         </div>
@@ -147,13 +145,13 @@ export function SchoolPaymentPage() {
           style={{ backgroundColor: theme.primary }}
           onClick={pay}
         >
-          결제하기
+          {t('Donation_Common_Pay')}
         </button>
 
         {/* 모금 현황 — Figma 5591:41256 (실 누적/목표액 기준) */}
         <div className="sp-funding">
           <p className="sp-funding__label" style={{ color: theme.primary }}>
-            모금 현황
+            {t('Donation_Common_FundingStatus')}
           </p>
           <div className="sp-funding__bar">
             <div
@@ -165,14 +163,16 @@ export function SchoolPaymentPage() {
             />
           </div>
           <p className="sp-funding__amount" style={{ color: theme.primary }}>
-            {formatCurrency(progress.accumulated)} / {formatCurrency(progress.target)}원
+            {formatCurrency(progress.accumulated)} / {won(progress.target)}
           </p>
         </div>
 
         {/* 참여자·수혜자 — 모금 현황 카드 바로 아래 (Regular 70 #636363, 중앙) */}
         <p className="sp-stats">
-          기부 참여자 : {selectedCampaign.participantCount ?? 0}명 / 기부 수혜자 :{' '}
-          {selectedCampaign.studentCount ?? 0}명
+          {t('Donation_Common_Stats', {
+            participants: selectedCampaign.participantCount ?? 0,
+            beneficiaries: selectedCampaign.studentCount ?? 0,
+          })}
         </p>
       </div>
 

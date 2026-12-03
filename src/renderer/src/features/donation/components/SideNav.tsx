@@ -10,6 +10,7 @@ import {
 } from '../config/navigation';
 import { IconHomeCircle, IconBackCircle } from './Icon';
 import './SideNav.css';
+import { useDonationText } from '../i18n/useDonationText';
 
 /** 증서 완료/발급 화면 — 뒤로 버튼은 노출하되 클릭 불가(다른 화면과 동일한 외형). */
 const STATIC_BACK_ROUTES = new Set(['/certificate', '/school-certificate', '/certificate-prompt']);
@@ -28,6 +29,7 @@ function isSchoolNavRoute(pathname: string, category: string | null | undefined)
  * 기본은 활성 테마(theme.primary). 교복 사주기 흐름은 #08B741 고정.
  */
 export function SideNav() {
+  const { t } = useDonationText();
   const { theme, category } = useTheme();
   const navigate = useAppNavigate();
   const { pathname } = useLocation();
@@ -49,7 +51,12 @@ export function SideNav() {
 
   return (
     <div className="side-nav">
-      <button type="button" className="side-nav__home" onClick={handleHome} aria-label="처음으로">
+      <button
+        type="button"
+        className="side-nav__home"
+        onClick={handleHome}
+        aria-label={t('Donation_Common_Home')}
+      >
         <IconHomeCircle color={iconColor} className="side-nav__icon-img" />
       </button>
       {showBack && (
@@ -57,7 +64,7 @@ export function SideNav() {
           type="button"
           className={`side-nav__back${backStatic ? ' side-nav__back--static' : ''}`}
           onClick={backStatic ? undefined : handleBack}
-          aria-label="뒤로"
+          aria-label={t('Donation_Common_Back')}
           aria-disabled={backStatic || undefined}
           tabIndex={backStatic ? -1 : undefined}
         >

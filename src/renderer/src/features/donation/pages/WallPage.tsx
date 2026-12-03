@@ -12,11 +12,13 @@ import { useTheme } from '../theme/ThemeContext';
 import { defaultDonationImage } from '../utils/defaultDonationImage';
 import { appendKeyboardInput, removeLastHangul } from '../utils/hangulInput';
 import './WallPage.css';
+import { useDonationText } from '../i18n/useDonationText';
 
 const WALL_PAGE_SIZE = 9;
 const SCROLL_LOAD_THRESHOLD = 240;
 
 export function WallPage() {
+  const { t, pick } = useDonationText();
   const { theme } = useTheme();
   const [search, setSearch] = useState('');
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -70,8 +72,11 @@ export function WallPage() {
           donorName: donorName.trim(),
           amount: amount || 0,
           campaignName: selectedCampaign.title,
+          campaignNameI18n: selectedCampaign.titleI18n,
           targetType: 'CAMPAIGN',
-          paymentMethod: donationType === 'regular' ? '정기 후원' : '일시 후원',
+          paymentMethod: t(
+            donationType === 'regular' ? 'Donation_Wall_Regular' : 'Donation_Wall_OneTime',
+          ),
           donatedAt: new Date().toISOString(),
           timeAgo: 'NOW',
           photoUrl: capturedPhotoUrl ?? undefined,
@@ -115,7 +120,7 @@ export function WallPage() {
 
   return (
     <PageBody className="wall-page" scroll={false} style={themeVars}>
-      <AppHeader subtitle="함께해주셔서 감사합니다" />
+      <AppHeader subtitle={t('Donation_Common_ThanksSubtitle')} />
 
       <div className="wall-body" ref={gridPanelRef} onScroll={handleGridScroll}>
         <div className="wall-search-area" ref={searchRef}>
@@ -126,7 +131,7 @@ export function WallPage() {
             <input
               className="wall-search__input"
               type="text"
-              placeholder="이름으로 검색해보세요!"
+              placeholder={t('Donation_Wall_SearchPlaceholder')}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               onFocus={() => setKeyboardOpen(true)}
@@ -140,9 +145,9 @@ export function WallPage() {
                   event.stopPropagation();
                   setSearch('');
                 }}
-                aria-label="검색어 지우기"
+                aria-label={t('Donation_Wall_ClearAria')}
               >
-                지우기
+                {t('Donation_Wall_Clear')}
               </button>
             )}
             <IconSearch
@@ -164,13 +169,15 @@ export function WallPage() {
           )}
         </div>
 
-        <section className="wall-grid-panel" aria-label="기부자의 벽">
-          {isLoading && <p className="wall-status">불러오는 중...</p>}
+        <section className="wall-grid-panel" aria-label={t('Donation_Wall_WallAria')}>
+          {isLoading && <p className="wall-status">{t('Donation_Common_Loading')}</p>}
           {isError && (
-            <p className="wall-status wall-status--error">기부 내역을 불러오지 못했습니다</p>
+            <p className="wall-status wall-status--error">
+              {t('Donation_Common_HistoryLoadFailed')}
+            </p>
           )}
           {!isLoading && !isError && visibleEntries.length === 0 && (
-            <p className="wall-status">표시할 기부 내역이 없습니다</p>
+            <p className="wall-status">{t('Donation_Wall_Empty')}</p>
           )}
           {!isLoading && !isError && visibleEntries.length > 0 && (
             <>
@@ -180,7 +187,7 @@ export function WallPage() {
                     key={entry.id}
                     donorName={entry.donorName}
                     amount={entry.amount}
-                    campaignName={entry.campaignName}
+                    campaignName={pick(entry.campaignNameI18n, entry.campaignName)}
                     campaignImageUrl={
                       entry.id === 'current'
                         ? (selectedCampaign?.imageUrl ?? defaultDonationImage)
@@ -199,7 +206,7 @@ export function WallPage() {
                   onClick={() => fetchNextPage()}
                   disabled={isFetchingNextPage}
                 >
-                  {isFetchingNextPage ? '불러오는 중...' : '더 보기'}
+                  {t(isFetchingNextPage ? 'Donation_Common_Loading' : 'Donation_Common_LoadMore')}
                 </button>
               )}
             </>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Swiper as SwiperClass } from 'swiper';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay } from 'swiper/modules';
@@ -16,13 +16,16 @@ import bannerArrow from '../assets/banner-arrow.svg';
 import bannerUniformTryon from '../assets/banner-uniform-tryon.webp';
 import bannerSchoolRank from '../assets/banner-school-rank.webp';
 import './EntryPage.css';
+import { useDonationText } from '../i18n/useDonationText';
+import { Lines } from '../i18n/Lines';
 
 /** 하단 featured 캐러셀 슬라이드 (Figma 5896:103080 / 5896:103081)
  *  작은 글씨(eyebrow) 48 Regular #fff, 큰 글씨(title) 80 Bold #bef2ce. */
 interface BannerSlide {
   id: string | number;
-  eyebrow: ReactNode;
-  title: ReactNode;
+  /** Donation_* keys */
+  eyebrow: string;
+  title: string;
   image: string;
 }
 
@@ -31,32 +34,21 @@ const BANNERS: BannerSlide[] = [
   {
     // Figma 5896:103080
     id: 'uniform-tryon',
-    eyebrow: '우리 학교 교복으로 특별한 순간을 만들어보세요',
-    title: (
-      <>
-        우리 학교 교복 입어보고
-        <br />
-        기부한컷과 학교 순위를 확인해보세요
-      </>
-    ),
+    eyebrow: 'Donation_Entry_Banner1Eyebrow',
+    title: 'Donation_Entry_Banner1Title',
     image: bannerUniformTryon,
   },
   {
     // Figma 5896:103081
     id: 'school-rank',
-    eyebrow: '나의 참여가 후배들의 교복 지원으로 이어집니다',
-    title: (
-      <>
-        후배들에게 전달된 나눔의 결과와
-        <br />
-        우리학교 순위를 확인해보세요
-      </>
-    ),
+    eyebrow: 'Donation_Entry_Banner2Eyebrow',
+    title: 'Donation_Entry_Banner2Title',
     image: bannerSchoolRank,
   },
 ];
 
 export function EntryPage() {
+  const { t } = useDonationText();
   const navigate = useAppNavigate();
   const featuredSwiper = useRef<SwiperClass | null>(null);
   const setDonationCategory = useDonationStore((state) => state.setDonationCategory);
@@ -74,10 +66,10 @@ export function EntryPage() {
 
   return (
     <PageBody className="entry-page">
-      <AppHeader subtitle="기부할 대상을 선택해주세요" showBack onBack={exitDonationApp} />
+      <AppHeader subtitle={t('Donation_Entry_Subtitle')} showBack onBack={exitDonationApp} />
 
       <div className="entry-page__hero">
-        <h2 className="entry-page__headline">당신의 따뜻한 마음이 누군가의 희망이 됩니다</h2>
+        <h2 className="entry-page__headline">{t('Donation_Entry_Headline')}</h2>
       </div>
 
       <div className="entry-page__cards">
@@ -92,11 +84,9 @@ export function EntryPage() {
             <span className="entry-card__icon">
               <img src={ngoIcon} alt="" className="entry-card__icon-img" />
             </span>
-            <span className="entry-card__label">NGO(준비중)</span>
+            <span className="entry-card__label">{t('Donation_Entry_NgoLabel')}</span>
             <span className="entry-card__desc">
-              국내외 다양한 단체를 통해
-              <br />
-              도움이 필요한 곳에 기부합니다.
+              <Lines text={t('Donation_Entry_NgoDesc')} />
             </span>
           </button>
           <button
@@ -105,7 +95,7 @@ export function EntryPage() {
             disabled
             aria-disabled="true"
           >
-            기부내역 보기
+            {t('Donation_Common_ViewHistory')}
           </button>
         </div>
 
@@ -122,11 +112,9 @@ export function EntryPage() {
                 className="entry-card__icon-img entry-card__icon-img--school"
               />
             </span>
-            <span className="entry-card__label">교복 주기</span>
+            <span className="entry-card__label">{t('Donation_Entry_SchoolLabel')}</span>
             <span className="entry-card__desc">
-              학교를 통해 우리 주변의
-              <br />
-              이웃을 함께 돕습니다
+              <Lines text={t('Donation_Entry_SchoolDesc')} />
             </span>
           </button>
           <button
@@ -134,7 +122,7 @@ export function EntryPage() {
             className="entry-history entry-history--school"
             onClick={() => navigate('/school-wall')}
           >
-            기부내역 보기
+            {t('Donation_Common_ViewHistory')}
           </button>
         </div>
       </div>
@@ -157,8 +145,10 @@ export function EntryPage() {
               <div className="entry-page__featured-hit">
                 <img src={banner.image} alt="" className="entry-page__featured-bg-img" />
                 <div className="entry-page__featured-overlay">
-                  <p className="entry-page__featured-eyebrow">{banner.eyebrow}</p>
-                  <p className="entry-page__featured-title">{banner.title}</p>
+                  <p className="entry-page__featured-eyebrow">{t(banner.eyebrow)}</p>
+                  <p className="entry-page__featured-title">
+                    <Lines text={t(banner.title)} />
+                  </p>
                 </div>
               </div>
             </SwiperSlide>
@@ -168,7 +158,7 @@ export function EntryPage() {
           type="button"
           className="entry-page__featured-nav entry-page__featured-nav--prev"
           onClick={() => featuredSwiper.current?.slidePrev()}
-          aria-label="이전 배너"
+          aria-label={t('Donation_Entry_PrevBanner')}
         >
           <img src={bannerArrow} alt="" className="entry-page__featured-nav-icon" />
         </button>
@@ -176,13 +166,13 @@ export function EntryPage() {
           type="button"
           className="entry-page__featured-nav entry-page__featured-nav--next"
           onClick={() => featuredSwiper.current?.slideNext()}
-          aria-label="다음 배너"
+          aria-label={t('Donation_Entry_NextBanner')}
         >
           <img src={bannerArrow} alt="" className="entry-page__featured-nav-icon" />
         </button>
       </div>
 
-      <p className="entry-page__note">우리가 함께하지 않으면 아무것도 바뀌지 않습니다.</p>
+      <p className="entry-page__note">{t('Donation_Common_Note')}</p>
     </PageBody>
   );
 }

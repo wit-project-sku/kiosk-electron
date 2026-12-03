@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { IconDelete, IconGlobe, IconShift } from './Icon';
 import './VirtualKeyboard.css';
+import { useDonationText } from '../i18n/useDonationText';
 
 type KeyboardLayout = 'korean' | 'english';
 
@@ -19,7 +20,9 @@ interface VirtualKeyboardProps {
 }
 
 export function VirtualKeyboard({ onKeyPress, onBackspace, onSpace }: VirtualKeyboardProps) {
-  const [layout, setLayout] = useState<KeyboardLayout>('korean');
+  const { t, lang } = useDonationText();
+  // Hangul for a Korean visitor, the English layout for everyone else.
+  const [layout, setLayout] = useState<KeyboardLayout>(lang === 'ko' ? 'korean' : 'english');
   const [shift, setShift] = useState(false);
 
   const toggleLayout = () => {
@@ -62,7 +65,7 @@ export function VirtualKeyboard({ onKeyPress, onBackspace, onSpace }: VirtualKey
           type="button"
           className="virtual-keyboard__key virtual-keyboard__key--special virtual-keyboard__key--backspace"
           onClick={onBackspace}
-          aria-label="삭제"
+          aria-label={t('Donation_Keyboard_Delete')}
         >
           <IconDelete size={72} strokeWidth={2.4} />
         </button>
@@ -96,7 +99,7 @@ export function VirtualKeyboard({ onKeyPress, onBackspace, onSpace }: VirtualKey
           type="button"
           className="virtual-keyboard__key virtual-keyboard__key--return"
           onClick={() => onKeyPress('\n')}
-          aria-label="줄바꿈"
+          aria-label={t('Donation_Keyboard_Enter')}
         >
           ↵
         </button>
@@ -107,7 +110,9 @@ export function VirtualKeyboard({ onKeyPress, onBackspace, onSpace }: VirtualKey
           type="button"
           className={`virtual-keyboard__key virtual-keyboard__key--special${layout === 'english' && shift ? ' virtual-keyboard__key--active' : ''}`}
           onClick={() => layout === 'english' && setShift((current) => !current)}
-          aria-label={layout === 'english' ? '대소문자 전환' : '자판 전환'}
+          aria-label={t(
+            layout === 'english' ? 'Donation_Keyboard_Shift' : 'Donation_Keyboard_ShiftKorean',
+          )}
           aria-pressed={layout === 'english' ? shift : undefined}
         >
           <IconShift size={68} strokeWidth={2.4} />
@@ -129,7 +134,9 @@ export function VirtualKeyboard({ onKeyPress, onBackspace, onSpace }: VirtualKey
           type="button"
           className={`virtual-keyboard__key virtual-keyboard__key--globe${layout === 'english' ? ' virtual-keyboard__key--active' : ''}`}
           onClick={toggleLayout}
-          aria-label={layout === 'korean' ? '영문 자판으로 전환' : '한글 자판으로 전환'}
+          aria-label={t(
+            layout === 'korean' ? 'Donation_Keyboard_ToEnglish' : 'Donation_Keyboard_ToKorean',
+          )}
           aria-pressed={layout === 'english'}
         >
           <IconGlobe size={72} strokeWidth={2.4} />

@@ -9,12 +9,13 @@ import { useDonationStore } from '../store/donationStore';
 import { useTheme } from '../theme/ThemeContext';
 import { finishDonationFlow } from '../config/navigation';
 import { getKioskBridge } from '../utils/kioskBridge';
-import { formatCurrency } from '../utils/format';
 import { uploadPhotoBooth } from '../api/photoBooth';
 import { dataUrlToPhoto } from '../utils/photoBlob';
 import { buildMobileCertificateUrl } from '../utils/mobileCertificateUrl';
 import { getCampaignProgressPercent } from '../utils/campaignProgress';
 import './SchoolCompletePage.css';
+import { useDonationText } from '../i18n/useDonationText';
+import { formatCurrency } from '../utils/format';
 
 /** YYYY-MM-DD — 모바일 증서 URL 의 d 파라미터 형식 (SchoolCertificatePage 와 동일) */
 function formatIsoDate(date: Date): string {
@@ -29,6 +30,7 @@ function formatIsoDate(date: Date): string {
  * 결제 성공 후 진입 — 결제 완료 안내 + 기부 금액 + 기부증서 발급 / 종료 선택.
  */
 export function SchoolCompletePage() {
+  const { t, pick, won } = useDonationText();
   const navigate = useAppNavigate();
   const { theme } = useTheme();
   const { selectedCampaign, amount, resetSession, capturedPhotoUrl, photoStatus } =
@@ -74,7 +76,7 @@ export function SchoolCompletePage() {
         setPhotoBoothUrl(url);
         setUploadFailed(false);
       } catch (err) {
-        console.warn('[SchoolCompletePage] photo-booth 업로드 실패', err);
+        console.warn('[SchoolCompletePage] photo-booth upload failed', err);
         setUploadFailed(true);
         // 실패한 사진은 다시 시도할 수 있게 기억에서 지운다.
         uploadedForRef.current = null;
@@ -106,8 +108,7 @@ export function SchoolCompletePage() {
   return (
     <PageBody className="school-complete" scroll={false}>
       <AppHeader
-        title="기부"
-        subtitle="당신의 마음이 필요한 곳에 전해집니다"
+        subtitle={t('Donation_Common_HeartDelivered')}
         showBack
         onBack={() => finishDonationFlow(navigate, resetSession)}
       />
@@ -116,7 +117,9 @@ export function SchoolCompletePage() {
         {/* 학교 배지 */}
         <div className="sc-badge" style={{ backgroundColor: theme.primary }}>
           <IconHeart size={68} aria-hidden />
-          <span className="sc-badge__name">{selectedCampaign.title}</span>
+          <span className="sc-badge__name">
+            {pick(selectedCampaign.titleI18n, selectedCampaign.title)}
+          </span>
         </div>
 
         {/* 결제 완료 — Figma 5591:41654 초록 체크 원 */}
@@ -125,13 +128,13 @@ export function SchoolCompletePage() {
         </div>
         {/* Figma 5591:41646 — "당신의 마음이 필요한 곳에 전해집니다" 는 헤더
             서브타이틀(★ #8b7355)에만 있고 본문에는 반복하지 않는다. */}
-        <p className="sc-title">결제 완료</p>
+        <p className="sc-title">{t('Donation_Common_PaymentComplete')}</p>
 
         {/* 기부 금액 — Figma 5591:41649 (1299×445, padding 40.56 / gap 20.28) */}
         <div className="sc-amount">
-          <p className="sc-amount__label">기부 금액</p>
+          <p className="sc-amount__label">{t('Donation_Common_DonationAmount')}</p>
           <div className="sc-amount__gap" aria-hidden />
-          <p className="sc-amount__value">{formatCurrency(amount)}원</p>
+          <p className="sc-amount__value">{won(amount)}</p>
         </div>
 
         {/* QR + 액션 — Figma 5827:169786 (QR 214.5 ← 화살표 · 저장하기 #999 · 기부한컷 발급 초록) */}
@@ -142,7 +145,7 @@ export function SchoolCompletePage() {
             style={{ borderColor: theme.primary }}
             onClick={() => setQrOpen(true)}
             disabled={!photoLinkReady}
-            aria-label="QR 크게 보기"
+            aria-label={t('Donation_Common_QrEnlarge')}
           >
             <QRCodeSVG
               value={qrValue ?? ''}
@@ -164,7 +167,7 @@ export function SchoolCompletePage() {
             onClick={() => setQrOpen(true)}
             disabled={!photoLinkReady}
           >
-            {photoGenerating ? '생성 중...' : '저장하기'}
+            {t(photoGenerating ? 'Donation_Common_Generating' : 'Donation_Common_Save')}
           </button>
           <button
             type="button"
@@ -172,14 +175,14 @@ export function SchoolCompletePage() {
             style={{ backgroundColor: theme.primary }}
             onClick={() => navigate('/school-register')}
           >
-            기부한컷 발급
+            {t('Donation_Common_IssuePhoto')}
           </button>
         </div>
 
         {/* 모금 현황 */}
         <div className="sc-funding">
           <p className="sc-funding__label" style={{ color: theme.primary }}>
-            모금 현황
+            {t('Donation_Common_FundingStatus')}
           </p>
           <div className="sc-funding__bar">
             <div
@@ -192,14 +195,16 @@ export function SchoolCompletePage() {
           </div>
           <p className="sc-funding__amount" style={{ color: theme.primary }}>
             {formatCurrency(selectedCampaign.accumulatedAmount)} /{' '}
-            {formatCurrency(selectedCampaign.targetAmount)}원
+            {won(selectedCampaign.targetAmount)}
           </p>
         </div>
 
         {/* 참여자·수혜자 — 모금 현황 카드 바로 아래 (Regular 70 #636363, 중앙) */}
         <p className="sc-stats">
-          기부 참여자 : {selectedCampaign.participantCount ?? 0}명 / 기부 수혜자 :{' '}
-          {selectedCampaign.studentCount ?? 0}명
+          {t('Donation_Common_Stats', {
+            participants: selectedCampaign.participantCount ?? 0,
+            beneficiaries: selectedCampaign.studentCount ?? 0,
+          })}
         </p>
       </div>
 
@@ -225,7 +230,7 @@ export function SchoolCompletePage() {
               type="button"
               className="sc-qr-modal__close"
               style={{ backgroundColor: theme.primary }}
-              aria-label="닫기"
+              aria-label={t('Donation_Common_Close')}
               onClick={() => setQrOpen(false)}
             >
               ✕

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { ApiError } from '../api/client';
+import { isAlreadySavedError } from '../utils/donationErrors';
 import { useAppNavigate } from '../hooks/useAppNavigate';
 import { PageBody } from '../components/layout/PageBody';
 import { AppHeader } from '../components/AppHeader';
@@ -12,6 +12,7 @@ import { buildMobileCertificateUrl } from '../utils/mobileCertificateUrl';
 import { submitCurrentDonation } from '../utils/buildSubmitPayload';
 import schoolEmblem from '../assets/school-emblem.png';
 import './SchoolCertificatePage.css';
+import { useDonationText } from '../i18n/useDonationText';
 
 /** YYYY.MM.DD */
 function formatDot(date: Date): string {
@@ -21,24 +22,12 @@ function formatDot(date: Date): string {
   return `${y}.${m}.${d}`;
 }
 
-function isAlreadySavedError(error: unknown) {
-  if (!(error instanceof ApiError)) return false;
-  const message = error.message.toLowerCase();
-  return (
-    error.status === 409 ||
-    error.code === 409 ||
-    message.includes('already') ||
-    message.includes('duplicate') ||
-    message.includes('이미') ||
-    message.includes('중복')
-  );
-}
-
 /**
  * 학교 기부증서/기부한컷 결과 화면 (Figma 5659:96278).
  * 합성 사진 + 졸업연도/이름/날짜 + QR + 저장하기 / 기부내역보기.
  */
 export function SchoolCertificatePage() {
+  const { t, pick } = useDonationText();
   const navigate = useAppNavigate();
   const { theme } = useTheme();
   const queryClient = useQueryClient();
@@ -85,7 +74,7 @@ export function SchoolCertificatePage() {
   // 사진이 없으면 기본 이미지를 채우지 않는다 — 어두운 배경 + 학교 엠블럼만 노출.
   // 엠블럼은 선택한 학교의 로고(SchoolDto.logoImageUrl)를 쓰고, 없는 학교는 기본 엠블럼.
   const schoolLogo = selectedCampaign.logoUrl ?? schoolEmblem;
-  const displayName = donorName || '기부자';
+  const displayName = donorName || t('Donation_Common_GiverDefault');
   const isSaved = submittedRecordId != null || submitMutation.isSuccess;
   const photoPending = photoStatus === 'generating' && !capturedPhotoUrl;
 
@@ -136,7 +125,7 @@ export function SchoolCertificatePage() {
     <PageBody className="school-certificate" scroll={false}>
       {/* 뒤로 버튼은 다른 화면처럼 보이되 클릭 불가(완료 화면).
           감사문은 Figma 5843:87975 기준 헤더 ★서브타이틀(#909090) 자리다. */}
-      <AppHeader title="기부" backStatic subtitle="귀하의 따뜻한 마음에 깊은 감사를 전합니다" />
+      <AppHeader backStatic subtitle={t('Donation_SchoolCert_Thanks')} />
 
       <div className="sc2-body">
         {/* 합성 사진 카드 — Figma 5843:87972: 1074.5×1910.25, radius 38.
@@ -144,7 +133,11 @@ export function SchoolCertificatePage() {
             (Figma 5843:88007, 469×460). 하단 오버레이는 두 경우 모두 노출한다. */}
         <div className={`sc2-photo${hasPhoto ? '' : ' sc2-photo--empty'}`}>
           {hasPhoto ? (
-            <img className="sc2-photo__img" src={capturedPhotoUrl ?? ''} alt="기부한컷" />
+            <img
+              className="sc2-photo__img"
+              src={capturedPhotoUrl ?? ''}
+              alt={t('Donation_Common_PhotoAlt')}
+            />
           ) : (
             schoolLogo && <img className="sc2-photo__emblem" src={schoolLogo} alt="" />
           )}
@@ -158,8 +151,10 @@ export function SchoolCertificatePage() {
             {/* Figma 5843:88006 "원화여고 25회 졸업" — 학교명 + 졸업연도.
                 (Figma 의 "N회"(기수)는 수집 데이터에 없어 졸업연도로 표기) */}
             <span className="sc2-photo__caption">
-              {selectedCampaign.title}
-              {graduationYear ? ` ${graduationYear}년 졸업` : ''}
+              {pick(selectedCampaign.titleI18n, selectedCampaign.title)}
+              {graduationYear
+                ? ` ${t('Donation_SchoolCert_GradYear', { year: graduationYear })}`
+                : ''}
             </span>
           </div>
         </div>
@@ -179,7 +174,7 @@ export function SchoolCertificatePage() {
             className="sc2-qr"
             style={{ borderColor: theme.primary }}
             onClick={() => setQrOpen(true)}
-            aria-label="QR 크게 보기"
+            aria-label={t('Donation_Common_QrEnlarge')}
           >
             <QRCodeSVG
               value={qrValue}
@@ -200,7 +195,13 @@ export function SchoolCertificatePage() {
             onClick={handleSave}
             disabled={submitMutation.isPending || photoPending}
           >
-            {submitMutation.isPending ? '저장 중...' : photoPending ? '생성 중...' : '저장하기'}
+            {t(
+              submitMutation.isPending
+                ? 'Donation_Common_Saving'
+                : photoPending
+                  ? 'Donation_Common_Generating'
+                  : 'Donation_Common_Save',
+            )}
           </button>
           <button
             type="button"
@@ -208,7 +209,7 @@ export function SchoolCertificatePage() {
             onClick={handleHistory}
             disabled={submitMutation.isPending || photoPending}
           >
-            기부내역보기
+            {t('Donation_Common_ViewHistory')}
           </button>
         </div>
       </div>
@@ -233,7 +234,7 @@ export function SchoolCertificatePage() {
               type="button"
               className="sc2-qr-modal__close"
               style={{ backgroundColor: theme.primary }}
-              aria-label="닫기"
+              aria-label={t('Donation_Common_Close')}
               onClick={() => setQrOpen(false)}
             >
               ✕

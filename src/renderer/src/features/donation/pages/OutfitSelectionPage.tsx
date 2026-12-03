@@ -11,17 +11,21 @@ import { IconCamera } from '../components/Icon';
 import { PageBody } from '../components/layout/PageBody';
 import { useDonationStore } from '../store/donationStore';
 import { useTheme } from '../theme/ThemeContext';
-import { formatCurrency } from '../utils/format';
 import { getCampaignProgressPercent } from '../utils/campaignProgress';
 import { getKioskBridge } from '../utils/kioskBridge';
 import 'swiper/css';
 import 'swiper/css/grid';
 import 'swiper/css/free-mode';
 import './OutfitSelectionPage.css';
+import { donationT, oneLine, useDonationText } from '../i18n/useDonationText';
+import { formatCurrency } from '../utils/format';
+import { Lines } from '../i18n/Lines';
+import { useLanguageStore } from '@renderer/store/languageStore';
 
 const PAGE_SIZE = 12;
 
 export function OutfitSelectionPage() {
+  const { t, won } = useDonationText();
   const navigate = useAppNavigate();
   const { theme, category } = useTheme();
   const isSchool = category === 'school';
@@ -200,7 +204,11 @@ export function OutfitSelectionPage() {
       capturingRef.current = false;
       if (aiTimerRef.current) window.clearTimeout(aiTimerRef.current);
       const message = (payload as { message?: string }).message;
-      setCaptureError(message || '촬영에 실패했습니다. 다시 시도해 주세요.');
+      // Read the language at failure time so this camera effect never re-subscribes on it.
+      setCaptureError(
+        message ||
+          donationT('Donation_Outfit_CaptureFailed', useLanguageStore.getState().currentLanguage),
+      );
     });
     return () => {
       offProgress();
@@ -222,7 +230,7 @@ export function OutfitSelectionPage() {
     >
       {/* 학교: 안내문이 헤더 서브타이틀(★ 회색)로 올라간다 (Figma I5535:18443;1233:2178) */}
       <AppHeader
-        subtitle={isSchool ? '나의 고등학교 교복을 착용해보세요' : undefined}
+        subtitle={isSchool ? t('Donation_Outfit_SchoolSubtitle') : undefined}
         backTo={isSchool ? '/school-detail' : undefined}
       />
 
@@ -231,29 +239,25 @@ export function OutfitSelectionPage() {
           /* 촬영 안내 — Figma 5535:18468: 테마색 Bold 55, 2줄, 중앙 정렬.
              NOTE: `.outfit-guide` 는 촬영 팝업 딤 오버레이라 이름이 겹치면 안 된다. */
           <p className="outfit-shot-guide" style={{ color: theme.primary }}>
-            사진 촬영 버튼을 누르고 좌측 카메라에 얼굴을 바라봐주세요
-            <br />
-            10초후 촬영이 시작됩니다.
+            <Lines text={t('Donation_Outfit_ShotGuide')} />
           </p>
         ) : (
           <div className="outfit-intro">
             <h2 className="outfit-intro__title" style={{ color: theme.primary }}>
-              기부 참여자에게만 제공되는 특별 의상을 착용해보세요!
+              {t('Donation_Outfit_NgoTitle')}
             </h2>
             <p className="outfit-intro__desc">
               <span className="outfit-intro__star" aria-hidden>
                 ★
               </span>
-              <span>
-                사진 촬영 버튼을 누르고 좌측 카메라에 얼굴을 바라봐주세요 10초후 촬영이 시작됩니다.
-              </span>
+              <span>{oneLine(t('Donation_Outfit_ShotGuide'))}</span>
             </p>
           </div>
         )}
 
-        {isLoading && <p className="outfit-status">의상 불러오는 중...</p>}
+        {isLoading && <p className="outfit-status">{t('Donation_Outfit_Loading')}</p>}
         {isError && (
-          <p className="outfit-status outfit-status--error">의상 목록을 불러오지 못했습니다</p>
+          <p className="outfit-status outfit-status--error">{t('Donation_Outfit_LoadFailed')}</p>
         )}
 
         {!isLoading && !isError && outfits.length > 0 && (
@@ -305,7 +309,7 @@ export function OutfitSelectionPage() {
               })}
               {isFetchingNextPage && (
                 <SwiperSlide className="outfit-slide">
-                  <div className="outfit-loading">더 불러오는 중...</div>
+                  <div className="outfit-loading">{t('Donation_Outfit_LoadingMore')}</div>
                 </SwiperSlide>
               )}
             </Swiper>
@@ -313,7 +317,7 @@ export function OutfitSelectionPage() {
         )}
 
         {!isLoading && !isError && outfits.length === 0 && (
-          <p className="outfit-empty">등록된 프리미엄 의상이 없습니다</p>
+          <p className="outfit-empty">{t('Donation_Outfit_Empty')}</p>
         )}
       </div>
 
@@ -326,7 +330,7 @@ export function OutfitSelectionPage() {
           disabled={!canTakePhoto}
         >
           <IconCamera size={68} aria-hidden />
-          <span>혼자 찍기</span>
+          <span>{t('Donation_Outfit_Solo')}</span>
         </button>
         <button
           type="button"
@@ -336,7 +340,7 @@ export function OutfitSelectionPage() {
           disabled={!canTakePhoto}
         >
           <IconCamera size={68} aria-hidden />
-          <span>WITH &lsquo;인사&rsquo;</span>
+          <span>{t('Donation_Outfit_WithInsa')}</span>
         </button>
       </div>
 
@@ -345,7 +349,7 @@ export function OutfitSelectionPage() {
         <div className="outfit-donation">
           <div className="outfit-funding">
             <p className="outfit-funding__label" style={{ color: theme.primary }}>
-              모금 현황
+              {t('Donation_Common_FundingStatus')}
             </p>
             <div className="outfit-funding__bar">
               <div
@@ -358,13 +362,15 @@ export function OutfitSelectionPage() {
             </div>
             <p className="outfit-funding__amount" style={{ color: theme.primary }}>
               {formatCurrency(selectedCampaign.accumulatedAmount)} /{' '}
-              {formatCurrency(selectedCampaign.targetAmount)}원
+              {won(selectedCampaign.targetAmount)}
             </p>
           </div>
 
           <p className="outfit-donation__stats">
-            기부 참여자 : {selectedCampaign.participantCount ?? 0}명 / 기부 수혜자 :{' '}
-            {selectedCampaign.studentCount ?? 0}명
+            {t('Donation_Common_Stats', {
+              participants: selectedCampaign.participantCount ?? 0,
+              beneficiaries: selectedCampaign.studentCount ?? 0,
+            })}
           </p>
         </div>
       )}
@@ -376,7 +382,7 @@ export function OutfitSelectionPage() {
           <img
             className="outfit-guide__img"
             src="/icons/Group%201707482686.png"
-            alt="왼쪽 화면을 먼저보시고 화면사이 카메라를 봐주세요."
+            alt={t('Donation_Outfit_GuideAlt')}
           />
 
           {captureError && (
@@ -388,7 +394,7 @@ export function OutfitSelectionPage() {
                   className="outfit-capture__btn outfit-capture__btn--ghost"
                   onClick={cancelCapture}
                 >
-                  닫기
+                  {t('Donation_Common_Close')}
                 </button>
                 <button
                   type="button"
@@ -396,7 +402,7 @@ export function OutfitSelectionPage() {
                   style={{ backgroundColor: theme.primary }}
                   onClick={retryCapture}
                 >
-                  다시 시도
+                  {t('Donation_Common_Retry')}
                 </button>
               </div>
             </div>

@@ -8,10 +8,12 @@ import { useDonationStore } from '../store/donationStore';
 import { useTheme } from '../theme/ThemeContext';
 import { fetchCampaignById } from '../api/campaigns';
 import { formatCampaignProgressAmounts } from '../utils/campaignProgress';
-import { formatCurrency } from '../utils/format';
 import './CampaignDetailPage.css';
+import { splitAroundLogo, useDonationText } from '../i18n/useDonationText';
+import { formatCurrency } from '../utils/format';
 
 export function CampaignDetailPage() {
+  const { t, pick, won, org } = useDonationText();
   const navigate = useAppNavigate();
   const { selectedCampaign } = useDonationStore();
   const { theme, category, organizer } = useTheme();
@@ -36,7 +38,13 @@ export function CampaignDetailPage() {
 
   if (!campaign || !progress) return null;
 
-  const description = campaign.description?.trim() || campaign.sections?.[0]?.desc?.trim();
+  const orgName = org(organizer, campaign);
+  const [partnerBefore, partnerAfter] = splitAroundLogo(t('Donation_Common_PartnerLine'));
+
+  const description = pick(
+    campaign.descriptionI18n,
+    campaign.description?.trim() || campaign.sections?.[0]?.desc?.trim() || '',
+  );
   const programs = campaign.programs ?? [];
   // 마감일은 백엔드 미제공 → 데이터가 있을 때만 노출 (없으면 숨김)
   const deadline = (selectedCampaign as { deadline?: string }).deadline;
@@ -49,12 +57,15 @@ export function CampaignDetailPage() {
       </div>
 
       <div className="cd-header-overlay">
-        <AppHeader title={category === 'school' ? '학교' : 'NGO'} light />
+        <AppHeader
+          title={t(category === 'school' ? 'Donation_Common_School' : 'Donation_Common_Ngo')}
+          light
+        />
       </div>
 
       <div className="cd-body">
         <div className="cd-titlebar">
-          <h2 className="cd-title">{campaign.title}</h2>
+          <h2 className="cd-title">{pick(campaign.titleI18n, campaign.title)}</h2>
           {deadline && (
             <span className="cd-deadline" style={{ color: theme.primary }}>
               {deadline}
@@ -74,7 +85,7 @@ export function CampaignDetailPage() {
                   {index + 1}
                 </span>
                 <span className="cd-prog__label" style={{ color: theme.primary }}>
-                  {program.title}
+                  {program.titleKey ? t(program.titleKey) : pick(program.titleI18n, program.title)}
                 </span>
               </div>
             ))}
@@ -84,14 +95,14 @@ export function CampaignDetailPage() {
         {description && <p className="cd-desc">{description}</p>}
 
         <p className="cd-partner-line">
-          <span>이 캠페인은</span>
-          <img className="cd-partner-line__logo" src={organizer.logo} alt={organizer.label} />
-          <span>와 함께합니다.</span>
+          <span>{partnerBefore}</span>
+          <img className="cd-partner-line__logo" src={organizer.logo} alt={orgName} />
+          <span>{partnerAfter}</span>
         </p>
 
         <div className="cd-funding">
           <p className="cd-funding__label" style={{ color: theme.primary }}>
-            모금 현황
+            {t('Donation_Common_FundingStatus')}
           </p>
           <div className="cd-funding__bar">
             <div
@@ -103,7 +114,7 @@ export function CampaignDetailPage() {
             />
           </div>
           <p className="cd-funding__amount" style={{ color: theme.primary }}>
-            {formatCurrency(progress.accumulated)} / {formatCurrency(progress.target)}원
+            {formatCurrency(progress.accumulated)} / {won(progress.target)}
           </p>
         </div>
 
@@ -114,7 +125,7 @@ export function CampaignDetailPage() {
           style={{ backgroundColor: theme.primary }}
           onClick={() => navigate('/amount')}
         >
-          기부하기
+          {t('Donation_Common_Donate')}
         </button>
       </div>
 

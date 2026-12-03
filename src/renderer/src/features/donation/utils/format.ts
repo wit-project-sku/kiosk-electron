@@ -2,10 +2,14 @@ export function formatCurrency(amount: number): string {
   return amount.toLocaleString('ko-KR');
 }
 
-export function formatDonationDate(isoDate: string): string {
+/** Fills a `{y}` `{m}` `{d}` date template (the screen passes `t('Donation_Common_Date')`). */
+export function formatDonationDate(isoDate: string, template = '{y}.{m}.{d}'): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return '';
-  return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
+  return template
+    .replace('{y}', String(date.getFullYear()))
+    .replace('{m}', String(date.getMonth() + 1))
+    .replace('{d}', String(date.getDate()));
 }
 
 const KIOSK_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
