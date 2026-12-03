@@ -221,13 +221,17 @@ test('the donation font loads offline, with no CSP violation', async () => {
 
 // eslint-disable-next-line no-empty-pattern -- Playwright requires the fixture object pattern
 test('fits in every language', async ({}, testInfo) => {
+  // Eight languages × three screens in one app run (Windows CI is several times slower).
+  test.setTimeout(300_000);
   const kiosk = await launchKiosk({ site: 'W003', apiBase: api.url });
   try {
     const { main } = kiosk;
     const found: string[] = [];
     const check = async (lang: DonationLang, screen: string) => {
-      for (const o of await overflowing(main)) found.push(`${lang} ${screen} · ${o}`);
-      await main.screenshot({ path: testInfo.outputPath(`${lang}-${screen}.png`) });
+      const cut = await overflowing(main);
+      for (const o of cut) found.push(`${lang} ${screen} · ${o}`);
+      // Pictures only of what failed: 24 full-size shots outlast the CI timeout on Windows.
+      if (cut.length) await main.screenshot({ path: testInfo.outputPath(`${lang}-${screen}.png`) });
     };
     for (const lang of LANGS) {
       await setLanguage(main, lang);
