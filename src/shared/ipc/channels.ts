@@ -159,10 +159,12 @@ export const IpcChannels = {
   // 화성휴게소 home board 도로교통상황 (GET /api/traffic/expressway; renderer polls)
   TrafficExpresswayGet: 'traffic:expressway',
 
-  // 롯데 (W011~W013) — keyed by kiosk number; the renderer polls (see LotteService)
+  // 롯데 (W012~W014) — keyed by kiosk number; the renderer polls (see LotteService)
   LotteShowtimesGet: 'lotte:showtimes', // GET /api/cinema/showtimes
   LotteStoriesGet: 'lotte:stories', // GET /api/stories
   LotteMovieShareSummaryGet: 'lotte:movie-share-summary', // GET /api/movie-share/summary
+  LotteFloorGuideGet: 'lotte:floor-guide', // GET /api/lotte/floor-guide
+  LotteBuildingsGet: 'lotte:buildings', // GET /api/lotte/buildings
 
   // 제주 AI 코스 추천 (live POST; 제주 kiosks only)
   JejuCourseRecommend: 'jejuCourse:recommend',
@@ -187,6 +189,10 @@ export const IpcChannels = {
   // 자동 촬영 — main says when, the touch-screen window captures the frame.
   AutoShotPlan: 'autoShot:plan',
   AutoShotRun: 'autoShot:run',
+
+  // 자동 점검 — the touch-screen window captures the camera frame for the boot self-test.
+  SelfTestCameraPlan: 'selfTest:cameraPlan',
+  SelfTestCameraResult: 'selfTest:cameraResult',
 } as const;
 
 export type IpcInvokeChannel = (typeof IpcChannels)[keyof typeof IpcChannels];

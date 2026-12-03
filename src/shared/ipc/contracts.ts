@@ -70,7 +70,13 @@ import type {
   EventsRecommendQuery,
 } from '../types/events';
 import type { ExpresswayTrafficSnapshot } from '../types/traffic';
-import type { LotteMovieShareSummary, LotteShowtimes, LotteStory } from '../types/lotte';
+import type {
+  LotteBuildingHotspots,
+  LotteFloorGuide,
+  LotteMovieShareSummary,
+  LotteShowtimes,
+  LotteStory,
+} from '../types/lotte';
 import type { UpdateStatus } from '../types/update';
 import type {
   FootfallReport,
@@ -78,6 +84,7 @@ import type {
   FootfallStats,
 } from '../types/footfall';
 import type { AutoShotPlan, AutoShotRunRequest, AutoShotRunResult } from '../types/autoShot';
+import type { SelfTestCameraOutcome, SelfTestCameraPlan } from '../types/selfTest';
 
 /** Request payload for importing one or more image files. */
 export interface ImportImagesRequest {
@@ -490,6 +497,16 @@ export interface IpcContract {
     request: void;
     response: Result<LotteMovieShareSummary | null>;
   };
+  /** 층별안내 — every building of this kiosk with its floor plans. */
+  [IpcChannels.LotteFloorGuideGet]: {
+    request: void;
+    response: Result<LotteFloorGuide[] | null>;
+  };
+  /** 건물 상세 — each building of this kiosk with its 핫스팟. */
+  [IpcChannels.LotteBuildingsGet]: {
+    request: void;
+    response: Result<LotteBuildingHotspots[] | null>;
+  };
 
   /**
    * 제주 AI 코스 추천 — one live POST per questionnaire submission. `kioskId` is
@@ -538,6 +555,14 @@ export interface IpcContract {
   [IpcChannels.AutoShotRun]: {
     request: AutoShotRunRequest;
     response: Result<AutoShotRunResult>;
+  };
+  [IpcChannels.SelfTestCameraPlan]: {
+    request: void;
+    response: Result<SelfTestCameraPlan>;
+  };
+  [IpcChannels.SelfTestCameraResult]: {
+    request: SelfTestCameraOutcome;
+    response: Result<boolean>;
   };
   [IpcChannels.FootfallGetRuntime]: {
     request: void;

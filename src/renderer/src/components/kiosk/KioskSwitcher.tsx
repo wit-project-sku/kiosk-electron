@@ -62,7 +62,7 @@ export function KioskSwitcher(): JSX.Element | null {
   const stageRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLButtonElement>(null);
 
-  // The office test rig (W200) switches between every site's app in production builds too.
+  // The office test rig (W007) switches between every site's app in production builds too.
   // `legacy` = the original reveal-then-open flow (any pointer); stage = mouse click opens.
   const legacy = devMode || testRig || import.meta.env.DEV;
   const enabled = legacy || stageServer;

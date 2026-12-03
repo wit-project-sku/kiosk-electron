@@ -44,6 +44,7 @@ import type { CameraDeviceInfo, PhotoOption, PhotoWorkflowState } from '../types
 import type { SpotDiffRound } from '../types/spotDiff';
 import type { FootfallReport, FootfallRuntime, FootfallStats } from '../types/footfall';
 import type { AutoShotPlan, AutoShotRunRequest, AutoShotRunResult } from '../types/autoShot';
+import type { SelfTestCameraOutcome, SelfTestCameraPlan } from '../types/selfTest';
 import type { OutfitCatalogue } from '../types/outfit';
 import type {
   JejuCourse,
@@ -74,7 +75,13 @@ import type {
   EventsRecommendQuery,
 } from '../types/events';
 import type { ExpresswayTrafficSnapshot } from '../types/traffic';
-import type { LotteMovieShareSummary, LotteShowtimes, LotteStory } from '../types/lotte';
+import type {
+  LotteBuildingHotspots,
+  LotteFloorGuide,
+  LotteMovieShareSummary,
+  LotteShowtimes,
+  LotteStory,
+} from '../types/lotte';
 
 /** Unsubscribe handle returned by every event subscription. */
 export type Unsubscribe = () => void;
@@ -326,6 +333,11 @@ export interface KioskBridge {
     plan(): Promise<Result<AutoShotPlan>>;
     run(request: AutoShotRunRequest): Promise<Result<AutoShotRunResult>>;
   };
+  /** 자동 점검 — whether the boot self-test wants a camera frame, and handing it over. */
+  selfTest: {
+    cameraPlan(): Promise<Result<SelfTestCameraPlan>>;
+    cameraResult(outcome: SelfTestCameraOutcome): Promise<Result<boolean>>;
+  };
   footfall: {
     /** What to run, on which camera, and whether to run it at all right now. */
     getRuntime(): Promise<Result<FootfallRuntime>>;
@@ -348,11 +360,15 @@ export interface KioskBridge {
   traffic: {
     getExpressway(): Promise<Result<ExpresswayTrafficSnapshot | null>>;
   };
-  /** 롯데 (W011~W013) kiosk-number endpoints — null until the server has answered once. */
+  /** 롯데 (W012~W014) kiosk-number endpoints — null until the server has answered once. */
   lotte: {
     getShowtimes(): Promise<Result<LotteShowtimes | null>>;
     getStories(): Promise<Result<LotteStory[] | null>>;
     getMovieShareSummary(): Promise<Result<LotteMovieShareSummary | null>>;
+    /** 층별안내 plans, maps served from the local cache once mirrored. */
+    getFloorGuide(): Promise<Result<LotteFloorGuide[] | null>>;
+    /** Each building's 핫스팟 (건물 상세's 지금 가장 인기있는 곳은?). */
+    getBuildings(): Promise<Result<LotteBuildingHotspots[] | null>>;
   };
   /**
    * Local display-scaling controls for the operator window. These act on the

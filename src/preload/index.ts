@@ -240,6 +240,10 @@ const api: KioskBridge = {
     plan: () => invoke(IpcChannels.AutoShotPlan),
     run: (request) => invoke(IpcChannels.AutoShotRun, request),
   },
+  selfTest: {
+    cameraPlan: () => invoke(IpcChannels.SelfTestCameraPlan),
+    cameraResult: (outcome) => invoke(IpcChannels.SelfTestCameraResult, outcome),
+  },
   footfall: {
     getRuntime: () => invoke(IpcChannels.FootfallGetRuntime),
     report: (report) => invoke(IpcChannels.FootfallReport, report),
@@ -258,6 +262,8 @@ const api: KioskBridge = {
     getShowtimes: () => invoke(IpcChannels.LotteShowtimesGet),
     getStories: () => invoke(IpcChannels.LotteStoriesGet),
     getMovieShareSummary: () => invoke(IpcChannels.LotteMovieShareSummaryGet),
+    getFloorGuide: () => invoke(IpcChannels.LotteFloorGuideGet),
+    getBuildings: () => invoke(IpcChannels.LotteBuildingsGet),
   },
   view: {
     bounds: ZOOM_BOUNDS,

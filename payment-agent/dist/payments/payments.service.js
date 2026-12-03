@@ -42,6 +42,7 @@ let PaymentsService = PaymentsService_1 = class PaymentsService {
         this.tl3800Config = tl3800Config;
     }
     async approve(request) {
+        this.logger.log(`[approve] request=${JSON.stringify(request)}`);
         await this.central.prepare({
             merchantUid: request.merchantUid,
             totalAmount: request.totalAmount,
@@ -57,6 +58,7 @@ let PaymentsService = PaymentsService_1 = class PaymentsService {
             const errorMessage = err.message;
             const isCancel = isPaymentCancelError(err);
             const paymentStatus = isCancel ? payment_status_enum_1.PaymentStatus.CANCEL : payment_status_enum_1.PaymentStatus.FAILED;
+            this.logger.warn(`[approve] ${paymentStatus} merchantUid=${request.merchantUid} error="${errorMessage}"`);
             this.central.notifyMessage(`[TL3800] 단말기 결제 승인 ${isCancel ? '취소' : '실패'}: ${errorMessage}`);
             const notifyResponse = {
                 terminalId: this.tl3800Config.terminalId,
@@ -107,6 +109,7 @@ let PaymentsService = PaymentsService_1 = class PaymentsService {
         response.paymentStatus = payment_status_enum_1.PaymentStatus.COMPLETE;
         response.merchantUid = request.merchantUid;
         response.message = '결제 승인 성공';
+        this.logger.log(`[approve] terminal result=${JSON.stringify(response)}`);
         this.central.notifyMessage('[TL3800] 단말기 결제 승인 요청 성공');
         await this.central.notifyApproveResult(response);
         return response;
@@ -116,6 +119,7 @@ let PaymentsService = PaymentsService_1 = class PaymentsService {
         return { cancelled: wasActive };
     }
     async cancel(request) {
+        this.logger.log(`[cancel] request=${JSON.stringify(request)}`);
         this.central.notifyMessage('[TL3800] 단말기 결제 취소 요청');
         const packet = await this.gateway.cancel(request).catch((err) => {
             this.central.notifyMessage(`[TL3800] 단말기 결제 취소 요청 실패: ${err.message}`);
@@ -127,6 +131,7 @@ let PaymentsService = PaymentsService_1 = class PaymentsService {
             throw new custom_exception_1.CustomException(tl3800_error_code_1.TL3800ErrorCode.CANCEL_DECLINED);
         }
         const response = this.parser.parseCancel(packet);
+        this.logger.log(`[cancel] terminal result=${JSON.stringify(response)}`);
         this.central.notifyMessage('[TL3800] 단말기 결제 취소 요청 성공');
         await this.central.notifyCancelResult(response);
         return response;

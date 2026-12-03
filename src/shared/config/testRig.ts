@@ -1,8 +1,8 @@
 /**
- * The office test kiosk (DB kiosk 200, "#P002-HQ") — one machine that must be able to
- * run EVERY site's app.
+ * The office test kiosk (DB kiosk 7, "#W007-HQ=2개모니터" — kiosk 200 "#P002-HQ" until
+ * the 2026-11-30 renumber) — one machine that must be able to run EVERY site's app.
  *
- * Its provisioned kioskId is `W200`. That is its IDENTITY: the server sees kiosk 200
+ * Its provisioned kioskId is `W007`. That is its IDENTITY: the server sees kiosk 7
  * on the 5-minute signal and in crash reports, and its power schedule is the plain
  * default — so it never poses as a real venue (posing as W004 would mix its signals
  * into 오색시장's monitoring). WHICH site's app it shows is a separate, switchable
@@ -18,14 +18,44 @@
  */
 import { KIOSK_LOCATIONS, type KioskLocationCode } from './kioskLocations';
 
-export const TEST_RIG_KIOSK_ID = 'W200';
+export const TEST_RIG_KIOSK_ID = 'W007';
+
+/**
+ * Office PCs (2026-11-27): kiosks the server has a number for that are not venues.
+ * Each works like the test rig above — it keeps its own number as its identity
+ * (signals, crash reports, power schedule, stats — the server excludes them) and
+ * shows whichever site is picked with the pin. Listed so the 지점 설정 window
+ * offers every kiosk number the server knows.
+ *
+ * `stageOnly`: 10 is the HQ 1-monitor PC only on a server that has the V224
+ * renumber (stage); on production 10 is still 세계자연유산본부, so a production
+ * build does not offer it.
+ */
+export type OfficePcCode = 'W006' | 'W007' | 'W010' | 'W201';
+
+export interface OfficePc {
+  code: OfficePcCode;
+  name: string;
+  stageOnly?: true;
+}
+
+export const OFFICE_PCS: readonly OfficePc[] = [
+  { code: 'W006', name: 'WITH-I-001 (사무실·행사)' },
+  { code: 'W010', name: '사무실 1개모니터 (HQ)', stageOnly: true },
+  { code: TEST_RIG_KIOSK_ID, name: '사무실 테스트기 · 2개모니터 (HQ)' },
+  { code: 'W201', name: '사무실 3개모니터 (HQ)' },
+];
+
+/** An office PC (OFFICE_PCS) — keeps its number and previews any site. */
+export const isOfficePc = (code: string | undefined): code is OfficePcCode =>
+  !!code && OFFICE_PCS.some((pc) => pc.code === code);
 /** What a freshly provisioned test rig shows until someone switches it. */
 export const DEFAULT_PREVIEW_SITE: KioskLocationCode = 'W001';
 
 export interface ResolvedKioskIdentity {
   /** Location-derived kiosk id (the preview site on the test rig, else the kiosk itself). */
   kioskId: string;
-  /** Who this machine is to the server (W200 on the test rig). */
+  /** Who this machine is to the server (W007 on the test rig). */
   identityKioskId: string;
   testRig: boolean;
 }
@@ -38,7 +68,7 @@ export function resolveKioskIdentity(
   previewSite?: string,
   opts: { stageServer?: boolean } = {},
 ): ResolvedKioskIdentity {
-  if (storedId !== TEST_RIG_KIOSK_ID) {
+  if (!isOfficePc(storedId)) {
     // Stage only: a provisioned venue machine keeps its identity and shows the
     // preview site. Without a (valid) preview it is simply itself.
     const kioskId = opts.stageServer && isPreviewSite(previewSite) ? previewSite : storedId;
@@ -46,12 +76,12 @@ export function resolveKioskIdentity(
   }
   return {
     kioskId: isPreviewSite(previewSite) ? previewSite : DEFAULT_PREVIEW_SITE,
-    identityKioskId: TEST_RIG_KIOSK_ID,
+    identityKioskId: storedId,
     testRig: true,
   };
 }
 
-/** Numeric id from a kiosk code ("W004" → 4, "W200" → 200), falling back to 1. */
+/** Numeric id from a kiosk code ("W004" → 4, "W201" → 201), falling back to 1. */
 export function kioskNumOf(code: string): number {
   const digits = (code.match(/\d+/)?.[0] ?? '1').replace(/^0+/, '');
   const n = Number(digits || '1');

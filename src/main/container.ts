@@ -60,6 +60,8 @@ import { MotionGameService } from './services/motion/MotionGameService';
 import { FootfallService } from './services/footfall/FootfallService';
 import { FootfallUploader } from './services/footfall/FootfallUploader';
 import { HeightService } from './services/height/HeightService';
+import { ScreenStateMonitor } from './core/ScreenStateMonitor';
+import { SelfTestService } from './services/selfTest/SelfTestService';
 import { ZedSidecarManager } from './core/ZedSidecarManager';
 import { appPaths } from './core/paths';
 import { createLogger } from './core/logger';
@@ -125,6 +127,10 @@ export interface AppContainer {
   footfallUploader: FootfallUploader;
   /** 키 측정 — anonymous ZED height analytics, 제주 only. Inert everywhere else. */
   height: HeightService;
+  /** "Running but broken" — windows, apps, foreground, frozen screen (5-minute poll headers). */
+  screenState: ScreenStateMonitor;
+  /** 자동 점검 — the one self-check after the app starts. */
+  selfTest: SelfTestService;
 }
 
 let container: AppContainer | null = null;
@@ -180,7 +186,7 @@ export function createContainer(): AppContainer {
   const subtitles = new SubtitleService(cache, kiosk);
   const events = new EventsService();
   const traffic = new TrafficService();
-  const lotte = new LotteService(kiosk);
+  const lotte = new LotteService(kiosk, new RemoteImageCache('floor-maps'));
 
   const display = new DisplayService();
   const camera = new CameraService();
@@ -204,7 +210,7 @@ export function createContainer(): AppContainer {
   // the capture flow itself, so nothing above needs to know it exists.
   const photoArchive = new PhotoArchiveService({
     store: new PhotoArchiveRepository(database),
-    // The machine's own id, not the preview site's: the W200 test rig must stay
+    // The machine's own id, not the preview site's: the W007 test rig must stay
     // 200 (excluded by the server) instead of archiving as the venue it previews.
     kioskNum: () => kiosk.identityNum(),
     photoDir: () => appPaths.generated,
@@ -242,6 +248,8 @@ export function createContainer(): AppContainer {
   // in the container literal below.
   const updater = new UpdateService();
   const health = new HealthReporter(kiosk);
+  const screenState = new ScreenStateMonitor();
+  health.setScreenSource((consume) => screenState.snapshot(consume));
   const updateCommands = new UpdateCommandService(updater, kiosk, health);
 
   const sync = new SyncService(syncRepo, analyticsRepo, failedRequests, cache, photoGeneration);
@@ -295,6 +303,8 @@ export function createContainer(): AppContainer {
     autoShot,
     footfallUploader,
     height,
+    screenState,
+    selfTest: new SelfTestService(kiosk, health, screenState, buttons, outfits, height),
   };
 
   return container;

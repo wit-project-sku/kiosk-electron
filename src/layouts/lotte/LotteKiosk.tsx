@@ -1,5 +1,5 @@
 /**
- * Screen router for the 롯데 venues (W011~W013) — publishing stage: real layouts, sample data
+ * Screen router for the 롯데 venues (W012~W014) — publishing stage: real layouts, sample data
  * (lotteSample.ts and the per-screen lotte*.ts modules). The shared flows are the same ones 제주
  * uses: PhotoWorkflow; FillMe is a recoloured copy in ./fillme.
  *
@@ -18,12 +18,13 @@ import { useJejuVoice } from '../jeju/voice/useJejuVoice';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { LotteFillme } from './fillme/LotteFillme';
 import { LotteAbout } from './LotteAbout';
-import { LotteBuilding } from './LotteBuilding';
+import { LotteBuildingScreen } from './LotteBuildingDetail';
 import { LotteCinema } from './LotteCinema';
 import { LotteDetail } from './LotteDetail';
 import { LotteEvents } from './LotteEvents';
 import { LotteHello } from './LotteHello';
 import { LotteHome } from './LotteHome';
+import { LotteRestroomGuide } from './LotteFloorGuide';
 import { LotteLanguage } from './LotteLanguage';
 import { LotteListScreen } from './LotteListScreen';
 import { LotteMovieCourse } from './LotteMovieCourse';
@@ -31,7 +32,6 @@ import { LotteMovieShare } from './LotteMovieShare';
 import { LotteSearch } from './LotteSearch';
 import { LotteStories } from './LotteStories';
 import { LotteWebScreen } from './LotteWebScreen';
-import { LotteRestroom } from './LotteRestroom';
 import { withLotteFallback } from './lotteFacilities';
 
 const PHOTO_THEME = {
@@ -86,7 +86,7 @@ export function LotteKiosk(): JSX.Element {
   ) : cur === 'stories' ? (
     <LotteStories controller={controller} />
   ) : cur === 'building' ? (
-    <LotteBuilding controller={controller} />
+    <LotteBuildingScreen controller={controller} />
 
   ) : cur === 'fillme' ? (
     <LotteFillme controller={controller} />
@@ -95,7 +95,7 @@ export function LotteKiosk(): JSX.Element {
   ) : cur === 'hello' ? (
     <LotteHello controller={controller} />
   ) : cur === 'restroom' ? (
-    <LotteRestroom controller={controller} />
+    <LotteRestroomGuide controller={controller} />
   ) : cur === 'market' ? (
     <LotteWebScreen
       controller={controller}
