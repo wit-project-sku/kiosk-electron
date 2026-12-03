@@ -52,6 +52,10 @@ extraResources:
   # Per-machine kiosk provisioning helper (sets electron-store kioskId).
   - from: provision-kiosk.ps1
     to: provision-kiosk.ps1
+  # Per-machine card-terminal settings (TL-3800 단말기 ID / COM) for the
+  # built-in payment agent, plus retiring the old pm2 agent (-RemovePm2).
+  - from: provision-payment.ps1
+    to: provision-payment.ps1
   # 키 측정 — the 제주 ZED height sidecar (see ZedSidecarManager).
   #
   # MUST be extraResources, not `files`. It is run by a real Python interpreter,

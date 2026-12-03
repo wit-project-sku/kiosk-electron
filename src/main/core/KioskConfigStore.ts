@@ -145,6 +145,26 @@ export const kioskConfigStore = {
     };
   },
 
+  /**
+   * This machine's TL-3800 card-terminal settings for the embedded payment agent
+   * (PaymentAgentManager). Per machine because every terminal has its own
+   * 단말기 ID, while the installer's `.env` is the same file on every kiosk.
+   * Written by provision-payment.ps1; main-process only, never sent to the
+   * renderer. Each value is undefined when not provisioned.
+   */
+  paymentTerminal(): { terminalId?: string; port?: string; baudRate?: string } {
+    const s = getStore();
+    const read = (key: string): string | undefined => {
+      const v = s.get(key as never) as unknown;
+      return v == null ? undefined : String(v).trim() || undefined;
+    };
+    return {
+      terminalId: read('paymentTerminalId'),
+      port: read('paymentPort'),
+      baudRate: read('paymentBaudRate'),
+    };
+  },
+
   update(changes: Partial<KioskConfig>): KioskConfig {
     const s = getStore();
     for (const [key, value] of Object.entries(changes)) {
