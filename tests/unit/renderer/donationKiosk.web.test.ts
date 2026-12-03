@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PhotoWorkflowState } from '@shared/types/photo';
 import {
+  PHOTO_HOLD_MAX_MS,
   createPhotoBridge,
   type PhotoBridgeDeps,
 } from '@renderer/features/donation/kiosk/photoBridge';
@@ -149,6 +150,41 @@ describe('createPhotoBridge', () => {
     t.bridge.goKioskHome();
     expect(t.photo.reset).toHaveBeenCalled();
     expect(t.onHome).toHaveBeenCalled();
+  });
+});
+
+describe('a capture Monitor 2 never answers', () => {
+  it('gives up after PHOTO_HOLD_MAX_MS: photoError, and the idle reset may run again', async () => {
+    vi.useFakeTimers();
+    try {
+      const t = setup();
+      t.bridge.takePhoto({ mode: 'solo', clothingKey: 'k' });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(held()).toBe(true);
+
+      await vi.advanceTimersByTimeAsync(PHOTO_HOLD_MAX_MS - 1);
+      expect(held()).toBe(true);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(held()).toBe(false);
+      expect(t.got).toContainEqual(['photoError', { message: 'capture timed out' }]);
+      expect(t.unsubscribe).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a capture that finishes in time cancels the cap', async () => {
+    vi.useFakeTimers();
+    try {
+      const t = setup();
+      t.bridge.takePhoto({ mode: 'solo', clothingKey: 'k' });
+      await vi.advanceTimersByTimeAsync(0);
+      t.push(state({ phase: 'result', resultUrl: 'https://img/a.jpg' }));
+      await vi.advanceTimersByTimeAsync(PHOTO_HOLD_MAX_MS * 2);
+      expect(t.got.filter(([type]) => type === 'photoError')).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

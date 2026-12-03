@@ -85,6 +85,12 @@ export function maskDonors(value: unknown): unknown {
   }
   return value;
 }
+/** Donor masking applies to the payload only, not the envelope's own `message`. */
+function maskDonorData(body: unknown): unknown {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return maskDonors(body);
+  const b = body as Row;
+  return 'data' in b ? { ...b, data: maskDonors(b['data']) } : body;
+}
 /** Upper bound on list sizes kept in a fixture — keeps the repo small, keeps variety. */
 const MAX_ITEMS = 20;
 
@@ -265,7 +271,7 @@ export async function startFakeApi({
         } catch {
           return send(r.status, text, r.headers.get('content-type') ?? 'text/plain');
         }
-        const saved = rewriteImages(JSON.stringify(maskDonors(maskPhones(trimBody(json)))));
+        const saved = rewriteImages(JSON.stringify(maskPhones(maskDonorData(trimBody(json)))));
         const fx: Fixture = { key, status: r.status, body: JSON.parse(saved) };
         mkdirSync(FIXTURE_DIR, { recursive: true });
         writeFileSync(join(FIXTURE_DIR, fileFor(key)), JSON.stringify(fx) + '\n');
