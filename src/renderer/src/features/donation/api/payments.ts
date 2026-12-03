@@ -1,4 +1,5 @@
 import type { DonationPaymentOutcome } from '@shared/types/donation';
+import { DONATION_PAYMENT_HOLD, whileHeld } from '@renderer/store/idleHoldStore';
 import { ApiError, donationsApi, unwrap } from './client';
 import { toPaymentMethodDto } from './submitDonation';
 import type { DonationTypeDto, PaymentMethodDto } from './types';
@@ -69,11 +70,37 @@ export function createMerchantUid(): string {
   return `DONATION_${date}_${suffix}`;
 }
 
-/** Card payment on the terminal (main → local payment agent, up to 180 s). */
+/** merchantUid of the payment waiting on the terminal, if any. */
+let inFlight: string | null = null;
+
+/**
+ * Card payment on the terminal (main → local payment agent; main gives up after
+ * 210 s). The kiosk's idle reset is held off while it waits.
+ */
 export async function processPayment(
   payload: ProcessPaymentRequest,
 ): Promise<ProcessPaymentResponse> {
-  return paymentOutcomeToResult(unwrap(await donationsApi().pay(payload)));
+  inFlight = payload.merchantUid;
+  try {
+    return await whileHeld(DONATION_PAYMENT_HOLD, async () =>
+      paymentOutcomeToResult(unwrap(await donationsApi().pay(payload))),
+    );
+  } finally {
+    if (inFlight === payload.merchantUid) inFlight = null;
+  }
+}
+
+/**
+ * The donation screen closed while a payment waited on the terminal: tell the
+ * agent to stop waiting for a card. Fire-and-forget — nobody is left to answer.
+ */
+export function cancelInFlightPayment(): void {
+  const merchantUid = inFlight;
+  if (!merchantUid) return;
+  inFlight = null;
+  void donationsApi()
+    .cancelPending(merchantUid)
+    .catch(() => undefined);
 }
 
 export async function cancelPendingPayment(
