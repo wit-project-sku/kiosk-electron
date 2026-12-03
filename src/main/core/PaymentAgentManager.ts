@@ -108,6 +108,10 @@ export class PaymentAgentManager {
     // ./data/ is not under Program Files).
     const env: Record<string, string> = {
       NODE_ENV: 'production',
+      // TEMPORARY (2026-12 beta test): Swagger UI at http://127.0.0.1:8080/swagger-ui
+      // on every kiosk, to send test payments by hand. Loopback-only (HTTP_HOST),
+      // but remove before the production release.
+      ENABLE_SWAGGER: 'true',
       OUTBOX_DB_PATH: outboxDb,
       HTTP_HOST: this.host,
       HTTP_PORT: String(this.port),
