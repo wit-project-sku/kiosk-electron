@@ -39,11 +39,20 @@ function check<T>(result: Result<T>): T {
  * screens, and nothing is subscribed between captures (safe under StrictMode's
  * mount → unmount → mount: dispose() leaves the bridge usable).
  */
+/**
+ * Longest a capture may hold the idle reset. The shot is fired by Monitor 2; if
+ * that window is gone (a dead display, a one-monitor office PC) neither a result
+ * nor an error ever arrives, and the kiosk must still go home in the end.
+ * Countdown + AI generation take well under this.
+ */
+export const PHOTO_HOLD_MAX_MS = 5 * 60_000;
+
 export function createPhotoBridge(deps: PhotoBridgeDeps): KioskBridge & { dispose(): void } {
   const { photo, events, onHome } = deps;
   const listeners = new Map<string, Set<(payload: unknown) => void>>();
   let stopWatching: (() => void) | null = null;
   let holding = false;
+  let holdTimer: ReturnType<typeof setTimeout> | undefined;
 
   const emit = (type: string, payload: unknown): void => {
     for (const listener of [...(listeners.get(type) ?? [])]) listener(payload);
@@ -53,6 +62,7 @@ export function createPhotoBridge(deps: PhotoBridgeDeps): KioskBridge & { dispos
   const endCapture = (): void => {
     stopWatching?.();
     stopWatching = null;
+    clearTimeout(holdTimer);
     if (holding) {
       holding = false;
       useIdleHold.getState().release(DONATION_PHOTO_HOLD);
@@ -110,6 +120,10 @@ export function createPhotoBridge(deps: PhotoBridgeDeps): KioskBridge & { dispos
     stopWatching = events.onPhotoWorkflowChanged(onWorkflow);
     holding = true;
     useIdleHold.getState().hold(DONATION_PHOTO_HOLD);
+    holdTimer = setTimeout(() => {
+      endCapture();
+      emit('photoError', { message: 'capture timed out' });
+    }, PHOTO_HOLD_MAX_MS);
     try {
       // holdResult: the school flow shoots BEFORE payment, so Monitor 2 shows the
       // result blurred until payment completes (revealPhoto).
