@@ -39,8 +39,6 @@ export interface DonationAppProps {
   bridge: KioskBridge;
   /** Every route change, for the kiosk's screen state (`donationScreenFor`, B6). */
   onScreen(id: string): void;
-  /** Theme location (insadong · osan · hwaseong · jeju) until the kiosk theme replaces it (B5). */
-  location?: string;
 }
 
 function ScreenReporter({ onScreen }: { onScreen(id: string): void }): null {
@@ -57,14 +55,10 @@ function PhotoBridge(): null {
 /**
  * The 기부 screens, ported from the donation web app (donation-app 6282880).
  * MemoryRouter: the route lives only while the screen is open, so every opening
- * starts at the entry screen; the web app's `?location=` / `?kiosk=` come from
- * props instead of the URL.
+ * starts at the entry screen. Colours come from the kiosk theme (`--kiosk-*`), not
+ * the web app's `?location=` / `?kiosk=`.
  */
-export function DonationApp({
-  bridge,
-  onScreen,
-  location = 'insadong',
-}: DonationAppProps): JSX.Element {
+export function DonationApp({ bridge, onScreen }: DonationAppProps): JSX.Element {
   // Set during render, not in an effect: child effects (the photo listeners) run
   // before this component's own effects and must already see the bridge.
   setKioskBridge(bridge);
@@ -76,7 +70,7 @@ export function DonationApp({
       <MemoryRouter initialEntries={['/']}>
         <ScreenReporter onScreen={onScreen} />
         <PhotoBridge />
-        <ThemeProvider location={location}>
+        <ThemeProvider>
           <KioskShell>
             <Routes>
               <Route element={<AppLayout />}>

@@ -1,101 +1,103 @@
-.app-header {
-  flex: 0 0 auto;
-  /* Figma 5535:18545 Component 29: pt125 / px170 / pb80, 총 높이 699 */
-  padding: 125px 170px 80px;
-}
+.donation-root {
+  .app-header {
+    flex: 0 0 auto;
+    /* Figma 5535:18545 Component 29: pt125 / px170 / pb80, 총 높이 699 */
+    padding: 125px 170px 80px;
+  }
 
-.app-header__meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+  .app-header__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 
-.app-header__location {
-  display: inline-flex;
-  align-items: center;
-  gap: 26px;
-  font-family: var(--font-pretendard);
-  font-size: 68px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
+  .app-header__location {
+    display: inline-flex;
+    align-items: center;
+    gap: 26px;
+    font-family: var(--font-pretendard);
+    font-size: 68px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
 
-/* 위치 핀 63×82 — SVG, fill=theme.primary (동적 채색) */
-.app-header__location-icon {
-  width: 63px;
-  height: 82px;
-  display: block;
-}
+  /* 위치 핀 63×82 — SVG, fill=theme.primary (동적 채색) */
+  .app-header__location-icon {
+    width: 63px;
+    height: 82px;
+    display: block;
+  }
 
-.app-header__date {
-  font-size: 68px;
-  font-weight: 700;
-  color: #232323;
-}
+  .app-header__date {
+    font-size: 68px;
+    font-weight: 700;
+    color: #232323;
+  }
 
-.app-header__bar {
-  display: grid;
-  grid-template-columns: 175px 1fr 175px;
-  align-items: center;
-  /* Figma 5535:18545 위치/날짜행 → 타이틀행 간격 105 */
-  margin-top: 105px;
-}
+  .app-header__bar {
+    display: grid;
+    grid-template-columns: 175px 1fr 175px;
+    align-items: center;
+    /* Figma 5535:18545 위치/날짜행 → 타이틀행 간격 105 */
+    margin-top: 105px;
+  }
 
-/* Figma 5535:18545 홈/뒤로 아이콘 175×175 */
-.app-header__home,
-.app-header__back,
-.app-header__spacer {
-  width: 175px;
-  height: 175px;
-  border-radius: 999px;
-}
+  /* Figma 5535:18545 홈/뒤로 아이콘 175×175 */
+  .app-header__home,
+  .app-header__back,
+  .app-header__spacer {
+    width: 175px;
+    height: 175px;
+    border-radius: 999px;
+  }
 
-/* 홈/뒤로 버튼 — 색상별 실 에셋(ico_home*.png / Group 310*.png)이 원형까지 포함 */
-.app-header__home,
-.app-header__back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
+  /* 홈/뒤로 버튼 — 색상별 실 에셋(ico_home*.png / Group 310*.png)이 원형까지 포함 */
+  .app-header__home,
+  .app-header__back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
 
-/* 증서 화면 등: 뒤로 버튼을 동일하게 보이되 클릭만 막는다(외형 변화 없음). */
-.app-header__back--static {
-  pointer-events: none;
-  cursor: default;
-}
+  /* 증서 화면 등: 뒤로 버튼을 동일하게 보이되 클릭만 막는다(외형 변화 없음). */
+  .app-header__back--static {
+    pointer-events: none;
+    cursor: default;
+  }
 
-.app-header__home {
-  justify-self: start;
-}
+  .app-header__home {
+    justify-self: start;
+  }
 
-.app-header__back {
-  justify-self: end;
-}
+  .app-header__back {
+    justify-self: end;
+  }
 
-.app-header__icon-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
+  .app-header__icon-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
 
-.app-header__title {
-  margin: 0;
-  text-align: center;
-  font-size: 78px;
-  font-weight: 700;
-  color: #000000;
-}
+  .app-header__title {
+    margin: 0;
+    text-align: center;
+    font-size: 78px;
+    font-weight: 700;
+    color: #000000;
+  }
 
-.app-header__subtitle {
-  /* Figma 5535:18545 타이틀행 → 부제 간격 65 */
-  margin: 65px 0 0;
-  text-align: center;
-  font-size: 60px;
-  font-weight: 400;
-  color: #909090;
+  .app-header__subtitle {
+    /* Figma 5535:18545 타이틀행 → 부제 간격 65 */
+    margin: 65px 0 0;
+    text-align: center;
+    font-size: 60px;
+    font-weight: 400;
+    color: #909090;
+  }
 }
