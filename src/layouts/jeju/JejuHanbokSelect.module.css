@@ -1294,6 +1294,9 @@
      down without this file knowing anything about the header's internals. Flush
      against the bar, so it is the bar's height — not a copy of the number. */
   --jeju-shift: var(--jeju-mode-bar);
+  /* 롯데 draws this page with LotteHeader, which reads its own name for the same thing. Without
+     it the header stayed at y0 and the bar covered its top row (site line · date). */
+  --lotte-shift: var(--jeju-mode-bar);
 }
 
 .modeBar {

@@ -581,6 +581,8 @@
   /* JejuHeader's own `top` reads this, so the header block follows the bar and
      the banner down without this file knowing anything about its internals. */
   --jeju-shift: calc(var(--jeju-mode-bar) + 573px);
+  /* 롯데 draws this page with LotteHeader, which reads its own name for the same thing. */
+  --lotte-shift: calc(var(--jeju-mode-bar) + 573px);
 }
 
 .modeBar {
