@@ -106,11 +106,13 @@
 }
 
 /* ── Top bar ─────────────────────────────────────────────────────────── */
+/* The home's bar (LotteHome .topBar, 홈-W012 3:308: 84 · 125 · 2000), not the frames' own
+   165 · 103 · 1830 — the line stays where it was when a building opens. */
 .topBar {
   position: absolute;
-  left: 165px;
-  top: 103px;
-  width: 1830px;
+  left: 84px;
+  top: 125px;
+  width: 2000px;
   height: 83px;
   display: flex;
   align-items: center;

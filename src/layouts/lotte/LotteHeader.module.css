@@ -28,13 +28,15 @@
   font-family: var(--kiosk-font, 'Noto Sans KR', 'Noto Sans', sans-serif);
 }
 
-/* ── Row 1: location + date (y125, h82) ── */
+/* ── Row 1: location + date ──
+   The home's bar (LotteHome .topBar, 홈-W012 3:308: 84 · 125 · 2000 × 83), not this component's
+   own 170 · 125 · 1820 × 82 column, so the line stays put when a screen opens. */
 .topRow {
   position: absolute;
-  left: 170px;
+  left: 84px;
   top: 125px;
-  width: 1820px;
-  height: 82px;
+  width: 2000px;
+  height: 83px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -43,7 +45,7 @@
 .topLeft {
   display: flex;
   align-items: center;
-  gap: 25.74px;
+  gap: 26px;
 }
 
 .locationIcon {

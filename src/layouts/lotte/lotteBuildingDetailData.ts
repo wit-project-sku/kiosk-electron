@@ -96,8 +96,6 @@ export type BuildingCode = 'Dept' | 'Mall' | 'World' | 'Tower' | 'Cheongnyangni'
 
 export interface BuildingDetail {
   code: BuildingCode;
-  /** Red site line in the top bar. */
-  header: string;
   /** The translucent title pill between 홈 and 뒤로. */
   title: string;
   hero: string;
@@ -432,7 +430,6 @@ const MALL_BODY =
 const DETAILS: Record<string, BuildingDetail> = {
   '롯데백화점 잠실점': {
     code: 'Dept',
-    header: 'LOTTE DEPARTMENT STORE',
     title: '롯데백화점',
     hero: 'bldg-hero-dept',
     heroOpacity: 0.67,
@@ -467,7 +464,6 @@ const DETAILS: Record<string, BuildingDetail> = {
   },
   롯데월드몰: {
     code: 'Mall',
-    header: 'LOTTE WORLD MALL',
     title: '롯데 월드 몰',
     hero: 'bldg-hero-mall',
     heroOpacity: 0.77,
@@ -502,7 +498,6 @@ const DETAILS: Record<string, BuildingDetail> = {
   },
   롯데월드: {
     code: 'World',
-    header: 'LOTTE WORLD',
     title: '롯데 월드 어드벤처',
     hero: 'bldg-hero-world',
     heroOpacity: 0.77,
@@ -537,7 +532,6 @@ const DETAILS: Record<string, BuildingDetail> = {
   },
   롯데타워: {
     code: 'Tower',
-    header: 'LOTTE WORLD TOWER',
     title: '롯데 월드 타워',
     hero: 'bldg-hero-tower',
     heroOpacity: 0.77,
@@ -574,7 +568,6 @@ const DETAILS: Record<string, BuildingDetail> = {
   /* 청량리 GUI - W013 · 상세 (21:1571). */
   '롯데백화점 청량리점': {
     code: 'Cheongnyangni',
-    header: 'LOTTE DEPARTMENT STORE',
     title: '롯데백화점',
     hero: 'bldg-hero-cheongnyangni',
     heroOpacity: 0.94,
@@ -611,7 +604,6 @@ const DETAILS: Record<string, BuildingDetail> = {
   /* 건대스타시티 GUI - W014 · 상세 (21:1613). */
   '롯데백화점 건대스타시티점': {
     code: 'StarCity',
-    header: 'LOTTE DEPARTMENT STORE',
     title: '롯데백화점',
     hero: 'bldg-hero-starcity',
     heroOpacity: 0.83,
@@ -655,9 +647,6 @@ export const buildingDetail = (guideName: string): BuildingDetail | undefined =>
  * languages. A row the sheet does not have yet shows the Korean here. Multi-line copy is one
  * cell with line breaks. */
 
-/** The top bar's red line — one row per kind of building. */
-export const headerKey = (code: BuildingCode): string =>
-  code === 'Mall' || code === 'World' || code === 'Tower' ? `Building_Header_${code}` : 'Building_Header_Dept';
 export const detailKey = (code: BuildingCode, field: 'Title' | 'Headline' | 'Body'): string => `Building_${code}_${field}`;
 export type IntroField = 'Headline' | 'Lead' | 'SectionTitle' | 'SectionBody' | `F${1 | 2 | 3}_${'Eyebrow' | 'Title' | 'Desc'}`;
 export const introKey = (code: BuildingCode, field: IntroField): string => `BuildingIntro_${code}_${field}`;

@@ -27,11 +27,11 @@ import {
   SORT_KEY,
   buildingDetail,
   detailKey,
-  headerKey,
   introKey,
   type BuildingDetail,
   type BuildingIntro,
 } from './lotteBuildingDetailData';
+import { lotteSite } from './lotteSample';
 import { lt, ltLines } from './lotteText';
 import { useLotteNav } from './lotteNav';
 import { LotteBuilding } from './LotteBuilding';
@@ -87,12 +87,18 @@ function useDate(): string {
   return formatDate(now);
 }
 
-/** Top bar, 홈, the title pill and 뒤로 — the same on the 상세 and its 소개 page. */
+/**
+ * Top bar, 홈, the title pill and 뒤로 — the same on the 상세 and its 소개 page. The top bar is the
+ * home's: the kiosk's own site line (not the building's) at the same place, so it does not jump
+ * or change on the way in.
+ */
 function PageHeader({
+  controller,
   detail,
   onHome,
   onBack,
 }: {
+  controller: KioskController;
   detail: BuildingDetail;
   onHome: () => void;
   onBack: () => void;
@@ -110,7 +116,7 @@ function PageHeader({
       <div className={styles.topBar}>
         <div className={styles.topLeft}>
           {location && <img src={location} alt="" className={styles.locationIcon} draggable={false} />}
-          <span className={styles.siteName}>{say(headerKey(detail.code), lang, detail.header)}</span>
+          <span className={styles.siteName}>{lotteSite(controller.kioskId).short}</span>
         </div>
         <span className={`${styles.date} ${light}`}>{date}</span>
       </div>
@@ -173,7 +179,7 @@ function DetailPage({
           />
           <div className={`${styles.fade} ${styles[detail.fade]}`} />
 
-          <PageHeader detail={detail} onHome={goHome} onBack={goHome} />
+          <PageHeader controller={controller} detail={detail} onHome={goHome} onBack={goHome} />
 
           <div className={styles.intro} ref={introRef}>
             <p className={styles.headline}>{say(detailKey(detail.code, 'Headline'), lang, detail.headline)}</p>
@@ -281,7 +287,7 @@ function IntroPage({
           />
           <div className={`${styles.introFade} ${styles[intro.fade]}`} />
 
-          <PageHeader detail={detail} onHome={goHome} onBack={onBack} />
+          <PageHeader controller={controller} detail={detail} onHome={goHome} onBack={onBack} />
 
           {/* Prata (not shipped) — the frame's own render of the line (14:1122 · 19:1509/1510/1543 ·
               21:1744 · 21:1691), centred on the frame's 1293-wide headline box. */}
