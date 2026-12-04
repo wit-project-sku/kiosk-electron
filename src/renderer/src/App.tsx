@@ -12,6 +12,10 @@ import { useBackgroundStore } from '@renderer/store/backgroundStore';
 import { useOutfitStore } from '@renderer/store/outfitStore';
 import { KioskSwitcher } from '@renderer/components/kiosk/KioskSwitcher';
 import { FootfallCounter } from '@renderer/features/footfall/FootfallCounter';
+import { isSelfTestWindow } from '@renderer/lib/selfTestMode';
+import { SelfTestDriver } from '@renderer/features/selfTest/SelfTestDriver';
+import { SelfTestCamera } from '@renderer/features/selfTest/SelfTestCamera';
+import { AutoShotCamera } from '@renderer/features/autoShot/AutoShotCamera';
 
 /**
  * Root application shell. Reads kiosk config from synchronously-hydrated store
@@ -19,6 +23,11 @@ import { FootfallCounter } from '@renderer/features/footfall/FootfallCounter';
  */
 export function App(): JSX.Element {
   const layout = useKioskStore((s) => s.config.layout);
+  // A fresh PC is no kiosk yet: only the 지점 설정 screen until a site is picked.
+  // Re-render the whole tree (no remount, so an open photo session keeps its
+  // state) when a sheet sync swaps the translation table. t()/sheetText() read
+  // the table with getState(), and most screens subscribe only to the language.
+  useKioskStore((s) => s.translations);
 
   useBootstrap();
   useKioskTheme();
@@ -88,6 +97,7 @@ export function App(): JSX.Element {
   console.log('App.tsx: layout - 1');
 
   const KioskLayout = useMemo(() => resolveLayout(layout), [layout]);
+  const selfTestWindow = useMemo(() => isSelfTestWindow(), []);
 
   return (
     <>
@@ -95,10 +105,23 @@ export function App(): JSX.Element {
       {/* DEV_MODE only (see .env): in-app W001–W005 location switcher. Renders
           null on every normal deployment, so no layout is affected. */}
       <KioskSwitcher />
-      {/* 유동인구 — counts people walking past, invisibly. Renders a single
-          transparent pixel and nothing else; it yields the camera whenever the
-          photo flow needs it (see FootfallService). */}
-      <FootfallCounter />
+      {selfTestWindow ? (
+        // The boot self-test's invisible copy of this screen: walk the menus, no cameras.
+        <SelfTestDriver />
+      ) : (
+        <>
+          {/* 유동인구 — counts people walking past, invisibly. Renders a single
+              transparent pixel and nothing else; it yields the camera whenever the
+              photo flow needs it (see FootfallService). */}
+          <FootfallCounter />
+          {/* 자동 촬영 — only 제주국제공항·제주국제여객터미널 (kioskLocations.autoShotDailyMin):
+              one transparent pixel; opens the camera only on an idle home screen with
+              nobody in front of it (see AutoShotService). */}
+          <AutoShotCamera />
+          {/* 자동 점검 — the boot self-test's camera / AR frame (see SelfTestService). */}
+          <SelfTestCamera />
+        </>
+      )}
     </>
   );
 }

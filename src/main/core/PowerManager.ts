@@ -17,8 +17,10 @@
  * Three schedules exist, and a build only ever provisions ONE of them:
  *
  *   production, most kiosks   02:00 reboot                 KioskAutoRestart
- *   production, W004/6/7/8    22:00 종료 + 08:00 시작       KioskShutdownAt10PM
+ *   production, W004/9/10     22:00 종료 + 08:00 시작       KioskShutdownAt10PM
  *                                                          KioskStartAt8AM
+ *   production, W008 제주공항  01:00 종료 + 06:00 시작       KioskShutdownAt1AM
+ *                                                          KioskStartAt6AM
  *   beta (develop_1)          09:00 reboot                 KioskBetaAutoRestart
  *
  * The names are distinct on purpose: both channels install side by side on the
@@ -30,6 +32,9 @@ import { promisify } from 'node:util';
 import { app } from 'electron';
 import { createLogger } from './logger';
 import { isBetaBuild } from './appIdentity';
+import { witteriaApiBase } from './apiBase';
+import { describePlan, skipsPowerProvisioning, type PowerPlan } from './powerSchedule';
+import { resolveUpdateChannel } from '../updater/updateChannel';
 
 const exec = promisify(execFile);
 const log = createLogger('power');
@@ -44,28 +49,89 @@ const AUTORUN_KEY = 'KioskApp';
 
 /**
  * Some sites run on a daily OPERATING-HOURS power cycle instead of the fleet-wide
- * 2AM reboot: shut down at 22:00 (종료), start at 08:00 (시작). Today that is
- * 오색시장 W004, 제주공항 W006 and 제주국제여객터미널 W007.
+ * 2AM reboot: shut down (종료) at night, start (시작) in the morning. The hours are
+ * per venue:
  *
- * Note on the 08:00 start: a scheduled task's "wake" timer can resume the PC from
+ *   오색시장 W004, 여객터미널 W009, 세계자연유산 W011   22:00 종료 / 08:00 시작
+ *   제주공항 W008                                       01:00 종료 / 06:00 시작
+ *
+ * Note on the morning start: a scheduled task's "wake" timer can resume the PC from
  * sleep/hibernate, but Windows cannot power on a fully powered-off (S5) machine —
- * that requires the motherboard BIOS "Power On by RTC Alarm" set to 08:00. The
- * 08:00 task below covers wake-from-sleep and relaunches the app after a BIOS boot.
+ * that requires the motherboard BIOS "Power On by RTC Alarm" set to the same start
+ * time (so 06:00 on W008, not the 08:00 copied from 오색). The start task below
+ * covers wake-from-sleep and relaunches the app after the BIOS boot.
+ *
+ * Full shutdown rather than sleep is deliberate: a sleeping kiosk wakes when a
+ * passer-by touches the screen, and the airport is busy all night.
  *
  * Do NOT add `-RunLevel Highest` to the Register-ScheduledTask call below: the app
  * auto-starts UNELEVATED (login item / HKCU Run), so an elevated registration
- * fails "Access denied" and the catch silently drops the 08:00 task AND the
- * powercfg call, leaving a kiosk that shuts down at 22:00 and never comes back.
+ * fails "Access denied" and the catch silently drops the start task AND the
+ * powercfg call, leaving a kiosk that shuts down at night and never comes back.
  *
- * TODO(제주 W006/W007): 22:00/08:00 are the 오색시장 hours. Confirm each 제주 venue's
- * actual operating hours and split the times per kiosk if they differ — a ferry
- * terminal's last sailing and an airport's last flight are not the same clock.
+ * Each cycle has its own task names, so Task Scheduler on a kiosk says what it
+ * actually does. Provisioning one cycle deletes the other cycles' tasks — a
+ * kiosk renumbered into a different venue must not keep the old shutdown time.
  */
-const OPERATING_HOURS_KIOSK_IDS = new Set(['W004', 'W006', 'W007', 'W008']);
-const OPERATING_HOURS_SHUTDOWN_TASK = 'KioskShutdownAt10PM';
-const OPERATING_HOURS_START_TASK = 'KioskStartAt8AM';
-const OPERATING_HOURS_SHUTDOWN_TIME = '22:00';
-const OPERATING_HOURS_START_TIME = '08:00';
+interface PowerCycle {
+  shutdownTask: string;
+  startTask: string;
+  shutdownTime: string;
+  startTime: string;
+}
+
+const STANDARD_HOURS_CYCLE: PowerCycle = {
+  shutdownTask: 'KioskShutdownAt10PM',
+  startTask: 'KioskStartAt8AM',
+  shutdownTime: '22:00',
+  startTime: '08:00',
+};
+
+const JEJU_AIRPORT_CYCLE: PowerCycle = {
+  shutdownTask: 'KioskShutdownAt1AM',
+  startTask: 'KioskStartAt6AM',
+  shutdownTime: '01:00',
+  startTime: '06:00',
+};
+
+const OPERATING_HOURS_CYCLES: Record<string, PowerCycle> = {
+  W004: STANDARD_HOURS_CYCLE,
+  W008: JEJU_AIRPORT_CYCLE,
+  W009: STANDARD_HOURS_CYCLE,
+  W011: STANDARD_HOURS_CYCLE,
+};
+
+/**
+ * Server-driven schedule (admin web 운영 시간, powerSchedule.ts): any hours, so the
+ * task names say what the task does, not when. The fixed-hour names above stay
+ * only as the fallback when the server has no hours for this kiosk.
+ */
+const SERVER_CYCLE_TASKS = { shutdownTask: 'KioskShutdown', startTask: 'KioskStart' };
+/** The kdh test rig (W007) follows the server too, under beta-owned names. */
+const KDH_CYCLE_TASKS = { shutdownTask: 'KioskBetaShutdown', startTask: 'KioskBetaStart' };
+
+const ALL_POWER_CYCLES = [STANDARD_HOURS_CYCLE, JEJU_AIRPORT_CYCLE];
+
+/** Every production shutdown/start task name — a provision deletes all but its own pair. */
+const ALL_CYCLE_TASK_NAMES = [
+  ...ALL_POWER_CYCLES.flatMap((c) => [c.shutdownTask, c.startTask]),
+  SERVER_CYCLE_TASKS.shutdownTask,
+  SERVER_CYCLE_TASKS.startTask,
+];
+
+/**
+ * Task names an earlier build registered that no cycle uses any more. Deleted on
+ * every provision: W008 shut down at 00:00 under `KioskShutdownAtMidnight` until
+ * 2026-11-10, and a kiosk that kept that task would still go dark at midnight,
+ * an hour before the 01:00 task this build registers.
+ */
+const RETIRED_POWER_TASKS = [
+  'KioskShutdownAtMidnight',
+  // The hand-run SetAutoShutdown*.bat helpers (before the app provisioned its
+  // own tasks) registered a 2AM reboot under this name. Left behind, it reboots
+  // a kiosk the admin web now restarts at another time, or keeps one up at night.
+  'AutoRestartAt2AM',
+];
 
 /**
  * ── BETA (develop_1) power schedule ───────────────────────────────────
@@ -103,6 +169,12 @@ function startTime(): string {
   const hh = String(RESTART_HOUR).padStart(2, '0');
   const mm = String(RESTART_MINUTE).padStart(2, '0');
   return `${hh}:${mm}`;
+}
+
+async function deleteTasks(tasks: string[]): Promise<void> {
+  for (const task of tasks) {
+    await exec('schtasks', ['/delete', '/tn', task, '/f']).catch(() => {});
+  }
 }
 
 /** The Run value name this build owns — never the other channel's. */
@@ -150,18 +222,18 @@ function disableAutoStart(): void {
  * Skipped when not packaged so a dev machine is never scheduled to reboot at
  * 02:00.
  */
-async function ensureRestartTask(): Promise<void> {
+async function ensureRestartTask(at: string = startTime(), task: string = RESTART_TASK): Promise<void> {
   if (!isWindows() || !app.isPackaged) return;
   try {
     await exec('schtasks', [
       '/create',
-      '/tn', RESTART_TASK,
+      '/tn', task,
       '/tr', 'shutdown /r /f /t 0',
       '/sc', 'daily',
-      '/st', startTime(),
+      '/st', at,
       '/f',
     ]);
-    log.info('Nightly reboot scheduled', { task: RESTART_TASK, at: startTime() });
+    log.info('Nightly reboot scheduled', { task, at });
   } catch (error) {
     log.warn('Failed to schedule nightly reboot', error);
   }
@@ -179,45 +251,56 @@ async function removeRestartTask(): Promise<void> {
 }
 
 /**
- * W004/W006/W007: provision the 08:00 시작 / 22:00 종료 daily power cycle and drop the
- * fleet-wide 2AM reboot. Idempotent (`/f`, `-Force`) — safe to run every launch.
+ * Operating-hours kiosks: provision the venue's daily 종료/시작 power cycle and drop
+ * the fleet-wide 2AM reboot. Idempotent (`/f`, `-Force`) — safe to run every launch.
  */
-async function ensureOperatingHoursPowerCycle(): Promise<void> {
+async function ensureOperatingHoursPowerCycle(cycle: PowerCycle): Promise<void> {
   if (!isWindows() || !app.isPackaged) return;
   // The 2AM reboot and the operating-hours cycle are mutually exclusive — make
   // sure a previously-provisioned reboot task can't also fire.
   await removeRestartTask();
+  await deleteTasks(RETIRED_POWER_TASKS);
+  // Same for any other cycle's names (another venue's fixed hours, or the
+  // server-driven pair) — e.g. W008 before it moved to 01:00/06:00.
+  await deleteTasks(
+    ALL_CYCLE_TASK_NAMES.filter((t) => t !== cycle.shutdownTask && t !== cycle.startTask),
+  );
+  await registerPowerCycle(cycle);
+}
+
+/** Register a cycle's 종료 + 시작 pair (the caller has cleared conflicting tasks). */
+async function registerPowerCycle(cycle: PowerCycle): Promise<void> {
   try {
-    // 22:00 종료 — full shutdown.
+    // 종료 — full shutdown.
     await exec('schtasks', [
       '/create',
-      '/tn', OPERATING_HOURS_SHUTDOWN_TASK,
+      '/tn', cycle.shutdownTask,
       '/tr', 'shutdown /s /f /t 0',
       '/sc', 'daily',
-      '/st', OPERATING_HOURS_SHUTDOWN_TIME,
+      '/st', cycle.shutdownTime,
       '/f',
     ]);
-    // 08:00 시작 — a WakeToRun task (PowerShell, since schtasks can't set the wake
+    // 시작 — a WakeToRun task (PowerShell, since schtasks can't set the wake
     // flag) that resumes the PC from sleep/hibernate and (re)launches the kiosk.
     //
     // Deliberately NO `-RunLevel Highest`: the kiosk app auto-starts UNELEVATED
     // (Electron login-item / HKCU Run key, no elevation manifest, perMachine:
     // false), and `Register-ScheduledTask -RunLevel Highest` fails with
     // "Access denied" for an unelevated caller — which the catch below then
-    // swallowed, silently dropping the 08:00 task AND the powercfg call. Limited
+    // swallowed, silently dropping the start task AND the powercfg call. Limited
     // level is enough to launch the exe and still honours WakeToRun, and matches
     // the fleet-wide 2AM reboot task (also Limited).
     const exePath = app.getPath('exe');
     const ps = [
       `$a=New-ScheduledTaskAction -Execute '${exePath}';`,
-      `$t=New-ScheduledTaskTrigger -Daily -At '${OPERATING_HOURS_START_TIME}';`,
+      `$t=New-ScheduledTaskTrigger -Daily -At '${cycle.startTime}';`,
       `$s=New-ScheduledTaskSettingsSet -WakeToRun -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable;`,
-      `Register-ScheduledTask -TaskName '${OPERATING_HOURS_START_TASK}' -Action $a -Trigger $t -Settings $s -Force`,
+      `Register-ScheduledTask -TaskName '${cycle.startTask}' -Action $a -Trigger $t -Settings $s -Force`,
     ].join(' ');
     await exec('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps]);
-    // Allow wake timers so the 08:00 task can actually wake the machine.
+    // Allow wake timers so the start task can actually wake the machine.
     await exec('powercfg', ['-change', '-standby-timeout-ac', '0']).catch(() => {});
-    log.info('Operating-hours power cycle scheduled', { start: OPERATING_HOURS_START_TIME, shutdown: OPERATING_HOURS_SHUTDOWN_TIME });
+    log.info('Operating-hours power cycle scheduled', { start: cycle.startTime, shutdown: cycle.shutdownTime });
   } catch (error) {
     log.warn('Failed to schedule operating-hours power cycle', error);
   }
@@ -288,8 +371,10 @@ async function taskRunsThisBuild(task: string): Promise<boolean> {
  */
 async function retireLegacyBetaPowerCycle(): Promise<void> {
   if (!isWindows() || !app.isPackaged) return;
-  if (!(await taskRunsThisBuild(OPERATING_HOURS_START_TASK))) return;
-  for (const task of [OPERATING_HOURS_START_TASK, OPERATING_HOURS_SHUTDOWN_TASK]) {
+  // Older beta builds only ever wrote the 22:00/08:00 names.
+  const legacy = STANDARD_HOURS_CYCLE;
+  if (!(await taskRunsThisBuild(legacy.startTask))) return;
+  for (const task of [legacy.startTask, legacy.shutdownTask]) {
     await exec('schtasks', ['/delete', '/tn', task, '/f']).catch(() => {});
   }
   log.info('Retired legacy beta-owned 22:00/08:00 power cycle', {
@@ -324,9 +409,7 @@ function retireLegacyBetaAutoStart(): void {
 
 async function removeOperatingHoursPowerCycle(): Promise<void> {
   if (!isWindows()) return;
-  for (const task of [OPERATING_HOURS_SHUTDOWN_TASK, OPERATING_HOURS_START_TASK]) {
-    await exec('schtasks', ['/delete', '/tn', task, '/f']).catch(() => {});
-  }
+  await deleteTasks(ALL_CYCLE_TASK_NAMES.concat(RETIRED_POWER_TASKS));
 }
 
 /**
@@ -334,13 +417,21 @@ async function removeOperatingHoursPowerCycle(): Promise<void> {
  * `app.whenReady`). Best-effort and non-fatal — a failure here must never stop
  * the kiosk from coming up.
  */
-export async function setupKioskPower(kioskId?: string): Promise<void> {
+export async function setupKioskPower(kioskId?: string, plan?: PowerPlan | null): Promise<void> {
   if (!isWindows()) {
     log.debug('Kiosk power management skipped (non-Windows platform)');
     return;
   }
   if (!app.isPackaged) {
     log.debug('Kiosk power management skipped (development build)');
+    return;
+  }
+  // Stage server = test/office PC: no reboot, no 종료·시작, no auto-start. Remove
+  // what an earlier launch (or a production-server run) of THIS build registered;
+  // teardownKioskPower only ever touches this channel's own names.
+  if (skipsPowerProvisioning(witteriaApiBase())) {
+    await teardownKioskPower();
+    log.info('Kiosk power management skipped (stage server); own tasks and auto-start removed');
     return;
   }
   configureAutoStart();
@@ -352,17 +443,66 @@ export async function setupKioskPower(kioskId?: string): Promise<void> {
   if (isBetaBuild()) {
     retireLegacyBetaAutoStart();
     await retireLegacyBetaPowerCycle();
+    // The kdh test rig (W007) alone follows the server's 운영 시간, so the
+    // server-driven schedule can be tried there; other beta boxes (office and
+    // developer PCs) keep the 09:00 reboot whatever the stage server says.
+    if (plan && resolveUpdateChannel() === 'kdh') {
+      await applyServerPlan(plan, KDH_CYCLE_TASKS, BETA_RESTART_TASK, []);
+      return;
+    }
+    await deleteTasks([KDH_CYCLE_TASKS.shutdownTask, KDH_CYCLE_TASKS.startTask]);
     await ensureBetaRestartTask();
     return;
   }
 
-  // W004/W006/W007 use an operating-hours power cycle (08:00 시작 / 22:00 종료);
-  // every other kiosk keeps the fleet-wide 2AM reboot.
-  if (kioskId != null && OPERATING_HOURS_KIOSK_IDS.has(kioskId)) {
-    await ensureOperatingHoursPowerCycle();
+  // The admin web's 운영 시간 decide when the PC goes off (powerSchedule.ts).
+  if (plan) {
+    await applyServerPlan(
+      plan,
+      SERVER_CYCLE_TASKS,
+      RESTART_TASK,
+      ALL_CYCLE_TASK_NAMES.concat(RETIRED_POWER_TASKS),
+    );
+    return;
+  }
+
+  // No hours from the server (never reached it, or none set): the built-in
+  // schedule — operating-hours kiosks (OPERATING_HOURS_CYCLES) get their venue's
+  // 종료/시작 cycle; every other kiosk keeps the fleet-wide 2AM reboot.
+  const cycle = kioskId != null ? OPERATING_HOURS_CYCLES[kioskId] : undefined;
+  if (cycle) {
+    await ensureOperatingHoursPowerCycle(cycle);
   } else {
+    // Hours removed in the admin web: the server-driven pair must not keep firing.
+    await deleteTasks([
+      SERVER_CYCLE_TASKS.shutdownTask,
+      SERVER_CYCLE_TASKS.startTask,
+      ...RETIRED_POWER_TASKS,
+    ]);
     await ensureRestartTask();
   }
+}
+
+/**
+ * Register what the server's 운영 시간 ask for and remove everything that would
+ * contradict it: a reboot plan drops every shutdown/start task, a cycle plan
+ * drops the reboot and every other cycle's names.
+ */
+async function applyServerPlan(
+  plan: PowerPlan,
+  names: { shutdownTask: string; startTask: string },
+  restartTask: string,
+  otherCycleTasks: string[],
+): Promise<void> {
+  const others = otherCycleTasks.filter((t) => t !== names.shutdownTask && t !== names.startTask);
+  if (plan.kind === 'reboot') {
+    await deleteTasks([names.shutdownTask, names.startTask, ...others]);
+    await ensureRestartTask(plan.at, restartTask);
+  } else {
+    await deleteTasks([restartTask, ...others]);
+    await registerPowerCycle({ ...names, shutdownTime: plan.off, startTime: plan.on });
+  }
+  log.info('Power schedule from the admin web applied', { plan: describePlan(plan) });
 }
 
 /**
@@ -377,6 +517,7 @@ export async function teardownKioskPower(): Promise<void> {
   // same machine with no reboot and no operating-hours cycle at all.
   if (isBetaBuild()) {
     await removeBetaRestartTask();
+    await deleteTasks([KDH_CYCLE_TASKS.shutdownTask, KDH_CYCLE_TASKS.startTask]);
     return;
   }
   await removeRestartTask();

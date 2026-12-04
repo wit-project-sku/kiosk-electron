@@ -45,7 +45,16 @@ import type { JejuFlightSnapshot } from '../types/jejuFlight';
 import type { JejuSailingSnapshot } from '../types/jejuSailing';
 import type { WeatherPlayKey } from '../config/weatherVideo';
 import type { KioskLocationCode } from '../config/kioskLocations';
+import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
+import type {
+  DonationGetRequest,
+  DonationPayRequest,
+  DonationPaymentOutcome,
+  DonationPhoto,
+  DonationSubmitRequest,
+  DonationSubmitResult,
+} from '../types/donation';
 import type { VideoEntry, VideoFilesBySet } from '../types/subtitle';
 import type { Shop } from '../types/shop';
 import type { Attraction } from '../types/attraction';
@@ -68,12 +77,22 @@ import type {
   EventsQuery,
   EventsRecommendQuery,
 } from '../types/events';
+import type { ExpresswayTrafficSnapshot } from '../types/traffic';
+import type {
+  LotteBuildingHotspots,
+  LotteFloorGuide,
+  LotteMovieShareSummary,
+  LotteShowtimes,
+  LotteStory,
+} from '../types/lotte';
 import type { UpdateStatus } from '../types/update';
 import type {
   FootfallReport,
   FootfallRuntime,
   FootfallStats,
 } from '../types/footfall';
+import type { AutoShotPlan, AutoShotRunRequest, AutoShotRunResult } from '../types/autoShot';
+import type { SelfTestCameraOutcome, SelfTestCameraPlan } from '../types/selfTest';
 
 /** Request payload for importing one or more image files. */
 export interface ImportImagesRequest {
@@ -411,6 +430,18 @@ export interface IpcContract {
     // exits before the renderer ever sees the reply.
     response: Result<boolean>;
   };
+  [IpcChannels.KioskSetupApply]: {
+    request: { kioskId: SetupSiteCode };
+    // false = cancelled in the confirm box. Once confirmed, like KioskSwitchLocation: the
+    // process restarts before replying.
+    response: Result<boolean>;
+  };
+  [IpcChannels.KioskSetupLaunch]: {
+    request: void;
+    // A packaged build restarts as the kiosk before replying. Rejected on a fresh PC
+    // (no site yet); over a running kiosk it only closes the window.
+    response: Result<boolean>;
+  };
   [IpcChannels.ShopsList]: {
     request: void;
     response: Result<Shop[]>;
@@ -457,6 +488,58 @@ export interface IpcContract {
     request: { eventId: number };
     response: Result<EventDetail>;
   };
+  [IpcChannels.TrafficExpresswayGet]: {
+    request: void;
+    response: Result<ExpresswayTrafficSnapshot | null>;
+  };
+  /** 롯데 — null on a non-롯데 kiosk or before the first good answer. */
+  [IpcChannels.LotteShowtimesGet]: {
+    request: void;
+    response: Result<LotteShowtimes | null>;
+  };
+  [IpcChannels.LotteStoriesGet]: {
+    request: void;
+    response: Result<LotteStory[] | null>;
+  };
+  [IpcChannels.LotteMovieShareSummaryGet]: {
+    request: void;
+    response: Result<LotteMovieShareSummary | null>;
+  };
+  /** 층별안내 — every building of this kiosk with its floor plans. */
+  [IpcChannels.LotteFloorGuideGet]: {
+    request: void;
+    response: Result<LotteFloorGuide[] | null>;
+  };
+  /** 건물 상세 — each building of this kiosk with its 핫스팟. */
+  [IpcChannels.LotteBuildingsGet]: {
+    request: void;
+    response: Result<LotteBuildingHotspots[] | null>;
+  };
+  /** 기부 — a read from the donation API; `data` of the server envelope. */
+  [IpcChannels.DonationsGet]: {
+    request: DonationGetRequest;
+    response: Result<unknown>;
+  };
+  /** 기부 — save the donation after payment: saved · already saved · queued for night sync. */
+  [IpcChannels.DonationsSubmit]: {
+    request: DonationSubmitRequest;
+    response: Result<DonationSubmitResult>;
+  };
+  /** 기부 — upload a photo for the phone QR; an absolute URL. */
+  [IpcChannels.DonationsUploadPhoto]: {
+    request: DonationPhoto;
+    response: Result<string>;
+  };
+  /** 기부 — card payment on the terminal via the local payment agent; a failed payment is an outcome, not an error. */
+  [IpcChannels.DonationsPay]: {
+    request: DonationPayRequest;
+    response: Result<DonationPaymentOutcome>;
+  };
+  /** 기부 — cancel the payment the terminal is waiting on. */
+  [IpcChannels.DonationsCancelPending]: {
+    request: { merchantUid: string };
+    response: Result<DonationPaymentOutcome>;
+  };
 
   /**
    * 제주 AI 코스 추천 — one live POST per questionnaire submission. `kioskId` is
@@ -498,6 +581,22 @@ export interface IpcContract {
     response: Result<boolean>;
   };
 
+  [IpcChannels.AutoShotPlan]: {
+    request: void;
+    response: Result<AutoShotPlan>;
+  };
+  [IpcChannels.AutoShotRun]: {
+    request: AutoShotRunRequest;
+    response: Result<AutoShotRunResult>;
+  };
+  [IpcChannels.SelfTestCameraPlan]: {
+    request: void;
+    response: Result<SelfTestCameraPlan>;
+  };
+  [IpcChannels.SelfTestCameraResult]: {
+    request: SelfTestCameraOutcome;
+    response: Result<boolean>;
+  };
   [IpcChannels.FootfallGetRuntime]: {
     request: void;
     response: Result<FootfallRuntime>;
@@ -528,6 +627,7 @@ export interface IpcEventPayloads {
   [IpcEvents.MonitorsChanged]: MonitorInfo[];
   [IpcEvents.SyncStatsChanged]: SyncQueueStats;
   [IpcEvents.ContentChanged]: CachedContent[];
+  [IpcEvents.TranslationsChanged]: Record<string, Partial<Record<SupportedLanguage, string>>>;
   [IpcEvents.PhotoWorkflowChanged]: PhotoWorkflowState;
   [IpcEvents.LanguageChanged]: SupportedLanguage;
   [IpcEvents.WeatherChanged]: WeatherSnapshot;
