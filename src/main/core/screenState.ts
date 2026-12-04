@@ -16,6 +16,17 @@ export const BETA_EXE = 'witworldwide-beta.exe';
  */
 const BENIGN_FOREGROUND = new Set(['textinputhost', 'tabtip', 'osk']);
 
+/**
+ * TeamViewer runs this process only while someone is connected to the PC. During
+ * a remote check the technician's TeamViewer panel and the programs they open are
+ * meant to be in front — not "another program covering the screen" (W009 제주항,
+ * 2026-12-04: TeamViewer.exe raised the alert during maintenance).
+ */
+export const REMOTE_SESSION_PROCESS = 'TeamViewer_Desktop';
+
+/** TeamViewer's own windows (panel, toolbar, chat) — remote support, never a cover. */
+const isRemoteSupportApp = (name: string): boolean => name.toLowerCase().startsWith('teamviewer');
+
 /** How long a dual-monitor kiosk keeps expecting its second window after last seeing two monitors. */
 export const DUAL_MEMORY_MS = 7 * 24 * 60 * 60_000;
 
@@ -33,6 +44,8 @@ export interface Probe {
   /** A window of another program stacked over a kiosk window (either screen), if any. */
   coverPid: number | null;
   coverName: string | null;
+  /** A TeamViewer session is connected to this PC. */
+  remote: boolean;
   procs: ProbeProcess[];
 }
 
@@ -98,8 +111,9 @@ export function probeScript(ownPid: number): string {
     '$fn=$null; if($fp -gt 0){ $fn=(Get-Process -Id $fp).ProcessName }',
     `$cp=[KioskZ]::Cover([uint32]${Math.max(0, Math.floor(ownPid))})`,
     '$cn=$null; if($cp -gt 0){ $cn=(Get-Process -Id $cp).ProcessName }',
+    `$rs=[bool](Get-Process -Name '${REMOTE_SESSION_PROCESS}')`,
     `$ps=@(Get-CimInstance Win32_Process -Filter "Name='${PRODUCTION_EXE}' OR Name='${BETA_EXE}'" | ForEach-Object { @{n=$_.Name;p=[int]$_.ProcessId;pp=[int]$_.ParentProcessId} })`,
-    '@{fgPid=[int]$fp;fgName=$fn;coverPid=[int]$cp;coverName=$cn;procs=$ps} | ConvertTo-Json -Compress -Depth 3',
+    '@{fgPid=[int]$fp;fgName=$fn;coverPid=[int]$cp;coverName=$cn;remote=$rs;procs=$ps} | ConvertTo-Json -Compress -Depth 3',
   ].join('\n');
 }
 
@@ -127,7 +141,8 @@ export function parseProbe(stdout: string): Probe | null {
       typeof (x as ProbeProcess).p === 'number' &&
       typeof (x as ProbeProcess).pp === 'number',
   );
-  return { fgPid, fgName, coverPid, coverName, procs };
+  const remote = r['remote'] === true;
+  return { fgPid, fgName, coverPid, coverName, remote, procs };
 }
 
 /** Root processes per image name — one per running app, however many helpers it has. */
@@ -163,10 +178,13 @@ export function productionRunning(procs: readonly ProbeProcess[]): boolean {
  * Another program's executable in the way of the kiosk — the window covering a
  * kiosk screen first (it is what a visitor sees), else the foreground program
  * when it is not this app (by pid). Null when nothing is in the way, it is
- * unknown, or it is a Windows touch keyboard.
+ * unknown, it is a Windows touch keyboard, or a TeamViewer session is on
+ * (remote maintenance — nothing counts as covering the screen then).
  */
 export function foreignForeground(probe: Probe, ownPids: ReadonlySet<number>): string | null {
-  const benign = (name: string): boolean => BENIGN_FOREGROUND.has(name.toLowerCase());
+  if (probe.remote) return null;
+  const benign = (name: string): boolean =>
+    BENIGN_FOREGROUND.has(name.toLowerCase()) || isRemoteSupportApp(name);
   if (
     probe.coverPid !== null &&
     !ownPids.has(probe.coverPid) &&

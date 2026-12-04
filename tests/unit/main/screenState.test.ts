@@ -16,6 +16,7 @@ import {
   productionRunning,
   worseSnapshot,
   screenHeaders,
+  type Probe,
   type ProbeProcess,
 } from '@main/core/screenState';
 
@@ -36,6 +37,7 @@ describe('parseProbe', () => {
       fgName: 'chrome',
       coverPid: null,
       coverName: null,
+      remote: false,
       procs: [{ n: 'witworldwide.exe', p: 10, pp: 4 }],
     });
     expect(
@@ -45,6 +47,7 @@ describe('parseProbe', () => {
       fgName: null,
       coverPid: null,
       coverName: null,
+      remote: false,
       procs: [],
     });
     expect(
@@ -55,6 +58,13 @@ describe('parseProbe', () => {
       coverPid: 9,
       coverName: 'chrome',
     });
+  });
+
+  it('reads whether a TeamViewer session is connected (anything but true is no)', () => {
+    expect(parseProbe('{"fgPid":5,"remote":true,"procs":[]}')?.remote).toBe(true);
+    expect(parseProbe('{"fgPid":5,"remote":false,"procs":[]}')?.remote).toBe(false);
+    expect(parseProbe('{"fgPid":5,"remote":"True","procs":[]}')?.remote).toBe(false);
+    expect(parseProbe('{"fgPid":5,"procs":[]}')?.remote).toBe(false);
   });
 
   it('returns null for unusable output and drops malformed processes', () => {
@@ -87,13 +97,20 @@ describe('foreignForeground', () => {
   it('is null when this app (any of its pids) is in front or the foreground is unknown', () => {
     expect(
       foreignForeground(
-        { fgPid: 100, fgName: 'witworldwide', coverPid: null, coverName: null, procs: [] },
+        {
+          fgPid: 100,
+          fgName: 'witworldwide',
+          coverPid: null,
+          coverName: null,
+          remote: false,
+          procs: [],
+        },
         own,
       ),
     ).toBeNull();
     expect(
       foreignForeground(
-        { fgPid: null, fgName: null, coverPid: null, coverName: null, procs: [] },
+        { fgPid: null, fgName: null, coverPid: null, coverName: null, remote: false, procs: [] },
         own,
       ),
     ).toBeNull();
@@ -101,13 +118,27 @@ describe('foreignForeground', () => {
   it('names a window covering a kiosk screen even while the kiosk keeps the focus (Chrome on monitor 2)', () => {
     expect(
       foreignForeground(
-        { fgPid: 100, fgName: 'witworldwide', coverPid: 9, coverName: 'chrome', procs: [] },
+        {
+          fgPid: 100,
+          fgName: 'witworldwide',
+          coverPid: 9,
+          coverName: 'chrome',
+          remote: false,
+          procs: [],
+        },
         own,
       ),
     ).toBe('chrome.exe');
     expect(
       foreignForeground(
-        { fgPid: 100, fgName: 'witworldwide', coverPid: 9, coverName: 'TextInputHost', procs: [] },
+        {
+          fgPid: 100,
+          fgName: 'witworldwide',
+          coverPid: 9,
+          coverName: 'TextInputHost',
+          remote: false,
+          procs: [],
+        },
         own,
       ),
     ).toBeNull();
@@ -116,16 +147,55 @@ describe('foreignForeground', () => {
   it('names another program, but not Windows touch keyboards', () => {
     expect(
       foreignForeground(
-        { fgPid: 7, fgName: 'chrome', coverPid: null, coverName: null, procs: [] },
+        { fgPid: 7, fgName: 'chrome', coverPid: null, coverName: null, remote: false, procs: [] },
         own,
       ),
     ).toBe('chrome.exe');
     expect(
       foreignForeground(
-        { fgPid: 7, fgName: 'TextInputHost', coverPid: null, coverName: null, procs: [] },
+        {
+          fgPid: 7,
+          fgName: 'TextInputHost',
+          coverPid: null,
+          coverName: null,
+          remote: false,
+          procs: [],
+        },
         own,
       ),
     ).toBeNull();
+  });
+});
+
+describe('foreignForeground — TeamViewer remote maintenance (W009, 2026-12-04)', () => {
+  const own = new Set([100]);
+  const probe = (over: Partial<Probe>): Probe => ({
+    fgPid: 100,
+    fgName: 'witworldwide',
+    coverPid: null,
+    coverName: null,
+    remote: false,
+    procs: [],
+    ...over,
+  });
+
+  it('reports nothing while a session is connected, whatever is in front or on top', () => {
+    expect(foreignForeground(probe({ remote: true, fgPid: 7, fgName: 'chrome' }), own)).toBeNull();
+    expect(
+      foreignForeground(probe({ remote: true, coverPid: 9, coverName: 'chrome' }), own),
+    ).toBeNull();
+  });
+
+  it("never names TeamViewer's own windows, even before the session process shows", () => {
+    expect(foreignForeground(probe({ fgPid: 7, fgName: 'TeamViewer' }), own)).toBeNull();
+    expect(
+      foreignForeground(probe({ coverPid: 9, coverName: 'TeamViewer_Desktop' }), own),
+    ).toBeNull();
+  });
+
+  it('still names Chrome once no session is connected', () => {
+    expect(foreignForeground(probe({ fgPid: 7, fgName: 'chrome' }), own)).toBe('chrome.exe');
+    expect(foreignForeground(probe({ coverPid: 9, coverName: 'chrome' }), own)).toBe('chrome.exe');
   });
 });
 
@@ -232,6 +302,8 @@ describe('probeScript', () => {
   it('asks about this process and ends with one JSON line', () => {
     const script = probeScript(4321);
     expect(script).toContain('[KioskZ]::Cover([uint32]4321)');
+    expect(script).toContain("Get-Process -Name 'TeamViewer_Desktop'");
+    expect(script).toContain('remote=$rs');
     expect(script).toContain("@'\n");
     expect(script.trim().endsWith('ConvertTo-Json -Compress -Depth 3')).toBe(true);
   });
