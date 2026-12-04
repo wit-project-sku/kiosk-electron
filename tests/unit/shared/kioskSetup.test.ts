@@ -78,10 +78,16 @@ describe('지점 설정 — sites and confirmation', () => {
     expect(SETUP_SITES.find((s) => s.code === 'W008')?.testRig).toBe(false);
   });
 
-  it('a stage build offers every kiosk number the stage server has (1~15, 201~202)', () => {
+  it('a stage build offers every kiosk number the stage server has (1~15, 202)', () => {
     expect(setupSites({ stageServer: true }).map((s) => num(s.code))).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 201, 202,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 202,
     ]);
+  });
+
+  it('a stage build leaves out W201, deleted from the stage server; production keeps it', () => {
+    expect(OFFICE_PCS.find((pc) => pc.code === 'W201')?.prodOnly).toBe(true);
+    expect(setupSites({ stageServer: true }).map((s) => s.code)).not.toContain('W201');
+    expect(SETUP_SITES.map((s) => s.code)).toContain('W201');
   });
 
   it('a production build leaves out what production does not have yet: 롯데 W012~W015 and HQ W010', () => {
