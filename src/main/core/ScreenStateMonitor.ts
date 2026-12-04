@@ -86,6 +86,8 @@ export class ScreenStateMonitor {
   private appInstances: number | null = null;
   private foreground: string | null = null;
   private foreignSince: number | null = null;
+  /** A TeamViewer session was connected at the last probe (only for logging the change). */
+  private remoteSession = false;
   private probing = false;
   /** The last probe succeeded — the foreground and app-count values mean something. */
   private probed = false;
@@ -271,6 +273,13 @@ export class ScreenStateMonitor {
       }
       this.appInstances = countApps(probe.procs) || null;
       const ownPids = new Set(app.getAppMetrics().map((m) => m.pid));
+      if (probe.remote !== this.remoteSession)
+        log.info(
+          probe.remote
+            ? 'TeamViewer session connected; screen-covered check paused'
+            : 'TeamViewer session ended; screen-covered check resumed',
+        );
+      this.remoteSession = probe.remote;
       const foreign = foreignForeground(probe, ownPids);
       const now = Date.now();
       if (foreign) {
