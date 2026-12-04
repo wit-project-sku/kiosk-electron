@@ -128,34 +128,40 @@
   height: 82px;
   object-fit: contain;
 }
+/* The colours are the shared header's too (LotteHeader .siteName / .date), not the frames' #DC3124 / #232323. */
 .siteName {
   font-size: 68px;
   font-weight: 700;
   line-height: 1;
-  color: #DC3124;
+  color: var(--kiosk-primary, #DA291C);
   white-space: nowrap;
 }
 .date {
   font-size: 68px;
   font-weight: 700;
   line-height: 1;
-  color: #232323;
+  color: #2A2320;
   white-space: nowrap;
 }
 
 /* ── 홈 · title pill · 뒤로 ─────────────────────────────────────────────── */
+/* The shared header's row (LotteHeader .titleRow: 170 · 312 · 1820 × 182 — its 175 buttons centred
+   in it at y315.5, the title on y403) and its two icons, not the frames' own 168 / 171.6 buttons
+   and pill at y303: the row stays put between a building's page and 층별안내 (2026-12-04). */
 .home,
 .back {
   position: absolute;
-  top: 303px;
+  top: 315.5px;
+  width: 175px;
+  height: 175px;
   padding: 0;
   border: none;
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.home { left: 170px; width: 168px; height: 168px; }
-.back { left: 1815px; width: 175px; height: 171.6px; }
+.home { left: 170px; }
+.back { left: 1815px; }
 .home img,
 .back img {
   display: block;
@@ -163,10 +169,11 @@
   height: 100%;
   pointer-events: none;
 }
+/* The frames' pill (847 × 172), centred on the shared title's y403. */
 .titlePill {
   position: absolute;
   left: 656.5px;
-  top: 303px;
+  top: 317px;
   width: 847px;
   height: 172px;
   border-radius: 79px;
