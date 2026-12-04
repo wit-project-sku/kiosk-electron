@@ -115,7 +115,8 @@ const useRootClass = (): string => {
 /**
  * Top bar, 홈, the title pill and 뒤로 — the same on the 상세 and its 소개 page. The top bar is the
  * home's: the kiosk's own site line (not the building's) at the same place, so it does not jump
- * or change on the way in.
+ * or change on the way in. 홈 · 뒤로 and the title sit where the shared header (LotteHeader) puts
+ * them, with its icons, so they do not jump on the way to 층별안내 either (2026-12-04).
  */
 function PageHeader({
   controller,
@@ -146,13 +147,13 @@ function PageHeader({
         <span className={`${styles.date} ${light}`}>{date}</span>
       </div>
       <button type="button" className={styles.home} onClick={onHome} aria-label="홈">
-        <img src={lotteIconUrl('bldg-hdr-home')} alt="" draggable={false} />
+        <img src={lotteIconUrl('hdr-home')} alt="" draggable={false} />
       </button>
       <div ref={pillRef} className={`${styles.titlePill} ${light}`}>
         {title}
       </div>
       <button type="button" className={styles.back} onClick={onBack} aria-label="뒤로">
-        <img src={lotteIconUrl('bldg-hdr-back')} alt="" draggable={false} />
+        <img src={lotteIconUrl('hdr-back')} alt="" draggable={false} />
       </button>
     </>
   );
