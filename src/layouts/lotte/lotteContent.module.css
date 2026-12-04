@@ -176,7 +176,10 @@ button.time:active { transform: scale(0.97); }
 .detailTag { flex: none; display: inline-flex; align-items: center; gap: 18px; font-size: 51px; color: #999; }
 .detailTag::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: #DA291C; }
 .detailPhotos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
-.detailPhotos img { width: 100%; height: 300px; border-radius: 30px; object-fit: cover; background: #F3EEE7; }
+/* Each photo is a button (opens the lightbox on itself); a no-image filler is a disabled one. */
+.detailPhoto { display: block; width: 100%; min-width: 0; padding: 0; border: none; border-radius: 30px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.detailPhoto:disabled { cursor: default; }
+.detailPhotos img { display: block; width: 100%; height: 300px; border-radius: 30px; object-fit: cover; background: #F3EEE7; }
 .detailInfo { display: flex; align-items: center; gap: 48px; border-top: 2px solid #EEE; border-bottom: 2px solid #EEE; }
 .detailFacts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 28px; padding: 40px 0; }
 .detailQrs { flex: none; display: flex; gap: 32px; padding: 32px 0; }
