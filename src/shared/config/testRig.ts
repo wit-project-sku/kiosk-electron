@@ -47,7 +47,7 @@ export interface OfficePc {
 export const OFFICE_PCS: readonly OfficePc[] = [
   { code: 'W006', name: 'WITH-I-001 (사무실·행사)' },
   { code: 'W010', name: '사무실 1개모니터 (HQ)', stageOnly: true },
-  { code: TEST_RIG_KIOSK_ID, name: '사무실 테스트기 · 2개모니터 (HQ)' },
+  { code: TEST_RIG_KIOSK_ID, name: 'HQ-2개 모니터' },
   { code: 'W201', name: '사무실 3개모니터 (HQ)', prodOnly: true },
 ];
 

@@ -189,7 +189,7 @@ test('with the kiosk running, the shortcut opens one window and closing it leave
     await expect(save(setup)).toBeEnabled();
     await site(setup, /오색시장/).check();
     await expect(save(setup)).toBeDisabled();
-    await site(setup, /사무실 테스트기/).check();
+    await site(setup, /HQ-2개 모니터/).check();
     await answerConfirm(app, 0);
     await save(setup).click();
     await expect.poll(() => hasWindow(app, 'setup.html')).toBe(false);
