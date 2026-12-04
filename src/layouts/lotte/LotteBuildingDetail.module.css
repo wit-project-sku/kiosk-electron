@@ -169,43 +169,66 @@
   height: 100%;
   pointer-events: none;
 }
-/* The frames' pill (847 × 172), centred on the shared title's y403. */
+/* The frames' pill (847 × 172 at x656.5), centred on the page and on the shared title's y403.
+   A longer title in another language ("LOTTE WORLD ADVENTURE") WIDENS it, keeping the 48 at
+   either end — up to the shared header's 1342 title slot, 64 clear of 홈 and 뒤로 — and only
+   past that shrinks (--fit, useFitText). It used to stay 847 and shrink the title to its full
+   width, so the text touched both ends (2026-12-04).
+   The 48 is the TEXT's padding (.titleText) and the centring is `safe`: a title that still
+   overflows then starts at the pill's edge and runs out of the other, padding included, where
+   the fit can measure it; centred in a padded pill, it spilled over both paddings unseen. */
 .titlePill {
   position: absolute;
-  left: 656.5px;
+  left: 50%;
   top: 317px;
-  width: 847px;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 847px;
+  max-width: 1342px;
   height: 172px;
   border-radius: 79px;
   background: rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  padding: 0 48px;
-  /* --fit: a longer title in another language shrinks to the pill (useFitText). */
+  justify-content: safe center;
   font-size: calc(78px * var(--fit, 1));
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
+}
+.titleText {
+  flex: 0 0 auto;
+  padding: 0 48px;
 }
 
 /* ── Headline · introduction ─────────────────────────────────────────── */
 /* The headline gets the frames' widest box (1249, 롯데월드) so every building's sits on two
    lines, broken between words — at 1249 that lands where the 백화점 · 월드몰 frames break. The body
    keeps 1071 and breaks anywhere, as the frames do ('다채로/운'). */
+/* The block ENDS where the frames' does (Korean, 2 + 2 lines: y947 ~ 1329.8, 119 above the info
+   card) and a longer language's extra lines go up into the photo — they used to start at y947
+   and run down to 37 above the card (2026-12-04). The box is 600 tall (3 + 4 lines); the
+   headline and text shrink together only when the block outgrows it or the headline runs to a
+   fourth line (useFitText on .introFit, height). `safe`: copy that is still too tall starts at
+   the top and runs out of the bottom, where the fit measures it. */
 .intro {
   position: absolute;
   left: 455.5px;
-  top: 947px;
+  top: 729.8px;
   width: 1249px;
-  /* To 30 above the info card (1449): a longer language's headline and text shrink together
-     into it (useFitText, height). Korean fits as drawn. */
-  height: 472px;
-  text-align: center;
+  height: 600px;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe flex-end;
 }
+/* The two boxes the fit measures: the block against its 600, the headline against three lines. */
+.introFit { text-align: center; }
 .headline {
+  flex: 0 0 auto;
   margin: 0;
+  /* Three lines at most: a fourth overflows this, which is what makes the fit step down. */
+  max-height: calc(304.2px * var(--fit, 1));
   font-size: calc(78px * var(--fit, 1));
   font-weight: 700;
   line-height: calc(101.4px * var(--fit, 1));
@@ -213,6 +236,7 @@
 /* Korean breaks only between words; Japanese and Chinese (no spaces) may break anywhere. */
 .headline:lang(ko) { word-break: keep-all; }
 .body {
+  flex: 0 0 auto;
   width: 1071px;
   margin: calc(64px * var(--fit, 1)) auto 0;
   font-size: calc(40px * var(--fit, 1));
@@ -220,6 +244,10 @@
   line-height: calc(58px * var(--fit, 1));
   letter-spacing: -2px;
 }
+/* Other languages: lines of even length, so the last one is never a single stray word
+   ("… to trendy / fashion"). Korean keeps the frames' breaks. */
+.headline:not(:lang(ko)),
+.body:not(:lang(ko)) { text-wrap: balance; }
 
 /* ── 어떤 정보를 찾으시나요? ───────────────────────────────────────────────── */
 .infoCard {

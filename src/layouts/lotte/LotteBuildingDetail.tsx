@@ -85,6 +85,11 @@ const TITLE_LINE = 101.4;
 
 /** The sheet's row for this language, else the frame's Korean. */
 const say = (key: string, lang: Lang, ko: string): string => lt(key, lang, ko);
+/**
+ * A hyphenated word stays on one line: a word joiner (U+2060) after its hyphen. The 상세's headline
+ * and text are balanced into even lines, which otherwise breaks "high-" / "end".
+ */
+const unbroken = (text: string): string => text.replace(/(?<=\p{L})-(?=\p{L})/gu, '-\u2060');
 /** Multi-line copy: one cell, its lines split at the breaks (`\n` in the sheet). */
 const sayLines = (key: string, lang: Lang, ko: readonly string[]): string[] => ltLines(key, lang, ko.join('\n'));
 
@@ -131,7 +136,7 @@ function PageHeader({
 }): JSX.Element {
   const date = useDate();
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
-  /* A long title (other languages: "LOTTE DEPARTMENT STORE") shrinks to the pill. */
+  /* A long title (other languages: "LOTTE DEPARTMENT STORE") widens the pill, then shrinks (CSS). */
   const title = say(detailKey(detail.code, 'Title'), lang, detail.title);
   const pillRef = useRef<HTMLDivElement>(null);
   useFitText(pillRef, styles.titlePill, true, 0.5, `${lang}|${title}`);
@@ -150,7 +155,7 @@ function PageHeader({
         <img src={lotteIconUrl('hdr-home')} alt="" draggable={false} />
       </button>
       <div ref={pillRef} className={`${styles.titlePill} ${light}`}>
-        {title}
+        <span className={styles.titleText}>{title}</span>
       </div>
       <button type="button" className={styles.back} onClick={onBack} aria-label="뒤로">
         <img src={lotteIconUrl('hdr-back')} alt="" draggable={false} />
@@ -185,9 +190,10 @@ function DetailPage({
   useFitText(infoRef, styles.infoLabel, true, 0.55, lang);
   const sortRef = useRef<HTMLSpanElement>(null);
   useFitText(sortRef, styles.hotSort, lang !== 'ko', 0.5, lang);
-  /* Headline + introduction shrink together to stay above the info card (ja · ru run 3 lines). */
+  /* Headline + introduction grow upward from the frames' foot (ja · ru run 3 lines) and shrink
+     together only past the box's 600 or a three-line headline (CSS .intro · .headline). */
   const introRef = useRef<HTMLDivElement>(null);
-  useFitText(introRef, styles.intro, true, 0.6, `${lang}|${detail.code}`, 'height');
+  useFitText(introRef, styles.introFit, true, 0.6, `${lang}|${detail.code}`, 'height');
   const openSpot = (row: Attraction): void => {
     setDetail(shopDetail(row, 'building', detail.title, lang));
     controller.navigate('detail', `${detail.title}-${shopName(row, lang)}`);
@@ -209,9 +215,11 @@ function DetailPage({
 
           <PageHeader controller={controller} detail={detail} onHome={goHome} onBack={goHome} />
 
-          <div className={styles.intro} ref={introRef}>
-            <p className={styles.headline}>{say(detailKey(detail.code, 'Headline'), lang, detail.headline)}</p>
-            <p className={styles.body}>{say(detailKey(detail.code, 'Body'), lang, detail.body)}</p>
+          <div className={`${styles.intro} ${styles.introFit}`} ref={introRef}>
+            <p className={`${styles.headline} ${styles.introFit}`}>
+              {unbroken(say(detailKey(detail.code, 'Headline'), lang, detail.headline))}
+            </p>
+            <p className={styles.body}>{unbroken(say(detailKey(detail.code, 'Body'), lang, detail.body))}</p>
           </div>
 
           <div className={styles.infoCard} ref={infoRef}>
