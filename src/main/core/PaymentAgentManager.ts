@@ -54,9 +54,6 @@ const GRACEFUL_STOP_MS = 3_000;
  */
 const BUSY_MAX_MS = 5 * 60_000;
 
-/** Speeds TL-3800s are set to across the fleet; the probe falls back through them. */
-const KNOWN_TL3800_BAUDS = ['115200', '9600'];
-
 /** Per-machine terminal settings — see kioskConfigStore.paymentTerminal(). */
 export interface PaymentTerminalSettings {
   terminalId?: string;
@@ -168,13 +165,11 @@ export class PaymentAgentManager {
     // Per-machine values win over the shared .env.
     if (this.terminal.port) env['TL3800_PORT'] = this.terminal.port;
     if (this.terminal.baudRate) env['TL3800_BAUD_RATE'] = this.terminal.baudRate;
-    // If the configured baud is wrong (a release .env still saying 9600), the
-    // agent's probe retries each port at the other known TL-3800 speed and logs
-    // the one that answered — instead of failing every payment.
-    if (!env['TL3800_BAUD_FALLBACKS']) {
-      const others = KNOWN_TL3800_BAUDS.filter((b) => b !== env['TL3800_BAUD_RATE']);
-      if (others.length > 0) env['TL3800_BAUD_FALLBACKS'] = others.join(',');
-    }
+    // No automatic baud fallback (TL3800_BAUD_FALLBACKS) on purpose: probing at
+    // a wrong speed sends the terminal garbage, and doing that while it is still
+    // waiting for a card from an abandoned payment wedged it (2026-12-04,
+    // showroom: next payment failed, terminal later found in its boot menu).
+    // Same as the pm2 agent: one speed, 115200 unless the .env says otherwise.
     return env;
   }
 

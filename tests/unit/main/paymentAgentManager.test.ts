@@ -90,25 +90,13 @@ describe('PaymentAgentManager', () => {
     expect(env['ELECTRON_RUN_AS_NODE']).toBe('1');
   });
 
-  it('talks to the TL-3800 at 115200 by default, falling back to 9600', async () => {
+  it('talks to the TL-3800 at 115200 only — no baud fallback probing', async () => {
     delete process.env['PAYMENT_TL3800_BAUD_RATE'];
     manager.start(() => ({ terminalId: 'T-1' }));
     await vi.waitFor(() => expect(spawned).toHaveLength(1));
     expect(spawned[0]!.env['TL3800_BAUD_RATE']).toBe('115200');
-    expect(spawned[0]!.env['TL3800_BAUD_FALLBACKS']).toBe('9600');
+    expect(spawned[0]!.env['TL3800_BAUD_FALLBACKS']).toBeUndefined();
     expect(spawned[0]!.env['TL3800_RESP_WAIT_MS']).toBe('25000');
-  });
-
-  it('a release .env still saying 9600 gets 115200 as the fallback', async () => {
-    process.env['PAYMENT_TL3800_BAUD_RATE'] = '9600';
-    try {
-      manager.start(() => ({ terminalId: 'T-1' }));
-      await vi.waitFor(() => expect(spawned).toHaveLength(1));
-      expect(spawned[0]!.env['TL3800_BAUD_RATE']).toBe('9600');
-      expect(spawned[0]!.env['TL3800_BAUD_FALLBACKS']).toBe('115200');
-    } finally {
-      delete process.env['PAYMENT_TL3800_BAUD_RATE'];
-    }
   });
 
   it('stands by instead of spawning while another agent (pm2) holds the port', async () => {
