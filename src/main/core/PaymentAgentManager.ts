@@ -54,6 +54,9 @@ const GRACEFUL_STOP_MS = 3_000;
  */
 const BUSY_MAX_MS = 5 * 60_000;
 
+/** Speeds TL-3800s are set to across the fleet; the probe falls back through them. */
+const KNOWN_TL3800_BAUDS = ['115200', '9600'];
+
 /** Per-machine terminal settings — see kioskConfigStore.paymentTerminal(). */
 export interface PaymentTerminalSettings {
   terminalId?: string;
@@ -128,6 +131,12 @@ export class PaymentAgentManager {
       // Tells the agent it has a host: it reports terminal-busy over IPC and
       // exits when the IPC channel drops (see the agent's main.ts / gateway).
       KIOSK_EMBEDDED: '1',
+      // TL-3800 values from the working standalone agent (its .env, 2026-12
+      // showroom test). The terminal runs at 115200: at the 9600 we used to send,
+      // it never answers and every port probe times out. RESP_WAIT 25s lets a
+      // customer finish at the terminal. PAYMENT_* in .env still overrides.
+      TL3800_BAUD_RATE: '115200',
+      TL3800_RESP_WAIT_MS: '25000',
     };
 
     // Optional pass-throughs: PAYMENT_<NAME> → <NAME>. Only forwarded when set,
@@ -159,6 +168,13 @@ export class PaymentAgentManager {
     // Per-machine values win over the shared .env.
     if (this.terminal.port) env['TL3800_PORT'] = this.terminal.port;
     if (this.terminal.baudRate) env['TL3800_BAUD_RATE'] = this.terminal.baudRate;
+    // If the configured baud is wrong (a release .env still saying 9600), the
+    // agent's probe retries each port at the other known TL-3800 speed and logs
+    // the one that answered — instead of failing every payment.
+    if (!env['TL3800_BAUD_FALLBACKS']) {
+      const others = KNOWN_TL3800_BAUDS.filter((b) => b !== env['TL3800_BAUD_RATE']);
+      if (others.length > 0) env['TL3800_BAUD_FALLBACKS'] = others.join(',');
+    }
     return env;
   }
 
