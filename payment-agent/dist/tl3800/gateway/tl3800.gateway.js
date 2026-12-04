@@ -87,7 +87,7 @@ let TL3800Gateway = TL3800Gateway_1 = class TL3800Gateway {
                 try {
                     await this.transport.open(path, baud ? { baudRate: baud } : undefined);
                     await this.transport.drainInputBuffer(200);
-                    await this.client.requestResponse(this.builder.checkDevice(), () => false);
+                    await this.client.requestResponse(this.builder.checkDevice(this.probeCatId()), () => false);
                     this.logger.log(`✔ TL-3800 answered on ${path} @ ${baudLabel}bps — using it for this session.`);
                     if (baud) {
                         this.logger.warn(`↳ terminal is NOT at the configured baud — set TL3800_BAUD_RATE=${baud} to skip probing next time.`);
@@ -102,9 +102,20 @@ let TL3800Gateway = TL3800Gateway_1 = class TL3800Gateway {
                 }
             }
         }
-        throw new Error(`No TL-3800 responded on any candidate port (${candidates.join(', ')}) at bauds ` +
-            `[${bauds.map((b) => b ?? this.config.baudRate).join(', ')}]. ` +
-            `Check the terminal power/cable, or pin TL3800_PORT / TL3800_BAUD_RATE explicitly.`);
+        const fallback = candidates[0];
+        this.logger.warn(`No checkDevice answer on [${candidates.join(', ')}] — falling back to the best-ranked ` +
+            `port ${fallback} @ ${this.config.baudRate}bps (pre-probe behaviour).`);
+        await this.transport.open(fallback);
+        this.verifiedPath = fallback;
+        this.verifiedBaud = null;
+    }
+    probeCatId() {
+        try {
+            return this.config.terminalId;
+        }
+        catch {
+            return '';
+        }
     }
     async call(build) {
         return this.mutex.runExclusive(async () => {

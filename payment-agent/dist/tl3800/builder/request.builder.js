@@ -20,8 +20,8 @@ let TL3800RequestBuilder = class TL3800RequestBuilder {
     constructor(config) {
         this.config = config;
     }
-    checkDevice() {
-        return new tl_packet_1.TLPacket('', (0, proto_util_1.nowYYYYMMDDhhmmss)(), job_code_1.JobCode.CHECK_DEVICE_REQ, 0x00, 0, Buffer.alloc(0));
+    checkDevice(catId = '') {
+        return new tl_packet_1.TLPacket(catId, (0, proto_util_1.nowYYYYMMDDhhmmss)(), job_code_1.JobCode.CHECK_DEVICE_REQ, 0x00, 0, Buffer.alloc(0));
     }
     rebootDevice() {
         return new tl_packet_1.TLPacket('', (0, proto_util_1.nowYYYYMMDDhhmmss)(), job_code_1.JobCode.REBOOT_REQ, 0x00, 0, Buffer.alloc(0));
