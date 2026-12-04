@@ -44,13 +44,14 @@ export interface SetupSite {
  * (OFFICE_PCS) — in number order, so the window shows each number the server
  * has. One the production server does not have yet (`setupStageOnly` 롯데
  * W012~W014, the HQ PC W010) is offered only when this build talks to a stage
- * server — saving checks the same list, so a production PC cannot be set to it.
+ * server, and one the stage server no longer has (`prodOnly` W201) only on
+ * production — saving checks the same list, so a PC cannot be set to either.
  */
 export function setupSites(opts: { stageServer: boolean }): readonly SetupSite[] {
   const venues = Object.values(KIOSK_LOCATIONS)
     .filter((loc) => opts.stageServer || !loc.setupStageOnly)
     .map((loc): SetupSite => ({ code: loc.code, name: loc.name, testRig: false }));
-  const office = OFFICE_PCS.filter((pc) => opts.stageServer || !pc.stageOnly).map(
+  const office = OFFICE_PCS.filter((pc) => (opts.stageServer ? !pc.prodOnly : !pc.stageOnly)).map(
     (pc): SetupSite => ({ code: pc.code, name: pc.name, testRig: true }),
   );
   return [...venues, ...office].sort((a, b) => kioskNumOf(a.code) - kioskNumOf(b.code));

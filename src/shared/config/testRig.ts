@@ -30,6 +30,10 @@ export const TEST_RIG_KIOSK_ID = 'W007';
  * `stageOnly`: 10 is the HQ 1-monitor PC only on a server that has the V224
  * renumber (stage); on production 10 is still 세계자연유산본부, so a production
  * build does not offer it.
+ *
+ * `prodOnly`: 201 (HQ 3-monitor) is gone from the stage server (its rows were
+ * moved to 6·7), so a stage build no longer offers it; production still has it.
+ * A PC already set to it keeps working — isOfficePc still knows the number.
  */
 export type OfficePcCode = 'W006' | 'W007' | 'W010' | 'W201';
 
@@ -37,13 +41,14 @@ export interface OfficePc {
   code: OfficePcCode;
   name: string;
   stageOnly?: true;
+  prodOnly?: true;
 }
 
 export const OFFICE_PCS: readonly OfficePc[] = [
   { code: 'W006', name: 'WITH-I-001 (사무실·행사)' },
   { code: 'W010', name: '사무실 1개모니터 (HQ)', stageOnly: true },
   { code: TEST_RIG_KIOSK_ID, name: '사무실 테스트기 · 2개모니터 (HQ)' },
-  { code: 'W201', name: '사무실 3개모니터 (HQ)' },
+  { code: 'W201', name: '사무실 3개모니터 (HQ)', prodOnly: true },
 ];
 
 /** An office PC (OFFICE_PCS) — keeps its number and previews any site. */
