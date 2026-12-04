@@ -425,7 +425,7 @@ export function JejuSpotDiffGame({
 }: Props): JSX.Element {
   const lang = useLang();
   const kioskId = useKioskStore((s) => s.config.kioskId);
-  const { icon, Header, photoTitle, banner, isOsan, isLotte } = usePhotoChrome();
+  const { icon, Header, photoTitle, banner, isOsan, isLotte, railOnStyle } = usePhotoChrome();
   /* The rail's ♿ control — see the rail markup for what it does and does not
      affect on this screen. */
   const lowReach = useAccessibilityStore((s) => s.lowReach);
@@ -804,6 +804,7 @@ export function JejuSpotDiffGame({
           <button
             type="button"
             className={styles.leftNavBtn}
+            style={lowReach ? railOnStyle : undefined}
             onClick={toggleLowReach}
             aria-label="저상 화면"
             aria-pressed={lowReach}

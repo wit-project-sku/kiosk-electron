@@ -5,13 +5,13 @@
  * Photo hero fading into the page, the building's headline and introduction, '어떤 정보를
  * 찾으시나요?' with two buttons, and the '지금 가장 핫한 곳은?' cards. Copy is the frames'
  * (lotteBuildingDetailData.ts) except the cards: GET /api/lotte/buildings' 핫스팟 for this building,
- * all of them (4 ~ 8; the page scrolls under the 롯데 scroll bar), each opening the shared 상세
+ * all of them (4 ~ 8; the list scrolls, with no scroll bar drawn — 2026-12-03), each opening the shared 상세
  * (LotteDetail, as '롯데' 뭐먹지 does) — the frame's three until the server first answers. The frames
  * differ slightly in type sizes and insets — one layout here, the 월드몰 frame's values.
  *
  * The first button (`opensIntro`) opens the building's 소개 page (잠실-롯데백화점상세 14:1105; 잠실
- * GUI 19:1458 for 월드몰 · 롯데월드 · 타워) — a 4248 ~ 4480-tall page that scrolls under the 롯데
- * scroll bar; 뒤로 there returns to the 상세. Each page's tops and photo boxes are in its data.
+ * GUI 19:1458 for 월드몰 · 롯데월드 · 타워) — a 4248 ~ 4480-tall frame whose photo rows scroll under
+ * its fixed upper part, also without a scroll bar; 뒤로 there returns to the 상세. Each page's tops and photo boxes are in its data.
  * The second (`opensFloors`) opens 층별안내 (LotteFloorGuide) on that building's plans.
  *
  * 음성 안내: lotte.building.detail · lotte.building.intro (key 2 reads the 소개 copy) · lotte.floors.
@@ -27,26 +27,31 @@ import {
   SORT_KEY,
   buildingDetail,
   detailKey,
-  headerKey,
   introKey,
   type BuildingDetail,
   type BuildingIntro,
 } from './lotteBuildingDetailData';
+import { lotteSite } from './lotteSample';
 import { lt, ltLines } from './lotteText';
 import { useLotteNav } from './lotteNav';
 import { LotteBuilding } from './LotteBuilding';
 import { useVoiceIntro } from '../jeju/voice/intro';
-import { LotteScrollbar } from './LotteScrollbar';
+import { LotteSideRail } from './LotteSideRail';
+import { BARRIER_FREE, modeBarVars } from './lowReach';
 import { LotteFloorGuide } from './LotteFloorGuide';
 import { useFloorGuideUi } from './lotteFloorGuideData';
 import { useLotteBuildings } from './lotteLive';
 import { shopDetail } from './lotteDetailItem';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
+import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
+import { sheetText } from '@renderer/lib/loc';
 import { shopAddress, shopDescription, shopImages, shopName } from '@renderer/lib/shops';
 import type { Lang } from '@renderer/lib/i18n';
 import type { Attraction } from '@shared/types/attraction';
 import styles from './LotteBuildingDetail.module.css';
+/* The ♿ mode bar is the shared frame's (one rule, sized by --lotte-mode-bar). */
+import frame from './LottePageFrame.module.css';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const pad = (n: number): string => String(n).padStart(2, '0');
@@ -60,7 +65,12 @@ const SPOT_STEP = 460;
 const SPOT_GAP = 70;
 /** Under the last card, as the frames leave it (3764 → 3840). */
 const PAGE_FOOT = 76;
-const ARTBOARD_HEIGHT = 3840;
+/**
+ * Only the lower part of each page scrolls (2026-12-03): the 상세's cards, the 소개's photo rows and
+ * closing line. The window opens this far above its first item and fades its content in over that
+ * distance, so a row sliding up under the fixed part dissolves instead of being cut by a line.
+ */
+const LOWER_FADE = 40;
 
 const ARTBOARD_WIDTH = 2160;
 
@@ -87,12 +97,33 @@ function useDate(): string {
   return formatDate(now);
 }
 
-/** Top bar, 홈, the title pill and 뒤로 — the same on the 상세 and its 소개 page. */
+/**
+ * ♿ low layout, as on the 롯데 pages that have no layout of their own: the mode bar over the top and
+ * the page (photo, header, the window it scrolls) starting under it — `.rootLow` moves the stage.
+ */
+function ModeBar(): JSX.Element | null {
+  const lowReach = useAccessibilityStore((s) => s.lowReach);
+  const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
+  if (!lowReach) return null;
+  return <div className={frame.modeBar}>{sheetText('BarrierFree_Title', lang, BARRIER_FREE)}</div>;
+}
+const useRootClass = (): string => {
+  const lowReach = useAccessibilityStore((s) => s.lowReach);
+  return `${styles.root} ${lowReach ? styles.rootLow : ''}`;
+};
+
+/**
+ * Top bar, 홈, the title pill and 뒤로 — the same on the 상세 and its 소개 page. The top bar is the
+ * home's: the kiosk's own site line (not the building's) at the same place, so it does not jump
+ * or change on the way in.
+ */
 function PageHeader({
+  controller,
   detail,
   onHome,
   onBack,
 }: {
+  controller: KioskController;
   detail: BuildingDetail;
   onHome: () => void;
   onBack: () => void;
@@ -110,7 +141,7 @@ function PageHeader({
       <div className={styles.topBar}>
         <div className={styles.topLeft}>
           {location && <img src={location} alt="" className={styles.locationIcon} draggable={false} />}
-          <span className={styles.siteName}>{say(headerKey(detail.code), lang, detail.header)}</span>
+          <span className={styles.siteName}>{lotteSite(controller.kioskId).short}</span>
         </div>
         <span className={`${styles.date} ${light}`}>{date}</span>
       </div>
@@ -139,14 +170,15 @@ function DetailPage({
   onFloors: () => void;
 }): JSX.Element {
   const goHome = (): void => controller.navigate('home', '홈');
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootClass = useRootClass();
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
   const setDetail = useDetailStore((st) => st.setItem);
   const buildings = useLotteBuildings();
-  /* The server's 핫스팟 once it has answered (all of them, the page scrolls); until then the frame's. */
+  /* The server's 핫스팟 once it has answered (all of them, the list scrolls); until then the frame's. */
   const live = buildings && detail.floors ? buildings.find((x) => x.building === detail.floors)?.hotspots ?? [] : null;
   const count = live ? live.length : detail.spots.length;
-  const height = Math.max(ARTBOARD_HEIGHT, SPOT_TOP + count * SPOT_STEP - SPOT_GAP + PAGE_FOOT);
+  /* The cards' window: from just above the first card to the page's foot; its content is the list. */
+  const listHeight = LOWER_FADE + count * SPOT_STEP - SPOT_GAP + PAGE_FOOT;
   /* Other languages: the 상세 button labels shrink together to fit; '인기순' within its box. */
   const infoRef = useRef<HTMLDivElement>(null);
   useFitText(infoRef, styles.infoLabel, true, 0.55, lang);
@@ -161,9 +193,10 @@ function DetailPage({
   };
 
   return (
-    <div className={styles.root} ref={rootRef} lang={lang}>
-      <div className={styles.scroller}>
-        <div className={styles.detailPage} style={{ height }}>
+    <div className={rootClass} lang={lang} style={modeBarVars}>
+      <ModeBar />
+      <div className={styles.stage}>
+        <div className={styles.detailPage}>
           <img
             src={lotteIconUrl(detail.hero)}
             alt=""
@@ -173,7 +206,7 @@ function DetailPage({
           />
           <div className={`${styles.fade} ${styles[detail.fade]}`} />
 
-          <PageHeader detail={detail} onHome={goHome} onBack={goHome} />
+          <PageHeader controller={controller} detail={detail} onHome={goHome} onBack={goHome} />
 
           <div className={styles.intro} ref={introRef}>
             <p className={styles.headline}>{say(detailKey(detail.code, 'Headline'), lang, detail.headline)}</p>
@@ -210,41 +243,46 @@ function DetailPage({
           <span className={styles.hotSort} ref={sortRef}>
             {say(SORT_KEY, lang, '인기순')}
           </span>
-          {live
-            ? live.map((row, i) => (
-                <button
-                  key={row.id}
-                  type="button"
-                  className={`${styles.spot} ${styles.spotAction}`}
-                  style={{ top: SPOT_TOP + i * SPOT_STEP }}
-                  onClick={() => openSpot(row)}
-                >
-                  <span className={styles.spotName}>{shopName(row, lang)}</span>
-                  <span className={styles.spotAddress}>{shopAddress(row, lang)}</span>
-                  <span className={styles.spotDesc}>
-                    <span className={styles.spotDescText}>{shopDescription(row, lang)}</span>
-                  </span>
-                  <img
-                    src={shopImages(row)[0] ?? lotteIconUrl('bldg-thumb-sample')}
-                    alt=""
-                    className={styles.spotThumb}
-                    draggable={false}
-                  />
-                </button>
-              ))
-            : detail.spots.map((s, i) => (
-                <div key={s.name} className={styles.spot} style={{ top: SPOT_TOP + i * SPOT_STEP }}>
-                  <span className={styles.spotName}>{s.name}</span>
-                  <span className={styles.spotAddress}>{s.address}</span>
-                  <span className={styles.spotDesc}>
-                    <span className={styles.spotDescText}>{s.desc}</span>
-                  </span>
-                  <img src={lotteIconUrl('bldg-thumb-sample')} alt="" className={styles.spotThumb} draggable={false} />
-                </div>
-              ))}
+          {/* Everything above stays put; the cards scroll in this window. */}
+          <div className={styles.lower} style={{ top: SPOT_TOP - LOWER_FADE }}>
+            <div className={styles.lowerInner} style={{ height: listHeight }}>
+              {live
+                ? live.map((row, i) => (
+                    <button
+                      key={row.id}
+                      type="button"
+                      className={`${styles.spot} ${styles.spotAction}`}
+                      style={{ top: LOWER_FADE + i * SPOT_STEP }}
+                      onClick={() => openSpot(row)}
+                    >
+                      <span className={styles.spotName}>{shopName(row, lang)}</span>
+                      <span className={styles.spotAddress}>{shopAddress(row, lang)}</span>
+                      <span className={styles.spotDesc}>
+                        <span className={styles.spotDescText}>{shopDescription(row, lang)}</span>
+                      </span>
+                      <img
+                        src={shopImages(row)[0] ?? lotteIconUrl('bldg-thumb-sample')}
+                        alt=""
+                        className={styles.spotThumb}
+                        draggable={false}
+                      />
+                    </button>
+                  ))
+                : detail.spots.map((s, i) => (
+                    <div key={s.name} className={styles.spot} style={{ top: LOWER_FADE + i * SPOT_STEP }}>
+                      <span className={styles.spotName}>{s.name}</span>
+                      <span className={styles.spotAddress}>{s.address}</span>
+                      <span className={styles.spotDesc}>
+                        <span className={styles.spotDescText}>{s.desc}</span>
+                      </span>
+                      <img src={lotteIconUrl('bldg-thumb-sample')} alt="" className={styles.spotThumb} draggable={false} />
+                    </div>
+                  ))}
+            </div>
+          </div>
         </div>
       </div>
-      <LotteScrollbar rootRef={rootRef} />
+      <LotteSideRail onHome={goHome} onBack={goHome} />
     </div>
   );
 }
@@ -261,27 +299,31 @@ function IntroPage({
   intro: BuildingIntro;
   onBack: () => void;
 }): JSX.Element {
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootClass = useRootClass();
   const goHome = (): void => controller.navigate('home', '홈');
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
   /* The section title keeps its one line (the body sits under it), shrinking if it must. */
   const sectionTitleRef = useRef<HTMLParagraphElement>(null);
   useFitText(sectionTitleRef, styles.introSectionTitle, true, 0.55, `${lang}|${detail.code}`);
+  /* The photo rows' window: from just above the first row (photo or copy, whichever is higher) to the
+     page's foot. Rows keep the frame's tops, measured from the window's own top. */
+  const lowerTop = Math.min(...intro.features.map((f) => Math.min(f.box?.top ?? f.tops[0], f.tops[0]))) - LOWER_FADE;
 
   return (
-    <div className={styles.root} ref={rootRef} lang={lang}>
-      <div className={styles.scroller}>
-        <div className={styles.introPage} style={{ height: intro.height }}>
+    <div className={rootClass} lang={lang} style={modeBarVars}>
+      <ModeBar />
+      <div className={styles.stage}>
+        <div className={styles.introPage}>
           <img
             src={lotteIconUrl(detail.hero)}
             alt=""
             className={styles.hero}
-            style={{ opacity: detail.heroOpacity }}
+            style={{ opacity: intro.heroOpacity ?? detail.heroOpacity }}
             draggable={false}
           />
           <div className={`${styles.introFade} ${styles[intro.fade]}`} />
 
-          <PageHeader detail={detail} onHome={goHome} onBack={onBack} />
+          <PageHeader controller={controller} detail={detail} onHome={goHome} onBack={onBack} />
 
           {/* Prata (not shipped) — the frame's own render of the line (14:1122 · 19:1509/1510/1543 ·
               21:1744 · 21:1691), centred on the frame's 1293-wide headline box. */}
@@ -311,56 +353,61 @@ function IntroPage({
             ))}
           </p>
 
-          {intro.features.map((f, i) => {
-            /* A flipped row's copy ends at textX (right-aligned); the others start there. The column
-               runs to FEATURE_GUTTER from the artboard's edge, where other languages wrap. */
-            const col = f.flip
-              ? { right: ARTBOARD_WIDTH - f.textX, width: f.textX - FEATURE_GUTTER }
-              : { left: f.textX, width: ARTBOARD_WIDTH - f.textX - FEATURE_GUTTER };
-            const flip = f.flip ? styles.featureFlip : '';
-            const n = (i + 1) as 1 | 2 | 3;
-            return (
-              <div key={i}>
-                {f.photo && f.box && (
-                  <img
-                    src={lotteIconUrl(f.photo)}
-                    alt=""
-                    className={styles.featurePhoto}
-                    style={{ ...f.box, objectPosition: f.photoPosition }}
-                    draggable={false}
-                  />
-                )}
-                {/* Eyebrow, title and line flow in one column, spaced so one-line copy sits at the
-                    frame's tops; a second line (other languages) pushes the rest down. */}
-                <div className={`${styles.featureText} ${flip}`} style={{ ...col, top: f.tops[0] }}>
-                  <span className={styles.featureEyebrow}>
-                    {say(introKey(detail.code, `F${n}_Eyebrow`), lang, f.eyebrow)}
-                  </span>
-                  <span
-                    className={styles.featureTitle}
-                    style={{ marginTop: f.tops[1] - f.tops[0] - EYEBROW_LINE }}
-                    data-voice-more
-                  >
-                    {say(introKey(detail.code, `F${n}_Title`), lang, f.title)}
-                  </span>
-                  <span
-                    className={styles.featureDesc}
-                    style={{ marginTop: f.tops[2] - f.tops[1] - TITLE_LINE }}
-                    data-voice-more
-                  >
-                    {say(introKey(detail.code, `F${n}_Desc`), lang, f.desc)}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+          {/* Everything above stays put; the photo rows and the closing line scroll in this window. */}
+          <div className={styles.lower} style={{ top: lowerTop }}>
+            <div className={styles.lowerInner} style={{ height: intro.height - lowerTop }}>
+              {intro.features.map((f, i) => {
+                /* A flipped row's copy ends at textX (right-aligned); the others start there. The column
+                   runs to FEATURE_GUTTER from the artboard's edge, where other languages wrap. */
+                const col = f.flip
+                  ? { right: ARTBOARD_WIDTH - f.textX, width: f.textX - FEATURE_GUTTER }
+                  : { left: f.textX, width: ARTBOARD_WIDTH - f.textX - FEATURE_GUTTER };
+                const flip = f.flip ? styles.featureFlip : '';
+                const n = (i + 1) as 1 | 2 | 3;
+                return (
+                  <div key={i}>
+                    {f.photo && f.box && (
+                      <img
+                        src={lotteIconUrl(f.photo)}
+                        alt=""
+                        className={styles.featurePhoto}
+                        style={{ ...f.box, top: f.box.top - lowerTop, objectPosition: f.photoPosition }}
+                        draggable={false}
+                      />
+                    )}
+                    {/* Eyebrow, title and line flow in one column, spaced so one-line copy sits at the
+                        frame's tops; a second line (other languages) pushes the rest down. */}
+                    <div className={`${styles.featureText} ${flip}`} style={{ ...col, top: f.tops[0] - lowerTop }}>
+                      <span className={styles.featureEyebrow}>
+                        {say(introKey(detail.code, `F${n}_Eyebrow`), lang, f.eyebrow)}
+                      </span>
+                      <span
+                        className={styles.featureTitle}
+                        style={{ marginTop: f.tops[1] - f.tops[0] - EYEBROW_LINE }}
+                        data-voice-more
+                      >
+                        {say(introKey(detail.code, `F${n}_Title`), lang, f.title)}
+                      </span>
+                      <span
+                        className={styles.featureDesc}
+                        style={{ marginTop: f.tops[2] - f.tops[1] - TITLE_LINE }}
+                        data-voice-more
+                      >
+                        {say(introKey(detail.code, `F${n}_Desc`), lang, f.desc)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
 
-          <p className={styles.introFooter} style={{ top: intro.footerTop }}>
-            {say(FOOTER_KEY, lang, intro.footer)}
-          </p>
+              <p className={styles.introFooter} style={{ top: intro.footerTop - lowerTop }}>
+                {say(FOOTER_KEY, lang, intro.footer)}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
-      <LotteScrollbar rootRef={rootRef} />
+      <LotteSideRail onHome={goHome} onBack={onBack} />
     </div>
   );
 }

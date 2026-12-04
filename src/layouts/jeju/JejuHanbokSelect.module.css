@@ -1102,6 +1102,12 @@
   top: 2523px;
 }
 
+/* 롯데: the rail sits at its home rail's tops on every page (LotteSideRail) — which are the low
+   layout's above, so on a 롯데 kiosk the rail does not move with ♿ either. */
+.rootLotte .leftNav { top: 2163px; }
+.rootLotte .accessibility { top: 2403px; }
+.rootLotte .voiceToggle { top: 2523px; }
+
 /* ── 한복 설명 page (Figma 6258:49124) ──────────────────────
  *
  * 제주's own frame for the page behind the 사진촬영안내 card, and NOT the shared
@@ -1294,6 +1300,9 @@
      down without this file knowing anything about the header's internals. Flush
      against the bar, so it is the bar's height — not a copy of the number. */
   --jeju-shift: var(--jeju-mode-bar);
+  /* 롯데 draws this page with LotteHeader, which reads its own name for the same thing. Without
+     it the header stayed at y0 and the bar covered its top row (site line · date). */
+  --lotte-shift: var(--jeju-mode-bar);
 }
 
 .modeBar {
