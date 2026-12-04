@@ -34,7 +34,7 @@ export interface Box {
 
 /** One photo + copy row of a 소개 page; `flip` puts the copy left of the photo. */
 export interface IntroFeature {
-  /** Absent where the frame has no photo yet (청량리's third row, 2026-12-01). */
+  /** Absent where the frame draws the row without a photo. */
   photo?: string;
   /** Where the frame draws the photo (cropped to fill). */
   box?: Box;
@@ -64,6 +64,8 @@ export interface BuildingIntro {
   /** Page height (the frames run 4248 ~ 4480; the artboard shows 3840 and scrolls). */
   height: number;
   fade: IntroFade;
+  /** The top photo's opacity where the 소개 frame differs from the 상세's (청량리: 0.9 vs 0.94). */
+  heroOpacity?: number;
   /** English display line — set in Prata, which the app does not ship, so it is drawn as the
    *  frame's own render (headlineArt); the text stays as its alt. */
   headline: string;
@@ -96,8 +98,6 @@ export type BuildingCode = 'Dept' | 'Mall' | 'World' | 'Tower' | 'Cheongnyangni'
 
 export interface BuildingDetail {
   code: BuildingCode;
-  /** Red site line in the top bar. */
-  header: string;
   /** The translucent title pill between 홈 and 뒤로. */
   title: string;
   hero: string;
@@ -325,10 +325,11 @@ const STORE_SECTION_BODY = [
   '롯데백화점에서 일상의 새로운 즐거움을 만나보세요.',
 ] as const;
 
-/** 청량리 GUI - W013 · 소개 (21:1728). */
+/** 청량리 GUI - W013 · 소개 (44:8635). */
 const CHEONGNYANGNI_INTRO: BuildingIntro = {
   height: 4231,
   fade: 'introFadeCheongnyangni',
+  heroOpacity: 0.9,
   headline: 'Where Every Moment Becomes Extraordinary.',
   headlineArt: 'bldg-intro-title-moment',
   headlineTop: 763,
@@ -360,7 +361,9 @@ const CHEONGNYANGNI_INTRO: BuildingIntro = {
       flip: true,
     },
     {
-      // The frame has no photo here yet and repeats the first row's copy (2026-12-01).
+      // The frame repeats the first row's copy here (photo added 2026-12-03, 44:8667).
+      photo: 'bldg-cheongnyangni-intro-3',
+      box: { left: 86, top: 3234, width: 994, height: 661 },
       textX: 1143,
       tops: [3478, 3548, 3650],
       eyebrow: 'SHOPPING & STYLE',
@@ -430,7 +433,6 @@ const MALL_BODY =
 const DETAILS: Record<string, BuildingDetail> = {
   '롯데백화점 잠실점': {
     code: 'Dept',
-    header: 'LOTTE DEPARTMENT STORE',
     title: '롯데백화점',
     hero: 'bldg-hero-dept',
     heroOpacity: 0.67,
@@ -465,7 +467,6 @@ const DETAILS: Record<string, BuildingDetail> = {
   },
   롯데월드몰: {
     code: 'Mall',
-    header: 'LOTTE WORLD MALL',
     title: '롯데 월드 몰',
     hero: 'bldg-hero-mall',
     heroOpacity: 0.77,
@@ -500,7 +501,6 @@ const DETAILS: Record<string, BuildingDetail> = {
   },
   롯데월드: {
     code: 'World',
-    header: 'LOTTE WORLD',
     title: '롯데 월드 어드벤처',
     hero: 'bldg-hero-world',
     heroOpacity: 0.77,
@@ -535,7 +535,6 @@ const DETAILS: Record<string, BuildingDetail> = {
   },
   롯데타워: {
     code: 'Tower',
-    header: 'LOTTE WORLD TOWER',
     title: '롯데 월드 타워',
     hero: 'bldg-hero-tower',
     heroOpacity: 0.77,
@@ -572,7 +571,6 @@ const DETAILS: Record<string, BuildingDetail> = {
   /* 청량리 GUI - W013 · 상세 (21:1571). */
   '롯데백화점 청량리점': {
     code: 'Cheongnyangni',
-    header: 'LOTTE DEPARTMENT STORE',
     title: '롯데백화점',
     hero: 'bldg-hero-cheongnyangni',
     heroOpacity: 0.94,
@@ -609,7 +607,6 @@ const DETAILS: Record<string, BuildingDetail> = {
   /* 건대스타시티 GUI - W014 · 상세 (21:1613). */
   '롯데백화점 건대스타시티점': {
     code: 'StarCity',
-    header: 'LOTTE DEPARTMENT STORE',
     title: '롯데백화점',
     hero: 'bldg-hero-starcity',
     heroOpacity: 0.83,
@@ -653,9 +650,6 @@ export const buildingDetail = (guideName: string): BuildingDetail | undefined =>
  * languages. A row the sheet does not have yet shows the Korean here. Multi-line copy is one
  * cell with line breaks. */
 
-/** The top bar's red line — one row per kind of building. */
-export const headerKey = (code: BuildingCode): string =>
-  code === 'Mall' || code === 'World' || code === 'Tower' ? `Building_Header_${code}` : 'Building_Header_Dept';
 export const detailKey = (code: BuildingCode, field: 'Title' | 'Headline' | 'Body'): string => `Building_${code}_${field}`;
 export type IntroField = 'Headline' | 'Lead' | 'SectionTitle' | 'SectionBody' | `F${1 | 2 | 3}_${'Eyebrow' | 'Title' | 'Desc'}`;
 export const introKey = (code: BuildingCode, field: IntroField): string => `BuildingIntro_${code}_${field}`;

@@ -8,7 +8,7 @@
  *   층          bottom floor first
  *   분류 칩     the categories this building's pins carry (≤ 10, 5 × 2)
  *   도면 카드   the plan (SVG, no lettering) with the names drawn over it, ± zoom, drag to pan,
- *               two fingers to pinch; a chip drops a marker on each of its places (제주
+ *               two fingers to pinch (transformed as one piece until they lift); a chip drops a marker on each of its places (제주
  *               시설안내 style), and a tapped marker, store or icon turns red under the 위치 핀
  *   아래        legend; under a chip, the list of its places (제주 시설안내) — one tapped, only it
  *               stays (a store's card opens 상세)
@@ -16,7 +16,7 @@
  * Plans, names and pins come from GET /api/lotte/floor-guide (LotteService; the SVGs mirrored to
  * disk). Coordinates are ratios of the plan, so everything scales with the drawn size.
  */
-import { useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { Lang } from '@renderer/lib/i18n';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
@@ -201,6 +201,52 @@ export function LotteFloorGuide({
   const w = floor ? floor.width * fit * zoom : VIEW_W;
   const h = floor ? floor.height * fit * zoom : VIEW_H;
   const at = clampPan(pan, w, h);
+  /** The view as drawn — or about to be, once a pinch has let go — for the pointer handlers, whose
+   *  closures can be a render behind. */
+  const viewNow = useRef({ zoom, pan: at });
+  viewNow.current = { zoom, pan: at };
+
+  /*
+   * A pinch does not lay the plan out again on every move (2026-12-03). That is what it used to
+   * do — a new image size, a new font size for every name, a new place for every icon, the whole
+   * screen rendered again per finger event — and each piece rounded to the pixel on its own, so
+   * the plan shook under two fingers. Now, as 제주 시설안내's map does, the stage is transformed as
+   * ONE piece while the fingers are down (`live`, written straight to the element), and the view
+   * they reached is laid out once, when they lift. The stage's transform is therefore not in its
+   * style prop: this effect owns it, for the settled view and for a pinch a render lands in.
+   */
+  const stageRef = useRef<HTMLDivElement>(null);
+  const live = useRef<{ zoom: number; pan: Pan } | null>(null);
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const l = live.current;
+    el.style.transform = l
+      ? `translate(${l.pan.x}px, ${l.pan.y}px) scale(${l.zoom / zoom})`
+      : `translate(${at.x}px, ${at.y}px)`;
+  });
+  /** Zoom about `anchor` from wherever the pinch has got to, keeping the plan point under it. */
+  const pinchTo = (next: number, anchor: Pan): void => {
+    const el = stageRef.current;
+    if (!floor || !el) return;
+    const cur = live.current ?? viewNow.current;
+    const z = clamp(next, 1, MAX_ZOOM);
+    const mx = (anchor.x - cur.pan.x) / (fit * cur.zoom);
+    const my = (anchor.y - cur.pan.y) / (fit * cur.zoom);
+    const p = clampPan({ x: anchor.x - mx * fit * z, y: anchor.y - my * fit * z }, floor.width * fit * z, floor.height * fit * z);
+    live.current = { zoom: z, pan: p };
+    /* The stage is laid out at the rendered `zoom`; the scale makes up the difference. */
+    el.style.transform = `translate(${p.x}px, ${p.y}px) scale(${z / zoom})`;
+  };
+  /** The fingers lifted: lay the plan out at the view they reached (names and icons sharp again). */
+  const commitPinch = (): void => {
+    const l = live.current;
+    if (!l) return;
+    live.current = null;
+    viewNow.current = l;
+    setZoom(l.zoom);
+    setPan(l.pan);
+  };
 
   const zoomTo = (next: number, anchor: Pan = { x: VIEW_W / 2, y: VIEW_H / 2 }): void => {
     if (!floor) return;
@@ -236,7 +282,10 @@ export function LotteFloorGuide({
   };
   const onPointerDown = (e: PointerEvent): void => {
     pointers.current.set(e.pointerId, toView(e));
-    gesture.current = { start: toView(e), pan: at, dist: spread(), zoom, moved: false };
+    /* A fresh touch: a drag that ended off the plan left no click behind to swallow. */
+    if (pointers.current.size === 1) suppressClick.current = false;
+    const cur = live.current ?? viewNow.current;
+    gesture.current = { start: toView(e), pan: cur.pan, dist: spread(), zoom: cur.zoom, moved: false };
   };
   const onPointerMove = (e: PointerEvent): void => {
     const g = gesture.current;
@@ -246,21 +295,43 @@ export function LotteFloorGuide({
     if (pointers.current.size >= 2 && g.dist > 0) {
       g.moved = true;
       const [a, b] = [...pointers.current.values()];
-      zoomTo(g.zoom * (spread() / g.dist), { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 });
+      pinchTo(g.zoom * (spread() / g.dist), { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 });
       return;
     }
     const dx = p.x - g.start.x;
     const dy = p.y - g.start.y;
     if (!g.moved && Math.hypot(dx, dy) < DRAG_SLOP) return;
     g.moved = true;
-    setPan(clampPan({ x: g.pan.x + dx, y: g.pan.y + dy }, w, h));
+    /* Sized by the gesture's own zoom: after a pinch, this can run before its layout has rendered. */
+    setPan(clampPan({ x: g.pan.x + dx, y: g.pan.y + dy }, floor.width * fit * g.zoom, floor.height * fit * g.zoom));
   };
-  const onPointerUp = (e: PointerEvent): void => {
-    pointers.current.delete(e.pointerId);
+  /** A finger is gone. Fewer than two left ends the pinch; one left carries on as a drag from there. */
+  const release = (pointerId: number): void => {
+    if (!pointers.current.delete(pointerId)) return;
     if (gesture.current?.moved) suppressClick.current = true;
-    if (pointers.current.size === 0) gesture.current = null;
-    else gesture.current = { start: [...pointers.current.values()][0]!, pan: at, dist: spread(), zoom, moved: true };
+    if (pointers.current.size < 2) commitPinch();
+    if (pointers.current.size === 0) {
+      gesture.current = null;
+      return;
+    }
+    const cur = live.current ?? viewNow.current;
+    gesture.current = { start: [...pointers.current.values()][0]!, pan: cur.pan, dist: spread(), zoom: cur.zoom, moved: true };
   };
+  const onPointerUp = (e: PointerEvent): void => release(e.pointerId);
+  /* A finger lifted OUTSIDE the plan never sends it a pointerup (no capture is taken, so the
+     names and icons stay tappable), and a pointer left behind would turn the next one-finger drag
+     into a pinch against a finger that is no longer there. The window sees every up. */
+  const releaseRef = useRef(release);
+  releaseRef.current = release;
+  useEffect(() => {
+    const drop = (e: globalThis.PointerEvent): void => releaseRef.current(e.pointerId);
+    window.addEventListener('pointerup', drop);
+    window.addEventListener('pointercancel', drop);
+    return () => {
+      window.removeEventListener('pointerup', drop);
+      window.removeEventListener('pointercancel', drop);
+    };
+  }, []);
 
   /* ── Picking ──────────────────────────────────────────────────────────────────────────── */
   const resetView = (): void => {
@@ -562,7 +633,7 @@ export function LotteFloorGuide({
                   }
                 }}
               >
-                <div className={s.stage} style={{ width: w, height: h, transform: `translate(${at.x}px, ${at.y}px)` }}>
+                <div ref={stageRef} className={s.stage} style={{ width: w, height: h }}>
                   <img src={floor.mapUrl} alt="" className={s.plan} style={{ width: w, height: h }} draggable={false} />
 
                   {/* Names, then a tap target over every named cell. */}

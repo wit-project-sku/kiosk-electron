@@ -4,11 +4,16 @@
  * Same position, sizing, fonts and icons on every 제주 sub-page, mirroring
  * OsanHeader / HwaseongHeader. Note the date here carries NO time, unlike the
  * home screen's top bar.
+ *
+ * 롯데: the top row is the HOME's — the kiosk's own site line (LOTTE WORLD MALL …) at the home's
+ * place — so it neither changes nor jumps from screen to screen (2026-12-03).
  */
 import { useMemo } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
+import { useKioskStore } from '@renderer/store/kioskStore';
 import { lotteTitle } from './lotteCopy';
+import { lotteSite } from './lotteSample';
 import { screenSubtitle, useLang, type Lang } from '@renderer/lib/i18n';
 import styles from './LotteHeader.module.css';
 
@@ -116,6 +121,8 @@ export function LotteHeader({
 }: Props): JSX.Element {
   const today = useMemo(() => formatDate(new Date()), []);
   const lang = useLang();
+  /* The store, not `controller` — the photo flow draws this header without one. */
+  const kioskId = useKioskStore((s) => s.config.kioskId);
 
   // Localize the Korean title id through the same path as the other kiosks;
   // unknown ids fall through unchanged (which is every id until the sheet lands).
@@ -148,7 +155,7 @@ export function LotteHeader({
               draggable={false}
             />
           )}
-          <span className={styles.siteName}>LOTTE</span>
+          <span className={styles.siteName}>{lotteSite(kioskId).short}</span>
         </div>
         <span className={styles.date}>{today}</span>
       </div>
