@@ -68,7 +68,8 @@ export type LotteFloorBuilding =
   | 'DEPT_JAMSIL'
   | 'LOTTE_WORLD'
   | 'DEPT_CHEONGNYANGNI'
-  | 'DEPT_KONDAE';
+  | 'DEPT_KONDAE'
+  | 'CINEMA_HONGDAE';
 
 /** Korean and English only — every other language shows the English. */
 export interface LotteFloorText {

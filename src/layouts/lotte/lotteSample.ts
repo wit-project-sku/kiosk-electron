@@ -201,6 +201,11 @@ const ABOUT: Record<string, readonly AboutItem[]> = {
     { tab: 'facility', name: '롯데문화센터', place: '롯데백화점 건대스타시티점' },
     { tab: 'facility', name: '롯데웨딩센터', place: '롯데백화점 건대스타시티점' },
   ],
+  // 롯데시네마 홍대입구점 — W014's list until its own is collected (copied 2026-12-07).
+  W015: [
+    { tab: 'facility', name: '롯데문화센터', place: '롯데백화점 건대스타시티점' },
+    { tab: 'facility', name: '롯데웨딩센터', place: '롯데백화점 건대스타시티점' },
+  ],
 };
 export const lotteAbout = (kioskId: KioskId): readonly AboutItem[] =>
   ABOUT[kioskId] ?? ABOUT[SITE_FALLBACK]!;
@@ -222,6 +227,11 @@ export interface LotteSiteInfo {
   artPosition?: string;
   /** Top of a single-building site's one 건물 단추 (the frames differ: W013 3233, W014 3220). */
   buildingBtnTop?: number;
+  /**
+   * The art is a PICTURE, not the department stores' transparent drawing (홍대입구, Figma 52:402 ·
+   * 52:403): 630 tall at 70% at the panel's foot, under a white fade — see LotteHome .skylinePhoto.
+   */
+  artPhoto?: true;
   /**
    * Figma 홈-W011 (8869:21862, 2026-11-26): the building art becomes a third tile row inside the
    * panel — one 300×300 plate per building, in `buildings` order (`plate` colour, `icon` drawn
@@ -288,6 +298,24 @@ const SITE: Record<string, LotteSiteInfo> = {
     helloTitle: '안녕 롯데',
     hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
     title: '롯데백화점 건대스타시티점',
+  },
+  // 롯데시네마 홍대입구점 (와이즈파크) — a copy of W014 (2026-12-07) with its own names. The foot of
+  // the home is its own frame's since the same day (롯데시네마 홍대점 GUI - W015: the hall picture
+  // 52:402, the 건물 단추 52:404 — 1407 under the panel's top); the hours are still W014's.
+  W015: {
+    short: 'LOTTE CINEMA HONGDAE',
+    cinema: '홍대입구',
+    notice: NOTICE_A01,
+    branch: '홍대입구점',
+    buildings: ['롯데시네마 홍대입구점'],
+    art: 'home-art-hongdae',
+    artPhoto: true,
+    buildingBtnTop: 3091,
+    buildingTiles: null,
+    homeBg: null,
+    helloTitle: '안녕 롯데',
+    hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
+    title: '롯데시네마 홍대입구점',
   },
 };
 

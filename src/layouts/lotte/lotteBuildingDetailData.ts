@@ -44,6 +44,8 @@ export interface IntroFeature {
   textX: number;
   /** Tops of the eyebrow, title and body lines. */
   tops: readonly [number, number, number];
+  /** The title's line height where the frame sets it on two lines (`\n`) — 홍대입구's second row: 77. */
+  titleLine?: number;
   eyebrow: string;
   title: string;
   desc: string;
@@ -57,7 +59,8 @@ export type IntroFade =
   | 'introFadeWorld'
   | 'introFadeTower'
   | 'introFadeCheongnyangni'
-  | 'introFadeStarcity';
+  | 'introFadeStarcity'
+  | 'introFadeHongdae';
 
 /** A building's 소개 page: copy, and the frame's tops (the pages differ in length and rhythm). */
 export interface BuildingIntro {
@@ -91,10 +94,10 @@ export interface DetailSpot {
 }
 
 /** Which of the frame's gradients fades the photo into the page (LotteBuildingDetail.module.css). */
-export type DetailFade = 'fadeDept' | 'fadeMall' | 'fadeWorld' | 'fadeTower' | 'fadeStore';
+export type DetailFade = 'fadeDept' | 'fadeMall' | 'fadeWorld' | 'fadeTower' | 'fadeStore' | 'fadeCinema';
 
 /** A building's part of its sheet keys (Localization_Lotte): Building_Mall_Headline … */
-export type BuildingCode = 'Dept' | 'Mall' | 'World' | 'Tower' | 'Cheongnyangni' | 'StarCity';
+export type BuildingCode = 'Dept' | 'Mall' | 'World' | 'Tower' | 'Cheongnyangni' | 'StarCity' | 'Hongdae';
 
 export interface BuildingDetail {
   code: BuildingCode;
@@ -102,11 +105,28 @@ export interface BuildingDetail {
   title: string;
   hero: string;
   heroOpacity: number;
+  /** The photo's height where the frame's is not the layout's 1613 (홍대입구: 1439). */
+  heroHeight?: number;
   fade: DetailFade;
   /** White date and title over a dark photo (타워). */
   light?: boolean;
   headline: string;
   body: string;
+  /** The headline's font size where the frame's is not the layout's 78 (홍대입구: 90). */
+  headlineSize?: number;
+  /** The headline's letter-spacing in em where the frame sets one (홍대입구: −3%). */
+  headlineSpacing?: number;
+  /** The block's width — the headline's box — where the frame's is not the layout's 1249 (홍대입구: 1290). */
+  introWidth?: number;
+  /** The introduction's width where the frame's is not the layout's 1071 (홍대입구: 1284, one line). */
+  bodyWidth?: number;
+  /** The space between headline and introduction where the frame's is not the layout's 64 (홍대입구: 49.2). */
+  bodyGap?: number;
+  /**
+   * Where the headline + introduction block ends, when the frame's Korean is not the layout's
+   * two lines + two lines from y947 (→ 1329.8). 홍대입구's one-line introduction ends at 1252.
+   */
+  introFoot?: number;
   /** '어떤 정보를 찾으시나요?' — the first opens the 소개 page, the second 층별안내. */
   buttons: readonly [DetailButton, DetailButton];
   hotTitle: string;
@@ -424,6 +444,65 @@ const STARCITY_INTRO: BuildingIntro = {
   footerTop: 4247,
 };
 
+/**
+ * 롯데시네마 홍대점 GUI - W015 · 소개 (52:60 ~ 52:92, 2026-12-07), 2160 × 4316. Copy as drawn, the
+ * lead and section text on the frame's own two lines; row 2's picture is the page's top photo.
+ */
+const HONGDAE_INTRO: BuildingIntro = {
+  height: 4316,
+  fade: 'introFadeHongdae',
+  headline: 'Discover a World Beyond the Screen',
+  headlineArt: 'bldg-intro-title-discover',
+  headlineTop: 911,
+  lead: [
+    '눈앞에 펼쳐지는 압도적인 스크린, 공간을 가득 채우는 깊이 있는 사운드. 모든',
+    '순간이 특별해지는 새로운 영화의 세계를 만나보세요.',
+  ],
+  leadTop: 1194,
+  sectionTitle: '영화와 문화가 어우러지는 곳에서 누리는 특별한 감동',
+  sectionTop: 1522,
+  sectionBody: [
+    '압도적인 사운드의 광음시네마부터 다채로운 영화 콘텐츠와 문화공간까지,',
+    '롯데시네마 홍대입구에서 영화 그 이상의 즐거움을 경험하세요.',
+  ],
+  bodyTop: 1641,
+  features: [
+    {
+      photo: 'bldg-hongdae-intro-1',
+      box: { left: 160, top: 1875, width: 920, height: 690 },
+      textX: 1144,
+      tops: [2108, 2182, 2269],
+      eyebrow: 'LIVE CINEMA',
+      title: '라이브시네마',
+      desc: '영화 속 주인공이 되는 특별한 독립입니다.',
+    },
+    {
+      photo: 'bldg-hero-hongdae',
+      box: { left: 1088, top: 2694, width: 905, height: 603 },
+      textX: 1011,
+      tops: [2825, 2899, 3054],
+      eyebrow: 'LUXURY & LOUNGE',
+      title: '구름 위에서 누리는\n프라이빗 휴식',
+      titleLine: 77,
+      desc: '깊고 강렬한 저음과 입체적인 사운드 시스템을 통해 영화 속\n모든 순간을 더욱 생생하게 경험할 수 있는\n음향 특화 상영관입니다.',
+      flip: true,
+    },
+    {
+      photo: 'bldg-hongdae-intro-3',
+      box: { left: 160, top: 3476, width: 928, height: 537 },
+      textX: 1144,
+      tops: [3648, 3722, 3820],
+      eyebrow: 'ART & CLASSIC',
+      title: '인디스페이스',
+      /* Three lines as the frame shows them: it types the first break, and its 769-wide box
+         wraps the second line once more before '공간입니다.'. */
+      desc: '독립영화의 다채로운 이야기와 예술적 가치를 만나며\n새로운 영화 문화를 경험할 수 있는 독립영화 전용\n공간입니다.',
+    },
+  ],
+  footer: FOOTER,
+  footerTop: 4166,
+};
+
 /* ── 상세 ───────────────────────────────────────────────────────────────────────────────── */
 
 const MALL_BODY =
@@ -640,9 +719,59 @@ const DETAILS: Record<string, BuildingDetail> = {
       },
     ],
   },
+  /* 롯데시네마 홍대점 GUI - W015 · 상세 (52:12 ~ 52:55, 2026-12-07). The frame's photo is 1439 tall
+     and its headline its own: 90px at −3% in a 1290 box (52:36, y942 ~ 1145), where every other
+     building's is 78 in 1249. 핫스팟 and 층별안내 read the server's CINEMA_HONGDAE (kiosk 15). */
+  '롯데시네마 홍대입구점': {
+    code: 'Hongdae',
+    title: '롯데시네마',
+    hero: 'bldg-hero-hongdae',
+    heroOpacity: 0.77,
+    heroHeight: 1439,
+    fade: 'fadeCinema',
+    light: true,
+    headline: '압도적인 사운드와 선명한 스크린으로 완성하는 특별한 영화의 순간',
+    body: '홍대입구역과 바로 이어지는 쾌적한 시네마에서 다채로운 문화와 휴식을 함께 즐겨보세요.',
+    headlineSize: 90,
+    headlineSpacing: -0.03,
+    introWidth: 1290,
+    /* The frame sets the introduction on one 1284 line at y1194 ~ 1252 (52:37), 49.2 under the
+       headline. Centred on the artboard: the frame's headline box sits 11 right of centre (x446),
+       its introduction on it (x438). */
+    bodyWidth: 1284,
+    bodyGap: 49.2,
+    introFoot: 1252,
+    buttons: [
+      /* The frame draws the 백화점 dome here too (the same picture as 건대스타시티's). */
+      { label: '롯데시네마', key: 'Building_Btn_CinemaIntro', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
+      { label: '층별안내', key: 'Building_Btn_FloorGuide', icon: 'bldg-ico-floor', size: 357, opensFloors: true },
+    ],
+    intro: HONGDAE_INTRO,
+    floors: 'CINEMA_HONGDAE',
+    hotTitle: '지금 가장 핫한 곳은?',
+    hotKey: 'Building_Hot_Title',
+    /* As drawn. (The first two cards' addresses look swapped in the frame — 양화로 176 is 와이즈파크's.) */
+    spots: [
+      {
+        name: '홍대 걷고싶은거리 & 레드로드',
+        address: '서울특별시 마포구 양화로 176 (동교동)',
+        desc: '영화관 건물(와이즈파크)을 나오자마자 바로 이어지는 홍대 메인 스트리트입니다.',
+      },
+      {
+        name: '와이즈파크 홍대점 (동일 건물 쇼핑·다이닝)',
+        address: '서울특별시 마포구 어울마당로 일대 (대표 지점: 어울마당로 144 부근)',
+        desc: '날씨 걱정 없이 쇼핑부터 카페·다이닝까지 한 번에 즐기는 복합쇼핑몰.',
+      },
+      {
+        name: '연남동 동진시장 & 공방거리',
+        address: '서울특별시 마포구 성미산로 198 (연남동)',
+        desc: '감각적인 디자인 굿즈샵과 브런치 맛집이 모여 데이트 코스로 인기 높은 골목',
+      },
+    ],
+  },
 };
 
-/** The new 건물 상세 for this building (W012 · W013 · W014), or undefined → 건물 안내. */
+/** The new 건물 상세 for this building (W012 · W013 · W014 · W015), or undefined → 건물 안내. */
 export const buildingDetail = (guideName: string): BuildingDetail | undefined => DETAILS[guideName];
 
 /* ── Sheet keys (롯데 sheet, Localization_Lotte) ───────────────────────────────────────────────

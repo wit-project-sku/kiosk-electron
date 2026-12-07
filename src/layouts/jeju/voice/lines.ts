@@ -37,7 +37,7 @@ function row(key: string, kioskId: string): Partial<LangText> | undefined {
   const table = lotte ? VOICE_LOTTE : VOICE_JEJU;
   const base = lotte ? (LOTTE_KEY_ALIASES[key] ?? key) : key;
   const fallbackSite = lotte ? LOTTE_FALLBACK_SITE : 'W008';
-  // Site rows carry the sheets' pre-V224 suffix (`@W010` 유산본부, `@W011` 롯데월드몰…) — sheetSiteOf.
+  // Site rows: 제주's carry the pre-V224 suffix (`@W010` 유산본부), 롯데's the sites' own — sheetSiteOf.
   for (const k of [`${base}@${sheetSiteOf(kioskId)}`, base, `${base}@${sheetSiteOf(fallbackSite)}`]) {
     const live = synced[`Voice_${k}`];
     const bundled = table[k];

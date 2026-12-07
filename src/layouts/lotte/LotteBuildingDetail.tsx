@@ -16,7 +16,7 @@
  *
  * 음성 안내: lotte.building.detail · lotte.building.intro (key 2 reads the 소개 copy) · lotte.floors.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useFitText } from '@layouts/components/fitText';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
@@ -71,8 +71,27 @@ const PAGE_FOOT = 76;
  * distance, so a row sliding up under the fixed part dissolves instead of being cut by a line.
  */
 const LOWER_FADE = 40;
+/** The headline + introduction block's height (CSS .intro): its top is its foot less this. */
+const INTRO_BOX = 600;
 
 const ARTBOARD_WIDTH = 2160;
+
+/**
+ * The headline + introduction block where a building's frame is not the layout's (홍대입구): its
+ * foot and width here, the headline's size · spacing and the gap under it through the variables
+ * the CSS reads (.headline · .body), so the fit's --fit still scales them.
+ */
+function introBlockStyle(detail: BuildingDetail): CSSProperties {
+  const vars: Record<string, string> = {};
+  if (detail.headlineSize) vars['--headline-size'] = `${detail.headlineSize}px`;
+  if (detail.headlineSpacing) vars['--headline-spacing'] = `${detail.headlineSpacing}em`;
+  if (detail.bodyGap) vars['--body-gap'] = `${detail.bodyGap}px`;
+  return {
+    ...(detail.introFoot ? { top: detail.introFoot - INTRO_BOX } : {}),
+    ...(detail.introWidth ? { left: (ARTBOARD_WIDTH - detail.introWidth) / 2, width: detail.introWidth } : {}),
+    ...vars,
+  };
+}
 
 /** 음성 안내 (Text-to-speech_Script): the intro of whichever page of the `building` route shows. */
 const VOICE_DETAIL = ['lotte.building.detail'] as const;
@@ -84,7 +103,13 @@ const EYEBROW_LINE = 58;
 const TITLE_LINE = 101.4;
 
 /** The sheet's row for this language, else the frame's Korean. */
-const say = (key: string, lang: Lang, ko: string): string => lt(key, lang, ko);
+/** One cell; a break the sheet marks with the two characters `\n` is a line break (홍대입구's rows). */
+const say = (key: string, lang: Lang, ko: string): string => lt(key, lang, ko).replace(/\\n/g, '\n');
+/**
+ * A hyphenated word stays on one line: a word joiner (U+2060) after its hyphen. The 상세's headline
+ * and text are balanced into even lines, which otherwise breaks "high-" / "end".
+ */
+const unbroken = (text: string): string => text.replace(/(?<=\p{L})-(?=\p{L})/gu, '-\u2060');
 /** Multi-line copy: one cell, its lines split at the breaks (`\n` in the sheet). */
 const sayLines = (key: string, lang: Lang, ko: readonly string[]): string[] => ltLines(key, lang, ko.join('\n'));
 
@@ -131,7 +156,7 @@ function PageHeader({
 }): JSX.Element {
   const date = useDate();
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
-  /* A long title (other languages: "LOTTE DEPARTMENT STORE") shrinks to the pill. */
+  /* A long title (other languages: "LOTTE DEPARTMENT STORE") widens the pill, then shrinks (CSS). */
   const title = say(detailKey(detail.code, 'Title'), lang, detail.title);
   const pillRef = useRef<HTMLDivElement>(null);
   useFitText(pillRef, styles.titlePill, true, 0.5, `${lang}|${title}`);
@@ -150,7 +175,7 @@ function PageHeader({
         <img src={lotteIconUrl('hdr-home')} alt="" draggable={false} />
       </button>
       <div ref={pillRef} className={`${styles.titlePill} ${light}`}>
-        {title}
+        <span className={styles.titleText}>{title}</span>
       </div>
       <button type="button" className={styles.back} onClick={onBack} aria-label="뒤로">
         <img src={lotteIconUrl('hdr-back')} alt="" draggable={false} />
@@ -185,9 +210,10 @@ function DetailPage({
   useFitText(infoRef, styles.infoLabel, true, 0.55, lang);
   const sortRef = useRef<HTMLSpanElement>(null);
   useFitText(sortRef, styles.hotSort, lang !== 'ko', 0.5, lang);
-  /* Headline + introduction shrink together to stay above the info card (ja · ru run 3 lines). */
+  /* Headline + introduction grow upward from the frames' foot (ja · ru run 3 lines) and shrink
+     together only past the box's 600 or a three-line headline (CSS .intro · .headline). */
   const introRef = useRef<HTMLDivElement>(null);
-  useFitText(introRef, styles.intro, true, 0.6, `${lang}|${detail.code}`, 'height');
+  useFitText(introRef, styles.introFit, true, 0.6, `${lang}|${detail.code}`, 'height');
   const openSpot = (row: Attraction): void => {
     setDetail(shopDetail(row, 'building', detail.title, lang));
     controller.navigate('detail', `${detail.title}-${shopName(row, lang)}`);
@@ -202,16 +228,29 @@ function DetailPage({
             src={lotteIconUrl(detail.hero)}
             alt=""
             className={styles.hero}
-            style={{ opacity: detail.heroOpacity }}
+            style={{ opacity: detail.heroOpacity, ...(detail.heroHeight ? { height: detail.heroHeight } : {}) }}
             draggable={false}
           />
           <div className={`${styles.fade} ${styles[detail.fade]}`} />
 
           <PageHeader controller={controller} detail={detail} onHome={goHome} onBack={goHome} />
 
-          <div className={styles.intro} ref={introRef}>
-            <p className={styles.headline}>{say(detailKey(detail.code, 'Headline'), lang, detail.headline)}</p>
-            <p className={styles.body}>{say(detailKey(detail.code, 'Body'), lang, detail.body)}</p>
+          <div
+            className={`${styles.intro} ${styles.introFit}`}
+            ref={introRef}
+            style={introBlockStyle(detail)}
+          >
+            <p className={`${styles.headline} ${styles.introFit}`}>
+              {unbroken(say(detailKey(detail.code, 'Headline'), lang, detail.headline))}
+            </p>
+            {/* A wider introduction than the block: centred on it, overhanging both sides alike (the
+                rule's auto margins would leave it at the block's left edge). */}
+            <p
+              className={styles.body}
+              style={detail.bodyWidth ? { width: detail.bodyWidth, marginLeft: `calc(50% - ${detail.bodyWidth / 2}px)` } : undefined}
+            >
+              {unbroken(say(detailKey(detail.code, 'Body'), lang, detail.body))}
+            </p>
           </div>
 
           <div className={styles.infoCard} ref={infoRef}>
@@ -319,7 +358,10 @@ function IntroPage({
             src={lotteIconUrl(detail.hero)}
             alt=""
             className={styles.hero}
-            style={{ opacity: intro.heroOpacity ?? detail.heroOpacity }}
+            style={{
+              opacity: intro.heroOpacity ?? detail.heroOpacity,
+              ...(detail.heroHeight ? { height: detail.heroHeight } : {}),
+            }}
             draggable={false}
           />
           <div className={`${styles.introFade} ${styles[intro.fade]}`} />
@@ -365,6 +407,8 @@ function IntroPage({
                   : { left: f.textX, width: ARTBOARD_WIDTH - f.textX - FEATURE_GUTTER };
                 const flip = f.flip ? styles.featureFlip : '';
                 const n = (i + 1) as 1 | 2 | 3;
+                /* The title's height as the frame sets it: one TITLE_LINE, or its typed lines at their own. */
+                const titleBlock = f.titleLine ? f.title.split('\n').length * f.titleLine : TITLE_LINE;
                 return (
                   <div key={i}>
                     {f.photo && f.box && (
@@ -384,14 +428,17 @@ function IntroPage({
                       </span>
                       <span
                         className={styles.featureTitle}
-                        style={{ marginTop: f.tops[1] - f.tops[0] - EYEBROW_LINE }}
+                        style={{
+                          marginTop: f.tops[1] - f.tops[0] - EYEBROW_LINE,
+                          ...(f.titleLine ? { lineHeight: `${f.titleLine}px` } : {}),
+                        }}
                         data-voice-more
                       >
                         {say(introKey(detail.code, `F${n}_Title`), lang, f.title)}
                       </span>
                       <span
                         className={styles.featureDesc}
-                        style={{ marginTop: f.tops[2] - f.tops[1] - TITLE_LINE }}
+                        style={{ marginTop: f.tops[2] - f.tops[1] - titleBlock }}
                         data-voice-more
                       >
                         {say(introKey(detail.code, `F${n}_Desc`), lang, f.desc)}

@@ -28,6 +28,7 @@ export const SITES = [
   'W012',
   'W013',
   'W014',
+  'W015',
   'W202',
 ] as const;
 export type Site = (typeof SITES)[number];

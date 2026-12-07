@@ -4,14 +4,18 @@
  *
  * Beside the facts, the QR every venue's 상세 has: the shop's Naver link (lotteShopLink — a Naver
  * Map search when the server has none) and, when the shop has one, its homepage.
+ *
+ * A photo opens the shared lightbox on itself (swipe · pinch), as on 제주's 상세
+ * (JejuSpotDetailCard); the no-image fillers do not.
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { screenTitle } from '@renderer/lib/i18n';
 import type { Lang } from '@renderer/lib/i18n';
+import { ImageLightbox } from '../components/ImageLightbox';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteQr } from './LotteQr';
 import { lotteTitle, tc } from './lotteCopy';
@@ -45,6 +49,8 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
   }, [from]);
   // 매장 상세 is the route's own intro (lotteVoice); 여기는 롯데's 시설 상세 has its own line.
   useVoiceIntro(from === 'about' ? VOICE_ABOUT : null);
+  /** The photo the lightbox is open on (an index into the real photos), or null. */
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   if (!item) {
     return (
@@ -57,7 +63,9 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
   }
 
   const noImage = lotteIconUrl('noimage') ?? '';
-  const photos = Array.from({ length: PHOTO_SLOTS }, (_, i) => item.photos[i] ?? noImage);
+  /* Real photos drive the lightbox and the tap targets; the row is padded to its four slots. */
+  const realPhotos = item.photos.filter(Boolean);
+  const photos = Array.from({ length: PHOTO_SLOTS }, (_, i) => realPhotos[i] ?? noImage);
   /* Icon rows; the sheet's Floor / Open&closeTime / Tel name each icon for a screen reader. */
   const rows: ReadonlyArray<readonly [string, string, string]> = (
     [
@@ -82,7 +90,16 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
         </div>
         <div className={c.detailPhotos}>
           {photos.map((src, i) => (
-            <img key={`${src}${i}`} src={src} alt="" draggable={false} />
+            <button
+              key={`${src}${i}`}
+              type="button"
+              className={c.detailPhoto}
+              onClick={realPhotos[i] ? () => setLightboxIndex(i) : undefined}
+              disabled={!realPhotos[i]}
+              aria-label={`사진 ${i + 1}`}
+            >
+              <img src={src} alt="" draggable={false} />
+            </button>
           ))}
         </div>
         <div className={c.detailInfo}>
@@ -114,6 +131,14 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
         {item.description && <p className={c.detailText}>{item.description}</p>}
         {item.tags && <p className={c.detailTags}>{item.tags}</p>}
       </div>
+      {lightboxIndex !== null && (
+        <ImageLightbox
+          images={realPhotos}
+          initialIndex={lightboxIndex}
+          accent="#DA291C"
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
     </LottePageFrame>
   );
 }

@@ -95,12 +95,14 @@ describe('LotteService', () => {
     expect(await new LotteService(kiosk(12)).getShowtimes()).toBeNull();
   });
 
-  it('serves 12 · 13 · 14 and treats 11 (유산본부 since V224) as another venue', async () => {
-    const fetch = vi.fn().mockResolvedValue(ok({ totalSharedCount: 3 }));
+  it('serves 12 · 13 · 14 · 15 and treats 11 (유산본부 since V224) as another venue', async () => {
+    // A fresh Response per call: a body can be read once.
+    const fetch = vi.fn().mockImplementation(async () => ok({ totalSharedCount: 3 }));
     vi.stubGlobal('fetch', fetch);
     expect(await new LotteService(kiosk(11)).getMovieShareSummary()).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
     expect(await new LotteService(kiosk(14)).getMovieShareSummary()).toEqual({ totalSharedCount: 3 });
+    expect(await new LotteService(kiosk(15)).getMovieShareSummary()).toEqual({ totalSharedCount: 3 });
   });
 });
 
