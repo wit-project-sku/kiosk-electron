@@ -21,6 +21,7 @@ import { useFitText } from '@layouts/components/fitText';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { buildingGuides } from './lotteBuildingData';
+import { hasFloorMaps } from './lotteSample';
 import {
   ASK_KEY,
   FOOTER_KEY,
@@ -383,13 +384,13 @@ function BuildingPages({ controller, detail }: { controller: KioskController; de
   const page = useLotteNav((s) => s.buildingPage);
   const setPage = useLotteNav((s) => s.setBuildingPage);
   const showIntro = page === 'intro' && !!detail.intro;
-  const showFloors = page === 'floors' && !!detail.floors;
+  const showFloors = page === 'floors' && !!detail.floors && hasFloorMaps(controller.kioskId);
   useVoiceIntro(showIntro ? VOICE_INTRO : showFloors ? VOICE_FLOORS : VOICE_DETAIL);
   const back = (): void => setPage('detail');
   if (page === 'intro' && detail.intro) {
     return <IntroPage controller={controller} detail={detail} intro={detail.intro} onBack={back} />;
   }
-  if (page === 'floors' && detail.floors) {
+  if (page === 'floors' && detail.floors && hasFloorMaps(controller.kioskId)) {
     return <LotteFloorGuide controller={controller} onBack={back} only={detail.floors} />;
   }
   return (
@@ -398,6 +399,11 @@ function BuildingPages({ controller, detail }: { controller: KioskController; de
       detail={detail}
       onIntro={() => setPage('intro')}
       onFloors={() => {
+        // A site without floor plans has no 층별안내 to open: its 시설안내 list stands in.
+        if (!hasFloorMaps(controller.kioskId)) {
+          controller.navigate('help', '시설안내');
+          return;
+        }
         useFloorGuideUi.getState().open(detail.floors!);
         setPage('floors');
       }}

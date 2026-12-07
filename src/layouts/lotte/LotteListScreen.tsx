@@ -1,5 +1,5 @@
 /**
- * 롯데 뭐먹지 / 뭐사지 / 시설안내 (Figma 목록-W012~W014): the 인사 list — category chips, 초성, scrolling
+ * 롯데 뭐먹지 / 뭐사지 / 시설안내 (Figma 목록-W012~W015): the 인사 list — category chips, 초성, scrolling
  * rows. The categories come from this venue's own catalogue, so the chips differ by branch.
  */
 import { belowModeBar } from './lowReach';
@@ -15,6 +15,7 @@ import { leadingChosung, type Chosung } from '@renderer/lib/chosung';
 import { shopName, shopSecondCategory, shopsForBase } from '@renderer/lib/shops';
 import { LotteChosungRow } from './LotteChosungRow';
 import { LottePageFrame } from './LottePageFrame';
+import { isCategory, useLotteNav } from './lotteNav';
 import { LotteShopRow } from './LotteShopRow';
 import { shopDetail } from './lotteDetailItem';
 import { LOTTE_EAT, LOTTE_FACILITY, LOTTE_SHOP, compareListShops } from './lotteSample';
@@ -48,13 +49,22 @@ const SCROLL_STEP = 760;
 export function LotteListScreen({
   screen,
   controller,
+  initialCategory,
 }: {
   screen: LotteListScreenId;
   controller: KioskController;
+  /** Category to open on, by name ('화장실'); else the one a home button left in useLotteNav. */
+  initialCategory?: string;
 }): JSX.Element {
   const lang = useLanguageStore((s) => s.currentLanguage);
   const setDetail = useDetailStore((s) => s.setItem);
   const shops = useShopStore((s) => s.shops);
+  /* Asked for by name: resolved to its key ('1-화장실') once this venue's categories are known. */
+  const [wanted] = useState(() => initialCategory ?? useLotteNav.getState().listCategory);
+  /* Read once — leaving the list (or opening it from anywhere else) starts on the first category. */
+  useEffect(() => {
+    useLotteNav.getState().setListCategory(null);
+  }, []);
   const [category, setCategory] = useState<string | null>(null);
   const [jamo, setJamo] = useState<Chosung | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -64,9 +74,6 @@ export function LotteListScreen({
   useEffect(() => {
     if (!showChosung && jamo !== null) setJamo(null);
   }, [showChosung, jamo]);
-  useEffect(() => {
-    void window.api.kiosk.setScreen(category ? `${screen}_category` : screen);
-  }, [category, screen]);
 
   const base = useMemo(() => shopsForBase(shops, BASE[screen]), [shops, screen]);
   const categories = useMemo(() => {
@@ -78,8 +85,12 @@ export function LotteListScreen({
       (a, b) => (parseInt(a[0], 10) || 999) - (parseInt(b[0], 10) || 999),
     );
   }, [base, lang]);
-  /* The first category starts selected, as the frames draw it. */
-  const active = category ?? categories[0]?.[0] ?? null;
+  /* The asked-for category, else the first, as the frames draw it. */
+  const preset = wanted ? (categories.find(([k]) => isCategory(k, wanted))?.[0] ?? null) : null;
+  const active = category ?? preset ?? categories[0]?.[0] ?? null;
+  useEffect(() => {
+    void window.api.kiosk.setScreen(category || preset ? `${screen}_category` : screen);
+  }, [category, preset, screen]);
 
   const visible = useMemo(() => {
     let list = active ? base.filter((s) => s.secondCategoryKr === active) : base;

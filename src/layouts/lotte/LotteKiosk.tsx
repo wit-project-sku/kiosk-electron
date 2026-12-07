@@ -1,5 +1,5 @@
 /**
- * Screen router for the 롯데 venues (W012~W014) — publishing stage: real layouts, sample data
+ * Screen router for the 롯데 venues (W012~W015) — publishing stage: real layouts, sample data
  * (lotteSample.ts and the per-screen lotte*.ts modules). The shared flows are the same ones 제주
  * uses: PhotoWorkflow; FillMe is a recoloured copy in ./fillme.
  *
@@ -33,6 +33,7 @@ import { LotteSearch } from './LotteSearch';
 import { LotteStories } from './LotteStories';
 import { LotteWebScreen } from './LotteWebScreen';
 import { withLotteFallback } from './lotteFacilities';
+import { restroomRoute } from './lotteNav';
 
 const PHOTO_THEME = {
   '--photo-accent': '#DA291C',
@@ -47,6 +48,7 @@ export function LotteKiosk(): JSX.Element {
   useJejuKeypad(controller);
   useJejuVoice(controller);
   const cur = controller.screen;
+  const restroom = restroomRoute(controller.kioskId);
 
   /* The catalogue is the server's (region-keyed, like every kiosk), topped up with the collected
      rows it does not carry yet — see withLotteFallback. Re-applied whenever the store changes. */
@@ -95,7 +97,12 @@ export function LotteKiosk(): JSX.Element {
   ) : cur === 'hello' ? (
     <LotteHello controller={controller} />
   ) : cur === 'restroom' ? (
-    <LotteRestroomGuide controller={controller} />
+    /* A site without floor plans has no 층별안내: its 화장실 is the 시설안내 list's (restroomRoute). */
+    restroom.screen === 'help' ? (
+      <LotteListScreen screen="help" controller={controller} initialCategory={restroom.category} />
+    ) : (
+      <LotteRestroomGuide controller={controller} />
+    )
   ) : cur === 'market' ? (
     <LotteWebScreen
       controller={controller}

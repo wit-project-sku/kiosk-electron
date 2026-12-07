@@ -33,7 +33,7 @@ import { LotteCinemaBoard } from './LotteCinemaBoard';
 import { LotteVoiceButton } from './LotteVoiceButton';
 import { LotteWeatherPanel } from './LotteWeatherPanel';
 import { guideIndexFor } from './lotteBuildingData';
-import { useLotteNav } from './lotteNav';
+import { restroomRoute, useLotteNav } from './lotteNav';
 import { useFloorGuideUi } from './lotteFloorGuideData';
 import { lt } from './lotteText';
 import { lotteSite } from './lotteSample';
@@ -615,7 +615,14 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         type="button"
         className={low(styles.restroom, styles.restroomLow)}
         onClick={() => {
-          // 화장실 is the 층별안내 on the kiosk's own building with 화장실 marked (LotteRestroomGuide).
+          // 화장실 is the 층별안내 on the kiosk's own building with 화장실 marked (LotteRestroomGuide);
+          // a site without floor plans opens the 시설안내 list on its 화장실 category (restroomRoute).
+          const route = restroomRoute(kioskId);
+          if (route.screen === 'help') {
+            useLotteNav.getState().setListCategory(route.category);
+            go('help', '화장실');
+            return;
+          }
           useFloorGuideUi.getState().open(null, 'RESTROOM');
           go('restroom', '화장실');
         }}
