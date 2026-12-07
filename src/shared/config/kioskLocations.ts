@@ -139,11 +139,12 @@ export interface KioskLocation {
    */
   setupStageOnly?: true;
   /**
-   * The content sheets' per-site row suffix (`Key@W011`) when it is not this
-   * site's own code. The sheets were written before the 2026-11-25 server
-   * renumber (V224) — 유산본부 rows are `@W010`, 롯데 `@W011`~`@W013` — and the
-   * production app still reads them that way, so the sheets keep the old suffixes
-   * and the app maps to them here. See {@link sheetSiteOf}.
+   * The content sheets' per-site row suffix (`Key@W010`) when it is not this
+   * site's own code. The 제주 sheet was written before the 2026-11-25 server
+   * renumber (V224) — 유산본부 rows are `@W010` — and the production app still
+   * reads them that way, so it keeps the old suffix and the app maps to it here.
+   * The 롯데 sheet moved to the sites' own codes (`@W012`~`@W015`) on 2026-12-07
+   * and needs no entry. See {@link sheetSiteOf}.
    */
   sheetSite?: string;
   /**
@@ -302,14 +303,13 @@ export const KIOSK_LOCATIONS: Record<KioskLocationCode, KioskLocation> = {
   // are keyed by kiosk number — see LotteService. `aiCompanion` is the API's default only:
   // Digicon has no 롯데 mascot (로씨) yet. The 롯데 photo flow shows 같이찍기 anyway (2026-11-19
   // request), so its composites use '2' (인사) until Digicon gives 로씨 a code — change it here.
-  W012: { code: 'W012', name: '롯데월드몰', region: 'LOTTE_WORLD_MALL', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_WORLD_MALL_COORDS, cameraRotation: 0, setupStageOnly: true, sheetSite: 'W011' },
-  W013: { code: 'W013', name: '롯데백화점 청량리점', region: 'LOTTE_CHEONGNYANGNI', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_CHEONGNYANGNI_COORDS, cameraRotation: 0, setupStageOnly: true, sheetSite: 'W012' },
-  W014: { code: 'W014', name: '롯데백화점 건대스타시티점', region: 'LOTTE_STARCITY', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_KONKUK_COORDS, cameraRotation: 0, setupStageOnly: true, sheetSite: 'W013' },
+  W012: { code: 'W012', name: '롯데월드몰', region: 'LOTTE_WORLD_MALL', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_WORLD_MALL_COORDS, cameraRotation: 0, setupStageOnly: true },
+  W013: { code: 'W013', name: '롯데백화점 청량리점', region: 'LOTTE_CHEONGNYANGNI', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_CHEONGNYANGNI_COORDS, cameraRotation: 0, setupStageOnly: true },
+  W014: { code: 'W014', name: '롯데백화점 건대스타시티점', region: 'LOTTE_STARCITY', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_KONKUK_COORDS, cameraRotation: 0, setupStageOnly: true },
   // W015 롯데시네마 홍대입구점 (와이즈파크) — added 2026-12-07 as a COPY of W014: the same design and,
-  // until its own content arrives, W014's sheet rows (`sheetSite` W013 — give it its own suffix when
-  // the sheet has 홍대입구 rows) and bundled pictures. Its server data is its own: region
-  // LOTTE_HONGDAE, kiosk 15 (stage, checked 2026-12-07).
-  W015: { code: 'W015', name: '롯데시네마 홍대입구점', region: 'LOTTE_HONGDAE', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_HONGDAE_COORDS, cameraRotation: 0, setupStageOnly: true, sheetSite: 'W013' },
+  // until its own content arrives, W014's bundled pictures; its sheet rows are its own (`@W015`).
+  // Its server data is its own: region LOTTE_HONGDAE, kiosk 15 (stage, checked 2026-12-07).
+  W015: { code: 'W015', name: '롯데시네마 홍대입구점', region: 'LOTTE_HONGDAE', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_HONGDAE_COORDS, cameraRotation: 0, setupStageOnly: true },
   // KADA W202 — Korea-ASEAN Digital Academy, Vietnam Chapter (PTIT, Hà Nội).
   //
   // The first NON-KOREAN deployment, and the first that is not a tourism kiosk.

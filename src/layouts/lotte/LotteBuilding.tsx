@@ -93,7 +93,7 @@ export function LotteBuilding({ controller }: { controller: KioskController }): 
   const site = lotteSite(controller.kioskId);
   const guides = buildingGuides(controller.kioskId);
   const { building, buildingTab, setBuilding, setBuildingTab } = useLotteNav();
-  // 핫스팟 has a 롯데월드몰 row of its own (@W011); lines.ts picks it by kiosk id.
+  // 핫스팟 has a 롯데월드몰 row of its own (@W012); lines.ts picks it by kiosk id.
   useVoiceIntro(buildingTab === 'events' ? VOICE_EVENTS : VOICE_HOTSPOTS);
   const guide = guides[building] ?? guides[0]!;
   const multi = guides.length > 1;

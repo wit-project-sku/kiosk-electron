@@ -124,12 +124,9 @@ const SHEET_KEYS: Record<string, readonly [string, string]> = {
   stories: ['MainButton_Story', 'MainButton_Story_Subtext'],
 };
 
-/** 건물 단추 rows, in site.buildings order. A department store's one button is `Building_Btn@W012`. */
+/** 건물 단추 rows, in site.buildings order. A one-building site's button is `Building_Btn@W013`. */
 const BUILDING_KEYS: Record<string, readonly string[]> = {
   W012: ['Building_Btn_LotteWorld', 'Building_Btn_Dept', 'Building_Btn_Tower', 'Building_Btn_Mall'],
-  /* 홍대입구 reads W014's site rows for now (kioskLocations `sheetSite`), and `Building_Btn` there is
-     건대스타시티's name — its own row, so the 단추 shows its own caption until the sheet has one. */
-  W015: ['Building_Btn_Hongdae'],
 };
 
 interface CardDef {

@@ -196,7 +196,7 @@ export function placeName(ko: string, kioskId: KioskId, lang: Lang): string {
   return stripFloor(inLang(row.location as unknown as Record<string, string>, lang)) || ko;
 }
 
-/** The 건물 안내 building chips by Korean name → the home's 건물 단추 rows (Building_Btn_*@W011). */
+/** The 건물 안내 building chips by Korean name → the home's 건물 단추 rows (Building_Btn_*@W012). */
 const BUILDING_KEYS: Record<string, string> = {
   롯데월드몰: 'Building_Btn_Mall',
   롯데월드타워: 'Building_Btn_Tower',

@@ -117,14 +117,14 @@ describe('kiosk renumber — stored site codes', () => {
   });
 });
 
-describe('sheetSiteOf — the content sheets keep their pre-V224 row suffixes', () => {
-  it('maps 유산본부 and 롯데 to the sheet suffix and passes other sites through', () => {
+describe('sheetSiteOf — the 제주 sheet keeps its pre-V224 row suffix', () => {
+  it('maps 유산본부 to the sheet suffix and passes other sites through', () => {
     expect(sheetSiteOf('W011')).toBe('W010');
-    expect(sheetSiteOf('W012')).toBe('W011');
-    expect(sheetSiteOf('W013')).toBe('W012');
-    expect(sheetSiteOf('W014')).toBe('W013');
-    // W015 홍대입구 is a copy of W014 and reads its rows until the sheet has its own (2026-12-07).
-    expect(sheetSiteOf('W015')).toBe('W013');
+    // The 롯데 sheet's site rows carry the sites' own codes since 2026-12-07.
+    expect(sheetSiteOf('W012')).toBe('W012');
+    expect(sheetSiteOf('W013')).toBe('W013');
+    expect(sheetSiteOf('W014')).toBe('W014');
+    expect(sheetSiteOf('W015')).toBe('W015');
     expect(sheetSiteOf('W008')).toBe('W008');
     expect(sheetSiteOf('W999')).toBe('W999');
   });

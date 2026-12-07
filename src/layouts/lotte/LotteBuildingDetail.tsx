@@ -103,7 +103,8 @@ const EYEBROW_LINE = 58;
 const TITLE_LINE = 101.4;
 
 /** The sheet's row for this language, else the frame's Korean. */
-const say = (key: string, lang: Lang, ko: string): string => lt(key, lang, ko);
+/** One cell; a break the sheet marks with the two characters `\n` is a line break (홍대입구's rows). */
+const say = (key: string, lang: Lang, ko: string): string => lt(key, lang, ko).replace(/\\n/g, '\n');
 /**
  * A hyphenated word stays on one line: a word joiner (U+2060) after its hyphen. The 상세's headline
  * and text are balanced into even lines, which otherwise breaks "high-" / "end".
