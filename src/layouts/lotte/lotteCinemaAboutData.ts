@@ -1,6 +1,7 @@
 /**
  * PUBLISHING STAGE (2026-12-02): content for 롯데시네마's '롯데시네마의 모든 것' tab — Figma
- * A-06 상영시간표 (잠실 GUI 27:241 · 청량리 GUI 27:369 · 건대스타시티 GUI 27:442), one frame per site.
+ * A-06 상영시간표 (잠실 GUI 27:241 · 청량리 GUI 27:369 · 건대스타시티 GUI 27:442 · 홍대점 GUI
+ * 52:487), one frame per site.
  *
  * Each frame draws a lobby photo and one hall in the 상영관 carousel; the other halls sit beside
  * the frame (photo with its caption under it) and are the carousel's next slides. Copy is the
@@ -70,10 +71,20 @@ const ABOUT: Record<string, CinemaAbout> = {
       { photo: 'cinema-hall-recliner', name: '리클라이너', key: 'Cinema_Hall_Recliner' },
     ],
   },
+  // 홍대입구 (52:487, 2026-12-07): 청량리's lobby photo at its size (52:517), 씨네커플 in the frame
+  // (52:521, 잠실's photo — the frame spells it '싸네커플') and 리클라이너 under it (52:522 ·
+  // 52:488, 건대스타시티's photo). The frame leaves the hall photo 15 right of centre, like
+  // its arrows a little off; both stay centred as on every other site.
+  W015: {
+    lobby: { photo: 'cinema-lobby-w013', top: 1301, width: 1436, height: 944 },
+    hallsLineTop: 2482,
+    hallBox: { top: 2581, width: 1480, height: 750 },
+    halls: [
+      { photo: 'cinema-hall-cinecouple', name: '씨네커플', key: 'Cinema_Hall_CineCouple' },
+      { photo: 'cinema-hall-recliner', name: '리클라이너', key: 'Cinema_Hall_Recliner' },
+    ],
+  },
 };
-
-/* 홍대입구 (W015) has no frame yet: 건대스타시티's page, like the rest of its copied content (2026-12-07). */
-ABOUT['W015'] = ABOUT['W014']!;
 
 /** This site's page; 롯데 sites without a frame of their own read 잠실's. */
 export const cinemaAbout = (kioskId: KioskId): CinemaAbout => ABOUT[kioskId] ?? ABOUT['W012']!;
