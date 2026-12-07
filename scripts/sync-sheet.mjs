@@ -52,6 +52,7 @@ const LOTTE_FACILITY_TABS = {
   W012: 'FacilityData_WorldMall',
   W013: 'FacilityData_Cheongnyangni',
   W014: 'FacilityData_StarCity',
+  W015: 'FacilityData_StarCity', // 홍대입구: W014's tab until it has its own (2026-12-07)
 };
 const NATIONWIDE_MARKETS_SHEET_ID = '1EGeS48JvN3YNzFDLiBduKW-t8P5ilSDucNIMUNS2M-4';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -981,7 +982,7 @@ async function genFacilitiesLotte() {
   const out = `${BANNER}import type { LotteFacility } from '@shared/types/lotteSheet';
 
 /** 롯데 시설안내 · 화장실 rows per site (FacilityData_* tabs of the 롯데 sheet). */
-export const LOTTE_FACILITIES: Record<'W012' | 'W013' | 'W014', LotteFacility[]> = {
+export const LOTTE_FACILITIES: Record<'W012' | 'W013' | 'W014' | 'W015', LotteFacility[]> = {
 ${body}
 };
 `;

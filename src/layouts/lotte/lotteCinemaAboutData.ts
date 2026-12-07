@@ -72,6 +72,9 @@ const ABOUT: Record<string, CinemaAbout> = {
   },
 };
 
+/* 홍대입구 (W015) has no frame yet: 건대스타시티's page, like the rest of its copied content (2026-12-07). */
+ABOUT['W015'] = ABOUT['W014']!;
+
 /** This site's page; 롯데 sites without a frame of their own read 잠실's. */
 export const cinemaAbout = (kioskId: KioskId): CinemaAbout => ABOUT[kioskId] ?? ABOUT['W012']!;
 

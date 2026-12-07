@@ -13,14 +13,15 @@ import type { KioskId, KioskLayoutId, KioskScreenId } from '../types/kiosk';
  * is electron-store (see KioskConfigStore), set per machine via provision-kiosk.ps1.
  * There is NO env override; one build serves every location.
  */
-export type KioskLocationCode = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W202';
+export type KioskLocationCode = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W015' | 'W202';
 
 /**
  * Content-branch code the v2 witteria endpoints are keyed by
  * (`/api/kiosks/{region}/banners/v2`, `/api/shops/v2?region=`, …) — it replaced
  * the device number (`kioskId`). The API accepts exactly these eight values
  * (case-insensitive) and answers 400 KIOSK4009 for anything else. The three 롯데 branches joined
- * the list on the server in 2026-11 (stage, checked 2026-11-18).
+ * the list on the server in 2026-11 (stage, checked 2026-11-18); `LOTTE_HONGDAE` (롯데시네마
+ * 홍대입구, kiosk 15) followed (stage, checked 2026-12-07).
  */
 export type ContentRegion =
   | 'INSADONG_NORTH'
@@ -33,7 +34,8 @@ export type ContentRegion =
   | 'JEJU_HERITAGE'
   | 'LOTTE_WORLD_MALL'
   | 'LOTTE_CHEONGNYANGNI'
-  | 'LOTTE_STARCITY';
+  | 'LOTTE_STARCITY'
+  | 'LOTTE_HONGDAE';
 
 export interface KioskLocationTile {
   screen: KioskScreenId;
@@ -212,6 +214,8 @@ const LOTTE_WORLD_MALL_COORDS: GeoCoordinates = { lat: 37.5126, lon: 127.1025 };
 const LOTTE_CHEONGNYANGNI_COORDS: GeoCoordinates = { lat: 37.5803, lon: 127.0469 };
 /** 롯데백화점 건대스타시티점 — W014. Weather-grade precision. */
 const LOTTE_KONKUK_COORDS: GeoCoordinates = { lat: 37.5376, lon: 127.073 };
+/** 롯데시네마 홍대입구점 (와이즈파크, 서울 마포구 양화로 176) — W015. Weather-grade precision. */
+const LOTTE_HONGDAE_COORDS: GeoCoordinates = { lat: 37.5563, lon: 126.9234 };
 
 const KADA_COORDS: GeoCoordinates = { lat: 20.9806, lon: 105.7876 };
 
@@ -301,6 +305,11 @@ export const KIOSK_LOCATIONS: Record<KioskLocationCode, KioskLocation> = {
   W012: { code: 'W012', name: '롯데월드몰', region: 'LOTTE_WORLD_MALL', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_WORLD_MALL_COORDS, cameraRotation: 0, setupStageOnly: true, sheetSite: 'W011' },
   W013: { code: 'W013', name: '롯데백화점 청량리점', region: 'LOTTE_CHEONGNYANGNI', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_CHEONGNYANGNI_COORDS, cameraRotation: 0, setupStageOnly: true, sheetSite: 'W012' },
   W014: { code: 'W014', name: '롯데백화점 건대스타시티점', region: 'LOTTE_STARCITY', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_KONKUK_COORDS, cameraRotation: 0, setupStageOnly: true, sheetSite: 'W013' },
+  // W015 롯데시네마 홍대입구점 (와이즈파크) — added 2026-12-07 as a COPY of W014: the same design and,
+  // until its own content arrives, W014's sheet rows (`sheetSite` W013 — give it its own suffix when
+  // the sheet has 홍대입구 rows) and bundled pictures. Its server data is its own: region
+  // LOTTE_HONGDAE, kiosk 15 (stage, checked 2026-12-07).
+  W015: { code: 'W015', name: '롯데시네마 홍대입구점', region: 'LOTTE_HONGDAE', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_HONGDAE_COORDS, cameraRotation: 0, setupStageOnly: true, sheetSite: 'W013' },
   // KADA W202 — Korea-ASEAN Digital Academy, Vietnam Chapter (PTIT, Hà Nội).
   //
   // The first NON-KOREAN deployment, and the first that is not a tourism kiosk.

@@ -642,7 +642,11 @@ const DETAILS: Record<string, BuildingDetail> = {
   },
 };
 
-/** The new 건물 상세 for this building (W012 · W013 · W014), or undefined → 건물 안내. */
+/* 롯데시네마 홍대입구점 (W015, 2026-12-07): 건대스타시티점's page until its own frames arrive. Only the
+   server building its 핫스팟 and 층별안내 are read from is its own (GET /api/lotte/buildings?kioskId=15). */
+DETAILS['롯데시네마 홍대입구점'] = { ...DETAILS['롯데백화점 건대스타시티점']!, floors: 'CINEMA_HONGDAE' };
+
+/** The new 건물 상세 for this building (W012 · W013 · W014 · W015), or undefined → 건물 안내. */
 export const buildingDetail = (guideName: string): BuildingDetail | undefined => DETAILS[guideName];
 
 /* ── Sheet keys (롯데 sheet, Localization_Lotte) ───────────────────────────────────────────────

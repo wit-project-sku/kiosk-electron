@@ -201,6 +201,11 @@ const ABOUT: Record<string, readonly AboutItem[]> = {
     { tab: 'facility', name: '롯데문화센터', place: '롯데백화점 건대스타시티점' },
     { tab: 'facility', name: '롯데웨딩센터', place: '롯데백화점 건대스타시티점' },
   ],
+  // 롯데시네마 홍대입구점 — W014's list until its own is collected (copied 2026-12-07).
+  W015: [
+    { tab: 'facility', name: '롯데문화센터', place: '롯데백화점 건대스타시티점' },
+    { tab: 'facility', name: '롯데웨딩센터', place: '롯데백화점 건대스타시티점' },
+  ],
 };
 export const lotteAbout = (kioskId: KioskId): readonly AboutItem[] =>
   ABOUT[kioskId] ?? ABOUT[SITE_FALLBACK]!;
@@ -288,6 +293,22 @@ const SITE: Record<string, LotteSiteInfo> = {
     helloTitle: '안녕 롯데',
     hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
     title: '롯데백화점 건대스타시티점',
+  },
+  // 롯데시네마 홍대입구점 (와이즈파크) — a copy of W014 (2026-12-07): its own names, W014's art,
+  // button place and hours until the 홍대입구 frames arrive.
+  W015: {
+    short: 'LOTTE CINEMA HONGDAE',
+    cinema: '홍대입구',
+    notice: NOTICE_A01,
+    branch: '홍대입구점',
+    buildings: ['롯데시네마 홍대입구점'],
+    art: 'home-art-starcity',
+    buildingBtnTop: 3098,
+    buildingTiles: null,
+    homeBg: null,
+    helloTitle: '안녕 롯데',
+    hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
+    title: '롯데시네마 홍대입구점',
   },
 };
 

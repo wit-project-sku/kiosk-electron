@@ -28,9 +28,9 @@ const SHOWTIMES_MIN_REFETCH_MS = 60 * 1000;
 /**
  * The kiosk numbers the 롯데 endpoints accept — anything else is a 400 (CINEMA4001 / STORY4002 /
  * LOTTEBUILDING4001). 12 월드몰 · 13 청량리 · 14 건대스타시티 since V224 (stage Swagger and calls,
- * 2026-12-01; 11 is now 유산본부 and answers 400).
+ * 2026-12-01; 11 is now 유산본부 and answers 400). 15 홍대입구 joined 2026-12-07 (stage calls).
  */
-const LOTTE_KIOSKS = new Set([12, 13, 14]);
+const LOTTE_KIOSKS = new Set([12, 13, 14, 15]);
 /** Floor plans change with a store's layout, not by the minute. */
 const FLOOR_GUIDE_MIN_REFETCH_MS = 30 * 60 * 1000;
 /** 핫스팟 are picked in the admin, not live — a few changes a day at most. */
@@ -42,6 +42,7 @@ const FLOOR_BUILDINGS: readonly LotteFloorBuilding[] = [
   'LOTTE_WORLD',
   'DEPT_CHEONGNYANGNI',
   'DEPT_KONDAE',
+  'CINEMA_HONGDAE',
 ];
 
 interface ApiEnvelope {

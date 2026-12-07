@@ -123,6 +123,8 @@ describe('sheetSiteOf — the content sheets keep their pre-V224 row suffixes', 
     expect(sheetSiteOf('W012')).toBe('W011');
     expect(sheetSiteOf('W013')).toBe('W012');
     expect(sheetSiteOf('W014')).toBe('W013');
+    // W015 홍대입구 is a copy of W014 and reads its rows until the sheet has its own (2026-12-07).
+    expect(sheetSiteOf('W015')).toBe('W013');
     expect(sheetSiteOf('W008')).toBe('W008');
     expect(sheetSiteOf('W999')).toBe('W999');
   });

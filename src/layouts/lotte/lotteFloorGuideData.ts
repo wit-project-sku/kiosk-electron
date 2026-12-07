@@ -43,6 +43,7 @@ const BUILDING_NAME: Record<LotteFloorBuilding, SheetCopy> = {
   LOTTE_WORLD: { key: 'FloorGuide_Building_LotteWorld', ko: '롯데월드', en: 'LOTTE WORLD' },
   DEPT_CHEONGNYANGNI: { key: 'FloorGuide_Building_Cheongnyangni', ko: '청량리점', en: 'CHEONGNYANGNI' },
   DEPT_KONDAE: { key: 'FloorGuide_Building_StarCity', ko: '건대스타시티점', en: 'KONKUK STAR CITY' },
+  CINEMA_HONGDAE: { key: 'FloorGuide_Building_Hongdae', ko: '홍대입구점', en: 'HONGDAE' },
 };
 export const buildingName = (b: LotteFloorBuilding, lang: string): string => sx(BUILDING_NAME[b], lang);
 
