@@ -6,7 +6,7 @@
  */
 import type { Shop } from '@shared/types/shop';
 import type { KioskId } from '@shared/types/kiosk';
-import { LOTTE_SHOP_ROWS } from './lotteShops.generated';
+import { LOTTE_SHOP_ROWS, type LotteShopRow } from './lotteShops.generated';
 
 export const LOTTE_EAT = '롯데 뭐먹지';
 export const LOTTE_SHOP = '롯데 뭐사지';
@@ -14,10 +14,21 @@ export const LOTTE_SHOP = '롯데 뭐사지';
 export const LOTTE_FACILITY = '롯데 시설안내';
 const SITE_FALLBACK = 'W012';
 
+/**
+ * This site's entry in a per-site table. A 롯데 site this app knows (the SITE table below) never
+ * borrows another branch's content: what it lacks comes back `empty`. Only an id that is not a
+ * 롯데 site (a dev build, a test rig before it picks one) reads 롯데월드몰's (W012).
+ */
+export function siteEntry<T>(table: Readonly<Record<string, T | undefined>>, kioskId: KioskId, empty: T): T {
+  return table[kioskId] ?? (isLotteSite(kioskId) ? empty : (table[SITE_FALLBACK] ?? empty));
+}
+
+/** True for a 롯데 site this app knows (W012~W015). */
+export const isLotteSite = (kioskId: KioskId): boolean => kioskId in SITE;
+
 /** Collected store list as Shop rows; descriptions and translations come later. */
 export function lotteShopsFor(kioskId: KioskId): Shop[] {
-  const rows =
-    LOTTE_SHOP_ROWS[kioskId as keyof typeof LOTTE_SHOP_ROWS] ?? LOTTE_SHOP_ROWS[SITE_FALLBACK];
+  const rows = siteEntry<LotteShopRow[]>(LOTTE_SHOP_ROWS, kioskId, []);
   return rows.map(
     ([id, name, base, second, address, tel, open]) =>
       ({
@@ -211,12 +222,13 @@ const ABOUT: Record<string, readonly AboutItem[]> = {
   ],
 };
 export const lotteAbout = (kioskId: KioskId): readonly AboutItem[] =>
-  ABOUT[kioskId] ?? ABOUT[SITE_FALLBACK]!;
+  siteEntry<readonly AboutItem[]>(ABOUT, kioskId, []);
 
 export interface LotteSiteInfo {
   short: string;
   cinema: string;
-  notice: string;
+  /** The home notice when the sheet has no Home_Notice row for the site — Korean, or per language. */
+  notice: string | Readonly<Record<string, string>>;
   /** Name on the 화장실 building tab for the main building. */
   branch: string;
   /** Captions under the home's building art (스타시티 has only a placeholder so far). Each is a 건물 단추
@@ -244,6 +256,12 @@ export interface LotteSiteInfo {
   hours: string;
   /** Full site name — the header title of 건물 안내 (C-04 · A-07). */
   title: string;
+  /**
+   * false: the site has no floor plans (the floor-guide API returns none, W015). The home's 화장실
+   * opens the 시설안내 list on its 화장실 category instead of the 층별안내, and no button leads to
+   * the 층별안내. Unset: the site has plans.
+   */
+  floorMaps?: false;
 }
 
 /** The A-01 frames carry the same notice on all three sites (2026-11-13). */
@@ -297,6 +315,35 @@ const SITE: Record<string, LotteSiteInfo> = {
     hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
     title: '롯데백화점 건대스타시티점',
   },
+  // 롯데시네마 홍대입구 (와이즈파크 8F~11F): one building, no floor plans. No building art yet —
+  // the home shows the art placeholder rather than another branch's picture.
+  W015: {
+    short: 'LOTTE CINEMA HONGDAE',
+    cinema: '홍대입구',
+    notice: {
+      ko: '롯데시네마 홍대입구에 오신 것을 환영합니다',
+      en: 'Welcome to LOTTE CINEMA Hongdae',
+      ja: 'ロッテシネマ 弘大入口へようこそ',
+      zh: '欢迎光临乐天影城弘大入口店',
+      vi: 'Chào mừng đến LOTTE CINEMA Hongdae',
+      th: 'ยินดีต้อนรับสู่ล็อตเต้ซีเนม่า ฮงแด',
+      ru: 'Добро пожаловать в LOTTE CINEMA Хондэ',
+      id: 'Selamat datang di LOTTE CINEMA Hongdae',
+    },
+    branch: '홍대입구',
+    buildings: ['롯데시네마 홍대입구'],
+    art: null,
+    buildingBtnTop: 3098,
+    buildingTiles: null,
+    homeBg: null,
+    helloTitle: '안녕 롯데',
+    hours: '11:00 ~ 22:00',
+    title: '롯데시네마 홍대입구',
+    floorMaps: false,
+  },
 };
 
 export const lotteSite = (kioskId: KioskId): LotteSiteInfo => SITE[kioskId] ?? SITE[SITE_FALLBACK]!;
+
+/** False where the site has no floor plans — see {@link LotteSiteInfo.floorMaps}. */
+export const hasFloorMaps = (kioskId: KioskId): boolean => lotteSite(kioskId).floorMaps !== false;

@@ -6,13 +6,13 @@
  * The LOTTE layout runs the same engine on its own sheet's tab (VOICE_LOTTE),
  * screen map and key aliases — see layouts/lotte/lotteVoice.
  */
-import { sheetSiteOf } from '@shared/config/kioskLocations';
+import { getKioskLocation, sheetSiteOf } from '@shared/config/kioskLocations';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { LangText } from '@renderer/data/types';
 import { VOICE_JEJU } from '@renderer/data/voice-jeju.generated';
 import { VOICE_LOTTE } from '@renderer/data/voice-lotte.generated';
 import { useKioskStore } from '@renderer/store/kioskStore';
-import { LOTTE_FALLBACK_SITE, LOTTE_KEY_ALIASES, LOTTE_SCREEN_INTROS } from '../../lotte/lotteVoice';
+import { LOTTE_FALLBACK_SITE, LOTTE_KEY_ALIASES, LOTTE_SCREEN_INTROS, LOTTE_SITE_LINES } from '../../lotte/lotteVoice';
 import { canSpeak, Priority, type Line, type VoiceLang } from './speech';
 
 const isLotte = (): boolean => useKioskStore.getState().config.layout === 'LOTTE';
@@ -37,10 +37,14 @@ function row(key: string, kioskId: string): Partial<LangText> | undefined {
   const table = lotte ? VOICE_LOTTE : VOICE_JEJU;
   const base = lotte ? (LOTTE_KEY_ALIASES[key] ?? key) : key;
   const fallbackSite = lotte ? LOTTE_FALLBACK_SITE : 'W008';
+  // A 롯데 site of its own never borrows another branch's row (it would name that branch).
+  const borrow = !(lotte && getKioskLocation(kioskId).code === kioskId);
   // Site rows carry the sheets' pre-V224 suffix (`@W010` 유산본부, `@W011` 롯데월드몰…) — sheetSiteOf.
-  for (const k of [`${base}@${sheetSiteOf(kioskId)}`, base, `${base}@${sheetSiteOf(fallbackSite)}`]) {
+  const keys = [`${base}@${sheetSiteOf(kioskId)}`, base];
+  if (borrow) keys.push(`${base}@${sheetSiteOf(fallbackSite)}`);
+  for (const k of keys) {
     const live = synced[`Voice_${k}`];
-    const bundled = table[k];
+    const bundled = table[k] ?? (lotte ? LOTTE_SITE_LINES[k] : undefined);
     if (live || bundled) return { ...bundled, ...live };
   }
   return undefined;

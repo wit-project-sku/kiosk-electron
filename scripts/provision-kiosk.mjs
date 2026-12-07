@@ -36,6 +36,7 @@ const PRESETS = {
   W012: { kioskId: 'W012', layout: 'LOTTE' },
   W013: { kioskId: 'W013', layout: 'LOTTE' },
   W014: { kioskId: 'W014', layout: 'LOTTE' },
+  W015: { kioskId: 'W015', layout: 'LOTTE' },
   // W202 KADA — Korea-ASEAN Digital Academy, Vietnam Chapter (PTIT, Hà Nội).
   // The only non-Korean deployment; its own layout, five screens, EN/VN.
   W202: { kioskId: 'W202', layout: 'KADA' },
@@ -86,7 +87,7 @@ function printUsage() {
   console.log(`
 Provision kiosk identity (kiosk-config.json)
 
-  node scripts/provision-kiosk.mjs <W001|W002|W003|W004|W005|W008|W009|W011|W012|W013|W014|W202>
+  node scripts/provision-kiosk.mjs <W001|W002|W003|W004|W005|W008|W009|W011|W012|W013|W014|W015|W202>
   node scripts/provision-kiosk.mjs --kiosk-id W005 --layout HWASEONG
   node scripts/provision-kiosk.mjs W001 --data-dir "C:\\Custom\\Kiosk App"
 

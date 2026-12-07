@@ -9,6 +9,7 @@
  * num.*) have the same names in both sheets.
  */
 import type { KioskScreenId } from '@shared/types/kiosk';
+import type { LangText } from '@renderer/data/types';
 
 /** The route's default intro. A screen with tabs or steps declares its own (useVoiceIntro). */
 export const LOTTE_SCREEN_INTROS: Partial<Record<KioskScreenId, string>> = {
@@ -47,5 +48,25 @@ export const LOTTE_KEY_ALIASES: Readonly<Record<string, string>> = {
   'hanbok.result@W008': 'lotte.photo.result',
 };
 
-/** The site a test rig previewing 롯데 hears when its kiosk id has no site row. */
+/**
+ * The site a test rig previewing 롯데 hears when its kiosk id has no site row. A 롯데 site of its
+ * own never hears it — 롯데월드몰's lines name 롯데월드몰 (see lines.ts).
+ */
 export const LOTTE_FALLBACK_SITE = 'W012';
+
+/**
+ * Site lines the sheet has no row for yet — heard only while the synced and bundled scripts lack
+ * the same key. 롯데시네마 홍대입구 (W015) joined after the sheet's per-site rows (`@W011`~`@W013`).
+ */
+export const LOTTE_SITE_LINES: Readonly<Record<string, LangText>> = {
+  'lotte.home@W015': {
+    ko: '롯데시네마 홍대입구 안내입니다. 맛집과 쇼핑, 영화 상영 시간을 찾고 한복 사진도 찍어 보세요.',
+    en: 'LOTTE CINEMA Hongdae guide. Find food, shopping and movie times, and take hanbok photos.',
+    ja: 'ロッテシネマ 弘大入口のご案内です。グルメ・ショッピング・映画の上映時間を探し、韓服写真も撮れます。',
+    zh: '乐天影城弘大入口店指南。可查找美食、购物和电影场次，还能拍韩服照片。',
+    vi: 'Hướng dẫn LOTTE CINEMA Hongdae. Tìm quán ăn, mua sắm, giờ chiếu phim và chụp ảnh hanbok.',
+    th: 'ข้อมูลล็อตเต้ซีเนม่า ฮงแด ค้นหาร้านอาหาร ช้อปปิ้ง รอบฉายภาพยนตร์ และถ่ายภาพฮันบก',
+    ru: 'Гид по кинотеатру LOTTE CINEMA Хондэ. Еда, покупки, сеансы в кино и фото в ханбоке.',
+    id: 'Panduan LOTTE CINEMA Hongdae. Cari kuliner, belanja, jadwal film, dan foto hanbok.',
+  },
+};

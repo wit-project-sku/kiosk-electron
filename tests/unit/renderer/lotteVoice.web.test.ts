@@ -33,6 +33,18 @@ describe('롯데 voice guidance lines', () => {
     expect(say('lotte.home', 'W014')).toContain('건대스타시티점');
   });
 
+  it('gives 홍대입구 (W015, no sheet row yet) its own home line, never another branch\'s', () => {
+    asKiosk('W015', 'LOTTE');
+    expect(say('lotte.home', 'W015')).toContain('롯데시네마 홍대입구');
+    expect(say('lotte.home', 'W015', 'en')).toContain('Hongdae');
+    expect(say('lotte.building.hotspot', 'W015')).not.toContain('롯데월드타워');
+  });
+
+  it('lets a sheet row for W015 win over the built-in line', () => {
+    asKiosk('W015', 'LOTTE', { 'Voice_lotte.home@W015': { ko: '시트 문구' } });
+    expect(say('lotte.home', 'W015')).toBe('시트 문구');
+  });
+
   it('gives 롯데월드몰 its own 핫스팟 line and the stores the shared one', () => {
     asKiosk('W012', 'LOTTE');
     expect(say('lotte.building.hotspot', 'W012')).toContain('롯데월드타워');

@@ -43,7 +43,7 @@ export interface SetupSite {
  * Every kiosk number a PC can be set to — the venues and the office PCs
  * (OFFICE_PCS) — in number order, so the window shows each number the server
  * has. One the production server does not have yet (`setupStageOnly` 롯데
- * W012~W014, the HQ PC W010) is offered only when this build talks to a stage
+ * W012~W015, the HQ PC W010) is offered only when this build talks to a stage
  * server, and one the stage server no longer has (`prodOnly` W201) only on
  * production — saving checks the same list, so a PC cannot be set to either.
  */

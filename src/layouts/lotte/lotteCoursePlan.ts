@@ -70,12 +70,14 @@ const SITE_HOURS: Record<string, { open: number; close: number }> = {
   W012: { open: 630, close: 1320 },
   W013: { open: 630, close: 1200 },
   W014: { open: 630, close: 1200 },
+  W015: { open: 660, close: 1320 }, // 와이즈파크 11:00 ~ 22:00
 };
 /** Where the kiosk stands and where the cinema is. W014's cinema floor is not in the data yet. */
 const SITE_FLOORS: Record<string, { kiosk: string; cinema: string | null }> = {
   W012: { kiosk: '1F', cinema: '5F' },
   W013: { kiosk: '1F', cinema: '7F' },
   W014: { kiosk: '1F', cinema: null },
+  W015: { kiosk: '10F', cinema: '10F' }, // 매표소 층 (와이즈파크 10F)
 };
 
 export const toMin = (hm: string): number => {

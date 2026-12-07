@@ -252,7 +252,7 @@ export class StatsService {
     return process.env['STATS_SHOTS_V2_URL'] ?? `${witteriaApiBase()}/api/stats/shots/measurement`;
   }
 
-  /** 제주 (W008/W009/W011) and 롯데 (W012–W014) carry the ZED; every other venue stays on v1. */
+  /** 제주 (W008/W009/W011) and 롯데 (W012–W015) carry the ZED; every other venue stays on v1. */
   private usesShotsV2(): boolean {
     return usesHeightMeasurement(this.kiosk.getConfig().layout);
   }

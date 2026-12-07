@@ -13,8 +13,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import type { Lang } from '@renderer/lib/i18n';
 import { useLanguageStore } from '@renderer/store/languageStore';
-import type { KioskId } from '@shared/types/kiosk';
-import { CINEMA_ABOUT_COPY as COPY, cinemaAbout, type CinemaPhoto } from './lotteCinemaAboutData';
+import { CINEMA_ABOUT_COPY as COPY, type CinemaAbout, type CinemaPhoto } from './lotteCinemaAboutData';
 import { lt, ltLines } from './lotteText';
 import s from './LotteCinemaAbout.module.css';
 
@@ -34,8 +33,8 @@ const box = (b: Omit<CinemaPhoto, 'photo' | 'position'>): CSSProperties => ({
   marginLeft: -b.width / 2,
 });
 
-export function LotteCinemaAbout({ kioskId, lowReach }: { kioskId: KioskId; lowReach: boolean }): JSX.Element {
-  const about = cinemaAbout(kioskId);
+/** The 롯데시네마의 모든 것 tab — LotteCinema shows it only where cinemaAbout(kioskId) has a page. */
+export function LotteCinemaAbout({ about, lowReach }: { about: CinemaAbout; lowReach: boolean }): JSX.Element {
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
   /** The sheet's row for this language, else the frame's Korean. */
   const say = (c: { key: string; ko: string }): string => lt(c.key, lang, c.ko);

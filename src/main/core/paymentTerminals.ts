@@ -24,6 +24,7 @@ export const PAYMENT_TERMINAL_IDS: Readonly<Record<string, string>> = {
   W012: '', // 롯데월드몰
   W013: '', // 롯데백화점 청량리점
   W014: '', // 롯데백화점 건대스타시티점
+  W015: '', // 롯데시네마 홍대입구
 };
 
 /**

@@ -13,7 +13,7 @@ import type { KioskId, KioskLayoutId, KioskScreenId } from '../types/kiosk';
  * is electron-store (see KioskConfigStore), set per machine via provision-kiosk.ps1.
  * There is NO env override; one build serves every location.
  */
-export type KioskLocationCode = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W202';
+export type KioskLocationCode = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W015' | 'W202';
 
 /**
  * Content-branch code the v2 witteria endpoints are keyed by
@@ -33,7 +33,8 @@ export type ContentRegion =
   | 'JEJU_HERITAGE'
   | 'LOTTE_WORLD_MALL'
   | 'LOTTE_CHEONGNYANGNI'
-  | 'LOTTE_STARCITY';
+  | 'LOTTE_STARCITY'
+  | 'LOTTE_HONGDAE';
 
 export interface KioskLocationTile {
   screen: KioskScreenId;
@@ -130,7 +131,7 @@ export interface KioskLocation {
   cameraRotation: 0 | 90 | 180 | 270;
   /**
    * Offer this site in the 지점 설정 window only on a build that talks to a STAGE
-   * server (2026-11-26, 롯데 W012~W014): the stage server has these kiosks
+   * server (2026-11-26, 롯데 W012~W015): the stage server has these kiosks
    * (V224) and the production server does not yet, so a production PC set to one
    * would send every shot and touch to an id the server rejects. The office test
    * kiosk previews it with its pin either way (testRig.ts).
@@ -212,6 +213,8 @@ const LOTTE_WORLD_MALL_COORDS: GeoCoordinates = { lat: 37.5126, lon: 127.1025 };
 const LOTTE_CHEONGNYANGNI_COORDS: GeoCoordinates = { lat: 37.5803, lon: 127.0469 };
 /** 롯데백화점 건대스타시티점 — W014. Weather-grade precision. */
 const LOTTE_KONKUK_COORDS: GeoCoordinates = { lat: 37.5376, lon: 127.073 };
+/** 롯데시네마 홍대입구 (서울 마포구 양화로 176, 와이즈파크) — W015. */
+const LOTTE_HONGDAE_COORDS: GeoCoordinates = { lat: 37.5572, lon: 126.925 };
 
 const KADA_COORDS: GeoCoordinates = { lat: 20.9806, lon: 105.7876 };
 
@@ -292,7 +295,7 @@ export const KIOSK_LOCATIONS: Record<KioskLocationCode, KioskLocation> = {
   // compositing 하영 would contradict the one rule this layout exists to enforce.
   // Revisit when Digicon ships a 유산 code.
   W011: { code: 'W011', name: '세계자연유산본부', region: 'JEJU_HERITAGE', layout: 'JEJU_HERITAGE', secondTile: MARKET_TILE, hasCardTerminal: true, hasDonation: true, aiCompanion: '2', coordinates: JEJU_HERITAGE_COORDS, cameraRotation: 0, sheetSite: 'W010' },
-  // 롯데 W012~W014 — the server has these three branches since 2026-11 (stage), so shops,
+  // 롯데 W012~W015 — the server has these three branches since 2026-11 (stage), so shops,
   // banners, buttons, backgrounds, subtitles and outfits come through the same region-keyed
   // services as every other kiosk. The 롯데-only endpoints (상영 시간표 · 오늘의 사연 · 영화 나눔)
   // are keyed by kiosk number — see LotteService. `aiCompanion` is the API's default only:
@@ -301,6 +304,9 @@ export const KIOSK_LOCATIONS: Record<KioskLocationCode, KioskLocation> = {
   W012: { code: 'W012', name: '롯데월드몰', region: 'LOTTE_WORLD_MALL', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_WORLD_MALL_COORDS, cameraRotation: 0, setupStageOnly: true, sheetSite: 'W011' },
   W013: { code: 'W013', name: '롯데백화점 청량리점', region: 'LOTTE_CHEONGNYANGNI', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_CHEONGNYANGNI_COORDS, cameraRotation: 0, setupStageOnly: true, sheetSite: 'W012' },
   W014: { code: 'W014', name: '롯데백화점 건대스타시티점', region: 'LOTTE_STARCITY', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_KONKUK_COORDS, cameraRotation: 0, setupStageOnly: true, sheetSite: 'W013' },
+  // 롯데시네마 홍대입구 W015 (2026-12, stage V241) — a cinema-only site: no floor plans, and no
+  // rows of its own in the 롯데 content sheet (pre-V224 suffixes stop at @W013), so no sheetSite.
+  W015: { code: 'W015', name: '롯데시네마 홍대입구', region: 'LOTTE_HONGDAE', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_HONGDAE_COORDS, cameraRotation: 0, setupStageOnly: true },
   // KADA W202 — Korea-ASEAN Digital Academy, Vietnam Chapter (PTIT, Hà Nội).
   //
   // The first NON-KOREAN deployment, and the first that is not a tourism kiosk.
@@ -376,7 +382,7 @@ export function usesGestureCapture(layout: KioskLayoutId): boolean {
  * ★ One predicate for both, because they must agree: sampling without the v2 upload
  * throws every measurement away, and the v2 upload without sampling sends nulls.
  *
- * 제주 (W008/W009/W011) since 2026-10; 롯데 (W012–W014) joined 2026-11-25. Both arm
+ * 제주 (W008/W009/W011) since 2026-10; 롯데 (W012–W015) joined 2026-11-25. Both arm
  * the palm gate first (usesGestureCapture), which is what gives the sidecar its
  * 15–30 s still window. A kiosk with no ZED plugged in only costs a null height.
  * HEIGHT_ENABLED=false still switches it off per machine.

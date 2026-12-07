@@ -56,11 +56,11 @@ export type KioskLayoutId =
   | 'JEJU_AIRPORT'
   | 'JEJU_HERITAGE'
   | 'KADA'
-  // 롯데 W012~W014 — one design for all three venues.
+  // 롯데 W012~W015 — one design for every 롯데 venue.
   | 'LOTTE';
 
 /** Well-known kiosk deployment IDs. */
-export type KioskId = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W202' | (string & {});
+export type KioskId = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W015' | 'W202' | (string & {});
 
 export interface KioskConfig {
   /** Location-derived id — on the test rig this is the preview site (see shared/config/testRig). */
@@ -195,9 +195,9 @@ export type KioskScreenId =
   // thing tapping the weather card does. Never navigated to: it is the tile's
   // key for buttonCatalog / analytics only.
   | 'weather'
-  // 롯데 W012~W014 — 롯데시네마 상영 시간표 전체 보기 (the home board's 더보기).
+  // 롯데 W012~W015 — 롯데시네마 상영 시간표 전체 보기 (the home board's 더보기).
   | 'cinema'
-  // 롯데 W012~W014 — the 화면정의서 (2026-11-13) and 롯데 미션 (2026-11-16) screens.
+  // 롯데 W012~W015 — the 화면정의서 (2026-11-13) and 롯데 미션 (2026-11-16) screens.
   | 'movie_share'  // 영화 나눔 안내 (C-03) — home tile
   | 'stories'      // 오늘의 사연 목록 · 없음 · 보기 (C-05~C-07) — home card
   | 'building'     // 건물 안내: 이벤트 (C-04) · 핫스팟 (A-07) — home building buttons

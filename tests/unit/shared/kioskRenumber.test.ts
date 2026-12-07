@@ -25,7 +25,7 @@ describe('kiosk renumber — stored site codes', () => {
   });
 
   it('leaves every other site alone', () => {
-    for (const code of ['W001', 'W004', 'W007', 'W008', 'W009', 'W201', 'W202']) {
+    for (const code of ['W001', 'W004', 'W007', 'W008', 'W009', 'W015', 'W201', 'W202']) {
       expect(
         migrateStoredSite({
           kioskId: code,
@@ -123,6 +123,7 @@ describe('sheetSiteOf — the content sheets keep their pre-V224 row suffixes', 
     expect(sheetSiteOf('W012')).toBe('W011');
     expect(sheetSiteOf('W013')).toBe('W012');
     expect(sheetSiteOf('W014')).toBe('W013');
+    expect(sheetSiteOf('W015')).toBe('W015'); // joined after the sheets' renumbered rows
     expect(sheetSiteOf('W008')).toBe('W008');
     expect(sheetSiteOf('W999')).toBe('W999');
   });

@@ -17,6 +17,7 @@ import { useLanguageStore } from '@renderer/store/languageStore';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteTabRow } from './LotteTabRow';
 import { LotteCinemaAbout } from './LotteCinemaAbout';
+import { cinemaAbout } from './lotteCinemaAboutData';
 import { useVoiceIntro } from '../jeju/voice/intro';
 import { belowModeBar } from './lowReach';
 import { useCinemaMovies } from './lotteLive';
@@ -68,9 +69,13 @@ export function LotteCinema({ controller }: { controller: KioskController }): JS
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const [tab, setTab] = useState<CinemaTab>('showtimes');
   useVoiceIntro(VOICE_INTROS[tab]);
+  /* 롯데시네마의 모든 것 is a per-site frame; a site without one (W015) shows 상영관 안내 alone. */
+  const about = cinemaAbout(controller.kioskId);
   const tabs: { id: CinemaTab; label: string }[] = [
     { id: 'showtimes', label: lt('Cinema_Tab_Showtimes', lang, { ko: '상영관 안내', en: 'Showtimes' }) },
-    { id: 'about', label: lt('Cinema_Tab_About', lang, { ko: '롯데시네마의 모든 것', en: 'All about LOTTE CINEMA' }) },
+    ...(about
+      ? [{ id: 'about' as const, label: lt('Cinema_Tab_About', lang, { ko: '롯데시네마의 모든 것', en: 'All about LOTTE CINEMA' }) }]
+      : []),
   ];
   return (
     <LottePageFrame
@@ -89,8 +94,8 @@ export function LotteCinema({ controller }: { controller: KioskController }): JS
         onChange={setTab}
         className={`${k.tabs} ${lowReach ? '' : k.tabsTop}`}
       />
-      {tab === 'about' ? (
-        <LotteCinemaAbout kioskId={controller.kioskId} lowReach={lowReach} />
+      {tab === 'about' && about ? (
+        <LotteCinemaAbout about={about} lowReach={lowReach} />
       ) : (
         <div className={`${c.body} ${lowReach ? c.bodyAboveTabs : k.body}`}>
           <div className={c.cinemaHead}>

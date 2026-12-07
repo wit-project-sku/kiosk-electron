@@ -7,6 +7,7 @@
  * frames' Korean for now. Tops are artboard px, as the frames draw them.
  */
 import type { KioskId } from '@shared/types/kiosk';
+import { siteEntry } from './lotteSample';
 
 /** A box in artboard px; the photo is centred on the panel, so only its size and top are given. */
 export interface CinemaPhoto {
@@ -72,8 +73,11 @@ const ABOUT: Record<string, CinemaAbout> = {
   },
 };
 
-/** This site's page; 롯데 sites without a frame of their own read 잠실's. */
-export const cinemaAbout = (kioskId: KioskId): CinemaAbout => ABOUT[kioskId] ?? ABOUT['W012']!;
+/**
+ * This site's page, or null for a 롯데 site without a frame of its own (W015 — the tab is left
+ * out rather than showing another branch's photos). An id that is no 롯데 site reads 잠실's.
+ */
+export const cinemaAbout = (kioskId: KioskId): CinemaAbout | null => siteEntry<CinemaAbout | null>(ABOUT, kioskId, null);
 
 /** The panel's copy with its Localization_Lotte rows (`lead` is one cell, its two lines broken). */
 export const CINEMA_ABOUT_COPY = {

@@ -140,10 +140,25 @@ const KONKUK: BuildingGuide = {
   ],
 };
 
+/**
+ * 롯데시네마 홍대입구 (W015, 와이즈파크 8F~11F): the cinema's own floors only — 8F 1~3관 ·
+ * 인디스페이스, 10F 매표소 · 스위트샵 · 4~6관. No photos yet. Its 이벤트 are 예시 like the others'.
+ */
+const HONGDAE: BuildingGuide = {
+  name: '롯데시네마 홍대입구',
+  events: STORE_EVENTS('홍대입구'),
+  hotspots: [
+    { name: '매표소 · 스위트샵', place: '10F', category: '시네마', photoLabel: '시네마' },
+    { name: '4관 ~ 6관', place: '10F', category: '시네마', photoLabel: '시네마' },
+    { name: '1관 ~ 3관 · 인디스페이스', place: '8F', category: '시네마', photoLabel: '시네마' },
+  ],
+};
+
 const GUIDES: Record<string, readonly BuildingGuide[]> = {
   W012: [WORLD_MALL, TOWER, DEPARTMENT, WORLD],
   W013: [CHEONGNYANGNI],
   W014: [KONKUK],
+  W015: [HONGDAE],
 };
 
 export const buildingGuides = (kioskId: KioskId): readonly BuildingGuide[] =>
