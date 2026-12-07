@@ -103,6 +103,15 @@ function historySteps(kioskId: KioskId, lang: Lang): Array<{ when: string; what:
   return out;
 }
 
+/**
+ * A list card with no photo: the 상세's no-image picture (LotteDetail), drawn whole — see
+ * .noImageSlot. The '사진 자리' words stand in only if the picture itself is missing.
+ */
+function NoImage({ lang }: { lang: Lang }): JSX.Element {
+  const src = lotteIconUrl('noimage');
+  return src ? <img className={c.noImage} src={src} alt="" draggable={false} /> : <>{slot('사진 자리', lang)}</>;
+}
+
 /** 음성 안내 per tab (the 롯데 sheet's Text-to-speech_Script). */
 const VOICE_INTROS: Record<AboutTab, readonly string[]> = {
   facility: ['lotte.about.list'],
@@ -227,8 +236,8 @@ export function LotteAbout({ controller }: { controller: KioskController }): JSX
             <div className={c.grid3}>
               {facilities.map((p) => (
                 <button key={p.key} type="button" className={c.card} onClick={() => open(p)}>
-                  <span className={`${c.cardThumb} ${c.cardThumbSmall}`}>
-                    {p.photo ? <img src={p.photo} alt="" draggable={false} /> : slot('사진 자리', lang)}
+                  <span className={`${c.cardThumb} ${c.cardThumbSmall} ${p.photo ? '' : c.noImageSlot}`}>
+                    {p.photo ? <img src={p.photo} alt="" draggable={false} /> : <NoImage lang={lang} />}
                   </span>
                   <span className={c.cardBody}>
                     <span className={c.cardName}>{p.name}</span>
@@ -261,8 +270,8 @@ export function LotteAbout({ controller }: { controller: KioskController }): JSX
             <div className={s.cards}>
               {nearby.map((p) => (
                 <button key={p.key} type="button" className={s.card} onClick={() => open(p)}>
-                  <span className={s.cardPhoto}>
-                    {p.photo ? <img src={p.photo} alt="" draggable={false} /> : slot('사진 자리', lang)}
+                  <span className={`${s.cardPhoto} ${p.photo ? '' : c.noImageSlot}`}>
+                    {p.photo ? <img src={p.photo} alt="" draggable={false} /> : <NoImage lang={lang} />}
                   </span>
                   <span className={s.cardName}>{p.name}</span>
                   <p className={`${s.text} ${s.cardText}`}>{p.line}</p>

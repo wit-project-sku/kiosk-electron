@@ -195,6 +195,12 @@ button.time:active { transform: scale(0.97); }
 /* A real photo (여기는 롯데 · 시설 소개, from /api/sights) fills the slot. */
 .cardThumb { overflow: hidden; }
 .cardThumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* A list card with no photo (여기는 롯데): the 상세's no-image picture, whole. The picture is 700 × 524
+   and these slots are wider, so it is fitted, not cropped (cropping cut its two lines of words),
+   and the slot takes the picture's own edge colours — #EDEDED left, #A2A2A2 right — so the
+   strips either side read as the same plate. */
+span.noImageSlot { background: linear-gradient(90deg, #EDEDED 50%, #A2A2A2 50%); }
+.noImageSlot img.noImage { width: 100%; height: 100%; object-fit: contain; display: block; }
 img.cardPhoto { display: block; object-fit: cover; }
 .cardLine { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .grid3 { gap: 36px; }
