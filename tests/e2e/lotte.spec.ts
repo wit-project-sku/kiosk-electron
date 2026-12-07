@@ -1,4 +1,4 @@
-// 롯데 home (W012~W014): the 화면정의서 (2026-11-13) home, and every destination opens.
+// 롯데 home (W012~W015): the 화면정의서 (2026-11-13) home, and every destination opens.
 // Set LOTTE_SHOTS_DIR to also save a screenshot of each screen for review.
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -220,6 +220,45 @@ test('a department store lists its own shops and its own facilities', async () =
       main.getByRole('button', { name: anyOf(fixtureShopNames('LOTTE_CHEONGNYANGNI', '롯데 뭐사지')) }).first(),
     ).toBeVisible();
     await shot(main, 'w012-shop');
+  } finally {
+    await kiosk.close();
+  }
+});
+
+test('홍대입구 (W015): no floor plans, and nothing of another branch', async () => {
+  const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
+  try {
+    const { main } = kiosk;
+    await expect(main.getByText('오늘의 사연', { exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(main.getByText('LOTTE CINEMA HONGDAE', { exact: true })).toBeVisible();
+    await expect(main.getByText('롯데시네마 홍대입구에 오신 것을 환영합니다', { exact: true })).toBeVisible();
+    await expect(main.getByText(/월드몰|월드타워|청량리|건대|스타시티|잠실/)).toHaveCount(0);
+    await shot(main, 'w015-home');
+
+    // 화장실 opens the 시설안내 list (on its 화장실 category once the server has those rows),
+    // never the 층별안내. The recorded stage catalogue has no 시설안내 rows for 15 yet, so the list
+    // is empty — not 월드몰's sheet rows.
+    await main.getByRole('button', { name: '화장실' }).click();
+    await expect(main.getByRole('heading', { name: '롯데 시설안내' })).toBeVisible();
+    await expect(main.getByText('조건에 맞는 상점이 없습니다', { exact: true })).toBeVisible();
+    await expect(main.getByText('층별 안내도를 준비 중입니다', { exact: true })).toHaveCount(0);
+    await shot(main, 'w015-restroom');
+    await home(main);
+
+    // The one 건물 단추 opens 건물 안내 (no 건물 상세 frame yet), with the cinema's own floors.
+    await main.getByRole('button', { name: /롯데시네마 홍대입구/ }).click();
+    await main.getByRole('button', { name: '핫스팟', exact: true }).click();
+    await expect(main.getByText('매표소 · 스위트샵', { exact: true })).toBeVisible();
+    await shot(main, 'w015-building');
+    await home(main);
+
+    // 롯데시네마: 상영관 안내 only — 롯데시네마의 모든 것 is a per-site frame W015 does not have.
+    await main.getByText('롯데시네마', { exact: true }).first().click();
+    await expect(main.getByRole('heading', { name: '롯데시네마' })).toBeVisible();
+    await expect(main.getByRole('button', { name: '롯데시네마의 모든 것', exact: true })).toHaveCount(0);
+    await home(main);
+
+    expect(appWindowErrors(kiosk.errors)).toEqual([]);
   } finally {
     await kiosk.close();
   }
