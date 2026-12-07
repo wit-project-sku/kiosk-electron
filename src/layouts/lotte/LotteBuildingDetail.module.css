@@ -92,6 +92,21 @@
   );
 }
 
+/* 롯데시네마 홍대점 GUI - W015 (52:14, 2026-12-07): a warm sand over the dark hall, solid by the
+   photo's foot (y1433 of its 1439). The frame's stops sit at 1.07 × the rectangle's height. */
+.fadeCinema {
+  top: 720px;
+  height: 1658px;
+  background: linear-gradient(
+    180deg,
+    rgba(191, 164, 124, 0.38) 0%,
+    rgba(217, 196, 173, 0.93) 25.23%,
+    rgb(235, 219, 208) 42.99%,
+    rgb(251, 239, 239) 58.88%,
+    rgb(255, 241, 240) 93.46%
+  );
+}
+
 /* 청량리 · 건대스타시티 (W013 · W014 GUI, 2026-12-01): the 백화점 colours, 75 higher. */
 .fadeStore {
   top: 674px;
@@ -226,19 +241,25 @@
 .introFit { text-align: center; }
 .headline {
   flex: 0 0 auto;
-  margin: 0;
+  /* 0.04em under the last line, given back by the margin: type over 85px stands taller than the
+     101.4 line (Pretendard's box is 1.19em — 3px over at 홍대입구's 90), and without room for
+     that overhang the fit read it as overflow and shrank a headline that fits. */
+  margin: 0 0 -0.04em;
+  padding-bottom: 0.04em;
   /* Three lines at most: a fourth overflows this, which is what makes the fit step down. */
-  max-height: calc(304.2px * var(--fit, 1));
-  font-size: calc(78px * var(--fit, 1));
+  max-height: calc(304.2px * var(--fit, 1) + 0.04em);
+  /* --headline-size · --headline-spacing: a building whose frame sets its own (홍대입구 90 · −3%). */
+  font-size: calc(var(--headline-size, 78px) * var(--fit, 1));
   font-weight: 700;
   line-height: calc(101.4px * var(--fit, 1));
+  letter-spacing: var(--headline-spacing, normal);
 }
 /* Korean breaks only between words; Japanese and Chinese (no spaces) may break anywhere. */
 .headline:lang(ko) { word-break: keep-all; }
 .body {
   flex: 0 0 auto;
   width: 1071px;
-  margin: calc(64px * var(--fit, 1)) auto 0;
+  margin: calc(var(--body-gap, 64px) * var(--fit, 1)) auto 0;
   font-size: calc(40px * var(--fit, 1));
   font-weight: 300;
   line-height: calc(58px * var(--fit, 1));
@@ -525,6 +546,19 @@
 }
 .introFadeCheongnyangni { top: 571px; height: 1713px; }
 .introFadeStarcity { top: 607px; height: 1677px; }
+/* 롯데시네마 홍대점 GUI - W015 · 소개 (52:62): the 상세's own fade (.fadeCinema). */
+.introFadeHongdae {
+  top: 720px;
+  height: 1658px;
+  background: linear-gradient(
+    180deg,
+    rgba(191, 164, 124, 0.38) 0%,
+    rgba(217, 196, 173, 0.93) 25.23%,
+    rgb(235, 219, 208) 42.99%,
+    rgb(251, 239, 239) 58.88%,
+    rgb(255, 241, 240) 93.46%
+  );
+}
 
 .introHeadline {
   position: absolute;
@@ -583,7 +617,8 @@
   align-items: flex-start;
 }
 .featureText.featureFlip { align-items: flex-end; }
-.featureText:lang(ko) > span { white-space: nowrap; }
+/* `pre`: no wrapping, and a line break the frame types (홍대입구's rows) is kept. */
+.featureText:lang(ko) > span { white-space: pre; }
 .featureFlip { text-align: right; }
 .featureEyebrow {
   font-size: 36px;

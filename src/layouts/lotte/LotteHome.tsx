@@ -126,6 +126,9 @@ const SHEET_KEYS: Record<string, readonly [string, string]> = {
 /** 건물 단추 rows, in site.buildings order. A department store's one button is `Building_Btn@W012`. */
 const BUILDING_KEYS: Record<string, readonly string[]> = {
   W012: ['Building_Btn_LotteWorld', 'Building_Btn_Dept', 'Building_Btn_Tower', 'Building_Btn_Mall'],
+  /* 홍대입구 reads W014's site rows for now (kioskLocations `sheetSite`), and `Building_Btn` there is
+     건대스타시티's name — its own row, so the 단추 shows its own caption until the sheet has one. */
+  W015: ['Building_Btn_Hongdae'],
 };
 
 interface CardDef {
@@ -505,15 +508,23 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           })}
         </div>
       ) : site.art && lotteIconUrl(site.art) ? (
-        <img
-          src={lotteIconUrl(site.art)}
-          alt=""
-          className={`${low(styles.skyline, styles.skylineLow)} ${
-            storeArt ? low(styles.skylineStore, styles.skylineStoreLow) : ''
-          }`}
-          style={site.artPosition ? { objectFit: 'cover', objectPosition: site.artPosition } : undefined}
-          draggable={false}
-        />
+        <>
+          <img
+            src={lotteIconUrl(site.art)}
+            alt=""
+            className={`${low(styles.skyline, styles.skylineLow)} ${
+              site.artPhoto
+                ? low(styles.skylinePhoto, styles.skylinePhotoLow)
+                : storeArt
+                  ? low(styles.skylineStore, styles.skylineStoreLow)
+                  : ''
+            }`}
+            style={site.artPosition ? { objectFit: 'cover', objectPosition: site.artPosition } : undefined}
+            draggable={false}
+          />
+          {/* 홍대입구: the panel's white fading over the picture's top (.skylineFade). */}
+          {site.artPhoto && <div className={low(styles.skylineFade, styles.skylineFadeLow)} />}
+        </>
       ) : (
         <div className={`${styles.skyline} ${styles.skylineHold} ${lowReach ? styles.skylineLow : ''}`}>
           {site.buildings[0]} 건물 그림 자리
