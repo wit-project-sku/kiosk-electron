@@ -36,6 +36,7 @@ import { guideIndexFor } from './lotteBuildingData';
 import { useLotteNav } from './lotteNav';
 import { useFloorGuideUi } from './lotteFloorGuideData';
 import { lt } from './lotteText';
+import { parseNotice } from './lotteNotice';
 import { lotteSite } from './lotteSample';
 import { useVoiceIntro } from '../jeju/voice/intro';
 import { BARRIER_FREE, modeBarVars } from './lowReach';
@@ -367,7 +368,11 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         <div className={low(styles.notice, styles.noticeLow)}>
           <div className={styles.noticeLead}>
             <div className={styles.noticeRule} />
-            <p className={styles.noticeText}>{lt('Home_Notice', lang, site.notice, kioskId)}</p>
+            <p className={styles.noticeText}>
+              {parseNotice(lt('Home_Notice', lang, site.notice, kioskId)).map((run, i) =>
+                run.bold ? <b key={i}>{run.text}</b> : <span key={i}>{run.text}</span>,
+              )}
+            </p>
           </div>
           <div
             className={styles.weather}
