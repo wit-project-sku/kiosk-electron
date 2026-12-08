@@ -44,7 +44,7 @@ export interface IntroFeature {
   textX: number;
   /** Tops of the eyebrow, title and body lines. */
   tops: readonly [number, number, number];
-  /** The title's line height where the frame sets it on two lines (`\n`) — 홍대입구's second row: 77. */
+  /** The title's line height where the frame sets it on two lines (`\n`) — 77 (타워 · 홍대입구 row 2, 롯데월드 row 3). */
   titleLine?: number;
   eyebrow: string;
   title: string;
@@ -142,7 +142,14 @@ const FOOTER = '당신의 모든 순간, 롯데와 함께.';
 
 /* ── 소개 pages ─────────────────────────────────────────────────────────────────────────── */
 
-/** 잠실-롯데백화점상세 (14:1105). */
+/**
+ * 잠실-롯데백화점상세 (14:1105), its photo rows as re-laid in 잠실 (67:629, 2026-12-07).
+ *
+ * 2026-12-07 every 소개 page's photos moved in to 166 from the artboard's outer edge (the frames
+ * 67:629 · 67:741~743 · 청량리 67:707 · 건대스타시티 67:557; 홍대입구 52:60 was already ~160). The
+ * frames place them at 155 ~ 169; the app sets exactly 166 and keeps each frame's top, height and
+ * inner edge (the copy side), and its copy positions.
+ */
 const DEPT_INTRO: BuildingIntro = {
   height: 4375,
   fade: 'introFadeDept',
@@ -162,19 +169,19 @@ const DEPT_INTRO: BuildingIntro = {
   features: [
     {
       photo: 'bldg-dept-intro-style',
-      box: { left: 83, top: 1940, width: 999, height: 646 },
+      box: { left: 166, top: 1949, width: 916, height: 593 },
       textX: 1143,
-      tops: [2062, 2132, 2234],
+      tops: [2131, 2201, 2303],
       eyebrow: 'SHOPPING & STYLE',
       title: '나만의 취향을 발견하는 공간',
       desc: '하이엔드 브랜드와 감각적인 스타일을 만나는 즐거움',
     },
     {
       photo: 'bldg-dept-intro-food',
-      box: { left: 1080, top: 2693, width: 1001, height: 667 },
+      box: { left: 1080, top: 2706, width: 914, height: 609 },
       photoPosition: 'top',
-      textX: 1030,
-      tops: [2912, 2982, 3084],
+      textX: 1006,
+      tops: [2895, 2965, 3067],
       eyebrow: 'FOOD & LIFE',
       title: '일상을 채우는 특별한 미식',
       desc: '엄선된 그로서리와 다채로운 다이닝의 품격',
@@ -182,7 +189,7 @@ const DEPT_INTRO: BuildingIntro = {
     },
     {
       photo: 'bldg-dept-intro-lounge',
-      box: { left: 77, top: 3468, width: 1003, height: 658 },
+      box: { left: 166, top: 3478, width: 914, height: 600 },
       textX: 1143,
       tops: [3651, 3721, 3823],
       eyebrow: 'LEISURE & LOUNGE',
@@ -194,7 +201,7 @@ const DEPT_INTRO: BuildingIntro = {
   footerTop: 4256,
 };
 
-/** 잠실 GUI · 월드몰 (19:1566). */
+/** 잠실 GUI · 월드몰 (19:1566; photo rows 67:743, at 166 — see DEPT_INTRO). */
 const MALL_INTRO: BuildingIntro = {
   height: 4480,
   fade: 'introFadeMall',
@@ -210,7 +217,7 @@ const MALL_INTRO: BuildingIntro = {
   features: [
     {
       photo: 'bldg-mall-intro-1',
-      box: { left: 82, top: 1947, width: 992, height: 662 },
+      box: { left: 166, top: 1947, width: 908, height: 606 },
       textX: 1148,
       tops: [2152, 2227, 2329],
       eyebrow: 'FASHION & TREND',
@@ -219,7 +226,7 @@ const MALL_INTRO: BuildingIntro = {
     },
     {
       photo: 'bldg-mall-intro-2',
-      box: { left: 1076, top: 2719, width: 1002, height: 669 },
+      box: { left: 1076, top: 2719, width: 918, height: 614 },
       textX: 1003,
       tops: [2957, 3027, 3129],
       eyebrow: 'DINING & CAFE',
@@ -229,7 +236,7 @@ const MALL_INTRO: BuildingIntro = {
     },
     {
       photo: 'bldg-mall-intro-3',
-      box: { left: 82, top: 3520, width: 992, height: 662 },
+      box: { left: 166, top: 3520, width: 908, height: 606 },
       textX: 1144,
       tops: [3736, 3806, 3908],
       eyebrow: 'CULTURE & POP-UP',
@@ -242,7 +249,7 @@ const MALL_INTRO: BuildingIntro = {
   footerTop: 4333,
 };
 
-/** 잠실 GUI · 롯데월드 (19:1567). */
+/** 잠실 GUI · 롯데월드 (19:1567; photo rows 67:742, at 166 — see DEPT_INTRO). */
 const WORLD_INTRO: BuildingIntro = {
   height: 4248,
   fade: 'introFadeWorld',
@@ -258,8 +265,8 @@ const WORLD_INTRO: BuildingIntro = {
   features: [
     {
       photo: 'bldg-world-intro-1',
-      box: { left: 87, top: 1959, width: 990, height: 657 },
-      textX: 1147,
+      box: { left: 166, top: 1959, width: 908, height: 601 },
+      textX: 1144,
       tops: [2152, 2227, 2329],
       eyebrow: 'THRILL & ADVENTURE',
       title: '도심 속에서 만나는 짜릿한 모험',
@@ -267,8 +274,8 @@ const WORLD_INTRO: BuildingIntro = {
     },
     {
       photo: 'bldg-world-intro-2',
-      box: { left: 1079, top: 2719, width: 1002, height: 601 },
-      textX: 1006,
+      box: { left: 1076, top: 2719, width: 918, height: 553 },
+      textX: 1003,
       tops: [2871, 2941, 3043],
       eyebrow: 'FESTIVAL & PARADE',
       title: '눈앞에 펼쳐지는 환상적인 축제',
@@ -277,11 +284,12 @@ const WORLD_INTRO: BuildingIntro = {
     },
     {
       photo: 'bldg-world-intro-3',
-      box: { left: 85, top: 3423, width: 998, height: 542 },
-      textX: 1147,
-      tops: [3579, 3649, 3751],
+      box: { left: 166, top: 3470, width: 914, height: 495 },
+      textX: 1144,
+      tops: [3565, 3640, 3794],
       eyebrow: 'FANTASY & NIGHT',
-      title: '빛으로 물드는 로맨틱한 밤의 기억',
+      title: '빛으로 물드는\n로맨틱한 밤의 기억',
+      titleLine: 77,
       desc: '은은한 조명 아래 낭만이 피어나는 시그니처 포토스팟',
     },
   ],
@@ -289,7 +297,7 @@ const WORLD_INTRO: BuildingIntro = {
   footerTop: 4101,
 };
 
-/** 잠실 GUI · 타워 (19:1568). */
+/** 잠실 GUI · 타워 (19:1568; photo rows 67:741, at 166 — see DEPT_INTRO). */
 const TOWER_INTRO: BuildingIntro = {
   height: 4316,
   fade: 'introFadeTower',
@@ -306,7 +314,7 @@ const TOWER_INTRO: BuildingIntro = {
   features: [
     {
       photo: 'bldg-tower-intro-1',
-      box: { left: 90, top: 1967, width: 994, height: 578 },
+      box: { left: 166, top: 1967, width: 918, height: 531 },
       textX: 1156,
       tops: [2152, 2227, 2329],
       eyebrow: 'SKY & PANORAMA',
@@ -315,17 +323,18 @@ const TOWER_INTRO: BuildingIntro = {
     },
     {
       photo: 'bldg-tower-intro-2',
-      box: { left: 1091, top: 2740, width: 995, height: 560 },
-      textX: 1011,
-      tops: [2906, 2974, 3076],
+      box: { left: 1091, top: 2740, width: 903, height: 511 },
+      textX: 1019,
+      tops: [2856, 2931, 3085],
       eyebrow: 'LUXURY & LOUNGE',
-      title: '구름 위에서 누리는 프라이빗 휴식',
+      title: '구름 위에서 누리는\n프라이빗 휴식',
+      titleLine: 77,
       desc: '한강 뷰와 함께 여유를 만끽하는 최상위 라이프스타일',
       flip: true,
     },
     {
       photo: 'bldg-tower-intro-3',
-      box: { left: 90, top: 3504, width: 992, height: 523 },
+      box: { left: 166, top: 3504, width: 916, height: 481 },
       textX: 1152,
       tops: [3620, 3690, 3792],
       eyebrow: 'ART & CLASSIC',
@@ -345,7 +354,7 @@ const STORE_SECTION_BODY = [
   '롯데백화점에서 일상의 새로운 즐거움을 만나보세요.',
 ] as const;
 
-/** 청량리 GUI - W013 · 소개 (44:8635). */
+/** 청량리 GUI - W013 · 소개 (44:8635; photo rows 67:707, at 166 — see DEPT_INTRO). */
 const CHEONGNYANGNI_INTRO: BuildingIntro = {
   height: 4231,
   fade: 'introFadeCheongnyangni',
@@ -362,19 +371,19 @@ const CHEONGNYANGNI_INTRO: BuildingIntro = {
   features: [
     {
       photo: 'bldg-cheongnyangni-intro-1',
-      box: { left: 83, top: 1869, width: 1000, height: 634 },
+      box: { left: 166, top: 1923, width: 916, height: 588 },
       photoPosition: 'top',
       textX: 1145,
-      tops: [2071, 2141, 2243],
+      tops: [2102, 2172, 2274],
       eyebrow: 'SHOPPING & STYLE',
       title: '나만의 취향을 발견하는 공간',
       desc: '다양한 브랜드와 새로운 스타일을 만나는 즐거움',
     },
     {
       photo: 'bldg-cheongnyangni-intro-2',
-      box: { left: 1080, top: 2572, width: 998, height: 560 },
+      box: { left: 1080, top: 2662, width: 914, height: 507 },
       textX: 1030,
-      tops: [2737, 2807, 2909],
+      tops: [2801, 2871, 2973],
       eyebrow: 'FOOD & LIFE',
       title: '일상을 채우는 특별한 공간',
       desc: '다채로운 미식과 여유로운 라이프스타일',
@@ -383,9 +392,9 @@ const CHEONGNYANGNI_INTRO: BuildingIntro = {
     {
       // The frame repeats the first row's copy here (photo added 2026-12-03, 44:8667).
       photo: 'bldg-cheongnyangni-intro-3',
-      box: { left: 86, top: 3234, width: 994, height: 661 },
+      box: { left: 166, top: 3280, width: 914, height: 615 },
       textX: 1143,
-      tops: [3478, 3548, 3650],
+      tops: [3438, 3508, 3610],
       eyebrow: 'SHOPPING & STYLE',
       title: '나만의 취향을 발견하는 공간',
       desc: '다양한 브랜드와 새로운 스타일을 만나는 즐거움',
@@ -395,7 +404,7 @@ const CHEONGNYANGNI_INTRO: BuildingIntro = {
   footerTop: 4107,
 };
 
-/** 건대스타시티 GUI - W014 · 소개 (21:1687). */
+/** 건대스타시티 GUI - W014 · 소개 (21:1687; photo rows 67:557, at 166 — see DEPT_INTRO). */
 const STARCITY_INTRO: BuildingIntro = {
   height: 4375,
   fade: 'introFadeStarcity',
@@ -411,7 +420,7 @@ const STARCITY_INTRO: BuildingIntro = {
   features: [
     {
       photo: 'bldg-starcity-intro-1',
-      box: { left: 81, top: 1920, width: 990, height: 626 },
+      box: { left: 166, top: 1920, width: 905, height: 573 },
       photoPosition: 'top',
       textX: 1141,
       tops: [2113, 2188, 2290],
@@ -421,7 +430,7 @@ const STARCITY_INTRO: BuildingIntro = {
     },
     {
       photo: 'bldg-starcity-intro-2',
-      box: { left: 1072, top: 2676, width: 1003, height: 592 },
+      box: { left: 1072, top: 2676, width: 922, height: 545 },
       photoPosition: 'top',
       textX: 1000,
       tops: [2801, 2871, 2973],
@@ -432,9 +441,9 @@ const STARCITY_INTRO: BuildingIntro = {
     },
     {
       photo: 'bldg-starcity-intro-3',
-      box: { left: 79, top: 3370, width: 994, height: 651 },
+      box: { left: 166, top: 3370, width: 907, height: 593 },
       textX: 1141,
-      tops: [3581, 3651, 3753],
+      tops: [3552, 3622, 3724],
       eyebrow: 'LIFE & LOUNGE',
       title: '여유로운 휴식이 머무는 곳',
       desc: '쇼핑의 여운을 채우는 감각적인 생활 여가 공간',
@@ -447,6 +456,7 @@ const STARCITY_INTRO: BuildingIntro = {
 /**
  * 롯데시네마 홍대점 GUI - W015 · 소개 (52:60 ~ 52:92, 2026-12-07), 2160 × 4316. Copy as drawn, the
  * lead and section text on the frame's own two lines; row 2's picture is the page's top photo.
+ * Photos at 166 from the outer edge like every 소개 page (the frame's 160 — see DEPT_INTRO).
  */
 const HONGDAE_INTRO: BuildingIntro = {
   height: 4316,
@@ -469,7 +479,7 @@ const HONGDAE_INTRO: BuildingIntro = {
   features: [
     {
       photo: 'bldg-hongdae-intro-1',
-      box: { left: 160, top: 1875, width: 920, height: 690 },
+      box: { left: 166, top: 1875, width: 914, height: 690 },
       textX: 1144,
       tops: [2108, 2182, 2269],
       eyebrow: 'LIVE CINEMA',
@@ -478,7 +488,7 @@ const HONGDAE_INTRO: BuildingIntro = {
     },
     {
       photo: 'bldg-hero-hongdae',
-      box: { left: 1088, top: 2694, width: 905, height: 603 },
+      box: { left: 1088, top: 2694, width: 906, height: 603 },
       textX: 1011,
       tops: [2825, 2899, 3054],
       eyebrow: 'LUXURY & LOUNGE',
@@ -489,7 +499,7 @@ const HONGDAE_INTRO: BuildingIntro = {
     },
     {
       photo: 'bldg-hongdae-intro-3',
-      box: { left: 160, top: 3476, width: 928, height: 537 },
+      box: { left: 166, top: 3476, width: 922, height: 537 },
       textX: 1144,
       tops: [3648, 3722, 3820],
       eyebrow: 'ART & CLASSIC',

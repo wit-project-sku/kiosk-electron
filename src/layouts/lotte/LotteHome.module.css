@@ -1583,7 +1583,9 @@
 /* ── 백화점 홈 하단 (청량리 GUI 21:2632 · 건대스타시티 GUI 21:2817, 2026-12-01) ─────────────────
    W013 · W014's building art: the panel's full width, flush with its bottom (3281 − 573) — the
    frames' transparent drawing at 50% over the panel, its bottom corners rounded to the panel's 50.
-   The files are the source images cropped to the frame's window. W012's ♿ art keeps .skyline. */
+   The files are the source images cropped to the frame's window. W012's ♿ art keeps .skyline.
+   청량리's window (86:197, 2026-12-08) is 1889 × 569 and drops the source's last 8 rows, which only
+   its right side reaches: its file is that window with 4 clear rows on top, so it shares this box. */
 .skylineStore { left: 135px; top: 2708px; width: 1889px; height: 573px; opacity: 0.5; border-radius: 0 0 50px 50px; object-fit: fill; }
 /* ♿: flush with the low panel's bottom (3365 − 573); the pill follows via ART_DROP_LOW. */
 .skylineStoreLow { top: 2792px; }

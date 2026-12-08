@@ -240,6 +240,33 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 번호 핀 (도면핀/어트랙션 · 푸드 · 기프트, 25:5399~5403), centred on its point. The button is a
+   finger wide; the circle inside is the 도면's size, its ring, number size and fill set inline. */
+.numPin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.numPinDot {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0 solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
 /* A picked facility icon: the plan's own icon, its #5E5955 plate pushed to black and lightened
    over red so the white glyph stays. */
 .pinMark {

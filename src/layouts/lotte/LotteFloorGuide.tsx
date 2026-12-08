@@ -7,7 +7,7 @@
  *   건물 탭     every building of this kiosk that has plans
  *   층          bottom floor first
  *   분류 칩     the categories this building's pins carry (≤ 10, 5 × 2)
- *   도면 카드   the plan (SVG, no lettering) with the names drawn over it, ± zoom, drag to pan,
+ *   도면 카드   the plan (SVG, no lettering) with the names — and 롯데월드's 번호 핀 — drawn over it, ± zoom, drag to pan,
  *               two fingers to pinch (transformed as one piece until they lift); a chip drops a marker on each of its places (제주
  *               시설안내 style), and a tapped marker, store or icon turns red under the 위치 핀
  *   아래        legend; under a chip, the list of its places (제주 시설안내) — one tapped, only it
@@ -43,6 +43,10 @@ import {
   floorChip,
   floorLang,
   floorName,
+  isNumberPin,
+  namesAtEveryZoom,
+  numberPinFill,
+  numberPinRadius,
   pick,
   searchFloorGuide,
   sx,
@@ -62,7 +66,7 @@ const VIEW_W = 1760;
 const VIEW_H = 1133;
 const ZOOMS = [1, 1.5, 2, 3] as const;
 const MAX_ZOOM = 3;
-/** Names marked zoomOnly appear from here. */
+/** Names marked zoomOnly appear from here (at every zoom in the buildings namesAtEveryZoom lists). */
 const ZOOM_NAMES = 1.4;
 /** A press that moves further than this pans instead of tapping. */
 const DRAG_SLOP = 12;
@@ -73,6 +77,8 @@ const PLAN_TOP = 1035;
 /** The 위치 핀 (25:3318), drawn at its own size whatever the zoom. */
 const PIN_W = 72;
 const PIN_H = 96;
+/** A 번호 핀's tap target, at least this wide whatever the circle's drawn size. */
+const NUMBER_PIN_HIT = 48;
 
 /** The screen's words — the sheet's FloorGuide_* rows (Localization_Lotte), these until a row is there. */
 const COPY = {
@@ -190,6 +196,8 @@ export function LotteFloorGuide({
     guide?.floors.find((f) => f.floor === defaultFloor(guide)) ??
     null;
   const chips = useMemo(() => (guide ? buildingChips(guide, rawLang) : []), [guide, rawLang]);
+  /** This floor's 번호 핀 radius, as a ratio of the plan's width. */
+  const pinRatio = useMemo(() => (floor ? numberPinRadius(floor) : 0), [floor]);
 
   /** The page under the header — it scrolls as one (pickers, plan, list). */
   const pageRef = useRef<HTMLDivElement>(null);
@@ -201,6 +209,8 @@ export function LotteFloorGuide({
   const w = floor ? floor.width * fit * zoom : VIEW_W;
   const h = floor ? floor.height * fit * zoom : VIEW_H;
   const at = clampPan(pan, w, h);
+  /** The 번호 핀 radius as drawn. */
+  const pinR = pinRatio * w;
   /** The view as drawn — or about to be, once a pinch has let go — for the pointer handlers, whose
    *  closures can be a render behind. */
   const viewNow = useRef({ zoom, pan: at });
@@ -424,6 +434,12 @@ export function LotteFloorGuide({
       : null;
   /** All of a chip's places, or only the picked one. */
   const cards = picked ? [picked] : places;
+  /**
+   * The store whose cell turns red (25:3684 디올 · 25:4612 나이키). Not a 번호 핀's place: 롯데월드
+   * has no cells, its name's box is only the lettering, and the 도면 gives it no picked look — the
+   * 위치 핀 over its circle and the one card left below say which it is (2026-12-08).
+   */
+  const redCell = selectedLabel?.box && !(picked?.pin && isNumberPin(picked.pin)) ? selectedLabel : null;
 
   const pickPlace = (pl: Place): void => {
     set({ selected: pl.select, missed: null });
@@ -536,7 +552,7 @@ export function LotteFloorGuide({
   const tabW = Math.min(565, (1820 - 30 * (usable.length - 1)) / Math.max(1, usable.length));
   const floorW = guide ? Math.min(144, (1820 - 8 * (guide.floors.length - 1)) / guide.floors.length) : 144;
   const keyboardTop = KEYBOARD_TOP + (lowReach ? belowModeBar() : 0);
-  const showZoomNames = zoom >= ZOOM_NAMES;
+  const showZoomNames = zoom >= ZOOM_NAMES || namesAtEveryZoom(guide?.building);
 
   return (
     <LottePageFrame
@@ -638,7 +654,7 @@ export function LotteFloorGuide({
 
                   {/* Names, then a tap target over every named cell. */}
                   {labels.map((l) =>
-                    (l.zoomOnly && !showZoomNames) || l.id === selectedLabel?.id ? null : (
+                    (l.zoomOnly && !showZoomNames) || l.id === redCell?.id ? null : (
                       <span
                         key={l.id}
                         className={`${s.label} ${l.kind === 'closed' ? s.labelClosed : ''}`}
@@ -678,12 +694,47 @@ export function LotteFloorGuide({
                     ) : null,
                   )}
 
+                  {/* 번호 핀 (도면핀/어트랙션 · 푸드 · 기프트) over their names; a tap picks the
+                      place, as its name does. */}
+                  {floor.pins.map((p, index) => {
+                    if (!isNumberPin(p)) return null;
+                    const d = pinR * 2;
+                    const hit = Math.max(d, NUMBER_PIN_HIT);
+                    return (
+                      <button
+                        key={`num-${index}`}
+                        type="button"
+                        aria-label={`${p.number} ${pick(p.name, lang)}`}
+                        className={s.numPin}
+                        style={{ left: p.x * w, top: p.y * h, width: hit, height: hit }}
+                        onClick={() => {
+                          set({ selected: placeOfPin(p, index).select, missed: null });
+                          centreOn(p.x * w, p.y * h);
+                        }}
+                      >
+                        <span
+                          className={s.numPinDot}
+                          style={{
+                            width: d,
+                            height: d,
+                            borderWidth: (d * 3) / 64,
+                            fontSize: (d * 28) / 64,
+                            background: numberPinFill(p.category),
+                          }}
+                        >
+                          {p.number}
+                        </span>
+                      </button>
+                    );
+                  })}
+
                   {/* What was picked turns red: a store's cell with its name in white, or a
                       facility icon (a clipped copy of the plan, its dark plate forced to black
-                      then lightened over red, so the white glyph stays). */}
-                  {selectedLabel?.box && (
-                    <span className={s.cellPicked} style={boxStyle(selectedLabel.box, w, h)}>
-                      <LabelText label={selectedLabel} lang={lang} w={w} />
+                      then lightened over red, so the white glyph stays). A 번호 핀's place
+                      does not (redCell). */}
+                  {redCell?.box && (
+                    <span className={s.cellPicked} style={boxStyle(redCell.box, w, h)}>
+                      <LabelText label={redCell} lang={lang} w={w} />
                     </span>
                   )}
                   {selectedPin?.size != null &&
@@ -706,7 +757,7 @@ export function LotteFloorGuide({
                       tapping one (or its card below) leaves only that one, red under the 위치 핀. */}
                   {!picked &&
                     places.map((pl, i) => {
-                      const tip = markerTip(pl.pin!, pl.label ?? undefined, w, h);
+                      const tip = markerTip(pl.pin!, pl.label ?? undefined, w, h, pinR);
                       return (
                         <button
                           key={`${ui.category}-${pl.key}`}
@@ -724,11 +775,14 @@ export function LotteFloorGuide({
                   {/* The 위치 핀 on what was picked. */}
                   {(selectedLabel || selectedPin) &&
                     ((): JSX.Element | null => {
-                      const tip = selectedLabel?.box
-                        ? { x: ((selectedLabel.box[0] + selectedLabel.box[2]) / 2) * w, y: selectedLabel.box[1] * h }
-                        : selectedPin
-                          ? markerTip(selectedPin, undefined, w, h)
-                          : null;
+                      const tip =
+                        picked?.pin && isNumberPin(picked.pin)
+                          ? markerTip(picked.pin, undefined, w, h, pinR)
+                          : selectedLabel?.box
+                            ? { x: ((selectedLabel.box[0] + selectedLabel.box[2]) / 2) * w, y: selectedLabel.box[1] * h }
+                            : selectedPin
+                              ? markerTip(selectedPin, undefined, w, h, pinR)
+                              : null;
                       return tip ? (
                         <img
                           src={lotteIconUrl('fg-pin')}
@@ -778,8 +832,18 @@ function iconBox(x: number, y: number, size: number, w: number, h: number): { le
   return { left: x * w - side / 2, top: y * h - side / 2, width: side, height: side };
 }
 
-/** Where a marker's tip sits: a store's cell top edge, an icon's top edge, else the point. */
-function markerTip(p: LotteFloorPin, label: LotteFloorLabel | undefined, w: number, h: number): { x: number; y: number } {
+/**
+ * Where a marker's tip sits: a 번호 핀's top (`r`, its drawn radius — the name is under it), a
+ * store's cell top edge, an icon's top edge, else the point.
+ */
+function markerTip(
+  p: LotteFloorPin,
+  label: LotteFloorLabel | undefined,
+  w: number,
+  h: number,
+  r: number,
+): { x: number; y: number } {
+  if (isNumberPin(p)) return { x: p.x * w, y: p.y * h - r };
   if (label?.box) return { x: ((label.box[0] + label.box[2]) / 2) * w, y: label.box[1] * h };
   return { x: p.x * w, y: p.y * h - ((p.size ?? 0) * w) / 2 };
 }
