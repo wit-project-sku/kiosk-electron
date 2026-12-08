@@ -43,6 +43,8 @@ const HOMEPAGE_QR: Text = {
 const isUrl = (v: string | undefined): v is string => !!v && /^https?:\/\//i.test(v);
 
 const VOICE_ABOUT = ['lotte.about.detail'] as const;
+/** 시설 상세 has no QR, so not the 매장 상세's line (lotte.spot.detail) that points at one. */
+const VOICE_HELP = ['lotte.help.detail'] as const;
 
 export function LotteDetail({ controller }: { controller: KioskController }): JSX.Element {
   const item = useDetailStore((s) => s.item);
@@ -52,8 +54,8 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
   useEffect(() => {
     if (from) void window.api.kiosk.setScreen(`${from}_detail`);
   }, [from]);
-  // 매장 상세 is the route's own intro (lotteVoice); 여기는 롯데's 시설 상세 has its own line.
-  useVoiceIntro(from === 'about' ? VOICE_ABOUT : null);
+  // 매장 상세 is the route's own intro (lotteVoice); 여기는 롯데's and 시설안내's 상세 have their own lines.
+  useVoiceIntro(from === 'about' ? VOICE_ABOUT : from === 'help' ? VOICE_HELP : null);
   /** The photo the lightbox is open on (an index into the real photos), or null. */
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 

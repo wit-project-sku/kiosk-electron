@@ -27,6 +27,13 @@ import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 const arrow = lotteIconUrl('scroll-arrow');
 import { lt } from './lotteText';
 import { tc } from './lotteCopy';
+import { useVoiceIntro } from '../jeju/voice/intro';
+
+/**
+ * 롯데 시설안내's line. Not a route intro (lotteVoice): only 홍대입구 opens this list today, and its
+ * rows are 홍대입구's own (Voice_lotte.help.list@W015) — the other sites have no line for it.
+ */
+const VOICE_HELP = ['lotte.help.list'] as const;
 
 export type LotteListScreenId = Extract<KioskScreenId, 'eat' | 'shop' | 'help'>;
 const BASE: Record<LotteListScreenId, string> = {
@@ -73,6 +80,7 @@ export function LotteListScreen({
   const listTitle = useLotteNav((s) => s.listTitle);
   const title = (screen === 'help' && listTitle) || TITLE[screen];
   const onBack = screen === 'help' && listBack ? () => controller.navigate(listBack, '뒤로') : undefined;
+  useVoiceIntro(screen === 'help' ? VOICE_HELP : null);
   const showChosung = lang === 'ko';
 
   useEffect(() => {
