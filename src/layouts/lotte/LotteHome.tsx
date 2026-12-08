@@ -631,7 +631,13 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         type="button"
         className={low(styles.restroom, styles.restroomLow)}
         onClick={() => {
-          // 화장실 is the 층별안내 on the kiosk's own building with 화장실 marked (LotteRestroomGuide).
+          // 화장실 is the 층별안내 on the kiosk's own building with 화장실 marked (LotteRestroomGuide),
+          // or 롯데 시설안내 — its 화장실 chip first — where the site has no plans (site.restroomList).
+          if (site.restroomList) {
+            useLotteNav.getState().enterList(null, '화장실');
+            go('help', '화장실');
+            return;
+          }
           useFloorGuideUi.getState().open(null, 'RESTROOM');
           go('restroom', '화장실');
         }}

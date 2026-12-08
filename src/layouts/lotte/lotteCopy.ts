@@ -167,6 +167,7 @@ const TITLE_KEYS: Record<string, string> = {
   "'롯데' 뭐먹지?": 'MainButton_ToEat',
   "'롯데' 뭐사지?": 'MainButton_ToBuy',
   '롯데 시설안내': 'MainButton_ToHelp',
+  화장실: 'MainButton_WC',
   "'롯데' 뭐하지": 'MainButton_AI',
   '롯데 이벤트': 'MainButton_Event',
   '여기는 롯데': 'MainButton_Here',

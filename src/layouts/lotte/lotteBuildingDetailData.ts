@@ -22,6 +22,8 @@ export interface DetailButton {
   opensIntro?: boolean;
   /** Opens 층별안내 on BuildingDetail.floors (Figma 도면 25:2825). */
   opensFloors?: boolean;
+  /** Opens 롯데 시설안내 (the 'help' list on this site's facility rows), 뒤로 coming back here. */
+  opensFacilities?: boolean;
 }
 
 /** A box on a 소개 page, in artboard px from the page's top-left. */
@@ -754,7 +756,11 @@ const DETAILS: Record<string, BuildingDetail> = {
     buttons: [
       /* The frame draws the 백화점 dome here too (the same picture as 건대스타시티's). */
       { label: '롯데시네마', key: 'Building_Btn_CinemaIntro', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
-      { label: '층별안내', key: 'Building_Btn_FloorGuide', icon: 'bldg-ico-floor', size: 357, opensFloors: true },
+      /* 시설안내, not the frame's 층별안내 (52:51): the user's call, 2026-12-08 — its own sheet row,
+         so the other buildings keep Building_Btn_FloorGuide. It opens 롯데 시설안내 (롯데시네마
+         홍대점(화장실) 100:324: the server's 시설 rows, kiosk 15), not the plans — the server has
+         none for CINEMA_HONGDAE. */
+      { label: '시설안내', key: 'Building_Btn_FacilityGuide', icon: 'bldg-ico-floor', size: 357, opensFacilities: true },
     ],
     intro: HONGDAE_INTRO,
     floors: 'CINEMA_HONGDAE',

@@ -189,11 +189,13 @@ function DetailPage({
   detail,
   onIntro,
   onFloors,
+  onFacilities,
 }: {
   controller: KioskController;
   detail: BuildingDetail;
   onIntro: () => void;
   onFloors: () => void;
+  onFacilities: () => void;
 }): JSX.Element {
   const goHome = (): void => controller.navigate('home', '홈');
   const rootClass = useRootClass();
@@ -265,8 +267,16 @@ function DetailPage({
                   <span className={styles.infoLabel}>{say(b.key, lang, b.label)}</span>
                 </>
               );
-              /* 소개 → the intro page, 층별안내 → the floor guide; a button with neither is drawn only. */
-              const go = b.opensIntro && detail.intro ? onIntro : b.opensFloors && detail.floors ? onFloors : null;
+              /* 소개 → the intro page, 층별안내 → the floor guide, 시설안내 → the 시설안내 list; a button
+                 with none is drawn only. */
+              const go =
+                b.opensIntro && detail.intro
+                  ? onIntro
+                  : b.opensFloors && detail.floors
+                    ? onFloors
+                    : b.opensFacilities
+                      ? onFacilities
+                      : null;
               return go ? (
                 <button key={i} type="button" className={`${cls} ${styles.infoBtnAction}`} onClick={go}>
                   {content}
@@ -492,6 +502,10 @@ function BuildingPages({ controller, detail }: { controller: KioskController; de
       controller={controller}
       detail={detail}
       onIntro={() => setPage('intro')}
+      onFacilities={() => {
+        useLotteNav.getState().enterList('building');
+        controller.navigate('help', '시설안내');
+      }}
       onFloors={() => {
         useFloorGuideUi.getState().open(detail.floors!);
         setPage('floors');

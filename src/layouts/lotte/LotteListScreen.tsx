@@ -7,7 +7,8 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFitText } from '@layouts/components/fitText';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import type { KioskScreenId } from '@shared/types/kiosk';
+import type { KioskId, KioskScreenId } from '@shared/types/kiosk';
+import type { Lang } from '@renderer/lib/i18n';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useShopStore } from '@renderer/store/shopStore';
@@ -16,6 +17,7 @@ import { shopName, shopSecondCategory, shopsForBase } from '@renderer/lib/shops'
 import { LotteChosungRow } from './LotteChosungRow';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteShopRow } from './LotteShopRow';
+import { useLotteNav } from './lotteNav';
 import { shopDetail } from './lotteDetailItem';
 import { LOTTE_EAT, LOTTE_FACILITY, LOTTE_SHOP, compareListShops } from './lotteSample';
 import c from './lotteContent.module.css';
@@ -45,6 +47,13 @@ const SUBHEADER: Record<LotteListScreenId, string> = {
 };
 const SCROLL_STEP = 760;
 
+/** The line under a list's title — a site's own row first (`SubHeader_ToHelp@W015`), without its '* '. */
+export const listSubtitle = (screen: LotteListScreenId, lang: Lang, kioskId: KioskId): string =>
+  lt(SUBHEADER[screen], lang, { ko: '종류를 골라 찾아보세요', en: 'Filter by category.' }, kioskId).replace(
+    /^\s*[*•]\s*/,
+    '',
+  );
+
 export function LotteListScreen({
   screen,
   controller,
@@ -58,7 +67,12 @@ export function LotteListScreen({
   const [category, setCategory] = useState<string | null>(null);
   const [jamo, setJamo] = useState<Chosung | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const title = TITLE[screen];
+  /* 시설안내 opened from the home's 화장실 is titled 화장실, and one opened from a 건물 상세 goes back
+     to it (lotteNav); otherwise it is 롯데 시설안내 and 뒤로 is home. */
+  const listBack = useLotteNav((s) => s.listBack);
+  const listTitle = useLotteNav((s) => s.listTitle);
+  const title = (screen === 'help' && listTitle) || TITLE[screen];
+  const onBack = screen === 'help' && listBack ? () => controller.navigate(listBack, '뒤로') : undefined;
   const showChosung = lang === 'ko';
 
   useEffect(() => {
@@ -103,8 +117,9 @@ export function LotteListScreen({
     <LottePageFrame
       controller={controller}
       title={title}
-      subtitle={lt(SUBHEADER[screen], lang, { ko: '종류를 골라 찾아보세요', en: 'Filter by category.' }).replace(/^\s*[*•]\s*/, '')}
+      subtitle={listSubtitle(screen, lang, controller.kioskId)}
       showBanner={false}
+      onBack={onBack}
       /* ♿ (제주 목록's shape): header under the bar, list on top, the category chips and
          초성 row pinned at the foot — see .bodyLow in lotteContent.module.css. */
       lowReachModeBar
@@ -133,6 +148,7 @@ export function LotteListScreen({
                   key={shop.id}
                   shop={shop}
                   lang={lang}
+                  bareWithoutPhoto={screen === 'help'}
                   onClick={() => {
                     setDetail(shopDetail(shop, screen, title, lang));
                     controller.navigate('detail', BASE[screen]);
