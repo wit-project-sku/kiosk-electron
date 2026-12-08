@@ -6,6 +6,9 @@ import {
   defaultFloor,
   floorChip,
   floorName,
+  isNumberPin,
+  numberPinFill,
+  numberPinRadius,
   searchFloorGuide,
 } from '../../../src/layouts/lotte/lotteFloorGuideData';
 
@@ -98,5 +101,33 @@ describe('floor guide search', () => {
   it('says so when nothing matches', () => {
     expect(searchFloorGuide([MALL], '없는매장', here)).toEqual({ kind: 'none' });
     expect(searchFloorGuide([MALL], '   ', here)).toEqual({ kind: 'none' });
+  });
+});
+
+describe('floor guide 번호 핀', () => {
+  const numbered = (n: number, category: string, labelId: string, y: number): LotteFloorPin => ({
+    ...pin(category, category.toLowerCase(), `p${n}`, `p${n}`, null),
+    number: n,
+    y,
+    labelId,
+  });
+  const named = (id: string, top: number): LotteFloorLabel => ({ ...label(id, id, id), box: [0.05, top, 0.15, top + 0.01] });
+
+  it('tells a numbered place from a facility icon and colours it by category', () => {
+    expect(isNumberPin(numbered(3, 'ATTRACTION', 'a', 0.1))).toBe(true);
+    expect(isNumberPin(pin('RESTROOM', 'restroom', '화장실'))).toBe(false);
+    expect(numberPinFill('FOOD')).toBe('#D6409F');
+    expect(numberPinFill(null)).toBe('#5E5955');
+  });
+
+  it('reads the radius off the gap down to its name (the median), as a share of the width', () => {
+    // 1820 × 1000: gaps of 20, 22 and 40 px → 22 px.
+    const f = floor(
+      '1F',
+      [named('a', 0.12), named('b', 0.122), named('c', 0.14)],
+      [numbered(1, 'ATTRACTION', 'a', 0.1), numbered(2, 'FOOD', 'b', 0.1), numbered(3, 'GIFT', 'c', 0.1)],
+    );
+    expect(numberPinRadius(f) * 1820).toBeCloseTo(22, 5);
+    expect(numberPinRadius(floor('2F', [], [])) * 1820).toBeCloseTo(22, 5);
   });
 });
