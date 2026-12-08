@@ -508,18 +508,25 @@
     #FFF1F0 1705px
   );
 }
+/* 롯데월드 (잠실 GUI 94:213, 2026-12-08): the rectangle starts at 613 and its gradient gained an
+   opaque #EFE4E2 step, so the photo's foot (1613) no longer shows through as a line. The frame
+   softens the rectangle's top with a progressive blur (45.2 at the top, 0 at the foot); here the
+   box starts 45 higher and a mask fades it in over ±45 around 613. Stops are the frame's, +45. */
 .introFadeWorld {
-  top: 584px;
-  height: 1961px;
+  top: 568px;
+  height: 2006px;
   background: linear-gradient(
     180deg,
-    rgba(226, 226, 226, 0.07) 0px,
-    rgba(226, 226, 226, 0.49) 327px,
-    rgba(228, 222, 220, 0.727) 575px,
-    #E6DAD5 813px,
-    rgba(248, 238, 239, 0.9) 1352px,
-    #FFF1F0 1838px
+    rgba(226, 226, 226, 0.07) 45px,
+    rgba(226, 226, 226, 0.49) 372px,
+    rgba(228, 222, 220, 0.727) 620px,
+    #E6DAD5 904px,
+    #EFE4E2 1020px,
+    rgba(248, 238, 239, 0.9) 1397px,
+    #FFF1F0 1883px
   );
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 90px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 90px);
 }
 .introFadeTower {
   top: 720px;

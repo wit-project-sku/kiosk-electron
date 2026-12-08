@@ -228,6 +228,12 @@ export interface LotteSiteInfo {
   /** Top of a single-building site's one 건물 단추 (the frames differ: W013 3233, W014 3220). */
   buildingBtnTop?: number;
   /**
+   * The home's 화장실 opens 롯데 시설안내 (its 화장실 chip first) instead of the 층별안내 with the
+   * 화장실 marked — for a site the server has no plans for (홍대입구: 롯데시네마 홍대점(화장실)
+   * 100:325, "도면 없이 목록").
+   */
+  restroomList?: boolean;
+  /**
    * The art is a PICTURE, not the department stores' transparent drawing (홍대입구, Figma 52:402 ·
    * 52:403): 630 tall at 70% at the panel's foot, under a white fade — see LotteHome .skylinePhoto.
    */
@@ -311,6 +317,7 @@ const SITE: Record<string, LotteSiteInfo> = {
     art: 'home-art-hongdae',
     artPhoto: true,
     buildingBtnTop: 3091,
+    restroomList: true,
     buildingTiles: null,
     homeBg: null,
     helloTitle: '안녕 롯데',
