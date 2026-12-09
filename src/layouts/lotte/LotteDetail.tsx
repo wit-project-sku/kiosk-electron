@@ -75,10 +75,12 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
   const facility = item.from === 'help';
   const realPhotos = item.photos.filter(Boolean).slice(0, PHOTO_SLOTS);
   const photos = facility ? realPhotos : Array.from({ length: PHOTO_SLOTS }, (_, i) => realPhotos[i] ?? noImage);
-  /* Icon rows; the sheet's Floor / Open&closeTime / Tel name each icon for a screen reader. */
+  /* Icon rows; the sheet's Floor / Open&closeTime / Tel name each icon for a screen reader.
+     The pin is the outlined marker-02 (52:9 · 100:455), like the clock and phone; the filled
+     ico-location belongs to the header's 지점명. */
   const rows: ReadonlyArray<readonly [string, string, string]> = (
     [
-      ['ico-location', item.address, lt('Floor', lang, '층')],
+      ['ico-marker', item.address, lt('Floor', lang, '층')],
       ['ico-alarm', item.hours, lt('Open&closeTime', lang, '영업 시간')],
       ['ico-phone', item.phone, lt('Tel', lang, '전화번호')],
     ] as const
