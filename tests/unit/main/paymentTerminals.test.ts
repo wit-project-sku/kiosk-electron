@@ -25,6 +25,11 @@ describe('PAYMENT_TERMINAL_IDS', () => {
     expect(paymentTerminalIdFor('W999')).toBeUndefined();
   });
 
+  it('제주 airport and terminal have their own terminals (2026-12-09)', () => {
+    expect(paymentTerminalIdFor('W008')).toBe('7804097006');
+    expect(paymentTerminalIdFor('W009')).toBe('7804097009');
+  });
+
   it('beta builds use the one test terminal on every site; production never does', () => {
     expect(paymentTerminalIdFor('W008', { beta: true })).toBe(BETA_TEST_TERMINAL_ID);
     expect(paymentTerminalIdFor('W003', { beta: true })).toBe(BETA_TEST_TERMINAL_ID);
