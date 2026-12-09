@@ -143,10 +143,13 @@
   }
 
   /* 이미지 영역, 상단만 라운드 45 */
+  /* width: a portrait campaign photo would otherwise size the box to its own
+     aspect and leave the card's right side empty. */
   .campaign-card__visual {
     position: relative;
     display: block;
     flex: 0 0 auto;
+    width: 100%;
     height: 460px;
     border-radius: 45px 45px 0 0;
     overflow: hidden;
