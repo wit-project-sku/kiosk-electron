@@ -61,15 +61,50 @@ export function siteNumberOf(code: SetupSiteCode): string {
   return code.replace(/^\D+/, '');
 }
 
-/** The question asked before saving: one click in the list must not move a live kiosk. */
-export function setupConfirmText(site: SetupSite): { message: string; detail: string } {
+/**
+ * The question asked before saving: one click in the list must not move a live kiosk.
+ *
+ * `cardTerminal` (dev mode, office PCs only — see {@link cardTerminalChoice}) says
+ * whether this PC's own card terminal runs the payment agent. `sameSite` = only that
+ * switch changed; the PC keeps its number.
+ */
+export function setupConfirmText(
+  site: SetupSite,
+  opts: { cardTerminal?: boolean; sameSite?: boolean } = {},
+): { message: string; detail: string } {
   const number = siteNumberOf(site.code);
+  const terminal =
+    opts.cardTerminal === undefined
+      ? ''
+      : opts.cardTerminal
+        ? '이 PC에 연결된 카드 결제 단말기로 결제합니다.\n'
+        : '카드 결제 단말기를 쓰지 않습니다(결제 불가).\n';
+  if (opts.sameSite) {
+    return {
+      message: `${site.name}(${number}번)의 카드 결제 단말기 설정을 바꿀까요?`,
+      detail: `${terminal}앱이 다시 시작됩니다.`,
+    };
+  }
   return {
     message: `이 PC를 ${site.name}(${number}번)으로 바꿀까요?`,
     detail: site.testRig
-      ? `촬영 통계, 사진 보관, 업데이트, 오류 보고가 ${number}번으로 남습니다.\n화면은 왼쪽 위 핀으로 지점별로 바꿉니다. 앱이 다시 시작됩니다.`
+      ? `촬영 통계, 사진 보관, 업데이트, 오류 보고가 ${number}번으로 남습니다.\n화면은 왼쪽 위 핀으로 지점별로 바꿉니다.\n${terminal}앱이 다시 시작됩니다.`
       : `촬영·메뉴 통계, 사진 보관, 업데이트, 오류 보고가 ${number}번으로 남습니다.\n앱이 다시 시작됩니다.`,
   };
+}
+
+/**
+ * Whether the 지점 설정 window offers the 카드 결제 단말기 switch for `site`.
+ *
+ * An office PC (W006·W007·W010·W201) previews other sites, so the app cannot tell
+ * from the site whether a TL-3800 is plugged in: the payment agent runs there only
+ * with `testRigPayment` in kiosk-config.json (main/index.ts). Before this switch that
+ * key could only be typed in by hand, and saving the beta kiosk as W006 on
+ * 2026-12-08 silently stopped every payment on it. Dev mode only (DEV_MODE — beta
+ * builds): production PCs are venues, whose terminal comes with the site.
+ */
+export function cardTerminalChoice(site: SetupSite | null | undefined, devMode: boolean): boolean {
+  return devMode && site?.testRig === true;
 }
 
 /**

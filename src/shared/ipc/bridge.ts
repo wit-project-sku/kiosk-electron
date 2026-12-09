@@ -272,8 +272,12 @@ export interface KioskBridge {
      *  location. On success the process exits, so this never resolves. */
     switchLocation(kioskId: KioskLocationCode): Promise<Result<boolean>>;
     /** 지점 설정: asks to confirm, then makes this PC `kioskId` and restarts (a packaged build
-     *  never resolves then). `false` = the person chose not to change it. */
-    applySetup(kioskId: SetupSiteCode): Promise<Result<boolean>>;
+     *  never resolves then). `false` = the person chose not to change it.
+     *  `cardTerminal`: the 카드 결제 단말기 switch — dev mode, office PCs only. */
+    applySetup(
+      kioskId: SetupSiteCode,
+      options?: { cardTerminal?: boolean },
+    ): Promise<Result<boolean>>;
     /** 지점 설정 with the app off: start the kiosk as it is (a packaged build restarts). */
     launchFromSetup(): Promise<Result<boolean>>;
   };

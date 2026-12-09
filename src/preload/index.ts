@@ -209,7 +209,8 @@ const api: KioskBridge = {
       invoke(IpcChannels.KioskSetScreen, { screen, buttonId: buttonId ?? null }),
     playWeatherVideo: (key) => invoke(IpcChannels.KioskPlayWeatherVideo, { key }),
     switchLocation: (kioskId) => invoke(IpcChannels.KioskSwitchLocation, { kioskId }),
-    applySetup: (kioskId) => invoke(IpcChannels.KioskSetupApply, { kioskId }),
+    applySetup: (kioskId, options) =>
+      invoke(IpcChannels.KioskSetupApply, { kioskId, ...options }),
     launchFromSetup: () => invoke(IpcChannels.KioskSetupLaunch),
   },
   shops: {

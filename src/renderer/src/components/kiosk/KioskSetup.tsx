@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  cardTerminalChoice,
   setupActions,
   setupSites,
   siteNumberOf,
@@ -17,6 +18,10 @@ interface SetupContext {
   current: string;
   /** The sites this build may be set to (setupSites — 롯데 only on a stage build). */
   sites: readonly SetupSite[];
+  /** DEV_MODE (beta builds) — the 카드 결제 단말기 switch shows only then. */
+  devMode: boolean;
+  /** This office PC runs the payment agent now (kiosk-config.json testRigPayment). */
+  cardTerminal: boolean;
 }
 
 /**
@@ -29,6 +34,10 @@ interface SetupContext {
  * no new site chosen, the main button is 앱 실행: the kiosk starts as it is.
  * This PC's own site starts checked and can be picked again, so a tester who
  * clicked another site can go back to 앱 실행 without reopening the window.
+ *
+ * In dev mode an office PC (W006·W007·W010·W201) also gets 카드 결제 단말기: whether
+ * the TL-3800 plugged into this PC takes payments (cardTerminalChoice). Changing it
+ * alone counts as a change, saved like a new site.
  */
 export function KioskSetup(): JSX.Element {
   const [context, setContext] = useState<SetupContext | null>(null);
@@ -36,6 +45,8 @@ export function KioskSetup(): JSX.Element {
   const [videoCounts, setVideoCounts] = useState<Record<string, number> | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The switch's value; null = untouched, so it shows this PC's current setting.
+  const [cardTerminalPick, setCardTerminalPick] = useState<boolean | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -46,6 +57,8 @@ export function KioskSetup(): JSX.Element {
         state: config.setup ?? null,
         current: config.identityKioskId ?? config.kioskId,
         sites: setupSites({ stageServer: config.stageServer === true }),
+        devMode: result.value.devMode === true,
+        cardTerminal: config.testRigPayment === true,
       });
     });
     void window.api.videos.list().then((result) => {
@@ -68,14 +81,21 @@ export function KioskSetup(): JSX.Element {
   const chosen = selected ?? currentSite ?? null;
   // Choosing this PC's own site again is not a change.
   const newSite = chosen !== null && chosen !== currentSite ? chosen : null;
-  const actions = setupActions(context?.state ?? null, newSite !== null);
+  const showCardTerminal = cardTerminalChoice(chosen, context?.devMode === true);
+  const cardTerminal = cardTerminalPick ?? context?.cardTerminal === true;
+  const cardTerminalChanged =
+    showCardTerminal && chosen === currentSite && cardTerminal !== (context?.cardTerminal === true);
+  // What saving would apply: a new site, or this PC's own site with the switch flipped.
+  const toSave = newSite ?? (cardTerminalChanged ? chosen : null);
+  const actions = setupActions(context?.state ?? null, toSave !== null);
 
   const save = (): void => {
-    if (!newSite || saving) return;
+    if (!toSave || saving) return;
     setSaving(true);
     setError(null);
     // Once confirmed a packaged build restarts, so this never settles.
-    void window.api.kiosk.applySetup(newSite.code).then(
+    const options = showCardTerminal ? { cardTerminal } : undefined;
+    void window.api.kiosk.applySetup(toSave.code, options).then(
       (result) => {
         setSaving(false);
         if (!isOk(result)) setError(result.error.message);
@@ -156,6 +176,24 @@ export function KioskSetup(): JSX.Element {
           </tbody>
         </table>
       </div>
+
+      {showCardTerminal && (
+        <label className={styles.option}>
+          <input
+            type="checkbox"
+            checked={cardTerminal}
+            onChange={(e) => setCardTerminalPick(e.target.checked)}
+            disabled={saving}
+          />
+          <span>
+            카드 결제 단말기 사용
+            <small className={styles.hint}>
+              이 PC에 연결된 결제 단말기로 위드마켓·기부 결제를 받습니다. 끄면 결제가 되지 않습니다.
+              (개발 모드에서만 보입니다)
+            </small>
+          </span>
+        </label>
+      )}
 
       {error && <p className={styles.warn}>{error}</p>}
 

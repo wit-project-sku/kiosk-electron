@@ -423,7 +423,8 @@ export interface IpcContract {
     response: Result<boolean>;
   };
   [IpcChannels.KioskSetupApply]: {
-    request: { kioskId: SetupSiteCode };
+    // cardTerminal: the 카드 결제 단말기 switch (dev mode, office PCs only — cardTerminalChoice).
+    request: { kioskId: SetupSiteCode; cardTerminal?: boolean };
     // false = cancelled in the confirm box. Once confirmed, like KioskSwitchLocation: the
     // process restarts before replying.
     response: Result<boolean>;

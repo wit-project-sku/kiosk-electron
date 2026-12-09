@@ -277,6 +277,14 @@ async function bootstrap(): Promise<void> {
     // Terminal ID: this site's entry in PAYMENT_TERMINAL_IDS (core/paymentTerminals),
     // or on a BETA build the shared test terminal; a kiosk-config.json override
     // on this one machine wins over both.
+    if (!hasTerminal && kioskConfig.testRig) {
+      // Was silent until 2026-12-08, when a beta kiosk saved as W006 lost every payment.
+      log.warn(
+        'Payment agent not started: office PC without its card terminal switched on ' +
+          '(지점 설정 → 카드 결제 단말기 사용, dev mode; kiosk-config.json testRigPayment)',
+        { site: ownSite },
+      );
+    }
     if (hasTerminal) {
       const beta = isBetaBuild();
       paymentAgent.start(() => {
