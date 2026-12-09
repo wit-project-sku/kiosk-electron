@@ -47,3 +47,15 @@ export function getKioskBridge(): KioskBridge | null {
 export function clearKioskBridge(bridge: KioskBridge): void {
   if (current === bridge) current = null;
 }
+
+/**
+ * Hold `bridge` for as long as the donation screen is mounted: set it now, clear
+ * it (if still ours) on release. Meant as a useEffect body, so React's dev-mode
+ * double run (set → release → set) still ends with the bridge set — clearing in
+ * the cleanup without setting again in the effect left it null, and the home and
+ * back buttons did nothing.
+ */
+export function holdKioskBridge(bridge: KioskBridge): () => void {
+  current = bridge;
+  return () => clearKioskBridge(bridge);
+}
