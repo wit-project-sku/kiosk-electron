@@ -42,6 +42,7 @@ import { COPY, siteHours, slot, tc, tcRow } from './lotteCopy';
 import { useVoiceIntro } from '../jeju/voice/intro';
 import c from './lotteContent.module.css';
 import s from './LotteAbout.module.css';
+import { useReportScreen } from './lotteScreenReport';
 
 const TITLE = '여기는 롯데';
 const TABS: ReadonlyArray<{ id: AboutTab; key: string; label: string }> = [
@@ -122,6 +123,7 @@ const VOICE_INTROS: Record<AboutTab, readonly string[]> = {
 export function LotteAbout({ controller }: { controller: KioskController }): JSX.Element {
   const [tab, setTab] = useState<AboutTab>('facility');
   useVoiceIntro(VOICE_INTROS[tab]);
+  useReportScreen(`about_${tab}`);
   const setDetail = useDetailStore((st) => st.setItem);
   const lang = useLanguageStore((st) => st.currentLanguage);
   const attractions = useAttractionStore((st) => st.attractions);

@@ -25,6 +25,7 @@ import { lt } from './lotteText';
 import { hallName, minutes, ratingLabel } from './lotteCopy';
 import c from './lotteContent.module.css';
 import k from './LotteCinema.module.css';
+import { useReportScreen } from './lotteScreenReport';
 
 type CinemaTab = 'showtimes' | 'about';
 
@@ -58,6 +59,8 @@ export function LotteCinema({ controller }: { controller: KioskController }): JS
    * A choice that has since started (and dropped off) falls back to the top one.
    */
   const [picked, setPicked] = useState<{ title: string; start: string } | null>(null);
+  // Picking a 회차 plays Cinema-2; entering played Cinema-1 (or CinemaInfo from the home board).
+  useReportScreen(picked ? 'cinema_session' : null);
   const chosen = useMemo(() => {
     const hit = picked && movies.find((m) => m.title === picked.title)?.sessions.some((s) => s.start === picked.start);
     if (hit) return picked;

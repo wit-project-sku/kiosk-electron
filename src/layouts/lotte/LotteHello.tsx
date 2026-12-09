@@ -23,6 +23,7 @@ import { LOTTE_LINKS } from './lotteLinks';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import c from './lotteContent.module.css';
 import h from './LotteHello.module.css';
+import { useReportScreen } from './lotteScreenReport';
 
 type Tab = 'intro' | 'hobby' | 'health';
 const TABS: ReadonlyArray<{ id: Tab; label: string }> = [
@@ -80,6 +81,7 @@ const VOICE_INTROS: Record<Tab, readonly string[]> = {
 export function LotteHello({ controller }: { controller: KioskController }): JSX.Element {
   const [tab, setTab] = useState<Tab>('intro');
   useVoiceIntro(VOICE_INTROS[tab]);
+  useReportScreen(`hello_${tab}`);
   const lang = useLanguageStore((s) => s.currentLanguage);
   const tags = TAG_KEYS.map((k) => lt(k, lang, '')).filter(Boolean);
   /** A row's cell in this language, or the 준비 중 line while the sheet has none. */

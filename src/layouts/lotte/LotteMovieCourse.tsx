@@ -32,6 +32,7 @@ import { useLanguageStore } from '@renderer/store/languageStore';
 import { useVoiceIntro } from '../jeju/voice/intro';
 import ui from './lotteUi.module.css';
 import s from './LotteMovieCourse.module.css';
+import { useReportScreen } from './lotteScreenReport';
 
 const TITLE = "'롯데' 뭐하지";
 /** Sessions per poster — two chips fit the 402 column. */
@@ -99,6 +100,7 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   const [party, setParty] = useState(1);
   const [result, setResult] = useState(false);
   useVoiceIntro(result ? VOICE_RESULT : VOICE_INPUT);
+  useReportScreen(result ? 'ai_result' : 'ai_search');
 
   const movie = choice ? movies.find((m) => m.title === choice.title) : undefined;
   const session = movie && choice ? movie.sessions.find((x) => x.start === choice.start) : undefined;

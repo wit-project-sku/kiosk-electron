@@ -23,6 +23,7 @@ import { buildingName, localSpot, placeName, siteHours, slot } from './lotteCopy
 import { lt } from './lotteText';
 import type { KioskId } from '@shared/types/kiosk';
 import styles from './LotteBuilding.module.css';
+import { useReportScreen } from './lotteScreenReport';
 
 const TABS: readonly { id: BuildingTab; label: string; key: string }[] = [
   { id: 'events', label: '이벤트', key: 'Building_Tab_Event' },
@@ -95,6 +96,7 @@ export function LotteBuilding({ controller }: { controller: KioskController }): 
   const { building, buildingTab, setBuilding, setBuildingTab } = useLotteNav();
   // 핫스팟 has a 롯데월드몰 row of its own (@W012); lines.ts picks it by kiosk id.
   useVoiceIntro(buildingTab === 'events' ? VOICE_EVENTS : VOICE_HOTSPOTS);
+  useReportScreen(`building_${buildingTab}`);
   const guide = guides[building] ?? guides[0]!;
   const multi = guides.length > 1;
 
