@@ -98,13 +98,19 @@ export const kioskConfigStore = {
    * moved to W010), the shop-API id re-derives, and a venue drops any preview
    * site left from stage testing. The test kiosk keeps its preview site.
    */
-  applySetup(code: SetupSiteCode): void {
+  applySetup(code: SetupSiteCode, opts: { cardTerminal?: boolean } = {}): void {
     const s = getStore();
     s.set('kioskId', code);
     markRenumbered(s);
     s.delete('shopApiKioskId');
     s.delete('setupPending' as never);
     if (!isOfficePc(code)) s.delete('previewSite' as never);
+    // An office PC runs the payment agent only with testRigPayment (main/index.ts);
+    // a venue's terminal comes with its site, so a leftover key there is dropped.
+    if (!isOfficePc(code)) s.delete('testRigPayment' as never);
+    else if (opts.cardTerminal !== undefined) {
+      s.set('testRigPayment' as never, opts.cardTerminal as never);
+    }
     setupState = null;
   },
 
