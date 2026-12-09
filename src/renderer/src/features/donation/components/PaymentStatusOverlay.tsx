@@ -133,7 +133,7 @@ export function PaymentStatusOverlay({
     >
       <div className={`pso__card${isError ? ' pso__card--error' : ''}`}>
         {!isError && (
-          <span className="pso__timer" style={{ backgroundColor: theme.primary }}>
+          <span className="pso__timer" style={{ backgroundColor: theme.chrome }}>
             {t('Donation_Overlay_Seconds', { n: timer })}
           </span>
         )}
@@ -157,7 +157,7 @@ export function PaymentStatusOverlay({
             {amountCard}
             <img className="pso__reader" src={cardReader} alt="" />
             <div className="pso__bar">
-              <div className="pso__bar-fill" style={{ backgroundColor: theme.primary }} />
+              <div className="pso__bar-fill" style={{ backgroundColor: theme.chrome }} />
             </div>
             <button type="button" className="pso__cancel" onClick={handleCancel}>
               {t('Donation_Common_Cancel')}
