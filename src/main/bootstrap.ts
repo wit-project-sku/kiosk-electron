@@ -3,6 +3,7 @@ import type { BootstrapData } from '@shared/ipc/contracts';
 import type { AppContainer } from './container';
 import { languageStore } from './core/LanguageStore';
 import { isDevMode } from './core/env';
+import { isBetaChannel } from './core/appIdentity';
 import { getKioskLocation } from '@shared/config/kioskLocations';
 
 function versionInfo(): BootstrapData['version'] {
@@ -54,5 +55,6 @@ export function buildBootstrapData(container: AppContainer): BootstrapData {
     // rebuild. Rides the bootstrap payload (and the synchronously injected
     // __INITIAL_STATE__) so the switcher is present on the very first paint.
     devMode: isDevMode(),
+    betaChannel: isBetaChannel(),
   };
 }

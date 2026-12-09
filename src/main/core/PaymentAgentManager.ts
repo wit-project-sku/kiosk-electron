@@ -115,9 +115,9 @@ export class PaymentAgentManager {
       OUTBOX_DB_PATH: outboxDb,
       HTTP_HOST: this.host,
       HTTP_PORT: String(this.port),
-      // The webview origins whose loopback calls must not be CORS-blocked. The
-      // required ones are always included; a .env PAYMENT_CORS_ORIGINS can only
-      // add to them, never drop one (see corsOrigins()).
+      // The webview origins whose loopback calls must not be CORS-blocked: the
+      // .env's PAYMENT_CORS_ORIGINS (each channel's GitHub Environment), or the
+      // defaults when it has none (see corsOrigins()).
       CORS_ORIGINS: corsOrigins(process.env['PAYMENT_CORS_ORIGINS']),
       CENTRAL_BASE_URL: process.env['PAYMENT_CENTRAL_BASE_URL'] ?? '',
       TL3800_TERMINAL_ID: terminalId,
@@ -355,33 +355,33 @@ export class PaymentAgentManager {
 }
 
 /**
- * Origins the embedded payment sites send, as the browser writes the Origin
- * header: scheme + host, no path, no trailing slash. The match is exact, so
- * `witmarket.net` and `www.witmarket.net` are different origins — witmarket.net
- * redirects to www, and with only the bare host every store payment was
- * preflight-blocked before reaching the agent (2026-12-08). The 기부 app is on
- * VERCEL; the netlify host is its old home.
+ * Used only when the .env has no PAYMENT_CORS_ORIGINS. Origins as the browser
+ * writes the Origin header: scheme + host, no path, no trailing slash. The match
+ * is exact, so `witmarket.net` and `www.witmarket.net` are different origins —
+ * witmarket.net redirects to www, and with only the bare host every store payment
+ * was preflight-blocked (2026-12-08). The 기부 app is on VERCEL.
  */
-const REQUIRED_CORS_ORIGINS = [
+const DEFAULT_CORS_ORIGINS = [
   'https://witmarket.net',
   'https://www.witmarket.net',
   'https://witglobaldonation.vercel.app',
   'https://witglobaldonation.netlify.app',
+  'http://localhost:3000',
+  'http://localhost:5173',
 ];
 
-/** Dev servers, allowed only when the .env does not give its own list. */
-const DEV_CORS_ORIGINS = ['http://localhost:3000', 'http://localhost:5173'];
-
 /**
- * The agent's CORS_ORIGINS: the required origins plus whatever the .env lists.
- * Kiosk .env files pin their own list, so a required origin added here must
- * reach them without editing every machine's .env.
+ * The agent's CORS_ORIGINS: the .env's PAYMENT_CORS_ORIGINS as given — each
+ * channel's GitHub Environment owns its list (beta adds dev.witmarket.net) — or
+ * the defaults when it is unset. Only tidied: spaces and trailing slashes off,
+ * repeats dropped.
  */
 function corsOrigins(fromEnv: string | undefined): string {
-  const extra = fromEnv
-    ? fromEnv.split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean)
-    : DEV_CORS_ORIGINS;
-  return [...new Set([...REQUIRED_CORS_ORIGINS, ...extra])].join(',');
+  const listed = (fromEnv ?? '')
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  return [...new Set(listed.length > 0 ? listed : DEFAULT_CORS_ORIGINS)].join(',');
 }
 
 /** process.kill(pid, 0) probes without signalling; throws once the pid is gone. */
