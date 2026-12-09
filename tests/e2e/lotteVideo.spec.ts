@@ -37,6 +37,7 @@ const SCREENS: [string, string[]][] = [
   ['about_facility', ['Here-1']],
   ['about_sights', ['Here-2']],
   ['about_nearby', ['Here-3']],
+  ['building', ['Building-2']],
   ['building_events', ['Building-1']],
   ['building_hotspots', ['Building-2']],
   ['hello_intro', ['Greeting-1']],
@@ -194,8 +195,8 @@ async function viaTouchScreen(main: Page, display: Page): Promise<void> {
   await home();
 
   await main.getByRole('button', { name: '롯데월드타워 건물 안내', exact: true }).click();
-  // Every 롯데 building opens its 건물 상세 (no 이벤트/핫스팟 tab page), which reports `building`.
-  await expectPlays(display, ['Building-1'], '건물 안내');
+  // Every 롯데 building opens its 건물 상세 (its 핫스팟 list), which reports `building`.
+  await expectPlays(display, ['Building-2'], '건물 상세');
   await home();
 }
 

@@ -112,6 +112,7 @@ describe('롯데 (W012–W015) — 로씨 clips per screen', () => {
     ['about_facility', ['LOCI=Here-1']],
     ['about_sights', ['LOCI=Here-2']],
     ['about_nearby', ['LOCI=Here-3']],
+    ['building', ['LOCI=Building-2']],
     ['building_events', ['LOCI=Building-1']],
     ['building_hotspots', ['LOCI=Building-2']],
     ['hello_intro', ['LOCI=Greeting-1']],

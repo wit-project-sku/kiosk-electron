@@ -755,8 +755,10 @@ const LOTTE_SCREEN_TO_VIDEO_KEY: Record<string, string> = {
   about_sights:      'Here#2',
   about_nearby:      'Here#3',
 
-  // 건물 안내 tabs: 이벤트 · 핫스팟.
-  building:          'Building#1',
+  // 건물 상세 (every 롯데 building has one) lists the building's 핫스팟 → Building-2.
+  // The 이벤트/핫스팟 tab page is only the fallback for a building with no 상세; the
+  // per-branch 이벤트 page is gone, so Building-1 waits for its new line (2026-12-09).
+  building:          'Building#2',
   building_events:   'Building#1',
   building_hotspots: 'Building#2',
 
