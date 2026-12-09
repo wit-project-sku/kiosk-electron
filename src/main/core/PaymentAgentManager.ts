@@ -360,11 +360,13 @@ export class PaymentAgentManager {
  * `witmarket.net` and `www.witmarket.net` are different origins — witmarket.net
  * redirects to www, and with only the bare host every store payment was
  * preflight-blocked before reaching the agent (2026-12-08). The 기부 app is on
- * VERCEL; the netlify host is its old home.
+ * VERCEL; the netlify host is its old home. dev.witmarket.net is the store the
+ * BETA channel opens (webEmbeds MARKET_URL_BETA).
  */
 const REQUIRED_CORS_ORIGINS = [
   'https://witmarket.net',
   'https://www.witmarket.net',
+  'https://dev.witmarket.net',
   'https://witglobaldonation.vercel.app',
   'https://witglobaldonation.netlify.app',
 ];

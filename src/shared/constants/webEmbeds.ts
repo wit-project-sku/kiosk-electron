@@ -11,9 +11,35 @@ import { getKioskLocation } from '@shared/config/kioskLocations';
  *
  * Switch by swapping the commented line below each key.
  */
+/** 위드마켓 (WITStore) for production kiosks. */
+export const MARKET_URL = 'https://witmarket.net/#/kiosk/store';
+
+/**
+ * 위드마켓 for the BETA channel (dev branch builds): the store's own dev
+ * deployment, so beta kiosks test against the store's dev line (2026-12-09).
+ * Its CORS origin is in the payment agent's REQUIRED_CORS_ORIGINS.
+ */
+export const MARKET_URL_BETA = 'https://dev.witmarket.net/#/kiosk/store';
+
+/**
+ * The store URL for this build. Read once, when the module loads, from the
+ * `betaChannel` flag the main process puts in the bootstrap payload — the preload
+ * exposes `__INITIAL_STATE__` before any page script runs, so the layouts' module
+ * level WEB_SCREENS tables see the right host. Without that payload (the customer
+ * display, unit tests, the main process) it is the production store.
+ */
+export function marketUrlFor(betaChannel: boolean): string {
+  return betaChannel ? MARKET_URL_BETA : MARKET_URL;
+}
+
+function thisBuildIsBeta(): boolean {
+  const g = globalThis as { __INITIAL_STATE__?: { betaChannel?: unknown } };
+  return g.__INITIAL_STATE__?.betaChannel === true;
+}
+
 export const WEB_EMBED_URLS = {
-  /** 위드마켓 (WITStore / Goods) */
-  market: 'https://witmarket.net/#/kiosk/store',
+  /** 위드마켓 (WITStore / Goods) — dev.witmarket.net on the beta channel (marketUrlFor). */
+  market: marketUrlFor(thisBuildIsBeta()),
   // market: 'https://insarang.kr/',               // payment없는 곳
 
   /**

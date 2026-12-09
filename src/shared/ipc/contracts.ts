@@ -126,6 +126,9 @@ export interface BootstrapData {
   /** `DEV_MODE=true` in the app's `.env` — enables the in-app kiosk-location
    *  switcher for testing. False on every normal deployment. */
   devMode: boolean;
+  /** This is the BETA channel build (dev branch → release-beta). The 위드마켓 webview
+   *  then opens dev.witmarket.net instead of witmarket.net (webEmbeds marketUrlFor). */
+  betaChannel: boolean;
 }
 
 export interface AnalyticsReportRange {
