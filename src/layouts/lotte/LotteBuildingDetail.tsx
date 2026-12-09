@@ -50,6 +50,7 @@ import { shopAddress, shopDescription, shopImages, shopName } from '@renderer/li
 import type { Lang } from '@renderer/lib/i18n';
 import type { Attraction } from '@shared/types/attraction';
 import styles from './LotteBuildingDetail.module.css';
+import { useReportScreen } from './lotteScreenReport';
 /* The ♿ mode bar is the shared frame's (one rule, sized by --lotte-mode-bar). */
 import frame from './LottePageFrame.module.css';
 
@@ -490,6 +491,9 @@ function BuildingPages({ controller, detail }: { controller: KioskController; de
   const showIntro = page === 'intro' && !!detail.intro;
   const showFloors = page === 'floors' && !!detail.floors;
   useVoiceIntro(showIntro ? VOICE_INTRO : showFloors ? VOICE_FLOORS : VOICE_DETAIL);
+  // 지점 소개 plays Building-1; back on the 상세 it is Building-2 again. 층별 안내 has no clip
+  // of its own, so the 상세's keeps playing.
+  useReportScreen(showIntro ? 'building_intro' : showFloors ? null : 'building');
   const back = (): void => setPage('detail');
   if (page === 'intro' && detail.intro) {
     return <IntroPage controller={controller} detail={detail} intro={detail.intro} onBack={back} />;
