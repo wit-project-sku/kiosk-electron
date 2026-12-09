@@ -17,7 +17,7 @@ export const MARKET_URL = 'https://witmarket.net/#/kiosk/store';
 /**
  * 위드마켓 for the BETA channel (dev branch builds): the store's own dev
  * deployment, so beta kiosks test against the store's dev line (2026-12-09).
- * Its CORS origin is in the payment agent's REQUIRED_CORS_ORIGINS.
+ * Its CORS origin comes from the beta GitHub Environment's PAYMENT_CORS_ORIGINS.
  */
 export const MARKET_URL_BETA = 'https://dev.witmarket.net/#/kiosk/store';
 
