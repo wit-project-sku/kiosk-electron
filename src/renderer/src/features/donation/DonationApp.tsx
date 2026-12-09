@@ -24,7 +24,7 @@ import { PaymentPage } from './pages/PaymentPage';
 import { WallPage } from './pages/WallPage';
 import { ThemeProvider } from './theme/ThemeContext';
 import { useKioskPhotoBridge } from './hooks/useKioskPhotoBridge';
-import { clearKioskBridge, setKioskBridge, type KioskBridge } from './utils/kioskBridge';
+import { holdKioskBridge, setKioskBridge, type KioskBridge } from './utils/kioskBridge';
 
 /**
  * One cache for every opening of the donation screens: campaign and school lists
@@ -64,8 +64,9 @@ export function DonationApp({ bridge, onScreen, siteTitle }: DonationAppProps): 
   // Set during render, not in an effect: child effects (the photo listeners) run
   // before this component's own effects and must already see the bridge.
   setKioskBridge(bridge);
-  // Clear only our own bridge: a newer DonationApp may already have set its own.
-  useEffect(() => () => clearKioskBridge(bridge), [bridge]);
+  // Held by the effect too, so React's dev-mode effect re-run sets it again;
+  // released only if still ours (a newer DonationApp may have set its own).
+  useEffect(() => holdKioskBridge(bridge), [bridge]);
 
   return (
     <QueryClientProvider client={queryClient}>
