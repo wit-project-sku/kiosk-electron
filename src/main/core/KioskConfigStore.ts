@@ -98,13 +98,19 @@ export const kioskConfigStore = {
    * moved to W010), the shop-API id re-derives, and a venue drops any preview
    * site left from stage testing. The test kiosk keeps its preview site.
    */
-  applySetup(code: SetupSiteCode): void {
+  applySetup(code: SetupSiteCode, opts: { cardTerminal?: boolean } = {}): void {
     const s = getStore();
     s.set('kioskId', code);
     markRenumbered(s);
     s.delete('shopApiKioskId');
     s.delete('setupPending' as never);
     if (!isOfficePc(code)) s.delete('previewSite' as never);
+    // An office PC runs the payment agent only with testRigPayment (main/index.ts);
+    // a venue's terminal comes with its site, so a leftover key there is dropped.
+    if (!isOfficePc(code)) s.delete('testRigPayment' as never);
+    else if (opts.cardTerminal !== undefined) {
+      s.set('testRigPayment' as never, opts.cardTerminal as never);
+    }
     setupState = null;
   },
 
@@ -142,6 +148,26 @@ export const kioskConfigStore = {
       layout: getKioskLayout(kioskId),
       shopApiKioskId,
       apiBase: witteriaApiBase(),
+    };
+  },
+
+  /**
+   * This machine's TL-3800 card-terminal settings for the embedded payment agent
+   * (PaymentAgentManager). Per machine because every terminal has its own
+   * 단말기 ID, while the installer's `.env` is the same file on every kiosk.
+   * Written by provision-payment.ps1; main-process only, never sent to the
+   * renderer. Each value is undefined when not provisioned.
+   */
+  paymentTerminal(): { terminalId?: string; port?: string; baudRate?: string } {
+    const s = getStore();
+    const read = (key: string): string | undefined => {
+      const v = s.get(key as never) as unknown;
+      return v == null ? undefined : String(v).trim() || undefined;
+    };
+    return {
+      terminalId: read('paymentTerminalId'),
+      port: read('paymentPort'),
+      baudRate: read('paymentBaudRate'),
     };
   },
 

@@ -45,14 +45,15 @@ export const COPY = {
 
   // ── 화장실 ──
   WC_Subtitle: L('층별 화장실을 확인하세요', 'Restrooms by floor.', '階ごとのトイレをご確認ください', '按楼层查看洗手间', 'Xem nhà vệ sinh theo tầng.', 'ดูห้องน้ำแต่ละชั้น', 'Туалеты по этажам.', 'Lihat toilet per lantai.'),
-  WC_Plan_Slot: L('{place} 도면 자리', '{place} floor plan', '{place} フロアマップ', '{place} 楼层平面图', 'Sơ đồ tầng {place}', 'แผนผังชั้น {place}', 'План этажа: {place}', 'Denah lantai {place}'),
-  WC_Preparing: L('층별 화장실 위치를 준비 중입니다', 'Restroom locations are being prepared.', 'トイレの位置情報は準備中です', '洗手间位置信息正在准备中', 'Vị trí nhà vệ sinh đang được cập nhật.', 'กำลังเตรียมข้อมูลตำแหน่งห้องน้ำ', 'Расположение туалетов скоро появится.', 'Lokasi toilet sedang disiapkan.'),
-  WC_AskDesk: L('{place}에 문의해 주세요', 'Please ask at {place}.', '{place}にお問い合わせください', '请咨询{place}', 'Vui lòng hỏi tại {place}.', 'โปรดสอบถามที่ {place}', 'Обратитесь: {place}.', 'Silakan tanyakan di {place}.'),
-  WC_AskStaff: L('가까운 직원에게 문의해 주세요', 'Please ask a nearby staff member.', 'お近くのスタッフにお尋ねください', '请咨询附近的工作人员', 'Vui lòng hỏi nhân viên gần nhất.', 'โปรดสอบถามพนักงานที่อยู่ใกล้', 'Обратитесь к ближайшему сотруднику.', 'Silakan tanyakan petugas terdekat.'),
 
   // ── 롯데 이벤트 · 여기는 롯데 ──
   Event_Subtitle: L('진행 중인 행사와 혜택을 확인하세요', 'See current events and offers.', '開催中のイベントと特典をご確認ください', '查看正在进行的活动和优惠', 'Xem sự kiện và ưu đãi đang diễn ra.', 'ดูกิจกรรมและสิทธิพิเศษที่กำลังจัด', 'Текущие события и предложения.', 'Lihat acara dan promo yang sedang berlangsung.'),
   Event_DescPending: L('이벤트 소개는 등록 후 표시합니다. 지금은 화면 확인용 예시 문구입니다.', 'The event description will appear once it is registered.', 'イベント紹介は登録後に表示されます。', '活动介绍将在登记后显示。', 'Mô tả sự kiện sẽ hiển thị sau khi được đăng ký.', 'รายละเอียดกิจกรรมจะแสดงหลังลงทะเบียน', 'Описание появится после регистрации события.', 'Deskripsi acara akan tampil setelah didaftarkan.'),
+  // 볼거리 (B-06) section titles — rows the sheet does not carry yet (Here_History_Title it does).
+  Here_About_Title: L('롯데 소개', 'About LOTTE', 'ロッテ紹介', '乐天介绍', 'Giới thiệu LOTTE', 'เกี่ยวกับล็อตเต้', 'О LOTTE', 'Tentang LOTTE'),
+  Here_History_Title: L('롯데의 역사 흐름', 'Our story', 'あゆみ', '发展历程', 'Chặng đường', 'เส้นทางของเรา', 'История', 'Perjalanan kami'),
+  Here_Facility_Title: L('시설 안내', 'Facility guide', '施設案内', '设施指南', 'Hướng dẫn tiện ích', 'ข้อมูลสิ่งอำนวยความสะดวก', 'Объекты', 'Panduan fasilitas'),
+  Here_Usage_Title: L('이용 안내', 'Visitor info', 'ご利用案内', '使用指南', 'Thông tin sử dụng', 'ข้อมูลการใช้บริการ', 'Информация для посетителей', 'Info pengunjung'),
   Here_Subtitle: L('이곳의 시설과 볼거리를 소개합니다', 'Facilities and sights here.', 'ここの施設と見どころをご紹介します', '介绍这里的设施和看点', 'Giới thiệu tiện ích và điểm tham quan tại đây.', 'แนะนำสิ่งอำนวยความสะดวกและจุดน่าสนใจที่นี่', 'Объекты и достопримечательности.', 'Fasilitas dan tempat menarik di sini.'),
 
   // ── 안녕 로씨 ──
@@ -166,6 +167,7 @@ const TITLE_KEYS: Record<string, string> = {
   "'롯데' 뭐먹지?": 'MainButton_ToEat',
   "'롯데' 뭐사지?": 'MainButton_ToBuy',
   '롯데 시설안내': 'MainButton_ToHelp',
+  화장실: 'MainButton_WC',
   "'롯데' 뭐하지": 'MainButton_AI',
   '롯데 이벤트': 'MainButton_Event',
   '여기는 롯데': 'MainButton_Here',
@@ -195,7 +197,7 @@ export function placeName(ko: string, kioskId: KioskId, lang: Lang): string {
   return stripFloor(inLang(row.location as unknown as Record<string, string>, lang)) || ko;
 }
 
-/** The 건물 안내 building chips by Korean name → the home's 건물 단추 rows (Building_Btn_*@W011). */
+/** The 건물 안내 building chips by Korean name → the home's 건물 단추 rows (Building_Btn_*@W012). */
 const BUILDING_KEYS: Record<string, string> = {
   롯데월드몰: 'Building_Btn_Mall',
   롯데월드타워: 'Building_Btn_Tower',

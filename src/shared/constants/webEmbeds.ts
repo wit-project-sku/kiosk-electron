@@ -11,9 +11,35 @@ import { getKioskLocation } from '@shared/config/kioskLocations';
  *
  * Switch by swapping the commented line below each key.
  */
+/** 위드마켓 (WITStore) for production kiosks. */
+export const MARKET_URL = 'https://witmarket.net/#/kiosk/store';
+
+/**
+ * 위드마켓 for the BETA channel (dev branch builds): the store's own dev
+ * deployment, so beta kiosks test against the store's dev line (2026-12-09).
+ * Its CORS origin comes from the beta GitHub Environment's PAYMENT_CORS_ORIGINS.
+ */
+export const MARKET_URL_BETA = 'https://dev.witmarket.net/#/kiosk/store';
+
+/**
+ * The store URL for this build. Read once, when the module loads, from the
+ * `betaChannel` flag the main process puts in the bootstrap payload — the preload
+ * exposes `__INITIAL_STATE__` before any page script runs, so the layouts' module
+ * level WEB_SCREENS tables see the right host. Without that payload (the customer
+ * display, unit tests, the main process) it is the production store.
+ */
+export function marketUrlFor(betaChannel: boolean): string {
+  return betaChannel ? MARKET_URL_BETA : MARKET_URL;
+}
+
+function thisBuildIsBeta(): boolean {
+  const g = globalThis as { __INITIAL_STATE__?: { betaChannel?: unknown } };
+  return g.__INITIAL_STATE__?.betaChannel === true;
+}
+
 export const WEB_EMBED_URLS = {
-  /** 위드마켓 (WITStore / Goods) */
-  market: 'https://witmarket.net/#/kiosk/store',
+  /** 위드마켓 (WITStore / Goods) — dev.witmarket.net on the beta channel (marketUrlFor). */
+  market: marketUrlFor(thisBuildIsBeta()),
   // market: 'https://insarang.kr/',               // payment없는 곳
 
   /**
@@ -72,6 +98,12 @@ export function taxfreeUrl(kioskId: string): string {
 }
 
 /**
+ * The public donation web app. Its mobile-certificate page (`#/mobile-certificate`)
+ * is what the 기부증서 QR opens on a phone — also from the in-app donation screens.
+ */
+export const DONATION_PUBLIC_APP_URL = 'https://witglobaldonation.vercel.app';
+
+/**
  * Resolve the 기부 webview URL for a kiosk. The donation app's `kiosk` query
  * selects per-site config (campaigns / chrome), so each physical machine maps
  * to a fixed value:
@@ -88,7 +120,7 @@ export function donationUrl(kioskId: string): string {
     : kioskId === 'W009' ? 9
     : kioskId === 'W011' ? 10
     : 1;
-  return `https://witglobaldonation.vercel.app/#/?kiosk=${param}`;
+  return `${DONATION_PUBLIC_APP_URL}/#/?kiosk=${param}`;
 }
 
 /** Body-only render area for embedded sites, in artboard px (2160×3840). */

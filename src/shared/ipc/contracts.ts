@@ -47,6 +47,14 @@ import type { WeatherPlayKey } from '../config/weatherVideo';
 import type { KioskLocationCode } from '../config/kioskLocations';
 import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
+import type {
+  DonationGetRequest,
+  DonationPayRequest,
+  DonationPaymentOutcome,
+  DonationPhoto,
+  DonationSubmitRequest,
+  DonationSubmitResult,
+} from '../types/donation';
 import type { VideoEntry, VideoFilesBySet } from '../types/subtitle';
 import type { Shop } from '../types/shop';
 import type { Attraction } from '../types/attraction';
@@ -70,7 +78,13 @@ import type {
   EventsRecommendQuery,
 } from '../types/events';
 import type { ExpresswayTrafficSnapshot } from '../types/traffic';
-import type { LotteMovieShareSummary, LotteShowtimes, LotteStory } from '../types/lotte';
+import type {
+  LotteBuildingHotspots,
+  LotteFloorGuide,
+  LotteMovieShareSummary,
+  LotteShowtimes,
+  LotteStory,
+} from '../types/lotte';
 import type { UpdateStatus } from '../types/update';
 import type {
   FootfallReport,
@@ -120,6 +134,9 @@ export interface BootstrapData {
   /** `DEV_MODE=true` in the app's `.env` — enables the in-app kiosk-location
    *  switcher for testing. False on every normal deployment. */
   devMode: boolean;
+  /** This is the BETA channel build (dev branch → release-beta). The 위드마켓 webview
+   *  then opens dev.witmarket.net instead of witmarket.net (webEmbeds marketUrlFor). */
+  betaChannel: boolean;
 }
 
 export interface AnalyticsReportRange {
@@ -417,7 +434,8 @@ export interface IpcContract {
     response: Result<boolean>;
   };
   [IpcChannels.KioskSetupApply]: {
-    request: { kioskId: SetupSiteCode };
+    // cardTerminal: the 카드 결제 단말기 switch (dev mode, office PCs only — cardTerminalChoice).
+    request: { kioskId: SetupSiteCode; cardTerminal?: boolean };
     // false = cancelled in the confirm box. Once confirmed, like KioskSwitchLocation: the
     // process restarts before replying.
     response: Result<boolean>;
@@ -490,6 +508,41 @@ export interface IpcContract {
   [IpcChannels.LotteMovieShareSummaryGet]: {
     request: void;
     response: Result<LotteMovieShareSummary | null>;
+  };
+  /** 층별안내 — every building of this kiosk with its floor plans. */
+  [IpcChannels.LotteFloorGuideGet]: {
+    request: void;
+    response: Result<LotteFloorGuide[] | null>;
+  };
+  /** 건물 상세 — each building of this kiosk with its 핫스팟. */
+  [IpcChannels.LotteBuildingsGet]: {
+    request: void;
+    response: Result<LotteBuildingHotspots[] | null>;
+  };
+  /** 기부 — a read from the donation API; `data` of the server envelope. */
+  [IpcChannels.DonationsGet]: {
+    request: DonationGetRequest;
+    response: Result<unknown>;
+  };
+  /** 기부 — save the donation after payment: saved · already saved · queued for night sync. */
+  [IpcChannels.DonationsSubmit]: {
+    request: DonationSubmitRequest;
+    response: Result<DonationSubmitResult>;
+  };
+  /** 기부 — upload a photo for the phone QR; an absolute URL. */
+  [IpcChannels.DonationsUploadPhoto]: {
+    request: DonationPhoto;
+    response: Result<string>;
+  };
+  /** 기부 — card payment on the terminal via the local payment agent; a failed payment is an outcome, not an error. */
+  [IpcChannels.DonationsPay]: {
+    request: DonationPayRequest;
+    response: Result<DonationPaymentOutcome>;
+  };
+  /** 기부 — cancel the payment the terminal is waiting on. */
+  [IpcChannels.DonationsCancelPending]: {
+    request: { merchantUid: string };
+    response: Result<DonationPaymentOutcome>;
   };
 
   /**

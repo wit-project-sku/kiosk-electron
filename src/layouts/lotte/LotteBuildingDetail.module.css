@@ -1,0 +1,662 @@
+/*
+ * 건물 상세 (W012) — Figma 잠실-W012 (15:1174), 2026-12-01. One 2160 × 3840 artboard, laid out at the
+ * frame's absolute positions (the 월드몰 frame's where the four differ by a few px).
+ *
+ *   photo hero      0      2160 × 1613, 67~77% over the page colour
+ *   fade            723~969 the frame's gradient into #FFF1F0 (per building)
+ *   top bar         103    site line · date
+ *   홈 / pill / 뒤로  303
+ *   headline · body 947 · +64
+ *   info card       1449   1472 × 741 — title +86, buttons +227, labels +600
+ *   핫한 곳 title    2279   · 인기순 at x1865
+ *   cards           2454 · 2914 · 3374, 1820 × 390
+ */
+.root {
+  position: absolute;
+  inset: 0;
+  width: 2160px;
+  height: 3840px;
+  overflow: hidden;
+  background: #FFF1F0;
+  color: #000;
+  font-family: var(--kiosk-font, 'Noto Sans KR', 'Noto Sans', sans-serif);
+}
+
+.hero {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2160px;
+  height: 1613px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* The frames' fades: a rectangle with a vertical gradient laid over the photo's lower half. */
+.fade {
+  position: absolute;
+  left: 0;
+  width: 2160px;
+  pointer-events: none;
+}
+.fadeDept {
+  top: 749px;
+  height: 1616px;
+  background: linear-gradient(
+    180deg,
+    rgba(176, 180, 193, 0.02) 0%,
+    rgba(205, 203, 210, 0.68) 25.481%,
+    rgb(219, 213, 212) 50.962%,
+    rgb(255, 241, 240) 100%
+  );
+}
+.fadeMall {
+  top: 723px;
+  height: 1616px;
+  background: linear-gradient(
+    180deg,
+    rgba(253, 251, 241, 0) 0px,
+    rgba(253, 251, 241, 0.18) 211px,
+    rgba(251, 242, 227, 0.73) 560px,
+    #F9EDDA 896px,
+    #FCEFE6 1184px,
+    #FEF0EF 1292px,
+    #FFF1F0 1515px
+  );
+}
+.fadeWorld {
+  top: 969px;
+  height: 1530px;
+  background: linear-gradient(
+    180deg,
+    rgba(226, 226, 226, 0.07) 0px,
+    rgba(226, 226, 226, 0.49) 255px,
+    rgba(228, 222, 220, 0.727) 448px,
+    #E6DAD5 634px,
+    rgba(248, 238, 239, 0.9) 1055px,
+    #FFF1F0 1434px
+  );
+}
+/* 잠실-W012 (15:1174, 2026-12-01): 148 higher than the first cut and through the sky blue, so the
+   photo's bottom edge no longer shows through. */
+.fadeTower {
+  top: 821px;
+  height: 1530px;
+  background: linear-gradient(
+    180deg,
+    rgba(226, 239, 246, 0.22) 0px,
+    #C2DAEA 732px,
+    #E2E6ED 964px,
+    #FBEFEF 1232px,
+    #FFF1F0 1434px
+  );
+}
+
+/* 롯데시네마 홍대점 GUI - W015 (52:14, 2026-12-07): a warm sand over the dark hall, solid by the
+   photo's foot (y1433 of its 1439). The frame's stops sit at 1.07 × the rectangle's height. */
+.fadeCinema {
+  top: 720px;
+  height: 1658px;
+  background: linear-gradient(
+    180deg,
+    rgba(191, 164, 124, 0.38) 0%,
+    rgba(217, 196, 173, 0.93) 25.23%,
+    rgb(235, 219, 208) 42.99%,
+    rgb(251, 239, 239) 58.88%,
+    rgb(255, 241, 240) 93.46%
+  );
+}
+
+/* 청량리 · 건대스타시티 (W013 · W014 GUI, 2026-12-01): the 백화점 colours, 75 higher. */
+.fadeStore {
+  top: 674px;
+  height: 1610px;
+  background: linear-gradient(
+    180deg,
+    rgba(176, 180, 193, 0.02) 0%,
+    rgba(205, 203, 210, 0.68) 25.481%,
+    rgb(219, 213, 212) 50.962%,
+    rgb(255, 241, 240) 100%
+  );
+}
+
+/* ── Top bar ─────────────────────────────────────────────────────────── */
+/* The home's bar (LotteHome .topBar, 홈-W012 3:308: 84 · 125 · 2000), not the frames' own
+   165 · 103 · 1830 — the line stays where it was when a building opens. */
+.topBar {
+  position: absolute;
+  left: 84px;
+  top: 125px;
+  width: 2000px;
+  height: 83px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topLeft {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+.locationIcon {
+  width: 63px;
+  height: 82px;
+  object-fit: contain;
+}
+/* The colours are the shared header's too (LotteHeader .siteName / .date), not the frames' #DC3124 / #232323. */
+.siteName {
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--kiosk-primary, #DA291C);
+  white-space: nowrap;
+}
+.date {
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+  color: #2A2320;
+  white-space: nowrap;
+}
+
+/* ── 홈 · title pill · 뒤로 ─────────────────────────────────────────────── */
+/* The shared header's row (LotteHeader .titleRow: 170 · 312 · 1820 × 182 — its 175 buttons centred
+   in it at y315.5, the title on y403) and its two icons, not the frames' own 168 / 171.6 buttons
+   and pill at y303: the row stays put between a building's page and 층별안내 (2026-12-04). */
+.home,
+.back {
+  position: absolute;
+  top: 315.5px;
+  width: 175px;
+  height: 175px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.home { left: 170px; }
+.back { left: 1815px; }
+.home img,
+.back img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* The frames' pill (847 × 172 at x656.5), centred on the page and on the shared title's y403.
+   A longer title in another language ("LOTTE WORLD ADVENTURE") WIDENS it, keeping the 48 at
+   either end — up to the shared header's 1342 title slot, 64 clear of 홈 and 뒤로 — and only
+   past that shrinks (--fit, useFitText). It used to stay 847 and shrink the title to its full
+   width, so the text touched both ends (2026-12-04).
+   The 48 is the TEXT's padding (.titleText) and the centring is `safe`: a title that still
+   overflows then starts at the pill's edge and runs out of the other, padding included, where
+   the fit can measure it; centred in a padded pill, it spilled over both paddings unseen. */
+.titlePill {
+  position: absolute;
+  left: 50%;
+  top: 317px;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 847px;
+  max-width: 1342px;
+  height: 172px;
+  border-radius: 79px;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  font-size: calc(78px * var(--fit, 1));
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.titleText {
+  flex: 0 0 auto;
+  padding: 0 48px;
+}
+
+/* ── Headline · introduction ─────────────────────────────────────────── */
+/* The headline gets the frames' widest box (1249, 롯데월드) so every building's sits on two
+   lines, broken between words — at 1249 that lands where the 백화점 · 월드몰 frames break. The body
+   keeps 1071 and breaks anywhere, as the frames do ('다채로/운'). */
+/* The block ENDS where the frames' does (Korean, 2 + 2 lines: y947 ~ 1329.8, 119 above the info
+   card) and a longer language's extra lines go up into the photo — they used to start at y947
+   and run down to 37 above the card (2026-12-04). The box is 600 tall (3 + 4 lines); the
+   headline and text shrink together only when the block outgrows it or the headline runs to a
+   fourth line (useFitText on .introFit, height). `safe`: copy that is still too tall starts at
+   the top and runs out of the bottom, where the fit measures it. */
+.intro {
+  position: absolute;
+  left: 455.5px;
+  top: 729.8px;
+  width: 1249px;
+  height: 600px;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe flex-end;
+}
+/* The two boxes the fit measures: the block against its 600, the headline against three lines. */
+.introFit { text-align: center; }
+.headline {
+  flex: 0 0 auto;
+  /* 0.04em under the last line, given back by the margin: type over 85px stands taller than the
+     101.4 line (Pretendard's box is 1.19em — 3px over at 홍대입구's 90), and without room for
+     that overhang the fit read it as overflow and shrank a headline that fits. */
+  margin: 0 0 -0.04em;
+  padding-bottom: 0.04em;
+  /* Three lines at most: a fourth overflows this, which is what makes the fit step down. */
+  max-height: calc(304.2px * var(--fit, 1) + 0.04em);
+  /* --headline-size · --headline-spacing: a building whose frame sets its own (홍대입구 90 · −3%). */
+  font-size: calc(var(--headline-size, 78px) * var(--fit, 1));
+  font-weight: 700;
+  line-height: calc(101.4px * var(--fit, 1));
+  letter-spacing: var(--headline-spacing, normal);
+}
+/* Korean breaks only between words; Japanese and Chinese (no spaces) may break anywhere. */
+.headline:lang(ko) { word-break: keep-all; }
+.body {
+  flex: 0 0 auto;
+  width: 1071px;
+  margin: calc(var(--body-gap, 64px) * var(--fit, 1)) auto 0;
+  font-size: calc(40px * var(--fit, 1));
+  font-weight: 300;
+  line-height: calc(58px * var(--fit, 1));
+  letter-spacing: -2px;
+}
+/* Other languages: lines of even length, so the last one is never a single stray word
+   ("… to trendy / fashion"). Korean keeps the frames' breaks. */
+.headline:not(:lang(ko)),
+.body:not(:lang(ko)) { text-wrap: balance; }
+
+/* ── 어떤 정보를 찾으시나요? ───────────────────────────────────────────────── */
+.infoCard {
+  position: absolute;
+  left: 344px;
+  top: 1449px;
+  width: 1472px;
+  height: 741px;
+  border-radius: 79px;
+  background: #fff;
+}
+.infoTitle {
+  position: absolute;
+  left: 0;
+  top: 86px;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 78px;
+  font-weight: 700;
+  line-height: 101.4px;
+}
+/* Two columns centred 403 and 1036 into the card; the art centred on a 387 box at +227. */
+.infoBtn {
+  position: absolute;
+  top: 227px;
+  width: 420px;
+  height: 474px;
+}
+.infoBtnLeft { left: 193px; }
+.infoBtnRight { left: 826px; }
+.infoIcon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 420px;
+  height: 387px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.infoIcon img {
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+.infoLabel {
+  position: absolute;
+  left: 0;
+  top: 373px;
+  width: 100%;
+  height: 101.4px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  /* One line sits centred in the frame's 101.4 row; another language's longer label takes two
+     lines there, and the pair shrinks together if that is still not enough (useFitText). */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-wrap: balance;
+  font-size: calc(48px * var(--fit, 1));
+  font-weight: 700;
+  line-height: 1.05;
+}
+.infoLabel:lang(ko) { word-break: keep-all; }
+
+/* ── 지금 가장 핫한 곳은? ─────────────────────────────────────────────────── */
+.hotTitle {
+  position: absolute;
+  left: 0;
+  top: 2279px;
+  width: 2160px;
+  margin: 0;
+  text-align: center;
+  font-size: 78px;
+  font-weight: 700;
+  line-height: 101.4px;
+}
+.hotSort {
+  position: absolute;
+  left: 1865px;
+  top: 2289px;
+  font-size: calc(48px * var(--fit, 1));
+  font-weight: 500;
+  line-height: 101.4px;
+  white-space: nowrap;
+}
+/* Other languages ("По популярности"): anchored to the column's right edge and kept in a box
+   that ends before the centred title, shrinking to it (useFitText). */
+.hotSort:not(:lang(ko)) { left: auto; right: 150px; max-width: 320px; text-align: right; }
+
+.spot {
+  position: absolute;
+  left: 170px;
+  width: 1820px;
+  height: 390px;
+  border-radius: 30px;
+  background: #fff;
+}
+.spotName,
+.spotAddress,
+.spotDesc {
+  position: absolute;
+  left: 72px;
+  max-width: 1380px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 101.4px;
+}
+.spotName { top: 29px; font-size: 68px; font-weight: 700; }
+.spotAddress { top: 144px; font-size: 48px; font-weight: 500; color: #999; }
+.spotDesc {
+  /* Two lines when the server's line is long (other languages), centred where the frame's one
+     line sits (255 + 101.4 / 2); "…" only past the second. */
+  top: 240px;
+  height: 135px;
+  display: flex;
+  align-items: center;
+  white-space: normal;
+  font-size: 48px;
+  font-weight: 500;
+}
+.spotDescText {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 56px;
+}
+/* A server 핫스팟: the card is a button that opens its 상세. */
+.spotAction {
+  display: block;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.spotAction:active { transform: scale(0.995); }
+.spotThumb {
+  position: absolute;
+  left: 1483px;
+  top: 115px;
+  width: 288px;
+  height: 160px;
+  border-radius: 21.45px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* ── 버튼: the one that opens the 소개 page ──────────────────────────────── */
+.infoBtnAction {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── 소개 pages (Figma 잠실-롯데백화점상세 14:1105 · 잠실 GUI 19:1458, 2026-12-01) ─────────
+   One 2160-wide page per building (4248 ~ 4480 tall) scrolled inside the artboard (native bar
+   hidden; LotteScrollbar draws the 롯데 one). Header and photo as on the 상세. Every top and
+   box is the frame's, carried in lotteBuildingDetailData.ts (BuildingIntro); this file holds
+   the type and each page's fade. Centred copy is centred on the artboard (the frames sit it
+   0 ~ 35 right of centre). */
+/* The page does not scroll as a whole: its upper part (photo, header, copy, buttons) stays, and
+   only the lower window does — 상세: the 핫스팟 cards; 소개: the photo rows and the closing line. */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* ♿ low layout: the mode bar (LottePageFrame .modeBar) takes the top, the page starts under it. */
+.rootLow .stage { top: var(--lotte-mode-bar); }
+.introPage,
+.detailPage {
+  position: relative;
+  width: 2160px;
+  height: 100%;
+  overflow: hidden;
+}
+/* The scrolling window, from its `top` (inline) to the page's foot. No scroll bar is drawn. Its
+   first 40px (LOWER_FADE) fade the content in, so a row passing under the fixed part dissolves. */
+.lower {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2160px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 40px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 40px);
+}
+.lower::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.lowerInner {
+  position: relative;
+  width: 2160px;
+}
+
+/* The fades: the 상세 colours, stretched to each page's own rectangle. */
+.introFade {
+  position: absolute;
+  left: 0;
+  width: 2160px;
+  pointer-events: none;
+}
+.introFadeDept {
+  top: 588px;
+  height: 1777px;
+  background: linear-gradient(
+    180deg,
+    rgba(176, 180, 193, 0.02) 0%,
+    rgba(205, 203, 210, 0.68) 25.481%,
+    rgb(219, 213, 212) 50.962%,
+    rgb(255, 241, 240) 100%
+  );
+}
+.introFadeMall {
+  top: 520px;
+  height: 1819px;
+  background: linear-gradient(
+    180deg,
+    rgba(253, 251, 241, 0) 0px,
+    rgba(253, 251, 241, 0.18) 238px,
+    rgba(251, 242, 227, 0.73) 630px,
+    #F9EDDA 1009px,
+    #FCEFE6 1333px,
+    #FEF0EF 1454px,
+    #FFF1F0 1705px
+  );
+}
+/* 롯데월드 (잠실 GUI 94:213, 2026-12-08): the rectangle starts at 613 and its gradient gained an
+   opaque #EFE4E2 step, so the photo's foot (1613) no longer shows through as a line. The frame
+   softens the rectangle's top with a progressive blur (45.2 at the top, 0 at the foot); here the
+   box starts 45 higher and a mask fades it in over ±45 around 613. Stops are the frame's, +45. */
+.introFadeWorld {
+  top: 568px;
+  height: 2006px;
+  background: linear-gradient(
+    180deg,
+    rgba(226, 226, 226, 0.07) 45px,
+    rgba(226, 226, 226, 0.49) 372px,
+    rgba(228, 222, 220, 0.727) 620px,
+    #E6DAD5 904px,
+    #EFE4E2 1020px,
+    rgba(248, 238, 239, 0.9) 1397px,
+    #FFF1F0 1883px
+  );
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 90px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 90px);
+}
+.introFadeTower {
+  top: 720px;
+  height: 1658px;
+  background: linear-gradient(
+    180deg,
+    rgba(226, 239, 246, 0.22) 0px,
+    #C2DAEA 793px,
+    #E2E6ED 1045px,
+    #FBEFEF 1335px,
+    #FFF1F0 1554px
+  );
+}
+
+.introFadeCheongnyangni,
+.introFadeStarcity {
+  background: linear-gradient(
+    180deg,
+    rgba(176, 180, 193, 0.02) 0%,
+    rgba(205, 203, 210, 0.68) 25.481%,
+    rgb(219, 213, 212) 50.962%,
+    rgb(255, 241, 240) 100%
+  );
+}
+.introFadeCheongnyangni { top: 571px; height: 1713px; }
+.introFadeStarcity { top: 607px; height: 1677px; }
+/* 롯데시네마 홍대점 GUI - W015 · 소개 (52:62): the 상세's own fade (.fadeCinema). */
+.introFadeHongdae {
+  top: 720px;
+  height: 1658px;
+  background: linear-gradient(
+    180deg,
+    rgba(191, 164, 124, 0.38) 0%,
+    rgba(217, 196, 173, 0.93) 25.23%,
+    rgb(235, 219, 208) 42.99%,
+    rgb(251, 239, 239) 58.88%,
+    rgb(255, 241, 240) 93.46%
+  );
+}
+
+.introHeadline {
+  position: absolute;
+  left: 433.5px;
+  width: 1293px;
+  display: flex;
+  justify-content: center;
+}
+/* The frame's Prata line as an image (the app ships no Prata), at its own 1× size. */
+.introHeadline img {
+  display: block;
+  pointer-events: none;
+}
+.introLead,
+.introSectionBody {
+  position: absolute;
+  left: 0;
+  width: 2160px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 58px;
+  letter-spacing: -2px;
+  text-align: center;
+  white-space: nowrap;
+}
+.introSectionTitle {
+  position: absolute;
+  /* A box (not padding) 120 in from each edge, so useFitText's width test sees an overflow. */
+  left: 120px;
+  width: 1920px;
+  margin: 0;
+  text-align: center;
+  /* One line, as the frame draws it — a longer language shrinks to it (useFitText). */
+  white-space: nowrap;
+  font-size: calc(70px * var(--fit, 1));
+  font-weight: 500;
+  line-height: 101.4px;
+}
+
+.featurePhoto {
+  position: absolute;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* The copy is three lines at the frame's own tops; a flipped row ends at its x, right-aligned. */
+/* One column per row (LotteBuildingDetail: eyebrow, title, line with the frame's gaps). Korean
+   keeps the frame's single lines; other languages wrap inside the column. */
+.featureText {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.featureText.featureFlip { align-items: flex-end; }
+/* `pre`: no wrapping, and a line break the frame types (홍대입구's rows) is kept. */
+.featureText:lang(ko) > span { white-space: pre; }
+.featureFlip { text-align: right; }
+.featureEyebrow {
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 58px;
+  letter-spacing: -2px;
+  color: #F22;
+}
+.featureTitle {
+  font-size: 70px;
+  font-weight: 600;
+  line-height: 101.4px;
+}
+.featureDesc {
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 58px;
+  letter-spacing: -2px;
+}
+.introFooter {
+  position: absolute;
+  left: 0;
+  width: 2160px;
+  margin: 0;
+  text-align: center;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 58px;
+  letter-spacing: 2px;
+  color: #DC3124;
+}
+
+/* 타워: white date and title over the dark photo. Last, so it wins over .date / .titlePill. */
+.light { color: #fff; }

@@ -10,6 +10,7 @@ import { isDevMode } from '@main/core/env';
 import { kioskConfigStore } from '@main/core/KioskConfigStore';
 import { planSiteSwitch } from '@shared/config/testRig';
 import {
+  cardTerminalChoice,
   setupSites,
   setupConfirmText,
   withoutSetupArg,
@@ -106,17 +107,25 @@ export function registerKioskHandlers(windows: WindowManager, container: AppCont
   // site — any build, production included. What guards it is where it opens from
   // (the Windows desktop, behind the kiosk window) and the question asked here,
   // not a build flag.
-  handle(IpcChannels.KioskSetupApply, async ({ kioskId }) => {
+  handle(IpcChannels.KioskSetupApply, async ({ kioskId, cardTerminal }) => {
     const site = setupSites({ stageServer: kioskConfigStore.get().stageServer === true }).find(
       (s) => s.code === kioskId,
     );
     if (!site) {
       throw AppError.validation(`Unknown kiosk site: ${kioskId}`, { kioskId });
     }
-    if (!(await confirmSetup(site, windows))) return false;
+    // The 카드 결제 단말기 switch exists only in dev mode, for office PCs.
+    if (cardTerminal !== undefined && !cardTerminalChoice(site, isDevMode())) {
+      throw AppError.validation('The card-terminal switch is only for office PCs in dev mode.', {
+        kioskId,
+      });
+    }
     const from = kioskConfigStore.get().identityKioskId;
-    kioskConfigStore.applySetup(site.code);
-    log.info('Kiosk site set from the setup window', { from, to: site.code });
+    if (!(await confirmSetup(site, windows, { cardTerminal, sameSite: from === site.code }))) {
+      return false;
+    }
+    kioskConfigStore.applySetup(site.code, { cardTerminal });
+    log.info('Kiosk site set from the setup window', { from, to: site.code, cardTerminal });
     await restartAs(site.code, windows, container, { fromSetup: true });
     return true;
   });
@@ -139,7 +148,11 @@ export function registerKioskHandlers(windows: WindowManager, container: AppCont
   });
 }
 
-async function confirmSetup(site: SetupSite, windows: WindowManager): Promise<boolean> {
+async function confirmSetup(
+  site: SetupSite,
+  windows: WindowManager,
+  textOptions: Parameters<typeof setupConfirmText>[1],
+): Promise<boolean> {
   const options = {
     type: 'question' as const,
     title: '키오스크 지점 설정',
@@ -147,7 +160,7 @@ async function confirmSetup(site: SetupSite, windows: WindowManager): Promise<bo
     defaultId: 1,
     cancelId: 1,
     noLink: true,
-    ...setupConfirmText(site),
+    ...setupConfirmText(site, textOptions),
   };
   const parent = windows.getSetupWindow();
   const { response } = parent

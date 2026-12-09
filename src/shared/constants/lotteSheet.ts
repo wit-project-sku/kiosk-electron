@@ -14,10 +14,12 @@ export const LOTTE_SHEET_ID = '1ZKoNbnQAtmLaY8Hx5MT1jS8su0FPXKiu9lO7TnsFNOs';
 export const LOTTE_LOCALIZATION_RANGE = 'Localization_Lotte!A:L';
 
 /** 시설안내 · 화장실 rows, one tab per site. */
-export const LOTTE_FACILITY_TABS: Readonly<Record<'W012' | 'W013' | 'W014', string>> = {
+export const LOTTE_FACILITY_TABS: Readonly<Record<'W012' | 'W013' | 'W014' | 'W015', string>> = {
   W012: 'FacilityData_WorldMall',
   W013: 'FacilityData_Cheongnyangni',
   W014: 'FacilityData_StarCity',
+  /* 홍대입구 has no tab of its own yet: W014's, like the rest of its copied content (2026-12-07). */
+  W015: 'FacilityData_StarCity',
 };
 
 /** Content-cache key for this kiosk's facility rows. Payload: `{ rows: LotteFacility[] }`. */

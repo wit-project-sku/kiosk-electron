@@ -1,0 +1,71 @@
+/*
+ * The 롯데 left rail (LotteSideRail) — the HOME rail's place (LotteHome .rail, 홈-W012: x50, 홈 ·
+ * 뒤로 at y2163 under one piece of art, ♿ y2403, 음성 안내 y2523), so the four buttons do not move
+ * between the home and any other page (2026-12-03; the 화면정의서 had drawn them at x46 y2040).
+ * These are also the low layout's tops (Figma 6442:105429), so ♿ does not move the rail either.
+ * Positioned on the 2160 × 3840 artboard, so the parent must be the page's artboard-sized root.
+ */
+.nav {
+  position: absolute;
+  left: 50px;
+  top: 2163px;
+  width: 85px;
+  height: 205px;
+}
+
+.navImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.zone {
+  position: absolute;
+  left: 0;
+  width: 85px;
+  height: 85px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home { top: 0; }
+.back { top: 120px; }
+
+/* disabled — the rail half of the treatment LotteHeader gives 홈/뒤로. Dimmed and dead rather than
+   hidden, for the reason spelled out on LotteHeader's `navDisabled`. */
+.navOff { opacity: 0.3; }
+.navOff .zone { pointer-events: none; }
+
+.btn {
+  position: absolute;
+  left: 50px;
+  width: 85px;
+  height: 85px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn img {
+  display: block;
+  width: 85px;
+  height: 85px;
+  pointer-events: none;
+}
+
+.a11y { top: 2403px; }
+.voice { top: 2523px; }
+
+/* ♿ while the low layout is on, 음성 안내 while voice is on. */
+.on {
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(218, 41, 28, 0.35);
+}

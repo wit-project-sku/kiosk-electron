@@ -1,6 +1,13 @@
 import { createLogger } from '@main/core/logger';
 import { witteriaApiBase } from '@main/core/apiBase';
 import type {
+  LotteBuildingHotspots,
+  LotteFloorBuilding,
+  LotteFloorGuide,
+  LotteFloorLabel,
+  LotteFloorMap,
+  LotteFloorPin,
+  LotteFloorText,
   LotteMovie,
   LotteMovieShareSummary,
   LotteShowing,
@@ -9,14 +16,34 @@ import type {
   LotteStoryType,
 } from '@shared/types/lotte';
 import type { KioskService } from './KioskService';
+import type { RemoteImageCache } from './RemoteImageCache';
+import { normalizeShops } from './normalizeShop';
+import type { Attraction } from '@shared/types/attraction';
 
 const log = createLogger('lotte-service');
 /** Give up on a slow/offline network rather than hold a screen. */
 const REQUEST_TIMEOUT_MS = 8000;
 /** The server caches showtimes for a minute; asking more often only re-reads the same value. */
 const SHOWTIMES_MIN_REFETCH_MS = 60 * 1000;
-/** The kiosk numbers the 롯데 endpoints accept — anything else is a 400 (CINEMA4001 / STORY4002). */
-const LOTTE_KIOSKS = new Set([11, 12, 13]);
+/**
+ * The kiosk numbers the 롯데 endpoints accept — anything else is a 400 (CINEMA4001 / STORY4002 /
+ * LOTTEBUILDING4001). 12 월드몰 · 13 청량리 · 14 건대스타시티 since V224 (stage Swagger and calls,
+ * 2026-12-01; 11 is now 유산본부 and answers 400). 15 홍대입구 joined 2026-12-07 (stage calls).
+ */
+const LOTTE_KIOSKS = new Set([12, 13, 14, 15]);
+/** Floor plans change with a store's layout, not by the minute. */
+const FLOOR_GUIDE_MIN_REFETCH_MS = 30 * 60 * 1000;
+/** 핫스팟 are picked in the admin, not live — a few changes a day at most. */
+const BUILDINGS_MIN_REFETCH_MS = 10 * 60 * 1000;
+const FLOOR_BUILDINGS: readonly LotteFloorBuilding[] = [
+  'WORLD_MALL',
+  'LOTTE_TOWER',
+  'DEPT_JAMSIL',
+  'LOTTE_WORLD',
+  'DEPT_CHEONGNYANGNI',
+  'DEPT_KONDAE',
+  'CINEMA_HONGDAE',
+];
 
 interface ApiEnvelope {
   success?: boolean;
@@ -78,6 +105,94 @@ function normalizeStory(raw: unknown): LotteStory | null {
   };
 }
 
+const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+
+function normalizeText(raw: unknown): LotteFloorText {
+  const r = rec(raw);
+  const kr = r ? str(r['kr']) : '';
+  return { kr, en: (r ? str(r['en']) : '') || kr };
+}
+
+function normalizeBox(raw: unknown): LotteFloorLabel['box'] {
+  if (!Array.isArray(raw) || raw.length !== 4 || !raw.every((v) => typeof v === 'number')) return null;
+  const [l, t, r, b] = raw as [number, number, number, number];
+  return [l, t, r, b] as const;
+}
+
+function normalizeLabel(raw: unknown): LotteFloorLabel | null {
+  const r = rec(raw);
+  if (!r || !str(r['id'])) return null;
+  const name = normalizeText(r['name']);
+  return {
+    id: str(r['id']),
+    kind: str(r['kind']) || 'shop',
+    x: num(r['x']),
+    y: num(r['y']),
+    box: normalizeBox(r['box']),
+    size: num(r['size']),
+    zoomOnly: r['zoomOnly'] === true,
+    name,
+    krText: str(r['krText']) || name.kr,
+    shopNo: strOrNull(r['shopNo']),
+  };
+}
+
+function normalizePin(raw: unknown): LotteFloorPin | null {
+  const r = rec(raw);
+  if (!r) return null;
+  return {
+    category: strOrNull(r['category']),
+    type: str(r['type']),
+    number: numOrNull(r['number']),
+    x: num(r['x']),
+    y: num(r['y']),
+    size: numOrNull(r['size']),
+    labelId: strOrNull(r['labelId']),
+    shopNo: strOrNull(r['shopNo']),
+    name: normalizeText(r['name']),
+  };
+}
+
+function normalizeFloor(raw: unknown): LotteFloorMap | null {
+  const r = rec(raw);
+  if (!r || !str(r['floor']) || !str(r['mapUrl'])) return null;
+  const width = num(r['width']);
+  const height = num(r['height']);
+  if (width <= 0 || height <= 0) return null;
+  return {
+    floor: str(r['floor']),
+    mapUrl: str(r['mapUrl']),
+    width,
+    height,
+    labels: Array.isArray(r['labels'])
+      ? r['labels'].map(normalizeLabel).filter((l): l is LotteFloorLabel => l !== null)
+      : [],
+    pins: Array.isArray(r['pins'])
+      ? r['pins'].map(normalizePin).filter((p): p is LotteFloorPin => p !== null)
+      : [],
+  };
+}
+
+function normalizeGuide(raw: unknown): LotteFloorGuide | null {
+  const r = rec(raw);
+  const building = FLOOR_BUILDINGS.find((b) => b === r?.['building']);
+  if (!r || !building) return null;
+  const floors = Array.isArray(r['floors'])
+    ? r['floors'].map(normalizeFloor).filter((f): f is LotteFloorMap => f !== null)
+    : [];
+  return { building, floors };
+}
+
+/** One /api/lotte/buildings entry → its building code and 핫스팟 (the sights row shape). */
+function normalizeBuildingHotspots(raw: unknown): LotteBuildingHotspots | null {
+  const r = rec(raw);
+  const building = FLOOR_BUILDINGS.find((b) => b === r?.['building']);
+  if (!r || !building) return null;
+  const rows = Array.isArray(r['hotspots']) ? (r['hotspots'] as unknown[]) : [];
+  const { shops } = normalizeShops(rows, `lotte-buildings:${building}`);
+  return { building, hotspots: shops as Attraction[] };
+}
+
 /**
  * The 롯데-only kiosk endpoints. The shared content (shops, banners, backgrounds, subtitles …)
  * comes through the region-keyed services like every other kiosk; these three are keyed by the
@@ -95,8 +210,23 @@ export class LotteService {
   private stories: LotteStory[] | null = null;
   private storiesKiosk = 0;
   private summary: LotteMovieShareSummary | null = null;
+  private floorGuide: LotteFloorGuide[] | null = null;
+  private floorGuideAt = 0;
+  private floorGuideKiosk = 0;
+  private buildings: LotteBuildingHotspots[] | null = null;
+  private buildingsAt = 0;
+  private buildingsKiosk = 0;
+  private buildingsInflight: Promise<LotteBuildingHotspots[] | null> | null = null;
+  private floorGuideInflight: Promise<LotteFloorGuide[] | null> | null = null;
 
-  constructor(private readonly kiosk: Pick<KioskService, 'kioskNum'>) {}
+  /**
+   * @param floorMaps Mirrors the 층별안내 plans (SVG) onto disk so the screen works offline after
+   *   the first answer. Optional so tests and other venues need not build one.
+   */
+  constructor(
+    private readonly kiosk: Pick<KioskService, 'kioskNum'>,
+    private readonly floorMaps?: Pick<RemoteImageCache, 'localize' | 'warm'>,
+  ) {}
 
   /** This machine's 롯데 kiosk number, or null on any other venue (the endpoints would 400). */
   private lotteNum(): number | null {
@@ -157,6 +287,72 @@ export class LotteService {
     if (total === null) return this.summary;
     this.summary = { totalSharedCount: total };
     return this.summary;
+  }
+
+  /**
+   * 층별안내 — every building of this kiosk with its floor plans, maps rewritten to the local
+   * mirror once cached (the first answer may still carry the remote urls while it warms).
+   */
+  async getFloorGuide(): Promise<LotteFloorGuide[] | null> {
+    const n = this.lotteNum();
+    if (n === null) return null;
+    if (n !== this.floorGuideKiosk) {
+      this.floorGuide = null;
+      this.floorGuideKiosk = n;
+    }
+    if (this.floorGuide && Date.now() - this.floorGuideAt < FLOOR_GUIDE_MIN_REFETCH_MS) {
+      return this.localizeMaps(this.floorGuide);
+    }
+    this.floorGuideInflight ??= this.fetchFloorGuide(n).finally(() => {
+      this.floorGuideInflight = null;
+    });
+    const guide = await this.floorGuideInflight;
+    return guide ? this.localizeMaps(guide) : null;
+  }
+
+  private async fetchFloorGuide(n: number): Promise<LotteFloorGuide[] | null> {
+    const data = await this.get(`/api/lotte/floor-guide?kioskId=${n}`);
+    if (!Array.isArray(data)) return this.floorGuide;
+    this.floorGuide = data.map(normalizeGuide).filter((g): g is LotteFloorGuide => g !== null);
+    this.floorGuideAt = Date.now();
+    // Mirror the plans in the background; the next call hands out the local copies.
+    void this.floorMaps?.warm(this.floorGuide.flatMap((g) => g.floors.map((f) => f.mapUrl)));
+    return this.floorGuide;
+  }
+
+  /**
+   * 건물 상세's 지금 가장 인기있는 곳은? — each building of this kiosk with its 핫스팟 (sights rows,
+   * normalized like the shop catalogue). The last good answer stays when a refresh fails.
+   */
+  async getBuildings(): Promise<LotteBuildingHotspots[] | null> {
+    const n = this.lotteNum();
+    if (n === null) return null;
+    if (n !== this.buildingsKiosk) {
+      this.buildings = null;
+      this.buildingsKiosk = n;
+    }
+    if (this.buildings && Date.now() - this.buildingsAt < BUILDINGS_MIN_REFETCH_MS) return this.buildings;
+    this.buildingsInflight ??= this.fetchBuildings(n).finally(() => {
+      this.buildingsInflight = null;
+    });
+    return this.buildingsInflight;
+  }
+
+  private async fetchBuildings(n: number): Promise<LotteBuildingHotspots[] | null> {
+    const data = await this.get(`/api/lotte/buildings?kioskId=${n}`);
+    if (!Array.isArray(data)) return this.buildings;
+    this.buildings = data.map(normalizeBuildingHotspots).filter((b): b is LotteBuildingHotspots => b !== null);
+    this.buildingsAt = Date.now();
+    return this.buildings;
+  }
+
+  private localizeMaps(guide: LotteFloorGuide[]): LotteFloorGuide[] {
+    const maps = this.floorMaps;
+    if (!maps) return guide;
+    return guide.map((g) => ({
+      ...g,
+      floors: g.floors.map((f) => ({ ...f, mapUrl: maps.localize(f.mapUrl) })),
+    }));
   }
 
   /** GET the envelope's `data`, or undefined on any failure (logged). */

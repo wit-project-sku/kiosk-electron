@@ -454,7 +454,7 @@ export function JejuHanbokSelect({
   const rotating = useRotatingBanner();
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
-  const { icon, Header, photoTitle, banner: chromeBanner } = usePhotoChrome();
+  const { icon, Header, photoTitle, banner: chromeBanner, railOnStyle } = usePhotoChrome();
   /* 롯데 keeps the flat page colour: the drifting petals and trees are 제주's art. */
   const isLotte = getKioskLocation(useKioskStore((s) => s.config.kioskId)).layout === 'LOTTE';
   const banner = chromeBanner ?? rotating;
@@ -812,7 +812,7 @@ export function JejuHanbokSelect({
       .flatMap((name) => byCategory[name] ?? [])
       .filter((o) => Boolean(o.url) && !brokenCodes.has(o.code));
     return (
-      <div className={`${styles.root} ${lowReach ? styles.rootLowReach : ''}`} style={modeBarVars}>
+      <div className={`${styles.root} ${lowReach ? styles.rootLowReach : ''} ${isLotte ? styles.rootLotte : ''}`} style={modeBarVars}>
         {pageBg && <img src={pageBg} alt="" className={styles.bg} draggable={false} />}
       {icon('bg-page') && !isLotte && <JejuBgMotion />}
         {/* This page has no low-reach frame of its own — so ♿ gives it the mode
@@ -904,6 +904,7 @@ export function JejuHanbokSelect({
           <button
             type="button"
             className={styles.accessibility}
+            style={lowReach ? railOnStyle : undefined}
             onClick={toggleLowReach}
             aria-label="저상 화면"
             aria-pressed={lowReach}
@@ -923,6 +924,7 @@ export function JejuHanbokSelect({
         isThemeTab ? styles.rootTheme : '',
         lowReach ? styles.rootLowReach : '',
         lowReachTheme ? styles.rootLowReachTheme : '',
+        isLotte ? styles.rootLotte : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -1238,6 +1240,7 @@ export function JejuHanbokSelect({
         <button
           type="button"
           className={styles.accessibility}
+          style={lowReach ? railOnStyle : undefined}
           onClick={toggleLowReach}
           aria-label="저상 화면"
           aria-pressed={lowReach}

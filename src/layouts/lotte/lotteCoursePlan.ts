@@ -70,12 +70,14 @@ const SITE_HOURS: Record<string, { open: number; close: number }> = {
   W012: { open: 630, close: 1320 },
   W013: { open: 630, close: 1200 },
   W014: { open: 630, close: 1200 },
+  W015: { open: 630, close: 1200 }, // copied from W014 (2026-12-07)
 };
 /** Where the kiosk stands and where the cinema is. W014's cinema floor is not in the data yet. */
 const SITE_FLOORS: Record<string, { kiosk: string; cinema: string | null }> = {
   W012: { kiosk: '1F', cinema: '5F' },
   W013: { kiosk: '1F', cinema: '7F' },
   W014: { kiosk: '1F', cinema: null },
+  W015: { kiosk: '1F', cinema: null }, // copied from W014 (2026-12-07)
 };
 
 export const toMin = (hm: string): number => {

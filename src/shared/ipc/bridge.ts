@@ -60,6 +60,14 @@ import type { WeatherPlayKey } from '../config/weatherVideo';
 import type { KioskLocationCode } from '../config/kioskLocations';
 import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
+import type {
+  DonationGetRequest,
+  DonationPayRequest,
+  DonationPaymentOutcome,
+  DonationPhoto,
+  DonationSubmitRequest,
+  DonationSubmitResult,
+} from '../types/donation';
 import type { VideoEntry, VideoFilesBySet } from '../types/subtitle';
 import type { Shop } from '../types/shop';
 import type { Attraction } from '../types/attraction';
@@ -75,7 +83,13 @@ import type {
   EventsRecommendQuery,
 } from '../types/events';
 import type { ExpresswayTrafficSnapshot } from '../types/traffic';
-import type { LotteMovieShareSummary, LotteShowtimes, LotteStory } from '../types/lotte';
+import type {
+  LotteBuildingHotspots,
+  LotteFloorGuide,
+  LotteMovieShareSummary,
+  LotteShowtimes,
+  LotteStory,
+} from '../types/lotte';
 
 /** Unsubscribe handle returned by every event subscription. */
 export type Unsubscribe = () => void;
@@ -266,8 +280,12 @@ export interface KioskBridge {
      *  location. On success the process exits, so this never resolves. */
     switchLocation(kioskId: KioskLocationCode): Promise<Result<boolean>>;
     /** 지점 설정: asks to confirm, then makes this PC `kioskId` and restarts (a packaged build
-     *  never resolves then). `false` = the person chose not to change it. */
-    applySetup(kioskId: SetupSiteCode): Promise<Result<boolean>>;
+     *  never resolves then). `false` = the person chose not to change it.
+     *  `cardTerminal`: the 카드 결제 단말기 switch — dev mode, office PCs only. */
+    applySetup(
+      kioskId: SetupSiteCode,
+      options?: { cardTerminal?: boolean },
+    ): Promise<Result<boolean>>;
     /** 지점 설정 with the app off: start the kiosk as it is (a packaged build restarts). */
     launchFromSetup(): Promise<Result<boolean>>;
   };
@@ -359,6 +377,23 @@ export interface KioskBridge {
     getShowtimes(): Promise<Result<LotteShowtimes | null>>;
     getStories(): Promise<Result<LotteStory[] | null>>;
     getMovieShareSummary(): Promise<Result<LotteMovieShareSummary | null>>;
+    /** 층별안내 plans, maps served from the local cache once mirrored. */
+    getFloorGuide(): Promise<Result<LotteFloorGuide[] | null>>;
+    /** Each building's 핫스팟 (건물 상세's 지금 가장 인기있는 곳은?). */
+    getBuildings(): Promise<Result<LotteBuildingHotspots[] | null>>;
+  };
+  /** 기부 — the admin-be donation API, called from main (the screens never fetch). */
+  donations: {
+    /** A read on the allow list (campaigns · schools · payment history · outfits). */
+    get(request: DonationGetRequest): Promise<Result<unknown>>;
+    /** Save the donation after payment (data + optional photo); kept and re-sent at night if the server is unreachable. */
+    submit(request: DonationSubmitRequest): Promise<Result<DonationSubmitResult>>;
+    /** Upload a photo for the phone QR; resolves to an absolute URL. */
+    uploadPhoto(photo: DonationPhoto): Promise<Result<string>>;
+    /** Card payment on the terminal (local payment agent, up to 180 s). Declines come back as an outcome. */
+    pay(request: DonationPayRequest): Promise<Result<DonationPaymentOutcome>>;
+    /** Cancel the payment the terminal is waiting on. */
+    cancelPending(merchantUid: string): Promise<Result<DonationPaymentOutcome>>;
   };
   /**
    * Local display-scaling controls for the operator window. These act on the

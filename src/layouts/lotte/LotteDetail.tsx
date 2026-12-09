@@ -4,16 +4,25 @@
  *
  * Beside the facts, the QR every venue's 상세 has: the shop's Naver link (lotteShopLink — a Naver
  * Map search when the server has none) and, when the shop has one, its homepage.
+ *
+ * A photo opens the shared lightbox on itself (swipe · pinch), as on 제주's 상세
+ * (JejuSpotDetailCard); the no-image fillers do not.
+ *
+ * 롯데 시설안내's 상세 (롯데시네마 홍대점(화장실) 100:419 ~ 100:1597, 2026-12-07) is the 인사동 도와줘's:
+ * the real photos only (no row without one), the facts it has, the introduction — no QR and no tags.
+ * Its line under the title is the list's.
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { screenTitle } from '@renderer/lib/i18n';
 import type { Lang } from '@renderer/lib/i18n';
+import { ImageLightbox } from '../components/ImageLightbox';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteQr } from './LotteQr';
+import { listSubtitle } from './LotteListScreen';
 import { lotteTitle, tc } from './lotteCopy';
 import { lt } from './lotteText';
 import { useVoiceIntro } from '../jeju/voice/intro';
@@ -34,6 +43,8 @@ const HOMEPAGE_QR: Text = {
 const isUrl = (v: string | undefined): v is string => !!v && /^https?:\/\//i.test(v);
 
 const VOICE_ABOUT = ['lotte.about.detail'] as const;
+/** 시설 상세 has no QR, so not the 매장 상세's line (lotte.spot.detail) that points at one. */
+const VOICE_HELP = ['lotte.help.detail'] as const;
 
 export function LotteDetail({ controller }: { controller: KioskController }): JSX.Element {
   const item = useDetailStore((s) => s.item);
@@ -43,8 +54,10 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
   useEffect(() => {
     if (from) void window.api.kiosk.setScreen(`${from}_detail`);
   }, [from]);
-  // 매장 상세 is the route's own intro (lotteVoice); 여기는 롯데's 시설 상세 has its own line.
-  useVoiceIntro(from === 'about' ? VOICE_ABOUT : null);
+  // 매장 상세 is the route's own intro (lotteVoice); 여기는 롯데's and 시설안내's 상세 have their own lines.
+  useVoiceIntro(from === 'about' ? VOICE_ABOUT : from === 'help' ? VOICE_HELP : null);
+  /** The photo the lightbox is open on (an index into the real photos), or null. */
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   if (!item) {
     return (
@@ -57,7 +70,11 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
   }
 
   const noImage = lotteIconUrl('noimage') ?? '';
-  const photos = Array.from({ length: PHOTO_SLOTS }, (_, i) => item.photos[i] ?? noImage);
+  /* Real photos drive the lightbox and the tap targets; the row is padded to its four slots
+     (a 시설 shows its own photos only). */
+  const facility = item.from === 'help';
+  const realPhotos = item.photos.filter(Boolean).slice(0, PHOTO_SLOTS);
+  const photos = facility ? realPhotos : Array.from({ length: PHOTO_SLOTS }, (_, i) => realPhotos[i] ?? noImage);
   /* Icon rows; the sheet's Floor / Open&closeTime / Tel name each icon for a screen reader. */
   const rows: ReadonlyArray<readonly [string, string, string]> = (
     [
@@ -71,7 +88,7 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
     <LottePageFrame
       controller={controller}
       title={`${lotteTitle(item.title, lang)} > ${screenTitle('상세', lang)}`}
-      subtitle={tc('Detail_Subtitle', lang)}
+      subtitle={facility ? listSubtitle('help', lang, controller.kioskId) : tc('Detail_Subtitle', lang)}
       bannerFallback="banner-detail"
       onBack={goBack}
     >
@@ -80,11 +97,22 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
           <h2 className={c.detailTitle}>{item.name}</h2>
           {item.category && <span className={c.detailTag}>{item.category}</span>}
         </div>
+        {photos.length > 0 && (
         <div className={c.detailPhotos}>
           {photos.map((src, i) => (
-            <img key={`${src}${i}`} src={src} alt="" draggable={false} />
+            <button
+              key={`${src}${i}`}
+              type="button"
+              className={c.detailPhoto}
+              onClick={realPhotos[i] ? () => setLightboxIndex(i) : undefined}
+              disabled={!realPhotos[i]}
+              aria-label={`사진 ${i + 1}`}
+            >
+              <img src={src} alt="" draggable={false} />
+            </button>
           ))}
         </div>
+        )}
         <div className={c.detailInfo}>
           <div className={c.detailFacts}>
             {rows.map(([icon, v, label]) => (
@@ -94,7 +122,7 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
               </div>
             ))}
           </div>
-          {(isUrl(item.homepageUrl) || isUrl(item.blogReviews)) && (
+          {!facility && (isUrl(item.homepageUrl) || isUrl(item.blogReviews)) && (
             <div className={c.detailQrs}>
               {isUrl(item.homepageUrl) && (
                 <div className={c.detailQr}>
@@ -112,8 +140,16 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
           )}
         </div>
         {item.description && <p className={c.detailText}>{item.description}</p>}
-        {item.tags && <p className={c.detailTags}>{item.tags}</p>}
+        {item.tags && !facility && <p className={c.detailTags}>{item.tags}</p>}
       </div>
+      {lightboxIndex !== null && (
+        <ImageLightbox
+          images={realPhotos}
+          initialIndex={lightboxIndex}
+          accent="#DA291C"
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
     </LottePageFrame>
   );
 }

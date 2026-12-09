@@ -112,6 +112,14 @@ export const isBetaBuild = (): boolean =>
   packagedBuildChannel() === 'beta' || resolveUpdateChannel() !== 'latest';
 
 /**
+ * The BETA channel itself (dev branch → release-beta), not the other
+ * non-production lanes isBetaBuild also covers (kdh). Picks the 위드마켓 dev
+ * store (webEmbeds marketUrlFor).
+ */
+export const isBetaChannel = (): boolean =>
+  packagedBuildChannel() === 'beta' || resolveUpdateChannel() === 'beta';
+
+/**
  * Point this process at its own state directory, and tell Windows which app it
  * is. Call ONCE, first thing in the main entry point — see the ordering note.
  *

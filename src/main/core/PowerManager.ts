@@ -32,7 +32,8 @@ import { promisify } from 'node:util';
 import { app } from 'electron';
 import { createLogger } from './logger';
 import { isBetaBuild } from './appIdentity';
-import { describePlan, type PowerPlan } from './powerSchedule';
+import { witteriaApiBase } from './apiBase';
+import { describePlan, skipsPowerProvisioning, type PowerPlan } from './powerSchedule';
 import { resolveUpdateChannel } from '../updater/updateChannel';
 
 const exec = promisify(execFile);
@@ -423,6 +424,14 @@ export async function setupKioskPower(kioskId?: string, plan?: PowerPlan | null)
   }
   if (!app.isPackaged) {
     log.debug('Kiosk power management skipped (development build)');
+    return;
+  }
+  // Stage server = test/office PC: no reboot, no 종료·시작, no auto-start. Remove
+  // what an earlier launch (or a production-server run) of THIS build registered;
+  // teardownKioskPower only ever touches this channel's own names.
+  if (skipsPowerProvisioning(witteriaApiBase())) {
+    await teardownKioskPower();
+    log.info('Kiosk power management skipped (stage server); own tasks and auto-start removed');
     return;
   }
   configureAutoStart();

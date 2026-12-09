@@ -33,6 +33,7 @@ import { registerVideoHandlers } from './handlers/video.handlers';
 import { registerEventsHandlers } from './handlers/events.handlers';
 import { registerTrafficHandlers } from './handlers/traffic.handlers';
 import { registerLotteHandlers } from './handlers/lotte.handlers';
+import { registerDonationHandlers } from './handlers/donations.handlers';
 import { registerUpdateHandlers } from './handlers/update.handlers';
 import { registerFootfallHandlers } from './handlers/footfall.handlers';
 import { registerAutoShotHandlers } from './handlers/autoShot.handlers';
@@ -77,6 +78,7 @@ export function registerIpcHandlers(container: AppContainer, windows: WindowMana
   registerEventsHandlers(container);
   registerTrafficHandlers(container);
   registerLotteHandlers(container);
+  registerDonationHandlers(container);
   registerUpdateHandlers(container);
   registerFootfallHandlers(container);
   registerAutoShotHandlers(container);

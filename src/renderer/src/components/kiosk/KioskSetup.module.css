@@ -89,6 +89,23 @@
   white-space: nowrap;
 }
 
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.option input {
+  margin: 3px 0 0;
+}
+
+.hint {
+  display: block;
+  color: #5f5f5f;
+  font-size: 12px;
+}
+
 .warn {
   margin: 0;
   color: #b3261e;

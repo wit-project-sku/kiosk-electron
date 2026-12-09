@@ -8,7 +8,7 @@
  * The shared flows are already wired and need no Jeju-specific code:
  *  - PhotoWorkflow (한복/사진) — themed via CSS vars, see PHOTO_THEME below and
  *    photoChrome.tsx for the per-layout header/icon resolution.
- *  - DonationWebScreen (기부) — W008 has hasDonation; URL via donationUrl(kioskId).
+ *  - DonationView (기부) — W008 has hasDonation; native screens or the web app (DONATION_NATIVE).
  */
 import { useCallback, useState, type CSSProperties } from 'react';
 import type { KioskScreenId } from '@shared/types/kiosk';
@@ -17,12 +17,12 @@ import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { useFlightSync } from '@renderer/hooks/useFlightSync';
 import { useSailingSync } from '@renderer/hooks/useSailingSync';
 import { useExchangeSync } from '@renderer/hooks/useExchangeSync';
-import { WEB_EMBED_URLS, donationUrl } from '@shared/constants/webEmbeds';
+import { WEB_EMBED_URLS } from '@shared/constants/webEmbeds';
 import { DONATION_COMING_SOON } from '@shared/config/donation';
 import { useHasDonationTile } from '@renderer/lib/buttonLayout';
 import type { UiTextKey } from '@renderer/lib/uiText';
 import { KioskArtboard } from '../components/KioskScreenImage';
-import { DonationWebScreen } from '../components/DonationWebScreen';
+import { DonationView } from '../components/DonationView';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { JejuAiSearch } from './JejuAiSearch';
 import { JejuAiResult } from './JejuAiResult';
@@ -388,7 +388,7 @@ export function JejuKiosk(): JSX.Element {
                     }
               }
             >
-              <DonationWebScreen url={donationUrl(controller.kioskId)} controller={controller} />
+              <DonationView controller={controller} active={active} />
             </div>
           );
         })()}

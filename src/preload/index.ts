@@ -209,7 +209,8 @@ const api: KioskBridge = {
       invoke(IpcChannels.KioskSetScreen, { screen, buttonId: buttonId ?? null }),
     playWeatherVideo: (key) => invoke(IpcChannels.KioskPlayWeatherVideo, { key }),
     switchLocation: (kioskId) => invoke(IpcChannels.KioskSwitchLocation, { kioskId }),
-    applySetup: (kioskId) => invoke(IpcChannels.KioskSetupApply, { kioskId }),
+    applySetup: (kioskId, options) =>
+      invoke(IpcChannels.KioskSetupApply, { kioskId, ...options }),
     launchFromSetup: () => invoke(IpcChannels.KioskSetupLaunch),
   },
   shops: {
@@ -262,6 +263,15 @@ const api: KioskBridge = {
     getShowtimes: () => invoke(IpcChannels.LotteShowtimesGet),
     getStories: () => invoke(IpcChannels.LotteStoriesGet),
     getMovieShareSummary: () => invoke(IpcChannels.LotteMovieShareSummaryGet),
+    getFloorGuide: () => invoke(IpcChannels.LotteFloorGuideGet),
+    getBuildings: () => invoke(IpcChannels.LotteBuildingsGet),
+  },
+  donations: {
+    get: (request) => invoke(IpcChannels.DonationsGet, request),
+    submit: (request) => invoke(IpcChannels.DonationsSubmit, request),
+    uploadPhoto: (photo) => invoke(IpcChannels.DonationsUploadPhoto, photo),
+    pay: (request) => invoke(IpcChannels.DonationsPay, request),
+    cancelPending: (merchantUid) => invoke(IpcChannels.DonationsCancelPending, { merchantUid }),
   },
   view: {
     bounds: ZOOM_BOUNDS,

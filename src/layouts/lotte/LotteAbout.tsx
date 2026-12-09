@@ -38,7 +38,7 @@ import { LotteTabRow } from './LotteTabRow';
 import { shopDetail } from './lotteDetailItem';
 import { lotteAbout, lotteSite, type AboutTab } from './lotteSample';
 import { hasLt, lt } from './lotteText';
-import { slot, tc, tcRow } from './lotteCopy';
+import { COPY, siteHours, slot, tc, tcRow } from './lotteCopy';
 import { useVoiceIntro } from '../jeju/voice/intro';
 import c from './lotteContent.module.css';
 import s from './LotteAbout.module.css';
@@ -101,6 +101,15 @@ function historySteps(kioskId: KioskId, lang: Lang): Array<{ when: string; what:
     out.push(m ? { when: m[1]!, what: m[2]! } : { when: '', what: row });
   }
   return out;
+}
+
+/**
+ * A list card with no photo: the 상세's no-image picture (LotteDetail), drawn whole — see
+ * .noImageSlot. The '사진 자리' words stand in only if the picture itself is missing.
+ */
+function NoImage({ lang }: { lang: Lang }): JSX.Element {
+  const src = lotteIconUrl('noimage');
+  return src ? <img className={c.noImage} src={src} alt="" draggable={false} /> : <>{slot('사진 자리', lang)}</>;
 }
 
 /** 음성 안내 per tab (the 롯데 sheet's Text-to-speech_Script). */
@@ -227,8 +236,8 @@ export function LotteAbout({ controller }: { controller: KioskController }): JSX
             <div className={c.grid3}>
               {facilities.map((p) => (
                 <button key={p.key} type="button" className={c.card} onClick={() => open(p)}>
-                  <span className={`${c.cardThumb} ${c.cardThumbSmall}`}>
-                    {p.photo ? <img src={p.photo} alt="" draggable={false} /> : slot('사진 자리', lang)}
+                  <span className={`${c.cardThumb} ${c.cardThumbSmall} ${p.photo ? '' : c.noImageSlot}`}>
+                    {p.photo ? <img src={p.photo} alt="" draggable={false} /> : <NoImage lang={lang} />}
                   </span>
                   <span className={c.cardBody}>
                     <span className={c.cardName}>{p.name}</span>
@@ -261,8 +270,8 @@ export function LotteAbout({ controller }: { controller: KioskController }): JSX
             <div className={s.cards}>
               {nearby.map((p) => (
                 <button key={p.key} type="button" className={s.card} onClick={() => open(p)}>
-                  <span className={s.cardPhoto}>
-                    {p.photo ? <img src={p.photo} alt="" draggable={false} /> : slot('사진 자리', lang)}
+                  <span className={`${s.cardPhoto} ${p.photo ? '' : c.noImageSlot}`}>
+                    {p.photo ? <img src={p.photo} alt="" draggable={false} /> : <NoImage lang={lang} />}
                   </span>
                   <span className={s.cardName}>{p.name}</span>
                   <p className={`${s.text} ${s.cardText}`}>{p.line}</p>
@@ -315,7 +324,7 @@ function SightsPanel({
   const usageInfo = hasLt('Here_Usage_Info', kioskId)
     ? lt('Here_Usage_Info', lang, '', kioskId)
     : hours
-      ? `${lt('Hotspot_Hours', lang, '영업시간')} ${hours}`
+      ? `${lt('Hotspot_Hours', lang, '영업시간')} ${siteHours(hours, lang)}`
       : '';
   const chevron = lotteIconUrl('ico-history-chevron');
   /*
@@ -353,7 +362,7 @@ function SightsPanel({
           </div>
           {about && (
             <div className={s.intro} data-voice-more>
-              <span className={s.heading}>{lt('Here_About_Title', lang, '롯데 소개', kioskId)}</span>
+              <span className={s.heading}>{lt('Here_About_Title', lang, COPY.Here_About_Title, kioskId)}</span>
               <p className={`${s.text} ${s.introText}`}>{about}</p>
             </div>
           )}
@@ -361,17 +370,25 @@ function SightsPanel({
 
         {steps.length > 0 && (
           <div className={s.section} data-voice-more>
-            <span className={s.heading}>{lt('Here_History_Title', lang, '롯데의 역사 흐름', kioskId)}</span>
-            <div className={s.history}>
+            <span className={s.heading}>{lt('Here_History_Title', lang, COPY.Here_History_Title, kioskId)}</span>
+            {/*
+              A grid: steps in the odd columns, chevrons in the even ones. Each step's icon /
+              year / line sit in rows 1 / 2 / 3, and the chevrons in row 2 — level with the
+              step titles whatever the font or the line's length.
+            */}
+            <div
+              className={s.history}
+              style={{ gridTemplateColumns: steps.map(() => 'minmax(0, 1fr)').join(' auto ') }}
+            >
               {steps.flatMap((st, i) => [
                 ...(i > 0
                   ? [
-                      <span key={`c${i}`} className={s.chevron} aria-hidden>
+                      <span key={`c${i}`} className={s.chevron} style={{ gridColumn: 2 * i }} aria-hidden>
                         {chevron && <img src={chevron} alt="" width={38} height={22} draggable={false} />}
                       </span>,
                     ]
                   : []),
-                <div key={`s${i}`} className={s.step}>
+                <div key={`s${i}`} className={s.step} style={{ ['--col' as string]: 2 * i + 1 }}>
                   <span className={s.stepIcon} aria-hidden>
                     {STEP_ICONS[i % STEP_ICONS.length]}
                   </span>
@@ -385,13 +402,13 @@ function SightsPanel({
 
         {facilityInfo && (
           <div className={s.section}>
-            <span className={s.heading}>{lt('Here_Facility_Title', lang, '시설 안내', kioskId)}</span>
+            <span className={s.heading}>{lt('Here_Facility_Title', lang, COPY.Here_Facility_Title, kioskId)}</span>
             <p className={s.text}>{facilityInfo}</p>
           </div>
         )}
         {usageInfo && (
           <div className={s.section}>
-            <span className={s.heading}>{lt('Here_Usage_Title', lang, '이용 안내', kioskId)}</span>
+            <span className={s.heading}>{lt('Here_Usage_Title', lang, COPY.Here_Usage_Title, kioskId)}</span>
             <p className={s.text}>{usageInfo}</p>
           </div>
         )}

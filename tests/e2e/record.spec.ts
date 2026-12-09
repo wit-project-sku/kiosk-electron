@@ -32,4 +32,22 @@ test.describe('record fixtures', () => {
       }
     });
   }
+
+  // 기부 (DONATION_NATIVE): the screens ask for data only once opened, so walk the
+  // school journey the donation e2e takes — list, one school's detail, the wall.
+  test('record donation W003', async () => {
+    const kiosk = await launchKiosk({ site: 'W003', apiBase: api.url });
+    try {
+      const { main } = kiosk;
+      await main.getByRole('button', { name: /^기부/ }).locator('visible=true').first().click();
+      await main.locator('.donation-root .entry-card, .donation-root button').first().waitFor();
+      await main.getByRole('button', { name: /교복/ }).locator('visible=true').first().click();
+      await main.locator('.school-chip').first().waitFor({ timeout: 30_000 });
+      await waitForQuiet(api, 3_000, 30_000);
+      await main.locator('.school-chip').first().click();
+      await waitForQuiet(api, 3_000, 30_000);
+    } finally {
+      await kiosk.close();
+    }
+  });
 });

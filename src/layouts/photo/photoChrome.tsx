@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
 import {
   getKioskLocation,
   isInsadongLayout,
@@ -7,6 +7,7 @@ import {
   usesGestureCapture,
 } from '@shared/config/kioskLocations';
 import { useKioskStore } from '@renderer/store/kioskStore';
+import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { iconUrl } from '@renderer/assets/icons/insadong';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
@@ -55,6 +56,8 @@ export interface PhotoChrome {
   isKada: boolean;
   /** Icon resolver for the active location (falls back to insadong). */
   icon: (name: string) => string | undefined;
+  /** Mark for a pressed rail toggle whose art has no 'on' twin (롯데: its rail's red ring). */
+  railOnStyle: CSSProperties | undefined;
   /** Location-correct content header (OSAEK MARKET / INSADONG / HWASEONG SA). */
   Header: ComponentType<PhotoHeaderProps>;
   /** Title for the outfit/capture page — Figma differs per location. */
@@ -125,6 +128,9 @@ const JEJU_PHOTO_ICON_ALIASES: Record<string, string> = {
   'back-arrow': 'hdr-back',
 };
 
+/** The 롯데 rail's 'on' mark (LotteSideRail.module.css `.on`). */
+const LOTTE_RAIL_ON: CSSProperties = { borderRadius: '50%', boxShadow: '0 0 0 6px rgba(218, 41, 28, 0.35)' };
+
 export function usePhotoChrome(): PhotoChrome {
   const kioskId = useKioskStore((s) => s.config.kioskId);
   const layout = getKioskLocation(kioskId).layout;
@@ -133,6 +139,9 @@ export function usePhotoChrome(): PhotoChrome {
   const isJeju = isJejuLayout(layout);
   const isKada = isKadaLayout(layout);
   const isInsadong = isInsadongLayout(layout);
+  /* 롯데's promo, as its home draws it (LotteHome `promo`): the server's banners for this region,
+     else the bundled stand-in. Asked on every layout — a hook cannot be conditional — and used on 롯데's. */
+  const lottePromo = useRotatingBanner(lotteIconUrl('banner-page'));
   const isLotte = layout === 'LOTTE';
 
   const icon = isOsan
@@ -142,9 +151,10 @@ export function usePhotoChrome(): PhotoChrome {
       ? (name: string) => hwaseongIconUrl(name) ?? iconUrl(name)
       : isJeju || isLotte
         ? (name: string) =>
-            // 롯데 has no ♿ mode yet, so the toggle's art resolves to nothing and is not drawn.
+            // 롯데 draws ♿ on every page (기획 2026-12-03), in its own rail's art — one image for
+            // on and off, marked by `railOnStyle` while on.
             isLotte && name.startsWith('ico-accessibility')
-              ? undefined
+              ? lotteIconUrl('rail-a11y')
               : ((isLotte ? lotteIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) : undefined) ??
                 jejuIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) ??
                 iconUrl(name))
@@ -192,6 +202,7 @@ export function usePhotoChrome(): PhotoChrome {
     // The jump game stays off the wait screen. 틀린그림찾기 is the only game shown.
     motionGames: false,
     icon,
+    railOnStyle: isLotte ? LOTTE_RAIL_ON : undefined,
     Header,
     // KADA's audience reads English and Vietnamese, not Korean — this string is
     // drawn straight into the photo header, so it is the one place the shared
@@ -201,13 +212,16 @@ export function usePhotoChrome(): PhotoChrome {
     // It doubles as the one string here that must never be Korean: KADA has no
     // Localization sheet, so a t() lookup would fall back to it.
     photoTitle: isKada ? 'KADA' : 'AR 한복체험',
-    banner: isKada || isLotte
+    banner: isKada
       ? // No promo banner at this venue, and '' is the only way to SAY that:
         // consumers resolve `chromeBanner ?? rotating`, so undefined would fall
         // back to insadong's rotating set — 인사동 shop advertising on a Hanoi
         // kiosk. '' is non-nullish so it wins the ??, and every render site
         // guards with `{banner && …}`, so nothing is drawn.
         ''
+      : isLotte
+        ? // The home's promo (2026-12-08), never insadong's set: '' when there is none.
+          (lottePromo ?? '')
       : isOsan
         ? osanIconUrl('banner')
         : isHwaseong

@@ -14,11 +14,12 @@ import { optimizer } from '@electron-toolkit/utils';
 import { APP_NAME } from '@shared/constants';
 import { IpcEvents } from '@shared/ipc/channels';
 import { SETUP_ARG } from '@shared/config/kioskSetup';
+import { getKioskLocation } from '@shared/config/kioskLocations';
 import { initLogger, createLogger } from './core/logger';
 import { loadEnvFile } from './core/env';
 import { enforceSingleInstance, suppressEmbedAuthDialog } from './core/security';
-import { applyAppIdentity, appDisplayName } from './core/appIdentity';
-import { applyE2EUserData } from './core/e2e';
+import { applyAppIdentity, appDisplayName, isBetaBuild } from './core/appIdentity';
+import { applyE2EUserData, e2eSkipsPaymentAgent } from './core/e2e';
 import { MEDIA_SCHEME_PRIVILEGES, registerMediaProtocol } from './core/mediaProtocol';
 import {
   APP_RESOURCE_SCHEME_PRIVILEGES,
@@ -26,6 +27,7 @@ import {
 } from './core/appResourceProtocol';
 import { PowerScheduleSync } from './core/PowerScheduleSync';
 import { PaymentAgentManager } from './core/PaymentAgentManager';
+import { paymentTerminalIdFor } from './core/paymentTerminals';
 import { database } from './database/Database';
 import { appPaths } from './core/paths';
 import { kioskConfigStore } from './core/KioskConfigStore';
@@ -260,16 +262,37 @@ async function bootstrap(): Promise<void> {
   container.exchange.start();
   container.subtitles.start();
 
-  // Launch the embedded payment agent ONLY on kiosks with a physical card
-  // terminal (hasCardTerminal — W003 남인사마당 / W004 오색시장 / W005 화성휴게소).
-  // Runs as an isolated child process; best-effort.
-  //
-  // DISABLED: the kiosks run an external Node payment agent on the same
-  // 127.0.0.1:8080, and a second embedded one would fight it for the port.
-  // Re-enable by restoring the call below.
-  // if (getKioskLocation(container.kiosk.getConfig().kioskId).hasCardTerminal) {
-  //   paymentAgent.start();
-  // }
+  // Launch the embedded payment agent ONLY on machines with a physical card
+  // terminal. Decided by the machine's OWN identity, not a preview site: a
+  // stage/venue machine previewing another site has its own terminal (or none),
+  // and the office test rig opts in with testRigPayment. Runs as an isolated
+  // child process; best-effort. Where the old pm2 agent still holds 8080 it
+  // stands by and takes over once pm2 is removed (see PaymentAgentManager).
+  if (!setupOnly && !e2eSkipsPaymentAgent()) {
+    const kioskConfig = container.kiosk.getConfig();
+    const ownSite = kioskConfig.identityKioskId ?? kioskConfig.kioskId;
+    const hasTerminal = kioskConfig.testRig
+      ? kioskConfig.testRigPayment === true
+      : getKioskLocation(ownSite).hasCardTerminal;
+    // Terminal ID: this site's entry in PAYMENT_TERMINAL_IDS (core/paymentTerminals),
+    // or on a BETA build the shared test terminal; a kiosk-config.json override
+    // on this one machine wins over both.
+    if (!hasTerminal && kioskConfig.testRig) {
+      // Was silent until 2026-12-08, when a beta kiosk saved as W006 lost every payment.
+      log.warn(
+        'Payment agent not started: office PC without its card terminal switched on ' +
+          '(지점 설정 → 카드 결제 단말기 사용, dev mode; kiosk-config.json testRigPayment)',
+        { site: ownSite },
+      );
+    }
+    if (hasTerminal) {
+      const beta = isBetaBuild();
+      paymentAgent.start(() => {
+        const local = kioskConfigStore.paymentTerminal();
+        return { ...local, terminalId: local.terminalId ?? paymentTerminalIdFor(ownSite, { beta }) };
+      });
+    }
+  }
 
   // Background auto-update (electron-updater + GitHub Releases). Packaged builds
   // only. Production checks on a weekly maintenance window (UPDATE_DAY/UPDATE_TIME,
@@ -284,6 +307,9 @@ async function bootstrap(): Promise<void> {
   // `photo:reset`, so a customer who walks away mid-flow would otherwise leave
   // the phase non-idle forever and defer the install indefinitely.
   container.updater.setBusyCheck(() => {
+    // A card payment in flight on the terminal: a restart would kill the agent
+    // mid-transaction (card charged, result never reported back to the site).
+    if (paymentAgent.isBusy()) return true;
     const { phase } = container.photoWorkflow.getState();
     return phase === 'countdown' || phase === 'generating';
   });

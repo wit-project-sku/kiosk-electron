@@ -4,8 +4,10 @@ import {
   getKioskLayout,
   getKioskLocation,
   getKioskRegion,
+  getKioskTitle,
   isJejuLayout,
   usesGestureCapture,
+  usesHeightMeasurement,
 } from '@shared/config/kioskLocations';
 
 /**
@@ -27,6 +29,7 @@ const EXPECTED = {
   W012: { layout: 'LOTTE', region: 'LOTTE_WORLD_MALL', hasCardTerminal: true },
   W013: { layout: 'LOTTE', region: 'LOTTE_CHEONGNYANGNI', hasCardTerminal: true },
   W014: { layout: 'LOTTE', region: 'LOTTE_STARCITY', hasCardTerminal: true },
+  W015: { layout: 'LOTTE', region: 'LOTTE_HONGDAE', hasCardTerminal: true },
   W202: { layout: 'KADA', region: null, hasCardTerminal: false },
 } as const;
 
@@ -76,5 +79,34 @@ describe('usesGestureCapture', () => {
     for (const layout of ['INSADONG', 'NAM_INSADONG', 'OSAN', 'HWASEONG', 'KADA'] as const) {
       expect(usesGestureCapture(layout), layout).toBe(false);
     }
+  });
+});
+
+describe('usesHeightMeasurement', () => {
+  it('runs the ZED on 제주 and 롯데 kiosks only', () => {
+    const zed = Object.values(KIOSK_LOCATIONS)
+      .filter((l) => usesHeightMeasurement(l.layout))
+      .map((l) => l.code)
+      .sort();
+    expect(zed).toEqual(['W008', 'W009', 'W011', 'W012', 'W013', 'W014', 'W015']);
+  });
+
+  it('never measures where the palm gate is off (no still window to sample)', () => {
+    for (const l of Object.values(KIOSK_LOCATIONS)) {
+      if (usesHeightMeasurement(l.layout)) expect(usesGestureCapture(l.layout), l.code).toBe(true);
+    }
+  });
+});
+
+describe('getKioskTitle', () => {
+  it.each([
+    ['W001', 'INSADONG'],
+    ['W003', 'INSADONG'],
+    ['W004', 'OSAEK MARKET'],
+    ['W005', 'HWASEONG S/A'],
+    ['W008', 'JEJU'],
+    ['W011', 'JEJU'],
+  ])('%s → %s (matches the layout header)', (id, title) => {
+    expect(getKioskTitle(id)).toBe(title);
   });
 });
