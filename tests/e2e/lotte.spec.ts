@@ -70,7 +70,7 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     for (const label of ['(준비중)', '롯데 시설안내', '숙박안내', '제주큐랑']) {
       await expect(main.getByText(label, { exact: true })).toHaveCount(0);
     }
-    // Building_Btn_*@W011 rows of the 롯데 sheet — W012 draws them as tiles with a '건물 안내' line
+    // Building_Btn_*@W012 rows of the 롯데 sheet — W012 draws them as tiles with a '건물 안내' line
     // (홈-W011 8869:21862); the '›' pills are the department stores' and ♿'s.
     for (const b of ['롯데월드', '롯데백화점 잠실점', '롯데월드타워', '롯데월드몰']) {
       await expect(main.getByRole('button', { name: `${b} 건물 안내`, exact: true })).toBeVisible();
@@ -199,7 +199,7 @@ test('a department store lists its own shops and its own facilities', async () =
     await shot(main, 'w012-home');
     // 청량리 GUI (2026-12-01): the one 건물 단추 over the building art opens the 상세, and its
     // 롯데백화점 button the 소개 page.
-    await main.getByRole('button', { name: /청량리점/ } /* Building_Btn@W012 */).click();
+    await main.getByRole('button', { name: /청량리점/ } /* Building_Btn@W013 */).click();
     await expect(main.getByText('어떤 정보를 찾으시나요?', { exact: true })).toBeVisible();
     await expect(main.getByText('7층 프리미엄 식당가', { exact: true })).toBeVisible();
     await shot(main, 'w012-detail');

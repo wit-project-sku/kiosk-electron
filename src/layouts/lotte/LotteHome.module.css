@@ -1583,10 +1583,36 @@
 /* ── 백화점 홈 하단 (청량리 GUI 21:2632 · 건대스타시티 GUI 21:2817, 2026-12-01) ─────────────────
    W013 · W014's building art: the panel's full width, flush with its bottom (3281 − 573) — the
    frames' transparent drawing at 50% over the panel, its bottom corners rounded to the panel's 50.
-   The files are the source images cropped to the frame's window. W012's ♿ art keeps .skyline. */
+   The files are the source images cropped to the frame's window. W012's ♿ art keeps .skyline.
+   청량리's window (86:197, 2026-12-08) is 1889 × 569 and drops the source's last 8 rows, which only
+   its right side reaches: its file is that window with 4 clear rows on top, so it shares this box. */
 .skylineStore { left: 135px; top: 2708px; width: 1889px; height: 573px; opacity: 0.5; border-radius: 0 0 50px 50px; object-fit: fill; }
 /* ♿: flush with the low panel's bottom (3365 − 573); the pill follows via ART_DROP_LOW. */
 .skylineStoreLow { top: 2792px; }
+/* 홍대입구 (W015 — 롯데시네마 홍대점 GUI 52:402 · 52:403, 2026-12-07): the art is a PICTURE of the hall —
+   the panel's full width and flush with its bottom like the stores' (3281 − 630), at 70% — and the
+   panel's white fades over its top: the frame's rectangle starts 84 above the picture and ends 203
+   into it, its stops at (0.9 × height − 0.1). */
+.skylinePhoto { left: 135px; top: 2651px; width: 1889px; height: 630px; opacity: 0.7; border-radius: 48px; object-fit: cover; }
+.skylineFade {
+  position: absolute;
+  left: 135px;
+  top: 2567px;
+  width: 1889px;
+  height: 287px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #fff 11.11%,
+    rgba(228, 196, 183, 0.83) 56.67%,
+    rgba(244, 228, 222, 0.11) 83.33%,
+    rgba(250, 241, 238, 0.02) 102.22%,
+    rgba(255, 255, 255, 0) 122.22%
+  );
+}
+/* ♿: with the low panel's bottom (3365 − 630), as .skylineStoreLow. */
+.skylinePhotoLow { top: 2735px; }
+.skylineFadeLow { top: 2651px; }
 /* The store's one 건물 단추 over its art: 113 tall, 64px type, 20 to the ›. Two classes, so it
    outranks .buildingBtn and its other-language rules. */
 .buildingBtn.buildingBtnLarge {

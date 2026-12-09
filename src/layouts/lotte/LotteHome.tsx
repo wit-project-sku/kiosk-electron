@@ -36,6 +36,7 @@ import { guideIndexFor } from './lotteBuildingData';
 import { useLotteNav } from './lotteNav';
 import { useFloorGuideUi } from './lotteFloorGuideData';
 import { lt } from './lotteText';
+import { parseNotice } from './lotteNotice';
 import { lotteSite } from './lotteSample';
 import { useVoiceIntro } from '../jeju/voice/intro';
 import { BARRIER_FREE, modeBarVars } from './lowReach';
@@ -123,7 +124,7 @@ const SHEET_KEYS: Record<string, readonly [string, string]> = {
   stories: ['MainButton_Story', 'MainButton_Story_Subtext'],
 };
 
-/** 건물 단추 rows, in site.buildings order. A department store's one button is `Building_Btn@W012`. */
+/** 건물 단추 rows, in site.buildings order. A one-building site's button is `Building_Btn@W013`. */
 const BUILDING_KEYS: Record<string, readonly string[]> = {
   W012: ['Building_Btn_LotteWorld', 'Building_Btn_Dept', 'Building_Btn_Tower', 'Building_Btn_Mall'],
 };
@@ -364,7 +365,11 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         <div className={low(styles.notice, styles.noticeLow)}>
           <div className={styles.noticeLead}>
             <div className={styles.noticeRule} />
-            <p className={styles.noticeText}>{lt('Home_Notice', lang, site.notice, kioskId)}</p>
+            <p className={styles.noticeText}>
+              {parseNotice(lt('Home_Notice', lang, site.notice, kioskId)).map((run, i) =>
+                run.bold ? <b key={i}>{run.text}</b> : <span key={i}>{run.text}</span>,
+              )}
+            </p>
           </div>
           <div
             className={styles.weather}
@@ -505,15 +510,23 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           })}
         </div>
       ) : site.art && lotteIconUrl(site.art) ? (
-        <img
-          src={lotteIconUrl(site.art)}
-          alt=""
-          className={`${low(styles.skyline, styles.skylineLow)} ${
-            storeArt ? low(styles.skylineStore, styles.skylineStoreLow) : ''
-          }`}
-          style={site.artPosition ? { objectFit: 'cover', objectPosition: site.artPosition } : undefined}
-          draggable={false}
-        />
+        <>
+          <img
+            src={lotteIconUrl(site.art)}
+            alt=""
+            className={`${low(styles.skyline, styles.skylineLow)} ${
+              site.artPhoto
+                ? low(styles.skylinePhoto, styles.skylinePhotoLow)
+                : storeArt
+                  ? low(styles.skylineStore, styles.skylineStoreLow)
+                  : ''
+            }`}
+            style={site.artPosition ? { objectFit: 'cover', objectPosition: site.artPosition } : undefined}
+            draggable={false}
+          />
+          {/* 홍대입구: the panel's white fading over the picture's top (.skylineFade). */}
+          {site.artPhoto && <div className={low(styles.skylineFade, styles.skylineFadeLow)} />}
+        </>
       ) : (
         <div className={`${styles.skyline} ${styles.skylineHold} ${lowReach ? styles.skylineLow : ''}`}>
           {site.buildings[0]} 건물 그림 자리
@@ -618,7 +631,13 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         type="button"
         className={low(styles.restroom, styles.restroomLow)}
         onClick={() => {
-          // 화장실 is the 층별안내 on the kiosk's own building with 화장실 marked (LotteRestroomGuide).
+          // 화장실 is the 층별안내 on the kiosk's own building with 화장실 marked (LotteRestroomGuide),
+          // or 롯데 시설안내 — its 화장실 chip first — where the site has no plans (site.restroomList).
+          if (site.restroomList) {
+            useLotteNav.getState().enterList(null, '화장실');
+            go('help', '화장실');
+            return;
+          }
           useFloorGuideUi.getState().open(null, 'RESTROOM');
           go('restroom', '화장실');
         }}

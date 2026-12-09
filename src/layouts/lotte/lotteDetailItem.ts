@@ -18,6 +18,17 @@ import {
 const isUrl = (v: string | null | undefined): v is string => !!v && /^https?:\/\//i.test(v.trim());
 
 /**
+ * The catalogue's hours as written, without the crawl's "Open>" lead and with its line breaks
+ * kept ("Open> Mon~Thu 11:00-21:00\nFri~Sun 11:00-21:30" → two lines, as 100:1408 draws them).
+ */
+export const lotteHours = (openTime: string | null | undefined): string =>
+  (openTime ?? '')
+    .split(/\r?\n/)
+    .map((line) => shopOpenTime(line.replace(/^\s*open\s*>\s*/i, '')))
+    .filter(Boolean)
+    .join('\n');
+
+/**
  * What the 상세 QR opens: the shop's own `naverLink` when the server has one, else a Naver Map
  * search for "<this venue> <shop>" — the same kind of link 제주's rows carry
  * (`map.naver.com/p/search/제주 <name>`). On stage no 롯데 shop has a naverLink (2026-11-20),
@@ -43,7 +54,7 @@ export const shopDetail = (
   category: shopSecondCategory(shop, lang).replace(/^\d+-/, ''),
   photos: shopImages(shop),
   address: shopAddress(shop, lang),
-  hours: shopOpenTime(shop.openTime),
+  hours: lotteHours(shop.openTime),
   phone: shop.tel ?? '',
   description: shopDescription(shop, lang),
   tags: shopHashtag(shop, lang),

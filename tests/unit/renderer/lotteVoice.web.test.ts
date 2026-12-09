@@ -54,6 +54,13 @@ describe('롯데 voice guidance lines', () => {
     }
   });
 
+  it("gives 홍대입구's 시설안내 list and 상세 their own lines", () => {
+    asKiosk('W015', 'LOTTE');
+    expect(say('lotte.help.list', 'W015')).toContain('편의시설 목록');
+    expect(say('lotte.help.detail', 'W015')).toContain('시설 정보');
+    expect(say('lotte.help.detail', 'W015')).not.toContain('QR');
+  });
+
   it('routes 롯데 screens to 롯데 intros', () => {
     asKiosk('W012', 'LOTTE');
     expect(screenKeys('cinema', false, 'W012')).toEqual(['lotte.cinema.schedule']);

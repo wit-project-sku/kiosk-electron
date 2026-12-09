@@ -47,6 +47,14 @@ import type { WeatherPlayKey } from '../config/weatherVideo';
 import type { KioskLocationCode } from '../config/kioskLocations';
 import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
+import type {
+  DonationGetRequest,
+  DonationPayRequest,
+  DonationPaymentOutcome,
+  DonationPhoto,
+  DonationSubmitRequest,
+  DonationSubmitResult,
+} from '../types/donation';
 import type { VideoEntry, VideoFilesBySet } from '../types/subtitle';
 import type { Shop } from '../types/shop';
 import type { Attraction } from '../types/attraction';
@@ -510,6 +518,31 @@ export interface IpcContract {
   [IpcChannels.LotteBuildingsGet]: {
     request: void;
     response: Result<LotteBuildingHotspots[] | null>;
+  };
+  /** 기부 — a read from the donation API; `data` of the server envelope. */
+  [IpcChannels.DonationsGet]: {
+    request: DonationGetRequest;
+    response: Result<unknown>;
+  };
+  /** 기부 — save the donation after payment: saved · already saved · queued for night sync. */
+  [IpcChannels.DonationsSubmit]: {
+    request: DonationSubmitRequest;
+    response: Result<DonationSubmitResult>;
+  };
+  /** 기부 — upload a photo for the phone QR; an absolute URL. */
+  [IpcChannels.DonationsUploadPhoto]: {
+    request: DonationPhoto;
+    response: Result<string>;
+  };
+  /** 기부 — card payment on the terminal via the local payment agent; a failed payment is an outcome, not an error. */
+  [IpcChannels.DonationsPay]: {
+    request: DonationPayRequest;
+    response: Result<DonationPaymentOutcome>;
+  };
+  /** 기부 — cancel the payment the terminal is waiting on. */
+  [IpcChannels.DonationsCancelPending]: {
+    request: { merchantUid: string };
+    response: Result<DonationPaymentOutcome>;
   };
 
   /**

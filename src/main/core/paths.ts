@@ -73,6 +73,14 @@ class AppPaths {
     return ensureDir(join(this.userData, 'remote-images'));
   }
 
+  /**
+   * Photos of donation saves waiting for night sync (DonationService). A file
+   * lives here only until the server takes the save, then it is deleted.
+   */
+  get donationPending(): string {
+    return ensureDir(join(this.userData, 'donation-pending'));
+  }
+
   /** Directory for log files (electron-log default location mirror). */
   get logs(): string {
     return ensureDir(join(this.userData, 'logs'));

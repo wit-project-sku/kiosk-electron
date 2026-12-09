@@ -49,6 +49,7 @@ const READS = new Set([
   'lotte:movie-share-summary',
   'lotte:floor-guide',
   'lotte:buildings',
+  'donations:get',
   'jejuCourse:recommend',
   'jejuCourse:picker',
   'insaCourse:recommend',
@@ -79,6 +80,10 @@ describe('self-test window IPC guard', () => {
       'kiosk:setScreen',
       'photo:startWorkflow',
       'autoShot:run',
+      'donations:submit',
+      'donations:uploadPhoto',
+      'donations:pay',
+      'donations:cancelPending',
     ])
       expect(SELF_TEST_BLOCKED_CHANNELS.has(c)).toBe(true);
   });

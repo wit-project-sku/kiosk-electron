@@ -167,6 +167,7 @@ const TITLE_KEYS: Record<string, string> = {
   "'롯데' 뭐먹지?": 'MainButton_ToEat',
   "'롯데' 뭐사지?": 'MainButton_ToBuy',
   '롯데 시설안내': 'MainButton_ToHelp',
+  화장실: 'MainButton_WC',
   "'롯데' 뭐하지": 'MainButton_AI',
   '롯데 이벤트': 'MainButton_Event',
   '여기는 롯데': 'MainButton_Here',
@@ -196,7 +197,7 @@ export function placeName(ko: string, kioskId: KioskId, lang: Lang): string {
   return stripFloor(inLang(row.location as unknown as Record<string, string>, lang)) || ko;
 }
 
-/** The 건물 안내 building chips by Korean name → the home's 건물 단추 rows (Building_Btn_*@W011). */
+/** The 건물 안내 building chips by Korean name → the home's 건물 단추 rows (Building_Btn_*@W012). */
 const BUILDING_KEYS: Record<string, string> = {
   롯데월드몰: 'Building_Btn_Mall',
   롯데월드타워: 'Building_Btn_Tower',

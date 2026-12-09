@@ -7,6 +7,7 @@ import {
   usesGestureCapture,
 } from '@shared/config/kioskLocations';
 import { useKioskStore } from '@renderer/store/kioskStore';
+import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { iconUrl } from '@renderer/assets/icons/insadong';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
@@ -138,6 +139,9 @@ export function usePhotoChrome(): PhotoChrome {
   const isJeju = isJejuLayout(layout);
   const isKada = isKadaLayout(layout);
   const isInsadong = isInsadongLayout(layout);
+  /* 롯데's promo, as its home draws it (LotteHome `promo`): the server's banners for this region,
+     else the bundled stand-in. Asked on every layout — a hook cannot be conditional — and used on 롯데's. */
+  const lottePromo = useRotatingBanner(lotteIconUrl('banner-page'));
   const isLotte = layout === 'LOTTE';
 
   const icon = isOsan
@@ -208,13 +212,16 @@ export function usePhotoChrome(): PhotoChrome {
     // It doubles as the one string here that must never be Korean: KADA has no
     // Localization sheet, so a t() lookup would fall back to it.
     photoTitle: isKada ? 'KADA' : 'AR 한복체험',
-    banner: isKada || isLotte
+    banner: isKada
       ? // No promo banner at this venue, and '' is the only way to SAY that:
         // consumers resolve `chromeBanner ?? rotating`, so undefined would fall
         // back to insadong's rotating set — 인사동 shop advertising on a Hanoi
         // kiosk. '' is non-nullish so it wins the ??, and every render site
         // guards with `{banner && …}`, so nothing is drawn.
         ''
+      : isLotte
+        ? // The home's promo (2026-12-08), never insadong's set: '' when there is none.
+          (lottePromo ?? '')
       : isOsan
         ? osanIconUrl('banner')
         : isHwaseong

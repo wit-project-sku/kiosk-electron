@@ -98,6 +98,12 @@ export function taxfreeUrl(kioskId: string): string {
 }
 
 /**
+ * The public donation web app. Its mobile-certificate page (`#/mobile-certificate`)
+ * is what the 기부증서 QR opens on a phone — also from the in-app donation screens.
+ */
+export const DONATION_PUBLIC_APP_URL = 'https://witglobaldonation.vercel.app';
+
+/**
  * Resolve the 기부 webview URL for a kiosk. The donation app's `kiosk` query
  * selects per-site config (campaigns / chrome), so each physical machine maps
  * to a fixed value:
@@ -114,7 +120,7 @@ export function donationUrl(kioskId: string): string {
     : kioskId === 'W009' ? 9
     : kioskId === 'W011' ? 10
     : 1;
-  return `https://witglobaldonation.vercel.app/#/?kiosk=${param}`;
+  return `${DONATION_PUBLIC_APP_URL}/#/?kiosk=${param}`;
 }
 
 /** Body-only render area for embedded sites, in artboard px (2160×3840). */

@@ -1,0 +1,49 @@
+/* The web app's global index.css, scoped to the 기부 screens. Nothing here may
+   select html / body / #root or sit on :root — the rest of the kiosk shares them. */
+@import './variables.css';
+@import './typography.css';
+@import './buttons.css';
+
+.donation-root {
+  position: relative;
+  width: 2160px;
+  height: 3840px;
+  overflow: hidden;
+  background: var(--donation-bg);
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+
+  &,
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  button {
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea {
+    font-family: inherit;
+    outline: none;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--donation-chrome);
+    outline-offset: 2px;
+  }
+
+  /* Kiosk: no motion — instant state changes only. */
+  &,
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

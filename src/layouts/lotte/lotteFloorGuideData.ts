@@ -43,8 +43,17 @@ const BUILDING_NAME: Record<LotteFloorBuilding, SheetCopy> = {
   LOTTE_WORLD: { key: 'FloorGuide_Building_LotteWorld', ko: '롯데월드', en: 'LOTTE WORLD' },
   DEPT_CHEONGNYANGNI: { key: 'FloorGuide_Building_Cheongnyangni', ko: '청량리점', en: 'CHEONGNYANGNI' },
   DEPT_KONDAE: { key: 'FloorGuide_Building_StarCity', ko: '건대스타시티점', en: 'KONKUK STAR CITY' },
+  CINEMA_HONGDAE: { key: 'FloorGuide_Building_Hongdae', ko: '홍대입구점', en: 'HONGDAE' },
 };
 export const buildingName = (b: LotteFloorBuilding, lang: string): string => sx(BUILDING_NAME[b], lang);
+
+/**
+ * Buildings whose `zoomOnly` names show at every zoom (2026-12-07). 롯데월드's plans mark 115 of
+ * their 125 names zoomOnly — every ride and restaurant — so at 1× its floors read blank. 월드몰 and
+ * 잠실점 keep the rule: their ~500 / ~100 zoomOnly names are small store cells that overlap at 1×.
+ */
+const NAMES_AT_EVERY_ZOOM: ReadonlySet<LotteFloorBuilding> = new Set<LotteFloorBuilding>(['LOTTE_WORLD']);
+export const namesAtEveryZoom = (b: LotteFloorBuilding | undefined): boolean => !!b && NAMES_AT_EVERY_ZOOM.has(b);
 
 const MAGIC_CHIP: SheetCopy = { key: 'FloorGuide_Floor_Magic', ko: '매직', en: 'MAGIC' };
 const MAGIC_NAME: SheetCopy = { key: 'FloorGuide_Floor_MagicIsland', ko: '매직아일랜드', en: 'MAGIC ISLAND' };
@@ -114,6 +123,36 @@ export function countByName(pins: readonly LotteFloorPin[], lang: string): strin
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return [...counts].map(([name, n]) => countLine(name, n, lang)).join(' · ');
+}
+
+/**
+ * 번호 핀 — 롯데월드's rides, restaurants and shops, drawn as the 도면 draws them (도면핀/어트랙션 ·
+ * 푸드 · 기프트, 25:5399~5403): a circle in the category's colour, a white ring 3/64 of it, the
+ * number in white Bold 28/64 of it, the name underneath. The SVG has none of this; it comes from
+ * the pins' `number`. Facility icons (`size` set) are in the SVG already.
+ */
+export const isNumberPin = (p: LotteFloorPin): boolean => p.number != null && p.size == null;
+const NUMBER_PIN_FILL: Record<string, string> = { ATTRACTION: '#E0483E', FOOD: '#D6409F', GIFT: '#6E56CF' };
+export const numberPinFill = (category: string | null): string =>
+  (category && NUMBER_PIN_FILL[category]) || '#5E5955';
+/** ~22 px of an 1820 plan — what most 롯데월드 floors draw. */
+const NUMBER_PIN_RADIUS = 22 / 1820;
+/**
+ * A floor's 번호 핀 radius, as a ratio of the plan's width. The API gives these pins no size, but
+ * it sets each one's name with the top of its box on the circle's bottom (the 도면's 핀 over 이름),
+ * so that gap is the radius: 16.9 px on 롯데월드 1F's 1820 (43 pins, drawn smaller), 21.6~24 on the
+ * other floors — the frames' own sizes.
+ */
+export function numberPinRadius(floor: LotteFloorMap): number {
+  const gaps: number[] = [];
+  for (const p of floor.pins) {
+    if (!isNumberPin(p) || !p.labelId) continue;
+    const box = floor.labels.find((l) => l.id === p.labelId)?.box;
+    const gap = box ? ((box[1] - p.y) * floor.height) / floor.width : 0;
+    if (gap > 0) gaps.push(gap);
+  }
+  gaps.sort((a, b) => a - b);
+  return gaps[gaps.length >> 1] ?? NUMBER_PIN_RADIUS;
 }
 
 /** The default floor: 1F where there is one, else the lowest. */

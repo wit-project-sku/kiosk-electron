@@ -60,7 +60,7 @@ export type KioskLayoutId =
   | 'LOTTE';
 
 /** Well-known kiosk deployment IDs. */
-export type KioskId = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W202' | (string & {});
+export type KioskId = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W015' | 'W202' | (string & {});
 
 export interface KioskConfig {
   /** Location-derived id — on the test rig this is the preview site (see shared/config/testRig). */

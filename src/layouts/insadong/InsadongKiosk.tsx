@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useKioskController } from '@renderer/hooks/useKioskController';
 import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { useExchangeSync } from '@renderer/hooks/useExchangeSync';
-import { WEB_EMBED_URLS, donationUrl } from '@shared/constants/webEmbeds';
+import { WEB_EMBED_URLS } from '@shared/constants/webEmbeds';
 import { DONATION_COMING_SOON } from '@shared/config/donation';
 import { iconUrl } from '@renderer/assets/icons/insadong';
 import { kdramaAssetUrls } from '@renderer/assets/icons/insadong/kdrama';
@@ -24,7 +24,7 @@ import { InsadongHello } from './InsadongHello';
 import { InsadongHelp } from './InsadongHelp';
 import { InsadongDetail } from './InsadongDetail';
 import { InsadongWebScreen } from './InsadongWebScreen';
-import { DonationWebScreen } from '@layouts/components/DonationWebScreen';
+import { DonationView } from '@layouts/components/DonationView';
 import { InsadongEvents } from './InsadongEvents';
 import { InsadongTaxfree } from './InsadongTaxfree';
 import { InsadongKdrama } from './InsadongKdrama';
@@ -223,7 +223,7 @@ export function InsadongKiosk(): JSX.Element {
                 : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
             }
           >
-            <DonationWebScreen url={donationUrl(controller.kioskId)} controller={controller} />
+            <DonationView controller={controller} active={active} />
           </div>
         );
       })()}
