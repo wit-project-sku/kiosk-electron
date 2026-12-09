@@ -4,6 +4,7 @@ import {
   getKioskLayout,
   getKioskLocation,
   getKioskRegion,
+  getKioskTitle,
   isJejuLayout,
   usesGestureCapture,
   usesHeightMeasurement,
@@ -94,5 +95,18 @@ describe('usesHeightMeasurement', () => {
     for (const l of Object.values(KIOSK_LOCATIONS)) {
       if (usesHeightMeasurement(l.layout)) expect(usesGestureCapture(l.layout), l.code).toBe(true);
     }
+  });
+});
+
+describe('getKioskTitle', () => {
+  it.each([
+    ['W001', 'INSADONG'],
+    ['W003', 'INSADONG'],
+    ['W004', 'OSAEK MARKET'],
+    ['W005', 'HWASEONG S/A'],
+    ['W008', 'JEJU'],
+    ['W011', 'JEJU'],
+  ])('%s → %s (matches the layout header)', (id, title) => {
+    expect(getKioskTitle(id)).toBe(title);
   });
 });

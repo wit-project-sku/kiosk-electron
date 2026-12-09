@@ -44,6 +44,8 @@ import { SubtitleService } from './services/SubtitleService';
 import { EventsService } from './services/EventsService';
 import { TrafficService } from './services/TrafficService';
 import { LotteService } from './services/LotteService';
+import { DonationService } from './services/DonationService';
+import { DonationPaymentClient } from './services/DonationPaymentClient';
 import { SyncService } from './services/sync/SyncService';
 import { CameraService } from './services/camera/CameraService';
 import { CaptureService } from './services/camera/CaptureService';
@@ -116,6 +118,10 @@ export interface AppContainer {
   /** 화성휴게소 도로교통상황 — live, last good value kept. */
   traffic: TrafficService;
   lotte: LotteService;
+  /** 기부 — admin-be donation API for the in-app donation screens. */
+  donations: DonationService;
+  /** 기부 card payments through the local payment agent. */
+  donationPayments: DonationPaymentClient;
   updater: UpdateService;
   updateCommands: UpdateCommandService;
   health: HealthReporter;
@@ -256,6 +262,12 @@ export function createContainer(): AppContainer {
   sync.setTransport(SyncService.createTransport(cache, failedRequests, kiosk, translations));
   // Let night sync retry any menu-touch POSTs that failed while offline.
   sync.setStatsService(stats);
+  // 기부 saves the server missed after payment are kept and re-sent at night.
+  const donations = new DonationService({
+    failedRequests,
+    pendingDir: () => appPaths.donationPending,
+  });
+  sync.setDonationService(donations);
 
   container = {
     database,
@@ -296,6 +308,8 @@ export function createContainer(): AppContainer {
     events,
     traffic,
     lotte,
+    donations,
+    donationPayments: new DonationPaymentClient(),
     updater,
     updateCommands,
     health,

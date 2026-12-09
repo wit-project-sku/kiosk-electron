@@ -1,0 +1,153 @@
+.donation-root {
+  /* 학교 기부금 선택 (Figma 5535:18164 · 5591:41182) */
+  .school-amount {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 헤더/푸터 풀블리드 + 한 화면 고정 */
+  .page-body.school-amount {
+    padding: 0;
+    gap: 0;
+  }
+
+  .sa-body {
+    /* 모금 현황 카드를 하단 배너 위로 밀어내려면 본문이 남는 높이를 채워야 한다 */
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 60px 170px 0;
+  }
+
+  /* 학교 배지 — Figma 5535:18168 초록 pill 고정폭 1270, 하트 + 학교명(흰 Bold 80) */
+  .sa-badge {
+    align-self: flex-start;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 30px;
+    width: 1270px;
+    height: 180px;
+    padding: 0 70px;
+    border-radius: 45px;
+    color: #ffffff;
+    margin-bottom: 60px;
+    overflow: hidden;
+  }
+
+  .sa-badge__name {
+    font-size: 80px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Figma 5591:41164 — Noto Sans Regular 66 #636363 */
+  .sa-label {
+    margin: 0 0 44px;
+    font-size: 66px;
+    font-weight: 400;
+    color: #636363;
+  }
+
+  /* 프리셋 그리드 — Figma 5591:41165: 카드 772×350, border5 #e8e8e8, radius45 (2×2 중앙) */
+  .sa-amounts {
+    display: grid;
+    grid-template-columns: repeat(2, 772px);
+    justify-content: center;
+    column-gap: 44px;
+    row-gap: 48px;
+    margin-bottom: 90px;
+  }
+
+  .sa-amount {
+    box-sizing: border-box;
+    height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 5px solid #e8e8e8;
+    border-radius: 45px;
+    font-family: var(--font-paperlogy);
+    font-size: 90px;
+    font-weight: 700;
+    color: #636363;
+    cursor: pointer;
+  }
+
+  /* 선택 카드 — Figma 5591:41189 테두리 초록(인라인 theme.primary) */
+  .sa-amount.is-selected {
+    border-width: 5px;
+    border-style: solid;
+  }
+
+  /* 기부하기 — Figma 5591:41162 회색(#999) → 선택 시 초록(인라인) */
+  .sa-donate {
+    height: 208px;
+    border: none;
+    border-radius: 45px;
+    background: #999999;
+    color: #ffffff;
+    font-size: 80px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 90px;
+  }
+
+  .sa-donate:disabled {
+    background: #999999;
+    cursor: default;
+  }
+
+  /* 모금 현황 카드 — Figma 5591:41175 흰 배경, border5 #e8e8e8, radius45, h416 */
+  .sa-funding {
+    /* Figma: 모금 현황 카드 + 지표가 하단 검정 바(3267) 바로 위에 붙는다 */
+    margin-top: auto;
+    box-sizing: border-box;
+    min-height: 416px;
+    border: 5px solid #e8e8e8;
+    border-radius: 45px;
+    padding: 60px 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 44px;
+  }
+
+  /* 참여자·수혜자 — 카드 바로 아래, Regular 70 #636363 중앙.
+     마지막 요소이므로 배너까지의 120px 간격을 여기서 만든다. */
+  .sa-stats {
+    margin: 46px 0 120px;
+    text-align: center;
+    font-size: 70px;
+    font-weight: 400;
+    color: #636363;
+  }
+
+  .sa-funding__label {
+    margin: 0;
+    font-size: 76px;
+    font-weight: 700;
+  }
+
+  .sa-funding__bar {
+    height: 38px;
+    border-radius: 999px;
+    background: #e8e8e8;
+    overflow: hidden;
+  }
+
+  .sa-funding__fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .sa-funding__amount {
+    margin: 0;
+    text-align: right;
+    font-size: 76px;
+    font-weight: 700;
+  }
+}
