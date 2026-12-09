@@ -17,6 +17,8 @@ import type { PaymentMethod } from '../types';
 import './PaymentPage.css';
 import { paymentErrorText, splitAroundLogo, useDonationText } from '../i18n/useDonationText';
 import { formatCurrency } from '../utils/format';
+import heartIcon from '../assets/icon-heart.png';
+import cardIcon from '../assets/icon-card.png';
 
 export function PaymentPage() {
   const { t, pick, won, org, lang } = useDonationText();
@@ -106,7 +108,7 @@ export function PaymentPage() {
           onClick={() => navigate('/amount')}
           style={{ backgroundColor: theme.primary }}
         >
-          <img src="/icons/heart.png" alt="" className="pay-chip__heart" />
+          <img src={heartIcon} alt="" className="pay-chip__heart" />
           <span>{pick(selectedCampaign.titleI18n, selectedCampaign.title)}</span>
         </button>
 
@@ -125,7 +127,7 @@ export function PaymentPage() {
           aria-pressed={cardSelected}
           style={cardSelected ? { borderColor: theme.primary } : undefined}
         >
-          <img className="pay-card__icon" src="/icons/image 273.png" alt="" />
+          <img className="pay-card__icon" src={cardIcon} alt="" />
           <span
             className="pay-card__label"
             style={cardSelected ? { color: theme.primary } : undefined}

@@ -21,6 +21,7 @@ import { donationT, oneLine, useDonationText } from '../i18n/useDonationText';
 import { formatCurrency } from '../utils/format';
 import { Lines } from '../i18n/Lines';
 import { useLanguageStore } from '@renderer/store/languageStore';
+import captureGuide from '../assets/outfit-capture-guide.webp';
 
 const PAGE_SIZE = 12;
 
@@ -381,7 +382,7 @@ export function OutfitSelectionPage() {
         <div className="outfit-guide" role="dialog" aria-modal="true">
           <img
             className="outfit-guide__img"
-            src="/icons/Group%201707482686.png"
+            src={captureGuide}
             alt={t('Donation_Outfit_GuideAlt')}
           />
 

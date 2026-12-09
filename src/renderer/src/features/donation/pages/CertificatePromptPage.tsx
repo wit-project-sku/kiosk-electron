@@ -10,6 +10,7 @@ import { formatCampaignProgressAmounts } from '../utils/campaignProgress';
 import './CertificatePromptPage.css';
 import { splitAroundLogo, useDonationText } from '../i18n/useDonationText';
 import { formatCurrency } from '../utils/format';
+import heartIcon from '../assets/icon-heart.png';
 
 /**
  * 결제 완료 후 기부증서 발급 여부를 묻는 화면 (Figma 5558:18712).
@@ -43,7 +44,7 @@ export function CertificatePromptPage() {
 
       <div className="cert-prompt__body">
         <div className="cert-prompt__chip" style={{ backgroundColor: theme.primary }}>
-          <img src="/icons/heart.png" alt="" className="cert-prompt__heart" />
+          <img src={heartIcon} alt="" className="cert-prompt__heart" />
           <span>{pick(selectedCampaign.titleI18n, selectedCampaign.title)}</span>
         </div>
 

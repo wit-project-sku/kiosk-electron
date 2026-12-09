@@ -10,6 +10,7 @@ import { buildSchoolCampaignFromDto } from '../data/schoolCampaign';
 import './SchoolDetailPage.css';
 import { useDonationText } from '../i18n/useDonationText';
 import { formatCurrency } from '../utils/format';
+import checkIcon from '../assets/icon-check-green.png';
 
 /** 학교 흐름 강조색(학교 초록 #30B95C) — donationTheme 이 정한다. */
 const SCHOOL_ACCENT = 'var(--donation-accent)';
@@ -142,7 +143,7 @@ export function SchoolDetailPage() {
               {index === selected && (
                 <img
                   className="sd-prog__check"
-                  src="/icons/check-green.png"
+                  src={checkIcon}
                   alt={t('Donation_SchoolDetail_Selected')}
                 />
               )}

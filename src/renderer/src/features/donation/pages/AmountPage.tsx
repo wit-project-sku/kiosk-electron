@@ -9,6 +9,7 @@ import { formatCampaignProgressAmounts } from '../utils/campaignProgress';
 import './AmountPage.css';
 import { splitAroundLogo, useDonationText } from '../i18n/useDonationText';
 import { formatCurrency } from '../utils/format';
+import heartIcon from '../assets/icon-heart.png';
 
 export function AmountPage() {
   const { t, pick, won, org } = useDonationText();
@@ -56,7 +57,7 @@ export function AmountPage() {
           onClick={() => navigate('/campaign')}
           style={{ backgroundColor: theme.primary }}
         >
-          <img src="/icons/heart.png" alt="" className="amount-chip__heart" />
+          <img src={heartIcon} alt="" className="amount-chip__heart" />
           <span>{pick(selectedCampaign.titleI18n, selectedCampaign.title)}</span>
         </button>
 
