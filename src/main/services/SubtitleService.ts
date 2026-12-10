@@ -6,11 +6,11 @@ import { transformSubtitleResponse } from '@shared/types/subtitle';
 import type { KioskService } from './KioskService';
 import type { LocalCacheService } from './LocalCacheService';
 import {
-  INSA_PARSE,
   INSA_SUBTITLE_LAYOUTS,
   INSA_SUBTITLE_TAB,
-  JEJU_SUBTITLE_TABS,
+  SHEET_FIRST_SUBTITLE_TABS,
   parseJejuSubtitleSheet,
+  subtitleParseFor,
 } from './JejuSubtitleSheet';
 import { SheetsClient } from './sync/google/SheetsClient';
 import { contentSheetIdFor } from './sync/GoogleSheetsSyncTransport';
@@ -43,6 +43,10 @@ type SubtitleSource = 'api' | 'sheet';
  * names for 뭐먹지 / 지역화폐 / 화장실, so those screens resolved no clip. The
  * API is only the fallback, used when the sheet yields nothing (unreachable
  * with no sheet rows cached, or a tab with no file names yet, like W011's).
+ *
+ * 롯데 (W012~W015) reads VideoSubtitle_LOCI the same way, for the same reason:
+ * the tab is where the 로씨 rows are authored, and only the stage server carries
+ * a CMS copy of them (2026-12-10).
  *
  * ── 인사동: the sheet is the source ─────────────────────────────────────────
  * The reverse order. The CMS still names the pre-refresh footage
@@ -124,8 +128,9 @@ export class SubtitleService {
     // `GYULI=ToEatMarket-1` / `GYULI=MarketPaper-1`, so 뭐먹지 and 지역화폐 fell to
     // the idle reel). A tab with no file names yet (W011's) yields nothing and
     // falls through to the API below.
-    const jejuSheetFirst = JEJU_SUBTITLE_TABS[getKioskLocation(this.kiosk.getConfig().kioskId).layout] != null;
-    if (jejuSheetFirst) {
+    // 롯데's VideoSubtitle_LOCI is read first for the same reason (SHEET_FIRST_SUBTITLE_TABS).
+    const sheetFirst = SHEET_FIRST_SUBTITLE_TABS[getKioskLocation(this.kiosk.getConfig().kioskId).layout] != null;
+    if (sheetFirst) {
       const fromSheet = await this.fetchSheet(false);
       if (fromSheet) {
         this.store(fromSheet, 'sheet');
@@ -134,10 +139,10 @@ export class SubtitleService {
       // Sheet unreachable but its rows are cached from an earlier launch: keep
       // them rather than trading them for the CMS's names.
       if (this.source === 'sheet' && this.entries && this.entries.length > 0) {
-        log.warn('Jeju subtitle sheet unavailable; keeping the cached sheet rows');
+        log.warn('Subtitle sheet unavailable; keeping the cached sheet rows');
         return;
       }
-      log.warn('Jeju subtitle sheet unavailable and nothing cached from it; falling back to the API');
+      log.warn('Subtitle sheet unavailable and nothing cached from it; falling back to the API');
     }
     const fromApi = await this.fetchApi();
     if (fromApi && fromApi.length > 0) {
@@ -145,8 +150,8 @@ export class SubtitleService {
       log.info('Subtitles loaded from API', { count: fromApi.length });
       return;
     }
-    // 제주 already asked the sheet above; asking again would only repeat the failure.
-    if (jejuSheetFirst) return;
+    // 제주 · 롯데 already asked the sheet above; asking again would only repeat the failure.
+    if (sheetFirst) return;
     const fromSheet = await this.fetchSheet(fromApi === null);
     if (fromSheet) this.store(fromSheet, 'sheet');
     // Otherwise keep whatever was hydrated. With nothing cached either, the
@@ -172,12 +177,12 @@ export class SubtitleService {
     }
   }
 
-  /** The 제주 VideoSubtitle tab, or `null` when it does not apply or yields nothing. */
+  /** This venue's VideoSubtitle tab, or `null` when it does not apply or yields nothing. */
   private async fetchSheet(apiUnreachable: boolean): Promise<VideoEntry[] | null> {
     const layout = getKioskLocation(this.kiosk.getConfig().kioskId).layout;
     const insa = INSA_SUBTITLE_LAYOUTS.has(layout);
-    const tab = insa ? INSA_SUBTITLE_TAB : JEJU_SUBTITLE_TABS[layout];
-    // Neither 인사동 nor 제주: keep the cache exactly as before.
+    const tab = insa ? INSA_SUBTITLE_TAB : SHEET_FIRST_SUBTITLE_TABS[layout];
+    // Neither 인사동, 제주 nor 롯데: keep the cache exactly as before.
     if (!tab) return null;
     // Offline with real CMS rows cached — never trade those for the sheet's.
     if (apiUnreachable && this.source === 'api') return null;
@@ -199,7 +204,7 @@ export class SubtitleService {
       const range = `'${tab.replace(/'/g, "''")}'!A:AZ`;
       const client = new SheetsClient({ sheetId, serviceAccount, contentRange: '', analyticsTab: '' });
       const rows = await client.getValues(range);
-      const { entries, noVideo } = parseJejuSubtitleSheet(rows, insa ? INSA_PARSE : {});
+      const { entries, noVideo } = parseJejuSubtitleSheet(rows, subtitleParseFor(layout));
       if (entries.length === 0) {
         log.warn('Subtitle sheet has no rows with a video file name', { tab, noVideo });
         return null;

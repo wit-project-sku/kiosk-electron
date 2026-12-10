@@ -43,6 +43,19 @@ export const JEJU_SUBTITLE_TABS: Partial<Record<KioskLayoutId, string>> = {
 export const INSA_SUBTITLE_TAB = 'VideoSubtitle_Insa_v2';
 export const INSA_SUBTITLE_LAYOUTS: ReadonlySet<KioskLayoutId> = new Set<KioskLayoutId>(['INSADONG', 'NAM_INSADONG']);
 
+/**
+ * 롯데 (W012~W015) — one tab for the four sites (the 로씨 clips are the same at each one), read
+ * sheet first like 제주's: the operators author the rows there, and the CMS copy of them is on
+ * the stage server only (the live server refuses the 롯데 regions, 2026-12-10). See LOTTE_PARSE.
+ */
+export const LOTTE_SUBTITLE_TAB = 'VideoSubtitle_LOCI';
+
+/** The layouts that read their tab first and ask the API only when it yields nothing. */
+export const SHEET_FIRST_SUBTITLE_TABS: Partial<Record<KioskLayoutId, string>> = {
+  ...JEJU_SUBTITLE_TABS,
+  LOTTE: LOTTE_SUBTITLE_TAB,
+};
+
 /** How a venue's tab differs from 제주's. */
 export interface SubtitleParseOptions {
   /** Read `파일명 (개발)` only, ignoring `파일명 (운영)`. */
@@ -57,6 +70,11 @@ export interface SubtitleParseOptions {
   keepNoVideoRows?: boolean;
   /** Sheet key → the key the app uses, for typos in the Key column. */
   keyAliases?: Readonly<Record<string, string>>;
+  /**
+   * The Key column is the file name too (`파일명 (Key)`, not a separate `Key (개발)`): the key is
+   * that stem without this prefix (롯데: `LOCI=Default-1` → key `Default-1`).
+   */
+  keyFromFile?: string;
 }
 
 /**
@@ -75,6 +93,20 @@ export const INSA_PARSE: SubtitleParseOptions = {
   keepNoVideoRows: true,
   keyAliases: { Donation_Catgory: 'Donation_Category' },
 };
+
+/**
+ * 롯데's VideoSubtitle_LOCI: `파일명 (Key)` is the file's name (`LOCI=Weather_Sunny` ↔
+ * `LOCI=Weather_Sunny.mp4`) and, without `LOCI=`, the row's key — the playKey the CMS carries
+ * for it (`Weather_Sunny`, `Default-1`, …; the display strips the `-N` clip index as on 제주).
+ */
+export const LOTTE_PARSE: SubtitleParseOptions = { keyFromFile: 'LOCI=' };
+
+/** How a layout's tab is read (제주's needs no options). */
+export function subtitleParseFor(layout: KioskLayoutId): SubtitleParseOptions {
+  if (INSA_SUBTITLE_LAYOUTS.has(layout)) return INSA_PARSE;
+  if (layout === 'LOTTE') return LOTTE_PARSE;
+  return {};
+}
 
 /** A cell that says the state has no clip rather than naming one. */
 const NO_VIDEO = /no\s*video|영상\s*없음/i;
@@ -114,11 +146,13 @@ interface Columns {
  * video (dropped, monitor stays on the generic reel) and a block slipped by one
  * puts the 우측상단 caption under every clip.
  */
-function resolveColumns(header: readonly string[]): Columns {
+function resolveColumns(header: readonly string[], options: SubtitleParseOptions): Columns {
   const at = (test: (h: string) => boolean): number => header.findIndex((h) => test(clean(h)));
-  const key = at((h) => /^Key\b/i.test(h));
-  const fileDev = at((h) => /파일명/.test(h) && /개발/.test(h));
-  const fileOps = at((h) => /파일명/.test(h) && /운영/.test(h));
+  // 롯데's one 파일명 column is the key as well (see keyFromFile).
+  const fileOnly = options.keyFromFile != null ? at((h) => /파일명/.test(h)) : -1;
+  const key = options.keyFromFile != null ? fileOnly : at((h) => /^Key\b/i.test(h));
+  const fileDev = fileOnly >= 0 ? fileOnly : at((h) => /파일명/.test(h) && /개발/.test(h));
+  const fileOps = fileOnly >= 0 ? -1 : at((h) => /파일명/.test(h) && /운영/.test(h));
   const folder = at((h) => /폴더/.test(h));
   const condition = at((h) => /재생조건/.test(h));
   // `참고(reference)` — NOT `VideoFileName (참고용)`, which also contains 참고.
@@ -137,7 +171,7 @@ function resolveColumns(header: readonly string[]): Columns {
   });
 
   const missing: string[] = [];
-  if (key < 0) missing.push('Key (개발)');
+  if (key < 0) missing.push(options.keyFromFile != null ? '파일명 (Key)' : 'Key (개발)');
   if (fileDev < 0 && fileOps < 0) missing.push('파일명');
   if (!main.some((c) => c.code === 'ko')) missing.push('subtitle KR');
   if (missing.length > 0) {
@@ -170,17 +204,26 @@ export function parseJejuSubtitleSheet(
   rows: readonly (readonly string[])[],
   options: SubtitleParseOptions = {},
 ): { entries: VideoEntry[]; noVideo: number } {
+  // 롯데's key column is `파일명 (Key)`, not `Key (개발)` — that and the KR subtitle column mark it.
+  const keyCell = (c: string): boolean =>
+    options.keyFromFile != null ? clean(c).toUpperCase() === 'KR' : /^Key\b/i.test(clean(c));
   const headerAt = rows
     .slice(0, 6)
-    .findIndex((r) => r.some((c) => /^Key\b/i.test(clean(c))) && r.some((c) => /파일명/.test(clean(c))));
+    .findIndex((r) => r.some(keyCell) && r.some((c) => /파일명/.test(clean(c))));
   if (headerAt < 0) throw new Error('no header row (a "Key" and a "파일명" column) in the first six rows');
-  const cols = resolveColumns(rows[headerAt] ?? []);
+  const cols = resolveColumns(rows[headerAt] ?? [], options);
 
   const entries: VideoEntry[] = [];
   const seen = new Set<string>();
   let noVideo = 0;
   rows.slice(headerAt + 1).forEach((r, i) => {
-    const rawKey = clean(r[cols.key]);
+    let rawKey = clean(r[cols.key]);
+    if (options.keyFromFile != null) {
+      rawKey = rawKey.slice(rawKey.lastIndexOf('/') + 1).replace(/\.mp4$/i, '');
+      if (rawKey.toLowerCase().startsWith(options.keyFromFile.toLowerCase())) {
+        rawKey = rawKey.slice(options.keyFromFile.length);
+      }
+    }
     if (!rawKey || /^Key\b/i.test(rawKey)) return;
     const compact = options.compactKeys ? rawKey.replace(/\s+/g, '') : rawKey;
     const key = options.keyAliases?.[compact] ?? compact;
