@@ -357,9 +357,8 @@ async function bootstrap(): Promise<void> {
     );
     container.selfTest.start({ bootstrap: () => buildBootstrapData(container) });
   }
-  // Pushes the day's counts at 21:30 local. With no FOOTFALL_API_URL configured
-  // it is a no-op that keeps the rows pending — pointing it at a real endpoint
-  // later uploads the whole backlog on the first night.
+  // Pushes the day's counts to POST /api/stats/footfall at 21:30 local (once a
+  // day). Rows the server did not accept stay pending for the next run.
   if (!setupOnly) container.footfallUploader.start();
 
   // 사진 보관 — copies captures (original + composite) to the server for Google

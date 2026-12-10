@@ -272,7 +272,7 @@ PC에서 확인하려면 <i>작업 스케줄러</i>에서 위 작업 이름을 �
   <tr><td><code>UPDATE_COMMAND_POLL_MIN</code>, <code>UPDATE_COMMAND_API_URL</code></td><td>"지금 업데이트" 확인 설정</td><td>선택</td></tr>
   <tr><th colspan="3">유동인구 카운팅</th></tr>
   <tr><td><code>FOOTFALL_ENABLED</code>, <code>_LINE</code>, <code>_FPS</code>, <code>_SCORE</code>, <code>_TRACK_SCORE</code>, <code>_MIN_BOX</code></td><td>세부 조정값. 기본값이 현재 운영값. <code>docs/FOOTFALL.md</code> 참고</td><td>선택</td></tr>
-  <tr><td><code>FOOTFALL_API_URL</code>, <code>FOOTFALL_API_KEY</code></td><td>21:30에 집계를 올릴 주소. 비우면 PC에만 보관.</td><td>선택</td></tr>
+  <tr><td><code>FOOTFALL_API_URL</code></td><td>21:30에 <code>/api/stats/footfall</code>로 집계 전송. 주소를 바꿀 때만 설정, <code>off</code>면 PC에만 보관.</td><td>선택</td></tr>
   <tr><th colspan="3">개발 / PC 설정</th></tr>
   <tr><td><code>DEV_MODE</code></td><td><code>true</code>면 장소 전환 버튼 표시. <b>실제 키오스크에서는 반드시 false.</b></td><td>개발</td></tr>
   <tr><td><code>KIOSK_VIDEOS_DIR</code></td><td>대기 영상 폴더 (개발 시 내 PC의 영상 폴더)</td><td>개발</td></tr>
