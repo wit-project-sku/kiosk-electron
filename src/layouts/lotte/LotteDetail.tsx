@@ -2,8 +2,8 @@
  * 상세 for every 롯데 list (Figma 뭐먹지-상세): name · category, photos, location / hours / phone,
  * introduction and tags. Facts we do not have yet simply do not draw.
  *
- * Beside the facts, the QR every venue's 상세 has: the shop's Naver link (lotteShopLink — a Naver
- * Map search when the server has none) and, when the shop has one, its homepage.
+ * Beside the facts, the QRs — each only when the server gives its link, as on 제주's 상세: the
+ * shop's Naver link (lotteShopLink) and its homepage. With neither, no QR is drawn.
  *
  * A photo opens the shared lightbox on itself (swipe · pinch), as on 제주's 상세
  * (JejuSpotDetailCard); the no-image fillers do not.
