@@ -158,6 +158,9 @@ button.time:active { transform: scale(0.97); }
 .catGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 35px 26px; }
 .cat { height: 170px; border-radius: 40px; font-size: 50px; font-weight: 500; color: #999; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); }
 .catOn { background: #DA291C; color: #fff; font-weight: 700; }
+/* Nothing picked (뭐먹지 · 뭐사지 on opening): every label in the brand colour, "all of these are
+   live, choose one" — 제주's rule (JejuListScreen .catsIdle); grey once one chip takes the plate. */
+.catsIdle .cat { color: #DA291C; }
 .scrollBtns { left: 2027px; top: 2103px; gap: 35px; }
 .scrollBtn { width: 85px; height: 85px; font-size: 38px; }
 .list1col { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 30px; padding-bottom: 30px; }

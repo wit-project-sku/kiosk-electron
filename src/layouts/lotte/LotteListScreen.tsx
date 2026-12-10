@@ -100,8 +100,11 @@ export function LotteListScreen({
       (a, b) => (parseInt(a[0], 10) || 999) - (parseInt(b[0], 10) || 999),
     );
   }, [base, lang]);
-  /* The first category starts selected, as the frames draw it. */
-  const active = category ?? categories[0]?.[0] ?? null;
+  /* 뭐먹지 · 뭐사지 open on the whole list with no chip picked, and tapping the picked chip clears it
+     again — as 제주's lists do (JejuListScreen; there is no 전체 chip). 시설안내 keeps its first
+     category picked, as its frames draw it. */
+  const clearable = screen !== 'help';
+  const active = category ?? (clearable ? null : (categories[0]?.[0] ?? null));
 
   const visible = useMemo(() => {
     let list = active ? base.filter((s) => s.secondCategoryKr === active) : base;
@@ -134,14 +137,14 @@ export function LotteListScreen({
       lowReachShift={belowModeBar()}
     >
       <div className={`${c.body} ${c.bodyFull} ${lowReach ? c.bodyLow : ''}`}>
-        <div className={c.catGrid} ref={catsRef} lang={lang}>
+        <div className={`${c.catGrid} ${active === null ? c.catsIdle : ''}`} ref={catsRef} lang={lang}>
           {categories.map(([kr, label]) => (
             <button
               key={kr}
               type="button"
               className={`${c.cat} ${active === kr ? c.catOn : ''}`}
               aria-pressed={active === kr}
-              onClick={() => setCategory(kr)}
+              onClick={() => setCategory(clearable && active === kr ? null : kr)}
             >
               {label.replace(/^\d+-/, '')}
             </button>
@@ -156,7 +159,6 @@ export function LotteListScreen({
                   key={shop.id}
                   shop={shop}
                   lang={lang}
-                  bareWithoutPhoto={screen === 'help'}
                   onClick={() => {
                     setDetail(shopDetail(shop, screen, title, lang));
                     controller.navigate('detail', BASE[screen]);

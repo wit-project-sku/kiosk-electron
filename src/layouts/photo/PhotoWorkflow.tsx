@@ -381,7 +381,6 @@ export function PhotoWorkflow(): JSX.Element {
             <button
               type="button"
               className={styles.leftNavBtn}
-              style={lowReach ? chrome.railOnStyle : undefined}
               onClick={toggleLowReach}
               aria-label="저상 화면"
               aria-pressed={lowReach}
@@ -528,7 +527,6 @@ export function PhotoWorkflow(): JSX.Element {
               <button
                 type="button"
                 className={styles.leftNavBtn}
-                style={lowReach ? chrome.railOnStyle : undefined}
                 onClick={toggleLowReach}
                 aria-label="저상 화면"
                 aria-pressed={lowReach}

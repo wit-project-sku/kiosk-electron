@@ -336,6 +336,11 @@
   pointer-events: none;
 }
 .cellPicked .labelLine { white-space: normal; overflow-wrap: anywhere; }
+/* The picked cell in its own outline (its path on the plan, the plan's units), red with the
+   plan's white hairline; its name stays where the plan sets it, in white. */
+.cellShape { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.cellShape path { fill: #DC3124; stroke: #fff; stroke-width: 0.9; }
+.labelPicked { color: #fff; font-weight: 700; }
 .locationPin {
   position: absolute;
   width: 72px;

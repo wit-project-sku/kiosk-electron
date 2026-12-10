@@ -23,7 +23,9 @@ export function LotteSideRail({ onHome, onBack, disabled = false }: Props): JSX.
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
   const art = lotteIconUrl('nav-left');
-  const a11y = lotteIconUrl('rail-a11y');
+  /* ♿ inverts while the low layout is on — white disc, red ring and figure — as 인사동's does
+     (InsadongLeftNav AccessibilityIcon); rail-a11y-on is rail-a11y with its colours swapped. */
+  const a11y = lotteIconUrl(lowReach ? 'rail-a11y-on' : 'rail-a11y');
   return (
     <>
       <div className={`${styles.nav} ${disabled ? styles.navOff : ''}`}>
@@ -47,7 +49,7 @@ export function LotteSideRail({ onHome, onBack, disabled = false }: Props): JSX.
       {a11y && (
         <button
           type="button"
-          className={`${styles.btn} ${styles.a11y} ${lowReach ? styles.on : ''}`}
+          className={`${styles.btn} ${styles.a11y}`}
           onClick={toggleLowReach}
           aria-label="낮은 화면"
           aria-pressed={lowReach}

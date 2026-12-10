@@ -319,7 +319,7 @@ function SightsPanel({
   hours: string;
   photos: readonly string[];
 }): JSX.Element {
-  const about = lt('Here_About', lang, lotteSite(kioskId).about ?? '', kioskId);
+  const about = lt('Here_About', lang, '', kioskId);
   const steps = historySteps(kioskId, lang);
   const facilityInfo = hasLt('Here_Facility_Info', kioskId) ? lt('Here_Facility_Info', lang, '', kioskId) : '';
   const usageInfo = hasLt('Here_Usage_Info', kioskId)

@@ -95,6 +95,12 @@ export interface LotteFloorLabel {
   krText: string;
   /** shops/v2 `no` when the cell is a shop. */
   shopNo: string | null;
+  /**
+   * The cell's own outline — the plan's `<path id>` for this label (M/L/Z in the plan's
+   * width × height units), so a picked store turns red in its shape, not its box. Set once the
+   * plan is mirrored on disk (LotteService); absent before that, and the box stands in.
+   */
+  shape?: string;
 }
 
 /** A facility icon, shop or food spot. A category chip shows only its own pins. */
