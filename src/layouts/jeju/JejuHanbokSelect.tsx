@@ -837,9 +837,11 @@ export function JejuHanbokSelect({
          * so the eleventh onward has to be reachable by drag.
          *
          * Nothing here is tappable — this is the explanation page, and the
-         * capture happens on the picker — so the plate is a plain div. The first
-         * card carries the frame's orange/cream fill as a still life: it is what
-         * 49124 draws, not a selection anyone made or can change.
+         * capture happens on the picker — so the plate is a plain div. On 제주 the
+         * first card carries the frame's orange/cream fill as a still life: it is
+         * what 49124 draws, not a selection anyone made or can change. 롯데 draws
+         * every card plain (2026-12-10): a picked-looking card on a page with
+         * nothing to pick read as a selection.
          */}
         {allHanbok.length > 0 && (
           <Swiper
@@ -852,7 +854,7 @@ export function JejuHanbokSelect({
           >
             {allHanbok.map((o, i) => (
               <SwiperSlide key={o.code} className={styles.outfitSlide}>
-                <div className={`${styles.outfit} ${i === 0 ? styles.outfitActive : ''}`}>
+                <div className={`${styles.outfit} ${i === 0 && !isLotte ? styles.outfitActive : ''}`}>
                   <img
                     src={o.url}
                     alt=""
