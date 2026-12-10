@@ -5,7 +5,7 @@
  * collected list (docs/lotte-shop-data); everything named 예시 is made up.
  */
 import type { Shop } from '@shared/types/shop';
-import type { KioskId } from '@shared/types/kiosk';
+import type { KioskId, SupportedLanguage } from '@shared/types/kiosk';
 import { KIOSK_LOCATIONS } from '@shared/config/kioskLocations';
 import { LOTTE_SHOP_ROWS } from './lotteShops.generated';
 
@@ -272,6 +272,11 @@ export interface LotteSiteInfo {
   hours: string;
   /** Full site name — the header title of 건물 안내 (C-04 · A-07). */
   title: string;
+  /**
+   * 여기는 롯데 · 볼거리's 롯데 소개 while the sheet has no `Here_About@W0xx` row; the sheet's row
+   * wins as soon as it has one.
+   */
+  about?: Partial<Record<SupportedLanguage, string>>;
 }
 
 /** The A-01 frames carry the same notice on all three sites (2026-11-13). */
@@ -343,6 +348,18 @@ const SITE: Record<string, LotteSiteInfo> = {
     helloTitle: '안녕 롯데',
     hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
     title: '롯데시네마 홍대입구점',
+    // Interim until Here_About@W015 is on the sheet (2026-12-10) — written from the server's own
+    // 와이즈파크 rows (8번 출구 앞, 8~11층, 10층 매표소, 8층 인디스페이스).
+    about: {
+      ko: '롯데시네마 홍대입구점은 홍대입구역 8번 출구 앞 와이즈파크 8~11층에 있는 영화관입니다. 매표소는 10층에 있고, 8층에는 독립영화 전용관 인디스페이스가 있습니다.',
+      en: 'LOTTE CINEMA Hongdae is on floors 8–11 of Wise Park, right outside Exit 8 of Hongik Univ. Station. The ticket counter is on the 10th floor, and the 8th floor has INDIESPACE, a cinema for independent films.',
+      ja: 'ロッテシネマ 弘大入口店は、弘大入口駅8番出口前のワイズパーク8〜11階にある映画館です。チケット売り場は10階にあり、8階にはインディペンデント映画専門館のインディスペースがあります。',
+      zh: '乐天影城弘大入口店位于弘大入口站8号出口前的Wise Park 8至11层。售票处在10层，8层有独立电影专映厅INDIESPACE。',
+      vi: 'LOTTE CINEMA Hongdae nằm ở tầng 8–11 tòa Wise Park, ngay trước lối ra số 8 ga Hongik Univ. Quầy vé ở tầng 10; tầng 8 có INDIESPACE, rạp chuyên chiếu phim độc lập.',
+      th: 'ล็อตเต้ซีเนม่า สาขาฮงแด อยู่ชั้น 8–11 ของอาคารไวส์พาร์ก หน้าทางออก 8 สถานีฮงอิกยูนิเวอร์ซิตี้ จุดจำหน่ายตั๋วอยู่ชั้น 10 และชั้น 8 มีอินดี้สเปซ โรงภาพยนตร์สำหรับหนังอิสระ',
+      ru: 'Кинотеатр LOTTE CINEMA Хондэ находится на 8–11 этажах Wise Park, прямо у выхода 8 станции Хондэ ипку. Касса — на 10-м этаже, а на 8-м — INDIESPACE, зал независимого кино.',
+      id: 'LOTTE CINEMA Hongdae berada di lantai 8–11 gedung Wise Park, tepat di depan Pintu Keluar 8 Stasiun Hongik Univ. Loket tiket ada di lantai 10, dan lantai 8 memiliki INDIESPACE, bioskop khusus film independen.',
+    },
   },
 };
 
