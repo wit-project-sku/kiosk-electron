@@ -59,7 +59,7 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
       "'롯데' 뭐먹지",
       "'롯데' 뭐사지",
       '여기는 롯데',
-      "안녕 '로씨'", // Localization_Lotte MainButton_Greeting
+      "안녕 '로시'", // Localization_Lotte MainButton_Greeting
       '오늘의 사연',
       '상영 시간표',
       '상영 정보 더보기',
@@ -77,7 +77,7 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     }
     // The third row is three buttons of one width.
     const third = await Promise.all(
-      ['여기는 롯데', "안녕 '로씨'", '오늘의 사연'].map((l) =>
+      ['여기는 롯데', "안녕 '로시'", '오늘의 사연'].map((l) =>
         main.locator('button', { hasText: l }).first().boundingBox(),
       ),
     );

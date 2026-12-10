@@ -45,7 +45,7 @@ type SubtitleSource = 'api' | 'sheet';
  * with no sheet rows cached, or a tab with no file names yet, like W011's).
  *
  * 롯데 (W012~W015) reads VideoSubtitle_LOCI the same way, for the same reason:
- * the tab is where the 로씨 rows are authored, and only the stage server carries
+ * the tab is where the 로시 rows are authored, and only the stage server carries
  * a CMS copy of them (2026-12-10).
  *
  * ── 인사동: the sheet is the source ─────────────────────────────────────────

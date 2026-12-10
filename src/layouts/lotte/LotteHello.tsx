@@ -1,11 +1,11 @@
 /**
- * 안녕 로씨 — the 안녕 '하영' page: 소개 is the B-08 card (8723:6681 — LotteHello.module.css), 취미생활 and 건강습관 stack text and
+ * 안녕 로시 — the 안녕 '하영' page: 소개 is the B-08 card (8723:6681 — LotteHello.module.css), 취미생활 and 건강습관 stack text and
  * photo in turn, and the hashtags close all three.
  *
  * Every line is the 롯데 sheet's `Greeting_*` row (Localization_Lotte, 2026-11-24 — the same keys
  * 제주's 안녕 page reads): the page intro, the three tab names, the profile (label row + its
  * `…Content` row), each hobby and habit as name · headline (`_Desc_1`) · body (`_Desc_2`), and
- * `Greeting_Tag1..3`. 소개's portrait circle loops 로씨's clip (hello-loci.mp4, 2026-12-10), as
+ * `Greeting_Tag1..3`. 소개's portrait circle loops 로시's clip (hello-loci.mp4, 2026-12-10), as
  * 제주's 하영 does; the hobby and habit photos are slots until the character team's material
  * arrives. A row the sheet has not filled shows the slot line instead.
  */

@@ -168,7 +168,7 @@ const VIDEO_SET_BY_LAYOUT: Record<KioskLayoutId, VideoSet> = {
   // empty set resolves no clips, so the customer display stays on its attract
   // slideshow until KADA footage is dropped into that folder.
   KADA: 'kada',
-  // 롯데 (W012–W015) — one set for every branch: the 로씨 (LOCI) clips are the
+  // 롯데 (W012–W015) — one set for every branch: the 로시 (LOCI) clips are the
   // same at each one (VideoSubtitle_LOCI, files `LOCI=<Key>.mp4`).
   LOTTE: 'lotte',
 };
@@ -763,7 +763,7 @@ const LOTTE_SCREEN_TO_VIDEO_KEY: Record<string, string> = {
   building_events:   'Building#1',
   building_hotspots: 'Building#2',
 
-  // 안녕 '로씨': 소개 tab, then 취미생활 / 건강습관 — each lists its three stories
+  // 안녕 '로시': 소개 tab, then 취미생활 / 건강습관 — each lists its three stories
   // at once, so the tab cycles its three clips.
   hello:             'Greeting',
   hello_intro:       'Greeting',

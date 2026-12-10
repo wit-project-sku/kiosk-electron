@@ -23,7 +23,7 @@ export const LOTTE_LINKS: {
   missions: string | null;
   /** WITS app — one mission's detail (M-02 · M-03). Receives `?mission=<id>`. */
   missionDetail: string | null;
-  /** 안녕 로씨 (B-08) — the character's TikTok / Instagram, the QR beside each logo. */
+  /** 안녕 로시 (B-08) — the character's TikTok / Instagram, the QR beside each logo. */
   snsTiktok: string | null;
   snsInstagram: string | null;
 } = {

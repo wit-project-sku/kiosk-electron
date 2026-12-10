@@ -351,8 +351,8 @@ const togetherLabel = (m: Pick<JejuMascot, 'ko' | 'mixed' | 'ru'>) => ({
 const togetherText = (lang: Lang): string =>
   tExact('Photo_SelectTogether', lang) || pick(togetherLabel(isLotteKiosk() ? LOTTE_MASCOT : jejuMascot()), lang);
 
-/** 롯데's ambassador — 로씨 in Korean, LOCI everywhere else (the 롯데 voice script's rule). */
-const LOTTE_MASCOT = { ko: '로씨', mixed: 'LOCI', ru: 'LOCI' } as const;
+/** 롯데's ambassador — 로시 in Korean, LOCI everywhere else (the 롯데 voice script's rule). */
+const LOTTE_MASCOT = { ko: '로시', mixed: 'LOCI', ru: 'LOCI' } as const;
 const isLotteKiosk = (): boolean =>
   getKioskLocation(useKioskStore.getState().config.kioskId).layout === 'LOTTE';
 
@@ -364,7 +364,7 @@ const isLotteKiosk = (): boolean =>
 const TOGETHER_ON_JEJU_TAB_ONLY: ReadonlySet<string> = new Set(['W008', 'W009']);
 /**
  * 롯데 (W012~W014) shows 같이찍기 on every tab, like the other venues (2026-11-19 request).
- * ⚠ Digicon has no 로씨 mascot code yet: until kioskLocations' `aiCompanion` for W012~W014
+ * ⚠ Digicon has no 로시 mascot code yet: until kioskLocations' `aiCompanion` for W012~W014
  * changes, the composite is made with the API default ('2').
  */
 const hidesTogether = (isThemeTab: boolean): boolean => {
