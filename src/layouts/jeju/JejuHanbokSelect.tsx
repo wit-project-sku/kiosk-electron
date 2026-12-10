@@ -454,7 +454,7 @@ export function JejuHanbokSelect({
   const rotating = useRotatingBanner();
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
-  const { icon, Header, photoTitle, banner: chromeBanner, railOnStyle } = usePhotoChrome();
+  const { icon, Header, photoTitle, banner: chromeBanner } = usePhotoChrome();
   /* 롯데 keeps the flat page colour: the drifting petals and trees are 제주's art. */
   const isLotte = getKioskLocation(useKioskStore((s) => s.config.kioskId)).layout === 'LOTTE';
   const banner = chromeBanner ?? rotating;
@@ -906,7 +906,6 @@ export function JejuHanbokSelect({
           <button
             type="button"
             className={styles.accessibility}
-            style={lowReach ? railOnStyle : undefined}
             onClick={toggleLowReach}
             aria-label="저상 화면"
             aria-pressed={lowReach}
@@ -1242,7 +1241,6 @@ export function JejuHanbokSelect({
         <button
           type="button"
           className={styles.accessibility}
-          style={lowReach ? railOnStyle : undefined}
           onClick={toggleLowReach}
           aria-label="저상 화면"
           aria-pressed={lowReach}
