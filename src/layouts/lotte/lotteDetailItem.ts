@@ -3,8 +3,6 @@ import type { DetailItem } from '@renderer/store/detailStore';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { Lang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
-import { useKioskStore } from '@renderer/store/kioskStore';
-import { getKioskLocation } from '@shared/config/kioskLocations';
 import {
   shopAddress,
   shopDescription,
@@ -29,15 +27,13 @@ export const lotteHours = (openTime: string | null | undefined): string =>
     .join('\n');
 
 /**
- * What the 상세 QR opens: the shop's own `naverLink` when the server has one, else a Naver Map
- * search for "<this venue> <shop>" — the same kind of link 제주's rows carry
- * (`map.naver.com/p/search/제주 <name>`). On stage no 롯데 shop has a naverLink (2026-11-20),
- * so the search is what the QR shows until the data is filled in.
+ * What the 상세 QR opens: the shop's own `naverLink`, and nothing when the server has none — then
+ * the QR is not drawn, as on 제주's 상세 (JejuSpotDetailCard). The app makes up no link of its own
+ * (it once built a Naver Map search, 2026-11-20 ~ 2026-12-10); a link appears once the server's
+ * row has one.
  */
 export function lotteShopLink(shop: Shop): string {
-  if (isUrl(shop.naverLink)) return shop.naverLink.trim();
-  const venue = getKioskLocation(useKioskStore.getState().config.kioskId).name;
-  return `https://map.naver.com/p/search/${encodeURIComponent(`${venue} ${shop.shopNameKr}`.trim())}`;
+  return isUrl(shop.naverLink) ? shop.naverLink.trim() : '';
 }
 
 /** A shop as the shared detail store wants it. Every 롯데 list opens 상세 through this. */
@@ -64,12 +60,6 @@ export const shopDetail = (
   blogReviews: lotteShopLink(shop),
   ...(isUrl(shop.homepage) ? { homepageUrl: shop.homepage.trim() } : {}),
 });
-
-/** A Naver Map search for "<this venue> <name>" — the 상세 QR for rows with no link of their own. */
-const naverSearch = (name: string): string => {
-  const venue = getKioskLocation(useKioskStore.getState().config.kioskId).name;
-  return `https://map.naver.com/p/search/${encodeURIComponent(`${venue} ${name}`.trim())}`;
-};
 
 /**
  * A 건물 안내 핫스팟 card (Figma A-07) as the shared 상세 (B-04, LotteDetail): its photo, name, the
@@ -102,5 +92,6 @@ export const hotspotDetail = (
   tags: '',
   rating: '',
   instagram: '',
-  blogReviews: naverSearch(spot.name),
+  // A 핫스팟 is sheet / Figma data with no link of its own, so its 상세 has no QR.
+  blogReviews: '',
 });
