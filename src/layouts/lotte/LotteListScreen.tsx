@@ -159,7 +159,6 @@ export function LotteListScreen({
                   key={shop.id}
                   shop={shop}
                   lang={lang}
-                  bareWithoutPhoto={screen === 'help'}
                   onClick={() => {
                     setDetail(shopDetail(shop, screen, title, lang));
                     controller.navigate('detail', BASE[screen]);
