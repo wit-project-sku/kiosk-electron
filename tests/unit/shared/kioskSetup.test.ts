@@ -150,8 +150,16 @@ describe('지점 설정 — 카드 결제 단말기 switch (office PCs, dev mode
 
   it('flipping only the switch keeps the number and asks about the terminal', () => {
     const text = setupConfirmText(office, { cardTerminal: true, sameSite: true });
-    expect(text.message).toContain('카드 결제 단말기 설정');
+    expect(text.message).toContain('결제 단말기 설정');
     expect(text.message).not.toContain('으로 바꿀까요');
+  });
+
+  it('the confirm box names the beta test terminal', () => {
+    const venue = setupConfirmText(SITES.find((s) => s.code === 'W008')!, { betaTerminalId: '7804097004' });
+    expect(venue.detail).toContain('7804097004');
+    const same = setupConfirmText(office, { betaTerminalId: '7804097003', sameSite: true });
+    expect(same.message).toContain('결제 단말기 설정');
+    expect(same.detail).toContain('7804097003');
   });
 });
 

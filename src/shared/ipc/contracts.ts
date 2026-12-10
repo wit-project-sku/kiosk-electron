@@ -435,7 +435,8 @@ export interface IpcContract {
   };
   [IpcChannels.KioskSetupApply]: {
     // cardTerminal: the 카드 결제 단말기 switch (dev mode, office PCs only — cardTerminalChoice).
-    request: { kioskId: SetupSiteCode; cardTerminal?: boolean };
+    // betaTerminalId: which office test terminal this PC has (beta channel only).
+    request: { kioskId: SetupSiteCode; cardTerminal?: boolean; betaTerminalId?: string };
     // false = cancelled in the confirm box. Once confirmed, like KioskSwitchLocation: the
     // process restarts before replying.
     response: Result<boolean>;

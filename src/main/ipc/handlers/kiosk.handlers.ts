@@ -16,6 +16,8 @@ import {
   withoutSetupArg,
   type SetupSite,
 } from '@shared/config/kioskSetup';
+import { isBetaTerminalId } from '@shared/config/betaPaymentTerminals';
+import { isBetaChannel } from '@main/core/appIdentity';
 import { handle } from '../registry';
 
 const log = createLogger('kiosk-switch');
@@ -107,7 +109,7 @@ export function registerKioskHandlers(windows: WindowManager, container: AppCont
   // site — any build, production included. What guards it is where it opens from
   // (the Windows desktop, behind the kiosk window) and the question asked here,
   // not a build flag.
-  handle(IpcChannels.KioskSetupApply, async ({ kioskId, cardTerminal }) => {
+  handle(IpcChannels.KioskSetupApply, async ({ kioskId, cardTerminal, betaTerminalId }) => {
     const site = setupSites({ stageServer: kioskConfigStore.get().stageServer === true }).find(
       (s) => s.code === kioskId,
     );
@@ -120,12 +122,29 @@ export function registerKioskHandlers(windows: WindowManager, container: AppCont
         kioskId,
       });
     }
+    // The 결제 단말기 ID choice exists only on the beta channel, and only the office's two.
+    if (betaTerminalId !== undefined && !(isBetaChannel() && isBetaTerminalId(betaTerminalId))) {
+      throw AppError.validation('The test-terminal choice is only for beta builds.', {
+        betaTerminalId,
+      });
+    }
     const from = kioskConfigStore.get().identityKioskId;
-    if (!(await confirmSetup(site, windows, { cardTerminal, sameSite: from === site.code }))) {
+    if (
+      !(await confirmSetup(site, windows, {
+        cardTerminal,
+        betaTerminalId,
+        sameSite: from === site.code,
+      }))
+    ) {
       return false;
     }
-    kioskConfigStore.applySetup(site.code, { cardTerminal });
-    log.info('Kiosk site set from the setup window', { from, to: site.code, cardTerminal });
+    kioskConfigStore.applySetup(site.code, { cardTerminal, betaTerminalId });
+    log.info('Kiosk site set from the setup window', {
+      from,
+      to: site.code,
+      cardTerminal,
+      betaTerminalId,
+    });
     await restartAs(site.code, windows, container, { fromSetup: true });
     return true;
   });

@@ -18,7 +18,7 @@ import { getKioskLocation } from '@shared/config/kioskLocations';
 import { initLogger, createLogger } from './core/logger';
 import { loadEnvFile } from './core/env';
 import { enforceSingleInstance, suppressEmbedAuthDialog } from './core/security';
-import { applyAppIdentity, appDisplayName, isBetaBuild } from './core/appIdentity';
+import { applyAppIdentity, appDisplayName, isBetaBuild, isBetaChannel } from './core/appIdentity';
 import { applyE2EUserData, e2eSkipsPaymentAgent } from './core/e2e';
 import { MEDIA_SCHEME_PRIVILEGES, registerMediaProtocol } from './core/mediaProtocol';
 import {
@@ -287,9 +287,15 @@ async function bootstrap(): Promise<void> {
     }
     if (hasTerminal) {
       const beta = isBetaBuild();
+      // Beta channel: this PC's pick of the office's two test terminals (지점 설정)
+      // wins over everything — the office kiosks move between sites and builds.
+      const betaChoice = isBetaChannel() ? kioskConfig.betaTerminalId : undefined;
       paymentAgent.start(() => {
         const local = kioskConfigStore.paymentTerminal();
-        return { ...local, terminalId: local.terminalId ?? paymentTerminalIdFor(ownSite, { beta }) };
+        const terminalId = betaChoice
+          ? paymentTerminalIdFor(ownSite, { beta: true, betaChoice })
+          : (local.terminalId ?? paymentTerminalIdFor(ownSite, { beta }));
+        return { ...local, terminalId };
       });
     }
   }

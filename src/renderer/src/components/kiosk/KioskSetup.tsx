@@ -7,6 +7,11 @@ import {
   type KioskSetupState,
   type SetupSite,
 } from '@shared/config/kioskSetup';
+import {
+  BETA_TERMINAL_IDS,
+  betaTerminalIdFor,
+  type BetaTerminalId,
+} from '@shared/config/betaPaymentTerminals';
 import { isOk } from '@shared/types/result';
 import { siteVideoCount } from '@renderer/lib/videoMap';
 import styles from './KioskSetup.module.css';
@@ -22,6 +27,10 @@ interface SetupContext {
   devMode: boolean;
   /** This office PC runs the payment agent now (kiosk-config.json testRigPayment). */
   cardTerminal: boolean;
+  /** The BETA channel build — the 결제 단말기 ID choice shows only then. */
+  betaChannel: boolean;
+  /** This PC's office test terminal now (kiosk-config.json betaTerminalId, else the first). */
+  betaTerminal: BetaTerminalId;
 }
 
 /**
@@ -38,6 +47,10 @@ interface SetupContext {
  * In dev mode an office PC (W006·W007·W010·W201) also gets 카드 결제 단말기: whether
  * the TL-3800 plugged into this PC takes payments (cardTerminalChoice). Changing it
  * alone counts as a change, saved like a new site.
+ *
+ * On the BETA channel only, 결제 단말기 ID picks which of the office's two TL-3800
+ * test terminals is plugged into this PC (BETA_TERMINAL_IDS) — a beta build cannot
+ * tell the two office kiosks apart. Also saved like a new site.
  */
 export function KioskSetup(): JSX.Element {
   const [context, setContext] = useState<SetupContext | null>(null);
@@ -47,6 +60,8 @@ export function KioskSetup(): JSX.Element {
   const [error, setError] = useState<string | null>(null);
   // The switch's value; null = untouched, so it shows this PC's current setting.
   const [cardTerminalPick, setCardTerminalPick] = useState<boolean | null>(null);
+  // The beta test-terminal pick; null = untouched, so it shows this PC's current one.
+  const [betaTerminalPick, setBetaTerminalPick] = useState<BetaTerminalId | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -59,6 +74,8 @@ export function KioskSetup(): JSX.Element {
         sites: setupSites({ stageServer: config.stageServer === true }),
         devMode: result.value.devMode === true,
         cardTerminal: config.testRigPayment === true,
+        betaChannel: result.value.betaChannel === true,
+        betaTerminal: betaTerminalIdFor(config.betaTerminalId),
       });
     });
     void window.api.videos.list().then((result) => {
@@ -85,8 +102,12 @@ export function KioskSetup(): JSX.Element {
   const cardTerminal = cardTerminalPick ?? context?.cardTerminal === true;
   const cardTerminalChanged =
     showCardTerminal && chosen === currentSite && cardTerminal !== (context?.cardTerminal === true);
-  // What saving would apply: a new site, or this PC's own site with the switch flipped.
-  const toSave = newSite ?? (cardTerminalChanged ? chosen : null);
+  const showBetaTerminal = context?.betaChannel === true;
+  const betaTerminal = betaTerminalPick ?? context?.betaTerminal;
+  const betaTerminalChanged =
+    showBetaTerminal && chosen === currentSite && betaTerminal !== context?.betaTerminal;
+  // What saving would apply: a new site, or this PC's own site with a payment setting changed.
+  const toSave = newSite ?? (cardTerminalChanged || betaTerminalChanged ? chosen : null);
   const actions = setupActions(context?.state ?? null, toSave !== null);
 
   const save = (): void => {
@@ -94,7 +115,10 @@ export function KioskSetup(): JSX.Element {
     setSaving(true);
     setError(null);
     // Once confirmed a packaged build restarts, so this never settles.
-    const options = showCardTerminal ? { cardTerminal } : undefined;
+    const options = {
+      ...(showCardTerminal ? { cardTerminal } : {}),
+      ...(showBetaTerminal && betaTerminal ? { betaTerminalId: betaTerminal } : {}),
+    };
     void window.api.kiosk.applySetup(toSave.code, options).then(
       (result) => {
         setSaving(false);
@@ -193,6 +217,31 @@ export function KioskSetup(): JSX.Element {
             </small>
           </span>
         </label>
+      )}
+
+      {showBetaTerminal && (
+        <fieldset className={styles.terminals} disabled={saving}>
+          <legend>
+            결제 단말기 ID
+            <small className={styles.hint}>
+              이 PC에 연결된 사무실 테스트 단말기를 고르세요. (베타 버전에서만 보입니다)
+            </small>
+          </legend>
+          {BETA_TERMINAL_IDS.map((id, i) => (
+            <label key={id} className={styles.option}>
+              <input
+                type="radio"
+                name="beta-terminal"
+                value={id}
+                checked={betaTerminal === id}
+                onChange={() => setBetaTerminalPick(id)}
+              />
+              <span>
+                {id} <small className={styles.hint}>테스트 단말기 {i + 1}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
       )}
 
       {error && <p className={styles.warn}>{error}</p>}
