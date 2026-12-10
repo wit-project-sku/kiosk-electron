@@ -1386,7 +1386,6 @@
 .railBtn img { display: block; width: 85px; height: 85px; pointer-events: none; }
 .railA11y { top: 2403px; }
 .railVoice { top: 2523px; }
-.railBtnOn { box-shadow: 0 0 0 6px rgba(218, 41, 28, 0.35); }
 
 /* Bottom row. */
 .fillme { left: 270px; top: 3400px; width: 381px; height: 235px; }
