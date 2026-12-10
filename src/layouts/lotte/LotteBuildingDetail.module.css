@@ -121,14 +121,14 @@
 }
 
 /* ── Top bar ─────────────────────────────────────────────────────────── */
-/* The home's bar (LotteHome .topBar, 홈-W012 3:308: 84 · 125 · 2000), not the frames' own
-   165 · 103 · 1830 — the line stays where it was when a building opens. */
+/* The shared header's row (LotteHeader .topRow: 170 · 125 · 1820 × 82, 제주's), so the pin sits
+   over 홈 and the date ends over 뒤로 (2026-12-10), as on every other sub-page. */
 .topBar {
   position: absolute;
-  left: 84px;
+  left: 170px;
   top: 125px;
-  width: 2000px;
-  height: 83px;
+  width: 1820px;
+  height: 82px;
   display: flex;
   align-items: center;
   justify-content: space-between;

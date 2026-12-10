@@ -29,14 +29,15 @@
 }
 
 /* ── Row 1: location + date ──
-   The home's bar (LotteHome .topBar, 홈-W012 3:308: 84 · 125 · 2000 × 83), not this component's
-   own 170 · 125 · 1820 × 82 column, so the line stays put when a screen opens. */
+   This component's own 170 · 125 · 1820 × 82 column, as 제주's (JejuHeader .topRow): the pin
+   lines up over 홈 and the date's end over 뒤로 (2026-12-10). The home's bar is wider
+   (홈-W012 3:308: 84 · 2000) — it has no buttons under it. */
 .topRow {
   position: absolute;
-  left: 84px;
+  left: 170px;
   top: 125px;
-  width: 2000px;
-  height: 83px;
+  width: 1820px;
+  height: 82px;
   display: flex;
   align-items: center;
   justify-content: space-between;
