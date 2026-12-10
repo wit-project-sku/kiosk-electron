@@ -99,6 +99,17 @@ export class RemoteImageCache {
     return remoteUrl;
   }
 
+  /** The mirrored file on disk for a remote url, or null while it is not cached. */
+  localFile(remoteUrl: string): string | null {
+    if (!remoteUrl || !/^https?:/i.test(remoteUrl)) return null;
+    const dir = this.dir;
+    for (const ext of CANDIDATE_EXT) {
+      const name = fileNameFor(remoteUrl, ext);
+      if (this.present.has(name)) return join(dir, name);
+    }
+    return null;
+  }
+
   /**
    * Download whatever is missing. Returns how many files were added.
    *
