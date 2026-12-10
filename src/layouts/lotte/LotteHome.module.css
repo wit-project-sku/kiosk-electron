@@ -1322,12 +1322,9 @@
 .tilePlateCinema img { width: 266px; height: 106px; object-fit: contain; }
 .tilePlateShare { background: #F1ECE8; border-radius: 60px; display: flex; align-items: center; justify-content: center; }
 .tilePlateShare img { width: 190px; height: 190px; }
-/* 롯데시네마: subtitle in full black on a 32.5 line (the other tiles' is 30% black). */
-.tilePlateCinemaText .tileSub { opacity: 1; line-height: 32.5px; }
-/* 영화 나눔: its own text block — 27 under the plate, bold #2A2320 title, grey 24px subtitle. */
-.tilePlateShareText { top: 327px; }
-.tilePlateShareText .tileTitle { font-weight: 700; line-height: 45.6px; color: #2A2320; }
-.tilePlateShareText .tileSub { margin-top: 0; font-size: 24px; line-height: 28.8px; color: #999; opacity: 1; }
+/* The four tiles' text is one style — 뭐먹지 · 뭐사지's (title 38 at 335, 30% black 25 subtitle
+   14 under it). The frame set 롯데시네마's subtitle in full black and gave 영화 나눔 its own block
+   (27 under the plate, bold #2A2320 title, grey 24 subtitle); 2026-12-10 they line up instead. */
 
 /* Second card row: 45/58.5 title at 108 and 38/49.4 subtitle at 182 — set on a 1.0 line here. */
 .cardWide1 .cardTitle, .cardWide2 .cardTitle, .cardWide3 .cardTitle { top: 114px; }
