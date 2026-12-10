@@ -107,7 +107,7 @@ Google Sheets (the CMS sync) is intentionally left out of this list.
 | Service | Address | Notes |
 |---|---|---|
 | Payment agent | `http://127.0.0.1:8080` | Started by PaymentAgentManager; called by the store/donation webviews; only on kiosks with a card terminal |
-| Footfall upload | `FOOTFALL_API_URL` env | Not configured → counts stay local |
+| Footfall upload | `POST {WITTERIA_API_BASE}/api/stats/footfall` | Nightly 21:30; `FOOTFALL_API_URL` overrides, `off` keeps counts local |
 
 ---
 
