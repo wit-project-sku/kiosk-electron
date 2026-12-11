@@ -8,7 +8,7 @@ import { kioskNumOf, LOTTE_KIOSK_NUMS } from './lotteSample';
  *  - 영화 전후 코스 → the direction-fe phone page `/lotte` (same site as the 제주 AI 코스 QR).
  *  - 영화 나눔 · 오늘의 사연 → the WITS web pages, one per site (2026-11-25):
  *    https://www.witsapp.net/with/kiosks/{n}/movie-share · /today-story, n the kiosk's server
- *    number (W012~W015 → 12~15; the WITS app reads /api/kiosks/{n} with it).
+ *    number (W012~W014 → 12~14; the WITS app reads /api/kiosks/{n} with it).
  *    These are the web version for now; when the app claims witsapp.net links, the same QR opens
  *    the app instead.
  *  - 롯데 미션 has no link yet.

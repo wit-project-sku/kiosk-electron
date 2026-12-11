@@ -28,8 +28,6 @@ export const SITES = [
   'W012',
   'W013',
   'W014',
-  'W015',
-  'W202',
 ] as const;
 export type Site = (typeof SITES)[number];
 
@@ -106,6 +104,7 @@ export async function launchKiosk(opts: LaunchOptions): Promise<LaunchedKiosk> {
         jejuIdShift202610: true,
         kioskIdShift202611: true,
         testRigIdShift202611: true,
+        lotteIdShift202612: true,
         ...opts.kioskConfig,
       }),
     );

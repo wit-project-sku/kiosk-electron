@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { migrateStoredSite } from '@shared/config/kioskRenumber';
 import { sheetSiteOf } from '@shared/config/kioskLocations';
 
-const fresh = { jejuShifted: true, v224Shifted: true, testRigShifted: true };
+const fresh = { jejuShifted: true, v224Shifted: true, testRigShifted: true, lotteShifted: true };
 
 describe('kiosk renumber — stored site codes', () => {
   it('moves 유산본부 W010 → W011 and 롯데 W011~W013 → W012~W014 once (V224)', () => {
@@ -18,6 +18,7 @@ describe('kiosk renumber — stored site codes', () => {
         jejuShifted: true,
         v224Shifted: false,
         testRigShifted: true,
+        lotteShifted: true,
       });
       expect(r.kioskId, from).toBe(to);
       expect(r.changed).toEqual(['kioskId']);
@@ -32,6 +33,7 @@ describe('kiosk renumber — stored site codes', () => {
           jejuShifted: true,
           v224Shifted: false,
           testRigShifted: false,
+          lotteShifted: true,
         }),
       ).toEqual({
         kioskId: code,
@@ -58,6 +60,7 @@ describe('kiosk renumber — stored site codes', () => {
         jejuShifted: true,
         v224Shifted: false,
         testRigShifted: true,
+        lotteShifted: true,
       }),
     ).toEqual({ kioskId: 'W007', previewSite: 'W012', changed: ['previewSite'] });
   });
@@ -69,6 +72,7 @@ describe('kiosk renumber — stored site codes', () => {
         jejuShifted: false,
         v224Shifted: false,
         testRigShifted: false,
+        lotteShifted: true,
       }).kioskId,
     ).toBe('W011');
     // …and a 2026-10-26-era 제주공항 W008 (jeju flag set) stays 제주공항.
@@ -78,6 +82,7 @@ describe('kiosk renumber — stored site codes', () => {
         jejuShifted: true,
         v224Shifted: false,
         testRigShifted: false,
+        lotteShifted: true,
       }).kioskId,
     ).toBe('W008');
   });
@@ -90,6 +95,7 @@ describe('kiosk renumber — stored site codes', () => {
         jejuShifted: true,
         v224Shifted: true,
         testRigShifted: false,
+        lotteShifted: true,
       }),
     ).toEqual({ kioskId: 'W007', previewSite: 'W008', changed: ['kioskId'] });
     expect(migrateStoredSite({ kioskId: 'W200', ...fresh }).kioskId).toBe('W200');
@@ -103,6 +109,7 @@ describe('kiosk renumber — stored site codes', () => {
         jejuShifted: false,
         v224Shifted: false,
         testRigShifted: false,
+        lotteShifted: true,
       }).kioskId,
     ).toBe('W007');
     // A pre-2026-10-26 여객터미널 (old W007) still becomes W009.
@@ -112,8 +119,65 @@ describe('kiosk renumber — stored site codes', () => {
         jejuShifted: false,
         v224Shifted: false,
         testRigShifted: false,
+        lotteShifted: true,
       }).kioskId,
     ).toBe('W009');
+  });
+});
+
+describe('kiosk renumber — 롯데 2026-12-11 (V254): 홍대입구 15 → 14, 건대 14 → 203', () => {
+  const before = { ...fresh, lotteShifted: false };
+
+  it('moves 홍대입구 W015 → W014, kiosk and preview site alike', () => {
+    expect(migrateStoredSite({ kioskId: 'W015', ...before })).toEqual({
+      kioskId: 'W014',
+      previewSite: undefined,
+      changed: ['kioskId'],
+    });
+    expect(migrateStoredSite({ kioskId: 'W007', previewSite: 'W015', ...before })).toEqual({
+      kioskId: 'W007',
+      previewSite: 'W014',
+      changed: ['previewSite'],
+    });
+  });
+
+  it('never turns a stored 건대 W014 into 홍대입구: the kiosk keeps its server number as W203', () => {
+    expect(migrateStoredSite({ kioskId: 'W014', ...before })).toEqual({
+      kioskId: 'W203',
+      previewSite: undefined,
+      changed: ['kioskId'],
+    });
+  });
+
+  it('drops a test kiosk preview of 건대 (falls back to the default preview site)', () => {
+    expect(migrateStoredSite({ kioskId: 'W007', previewSite: 'W014', ...before })).toEqual({
+      kioskId: 'W007',
+      previewSite: undefined,
+      changed: ['previewSite'],
+    });
+  });
+
+  it('sends a pre-V224 건대 (W013) through both moves to W203, not to 홍대입구', () => {
+    const preV224 = { ...before, v224Shifted: false };
+    expect(migrateStoredSite({ kioskId: 'W013', ...preV224 }).kioskId).toBe('W203');
+    expect(migrateStoredSite({ kioskId: 'W007', previewSite: 'W013', ...preV224 })).toMatchObject({
+      previewSite: undefined,
+      changed: ['previewSite'],
+    });
+    // …while a pre-V224 청량리 (W012) still ends at W013.
+    expect(migrateStoredSite({ kioskId: 'W012', ...preV224 }).kioskId).toBe('W013');
+  });
+
+  it('leaves the other 롯데 sites alone and never moves a code twice', () => {
+    for (const code of ['W012', 'W013']) {
+      expect(migrateStoredSite({ kioskId: code, ...before }).changed).toEqual([]);
+    }
+    // Flag stored: W014 is already 홍대입구.
+    expect(migrateStoredSite({ kioskId: 'W014', previewSite: 'W014', ...fresh })).toMatchObject({
+      kioskId: 'W014',
+      previewSite: 'W014',
+      changed: [],
+    });
   });
 });
 
@@ -124,7 +188,6 @@ describe('sheetSiteOf — the 제주 sheet keeps its pre-V224 row suffix', () =>
     expect(sheetSiteOf('W012')).toBe('W012');
     expect(sheetSiteOf('W013')).toBe('W013');
     expect(sheetSiteOf('W014')).toBe('W014');
-    expect(sheetSiteOf('W015')).toBe('W015');
     expect(sheetSiteOf('W008')).toBe('W008');
     expect(sheetSiteOf('W999')).toBe('W999');
   });

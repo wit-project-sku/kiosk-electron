@@ -31,7 +31,7 @@ import { useVoiceIntro } from '../jeju/voice/intro';
 
 /**
  * 롯데 시설안내's line. Not a route intro (lotteVoice): only 홍대입구 opens this list today, and its
- * rows are 홍대입구's own (Voice_lotte.help.list@W015) — the other sites have no line for it.
+ * rows are 홍대입구's own (Voice_lotte.help.list@W014) — the other sites have no line for it.
  */
 const VOICE_HELP = ['lotte.help.list'] as const;
 
@@ -54,7 +54,7 @@ const SUBHEADER: Record<LotteListScreenId, string> = {
 };
 const SCROLL_STEP = 760;
 
-/** The line under a list's title — a site's own row first (`SubHeader_ToHelp@W015`), without its '* '. */
+/** The line under a list's title — a site's own row first (`SubHeader_ToHelp@W014`), without its '* '. */
 export const listSubtitle = (screen: LotteListScreenId, lang: Lang, kioskId: KioskId): string =>
   lt(SUBHEADER[screen], lang, { ko: '종류를 골라 찾아보세요', en: 'Filter by category.' }, kioskId).replace(
     /^\s*[*•]\s*/,

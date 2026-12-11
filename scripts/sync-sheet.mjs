@@ -42,7 +42,7 @@ const HWASEONG_SHEET_ID = '14aWRWrJXPC_J-W4GpZqa_g-3fDjjUsy6BpAhDg8OvVU';
  *  (src/main/services/sync/GoogleSheetsSyncTransport.ts CONTENT_SHEETS). */
 const JEJU_SHEET_ID = '1A90MnKneWksKeL2zEcCUn75JKbnMFj7-OBmQsTkI72I';
 /** 전국시장 (nationwide markets) dataset — shared, used by 화성휴게소's 전국휴게소 screen. */
-/** W012~W015 롯데 content sheet (one sheet for the four sites; site rows are `Key@W012`).
+/** W012~W014 롯데 content sheet (one sheet for the three sites; site rows are `Key@W012`).
  *  Tabs read: Localization_Lotte · FacilityData_WorldMall/_Cheongnyangni/_StarCity ·
  *  Text-to-speech_Script (음성 안내). ShopData_* is served by the shops API; VideoSubtitle_LOCI
  *  is read at RUNTIME, like 제주's (SubtitleService, see NOTE above); AICategory_Lotte has no
@@ -52,8 +52,7 @@ const LOTTE_SHEET_ID = '1ZKoNbnQAtmLaY8Hx5MT1jS8su0FPXKiu9lO7TnsFNOs';
 const LOTTE_FACILITY_TABS = {
   W012: 'FacilityData_WorldMall',
   W013: 'FacilityData_Cheongnyangni',
-  W014: 'FacilityData_StarCity',
-  W015: 'FacilityData_StarCity', // 홍대입구: W014's tab until it has its own (2026-12-07)
+  W014: 'FacilityData_StarCity', // 홍대입구: 건대스타시티점's tab until it has its own (2026-12-07)
 };
 const NATIONWIDE_MARKETS_SHEET_ID = '1EGeS48JvN3YNzFDLiBduKW-t8P5ilSDucNIMUNS2M-4';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -765,7 +764,7 @@ async function loadVoiceTab(tab, sheetId, cacheAs) {
 
 /**
  * 롯데 voice guidance script — the 롯데 sheet's own Text-to-speech_Script tab (same columns as
- * 제주's; site rows `@W012`…`@W015`). Cached under another name: the tab name is 제주's too.
+ * 제주's; site rows `@W012`…`@W014`). Cached under another name: the tab name is 제주's too.
  * Read by src/layouts/jeju/voice/lines.ts on the LOTTE layout.
  */
 async function genVoiceLotte() {
@@ -983,7 +982,7 @@ async function genFacilitiesLotte() {
   const out = `${BANNER}import type { LotteFacility } from '@shared/types/lotteSheet';
 
 /** 롯데 시설안내 · 화장실 rows per site (FacilityData_* tabs of the 롯데 sheet). */
-export const LOTTE_FACILITIES: Record<'W012' | 'W013' | 'W014' | 'W015', LotteFacility[]> = {
+export const LOTTE_FACILITIES: Record<'W012' | 'W013' | 'W014', LotteFacility[]> = {
 ${body}
 };
 `;

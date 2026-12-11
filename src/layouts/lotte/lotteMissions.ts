@@ -164,8 +164,7 @@ const store = (site: string, cinema: string): readonly Mission[] => [
 const MISSIONS: Record<string, readonly Mission[]> = {
   W012,
   W013: store('청량리점', '청량리'),
-  W014: store('건대스타시티점', '건대입구'),
-  W015: store('홍대입구점', '홍대입구'),
+  W014: store('홍대입구점', '홍대입구'),
 };
 
 /** Open missions first, finished/paused ones last (dimmed on the list). */
@@ -179,7 +178,5 @@ export const missionIntro = (kioskId: KioskId): string =>
   kioskId === 'W013'
     ? '롯데백화점 청량리점 곳곳을 방문하고,'
     : kioskId === 'W014'
-      ? '롯데백화점 건대스타시티점 곳곳을 방문하고,'
-      : kioskId === 'W015'
-        ? '롯데시네마 홍대입구점 곳곳을 방문하고,'
-        : '롯데월드몰 · 롯데월드타워 곳곳을 방문하고,';
+      ? '롯데시네마 홍대입구점 곳곳을 방문하고,'
+      : '롯데월드몰 · 롯데월드타워 곳곳을 방문하고,';

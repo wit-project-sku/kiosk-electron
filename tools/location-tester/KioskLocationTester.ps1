@@ -82,7 +82,7 @@ function Write-KioskId([string]$id) {
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $file = Join-Path $dir 'kiosk-config.json'
     # UTF-8 WITHOUT BOM — a BOM breaks electron-store's JSON.parse.
-    [System.IO.File]::WriteAllText($file, ('{"kioskId":"' + $id + '","jejuIdShift202610":true,"kioskIdShift202611":true}'))
+    [System.IO.File]::WriteAllText($file, ('{"kioskId":"' + $id + '","jejuIdShift202610":true,"kioskIdShift202611":true,"testRigIdShift202611":true,"lotteIdShift202612":true}'))
     $written += $file
   }
   return $written

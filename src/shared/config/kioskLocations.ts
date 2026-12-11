@@ -13,7 +13,7 @@ import type { KioskId, KioskLayoutId, KioskScreenId } from '../types/kiosk';
  * is electron-store (see KioskConfigStore), set per machine via provision-kiosk.ps1.
  * There is NO env override; one build serves every location.
  */
-export type KioskLocationCode = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W015' | 'W202';
+export type KioskLocationCode = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014';
 
 /**
  * Content-branch code the v2 witteria endpoints are keyed by
@@ -21,7 +21,8 @@ export type KioskLocationCode = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W0
  * the device number (`kioskId`). The API accepts exactly these eight values
  * (case-insensitive) and answers 400 KIOSK4009 for anything else. The three 롯데 branches joined
  * the list on the server in 2026-11 (stage, checked 2026-11-18); `LOTTE_HONGDAE` (롯데시네마
- * 홍대입구, kiosk 15) followed (stage, checked 2026-12-07).
+ * 홍대입구) followed (stage, checked 2026-12-07). `LOTTE_STARCITY` stays a valid API value, but
+ * no kiosk sends it since 건대스타시티점 left the table (2026-12-11).
  */
 export type ContentRegion =
   | 'INSADONG_NORTH'
@@ -64,8 +65,7 @@ export interface KioskLocation {
   name: string;
   /**
    * Content branch for the v2 endpoints. `null` for a venue that has no CMS rows
-   * (KADA W202) — its services skip the fetch rather than send a region the API
-   * would reject.
+   * — its services skip the fetch rather than send a region the API would reject.
    */
   region: ContentRegion | null;
   /** React layout family — W001/W002 = INSADONG, W003 = NAM_INSADONG (separable
@@ -74,9 +74,8 @@ export interface KioskLocation {
   /**
    * The 2nd home-grid tile (the only home difference between locations).
    *
-   * Optional because not every venue HAS a home grid: KADA (W202) draws a
-   * single bespoke home screen with one destination, so there is no slot for
-   * this to fill. Only InsadongHome consumes it.
+   * Optional because not every venue HAS a home grid (the 제주 and 롯데 homes
+   * are their own screens). Only InsadongHome consumes it.
    */
   secondTile?: KioskLocationTile;
   /** Has a physical card-payment terminal (남인사마당 W003, 오색시장 W004). */
@@ -143,7 +142,7 @@ export interface KioskLocation {
    * site's own code. The 제주 sheet was written before the 2026-11-25 server
    * renumber (V224) — 유산본부 rows are `@W010` — and the production app still
    * reads them that way, so it keeps the old suffix and the app maps to it here.
-   * The 롯데 sheet moved to the sites' own codes (`@W012`~`@W015`) on 2026-12-07
+   * The 롯데 sheet moved to the sites' own codes (`@W012`~`@W014`) on 2026-12-07
    * and needs no entry. See {@link sheetSiteOf}.
    */
   sheetSite?: string;
@@ -203,22 +202,12 @@ const JEJU_TERMINAL_COORDS: GeoCoordinates = { lat: 33.5237, lon: 126.5427 };
  *  site at provisioning if the kiosk lands elsewhere in the complex. */
 const JEJU_HERITAGE_COORDS: GeoCoordinates = { lat: 33.4557, lon: 126.7126 };
 
-/**
- * KADA W202 — Học viện Công nghệ Bưu chính Viễn thông (PTIT), Hà Đông, Hà Nội.
- * The first deployment outside Korea, so this is the only entry whose weather
- * query leaves the KMA's coverage; OpenWeatherMap answers for Hanoi the same way
- * it does for the domestic venues.
- */
 /** 롯데월드몰 (서울 송파구 올림픽로 300) — W012. Weather-grade precision. */
 const LOTTE_WORLD_MALL_COORDS: GeoCoordinates = { lat: 37.5126, lon: 127.1025 };
 /** 롯데백화점 청량리점 — W013. Weather-grade precision. */
 const LOTTE_CHEONGNYANGNI_COORDS: GeoCoordinates = { lat: 37.5803, lon: 127.0469 };
-/** 롯데백화점 건대스타시티점 — W014. Weather-grade precision. */
-const LOTTE_KONKUK_COORDS: GeoCoordinates = { lat: 37.5376, lon: 127.073 };
-/** 롯데시네마 홍대입구점 (와이즈파크, 서울 마포구 양화로 176) — W015. Weather-grade precision. */
+/** 롯데시네마 홍대입구점 (와이즈파크, 서울 마포구 양화로 176) — W014. Weather-grade precision. */
 const LOTTE_HONGDAE_COORDS: GeoCoordinates = { lat: 37.5563, lon: 126.9234 };
-
-const KADA_COORDS: GeoCoordinates = { lat: 20.9806, lon: 105.7876 };
 
 const INSARANG_TILE: KioskLocationTile = { screen: 'insarang', label: '인사랑(준비중)', icon: 'insarang' };
 const MARKET_TILE: KioskLocationTile = { screen: 'market', label: '위드마켓', icon: 'market' };
@@ -305,26 +294,10 @@ export const KIOSK_LOCATIONS: Record<KioskLocationCode, KioskLocation> = {
   // request), so its composites use '2' (인사) until Digicon gives 로시 a code — change it here.
   W012: { code: 'W012', name: '롯데월드몰', region: 'LOTTE_WORLD_MALL', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_WORLD_MALL_COORDS, cameraRotation: 0, setupStageOnly: true },
   W013: { code: 'W013', name: '롯데백화점 청량리점', region: 'LOTTE_CHEONGNYANGNI', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_CHEONGNYANGNI_COORDS, cameraRotation: 0, setupStageOnly: true },
-  W014: { code: 'W014', name: '롯데백화점 건대스타시티점', region: 'LOTTE_STARCITY', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_KONKUK_COORDS, cameraRotation: 0, setupStageOnly: true },
-  // W015 롯데시네마 홍대입구점 (와이즈파크) — added 2026-12-07 as a COPY of W014: the same design and,
-  // until its own content arrives, W014's bundled pictures; its sheet rows are its own (`@W015`).
-  // Its server data is its own: region LOTTE_HONGDAE, kiosk 15 (stage, checked 2026-12-07).
-  W015: { code: 'W015', name: '롯데시네마 홍대입구점', region: 'LOTTE_HONGDAE', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_HONGDAE_COORDS, cameraRotation: 0, setupStageOnly: true },
-  // KADA W202 — Korea-ASEAN Digital Academy, Vietnam Chapter (PTIT, Hà Nội).
-  //
-  // The first NON-KOREAN deployment, and the first that is not a tourism kiosk.
-  // It is deliberately the thinnest entry in this table:
-  //   · no `secondTile`      — the KADA home is one bespoke screen, not a grid
-  //   · hasCardTerminal false — no TL-3800 ships with this machine
-  //   · hasDonation false     — 기부 is a Korean-market flow with no VN equivalent
-  //
-  // `aiCompanion` is 인사('2'). That is NOT a considered choice of character so
-  // much as the only safe one: Digicon's `together_with` enum has no KADA code,
-  // and '2' is what the AR server already defaults to when the field is absent,
-  // so sending it changes nothing. The KADA photo screen never offers 같이찍기
-  // (see KadaKiosk's PHOTO_MODES), so no visitor should ever see a composited
-  // mascot here — revisit only if that flow is switched on for this venue.
-  W202: { code: 'W202', name: 'Korea-ASEAN Digital Academy', region: null, layout: 'KADA', hasCardTerminal: false, hasDonation: false, aiCompanion: '2', coordinates: KADA_COORDS, cameraRotation: 0 },
+  // W014 롯데시네마 홍대입구점 (와이즈파크) — kiosk 15 until the 2026-12-11 renumber, when
+  // 롯데백화점 건대스타시티점 (the old W014, not installed) left the table and this site took its number.
+  // Its content is still largely 건대스타시티점's copy (2026-12-07); region LOTTE_HONGDAE is its own.
+  W014: { code: 'W014', name: '롯데시네마 홍대입구점', region: 'LOTTE_HONGDAE', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_HONGDAE_COORDS, cameraRotation: 0, setupStageOnly: true },
 };
 
 /**
@@ -395,7 +368,8 @@ export function usesHeightMeasurement(layout: KioskLayoutId): boolean {
 }
 
 /**
- * True for the KADA design family (W202). Used wherever a subsystem built for
+ * True for the KADA design family. No site in KIOSK_LOCATIONS uses it since
+ * W202 left the table (2026-12-11); the layout stays for now. Used wherever a subsystem built for
  * the Korean venues has to be switched OFF rather than reconfigured — the CMS
  * localization sheets, the buttons/banners catalogues, the 8-language selector.
  */

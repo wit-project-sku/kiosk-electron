@@ -61,21 +61,11 @@ const ABOUT: Record<string, CinemaAbout> = {
       { photo: 'cinema-hall-charlotte', name: '샤롯데', key: 'Cinema_Hall_Charlotte' },
     ],
   },
-  // 건대스타시티 (27:442): 수퍼LED 상영관 in the frame, 리클라이너 beside it (27:475 · 27:477).
-  W014: {
-    lobby: { photo: 'cinema-lobby-w014', top: 1297, width: 1264, height: 948 },
-    hallsLineTop: 2469,
-    hallBox: { top: 2591, width: 1214, height: 767 },
-    halls: [
-      { photo: 'cinema-hall-superled', name: '수퍼LED 상영관', key: 'Cinema_Hall_SuperLed' },
-      { photo: 'cinema-hall-recliner', name: '리클라이너', key: 'Cinema_Hall_Recliner' },
-    ],
-  },
   // 홍대입구 (52:487, 2026-12-07): 청량리's lobby photo at its size (52:517), 씨네커플 in the frame
   // (52:521, 잠실's photo — the frame spells it '싸네커플') and 리클라이너 under it (52:522 ·
   // 52:488, 건대스타시티's photo). The frame leaves the hall photo 15 right of centre, like
   // its arrows a little off; both stay centred as on every other site.
-  W015: {
+  W014: {
     lobby: { photo: 'cinema-lobby-w013', top: 1301, width: 1436, height: 944 },
     hallsLineTop: 2482,
     hallBox: { top: 2581, width: 1480, height: 750 },

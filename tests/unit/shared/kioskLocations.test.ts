@@ -28,9 +28,8 @@ const EXPECTED = {
   W011: { layout: 'JEJU_HERITAGE', region: 'JEJU_HERITAGE', hasCardTerminal: true },
   W012: { layout: 'LOTTE', region: 'LOTTE_WORLD_MALL', hasCardTerminal: true },
   W013: { layout: 'LOTTE', region: 'LOTTE_CHEONGNYANGNI', hasCardTerminal: true },
-  W014: { layout: 'LOTTE', region: 'LOTTE_STARCITY', hasCardTerminal: true },
-  W015: { layout: 'LOTTE', region: 'LOTTE_HONGDAE', hasCardTerminal: true },
-  W202: { layout: 'KADA', region: null, hasCardTerminal: false },
+  // 2026-12-11 renumber (V254): 홍대입구 15 → 14; 건대스타시티점 (the old W014) and KADA W202 left.
+  W014: { layout: 'LOTTE', region: 'LOTTE_HONGDAE', hasCardTerminal: true },
 } as const;
 
 describe('kioskLocations', () => {
@@ -50,7 +49,7 @@ describe('kioskLocations', () => {
     expect(getKioskRegion(code)).toBe(want.region);
   });
 
-  it('gives every site except KADA its own region (two sites never share server rows)', () => {
+  it('gives every site its own region (two sites never share server rows)', () => {
     const regions = Object.values(KIOSK_LOCATIONS)
       .map((l) => l.region)
       .filter((r) => r !== null);
@@ -88,7 +87,7 @@ describe('usesHeightMeasurement', () => {
       .filter((l) => usesHeightMeasurement(l.layout))
       .map((l) => l.code)
       .sort();
-    expect(zed).toEqual(['W008', 'W009', 'W011', 'W012', 'W013', 'W014', 'W015']);
+    expect(zed).toEqual(['W008', 'W009', 'W011', 'W012', 'W013', 'W014']);
   });
 
   it('never measures where the palm gate is off (no still window to sample)', () => {

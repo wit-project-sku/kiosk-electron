@@ -44,7 +44,7 @@ type SubtitleSource = 'api' | 'sheet';
  * API is only the fallback, used when the sheet yields nothing (unreachable
  * with no sheet rows cached, or a tab with no file names yet, like W011's).
  *
- * 롯데 (W012~W015) reads VideoSubtitle_LOCI the same way, for the same reason:
+ * 롯데 (W012~W014) reads VideoSubtitle_LOCI the same way, for the same reason:
  * the tab is where the 로시 rows are authored, and only the stage server carries
  * a CMS copy of them (2026-12-10).
  *

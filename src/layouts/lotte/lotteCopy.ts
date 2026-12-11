@@ -83,7 +83,7 @@ export const COPY = {
   Story_SendSub: L('WITS 앱에서 보낼 수 있어요', 'Send it from the WITS app', 'WITSアプリから送れます', '可在WITS应用中发送', 'Gửi từ ứng dụng WITS', 'ส่งได้จากแอป WITS', 'Через приложение WITS', 'Kirim dari aplikasi WITS'),
 
   // ── 영화 나눔 ──
-  FilmShare_Cinemas: L('월드타워 · 건대입구 · 청량리', 'World Tower · Konkuk Univ. · Cheongnyangni', 'ワールドタワー・建大入口・清凉里', '世界塔 · 建大入口 · 清凉里', 'World Tower · Konkuk Univ. · Cheongnyangni', 'เวิลด์ทาวเวอร์ · คอนกุก · ชองนยังนี', 'World Tower · Konkuk Univ. · Cheongnyangni', 'World Tower · Konkuk Univ. · Cheongnyangni'),
+  FilmShare_Cinemas: L('월드타워 · 청량리 · 홍대입구', 'World Tower · Cheongnyangni · Hongdae', 'ワールドタワー・清凉里・弘大入口', '世界塔 · 清凉里 · 弘大入口', 'World Tower · Cheongnyangni · Hongdae', 'เวิลด์ทาวเวอร์ · ชองนยังนี · ฮงแด', 'World Tower · Cheongnyangni · Hongdae', 'World Tower · Cheongnyangni · Hongdae'),
   FilmShare_Step2_Sub: L('상영이 끝난 뒤 7일 안에', 'Within 7 days after the screening', '上映終了後7日以内', '放映结束后7天内', 'Trong 7 ngày sau suất chiếu', 'ภายใน 7 วันหลังฉายจบ', 'В течение 7 дней после сеанса', 'Dalam 7 hari setelah penayangan'),
   FilmShare_Step3_Sub: L('이웃에게 관람권 1장이 전달됩니다', 'A neighbour receives one movie ticket', 'ご近所の方に鑑賞券1枚が届きます', '一张观影券将送给邻居', 'Một vé xem phim được trao cho hàng xóm', 'ตั๋วหนัง 1 ใบส่งถึงเพื่อนบ้าน', 'Соседу передаётся один билет', 'Satu tiket film diberikan kepada tetangga'),
   FilmShare_Caption: L('영화 1편 = 필름 1칸 (그림은 예시)', '1 movie = 1 film frame (illustration)', '映画1本 = フィルム1コマ（イメージ）', '1部电影 = 1格胶片（示意图）', '1 phim = 1 ô phim (minh họa)', 'หนัง 1 เรื่อง = ฟิล์ม 1 ช่อง (ภาพตัวอย่าง)', '1 фильм = 1 кадр (иллюстрация)', '1 film = 1 bingkai (ilustrasi)'),

@@ -4,7 +4,7 @@
  *
  * `lt(key, lang, authored)` is the sheet's cell for this language, else the copy authored on the
  * screen for that language, else Korean — what shows while a key is missing. Rows that differ per site are written
- * `Key@W012` … `@W015` in the sheet — the sites' own codes (롯데월드몰 · 청량리점 · 건대스타시티점 · 홍대입구점;
+ * `Key@W012` … `@W014` in the sheet — the sites' own codes (롯데월드몰 · 청량리점 · 홍대입구점;
  * until 2026-12-07 the pre-V224 `@W011`~`@W013`); pass the kiosk id and the site's own row wins over a shared one. The table is the copy synced at launch, else the one bundled at build time
  * (lib/loc → data/localization-lotte).
  */
