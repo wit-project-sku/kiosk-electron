@@ -32,12 +32,18 @@
   pointer-events: none;
 }
 
-/* The frames' fades: a rectangle with a vertical gradient laid over the photo's lower half. */
+/* The frames' fades: a rectangle with a vertical gradient laid over the photo's lower half.
+   Its top 90px come in from transparent. The frames soften the layer's top edge with a
+   progressive layer blur (45 at the top → 0 at the foot); without it a fade that starts part
+   opaque (타워 22%, 홍대 38%) draws a hard line across the photo (2026-12-11). The 소개 pages'
+   fades (.introFade) do the same. */
 .fade {
   position: absolute;
   left: 0;
   width: 2160px;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 90px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 90px);
 }
 .fadeDept {
   top: 749px;
@@ -476,12 +482,15 @@
   width: 2160px;
 }
 
-/* The fades: the 상세 colours, stretched to each page's own rectangle. */
+/* The fades: the 상세 colours, stretched to each page's own rectangle, the top edge softened as
+   the 상세's are (.fade). */
 .introFade {
   position: absolute;
   left: 0;
   width: 2160px;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 90px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 90px);
 }
 .introFadeDept {
   top: 588px;
@@ -525,15 +534,14 @@
     rgba(248, 238, 239, 0.9) 1397px,
     #FFF1F0 1883px
   );
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 90px);
-  mask-image: linear-gradient(180deg, transparent 0, #000 90px);
 }
+/* 67:822: it starts at 6%, where the 상세's (.fadeTower) starts at 22%. */
 .introFadeTower {
   top: 720px;
   height: 1658px;
   background: linear-gradient(
     180deg,
-    rgba(226, 239, 246, 0.22) 0px,
+    rgba(226, 239, 246, 0.06) 0px,
     #C2DAEA 793px,
     #E2E6ED 1045px,
     #FBEFEF 1335px,
