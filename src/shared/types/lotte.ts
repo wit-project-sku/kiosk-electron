@@ -1,0 +1,148 @@
+/**
+ * 롯데 kiosk (W012~W014) live data — the three kiosk endpoints only the 롯데 venues call. Each is
+ * keyed by the kiosk number (11 · 12 · 13), not the content region, exactly as the API asks.
+ *
+ *   GET /api/cinema/showtimes?kioskId=   오늘 남은 상영 (server caches 1 min)
+ *   GET /api/stories?kioskId=            승인된 오늘의 사연 (7 days, ≤ 30)
+ *   GET /api/movie-share/summary         영화 나눔 누적 편수 (all sites together)
+ *   GET /api/lotte/floor-guide?kioskId=  층별안내 도면
+ *   GET /api/lotte/buildings?kioskId=    건물별 핫스팟 (건물 상세의 지금 가장 인기있는 곳은?)
+ */
+import type { Attraction } from './attraction';
+
+export interface LotteShowing {
+  /** KST local ISO without offset, '2026-11-18T16:00:00'. */
+  startAt: string;
+  endAt: string;
+  screenName: string;
+  /** null when 롯데시네마 does not send seat counts. */
+  seatsLeft: number | null;
+  seatsTotal: number | null;
+}
+
+export interface LotteMovie {
+  title: string;
+  /** '12' · '15' · '19' · 'ALL' — null when 롯데시네마 does not send one. */
+  rating: string | null;
+  runtimeMin: number | null;
+  posterUrl: string | null;
+  showings: LotteShowing[];
+}
+
+export interface LotteShowtimes {
+  cinemaName: string;
+  /** Business date, KST. */
+  date: string;
+  /** When the server last got these from 롯데시네마 (stale on an upstream failure). */
+  fetchedAt: string;
+  /** Only sessions still to start; a film with none left is dropped. Empty = 오늘 상영 끝. */
+  movies: LotteMovie[];
+}
+
+export type LotteStoryType = 'TEXT' | 'PHOTO' | 'VIDEO';
+
+export interface LotteStory {
+  id: number;
+  type: LotteStoryType;
+  title: string;
+  body: string | null;
+  /** Photo (webp) or video (mp4); null for a text story. */
+  mediaUrl: string | null;
+  durationSeconds: number | null;
+  /** The sender's app nickname (masked, or '여행자'). */
+  displayName: string;
+  /** KST, '2026-11-18T10:21:00'. */
+  approvedAt: string;
+}
+
+export interface LotteMovieShareSummary {
+  totalSharedCount: number;
+}
+
+/* ── 층별안내 — GET /api/lotte/floor-guide?kioskId= (Figma 도면 25:2825) ───────────────────── */
+
+/** The 롯데 buildings with floor plans, in the kiosk's 건물 단추 order. */
+export type LotteFloorBuilding =
+  | 'WORLD_MALL'
+  | 'LOTTE_TOWER'
+  | 'DEPT_JAMSIL'
+  | 'LOTTE_WORLD'
+  | 'DEPT_CHEONGNYANGNI'
+  | 'DEPT_KONDAE'
+  | 'CINEMA_HONGDAE';
+
+/** Korean and English only — every other language shows the English. */
+export interface LotteFloorText {
+  kr: string;
+  en: string;
+}
+
+/** A name drawn on the plan. Coordinates are ratios (0~1) of the plan's width / height. */
+export interface LotteFloorLabel {
+  id: string;
+  /** shop · food · popup · rest · zone · closed · mark · place */
+  kind: string;
+  x: number;
+  y: number;
+  /** The cell [left, top, right, bottom] — the touch target and the English wrap width. */
+  box: readonly [number, number, number, number] | null;
+  /** Korean type size as a ratio of the drawn plan width. */
+  size: number;
+  /** Drawn only once zoomed in. */
+  zoomOnly: boolean;
+  name: LotteFloorText;
+  /** The Korean name with the plan's own line breaks (\n). */
+  krText: string;
+  /** shops/v2 `no` when the cell is a shop. */
+  shopNo: string | null;
+  /**
+   * The cell's own outline — the plan's `<path id>` for this label (M/L/Z in the plan's
+   * width × height units), so a picked store turns red in its shape, not its box. Set once the
+   * plan is mirrored on disk (LotteService); absent before that, and the box stands in.
+   */
+  shape?: string;
+}
+
+/** A facility icon, shop or food spot. A category chip shows only its own pins. */
+export interface LotteFloorPin {
+  /** RESTROOM · ELEVATOR · ESCALATOR · INFO · NURSING · LOCKER · ATM · TAX_REFUND · FOOD ·
+   *  SHOPPING (롯데월드: ATTRACTION · FOOD · GIFT); null for facilities with no chip. */
+  category: string | null;
+  /** The icon (restroom · accessible · elevator …) or the cell kind (shop · food). */
+  type: string;
+  number: number | null;
+  x: number;
+  y: number;
+  /** Icon size as a ratio of the plan width (icons only). */
+  size: number | null;
+  labelId: string | null;
+  shopNo: string | null;
+  name: LotteFloorText;
+}
+
+export interface LotteFloorMap {
+  /** B2F · B1F · 1F … (롯데월드 MAGIC = 매직아일랜드). */
+  floor: string;
+  /** The plan with no lettering — a local media:// copy once cached. */
+  mapUrl: string;
+  width: number;
+  height: number;
+  labels: LotteFloorLabel[];
+  pins: LotteFloorPin[];
+}
+
+export interface LotteFloorGuide {
+  building: LotteFloorBuilding;
+  /** Bottom floor first. */
+  floors: LotteFloorMap[];
+}
+
+/**
+ * GET /api/lotte/buildings — one building's 핫스팟, the 건물 상세's 지금 가장 인기있는 곳은? cards.
+ * Only the hotspots are read so far; the rest of the payload (소개 · 층별 시설) is not.
+ */
+export interface LotteBuildingHotspots {
+  building: LotteFloorBuilding;
+  /** '여기는 롯데' sights rows of the building's area, in the server's order (= the shop shape). */
+  hotspots: Attraction[];
+}

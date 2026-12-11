@@ -115,11 +115,14 @@ node scripts/db-inspect.mjs footfall_buckets 50
 
 ## Backend contract
 
-`POST` to `FOOTFALL_API_URL` (optionally `Authorization: Bearer FOOTFALL_API_KEY`):
+`POST {WITTERIA_API_BASE}/api/stats/footfall`, no auth (`FOOTFALL_API_URL`
+overrides the URL; `FOOTFALL_API_URL=off` keeps the counts local). `kioskId` /
+`kioskNum` are the machine's own identity (W007 on the test rig, even while it
+previews another site):
 
 ```json
 {
-  "kioskId": "W006",
+  "kioskId": "W008",
   "kioskNum": 6,
   "sentAt": "2026-08-24T21:30:00+09:00",
   "buckets": [
@@ -136,19 +139,19 @@ node scripts/db-inspect.mjs footfall_buckets 50
 }
 ```
 
-Requirements on the server:
+Server behaviour and how the kiosk reacts:
 
-1. **Upsert on `(kioskId, bucketStart)`**, replacing the stored totals with the
-   ones in the body. The kiosk re-sends any hour whose total changed, and
-   re-sends everything after a timeout it could not confirm.
-2. Any 2xx means "durably stored". The kiosk marks those buckets synced and will
-   not send them again unless their totals change.
-3. Batches are at most 200 buckets. A kiosk that has been offline sends several
-   batches back to back.
-
-Until `FOOTFALL_API_URL` is set the counts stay on the kiosk. Pointing it at a
-real endpoint later uploads the entire backlog on the first night — nothing
-collected in the meantime is lost.
+1. **Upsert on `(kioskNum, bucketStart)`**, replacing the stored totals. The
+   kiosk re-sends any hour whose total changed, and re-sends everything after a
+   timeout it could not confirm. `localDate`/`hour` are recomputed server-side.
+2. **2xx** = every bucket handled (`data.saved` / `data.skipped`). The kiosk
+   marks the batch synced; skipped buckets (before launch day, or ahead of the
+   server clock) would be skipped again, so they are not re-sent.
+3. **500 / network error** → retried after 1 and 5 minutes, then next night.
+4. **503 `STATS5032`** (before launch day), **404 `STATS4041`** (unknown
+   kioskNum), **400** → no retry in this run; rows stay pending for next night.
+5. Batches are 1–200 buckets; counts are clamped to 100000 and `activeSeconds`
+   to 3600 before sending. A kiosk that was offline sends several batches.
 
 ---
 

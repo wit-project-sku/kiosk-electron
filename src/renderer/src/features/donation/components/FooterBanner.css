@@ -1,0 +1,87 @@
+.donation-root {
+  /* 공통 하단 배너 — Figma 5890:102990 (2160×573) 좌표 그대로 배치.
+     기존 검정 바(AppFooter)와 동일하게 flex 컬럼 최하단에 붙는다. */
+  .footer-banner {
+    position: relative;
+    flex: 0 0 auto;
+    margin-top: auto;
+    height: 573px;
+    overflow: hidden;
+  }
+
+  /* 배경 사진 (Figma 5890:102985: 2160×573) + 0.4 검정 딤 */
+  .footer-banner__bg {
+    position: absolute;
+    inset: 0;
+  }
+
+  .footer-banner__bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .footer-banner__dim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  /* 좌측 교복 사진 (Figma 5890:102982: x0 / y1 / 1184×572) — 딤 없이 원본 밝기 */
+  .footer-banner__photo {
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 1184px;
+    height: 572px;
+    overflow: hidden;
+  }
+
+  .footer-banner__photo-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* 문구 칸 (Figma 5890:101618·102988: x1125 부터 오른쪽 끝까지). 원본은 두 줄
+     고정(nowrap)이라 한국어도 끝이 잘렸다 — 칸 안에서 줄을 바꾼다. */
+  .footer-banner__text {
+    position: absolute;
+    left: 1125px;
+    right: 60px;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  /* 타이틀 (Paperlogy 7 Bold 90 #bef2ce, 줄간격 110) */
+  .footer-banner__title {
+    margin: 0;
+    font-family: var(--font-paperlogy);
+    font-size: 90px;
+    font-weight: 700;
+    line-height: 110px;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    color: #bef2ce;
+  }
+
+  /* 서브 문구 (Paperlogy 4 Regular 32 #e8e8e8, 자간 1.6) */
+  .footer-banner__eyebrow {
+    margin: 0;
+    font-family: var(--font-paperlogy);
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 1.6px;
+    word-break: keep-all;
+    color: #e8e8e8;
+  }
+}

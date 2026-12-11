@@ -6,17 +6,17 @@ import { transformSubtitleResponse } from '@shared/types/subtitle';
 import type { KioskService } from './KioskService';
 import type { LocalCacheService } from './LocalCacheService';
 import {
-  INSA_PARSE,
   INSA_SUBTITLE_LAYOUTS,
   INSA_SUBTITLE_TAB,
-  JEJU_SUBTITLE_TABS,
+  SHEET_FIRST_SUBTITLE_TABS,
   parseJejuSubtitleSheet,
+  subtitleParseFor,
 } from './JejuSubtitleSheet';
 import { SheetsClient } from './sync/google/SheetsClient';
 import { contentSheetIdFor } from './sync/GoogleSheetsSyncTransport';
 
 const log = createLogger('subtitle-service');
-const DEFAULT_API_BASE = 'https://api-v3.witteria.com';
+const DEFAULT_API_BASE = 'https://api-v3.witmarket.net';
 
 /** local_cache key for offline-first persistence of the entry list. */
 const CACHE_KEY = 'subtitles';
@@ -36,13 +36,17 @@ type SubtitleSource = 'api' | 'sheet';
  *  - We never poll: the data changes rarely, so one request per app launch is
  *    enough, and every kiosk restarts daily. A close+reopen refreshes it.
  *
- * ── 제주: the sheet fallback ────────────────────────────────────────────────
- * The CMS is the source everywhere, but production answers 제주 (W006–W008)
- * with zero rows until its subtitles are published, and a display with no rows
- * cannot follow the touch screen at all. So on a 제주 kiosk, when the API
- * answers with NO rows, the venue's VideoSubtitle tab is read from the 제주
- * content spreadsheet instead (see JejuSubtitleSheet). The API still wins the
- * moment it has rows — nothing needs switching off.
+ * ── 제주: the sheet first ───────────────────────────────────────────────────
+ * The venue's VideoSubtitle tab in the 제주 content spreadsheet is the source
+ * (see JejuSubtitleSheet): it is where the file names and captions are
+ * authored, and the CMS copy drifts from it — production carried stale file
+ * names for 뭐먹지 / 지역화폐 / 화장실, so those screens resolved no clip. The
+ * API is only the fallback, used when the sheet yields nothing (unreachable
+ * with no sheet rows cached, or a tab with no file names yet, like W011's).
+ *
+ * 롯데 (W012~W014) reads VideoSubtitle_LOCI the same way, for the same reason:
+ * the tab is where the 로시 rows are authored, and only the stage server carries
+ * a CMS copy of them (2026-12-10).
  *
  * ── 인사동: the sheet is the source ─────────────────────────────────────────
  * The reverse order. The CMS still names the pre-refresh footage
@@ -118,12 +122,36 @@ export class SubtitleService {
       log.warn('Insadong subtitle sheet unavailable; not falling back to the API');
       return;
     }
+    // 제주: the sheet first. Its tab is where the operators author the file names
+    // and captions, and the CMS copy has drifted from it (production named
+    // `GYULI=ToBuy-1=To eat Market-1` / `MarketPaper-1` for clips that ship as
+    // `GYULI=ToEatMarket-1` / `GYULI=MarketPaper-1`, so 뭐먹지 and 지역화폐 fell to
+    // the idle reel). A tab with no file names yet (W011's) yields nothing and
+    // falls through to the API below.
+    // 롯데's VideoSubtitle_LOCI is read first for the same reason (SHEET_FIRST_SUBTITLE_TABS).
+    const sheetFirst = SHEET_FIRST_SUBTITLE_TABS[getKioskLocation(this.kiosk.getConfig().kioskId).layout] != null;
+    if (sheetFirst) {
+      const fromSheet = await this.fetchSheet(false);
+      if (fromSheet) {
+        this.store(fromSheet, 'sheet');
+        return;
+      }
+      // Sheet unreachable but its rows are cached from an earlier launch: keep
+      // them rather than trading them for the CMS's names.
+      if (this.source === 'sheet' && this.entries && this.entries.length > 0) {
+        log.warn('Subtitle sheet unavailable; keeping the cached sheet rows');
+        return;
+      }
+      log.warn('Subtitle sheet unavailable and nothing cached from it; falling back to the API');
+    }
     const fromApi = await this.fetchApi();
     if (fromApi && fromApi.length > 0) {
       this.store(fromApi, 'api');
       log.info('Subtitles loaded from API', { count: fromApi.length });
       return;
     }
+    // 제주 · 롯데 already asked the sheet above; asking again would only repeat the failure.
+    if (sheetFirst) return;
     const fromSheet = await this.fetchSheet(fromApi === null);
     if (fromSheet) this.store(fromSheet, 'sheet');
     // Otherwise keep whatever was hydrated. With nothing cached either, the
@@ -149,12 +177,12 @@ export class SubtitleService {
     }
   }
 
-  /** The 제주 VideoSubtitle tab, or `null` when it does not apply or yields nothing. */
+  /** This venue's VideoSubtitle tab, or `null` when it does not apply or yields nothing. */
   private async fetchSheet(apiUnreachable: boolean): Promise<VideoEntry[] | null> {
     const layout = getKioskLocation(this.kiosk.getConfig().kioskId).layout;
     const insa = INSA_SUBTITLE_LAYOUTS.has(layout);
-    const tab = insa ? INSA_SUBTITLE_TAB : JEJU_SUBTITLE_TABS[layout];
-    // Neither 인사동 nor 제주: keep the cache exactly as before.
+    const tab = insa ? INSA_SUBTITLE_TAB : SHEET_FIRST_SUBTITLE_TABS[layout];
+    // Neither 인사동, 제주 nor 롯데: keep the cache exactly as before.
     if (!tab) return null;
     // Offline with real CMS rows cached — never trade those for the sheet's.
     if (apiUnreachable && this.source === 'api') return null;
@@ -176,12 +204,12 @@ export class SubtitleService {
       const range = `'${tab.replace(/'/g, "''")}'!A:AZ`;
       const client = new SheetsClient({ sheetId, serviceAccount, contentRange: '', analyticsTab: '' });
       const rows = await client.getValues(range);
-      const { entries, noVideo } = parseJejuSubtitleSheet(rows, insa ? INSA_PARSE : {});
+      const { entries, noVideo } = parseJejuSubtitleSheet(rows, subtitleParseFor(layout));
       if (entries.length === 0) {
         log.warn('Subtitle sheet has no rows with a video file name', { tab, noVideo });
         return null;
       }
-      log.info(insa ? 'Subtitles loaded from the Google Sheet' : 'Subtitles loaded from the Google Sheet (the API has none)', {
+      log.info('Subtitles loaded from the Google Sheet', {
         tab,
         count: entries.length,
         noVideo,

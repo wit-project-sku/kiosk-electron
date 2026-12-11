@@ -99,6 +99,17 @@ export class RemoteImageCache {
     return remoteUrl;
   }
 
+  /** The mirrored file on disk for a remote url, or null while it is not cached. */
+  localFile(remoteUrl: string): string | null {
+    if (!remoteUrl || !/^https?:/i.test(remoteUrl)) return null;
+    const dir = this.dir;
+    for (const ext of CANDIDATE_EXT) {
+      const name = fileNameFor(remoteUrl, ext);
+      if (this.present.has(name)) return join(dir, name);
+    }
+    return null;
+  }
+
   /**
    * Download whatever is missing. Returns how many files were added.
    *
@@ -239,7 +250,7 @@ const CONCURRENCY = 6;
  * without a probe. The list is short and the check is a Set hit, so probing all
  * of them costs less than keeping a second index in step with the directory.
  */
-const CANDIDATE_EXT = ['.webp', '.jpg', '.png', '.gif', '.avif', '.bin'] as const;
+const CANDIDATE_EXT = ['.webp', '.jpg', '.png', '.gif', '.avif', '.svg', '.bin'] as const;
 
 const EXT_BY_MIME: Record<string, string> = {
   'image/webp': '.webp',
@@ -247,6 +258,8 @@ const EXT_BY_MIME: Record<string, string> = {
   'image/png': '.png',
   'image/gif': '.gif',
   'image/avif': '.avif',
+  // 롯데 층별안내 plans (floor-maps scope); mediaProtocol serves .svg as image/svg+xml.
+  'image/svg+xml': '.svg',
 };
 
 /**

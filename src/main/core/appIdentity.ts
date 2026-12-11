@@ -109,6 +109,14 @@ function packagedBuildChannel(): string {
  * beta path without packaging anything.
  */
 export const isBetaBuild = (): boolean =>
+  packagedBuildChannel() === 'beta' || resolveUpdateChannel() !== 'latest';
+
+/**
+ * The BETA channel itself (dev branch → release-beta), not the other
+ * non-production lanes isBetaBuild also covers (kdh). Picks the 위드마켓 dev
+ * store (webEmbeds marketUrlFor).
+ */
+export const isBetaChannel = (): boolean =>
   packagedBuildChannel() === 'beta' || resolveUpdateChannel() === 'beta';
 
 /**

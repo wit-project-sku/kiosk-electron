@@ -1,0 +1,242 @@
+.donation-root {
+  .campaigns-page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 캠페인: 헤더가 히어로에 오버레이되도록 풀블리드(PageBody 패딩/gap 제거) */
+  .page-body.campaigns-page {
+    position: relative;
+    padding: 0;
+    gap: 0;
+  }
+
+  /* 헤더를 히어로 위에 오버레이 (Figma 5535:18406, light 변형·타이틀 NGO) */
+  .campaigns-header-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+  }
+
+  /* Hero — Figma 5535:18397 image282 h986 + 0.4 black dim, 헤더 오버레이형 (고정) */
+  .campaigns-hero {
+    position: relative;
+    flex: 0 0 auto;
+    height: 986px;
+    overflow: hidden;
+  }
+
+  .campaigns-hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .campaigns-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  /* 히어로 헤드라인 Figma 5535:18405 Noto Sans Black 96 흰색, 2줄.
+     스크롤하면 히어로와 함께 위로 사라진다(별도 로직 없음). */
+  .campaigns-hero__headline {
+    position: absolute;
+    left: 170px;
+    bottom: 70px;
+    margin: 0;
+    width: 1276px;
+    color: #fff;
+    font-size: 96px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  /* White body — Figma 5535:18379: 히어로(986) 바로 아래에서 '직선'으로 시작
+     (라운드/겹침 없음). 안내문 y≈1051 → body 상단 패딩 65. 좌우 패딩 170.
+     이 영역(안내문·검색·카드)만 세로 스크롤된다. */
+  .campaigns-body {
+    position: relative;
+    z-index: 1;
+    background: #fff;
+    padding: 65px 170px 80px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    /* NOTE: 표준 scrollbar-width/color 속성을 쓰면 Chromium이 ::-webkit-scrollbar
+       의 34px 지정을 무시(기본 ~14px)한다. 키오스크=Chromium이므로 표준 속성을
+       생략하고 아래 ::-webkit- 규칙으로 굵기를 강제한다. */
+  }
+
+  /* 스크롤바 — Figma 5535:18379: w34.32 / radius21.45 / #FE6C50 솔리드 */
+  .campaigns-body::-webkit-scrollbar {
+    width: 34px;
+  }
+
+  .campaigns-body::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .campaigns-body::-webkit-scrollbar-thumb {
+    background: var(--donation-accent);
+    border-radius: 21px;
+  }
+
+  /* 학교 검색창 */
+  .campaigns-search {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    border: 4px solid var(--color-border, #e8e8e8);
+    border-radius: 999px;
+    padding: 36px 56px;
+    margin-bottom: 64px;
+  }
+
+  .campaigns-search__input {
+    flex: 1;
+    border: none;
+    background: none;
+    font-size: 60px;
+    font-weight: 500;
+    color: var(--color-text-secondary, #636363);
+  }
+
+  .campaigns-search__input::placeholder {
+    color: var(--color-text-muted, #999999);
+  }
+
+  .campaigns-search__icon {
+    flex: 0 0 auto;
+  }
+
+  /* 전체 캠페인을 3열 그리드로 세로 나열 — Figma 5535:18379: 카드 549.491×629.181,
+     가로/세로 간격 동일 63.26 (카드 좌측 x192 기준 대칭 배치에서 산출). 가운데 정렬. */
+  .campaigns-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 549.491px);
+    justify-content: center;
+    /* 가로 간격은 Figma(63.26), 세로 간격은 행 사이 여유를 조금 더 준다. */
+    column-gap: 63.26px;
+    row-gap: 100px;
+  }
+
+  /* 카드 Figma 5535:18379: 549.491×629.181, radius 45, shadow 0 4 4 3 / 0.1. */
+  .campaign-card {
+    box-sizing: border-box;
+    width: 549.491px;
+    height: 629.181px;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: none;
+    border-radius: 45px;
+    box-shadow: 0 4px 4px 3px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  /* 이미지 영역, 상단만 라운드 45 */
+  /* width: a portrait campaign photo would otherwise size the box to its own
+     aspect and leave the card's right side empty. */
+  .campaign-card__visual {
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    height: 460px;
+    border-radius: 45px 45px 0 0;
+    overflow: hidden;
+  }
+
+  .campaign-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* 상단 어두운 바 — Figma image287: rgba(0,0,0,.5), w549 h93, radius 45 45 0 0.
+     주최단체 로고 가독성 확보용 오버레이. */
+  .campaign-card__orgbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 93px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 45px 45px 0 0;
+  }
+
+  /* 주최단체 로고 — 상단 바 중앙, 흰색 (Figma image286 161×38, 중앙정렬) */
+  .campaign-card__logo {
+    position: absolute;
+    left: 50%;
+    top: 28px;
+    transform: translateX(-50%);
+    height: 38px;
+    width: auto;
+    max-width: 320px;
+    object-fit: contain;
+    z-index: 1;
+    /* Show original NGO logo colors (backend organization.name -> logo mapping). */
+    filter: none;
+  }
+
+  /* 캠페인명 — 카드 하단 흰 영역(이미지 아래 남은 높이)을 채우고 가로·세로 가운데.
+     최대 10자만 노출하므로 한 줄로 마감된다. */
+  .campaign-card__title {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 34px;
+    color: #232323;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .campaigns-grid__empty {
+    grid-column: 1 / -1;
+    padding: 80px;
+    text-align: center;
+    font-size: 50px;
+    color: var(--color-text-muted, #999999);
+  }
+
+  /* 안내문 Figma 5535:18401 Noto Sans Medium 55 #999, 중앙.
+     Figma 5535:18379: 히어로 바로 아래(body 상단), 카드 그리드는 안내문 바로 아래.
+     카드가 화면 하단까지 채워지며 마지막 행은 자연스럽게 잘려(스크롤) 보인다. */
+  .campaigns-note {
+    margin: 0 0 90px;
+    text-align: center;
+    font-size: 55px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #999999;
+  }
+
+  /* States */
+  .campaigns-page__state {
+    padding: 300px 96px;
+    text-align: center;
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--color-text-muted, #999999);
+  }
+
+  .campaigns-page__state--error {
+    color: #b42318;
+  }
+}

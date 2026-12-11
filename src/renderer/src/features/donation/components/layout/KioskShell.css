@@ -1,0 +1,15 @@
+.donation-root {
+  .kiosk-content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--donation-bg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-sans);
+    color: var(--color-text);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+}
