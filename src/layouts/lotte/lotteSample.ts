@@ -268,7 +268,7 @@ export interface LotteSiteInfo {
   homeBg: string | null;
   /** Title of the home's 안녕 card — the A-01 frames name it per site (W012 '안녕 로시'). */
   helloTitle: string;
-  /** 영업시간 shown on the department stores' 지점 소개 (A-07). */
+  /** 영업시간 shown on the department stores' 지점 소개 (A-07); '' for none (W015). */
   hours: string;
   /** Full site name — the header title of 건물 안내 (C-04 · A-07). */
   title: string;
@@ -327,7 +327,9 @@ const SITE: Record<string, LotteSiteInfo> = {
   },
   // 롯데시네마 홍대입구점 (와이즈파크) — a copy of W014 (2026-12-07) with its own names. The foot of
   // the home is its own frame's since the same day (롯데시네마 홍대점 GUI - W015: the hall picture
-  // 52:402, the 건물 단추 52:404 — 1407 under the panel's top); the hours are still W014's.
+  // 52:402, the 건물 단추 52:404 — 1407 under the panel's top). No hours: a cinema runs by its
+  // screenings, and W014's 쇼핑몰 · 백화점 hours are not its own — 이용 안내 is the sheet's
+  // Here_Usage_Info@W015 (2026-12-11).
   W015: {
     short: 'LOTTE CINEMA HONGDAE',
     cinema: '홍대입구',
@@ -341,7 +343,7 @@ const SITE: Record<string, LotteSiteInfo> = {
     buildingTiles: null,
     homeBg: null,
     helloTitle: '안녕 롯데',
-    hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
+    hours: '',
     title: '롯데시네마 홍대입구점',
   },
 };

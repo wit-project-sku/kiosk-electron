@@ -161,7 +161,7 @@ export function LotteBuilding({ controller }: { controller: KioskController }): 
         {!multi && buildingTab === 'hotspots' && (
           <div className={styles.siteCard}>
             <span className={styles.siteName}>{title}</span>
-            <span className={styles.siteHours}>{siteHours(site.hours, lang)}</span>
+            {site.hours && <span className={styles.siteHours}>{siteHours(site.hours, lang)}</span>}
           </div>
         )}
 
