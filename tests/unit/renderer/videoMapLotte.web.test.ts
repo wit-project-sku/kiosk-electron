@@ -69,7 +69,7 @@ const entries: VideoEntry[] = KEYS.map((key) => ({
   key,
   file: `LOCI=${key}`,
   subtitle: text(key),
-  label: text("롯데 앰버서더 '로씨'"),
+  label: text("롯데 앰버서더 '로시'"),
   buttonId: null,
   sortOrder: 0,
 }));
@@ -78,7 +78,7 @@ const fileOf = (url: string): string =>
 const filesFor = (screen: string, kiosk: 'W012' | 'W013' | 'W014' | 'W015' = 'W013'): string[] =>
   clipsForScreen(screen, 'ko', kiosk).map((c) => fileOf(c.url));
 
-describe('롯데 (W012–W015) — 로씨 clips per screen', () => {
+describe('롯데 (W012–W015) — 로시 clips per screen', () => {
   beforeAll(() => {
     initVideoFiles({ lotte: ON_DISK.map((k) => `LOCI=${k}.mp4`) } as unknown as VideoFilesBySet);
     // As CustomerDisplay does: `-N` suffixes become the clip index first.

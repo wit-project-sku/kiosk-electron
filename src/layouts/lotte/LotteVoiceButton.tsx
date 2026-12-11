@@ -2,18 +2,26 @@ import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { VOICE_TOGGLE_EVENT, useVoiceStore } from '../jeju/voice/voiceStore';
 
 /**
- * The 음성 안내 on/off button on the 롯데 rail (home) and on every page (LottePageFrame), in the
- * frame's own art. The one way to turn voice on by touch; useJejuVoice (mounted by LotteKiosk)
- * owns what turning it on and off says. `onClass` marks it while voice is on.
+ * The 음성 안내 art for the voice state, as 제주's rail draws it (VoiceToggle): a white disc in a
+ * red ring with a red speaker, crossed out while voice is off and sounding while it is on
+ * (2026-12-10).
  */
-export function LotteVoiceButton({ className, onClass }: { className?: string; onClass?: string | undefined }): JSX.Element | null {
+export const lotteVoiceIcon = (on: boolean): string | undefined =>
+  lotteIconUrl(on ? 'rail-voice-on' : 'rail-voice-off');
+
+/**
+ * The 음성 안내 on/off button on the 롯데 rail (home) and on every page (LottePageFrame). The one
+ * way to turn voice on by touch; useJejuVoice (mounted by LotteKiosk) owns what turning it on and
+ * off says. The art itself shows the state (lotteVoiceIcon), so the button draws no ring.
+ */
+export function LotteVoiceButton({ className }: { className?: string }): JSX.Element | null {
   const on = useVoiceStore((s) => s.on);
-  const icon = lotteIconUrl('rail-voice');
+  const icon = lotteVoiceIcon(on);
   if (!icon) return null;
   return (
     <button
       type="button"
-      className={`${className ?? ''} ${on && onClass ? onClass : ''}`}
+      className={className}
       onClick={() => window.dispatchEvent(new Event(VOICE_TOGGLE_EVENT))}
       aria-label="음성 안내"
       aria-pressed={on}

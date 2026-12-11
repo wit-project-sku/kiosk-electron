@@ -1,4 +1,4 @@
-// 롯데 (W012–W015) customer display — every screen plays its 로씨 clip from the real footage.
+// 롯데 (W012–W015) customer display — every screen plays its 로시 clip from the real footage.
 //
 // Needs the real clips and subtitles, which the repository does not carry:
 //   LOTTE_VIDEOS_DIR   a videos root whose `lotte/` holds the `LOCI=<Key>.mp4` files
@@ -65,7 +65,7 @@ let proxyUrl = '';
 test.beforeAll(async () => {
   api = await startFakeApi({ mode: 'replay' });
   const body = readFileSync(SUBTITLES ?? '', 'utf8');
-  // The recorded catalogue for everything else; the 로씨 subtitles for every 롯데 region.
+  // The recorded catalogue for everything else; the 로시 subtitles for every 롯데 region.
   proxy = createServer(async (req, res) => {
     if (/^\/api\/kiosks\/LOTTE_[A-Z_]+\/subtitles\/v2/.test(req.url ?? '')) {
       res.writeHead(200, { 'content-type': 'application/json' });
@@ -176,8 +176,8 @@ async function viaTouchScreen(main: Page, display: Page): Promise<void> {
   await expectPlays(display, ['Here-3'], '주변 명소 tab');
   await home();
 
-  await main.getByText("안녕 '로씨'", { exact: true }).first().click();
-  await expectPlays(display, ['Greeting-1'], '안녕 로씨');
+  await main.getByText("안녕 '로시'", { exact: true }).first().click();
+  await expectPlays(display, ['Greeting-1'], '안녕 로시');
   await main.getByRole('button', { name: /취미생활/ }).click();
   await expectPlays(display, ['Greeting-2-1', 'Greeting-2-2', 'Greeting-2-3'], '취미생활 tab');
   await main.getByRole('button', { name: /건강습관/ }).click();
@@ -210,7 +210,7 @@ async function viaTouchScreen(main: Page, display: Page): Promise<void> {
 }
 
 for (const site of ['W012', 'W013', 'W014', 'W015'] as Site[]) {
-  test(`${site} display plays the 로씨 clip of every screen`, async () => {
+  test(`${site} display plays the 로시 clip of every screen`, async () => {
     test.setTimeout(site === 'W013' ? 600_000 : 120_000);
     const kiosk = await launchKiosk({
       site,

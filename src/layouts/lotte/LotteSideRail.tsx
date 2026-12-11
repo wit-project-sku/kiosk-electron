@@ -58,7 +58,7 @@ export function LotteSideRail({ onHome, onBack, disabled = false }: Props): JSX.
         </button>
       )}
       {/* 음성 안내 (화면정의서 2026-11-13): under ♿ as on the home rail — see lotteVoice.ts. */}
-      <LotteVoiceButton className={`${styles.btn} ${styles.voice}`} onClass={styles.on} />
+      <LotteVoiceButton className={`${styles.btn} ${styles.voice}`} />
     </>
   );
 }

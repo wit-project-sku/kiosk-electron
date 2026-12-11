@@ -56,7 +56,7 @@ export const COPY = {
   Here_Usage_Title: L('이용 안내', 'Visitor info', 'ご利用案内', '使用指南', 'Thông tin sử dụng', 'ข้อมูลการใช้บริการ', 'Информация для посетителей', 'Info pengunjung'),
   Here_Subtitle: L('이곳의 시설과 볼거리를 소개합니다', 'Facilities and sights here.', 'ここの施設と見どころをご紹介します', '介绍这里的设施和看点', 'Giới thiệu tiện ích và điểm tham quan tại đây.', 'แนะนำสิ่งอำนวยความสะดวกและจุดน่าสนใจที่นี่', 'Объекты и достопримечательности.', 'Fasilitas dan tempat menarik di sini.'),
 
-  // ── 안녕 로씨 ──
+  // ── 안녕 로시 ──
   Hello_Tab_Intro: L('소개', 'About', '紹介', '介绍', 'Giới thiệu', 'แนะนำ', 'О себе', 'Profil'),
   Hello_Tab_Hobby: L('취미생활', 'Hobbies', '趣味', '爱好', 'Sở thích', 'งานอดิเรก', 'Хобби', 'Hobi'),
   Hello_Tab_Health: L('건강습관', 'Health habits', '健康習慣', '健康习惯', 'Thói quen sức khỏe', 'นิสัยสุขภาพ', 'Здоровье', 'Kebiasaan sehat'),
@@ -105,7 +105,7 @@ export const COPY = {
   Course_OpenUntil: L('영업 중 · {t} 까지', 'Open until {t}', '営業中・{t}まで', '营业中 · 至{t}', 'Mở cửa đến {t}', 'เปิดถึง {t}', 'Открыто до {t}', 'Buka hingga {t}'),
   Course_OpenAfterUntil: L('상영 후에도 영업 · {t} 까지', 'Still open after the movie · until {t}', '上映後も営業・{t}まで', '观影后仍营业 · 至{t}', 'Vẫn mở sau phim · đến {t}', 'ยังเปิดหลังหนัง · ถึง {t}', 'Открыто и после сеанса · до {t}', 'Masih buka setelah film · hingga {t}'),
 
-  // ── 안녕 로씨 · 시네마 ──
+  // ── 안녕 로시 · 시네마 ──
   Hello_Label_Role: L('역할', 'Role', '役割', '角色', 'Vai trò', 'บทบาท', 'Роль', 'Peran'),
   Cinema_Hall_N: L('{n}관', 'Screen {n}', '{n}番スクリーン', '{n}号厅', 'Phòng {n}', 'โรง {n}', 'Зал {n}', 'Studio {n}'),
 

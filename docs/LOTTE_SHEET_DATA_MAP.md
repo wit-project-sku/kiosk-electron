@@ -33,7 +33,7 @@ Legend: **sheet** = already read from the sheet · **API** = server · **hard-co
 | **건물 안내 › 이벤트** (`lotteBuildingData.ts`) | event cards | **hard-coded**, all 예시 | **No tab.** Needs an events tab or API |
 | **롯데 이벤트** (`LotteEvents`) | 6 events | **hard-coded** `LOTTE_SAMPLE_EVENTS`, all 예시 | **No tab.** Filter labels → `Event_Filter_Show/_Exhibit/_Etc`, empty state → `Event_None` |
 | **여기는 롯데** (`LotteAbout`) | about, history, sights, nearby | **sheet** (`Here_About@`, `Here_History_n@`, `Here_Sight_n_*@`, `Here_Nearby_n_*@`) | Already wired. The hard-coded `ABOUT` list in `lotteSample.ts` is only a fallback. `Here_Facility_Info@` / `Here_Usage_Info@` are read but **missing from the sheet** |
-| **안녕 로씨** (`LotteHello`) | profile, hobbies, health | **sheet** (`Hello_*`, `Hobby_*`, `Health_*`) | — |
+| **안녕 로시** (`LotteHello`) | profile, hobbies, health | **sheet** (`Hello_*`, `Hobby_*`, `Health_*`) | — |
 | **롯데시네마** (`LotteCinema`) | showtimes | **API** + **sheet** labels | Rating badges are hard-coded → `Cinema_Rating_All/12/15/18`. `Cinema_Hall`, `Cinema_RunTime` unused |
 | **영화 전후 코스** (`LotteMovieCourse`, `lotteCoursePlan.ts`) | stops, hours | **API** (shops/showtimes) + some **sheet** labels | Shop hours → `ShopData_* OpenTime` (when the API lacks them). Many labels hard-coded → `Course_PickMovie`, `Course_FreeTime`, `Course_Arrive`, `Course_Stay`, `Course_OpenNow`, `Course_Walk`, `Course_Enter`, `Course_QR`, `Course_None`, `Course_When_Before/After/Both` |
 | **영화 나눔** (`LotteMovieShare`) | count, steps | **API** + **sheet** (`FilmShare_*`) | `FilmShare_Frame`, `FilmShare_Certificate` unused. (`Cinema_Donation_*` duplicate `FilmShare_*` — not needed) |

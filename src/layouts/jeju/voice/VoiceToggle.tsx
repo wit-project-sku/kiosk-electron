@@ -1,10 +1,8 @@
 import { useKioskStore } from '@renderer/store/kioskStore';
-import { lotteIconUrl } from '@renderer/assets/icons/lotte';
+import { lotteVoiceIcon } from '../../lotte/LotteVoiceButton';
 import { VOICE_TOGGLE_EVENT, useVoiceStore } from './voiceStore';
 
 const GLYPH_STYLE = { display: 'block', width: '100%', height: '100%', pointerEvents: 'none' } as const;
-/** The 롯데 rail's 'on' mark (LotteSideRail.module.css `.on`). */
-const LOTTE_ON = { borderRadius: '50%', boxShadow: '0 0 0 6px rgba(218, 41, 28, 0.35)' } as const;
 
 /**
  * The 음성 안내 on/off button, under the ♿ toggle on the 제주 rail. The one way to
@@ -15,20 +13,19 @@ const LOTTE_ON = { borderRadius: '50%', boxShadow: '0 0 0 6px rgba(218, 41, 28, 
  * drives. The caller supplies the position, as it does for the ♿ button above it.
  *
  * The 제주 art is a draft in ♿'s colours until there is a Figma frame for it. 롯데
- * draws its own rail's 음성 안내 art (rail-voice, as LotteVoiceButton does) with the
- * rail's red ring while voice is on — the button is on every 롯데 page (기획 2026-12-03).
+ * draws the same in red on white (lotteVoiceIcon, as LotteVoiceButton does) — the button is
+ * on every 롯데 page (기획 2026-12-03).
  */
 export function VoiceToggle({ className }: { className?: string }): JSX.Element | null {
   const on = useVoiceStore((s) => s.on);
   const layout = useKioskStore((s) => s.config.layout);
   if (layout === 'LOTTE') {
-    const art = lotteIconUrl('rail-voice');
+    const art = lotteVoiceIcon(on);
     if (!art) return null;
     return (
       <button
         type="button"
         className={className}
-        style={on ? LOTTE_ON : undefined}
         onClick={() => window.dispatchEvent(new Event(VOICE_TOGGLE_EVENT))}
         aria-label="음성 안내"
         aria-pressed={on}
