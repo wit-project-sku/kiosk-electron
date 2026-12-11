@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Shop } from '../../../src/shared/types/shop';
 import {
   ENTER_BEFORE_MIN,
+  hasInterest,
+  interestOf,
   planCourse,
   shopHours,
   toMin,
@@ -87,5 +89,78 @@ describe('planCourse', () => {
     const solo = planCourse({ shops: SHOPS, kioskId: 'W012', movie: MOVIE, session, when: 'after', party: 0, now: at('17:40') });
     const group = planCourse({ shops: SHOPS, kioskId: 'W012', movie: MOVIE, session, when: 'after', party: 2, now: at('17:40') });
     expect(group.afterMinutes).toBeGreaterThan(solo.afterMinutes);
+  });
+});
+
+describe('즐길 거리 (interests)', () => {
+  const session = { start: '19:15', end: '21:17', screen: '2관', format: '2D', seatsLeft: 10, seatsTotal: 220 };
+  const withAi = (s: Shop, ai: string): Shop => ({ ...s, aiCategoryKr: ai }) as Shop;
+  const PICK_SHOPS: Shop[] = [
+    withAi(shop(11, '예시 카페', '롯데 뭐먹지', '7-카페·베이커리', 'B1F', 'Open> 10:30~22:00'), '카페·디저트'),
+    withAi(shop(12, '예시 뷰티', '롯데 뭐사지', '6-뷰티', 'B1F', 'Open> 10:30~22:00'), '뷰티'),
+    withAi(shop(13, '예시 식당', '롯데 뭐먹지', '1-한식', '5F', 'Open> 10:30~22:00'), '맛집'),
+    shop(14, '롯데월드 아쿠아리움', '롯데 시설안내', '7-문화·편의', 'B1F', '10:00~20:00'),
+  ];
+
+  it("reads the server's aiCategoryKr, else the sheet's rule", () => {
+    expect(interestOf(PICK_SHOPS[1]!)).toBe('뷰티');
+    expect(interestOf(shop(20, '예시', '롯데 뭐사지', '7-레저·스포츠', '3F'))).toBe('스포츠');
+    expect(interestOf(PICK_SHOPS[3]!)).toBe('문화');
+    expect(interestOf(shop(21, '롯데시네마', '롯데 시설안내', '7-문화·편의', '5F'))).toBeNull();
+    expect(interestOf(shop(22, '화장실', '롯데 시설안내', '1-화장실', '5F'))).toBeNull();
+  });
+
+  it('knows which 즐길 거리 a site has no place for (영화 always counts)', () => {
+    expect(hasInterest(PICK_SHOPS, '뷰티')).toBe(true);
+    expect(hasInterest(PICK_SHOPS, '키즈')).toBe(false);
+    expect(hasInterest([], '영화')).toBe(true);
+  });
+
+  it('puts the picks in, in the order picked, and says which pick each stop is for', () => {
+    const c = planCourse({
+      shops: PICK_SHOPS, kioskId: 'W012', movie: MOVIE, session, when: 'before', party: 1,
+      now: at('17:20'), interests: ['뷰티', '카페·디저트'],
+    });
+    const places = c.stops.filter((s) => s.kind === 'place');
+    expect(places.map((s) => s.interest)).toEqual(['뷰티', '카페·디저트']);
+    expect(places[0]!.detail).toMatch(/25분/);
+    expect(places[1]!.detail).toMatch(/40분/);
+    expect(c.skipped).toEqual([]);
+  });
+
+  it('carries a pick that does not fit before the film into the after half', () => {
+    // 18:20 → 입장 19:05: the 40-minute cafe would end 19:03 plus the walk up — too late; the
+    // 25-minute browse fits. After a 90-minute film (ends 20:45) the cafe fits before 22:00.
+    const c = planCourse({
+      shops: PICK_SHOPS, kioskId: 'W012', movie: { title: '짧은 영화', runtimeMin: 90 }, session, when: 'both', party: 1,
+      now: at('18:20'), interests: ['카페·디저트', '뷰티'],
+    });
+    const enterIdx = c.stops.findIndex((s) => s.kind === 'enter');
+    const beforeStops = c.stops.slice(0, enterIdx).filter((s) => s.kind === 'place');
+    expect(beforeStops.map((s) => s.interest)).toEqual(['뷰티']);
+    const afterStops = c.stops.slice(enterIdx).filter((s) => s.kind === 'place');
+    expect(afterStops.map((s) => s.interest)).toEqual(['카페·디저트']);
+  });
+
+  it('fills a half no pick fits the default way, and lists the picks left out', () => {
+    // The aquarium closes at 20:00 — shut when a 90-minute film ends at 20:45.
+    const c = planCourse({
+      shops: PICK_SHOPS, kioskId: 'W012', movie: { title: '짧은 영화', runtimeMin: 90 }, session, when: 'after', party: 1,
+      now: at('18:30'), interests: ['문화'],
+    });
+    const places = c.stops.filter((s) => s.kind === 'place');
+    expect(places.length).toBeGreaterThan(0);
+    expect(places.every((s) => s.interest === 'default')).toBe(true);
+    expect(c.skipped).toEqual(['문화']);
+  });
+
+  it('never plans 영화 as a stop and keeps the default course when nothing is picked', () => {
+    const plain = planCourse({ shops: PICK_SHOPS, kioskId: 'W012', movie: MOVIE, session, when: 'both', party: 1, now: at('17:20') });
+    const movieOnly = planCourse({
+      shops: PICK_SHOPS, kioskId: 'W012', movie: MOVIE, session, when: 'both', party: 1, now: at('17:20'), interests: ['영화'],
+    });
+    expect(movieOnly.stops).toEqual(plain.stops);
+    expect(plain.stops.every((s) => s.interest === undefined)).toBe(true);
+    expect(movieOnly.skipped).toEqual([]);
   });
 });

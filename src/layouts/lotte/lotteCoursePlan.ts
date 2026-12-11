@@ -15,6 +15,7 @@ import type { KioskId } from '@shared/types/kiosk';
 import type { CinemaMovie, CinemaSession } from './lotteSample';
 import {
   LOTTE_EAT,
+  LOTTE_FACILITY,
   LOTTE_SHOP,
   compareShops,
   floorRank,
@@ -36,12 +37,12 @@ const LARGE_PARTY_FROM = 2; // 3~4명 and up linger longer at a table
 export const ENTER_BEFORE_MIN = 10;
 
 interface Kind {
-  id: 'cafe' | 'shop' | 'meal';
+  id: 'cafe' | 'shop' | 'meal' | Interest;
   minutes: number;
   matches: (s: Shop) => boolean;
 }
 const cat = (s: Shop): string => s.secondCategoryKr ?? '';
-const KINDS: Record<Kind['id'], Kind> = {
+const KINDS: Record<'cafe' | 'shop' | 'meal', Kind> = {
   cafe: {
     id: 'cafe',
     minutes: 40,
@@ -62,8 +63,87 @@ const KINDS: Record<Kind['id'], Kind> = {
   },
 };
 /** Before the film: a coffee, then browsing. After: a meal, then dessert. */
-const BEFORE_ORDER: readonly Kind['id'][] = ['cafe', 'shop', 'shop', 'shop'];
-const AFTER_ORDER: readonly Kind['id'][] = ['meal', 'cafe'];
+const BEFORE_ORDER: readonly (keyof typeof KINDS)[] = ['cafe', 'shop', 'shop', 'shop'];
+const AFTER_ORDER: readonly (keyof typeof KINDS)[] = ['meal', 'cafe'];
+
+/**
+ * 즐길 거리 — the 롯데 sheet's AICategory_Lotte rows, in its order. The visitor picks up to
+ * {@link MAX_INTERESTS} (as on 인사동's 뭐하지); 영화 is shown as already in the course and is
+ * never planned as a stop.
+ */
+export const INTERESTS = [
+  '맛집',
+  '카페·디저트',
+  '장보기',
+  '여성패션',
+  '남성패션',
+  '패션잡화',
+  '뷰티',
+  '스포츠',
+  '키즈',
+  '리빙',
+  '영화',
+  '문화',
+] as const;
+export type Interest = (typeof INTERESTS)[number];
+export const MAX_INTERESTS = 3;
+/** The tile that is the film itself — always in, not counted against the three. */
+export const MOVIE_INTEREST: Interest = '영화';
+
+/** Planned stay per 즐길 거리, minutes (맛집 gets the 3~4명 table bonus like the default meal). */
+const INTEREST_MINUTES: Record<Interest, number> = {
+  맛집: 50,
+  '카페·디저트': 40,
+  장보기: 20,
+  여성패션: 25,
+  남성패션: 25,
+  패션잡화: 25,
+  뷰티: 25,
+  스포츠: 25,
+  키즈: 25,
+  리빙: 25,
+  영화: 0,
+  문화: 60,
+};
+
+/**
+ * The sheet's own rule for each 즐길 거리 (AICategory_Lotte '고르는 기준', build_sheet.py
+ * ai_category) — for a row that came without `aiCategoryKr` (the collected fallback list, the
+ * sheet's 시설안내 rows).
+ */
+const INTEREST_RULES: ReadonlyArray<[Interest, string, RegExp]> = [
+  ['맛집', LOTTE_EAT, /한식|양식|일식|중식|아시안|캐주얼|식당가/],
+  ['카페·디저트', LOTTE_EAT, /카페|디저트|베이커리/],
+  ['장보기', LOTTE_EAT, /식품|델리/],
+  ['여성패션', LOTTE_SHOP, /여성|컨템|영패션|럭셔리|해외패션/],
+  ['남성패션', LOTTE_SHOP, /남성/],
+  ['패션잡화', LOTTE_SHOP, /패션잡화/],
+  ['뷰티', LOTTE_SHOP, /뷰티|화장품/],
+  ['스포츠', LOTTE_SHOP, /스포츠|레저/],
+  ['키즈', LOTTE_SHOP, /키즈|아동/],
+  ['리빙', LOTTE_SHOP, /라이프|리빙/],
+];
+const CULTURE_NAME = /아쿠아리움|아레나|갤러리|문화센터|뮤지엄|콘서트/;
+
+/** A row's 즐길 거리: the server's `aiCategoryKr`, else the sheet's rule; null when none. */
+export function interestOf(s: Shop): Interest | null {
+  const ai = (s.aiCategoryKr ?? '').replace(/^\d+-/, '').trim();
+  if ((INTERESTS as readonly string[]).includes(ai)) return ai as Interest;
+  if (/시네마|영화/.test(s.shopNameKr)) return null;
+  if (s.baseCategoryKr === LOTTE_FACILITY && CULTURE_NAME.test(s.shopNameKr)) return '문화';
+  const sec = s.secondCategoryKr ?? '';
+  return INTEREST_RULES.find(([, base, re]) => s.baseCategoryKr === base && re.test(sec))?.[0] ?? null;
+}
+
+const interestKind = (i: Interest): Kind => ({
+  id: i,
+  minutes: INTEREST_MINUTES[i],
+  matches: (s) => interestOf(s) === i,
+});
+
+/** Does this site have any place for the 즐길 거리 at all (duty-free aside)? */
+export const hasInterest = (shops: readonly Shop[], i: Interest): boolean =>
+  i === MOVIE_INTEREST || shops.some((s) => !isDutyFree(s) && interestOf(s) === i);
 
 /** Site default hours — for a shop without its own (규칙 카드 7). Minutes from midnight. */
 const SITE_HOURS: Record<string, { open: number; close: number }> = {
@@ -115,6 +195,9 @@ export interface CourseStop {
   /** A place's planned stay, minutes. */
   stay?: number;
   shop?: Shop;
+  /** On a place when the visitor picked 즐길 거리: the pick it fills, or 'default' when a half
+   *  none of the picks fit was filled the usual way. */
+  interest?: Interest | 'default';
 }
 
 /**
@@ -164,6 +247,8 @@ export interface Course {
   /** True when a requested half found no open place. */
   emptyBefore: boolean;
   emptyAfter: boolean;
+  /** Picked 즐길 거리 that found no place in either half (time or hours). */
+  skipped: Interest[];
 }
 
 
@@ -175,6 +260,11 @@ export function planCourse(args: {
   when: CourseWhen;
   party: number;
   now: Date;
+  /**
+   * 즐길 거리 in the order picked (영화 ignored). Each goes in once, into the first half it fits;
+   * a half that none of them fit gets the default stops. Empty or omitted = the default course.
+   */
+  interests?: readonly Interest[];
   /** Wording; Korean when omitted. */
   words?: CourseWords;
 }): Course {
@@ -190,7 +280,7 @@ export function planCourse(args: {
   const pool = (k: Kind): Shop[] =>
     shops.filter((s) => k.matches(s) && !isDutyFree(s) && !used.has(s.id)).sort(compareShops);
   const stay = (k: Kind): number =>
-    k.minutes + (k.id === 'meal' && party >= LARGE_PARTY_FROM ? 10 : 0);
+    k.minutes + ((k.id === 'meal' || k.id === '맛집') && party >= LARGE_PARTY_FROM ? 10 : 0);
 
   /** The nearest open shop of this kind that fits [arrive, arrive + stay] and still leaves time. */
   const pick = (
@@ -218,7 +308,7 @@ export function planCourse(args: {
     after: boolean,
   ): CourseStop => {
     const close = toHm(shopHours(p.shop, kioskId).close);
-    const meal = k.id === 'meal' ? `${p.arrive >= 17 * 60 ? w.dinner : w.meal} ` : '';
+    const meal = k.id === 'meal' || k.id === '맛집' ? `${p.arrive >= 17 * 60 ? w.dinner : w.meal} ` : '';
     return {
       kind: 'place',
       at: p.arrive,
@@ -236,24 +326,52 @@ export function planCourse(args: {
     { kind: 'here', at: nowMin, floor: floors.kiosk, name: w.here, detail: `${w.kiosk} · ${floors.kiosk}` },
   ];
 
+  const picks = [...new Set(args.interests ?? [])].filter((i) => i !== MOVIE_INTEREST);
+  const placed = new Set<Interest>();
+  /**
+   * One half: the picks not yet placed, each tried once in order (a miss is skipped, the next is
+   * tried); when picks were given but none fit, or none were given, the default order — which
+   * stops at its first miss, as it always has.
+   */
+  const fill = (
+    defaults: readonly (keyof typeof KINDS)[],
+    from: { t: number; at: string },
+    leaveBy: (s: Shop, arrive: number, minutes: number) => boolean,
+    after: boolean,
+  ): { t: number; at: string } => {
+    let cur = from;
+    const add = (k: Kind, interest: CourseStop['interest']): boolean => {
+      const p = pick(k, cur.at, leaveBy, cur.t);
+      if (!p) return false;
+      used.add(p.shop.id);
+      stops.push({ ...place(p, k, after), ...(interest ? { interest } : {}) });
+      cur = { t: p.arrive + p.minutes, at: shopFloor(p.shop) };
+      return true;
+    };
+    let any = false;
+    for (const i of picks) {
+      if (placed.has(i)) continue;
+      if (add(interestKind(i), i)) {
+        placed.add(i);
+        any = true;
+      }
+    }
+    if (!any) {
+      for (const id of defaults) if (!add(KINDS[id], picks.length > 0 ? 'default' : undefined)) break;
+    }
+    return cur;
+  };
+
   let emptyBefore = false;
   let t = nowMin;
   let at = floors.kiosk;
   if (when !== 'after') {
-    for (const id of BEFORE_ORDER) {
-      const k = KINDS[id];
-      const p = pick(
-        k,
-        at,
-        (s, arrive, minutes) => arrive + minutes + walkBetween(shopFloor(s), cinemaFloor) <= enterAt,
-        t,
-      );
-      if (!p) break;
-      used.add(p.shop.id);
-      stops.push(place(p, k, false));
-      t = p.arrive + p.minutes;
-      at = shopFloor(p.shop);
-    }
+    ({ t, at } = fill(
+      BEFORE_ORDER,
+      { t, at },
+      (s, arrive, minutes) => arrive + minutes + walkBetween(shopFloor(s), cinemaFloor) <= enterAt,
+      false,
+    ));
     emptyBefore = stops.length === 1;
   }
   stops.push({
@@ -275,19 +393,9 @@ export function planCourse(args: {
   let emptyAfter = false;
   let afterMinutes = 0;
   if (when !== 'before') {
-    let t2 = end;
-    let at2 = cinemaFloor;
     const before = stops.length;
-    for (const id of AFTER_ORDER) {
-      const k = KINDS[id];
-      const p = pick(k, at2, () => true, t2);
-      if (!p) break;
-      used.add(p.shop.id);
-      stops.push(place(p, k, true));
-      t2 = p.arrive + p.minutes;
-      at2 = shopFloor(p.shop);
-    }
-    afterMinutes = t2 - end;
+    const done = fill(AFTER_ORDER, { t: end, at: cinemaFloor }, () => true, true);
+    afterMinutes = done.t - end;
     emptyAfter = stops.length === before;
   }
 
@@ -297,6 +405,7 @@ export function planCourse(args: {
     afterMinutes,
     emptyBefore,
     emptyAfter,
+    skipped: picks.filter((i) => !placed.has(i)),
   };
 }
 
