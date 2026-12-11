@@ -71,18 +71,19 @@ export function siteNumberOf(code: SetupSiteCode): string {
  */
 export function setupConfirmText(
   site: SetupSite,
-  opts: { cardTerminal?: boolean; sameSite?: boolean } = {},
+  opts: { cardTerminal?: boolean; betaTerminalId?: string; sameSite?: boolean } = {},
 ): { message: string; detail: string } {
   const number = siteNumberOf(site.code);
   const terminal =
-    opts.cardTerminal === undefined
+    (opts.cardTerminal === undefined
       ? ''
       : opts.cardTerminal
         ? '이 PC에 연결된 카드 결제 단말기로 결제합니다.\n'
-        : '카드 결제 단말기를 쓰지 않습니다(결제 불가).\n';
+        : '카드 결제 단말기를 쓰지 않습니다(결제 불가).\n') +
+    (opts.betaTerminalId ? `결제 단말기 ID: ${opts.betaTerminalId} (베타 테스트)\n` : '');
   if (opts.sameSite) {
     return {
-      message: `${site.name}(${number}번)의 카드 결제 단말기 설정을 바꿀까요?`,
+      message: `${site.name}(${number}번)의 결제 단말기 설정을 바꿀까요?`,
       detail: `${terminal}앱이 다시 시작됩니다.`,
     };
   }
@@ -90,7 +91,7 @@ export function setupConfirmText(
     message: `이 PC를 ${site.name}(${number}번)으로 바꿀까요?`,
     detail: site.testRig
       ? `촬영 통계, 사진 보관, 업데이트, 오류 보고가 ${number}번으로 남습니다.\n화면은 왼쪽 위 핀으로 지점별로 바꿉니다.\n${terminal}앱이 다시 시작됩니다.`
-      : `촬영·메뉴 통계, 사진 보관, 업데이트, 오류 보고가 ${number}번으로 남습니다.\n앱이 다시 시작됩니다.`,
+      : `촬영·메뉴 통계, 사진 보관, 업데이트, 오류 보고가 ${number}번으로 남습니다.\n${terminal}앱이 다시 시작됩니다.`,
   };
 }
 

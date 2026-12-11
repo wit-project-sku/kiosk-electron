@@ -731,12 +731,32 @@ export function LotteFloorGuide({
                   {/* What was picked turns red: a store's cell with its name in white, or a
                       facility icon (a clipped copy of the plan, its dark plate forced to black
                       then lightened over red, so the white glyph stays). A 번호 핀's place
-                      does not (redCell). */}
-                  {redCell?.box && (
-                    <span className={s.cellPicked} style={boxStyle(redCell.box, w, h)}>
-                      <LabelText label={redCell} lang={lang} w={w} />
-                    </span>
-                  )}
+                      does not (redCell). The cell is its own outline on the plan (shape) —
+                      its box ran red over the corridor around any cell that is not a
+                      rectangle; the box stands in only until the plan is mirrored. */}
+                  {redCell?.box &&
+                    (redCell.shape ? (
+                      <>
+                        <svg
+                          className={s.cellShape}
+                          viewBox={`0 0 ${floor.width} ${floor.height}`}
+                          style={{ width: w, height: h }}
+                          aria-hidden
+                        >
+                          <path d={redCell.shape} />
+                        </svg>
+                        <span
+                          className={`${s.label} ${s.labelPicked}`}
+                          style={{ left: redCell.x * w, top: redCell.y * h }}
+                        >
+                          <LabelText label={redCell} lang={lang} w={w} />
+                        </span>
+                      </>
+                    ) : (
+                      <span className={s.cellPicked} style={boxStyle(redCell.box, w, h)}>
+                        <LabelText label={redCell} lang={lang} w={w} />
+                      </span>
+                    ))}
                   {selectedPin?.size != null &&
                     ((): JSX.Element => {
                       const b = iconBox(selectedPin.x, selectedPin.y, selectedPin.size, w, h);

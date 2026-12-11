@@ -45,7 +45,8 @@ const JEJU_SHEET_ID = '1A90MnKneWksKeL2zEcCUn75JKbnMFj7-OBmQsTkI72I';
 /** W012~W015 롯데 content sheet (one sheet for the four sites; site rows are `Key@W012`).
  *  Tabs read: Localization_Lotte · FacilityData_WorldMall/_Cheongnyangni/_StarCity ·
  *  Text-to-speech_Script (음성 안내). ShopData_* is served by the shops API; VideoSubtitle_LOCI
- *  and AICategory_Lotte have no 롯데 screen yet. Keep in step with @shared/constants/lotteSheet.
+ *  is read at RUNTIME, like 제주's (SubtitleService, see NOTE above); AICategory_Lotte has no
+ *  롯데 screen yet. Keep in step with @shared/constants/lotteSheet.
  *  Must stay a native Google Sheet: the kiosk's launch read (Sheets API) refuses an .xlsx. */
 const LOTTE_SHEET_ID = '1ZKoNbnQAtmLaY8Hx5MT1jS8su0FPXKiu9lO7TnsFNOs';
 const LOTTE_FACILITY_TABS = {

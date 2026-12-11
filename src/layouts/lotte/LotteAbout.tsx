@@ -36,12 +36,13 @@ import { JejuSpotMap, type MapSpot } from '../jeju/JejuSpotMap';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteTabRow } from './LotteTabRow';
 import { shopDetail } from './lotteDetailItem';
-import { lotteAbout, lotteSite, type AboutTab } from './lotteSample';
+import { kioskNumOf, LOTTE_KIOSK_NUMS, lotteAbout, lotteSite, type AboutTab } from './lotteSample';
 import { hasLt, lt } from './lotteText';
 import { COPY, siteHours, slot, tc, tcRow } from './lotteCopy';
 import { useVoiceIntro } from '../jeju/voice/intro';
 import c from './lotteContent.module.css';
 import s from './LotteAbout.module.css';
+import { useReportScreen } from './lotteScreenReport';
 
 const TITLE = '여기는 롯데';
 const TABS: ReadonlyArray<{ id: AboutTab; key: string; label: string }> = [
@@ -49,12 +50,11 @@ const TABS: ReadonlyArray<{ id: AboutTab; key: string; label: string }> = [
   { id: 'sights', key: 'Here_Tab_Sights', label: '볼거리' },
   { id: 'nearby', key: 'Here_Tab_Nearby', label: '주변 명소' },
 ];
-/**
- * The 롯데 kiosk numbers. The attraction cache holds whatever site last answered with rows, and a
- * site with none never overwrites it — on the test rig that can be 제주's catalogue — so only rows
- * filed under a 롯데 kiosk are drawn here.
+/*
+ * The attraction cache holds whatever site last answered with rows, and a site with none never
+ * overwrites it — on the test rig that can be 제주's catalogue — so only rows filed under a 롯데
+ * kiosk (LOTTE_KIOSK_NUMS) are drawn here.
  */
-const LOTTE_KIOSK_NUMS = new Set([11, 12, 13]);
 /** The sheet numbers its rows from 1 and stops at the first missing one. */
 const MAX_SHEET_ROWS = 12;
 /** B-06 draws the steps with these marks, in order. */
@@ -122,6 +122,7 @@ const VOICE_INTROS: Record<AboutTab, readonly string[]> = {
 export function LotteAbout({ controller }: { controller: KioskController }): JSX.Element {
   const [tab, setTab] = useState<AboutTab>('facility');
   useVoiceIntro(VOICE_INTROS[tab]);
+  useReportScreen(`about_${tab}`);
   const setDetail = useDetailStore((st) => st.setItem);
   const lang = useLanguageStore((st) => st.currentLanguage);
   const attractions = useAttractionStore((st) => st.attractions);
@@ -428,7 +429,7 @@ const GROUP_BY_NUMBER: Record<string, SightGroup> = { '1': 'facility', '2': 'sig
  */
 function groupSights(rows: readonly Attraction[], kioskId: KioskId): Record<SightGroup, Attraction[]> {
   const out: Record<SightGroup, Attraction[]> = { facility: [], sights: [], nearby: [], building: [] };
-  const num = Number(kioskId.replace(/\D/g, ''));
+  const num = kioskNumOf(kioskId);
   for (const a of rows) {
     if (!LOTTE_KIOSK_NUMS.has(a.kioskId) || a.kioskId !== num) continue;
     const group = GROUP_BY_NUMBER[/^(\d+)-/.exec(a.secondCategoryKr ?? '')?.[1] ?? ''];

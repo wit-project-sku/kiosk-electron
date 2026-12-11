@@ -72,6 +72,11 @@ export interface KioskConfig {
   /** Test rig only: start the card-terminal agent for the preview site (off unless set). */
   testRigPayment?: boolean;
   /**
+   * BETA channel only: which of the office's two TL-3800 test terminals this PC
+   * has (BETA_TERMINAL_IDS), picked in 지점 설정. Unset = the first one.
+   */
+  betaTerminalId?: string;
+  /**
    * Derived, not stored: this build talks to a STAGE server (isStageApiBase on
    * the API base). Enables the mouse-only site switcher on the home pin and lets
    * `previewSite` apply to a venue machine. Always false on production servers.

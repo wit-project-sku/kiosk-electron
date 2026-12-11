@@ -284,7 +284,7 @@ export interface KioskBridge {
      *  `cardTerminal`: the 카드 결제 단말기 switch — dev mode, office PCs only. */
     applySetup(
       kioskId: SetupSiteCode,
-      options?: { cardTerminal?: boolean },
+      options?: { cardTerminal?: boolean; betaTerminalId?: string },
     ): Promise<Result<boolean>>;
     /** 지점 설정 with the app off: start the kiosk as it is (a packaged build restarts). */
     launchFromSetup(): Promise<Result<boolean>>;

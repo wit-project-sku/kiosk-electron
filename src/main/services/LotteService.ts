@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createLogger } from '@main/core/logger';
 import { witteriaApiBase } from '@main/core/apiBase';
 import type {
@@ -183,6 +184,22 @@ function normalizeGuide(raw: unknown): LotteFloorGuide | null {
   return { building, floors };
 }
 
+/**
+ * A plan's cell outlines, by id. Every 층별안내 SVG draws each cell as a top-level
+ * `<path id="1F-001" d="M… L… Z" …>` whose id is the label's (월드몰 · 청량리 · 건대, all 56 plans
+ * on stage, 2026-12-10); 롯데월드's plans have no cells and yield none.
+ */
+export function cellShapesOf(svg: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const m of svg.matchAll(/<path\b([^>]*)>/g)) {
+    const attrs = m[1] ?? '';
+    const id = /\sid="([^"]+)"/.exec(attrs)?.[1];
+    const d = /\sd="([^"]+)"/.exec(attrs)?.[1];
+    if (id && d) out[id] = d;
+  }
+  return out;
+}
+
 /** One /api/lotte/buildings entry → its building code and 핫스팟 (the sights row shape). */
 function normalizeBuildingHotspots(raw: unknown): LotteBuildingHotspots | null {
   const r = rec(raw);
@@ -218,14 +235,18 @@ export class LotteService {
   private buildingsKiosk = 0;
   private buildingsInflight: Promise<LotteBuildingHotspots[] | null> | null = null;
   private floorGuideInflight: Promise<LotteFloorGuide[] | null> | null = null;
+  /** Each mirrored plan's cell outlines, read once (a plan's file name carries its content hash). */
+  private readonly cellShapes = new Map<string, Record<string, string>>();
 
   /**
    * @param floorMaps Mirrors the 층별안내 plans (SVG) onto disk so the screen works offline after
-   *   the first answer. Optional so tests and other venues need not build one.
+   *   the first answer, and hands out the mirrored file so its cell outlines can be read.
+   *   Optional so tests and other venues need not build one.
    */
   constructor(
     private readonly kiosk: Pick<KioskService, 'kioskNum'>,
-    private readonly floorMaps?: Pick<RemoteImageCache, 'localize' | 'warm'>,
+    private readonly floorMaps?: Pick<RemoteImageCache, 'localize' | 'warm'> &
+      Partial<Pick<RemoteImageCache, 'localFile'>>,
   ) {}
 
   /** This machine's 롯데 kiosk number, or null on any other venue (the endpoints would 400). */
@@ -346,13 +367,38 @@ export class LotteService {
     return this.buildings;
   }
 
+  /**
+   * The plans' local copies, and each label's cell outline read from its plan (a picked store
+   * turns red in its own shape). A plan not mirrored yet keeps its remote url and no outlines.
+   */
   private localizeMaps(guide: LotteFloorGuide[]): LotteFloorGuide[] {
     const maps = this.floorMaps;
     if (!maps) return guide;
     return guide.map((g) => ({
       ...g,
-      floors: g.floors.map((f) => ({ ...f, mapUrl: maps.localize(f.mapUrl) })),
+      floors: g.floors.map((f) => {
+        const shapes = this.shapesFor(maps.localFile?.(f.mapUrl) ?? null);
+        return {
+          ...f,
+          mapUrl: maps.localize(f.mapUrl),
+          labels: shapes ? f.labels.map((l) => (shapes[l.id] ? { ...l, shape: shapes[l.id] } : l)) : f.labels,
+        };
+      }),
     }));
+  }
+
+  private shapesFor(file: string | null): Record<string, string> | null {
+    if (!file) return null;
+    const known = this.cellShapes.get(file);
+    if (known) return known;
+    try {
+      const shapes = cellShapesOf(readFileSync(file, 'utf8'));
+      this.cellShapes.set(file, shapes);
+      return shapes;
+    } catch (error) {
+      log.warn('Could not read a mirrored floor plan', { file, error: String(error) });
+      return null;
+    }
   }
 
   /** GET the envelope's `data`, or undefined on any failure (logged). */

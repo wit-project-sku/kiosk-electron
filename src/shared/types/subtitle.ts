@@ -20,6 +20,7 @@ export const VIDEO_SETS = [
   'jeju-terminal',
   'jeju-heritage',
   'kada',
+  'lotte',
 ] as const;
 
 /** Which bundled video set a kiosk plays from (resources/videos/<set>/). */

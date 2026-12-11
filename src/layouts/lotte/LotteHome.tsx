@@ -586,15 +586,16 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
       </div>
       <button
         type="button"
-        className={`${styles.railBtn} ${styles.railA11y} ${lowReach ? styles.railBtnOn : ''}`}
+        className={`${styles.railBtn} ${styles.railA11y}`}
         onClick={toggleLowReach}
         aria-label="낮은 화면"
         aria-pressed={lowReach}
       >
-        <img src={lotteIconUrl('rail-a11y')} alt="" draggable={false} />
+        {/* Inverted while on (white disc, red ring and figure), as 인사동's ♿ — see LotteSideRail. */}
+        <img src={lotteIconUrl(lowReach ? 'rail-a11y-on' : 'rail-a11y')} alt="" draggable={false} />
       </button>
       {/* 음성 안내 (the 롯데 sheet's Text-to-speech_Script) — see lotteVoice.ts. */}
-      <LotteVoiceButton className={`${styles.railBtn} ${styles.railVoice}`} onClass={styles.railBtnOn} />
+      <LotteVoiceButton className={`${styles.railBtn} ${styles.railVoice}`} />
 
       <button
         type="button"

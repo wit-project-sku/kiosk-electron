@@ -6,6 +6,7 @@
  */
 import type { Shop } from '@shared/types/shop';
 import type { KioskId } from '@shared/types/kiosk';
+import { KIOSK_LOCATIONS } from '@shared/config/kioskLocations';
 import { LOTTE_SHOP_ROWS } from './lotteShops.generated';
 
 export const LOTTE_EAT = '롯데 뭐먹지';
@@ -14,16 +15,35 @@ export const LOTTE_SHOP = '롯데 뭐사지';
 export const LOTTE_FACILITY = '롯데 시설안내';
 const SITE_FALLBACK = 'W012';
 
-/** Collected store list as Shop rows; descriptions and translations come later. */
+/** A kiosk id's number — W012 → 12, the server's kioskId for it (/api/kiosks/{n}, sights rows). */
+export const kioskNumOf = (kioskId: string): number => Number(kioskId.replace(/\D/g, ''));
+
+/**
+ * The 롯데 kiosks' numbers, off the location table (W012~W015 → 12~15). Hand-kept 11~13 lists
+ * outlived the renumbering and left 건대 · 홍대 out (2026-12-10).
+ */
+export const LOTTE_KIOSK_NUMS: ReadonlySet<number> = new Set(
+  Object.values(KIOSK_LOCATIONS)
+    .filter((l) => l.layout === 'LOTTE')
+    .map((l) => kioskNumOf(l.code)),
+);
+
+/**
+ * Collected store list as Shop rows; descriptions and translations come later. A 롯데 site the
+ * list never covered (홍대입구) gets none — another site's stores would be wrong, not a stand-in;
+ * only a test rig previewing 롯데 under a non-롯데 id borrows 롯데월드몰's.
+ */
 export function lotteShopsFor(kioskId: KioskId): Shop[] {
-  const rows =
-    LOTTE_SHOP_ROWS[kioskId as keyof typeof LOTTE_SHOP_ROWS] ?? LOTTE_SHOP_ROWS[SITE_FALLBACK];
+  const own = LOTTE_SHOP_ROWS[kioskId as keyof typeof LOTTE_SHOP_ROWS];
+  const lotte = LOTTE_KIOSK_NUMS.has(kioskNumOf(kioskId));
+  const rows = own ?? (lotte ? [] : LOTTE_SHOP_ROWS[SITE_FALLBACK]);
+  const num = lotte ? kioskNumOf(kioskId) : kioskNumOf(SITE_FALLBACK);
   return rows.map(
     ([id, name, base, second, address, tel, open]) =>
       ({
         id,
         no: String(id),
-        kioskId: 11,
+        kioskId: num,
         shopNameKr: name,
         baseCategoryKr: base,
         secondCategoryKr: second,

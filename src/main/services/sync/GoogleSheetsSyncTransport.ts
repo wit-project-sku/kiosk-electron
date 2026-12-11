@@ -119,8 +119,8 @@ const CONTENT_SHEETS: Record<KioskLayoutId, ContentSheet> = {
 
 /**
  * The content spreadsheet for a layout (`''` when it has none). Exported for
- * services that read another tab of the same sheet — SubtitleService's 제주
- * VideoSubtitle fallback — so the sheet id stays defined in one place.
+ * services that read another tab of the same sheet — SubtitleService's 제주 ·
+ * 롯데 VideoSubtitle tabs — so the sheet id stays defined in one place.
  */
 export function contentSheetIdFor(layout: KioskLayoutId): string {
   return CONTENT_SHEETS[layout].sheetId;

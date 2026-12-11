@@ -12,6 +12,7 @@ import { DEFAULT_KIOSK_CONFIG } from '@shared/constants';
 import { getKioskLayout } from '@shared/config/kioskLocations';
 import { isOfficePc, isStageApiBase, resolveKioskIdentity } from '@shared/config/testRig';
 import { setupStateFor, type KioskSetupState, type SetupSiteCode } from '@shared/config/kioskSetup';
+import { isBetaTerminalId } from '@shared/config/betaPaymentTerminals';
 import { witteriaApiBase } from './apiBase';
 import { e2eForcesStageServer } from './e2e';
 import {
@@ -98,7 +99,10 @@ export const kioskConfigStore = {
    * moved to W010), the shop-API id re-derives, and a venue drops any preview
    * site left from stage testing. The test kiosk keeps its preview site.
    */
-  applySetup(code: SetupSiteCode, opts: { cardTerminal?: boolean } = {}): void {
+  applySetup(
+    code: SetupSiteCode,
+    opts: { cardTerminal?: boolean; betaTerminalId?: string } = {},
+  ): void {
     const s = getStore();
     s.set('kioskId', code);
     markRenumbered(s);
@@ -110,6 +114,10 @@ export const kioskConfigStore = {
     if (!isOfficePc(code)) s.delete('testRigPayment' as never);
     else if (opts.cardTerminal !== undefined) {
       s.set('testRigPayment' as never, opts.cardTerminal as never);
+    }
+    // Beta channel: which office test terminal this PC has (checked by the caller).
+    if (isBetaTerminalId(opts.betaTerminalId)) {
+      s.set('betaTerminalId' as never, opts.betaTerminalId.trim() as never);
     }
     setupState = null;
   },
@@ -135,6 +143,10 @@ export const kioskConfigStore = {
       { stageServer },
     );
     const testRigPayment = testRig && s.get('testRigPayment' as never) === true;
+    const storedBetaTerminal = s.get('betaTerminalId' as never) as unknown;
+    const betaTerminalId = isBetaTerminalId(storedBetaTerminal)
+      ? String(storedBetaTerminal).trim()
+      : undefined;
     const rawShopId = s.get('shopApiKioskId');
     const shopApiKioskId = Number.isFinite(Number(rawShopId)) ? Number(rawShopId) : undefined;
     // `apiBase` is derived like `layout`, not stored — see KioskConfig.apiBase.
@@ -143,6 +155,7 @@ export const kioskConfigStore = {
       identityKioskId,
       testRig,
       testRigPayment,
+      betaTerminalId,
       stageServer,
       setup: setupState ?? undefined,
       layout: getKioskLayout(kioskId),

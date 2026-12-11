@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 vi.mock('@main/core/logger', () => ({
   createLogger: () => ({ warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() }),
@@ -150,6 +153,29 @@ describe('floor guide (층별안내)', () => {
     const g = await new LotteService(kiosk(14), { warm, localize }).getFloorGuide();
     expect(warm).toHaveBeenCalledWith(['https://cdn.example/kd_1f.svg']);
     expect(g![0]!.floors[0]!.mapUrl).toBe('media://remote/floor-maps/kd_1f.svg');
+  });
+
+  it('gives a mirrored plan\'s labels their cell outline, so a pick turns red in its shape', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(GUIDE)));
+    const dir = mkdtempSync(join(tmpdir(), 'lotte-plan-'));
+    const file = join(dir, 'kd_1f.svg');
+    // The plan's shape: icon symbols in <defs>, then one top-level path per cell, id = label id.
+    writeFileSync(
+      file,
+      '<svg viewBox="0 0 1820 1172"><defs><symbol id="i-atm"><path d="M0 0L9 9Z" fill="#5E5955"/></symbol></defs>' +
+        '<path id="1F-001" d="M347.9 20L306.7 23L306.7 132.1Z" fill="#F4EEE8" fill-rule="evenodd" stroke="#FFFFFF" stroke-width="0.9"/></svg>',
+    );
+    const maps = { warm: vi.fn().mockResolvedValue(1), localize: (u: string) => u, localFile: () => file };
+    const g = await new LotteService(kiosk(14), maps).getFloorGuide();
+    expect(g![0]!.floors[0]!.labels[0]!.shape).toBe('M347.9 20L306.7 23L306.7 132.1Z');
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('leaves the outline out while the plan is not mirrored (the box stands in)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(GUIDE)));
+    const maps = { warm: vi.fn().mockResolvedValue(0), localize: (u: string) => u, localFile: () => null };
+    const g = await new LotteService(kiosk(14), maps).getFloorGuide();
+    expect(g![0]!.floors[0]!.labels[0]!.shape).toBeUndefined();
   });
 
   it('keeps the last plans when a refresh fails, and never asks from another venue', async () => {

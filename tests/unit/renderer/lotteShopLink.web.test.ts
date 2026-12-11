@@ -16,19 +16,20 @@ describe('롯데 상세 QR link', () => {
     expect(lotteShopLink(shop({ naverLink: 'https://naver.me/abc' }))).toBe('https://naver.me/abc');
   });
 
-  it('falls back to a Naver Map search for this venue and shop, like 제주 rows', () => {
+  it('makes up no link when the server has none — the 상세 then draws no QR, as on 제주', () => {
     asKiosk('W013');
-    const url = lotteShopLink(shop({ naverLink: '' }));
-    expect(url.startsWith('https://map.naver.com/p/search/')).toBe(true);
-    expect(decodeURIComponent(url)).toContain('롯데백화점 청량리점 편백집');
+    expect(lotteShopLink(shop({ naverLink: '' }))).toBe('');
+    expect(lotteShopLink(shop({ naverLink: null }))).toBe('');
   });
 
   it('puts the link and a homepage on the detail item', () => {
     asKiosk('W012');
-    const item = shopDetail(shop({ homepage: 'https://example.com' }), 'eat', '뭐먹지', 'ko');
-    expect(item.blogReviews).toMatch(/^https:\/\/map\.naver\.com/);
+    const item = shopDetail(shop({ naverLink: 'https://naver.me/abc', homepage: 'https://example.com' }), 'eat', '뭐먹지', 'ko');
+    expect(item.blogReviews).toBe('https://naver.me/abc');
     expect(item.homepageUrl).toBe('https://example.com');
-    expect(shopDetail(shop({ homepage: '' }), 'eat', '뭐먹지', 'ko').homepageUrl).toBeUndefined();
+    const bare = shopDetail(shop({ homepage: '' }), 'eat', '뭐먹지', 'ko');
+    expect(bare.blogReviews).toBe('');
+    expect(bare.homepageUrl).toBeUndefined();
   });
 });
 

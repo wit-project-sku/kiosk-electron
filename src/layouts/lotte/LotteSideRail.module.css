@@ -64,8 +64,3 @@
 .a11y { top: 2403px; }
 .voice { top: 2523px; }
 
-/* ♿ while the low layout is on, 음성 안내 while voice is on. */
-.on {
-  border-radius: 50%;
-  box-shadow: 0 0 0 6px rgba(218, 41, 28, 0.35);
-}

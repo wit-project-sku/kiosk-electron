@@ -106,6 +106,24 @@
   font-size: 12px;
 }
 
+.terminals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 0;
+  padding: 8px 12px 10px;
+  border: 1px solid #c8c8c8;
+}
+
+.terminals legend {
+  padding: 0 4px;
+}
+
+.terminals .hint {
+  display: inline;
+  margin-left: 6px;
+}
+
 .warn {
   margin: 0;
   color: #b3261e;

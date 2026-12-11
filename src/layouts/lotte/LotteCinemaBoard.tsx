@@ -49,7 +49,11 @@ export function LotteCinemaBoard({ controller, lang, tall = false }: Props): JSX
   /* The feed has Korean and English names only, so the board is Korean or English. */
   const en = lang !== 'ko';
   useFitText(boardRef, styles.title, en, 0.6, `${lang}|${lowReach}`, 'ink');
-  const open = (): void => controller.navigate('cinema', '상영 시간표');
+  const open = (): void => {
+    controller.navigate('cinema', '상영 시간표');
+    // Same page as the home 롯데시네마 button, but the board row has its own clips (CinemaInfo-1·2).
+    void window.api.kiosk.setScreen('cinema_info');
+  };
   const values: Record<(typeof COLUMNS)[number], string> = {
     start: row ? `${row.start} ~ ${row.end}` : '-',
     title: row?.title ?? lt('Cinema_NoShow', lang, { ko: '오늘 남은 상영이 없습니다', en: 'No more shows today' }),

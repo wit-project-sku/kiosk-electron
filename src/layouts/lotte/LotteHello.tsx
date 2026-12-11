@@ -1,12 +1,13 @@
 /**
- * 안녕 로씨 — the 안녕 '하영' page: 소개 is the B-08 card (8723:6681 — LotteHello.module.css), 취미생활 and 건강습관 stack text and
+ * 안녕 로시 — the 안녕 '하영' page: 소개 is the B-08 card (8723:6681 — LotteHello.module.css), 취미생활 and 건강습관 stack text and
  * photo in turn, and the hashtags close all three.
  *
  * Every line is the 롯데 sheet's `Greeting_*` row (Localization_Lotte, 2026-11-24 — the same keys
  * 제주's 안녕 page reads): the page intro, the three tab names, the profile (label row + its
  * `…Content` row), each hobby and habit as name · headline (`_Desc_1`) · body (`_Desc_2`), and
- * `Greeting_Tag1..3`. The pictures are slots until the character team's material arrives; a row
- * the sheet has not filled shows the slot line instead.
+ * `Greeting_Tag1..3`. 소개's portrait circle loops 로시's clip (hello-loci.mp4, 2026-12-10), as
+ * 제주's 하영 does; the hobby and habit photos are slots until the character team's material
+ * arrives. A row the sheet has not filled shows the slot line instead.
  */
 import { belowModeBar } from './lowReach';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
@@ -21,8 +22,10 @@ import { useVoiceIntro } from '../jeju/voice/intro';
 import { LotteQr } from './LotteQr';
 import { LOTTE_LINKS } from './lotteLinks';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
+import helloVideo from '@renderer/assets/videos/lotte/hello-loci.mp4';
 import c from './lotteContent.module.css';
 import h from './LotteHello.module.css';
+import { useReportScreen } from './lotteScreenReport';
 
 type Tab = 'intro' | 'hobby' | 'health';
 const TABS: ReadonlyArray<{ id: Tab; label: string }> = [
@@ -80,6 +83,7 @@ const VOICE_INTROS: Record<Tab, readonly string[]> = {
 export function LotteHello({ controller }: { controller: KioskController }): JSX.Element {
   const [tab, setTab] = useState<Tab>('intro');
   useVoiceIntro(VOICE_INTROS[tab]);
+  useReportScreen(`hello_${tab}`);
   const lang = useLanguageStore((s) => s.currentLanguage);
   const tags = TAG_KEYS.map((k) => lt(k, lang, '')).filter(Boolean);
   /** A row's cell in this language, or the 준비 중 line while the sheet has none. */
@@ -108,7 +112,19 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
           {tab === 'intro' ? (
             <div className={`${h.card} ${lowReach ? '' : h.cardBelowTabs}`}>
               <div className={h.top}>
-                <img className={h.portrait} src={lotteIconUrl('hello-portrait')} alt="" draggable={false} />
+                {/* Muted + playsInline so Chromium autoplays it (an unmuted clip is blocked and
+                    sits on its first frame); no controls, as on 제주's 하영 (JejuHello). */}
+                <video
+                  className={h.portrait}
+                  src={helloVideo}
+                  poster={lotteIconUrl('hello-portrait')}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  disablePictureInPicture
+                />
                 <div className={h.facts}>
                   <div className={`${h.fact} ${h.factName}`}>
                     <span className={h.key}>{lt('Greeting_Name', lang, '이름')}</span>

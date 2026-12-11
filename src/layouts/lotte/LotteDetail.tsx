@@ -2,14 +2,15 @@
  * 상세 for every 롯데 list (Figma 뭐먹지-상세): name · category, photos, location / hours / phone,
  * introduction and tags. Facts we do not have yet simply do not draw.
  *
- * Beside the facts, the QR every venue's 상세 has: the shop's Naver link (lotteShopLink — a Naver
- * Map search when the server has none) and, when the shop has one, its homepage.
+ * Beside the facts, the QRs — each only when the server gives its link, as on 제주's 상세: the
+ * shop's Naver link (lotteShopLink) and its homepage. With neither, no QR is drawn.
  *
  * A photo opens the shared lightbox on itself (swipe · pinch), as on 제주's 상세
  * (JejuSpotDetailCard); the no-image fillers do not.
  *
  * 롯데 시설안내's 상세 (롯데시네마 홍대점(화장실) 100:419 ~ 100:1597, 2026-12-07) is the 인사동 도와줘's:
- * the real photos only (no row without one), the facts it has, the introduction — no QR and no tags.
+ * the facts it has and the introduction, no QR and no tags. Its photo row is every 상세's four slots,
+ * padded with the no-image art, as 화성 · 오산's 상세 draw it (2026-12-10).
  * Its line under the title is the list's.
  */
 import { useEffect, useState } from 'react';
@@ -70,15 +71,17 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
   }
 
   const noImage = lotteIconUrl('noimage') ?? '';
-  /* Real photos drive the lightbox and the tap targets; the row is padded to its four slots
-     (a 시설 shows its own photos only). */
+  /* Real photos drive the lightbox and the tap targets; the row is always its four slots, padded
+     with the no-image art — a 시설 too (화성 · 오산's 상세, padImages(…, 4)). */
   const facility = item.from === 'help';
   const realPhotos = item.photos.filter(Boolean).slice(0, PHOTO_SLOTS);
-  const photos = facility ? realPhotos : Array.from({ length: PHOTO_SLOTS }, (_, i) => realPhotos[i] ?? noImage);
-  /* Icon rows; the sheet's Floor / Open&closeTime / Tel name each icon for a screen reader. */
+  const photos = Array.from({ length: PHOTO_SLOTS }, (_, i) => realPhotos[i] ?? noImage);
+  /* Icon rows; the sheet's Floor / Open&closeTime / Tel name each icon for a screen reader.
+     The pin is the outlined marker-02 (52:9 · 100:455), like the clock and phone; the filled
+     ico-location belongs to the header's 지점명. */
   const rows: ReadonlyArray<readonly [string, string, string]> = (
     [
-      ['ico-location', item.address, lt('Floor', lang, '층')],
+      ['ico-marker', item.address, lt('Floor', lang, '층')],
       ['ico-alarm', item.hours, lt('Open&closeTime', lang, '영업 시간')],
       ['ico-phone', item.phone, lt('Tel', lang, '전화번호')],
     ] as const
@@ -97,7 +100,6 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
           <h2 className={c.detailTitle}>{item.name}</h2>
           {item.category && <span className={c.detailTag}>{item.category}</span>}
         </div>
-        {photos.length > 0 && (
         <div className={c.detailPhotos}>
           {photos.map((src, i) => (
             <button
@@ -112,7 +114,6 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
             </button>
           ))}
         </div>
-        )}
         <div className={c.detailInfo}>
           <div className={c.detailFacts}>
             {rows.map(([icon, v, label]) => (

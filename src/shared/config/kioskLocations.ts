@@ -301,8 +301,8 @@ export const KIOSK_LOCATIONS: Record<KioskLocationCode, KioskLocation> = {
   // banners, buttons, backgrounds, subtitles and outfits come through the same region-keyed
   // services as every other kiosk. The 롯데-only endpoints (상영 시간표 · 오늘의 사연 · 영화 나눔)
   // are keyed by kiosk number — see LotteService. `aiCompanion` is the API's default only:
-  // Digicon has no 롯데 mascot (로씨) yet. The 롯데 photo flow shows 같이찍기 anyway (2026-11-19
-  // request), so its composites use '2' (인사) until Digicon gives 로씨 a code — change it here.
+  // Digicon has no 롯데 mascot (로시) yet. The 롯데 photo flow shows 같이찍기 anyway (2026-11-19
+  // request), so its composites use '2' (인사) until Digicon gives 로시 a code — change it here.
   W012: { code: 'W012', name: '롯데월드몰', region: 'LOTTE_WORLD_MALL', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_WORLD_MALL_COORDS, cameraRotation: 0, setupStageOnly: true },
   W013: { code: 'W013', name: '롯데백화점 청량리점', region: 'LOTTE_CHEONGNYANGNI', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_CHEONGNYANGNI_COORDS, cameraRotation: 0, setupStageOnly: true },
   W014: { code: 'W014', name: '롯데백화점 건대스타시티점', region: 'LOTTE_STARCITY', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_KONKUK_COORDS, cameraRotation: 0, setupStageOnly: true },

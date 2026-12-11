@@ -18,7 +18,7 @@ import { getKioskLocation } from '@shared/config/kioskLocations';
 import { initLogger, createLogger } from './core/logger';
 import { loadEnvFile } from './core/env';
 import { enforceSingleInstance, suppressEmbedAuthDialog } from './core/security';
-import { applyAppIdentity, appDisplayName, isBetaBuild } from './core/appIdentity';
+import { applyAppIdentity, appDisplayName, isBetaBuild, isBetaChannel } from './core/appIdentity';
 import { applyE2EUserData, e2eSkipsPaymentAgent } from './core/e2e';
 import { MEDIA_SCHEME_PRIVILEGES, registerMediaProtocol } from './core/mediaProtocol';
 import {
@@ -287,9 +287,15 @@ async function bootstrap(): Promise<void> {
     }
     if (hasTerminal) {
       const beta = isBetaBuild();
+      // Beta channel: this PC's pick of the office's two test terminals (지점 설정)
+      // wins over everything — the office kiosks move between sites and builds.
+      const betaChoice = isBetaChannel() ? kioskConfig.betaTerminalId : undefined;
       paymentAgent.start(() => {
         const local = kioskConfigStore.paymentTerminal();
-        return { ...local, terminalId: local.terminalId ?? paymentTerminalIdFor(ownSite, { beta }) };
+        const terminalId = betaChoice
+          ? paymentTerminalIdFor(ownSite, { beta: true, betaChoice })
+          : (local.terminalId ?? paymentTerminalIdFor(ownSite, { beta }));
+        return { ...local, terminalId };
       });
     }
   }
@@ -351,9 +357,8 @@ async function bootstrap(): Promise<void> {
     );
     container.selfTest.start({ bootstrap: () => buildBootstrapData(container) });
   }
-  // Pushes the day's counts at 21:30 local. With no FOOTFALL_API_URL configured
-  // it is a no-op that keeps the rows pending — pointing it at a real endpoint
-  // later uploads the whole backlog on the first night.
+  // Pushes the day's counts to POST /api/stats/footfall at 21:30 local (once a
+  // day). Rows the server did not accept stay pending for the next run.
   if (!setupOnly) container.footfallUploader.start();
 
   // 사진 보관 — copies captures (original + composite) to the server for Google

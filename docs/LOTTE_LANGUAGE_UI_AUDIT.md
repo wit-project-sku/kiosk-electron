@@ -22,7 +22,7 @@ at least one issue.
 | A6 | 화장실 | ~~Every facility-type chip but the shortest is cut with "…" ("Customer S…", "修理・アフ…"), and some overlap their neighbour~~ — gone 2026-12-02: 화장실 is the 층별안내 screen now (`LotteFloorGuide`, chips wrap) and `LotteRestroom` was removed | all but ko, zh | ~~`LotteRestroom .kind`~~ |
 | A7 | 시설안내 list | Category chips overflow or overlap ("Culture·Convenience" +141px over "Medical"); in th they wrap to 3 lines | en, ja, th, ru, id | `lotteContent .cat` |
 | A8 | 여기는 롯데 | Sight/nearby descriptions are cut after 2 lines with "…" | en, ja, vi, th, ru, id | `.placeTag` line clamp |
-| A9 | 안녕 로씨 | The profile label column is too narrow: "Специальность", "สถานที่เกิด" wrap to 2–3 lines and push the rows apart | th, ru | `LotteHello` label column |
+| A9 | 안녕 로시 | The profile label column is too narrow: "Специальность", "สถานที่เกิด" wrap to 2–3 lines and push the rows apart | th, ru | `LotteHello` label column |
 
 ### Status (2026-11-23)
 
@@ -55,7 +55,7 @@ The layout holds, but a non-Korean visitor still reads Korean.
 | B6 | 건물 안내 (이벤트 · 핫스팟) | The whole page: title, 이벤트/핫스팟 tabs, building chips, every card | `lotteBuildingData.ts` is Korean-only; the tab labels exist in the sheet (`Building_Tab_*`) |
 | B7 | 롯데 이벤트 | Title, subtitle, 전체/공연/전시/기타 filters, cards | Hard-coded (`Event_Filter_*`, `Event_None` exist in the sheet) |
 | B8 | 뭐하지 | Title, subtitle, "보실 영화와 시간" heading | Hard-coded |
-| B9 | 안녕 로씨 | Tabs 소개 / 취미생활 / 건강습관 | Hard-coded |
+| B9 | 안녕 로시 | Tabs 소개 / 취미생활 / 건강습관 | Hard-coded |
 | B10 | 오늘의 사연 · 영화 나눔 | Small lines under the titles, steps and QR captions | Hard-coded |
 | B11 | 여기는 롯데 | "사진 자리" photo placeholders | Hard-coded |
 

@@ -1,5 +1,5 @@
 /*
- * 안녕 로씨 — 소개 card (Figma B-08 8723:6681). One white 1820×2160 card: the portrait circle and
+ * 안녕 로시 — 소개 card (Figma B-08 8723:6681). One white 1820×2160 card: the portrait circle and
  * the profile facts side by side, a hairline at y1080, the longer rows below, and the hashtag
  * pills with the SNS logos + QRs on the bottom line. Coordinates are the frame's, card-relative.
  */
@@ -26,7 +26,9 @@
   align-items: flex-start;
   padding: 83px 0 0 44px;
 }
-.portrait { flex: none; display: block; width: 903px; height: 903px; }
+/* 로시's looping clip in the 903 circle. The clip is square with the circle drawn in; the radius
+   and `cover` keep its corners and any non-square clip inside the circle. */
+.portrait { flex: none; display: block; width: 903px; height: 903px; border-radius: 50%; object-fit: cover; }
 
 /* Facts column x1053 y230 — 106 past the circle, 147 below its top. */
 .facts {

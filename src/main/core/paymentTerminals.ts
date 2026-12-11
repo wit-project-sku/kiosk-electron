@@ -1,3 +1,5 @@
+import { DEFAULT_BETA_TERMINAL_ID, betaTerminalIdFor } from '@shared/config/betaPaymentTerminals';
+
 /**
  * TL-3800 card-terminal ID (단말기 ID) of every card-terminal kiosk, by site.
  *
@@ -28,22 +30,23 @@ export const PAYMENT_TERMINAL_IDS: Readonly<Record<string, string>> = {
 };
 
 /**
- * BETA builds only: the one test terminal every beta kiosk uses, whatever its
- * site (2026-12 beta test: one kiosk, one terminal). Production builds never
- * read this — they use PAYMENT_TERMINAL_IDS. Set to '' to make beta use the
- * per-site table too.
+ * BETA builds only: the test terminal a beta kiosk uses when it has not picked
+ * one of the office's two (BETA_TERMINAL_IDS, 지점 설정). Production builds never
+ * read this — they use PAYMENT_TERMINAL_IDS.
  */
-export const BETA_TEST_TERMINAL_ID = '7804097003';
+export const BETA_TEST_TERMINAL_ID: string = DEFAULT_BETA_TERMINAL_ID;
 
 /**
  * The terminal ID for this kiosk, or undefined when none is recorded.
- * Beta build → BETA_TEST_TERMINAL_ID; otherwise the site's table entry.
+ * Beta build → the machine's pick of the office's two test terminals
+ * (`betaChoice`, kiosk-config.json betaTerminalId — beta channel only), else
+ * BETA_TEST_TERMINAL_ID; otherwise the site's table entry.
  */
 export function paymentTerminalIdFor(
   siteId: string | undefined,
-  opts: { beta?: boolean } = {},
+  opts: { beta?: boolean; betaChoice?: string } = {},
 ): string | undefined {
-  if (opts.beta && BETA_TEST_TERMINAL_ID.trim()) return BETA_TEST_TERMINAL_ID.trim();
+  if (opts.beta) return betaTerminalIdFor(opts.betaChoice);
   if (!siteId) return undefined;
   return PAYMENT_TERMINAL_IDS[siteId]?.trim() || undefined;
 }
