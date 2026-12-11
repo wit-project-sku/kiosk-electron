@@ -168,7 +168,7 @@ const VIDEO_SET_BY_LAYOUT: Record<KioskLayoutId, VideoSet> = {
   // empty set resolves no clips, so the customer display stays on its attract
   // slideshow until KADA footage is dropped into that folder.
   KADA: 'kada',
-  // 롯데 (W012–W015) — one set for every branch: the 로시 (LOCI) clips are the
+  // 롯데 (W012–W014) — one set for every branch: the 로시 (LOCI) clips are the
   // same at each one (VideoSubtitle_LOCI, files `LOCI=<Key>.mp4`).
   LOTTE: 'lotte',
 };
@@ -711,7 +711,7 @@ interface LayoutScreenKeys {
 }
 
 /**
- * 롯데 (W012–W015) screen → VideoSubtitle_LOCI key. Each line follows that tab's
+ * 롯데 (W012–W014) screen → VideoSubtitle_LOCI key. Each line follows that tab's
  * 재생조건 / Description column. `Key#N` = the N-th clip of a key (`Here-2` →
  * `Here#2`); a bare key cycles all of its clips (Default-1~10, Event-1·2, …).
  *

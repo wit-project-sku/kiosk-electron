@@ -36,7 +36,7 @@ describe('photoModeTouch — 혼자찍기 / 같이찍기 tap counts', () => {
     expect(touch?.touchedAt).toBe(touch?.backToHomeAt);
   });
 
-  it('sends nothing for KADA (no row) or an unknown kiosk', () => {
+  it('sends nothing for a kiosk with no row (the retired KADA W202) or an unknown one', () => {
     expect(photoModeTouch('W202', 'solo', AT)).toBeNull();
     expect(photoModeTouch('W202', 'together', AT)).toBeNull();
     expect(photoModeTouch('W999', 'solo', AT)).toBeNull();

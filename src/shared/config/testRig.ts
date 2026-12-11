@@ -6,7 +6,7 @@
  * on the 5-minute signal and in crash reports, and its power schedule is the plain
  * default — so it never poses as a real venue (posing as W004 would mix its signals
  * into 오색시장's monitoring). WHICH site's app it shows is a separate, switchable
- * `previewSite` (W001…W202): every location-derived value — layout, content region,
+ * `previewSite` (W001…W014): every location-derived value — layout, content region,
  * weather coordinates, theme — follows the preview site.
  *
  * STAGE builds (2026-11-03): any machine whose API base is a stage server may use

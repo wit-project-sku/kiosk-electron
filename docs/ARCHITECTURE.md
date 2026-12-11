@@ -106,8 +106,10 @@ tests/unit/        단위 테스트(Vitest)
 | W001·W002·W003 | 인사동(`layouts/insadong`) | INSADONG_NORTH · _CENTER · _SOUTH |
 | W004 | 오산 오색시장(`layouts/osan`) | OSAEK |
 | W005 | 화성휴게소(`layouts/hwaseong`) | HWASEONG |
-| W006·W007·W008 | 제주(`layouts/jeju`) | JEJU_AIRPORT · JEJU_PORT · JEJU_HERITAGE |
-| W202 | KADA(`layouts/kada`) | 없음(서버 콘텐츠 안 받음) |
+| W008·W009·W011 | 제주(`layouts/jeju`) | JEJU_AIRPORT · JEJU_PORT · JEJU_HERITAGE |
+| W012·W013·W014 | 롯데(`layouts/lotte`) — W014 = 롯데시네마 홍대입구점 | LOTTE_WORLD_MALL · LOTTE_CHEONGNYANGNI · LOTTE_HONGDAE |
+
+KADA(`layouts/kada`, 옛 W202) 화면 코드는 남아 있지만 표에 그 지점이 없어 쓰이지 않는다. 옛 번호로 저장된 PC 는 켜질 때 `shared/config/kioskRenumber.ts` 가 새 번호로 옮긴다.
 
 화면 이동은 라우터 라이브러리 없이 `useKioskStore.screen` 값과 `useKioskController().navigate()` 로 한다. 3분 동안 손대지 않으면 처음 화면·한국어로 돌아간다.
 

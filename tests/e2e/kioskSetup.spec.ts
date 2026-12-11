@@ -97,7 +97,9 @@ test('with the app off, the shortcut opens only the setup window and closing lea
   const kiosk = await launchKiosk({ site: 'W009', apiBase: api.url, args: ['--setup'] });
   try {
     const { main: setup, app } = kiosk;
-    await expect(setup.getByText(/현재 이 PC는 제주국제여객터미널\(009번\)/)).toBeVisible();
+    await expect(
+      setup.getByText(/현재 이 PC는 #W009-제주시=제주국제여객터미널\(9번\)/),
+    ).toBeVisible();
     expect(hasWindow(app, 'index.html')).toBe(false);
     // This PC's own site starts checked, and stays pickable.
     await expect(site(setup, /제주국제여객터미널/)).toBeChecked();
@@ -125,7 +127,7 @@ test('with the app off, 앱 실행 starts the kiosk as it is, and choosing a sit
     await expect(launch).toHaveCount(0);
     await expect(setup.getByRole('button', { name: '저장하고 실행' })).toBeEnabled();
     // Changed their mind: picking this PC's own site again brings 앱 실행 back.
-    await setup.getByText('제주국제여객터미널', { exact: true }).click();
+    await setup.getByText('#W009-제주시=제주국제여객터미널', { exact: true }).click();
     await expect(site(setup, /제주국제여객터미널/)).toBeChecked();
     await expect(launch).toBeEnabled();
     await expect(setup.getByRole('button', { name: '저장하고 실행' })).toHaveCount(0);
@@ -149,10 +151,15 @@ test('the list has column names and no per-site details', async () => {
     const { main: setup } = kiosk;
     await expect(setup.getByRole('columnheader')).toHaveText(['', 'ID', '키오스크 이름', '상태']);
     const own = setup.getByRole('row', { name: /제주국제여객터미널/ });
-    await expect(own.getByRole('cell')).toHaveText(['', '009', '제주국제여객터미널', '현재']);
+    await expect(own.getByRole('cell')).toHaveText([
+      '',
+      '9',
+      '#W009-제주시=제주국제여객터미널',
+      '현재',
+    ]);
     await expect(setup.getByText(/카드단말기|기부|영상 \d+개|미리보기/)).toHaveCount(0);
     // A whole row selects, not just its radio button.
-    await setup.getByText('화성휴게소', { exact: true }).click();
+    await setup.getByText('#W005-휴게소=화성휴게소', { exact: true }).click();
     await expect(site(setup, /화성휴게소/)).toBeChecked();
   } finally {
     await kiosk.close();

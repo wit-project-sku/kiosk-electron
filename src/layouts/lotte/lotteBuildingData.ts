@@ -140,14 +140,13 @@ const KONKUK: BuildingGuide = {
   ],
 };
 
-/** 롯데시네마 홍대입구점 (W015) — 건대스타시티점's guide under its own name, until its own (2026-12-07). */
+/** 롯데시네마 홍대입구점 (W014) — 건대스타시티점's guide under its own name, until its own (2026-12-07). */
 const HONGDAE: BuildingGuide = { ...KONKUK, name: '롯데시네마 홍대입구점' };
 
 const GUIDES: Record<string, readonly BuildingGuide[]> = {
   W012: [WORLD_MALL, TOWER, DEPARTMENT, WORLD],
   W013: [CHEONGNYANGNI],
-  W014: [KONKUK],
-  W015: [HONGDAE],
+  W014: [HONGDAE],
 };
 
 export const buildingGuides = (kioskId: KioskId): readonly BuildingGuide[] =>

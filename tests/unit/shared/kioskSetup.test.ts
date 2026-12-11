@@ -78,9 +78,9 @@ describe('지점 설정 — sites and confirmation', () => {
     expect(SETUP_SITES.find((s) => s.code === 'W008')?.testRig).toBe(false);
   });
 
-  it('a stage build offers every kiosk number the stage server has (1~15, 202)', () => {
+  it('a stage build offers every kiosk number the stage server has (1~14; not 203 — 건대, never installed)', () => {
     expect(setupSites({ stageServer: true }).map((s) => num(s.code))).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 202,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
     ]);
   });
 
@@ -90,40 +90,49 @@ describe('지점 설정 — sites and confirmation', () => {
     expect(SETUP_SITES.map((s) => s.code)).toContain('W201');
   });
 
-  it('a production build leaves out what production does not have yet: 롯데 W012~W015 and HQ W010', () => {
+  it('a production build leaves out what production does not have yet: 롯데 W012~W014 and HQ W010', () => {
     const production = SETUP_SITES.map((s) => s.code);
     const stage = setupSites({ stageServer: true }).map((s) => s.code);
-    for (const code of ['W012', 'W013', 'W014', 'W015'] as const) {
+    for (const code of ['W012', 'W013', 'W014'] as const) {
       expect(KIOSK_LOCATIONS[code].setupStageOnly).toBe(true);
       expect(production).not.toContain(code);
       expect(stage).toContain(code);
     }
     expect(production).not.toContain('W010');
     expect(stage).toContain('W010');
-    expect(production.map(num)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 201, 202]);
+    expect(production.map(num)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 201]);
   });
 
-  it('numbers 세계자연유산본부 11 and 롯데 12~14, the server kiosk ids since V224', () => {
+  it('numbers 세계자연유산본부 11 and 롯데 12~14, the server kiosk ids since V224 / V254', () => {
     expect(KIOSK_LOCATIONS.W011.name).toBe('세계자연유산본부');
     expect(KIOSK_LOCATIONS.W012.name).toBe('롯데월드몰');
     expect(KIOSK_LOCATIONS.W013.name).toBe('롯데백화점 청량리점');
-    expect(KIOSK_LOCATIONS.W014.name).toBe('롯데백화점 건대스타시티점');
-    expect(KIOSK_LOCATIONS.W015.name).toBe('롯데시네마 홍대입구점');
-    expect(Object.keys(KIOSK_LOCATIONS)).not.toContain('W010');
+    expect(KIOSK_LOCATIONS.W014.name).toBe('롯데시네마 홍대입구점');
+    for (const gone of ['W010', 'W015', 'W202'])
+      expect(Object.keys(KIOSK_LOCATIONS)).not.toContain(gone);
+  });
+
+  it('shows each site by its server kiosk table name', () => {
+    const stage = setupSites({ stageServer: true });
+    expect(stage.find((s) => s.code === 'W001')!.name).toBe('#W001-인사동=북인사광장');
+    expect(stage.find((s) => s.code === 'W007')!.name).toBe('#W007 HQ-2개 모니터');
+    expect(stage.find((s) => s.code === 'W014')!.name).toBe('#W014-마포구=롯데시네마 홍대입구');
+    for (const s of stage) expect(s.name).toMatch(new RegExp(`^#${s.code}[ -]`));
   });
 
   it('names each site by its kiosk number', () => {
-    expect(siteNumberOf('W008')).toBe('008');
-    expect(siteNumberOf('W007')).toBe('007');
+    expect(siteNumberOf('W008')).toBe('8');
+    expect(siteNumberOf('W007')).toBe('7');
+    expect(siteNumberOf('W201')).toBe('201');
   });
 
   it('asks before saving, naming the site and the number its records go under', () => {
     const airport = SETUP_SITES.find((s) => s.code === 'W008')!;
-    expect(setupConfirmText(airport).message).toContain(`${airport.name}(008번)`);
-    expect(setupConfirmText(airport).detail).toContain('008번');
+    expect(setupConfirmText(airport).message).toContain(`${airport.name}(8번)`);
+    expect(setupConfirmText(airport).detail).toContain('8번');
 
     const rig = SETUP_SITES.find((s) => s.code === 'W007')!;
-    expect(setupConfirmText(rig).detail).toContain('007번');
+    expect(setupConfirmText(rig).detail).toContain('7번');
     expect(setupConfirmText(rig).detail).toContain('핀');
   });
 });
@@ -142,7 +151,9 @@ describe('지점 설정 — 카드 결제 단말기 switch (office PCs, dev mode
   });
 
   it('the confirm box says what the switch does', () => {
-    expect(setupConfirmText(office, { cardTerminal: true }).detail).toContain('카드 결제 단말기로 결제');
+    expect(setupConfirmText(office, { cardTerminal: true }).detail).toContain(
+      '카드 결제 단말기로 결제',
+    );
     expect(setupConfirmText(office, { cardTerminal: false }).detail).toContain('결제 불가');
     // No switch: no terminal line.
     expect(setupConfirmText(office).detail).not.toContain('단말기');
@@ -155,7 +166,9 @@ describe('지점 설정 — 카드 결제 단말기 switch (office PCs, dev mode
   });
 
   it('the confirm box names the beta test terminal', () => {
-    const venue = setupConfirmText(SITES.find((s) => s.code === 'W008')!, { betaTerminalId: '7804097004' });
+    const venue = setupConfirmText(SITES.find((s) => s.code === 'W008')!, {
+      betaTerminalId: '7804097004',
+    });
     expect(venue.detail).toContain('7804097004');
     const same = setupConfirmText(office, { betaTerminalId: '7804097003', sameSite: true });
     expect(same.message).toContain('결제 단말기 설정');

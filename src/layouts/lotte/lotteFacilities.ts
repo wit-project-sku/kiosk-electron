@@ -14,7 +14,7 @@ import { LOTTE_FACILITIES } from '@renderer/data/lotteFacilities.generated';
 import { useKioskStore } from '@renderer/store/kioskStore';
 import { LOTTE_EAT, LOTTE_FACILITY, LOTTE_SHOP, lotteShopsFor } from './lotteSample';
 
-const SITES = ['W012', 'W013', 'W014', 'W015'] as const;
+const SITES = ['W012', 'W013', 'W014'] as const;
 type Site = (typeof SITES)[number];
 const isSite = (id: string): id is Site => (SITES as readonly string[]).includes(id);
 

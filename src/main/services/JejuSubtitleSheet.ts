@@ -44,7 +44,7 @@ export const INSA_SUBTITLE_TAB = 'VideoSubtitle_Insa_v2';
 export const INSA_SUBTITLE_LAYOUTS: ReadonlySet<KioskLayoutId> = new Set<KioskLayoutId>(['INSADONG', 'NAM_INSADONG']);
 
 /**
- * 롯데 (W012~W015) — one tab for the four sites (the 로시 clips are the same at each one), read
+ * 롯데 (W012~W014) — one tab for the three sites (the 로시 clips are the same at each one), read
  * sheet first like 제주's: the operators author the rows there, and the CMS copy of them is on
  * the stage server only (the live server refuses the 롯데 regions, 2026-12-10). See LOTTE_PARSE.
  */

@@ -106,6 +106,17 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     // C-01 → C-02: 영화 전후 코스.
     await open("'롯데' 뭐하지", "'롯데' 뭐하지", 'course');
     await expect(main.getByRole('button', { name: '코스 추천받기' })).toBeDisabled();
+    // 즐길 거리: 12 tiles, 영화 already in, up to three picks counted in the heading.
+    await expect(main.getByRole('heading', { name: /^무엇을 하고 싶나요\?/ })).toBeVisible();
+    await expect(main.getByRole('button', { name: '영화 코스에 포함', exact: true })).toBeDisabled();
+    await expect(main.getByText('0 / 3 · 최대 3개', { exact: true })).toBeVisible();
+    const tile = main
+      .getByRole('button', { name: /^(맛집|카페·디저트|장보기|여성패션|남성패션|패션잡화|뷰티|스포츠|키즈|리빙|문화)$/ })
+      .and(main.locator(':not([disabled])'))
+      .first();
+    await tile.click();
+    await expect(main.getByText('1 / 3 · 최대 3개', { exact: true })).toBeVisible();
+    await shot(main, 'course-input');
     await main.getByRole('button', { name: /^\d\d:\d\d$/ }).first().click();
     await main.getByRole('button', { name: '2명', exact: true }).click();
     await main.getByRole('button', { name: '코스 추천받기' }).click();

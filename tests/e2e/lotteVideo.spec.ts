@@ -1,4 +1,4 @@
-// 롯데 (W012–W015) customer display — every screen plays its 로시 clip from the real footage.
+// 롯데 (W012–W014) customer display — every screen plays its 로시 clip from the real footage.
 //
 // Needs the real clips and subtitles, which the repository does not carry:
 //   LOTTE_VIDEOS_DIR   a videos root whose `lotte/` holds the `LOCI=<Key>.mp4` files
@@ -209,7 +209,7 @@ async function viaTouchScreen(main: Page, display: Page): Promise<void> {
   await home();
 }
 
-for (const site of ['W012', 'W013', 'W014', 'W015'] as Site[]) {
+for (const site of ['W012', 'W013', 'W014'] as Site[]) {
   test(`${site} display plays the 로시 clip of every screen`, async () => {
     test.setTimeout(site === 'W013' ? 600_000 : 120_000);
     const kiosk = await launchKiosk({

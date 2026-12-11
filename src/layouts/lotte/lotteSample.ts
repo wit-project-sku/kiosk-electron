@@ -19,8 +19,8 @@ const SITE_FALLBACK = 'W012';
 export const kioskNumOf = (kioskId: string): number => Number(kioskId.replace(/\D/g, ''));
 
 /**
- * The 롯데 kiosks' numbers, off the location table (W012~W015 → 12~15). Hand-kept 11~13 lists
- * outlived the renumbering and left 건대 · 홍대 out (2026-12-10).
+ * The 롯데 kiosks' numbers, off the location table (W012~W014 → 12~14). Hand-kept 11~13 lists
+ * outlived the renumbering and left sites out (2026-12-10).
  */
 export const LOTTE_KIOSK_NUMS: ReadonlySet<number> = new Set(
   Object.values(KIOSK_LOCATIONS)
@@ -217,12 +217,8 @@ const ABOUT: Record<string, readonly AboutItem[]> = {
     { tab: 'facility', name: '샤롯데가든', place: '롯데백화점 청량리점 9F' },
     { tab: 'sights', name: '테라스가든', place: '롯데백화점 청량리점' },
   ],
+  // 롯데시네마 홍대입구점 — 건대스타시티점's list until its own is collected (copied 2026-12-07).
   W014: [
-    { tab: 'facility', name: '롯데문화센터', place: '롯데백화점 건대스타시티점' },
-    { tab: 'facility', name: '롯데웨딩센터', place: '롯데백화점 건대스타시티점' },
-  ],
-  // 롯데시네마 홍대입구점 — W014's list until its own is collected (copied 2026-12-07).
-  W015: [
     { tab: 'facility', name: '롯데문화센터', place: '롯데백화점 건대스타시티점' },
     { tab: 'facility', name: '롯데웨딩센터', place: '롯데백화점 건대스타시티점' },
   ],
@@ -245,7 +241,7 @@ export interface LotteSiteInfo {
    * frame crops it — W013's is 1847.6 wide, cut 39 on the left. Unset: contained (W012).
    */
   artPosition?: string;
-  /** Top of a single-building site's one 건물 단추 (the frames differ: W013 3233, W014 3220). */
+  /** Top of a single-building site's one 건물 단추 (the frames differ: W013 3233, 건대스타시티 3220). */
   buildingBtnTop?: number;
   /**
    * The home's 화장실 opens 롯데 시설안내 (its 화장실 chip first) instead of the 층별안내 with the
@@ -268,7 +264,7 @@ export interface LotteSiteInfo {
   homeBg: string | null;
   /** Title of the home's 안녕 card — the A-01 frames name it per site (W012 '안녕 로시'). */
   helloTitle: string;
-  /** 영업시간 shown on the department stores' 지점 소개 (A-07); '' for none (W015). */
+  /** 영업시간 shown on the department stores' 지점 소개 (A-07); '' for none (W014 홍대). */
   hours: string;
   /** Full site name — the header title of 건물 안내 (C-04 · A-07). */
   title: string;
@@ -308,29 +304,15 @@ const SITE: Record<string, LotteSiteInfo> = {
     buildingTiles: null,
     homeBg: null,
     helloTitle: '안녕 롯데',
-    hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
+    hours: '',
     title: '롯데백화점 청량리점',
   },
+  // 롯데시네마 홍대입구점 (와이즈파크) — a copy of 건대스타시티점 (2026-12-07) with its own names. The
+  // foot of the home is its own frame's since the same day (롯데시네마 홍대점 GUI - W015, its number
+  // then: the hall picture 52:402, the 건물 단추 52:404 — 1407 under the panel's top). No hours: a
+  // cinema runs by its screenings, and 건대스타시티점's 쇼핑몰 · 백화점 hours are not its own — 이용 안내
+  // is the sheet's Here_Usage_Info@W014 (2026-12-11).
   W014: {
-    short: 'LOTTE STAR CITY',
-    cinema: '건대입구',
-    notice: NOTICE_A01,
-    branch: '건대스타시티점',
-    buildings: ['롯데백화점 건대스타시티점'],
-    art: 'home-art-starcity',
-    buildingBtnTop: 3098,
-    buildingTiles: null,
-    homeBg: null,
-    helloTitle: '안녕 롯데',
-    hours: '쇼핑몰 10:30 ~ 22:00 · 백화점 10:30 ~ 20:00',
-    title: '롯데백화점 건대스타시티점',
-  },
-  // 롯데시네마 홍대입구점 (와이즈파크) — a copy of W014 (2026-12-07) with its own names. The foot of
-  // the home is its own frame's since the same day (롯데시네마 홍대점 GUI - W015: the hall picture
-  // 52:402, the 건물 단추 52:404 — 1407 under the panel's top). No hours: a cinema runs by its
-  // screenings, and W014's 쇼핑몰 · 백화점 hours are not its own — 이용 안내 is the sheet's
-  // Here_Usage_Info@W015 (2026-12-11).
-  W015: {
     short: 'LOTTE CINEMA HONGDAE',
     cinema: '홍대입구',
     notice: NOTICE_A01,

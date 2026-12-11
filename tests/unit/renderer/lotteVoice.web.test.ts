@@ -30,7 +30,8 @@ describe('롯데 voice guidance lines', () => {
     asKiosk('W013', 'LOTTE');
     expect(say('lotte.home', 'W013')).toContain('청량리점');
     asKiosk('W014', 'LOTTE');
-    expect(say('lotte.home', 'W014')).toContain('건대스타시티점');
+    expect(say('lotte.home', 'W014')).toContain('홍대입구점');
+    expect(say('lotte.home', 'W014')).not.toContain('건대');
   });
 
   it('gives 롯데월드몰 its own 핫스팟 line and the stores the shared one', () => {
@@ -55,10 +56,10 @@ describe('롯데 voice guidance lines', () => {
   });
 
   it("gives 홍대입구's 시설안내 list and 상세 their own lines", () => {
-    asKiosk('W015', 'LOTTE');
-    expect(say('lotte.help.list', 'W015')).toContain('편의시설 목록');
-    expect(say('lotte.help.detail', 'W015')).toContain('시설 정보');
-    expect(say('lotte.help.detail', 'W015')).not.toContain('QR');
+    asKiosk('W014', 'LOTTE');
+    expect(say('lotte.help.list', 'W014')).toContain('편의시설 목록');
+    expect(say('lotte.help.detail', 'W014')).toContain('시설 정보');
+    expect(say('lotte.help.detail', 'W014')).not.toContain('QR');
   });
 
   it('routes 롯데 screens to 롯데 intros', () => {

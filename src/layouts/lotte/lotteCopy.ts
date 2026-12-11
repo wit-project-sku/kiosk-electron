@@ -18,6 +18,7 @@ import { screenTitle } from '@renderer/lib/i18n';
 import { sheetSiteOf } from '@shared/config/kioskLocations';
 import type { KioskId } from '@shared/types/kiosk';
 import { lotteFacilityRows } from './lotteFacilities';
+import type { Interest } from './lotteCoursePlan';
 
 /** The eight languages the 롯데 kiosk offers; any other Lang falls back to English. */
 type Eight = 'ko' | 'en' | 'ja' | 'zh' | 'vi' | 'th' | 'ru' | 'id';
@@ -56,6 +57,15 @@ export const COPY = {
   Here_Usage_Title: L('이용 안내', 'Visitor info', 'ご利用案内', '使用指南', 'Thông tin sử dụng', 'ข้อมูลการใช้บริการ', 'Информация для посетителей', 'Info pengunjung'),
   Here_Subtitle: L('이곳의 시설과 볼거리를 소개합니다', 'Facilities and sights here.', 'ここの施設と見どころをご紹介します', '介绍这里的设施和看点', 'Giới thiệu tiện ích và điểm tham quan tại đây.', 'แนะนำสิ่งอำนวยความสะดวกและจุดน่าสนใจที่นี่', 'Объекты и достопримечательности.', 'Fasilitas dan tempat menarik di sini.'),
 
+  Course_Interest: L('무엇을 하고 싶나요?', 'What would you like to do?', '何をしたいですか？', '想做什么？', 'Bạn muốn làm gì?', 'อยากทำอะไรบ้าง?', 'Чем хотите заняться?', 'Mau melakukan apa?'),
+  Course_Interest_Count: L('{n} / {max} · 최대 {max}개', '{n} / {max} · up to {max}', '{n} / {max}・最大{max}つ', '{n} / {max} · 最多{max}项', '{n} / {max} · tối đa {max}', '{n} / {max} · สูงสุด {max}', '{n} / {max} · не более {max}', '{n} / {max} · maks. {max}'),
+  Course_Interest_Hint: L('고른 순서대로 코스에 넣어요. 다시 누르면 빠집니다.', 'Added to the course in the order you pick. Tap again to remove.', '選んだ順にコースに入れます。もう一度押すと外れます。', '按选择顺序加入路线。再次点击即可取消。', 'Thêm vào lộ trình theo thứ tự bạn chọn. Chạm lần nữa để bỏ.', 'จะใส่ในเส้นทางตามลำดับที่เลือก แตะอีกครั้งเพื่อเอาออก', 'Добавляем в маршрут в порядке выбора. Нажмите ещё раз, чтобы убрать.', 'Ditambahkan ke rute sesuai urutan pilihan. Ketuk lagi untuk menghapus.'),
+  Course_Interest_Included: L('코스에 포함', 'In the course', 'コースに含む', '已含在路线中', 'Đã có trong lộ trình', 'อยู่ในเส้นทางแล้ว', 'Уже в маршруте', 'Sudah termasuk'),
+  Course_Interest_None: L('매장 없음', 'Not here', '店舗なし', '暂无店铺', 'Không có', 'ไม่มีร้าน', 'Нет мест', 'Tidak ada'),
+  Course_Interest_Closed: L('이 시각 영업 없음', 'Closed then', 'この時間は営業なし', '该时段无营业', 'Đóng cửa giờ đó', 'ปิดในเวลานั้น', 'В это время закрыто', 'Tutup saat itu'),
+  Course_Interest_Default: L('기본 코스', 'Suggested', 'おすすめ', '推荐', 'Gợi ý', 'แนะนำ', 'Рекомендуем', 'Saran'),
+  Course_Interest_Skipped: L('{list}: 시간이 맞지 않거나 문을 연 곳이 없어 넣지 못했어요', "{list}: couldn't fit — not enough time, or nothing open", '{list}：時間が合わないか営業中の場所がなく、入れられませんでした', '{list}：时间不合适或没有营业的地方，未能加入', '{list}: không thể thêm — không đủ thời gian hoặc không có nơi mở cửa', '{list}: ใส่ไม่ได้ — เวลาไม่พอหรือไม่มีที่เปิด', '{list}: не вошло — не хватает времени или всё закрыто', '{list}: tidak bisa dimasukkan — waktu tidak cukup atau tidak ada yang buka'),
+
   // ── 안녕 로시 ──
   Hello_Tab_Intro: L('소개', 'About', '紹介', '介绍', 'Giới thiệu', 'แนะนำ', 'О себе', 'Profil'),
   Hello_Tab_Hobby: L('취미생활', 'Hobbies', '趣味', '爱好', 'Sở thích', 'งานอดิเรก', 'Хобби', 'Hobi'),
@@ -73,7 +83,7 @@ export const COPY = {
   Story_SendSub: L('WITS 앱에서 보낼 수 있어요', 'Send it from the WITS app', 'WITSアプリから送れます', '可在WITS应用中发送', 'Gửi từ ứng dụng WITS', 'ส่งได้จากแอป WITS', 'Через приложение WITS', 'Kirim dari aplikasi WITS'),
 
   // ── 영화 나눔 ──
-  FilmShare_Cinemas: L('월드타워 · 건대입구 · 청량리', 'World Tower · Konkuk Univ. · Cheongnyangni', 'ワールドタワー・建大入口・清凉里', '世界塔 · 建大入口 · 清凉里', 'World Tower · Konkuk Univ. · Cheongnyangni', 'เวิลด์ทาวเวอร์ · คอนกุก · ชองนยังนี', 'World Tower · Konkuk Univ. · Cheongnyangni', 'World Tower · Konkuk Univ. · Cheongnyangni'),
+  FilmShare_Cinemas: L('월드타워 · 청량리 · 홍대입구', 'World Tower · Cheongnyangni · Hongdae', 'ワールドタワー・清凉里・弘大入口', '世界塔 · 清凉里 · 弘大入口', 'World Tower · Cheongnyangni · Hongdae', 'เวิลด์ทาวเวอร์ · ชองนยังนี · ฮงแด', 'World Tower · Cheongnyangni · Hongdae', 'World Tower · Cheongnyangni · Hongdae'),
   FilmShare_Step2_Sub: L('상영이 끝난 뒤 7일 안에', 'Within 7 days after the screening', '上映終了後7日以内', '放映结束后7天内', 'Trong 7 ngày sau suất chiếu', 'ภายใน 7 วันหลังฉายจบ', 'В течение 7 дней после сеанса', 'Dalam 7 hari setelah penayangan'),
   FilmShare_Step3_Sub: L('이웃에게 관람권 1장이 전달됩니다', 'A neighbour receives one movie ticket', 'ご近所の方に鑑賞券1枚が届きます', '一张观影券将送给邻居', 'Một vé xem phim được trao cho hàng xóm', 'ตั๋วหนัง 1 ใบส่งถึงเพื่อนบ้าน', 'Соседу передаётся один билет', 'Satu tiket film diberikan kepada tetangga'),
   FilmShare_Caption: L('영화 1편 = 필름 1칸 (그림은 예시)', '1 movie = 1 film frame (illustration)', '映画1本 = フィルム1コマ（イメージ）', '1部电影 = 1格胶片（示意图）', '1 phim = 1 ô phim (minh họa)', 'หนัง 1 เรื่อง = ฟิล์ม 1 ช่อง (ภาพตัวอย่าง)', '1 фильм = 1 кадр (иллюстрация)', '1 film = 1 bingkai (ilustrasi)'),
@@ -301,3 +311,22 @@ export function ratingLabel(grade: string, lang: Lang): string {
   const row = grade === '전체' ? 'Cinema_Rating_All' : grade === '19' ? 'Cinema_Rating_18' : `Cinema_Rating_${grade}`;
   return tExact(row, lang) || grade;
 }
+
+/** 즐길 거리 names — the 롯데 sheet's AICategory_Lotte row in each language. */
+const INTEREST_COPY: Record<Interest, Copy> = {
+  맛집: L('맛집', 'Restaurants', 'グルメ', '美食', 'Nhà hàng ngon', 'ร้านอาหารอร่อย', 'Рестораны', 'Kuliner'),
+  '카페·디저트': L('카페·디저트', 'Cafe·Dessert', 'カフェ・デザート', '咖啡·甜点', 'Cà phê·Tráng miệng', 'คาเฟ่·ของหวาน', 'Кафе·Десерты', 'Kafe·Hidangan Penutup'),
+  장보기: L('장보기', 'Grocery', 'お買い物(食品)', '采购食品', 'Mua thực phẩm', 'ซื้อของกิน', 'Продукты', 'Belanja Bahan Makanan'),
+  여성패션: L('여성패션', "Women's Fashion", 'レディースファッション', '女装', 'Thời trang nữ', 'แฟชั่นผู้หญิง', 'Женская мода', 'Fesyen Wanita'),
+  남성패션: L('남성패션', "Men's Fashion", 'メンズファッション', '男装', 'Thời trang nam', 'แฟชั่นผู้ชาย', 'Мужская мода', 'Fesyen Pria'),
+  패션잡화: L('패션잡화', 'Fashion Accessories', 'ファッション雑貨', '时尚配饰', 'Phụ kiện thời trang', 'เครื่องประดับแฟชั่น', 'Аксессуары', 'Aksesori Fesyen'),
+  뷰티: L('뷰티', 'Beauty', 'ビューティー', '美妆', 'Làm đẹp', 'บิวตี้', 'Красота', 'Kecantikan'),
+  스포츠: L('스포츠', 'Sports', 'スポーツ', '运动', 'Thể thao', 'กีฬา', 'Спорт', 'Olahraga'),
+  키즈: L('키즈', 'Kids', 'キッズ', '儿童', 'Trẻ em', 'เด็ก', 'Детям', 'Anak-anak'),
+  리빙: L('리빙', 'Living', 'リビング', '家居', 'Đồ gia dụng', 'ของใช้ในบ้าน', 'Для дома', 'Perabot Rumah'),
+  영화: L('영화', 'Movies', '映画', '电影', 'Xem phim', 'ภาพยนตร์', 'Кино', 'Film'),
+  문화: L('문화', 'Culture', 'カルチャー', '文化', 'Văn hóa', 'วัฒนธรรม', 'Культура', 'Budaya'),
+};
+
+export const interestLabel = (i: Interest, lang: Lang): string => inLang(INTEREST_COPY[i], lang);
+

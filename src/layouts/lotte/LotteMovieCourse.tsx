@@ -16,13 +16,18 @@ import {
   PARTY_OPTIONS,
   WHEN_OPTIONS,
   COURSE_KO,
+  INTERESTS,
+  MAX_INTERESTS,
+  MOVIE_INTEREST,
+  hasInterest,
   planCourse,
   toHm,
   type CourseStop,
   type CourseWhen,
   type CourseWords,
+  type Interest,
 } from './lotteCoursePlan';
-import { hallName, minutes, spanText, tc, tcRow } from './lotteCopy';
+import { hallName, interestLabel, minutes, spanText, tc, tcRow } from './lotteCopy';
 import { shopName, shopSecondCategory } from '@renderer/lib/shops';
 import type { Lang } from '@renderer/lib/i18n';
 import { useCinemaMovies } from './lotteLive';
@@ -98,18 +103,45 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   const [choice, setChoice] = useState<Choice | null>(null);
   const [when, setWhen] = useState<CourseWhen>('both');
   const [party, setParty] = useState(1);
+  /** 즐길 거리 in the order tapped — at most MAX_INTERESTS, 영화 never in it. */
+  const [picks, setPicks] = useState<Interest[]>([]);
   const [result, setResult] = useState(false);
   useVoiceIntro(result ? VOICE_RESULT : VOICE_INPUT);
   useReportScreen(result ? 'ai_result' : 'ai_search');
 
   const movie = choice ? movies.find((m) => m.title === choice.title) : undefined;
   const session = movie && choice ? movie.sessions.find((x) => x.start === choice.start) : undefined;
+  /**
+   * Why a 즐길 거리 tile is greyed: no place of it at this site, or (once a session is picked) none
+   * that fits the chosen time — the planner, asked for that one alone, cannot place it.
+   */
+  const blocked = useMemo(() => {
+    const out = new Map<Interest, 'none' | 'closed'>();
+    for (const i of INTERESTS) {
+      if (i === MOVIE_INTEREST) continue;
+      if (!hasInterest(shops, i)) out.set(i, 'none');
+      else if (movie && session) {
+        const one = planCourse({ shops, kioskId: controller.kioskId, movie, session, when, party, now, interests: [i] });
+        if (one.skipped.length > 0) out.set(i, 'closed');
+      }
+    }
+    return out;
+  }, [movie, session, shops, controller.kioskId, when, party, now]);
+  /** Picks still possible after the session or 언제 changed. */
+  const active = picks.filter((i) => !blocked.has(i));
+  const toggle = (i: Interest): void => {
+    if (i === MOVIE_INTEREST || blocked.has(i)) return;
+    if (active.includes(i)) setPicks(active.filter((x) => x !== i));
+    else if (active.length < MAX_INTERESTS) setPicks([...active, i]);
+  };
   const course = useMemo(
     () =>
       movie && session
-        ? planCourse({ shops, kioskId: controller.kioskId, movie, session, when, party, now, words })
+        ? planCourse({ shops, kioskId: controller.kioskId, movie, session, when, party, now, words, interests: active })
         : null,
-    [movie, session, shops, controller.kioskId, when, party, now, words],
+    // `active` is rebuilt each render; its contents are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [movie, session, shops, controller.kioskId, when, party, now, words, active.join('|')],
   );
 
   if (result && movie && session && course) {
@@ -146,6 +178,15 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
               {movie.title} {session.start} · {lang === 'ko' ? PARTY_OPTIONS[party] : lt(`Visitor_${party + 1}`, lang, PARTY_OPTIONS[party]!)} · {kind}
             </span>
             <span className={ui.heroSub}>{span}</span>
+            {active.length > 0 && (
+              <div className={s.heroPicks}>
+                {active.map((i) => (
+                  <span key={i} className={s.heroPick}>
+                    {interestLabel(i, lang)}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className={s.timeline}>
@@ -154,6 +195,13 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
                 key={`${stop.kind}-${stop.at}-${stop.name}`}
                 stop={stop}
                 lang={lang}
+                tag={
+                  stop.interest === 'default'
+                    ? tc('Course_Interest_Default', lang)
+                    : stop.interest
+                      ? interestLabel(stop.interest, lang)
+                      : null
+                }
                 last={i === course.stops.length - 1}
                 emptyAfter={
                   stop.kind === 'here' && course.emptyBefore && when !== 'after'
@@ -168,6 +216,14 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
               <div className={s.empty}>{tcRow('Course_None', 'Course_NoneOpenAfter', lang)}</div>
             )}
           </div>
+
+          {course.skipped.length > 0 && (
+            <p className={s.skipped}>
+              {tc('Course_Interest_Skipped', lang, {
+                list: course.skipped.map((i) => interestLabel(i, lang)).join(', '),
+              })}
+            </p>
+          )}
 
           <div className={ui.qrCard}>
             <LotteQr value={qr} />
@@ -232,6 +288,43 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
         </div>
 
         <div className={ui.card}>
+          <h2 className={ui.heading}>
+            {tc('Course_Interest', lang)}
+            <span className={s.pickCount}>
+              {tc('Course_Interest_Count', lang, { n: active.length, max: MAX_INTERESTS })}
+            </span>
+          </h2>
+          <p className={s.pickHint}>{tc('Course_Interest_Hint', lang)}</p>
+          <div className={s.tiles}>
+            {INTERESTS.map((i) => {
+              const order = active.indexOf(i);
+              const why = blocked.get(i);
+              const fixed = i === MOVIE_INTEREST;
+              const cls = fixed ? s.tileFixed : why ? s.tileOff : order >= 0 ? s.tileOn : '';
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={`${s.tile} ${cls}`}
+                  aria-pressed={fixed || order >= 0}
+                  disabled={fixed || !!why}
+                  onClick={() => toggle(i)}
+                >
+                  {order >= 0 && <span className={s.tileOrder}>{order + 1}</span>}
+                  <span className={s.tileName}>{interestLabel(i, lang)}</span>
+                  {fixed && <span className={s.tileSub}>{tc('Course_Interest_Included', lang)}</span>}
+                  {why && (
+                    <span className={s.tileSub}>
+                      {tc(why === 'none' ? 'Course_Interest_None' : 'Course_Interest_Closed', lang)}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={ui.card}>
           <h2 className={ui.heading}>{lt('Course_When', lang, '언제 둘러볼까요?')}</h2>
           <div className={ui.choices}>
             {WHEN_OPTIONS.map((o) => (
@@ -274,11 +367,14 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
 function Row({
   stop,
   lang,
+  tag,
   last,
   emptyAfter,
 }: {
   stop: CourseStop;
   lang: Lang;
+  /** Which 즐길 거리 (or 기본 코스) put this place in; null when nothing was picked. */
+  tag: string | null;
   last: boolean;
   /** Line under '지금 여기' when the before-half found nothing, saying why. */
   emptyAfter: string | null;
@@ -296,6 +392,7 @@ function Row({
           <span className={s.detail}>{stop.detail}</span>
           {stop.open && <span className={s.open}>{stop.open}</span>}
         </div>
+        {tag && <span className={ui.chipRose}>{tag}</span>}
         {stop.walk != null && <span className={ui.chipGrey}>{tcRow('Course_Walk', 'Course_Walk_Short', lang, { n: stop.walk })}</span>}
         {!last && <span className={s.line} />}
       </div>

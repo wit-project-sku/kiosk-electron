@@ -733,7 +733,7 @@ const DETAILS: Record<string, BuildingDetail> = {
   },
   /* 롯데시네마 홍대점 GUI - W015 · 상세 (52:12 ~ 52:55, 2026-12-07). The frame's photo is 1439 tall
      and its headline its own: 90px at −3% in a 1290 box (52:36, y942 ~ 1145), where every other
-     building's is 78 in 1249. 핫스팟 and 층별안내 read the server's CINEMA_HONGDAE (kiosk 15). */
+     building's is 78 in 1249. 핫스팟 and 층별안내 read the server's CINEMA_HONGDAE (kiosk 14). */
   '롯데시네마 홍대입구점': {
     code: 'Hongdae',
     title: '롯데시네마',
@@ -758,7 +758,7 @@ const DETAILS: Record<string, BuildingDetail> = {
       { label: '롯데시네마', key: 'Building_Btn_CinemaIntro', icon: 'bldg-ico-intro-dept', size: 360, opensIntro: true },
       /* 시설안내, not the frame's 층별안내 (52:51): the user's call, 2026-12-08 — its own sheet row,
          so the other buildings keep Building_Btn_FloorGuide. It opens 롯데 시설안내 (롯데시네마
-         홍대점(화장실) 100:324: the server's 시설 rows, kiosk 15), not the plans — the server has
+         홍대점(화장실) 100:324: the server's 시설 rows, kiosk 14), not the plans — the server has
          none for CINEMA_HONGDAE. */
       { label: '시설안내', key: 'Building_Btn_FacilityGuide', icon: 'bldg-ico-floor', size: 357, opensFacilities: true },
     ],
@@ -787,7 +787,7 @@ const DETAILS: Record<string, BuildingDetail> = {
   },
 };
 
-/** The new 건물 상세 for this building (W012 · W013 · W014 · W015), or undefined → 건물 안내. */
+/** The new 건물 상세 for this building (W012 · W013 · W014), or undefined → 건물 안내. */
 export const buildingDetail = (guideName: string): BuildingDetail | undefined => DETAILS[guideName];
 
 /* ── Sheet keys (롯데 sheet, Localization_Lotte) ───────────────────────────────────────────────

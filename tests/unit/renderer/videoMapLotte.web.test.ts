@@ -75,20 +75,19 @@ const entries: VideoEntry[] = KEYS.map((key) => ({
 }));
 const fileOf = (url: string): string =>
   decodeURIComponent(url.split('/').pop() ?? '').replace(/\.mp4$/, '');
-const filesFor = (screen: string, kiosk: 'W012' | 'W013' | 'W014' | 'W015' = 'W013'): string[] =>
+const filesFor = (screen: string, kiosk: 'W012' | 'W013' | 'W014' = 'W013'): string[] =>
   clipsForScreen(screen, 'ko', kiosk).map((c) => fileOf(c.url));
 
-describe('롯데 (W012–W015) — 로시 clips per screen', () => {
+describe('롯데 (W012–W014) — 로시 clips per screen', () => {
   beforeAll(() => {
     initVideoFiles({ lotte: ON_DISK.map((k) => `LOCI=${k}.mp4`) } as unknown as VideoFilesBySet);
     // As CustomerDisplay does: `-N` suffixes become the clip index first.
-    for (const kiosk of ['W012', 'W013', 'W014', 'W015'] as const)
+    for (const kiosk of ['W012', 'W013', 'W014'] as const)
       initSubtitles(normalizeClipIndexKeys(entries, kiosk), kiosk);
   });
 
   it('every 롯데 branch plays from the one lotte folder', () => {
-    for (const kiosk of ['W012', 'W013', 'W014', 'W015'] as const)
-      expect(videoSetFor(kiosk)).toBe('lotte');
+    for (const kiosk of ['W012', 'W013', 'W014'] as const) expect(videoSetFor(kiosk)).toBe('lotte');
   });
 
   it.each([
@@ -132,7 +131,7 @@ describe('롯데 (W012–W015) — 로시 clips per screen', () => {
 
   it('home idles through Default-1~10 in number order', () => {
     expect(filesFor('home')).toEqual(Array.from({ length: 10 }, (_, i) => `LOCI=Default-${i + 1}`));
-    expect(idleClips('ko', 'W015').map((c) => fileOf(c.url))[0]).toBe('LOCI=Default-1');
+    expect(idleClips('ko', 'W014').map((c) => fileOf(c.url))[0]).toBe('LOCI=Default-1');
   });
 
   it('the language screen plays the picked language', () => {

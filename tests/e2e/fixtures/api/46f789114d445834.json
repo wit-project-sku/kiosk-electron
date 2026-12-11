@@ -1,1 +1,1 @@
-{"key":"GET /api/kiosks/LOTTE_HONGDAE/subtitles/v2","status":200,"body":{"success":true,"code":200,"message":"요청이 성공적으로 처리되었습니다.","data":{"kioskId":15,"kioskName":"#W015-마포구=롯데시네마 홍대입구","buttons":[],"autoSubtitles":[]}}}
+{"key":"GET /api/kiosks/LOTTE_HONGDAE/subtitles/v2","status":200,"body":{"success":true,"code":200,"message":"요청이 성공적으로 처리되었습니다.","data":{"kioskId":14,"kioskName":"#W015-마포구=롯데시네마 홍대입구","buttons":[],"autoSubtitles":[]}}}
