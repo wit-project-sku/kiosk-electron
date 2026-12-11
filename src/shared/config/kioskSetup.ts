@@ -40,6 +40,29 @@ export interface SetupSite {
 }
 
 /**
+ * Each kiosk's name exactly as the server's kiosk table (`kiosk.name`) has it,
+ * so staff picking a site read what the admin web and the DB show. Setup window
+ * only — the screens visitors see keep `KIOSK_LOCATIONS[*].name`. A code missing
+ * here (W201, not in the stage table) falls back to the app's own name.
+ */
+const SERVER_KIOSK_NAMES: Partial<Record<SetupSiteCode, string>> = {
+  W001: '#W001-인사동=북인사광장',
+  W002: '#W002-인사동=인사동쉼터',
+  W003: '#W003-인사동=남인사광장',
+  W004: '#W004-오산시=오색시장',
+  W005: '#W005-휴게소=화성휴게소',
+  W006: '#W006 HQ-3개 모니터(WITH-I-001)',
+  W007: '#W007 HQ-2개 모니터',
+  W008: '#W008-제주시=제주국제공항',
+  W009: '#W009-제주시=제주국제여객터미널',
+  W010: '#W010-HQ=1개모니터',
+  W011: '#W011-제주시=세계자연유산본부',
+  W012: '#W012-송파구=롯데월드몰',
+  W013: '#W013-동대문구=롯데백화점 청량리점',
+  W014: '#W014-마포구=롯데시네마 홍대입구',
+};
+
+/**
  * Every kiosk number a PC can be set to — the venues and the office PCs
  * (OFFICE_PCS) — in number order, so the window shows each number the server
  * has. One the production server does not have yet (`setupStageOnly` 롯데
@@ -50,16 +73,26 @@ export interface SetupSite {
 export function setupSites(opts: { stageServer: boolean }): readonly SetupSite[] {
   const venues = Object.values(KIOSK_LOCATIONS)
     .filter((loc) => opts.stageServer || !loc.setupStageOnly)
-    .map((loc): SetupSite => ({ code: loc.code, name: loc.name, testRig: false }));
+    .map(
+      (loc): SetupSite => ({
+        code: loc.code,
+        name: SERVER_KIOSK_NAMES[loc.code] ?? loc.name,
+        testRig: false,
+      }),
+    );
   const office = OFFICE_PCS.filter((pc) => (opts.stageServer ? !pc.prodOnly : !pc.stageOnly)).map(
-    (pc): SetupSite => ({ code: pc.code, name: pc.name, testRig: true }),
+    (pc): SetupSite => ({
+      code: pc.code,
+      name: SERVER_KIOSK_NAMES[pc.code] ?? pc.name,
+      testRig: true,
+    }),
   );
   return [...venues, ...office].sort((a, b) => kioskNumOf(a.code) - kioskNumOf(b.code));
 }
 
-/** The kiosk number as staff say it — the code without its letter: W008 → "008". */
+/** The kiosk id as the server's kiosk table has it: W008 → "8", W201 → "201". */
 export function siteNumberOf(code: SetupSiteCode): string {
-  return code.replace(/^\D+/, '');
+  return String(kioskNumOf(code));
 }
 
 /**
