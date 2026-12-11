@@ -42,8 +42,8 @@ export interface SetupSite {
 /**
  * Each kiosk's name exactly as the server's kiosk table (`kiosk.name`) has it,
  * so staff picking a site read what the admin web and the DB show. Setup window
- * only — the screens visitors see keep `KIOSK_LOCATIONS[*].name`. A code missing
- * here (W201, not in the stage table) falls back to the app's own name.
+ * only — the screens visitors see keep `KIOSK_LOCATIONS[*].name`. W201 is only in
+ * the production table (stage dropped it), so its name is production's.
  */
 const SERVER_KIOSK_NAMES: Partial<Record<SetupSiteCode, string>> = {
   W001: '#W001-인사동=북인사광장',
@@ -60,6 +60,7 @@ const SERVER_KIOSK_NAMES: Partial<Record<SetupSiteCode, string>> = {
   W012: '#W012-송파구=롯데월드몰',
   W013: '#W013-동대문구=롯데백화점 청량리점',
   W014: '#W014-마포구=롯데시네마 홍대입구',
+  W201: '#P001-HQ=3개모니터',
 };
 
 /**
