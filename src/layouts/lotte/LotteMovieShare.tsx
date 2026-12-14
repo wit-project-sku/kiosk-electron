@@ -48,7 +48,6 @@ export function LotteMovieShare({ controller }: { controller: KioskController })
       controller={controller}
       title={lt('FilmShare_Title', lang, '영화 나눔')}
       subtitle={tPlainLine(lt('FilmShare_AppLine', lang, '내가 본 영화 5편이 이웃의 영화 1편이 됩니다'))}
-      showBanner={false}
     >
       <div className={ui.column}>
         <div className={`${ui.hero} ${s.hero}`}>

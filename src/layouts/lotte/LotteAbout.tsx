@@ -293,7 +293,8 @@ export function LotteAbout({ controller }: { controller: KioskController }): JSX
       controller={controller}
       title={title}
       subtitle={tcRow('MainButton_Here_Subtext', 'Here_Subtitle', lang)}
-      showBanner={false}
+      /* 볼거리 · 주변 명소 end well above y3267, so the bottom promo fills the gap. */
+      showBanner={tab === 'sights' || tab === 'nearby'}
       /* ♿: header under the bar, the tab row at the foot (LotteTabRow .tabsLow). */
       lowReachModeBar
       lowReachShift={belowModeBar()}

@@ -73,7 +73,6 @@ export function LotteStories({ controller }: { controller: KioskController }): J
       controller={controller}
       title={lt('Story_Title', lang, TITLE)}
       subtitle={lt('Story_Subtitle', lang, SUBTITLE)}
-      showBanner={false}
     >
       <div className={ui.column}>
         {stories.length === 0 ? (
