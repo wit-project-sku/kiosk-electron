@@ -191,7 +191,7 @@ const buildingMaxWidth = (i: number): number => {
 const SEARCH_ROW_BOTTOM = 1277;
 /** 홈-W011 (8869:21862): the search row sits at y1169. */
 const SEARCH_ROW_BOTTOM_TILES = 1351;
-/** Subtitle under a building tile — the frame still carries placeholder copy there. */
+/** Subtitle under a building tile — sheet row `MainButton_Building`; this is the fallback. */
 const BUILDING_SUB: Copy = { ko: '건물 안내', en: 'Building guide', ja: '館内案内', zh: '建筑指南' };
 /** ♿: the search row drops to y1796 (182 tall). */
 const SEARCH_ROW_BOTTOM_LOW = 1978;
@@ -503,7 +503,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
                 </span>
                 <span className={`${styles.tileText} ${wide ? styles.tileTextFit : ''}`}>
                   <span className={styles.tileTitle}>{buildingLabel(b, i)}</span>
-                  <span className={styles.tileSub}>{lt('Building_Btn_Subtext', lang, BUILDING_SUB, kioskId)}</span>
+                  <span className={styles.tileSub}>{lt('MainButton_Building', lang, BUILDING_SUB, kioskId)}</span>
                 </span>
               </button>
             );
