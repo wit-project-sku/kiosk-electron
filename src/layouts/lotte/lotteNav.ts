@@ -4,6 +4,20 @@
  */
 import { create } from 'zustand';
 import type { KioskScreenId } from '@shared/types/kiosk';
+import type { CourseWhen, Interest } from './lotteCoursePlan';
+
+/**
+ * A 뭐하지 course result, kept while its row's 상세 is open so 뒤로 lands on the same result (the
+ * screen's own state is gone once LotteDetail replaces it). LotteKiosk drops it on any other screen.
+ */
+export interface CourseKeep {
+  choice: { title: string; start: string };
+  when: CourseWhen;
+  party: number;
+  picks: Interest[];
+  /** The planning clock, ms — the sessions shown and the course are worked out from it. */
+  now: number;
+}
 
 export type BuildingTab = 'events' | 'hotspots';
 export type BuildingPage = 'detail' | 'intro' | 'floors';
@@ -21,6 +35,8 @@ interface LotteNavState {
    */
   listBack: KioskScreenId | null;
   listTitle: string | null;
+  course: CourseKeep | null;
+  keepCourse: (course: CourseKeep | null) => void;
   enterList: (back: KioskScreenId | null, title?: string | null) => void;
   openBuilding: (building: number, tab?: BuildingTab) => void;
   setBuilding: (building: number) => void;
@@ -34,6 +50,8 @@ export const useLotteNav = create<LotteNavState>((set) => ({
   buildingPage: 'detail',
   listBack: null,
   listTitle: null,
+  course: null,
+  keepCourse: (course) => set({ course }),
   enterList: (listBack, listTitle = null) => set({ listBack, listTitle }),
   openBuilding: (building, tab = 'events') => set({ building, buildingTab: tab, buildingPage: 'detail' }),
   setBuilding: (building) => set({ building }),

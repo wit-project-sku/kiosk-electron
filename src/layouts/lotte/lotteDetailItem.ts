@@ -36,6 +36,26 @@ export function lotteShopLink(shop: Shop): string {
   return isUrl(shop.naverLink) ? shop.naverLink.trim() : '';
 }
 
+/**
+ * The first sentence of a description, for one line under a name. A sentence ends at '.', '!' or
+ * '?' followed by a space or the end (so '3.5' and 'www.x.com' do not cut it), or at once at the
+ * full-width '。！？' and the Devanagari '।'. No such mark (Thai writes none): the whole text, which
+ * the row cuts with '…'. A line break ends a sentence too — the catalogue often writes one fact a line.
+ */
+export function firstSentence(text: string | null | undefined): string {
+  const t = (text ?? '').trim().replace(/^\s*[*•·-]\s*/, '');
+  if (!t) return '';
+  const line = t.split(/\r?\n/).find((l) => l.trim())?.trim() ?? '';
+  const m = /^(.*?(?:[.!?](?=\s|$)|[。！？।]))/su.exec(line);
+  return (m ? m[1]! : line).trim();
+}
+
+/** A 뭐하지 course row's extras: one photo (none → no slot at all) and one line of description. */
+export const courseCard = (shop: Shop, lang: Lang): { photo: string | null; line: string } => ({
+  photo: shopImages(shop)[0] ?? null,
+  line: firstSentence(shopDescription(shop, lang)),
+});
+
 /** A shop as the shared detail store wants it. Every 롯데 list opens 상세 through this. */
 export const shopDetail = (
   shop: Shop,

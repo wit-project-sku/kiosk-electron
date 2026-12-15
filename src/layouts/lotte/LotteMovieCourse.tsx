@@ -8,6 +8,8 @@
 import { useMemo, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useShopStore } from '@renderer/store/shopStore';
+import { useDetailStore } from '@renderer/store/detailStore';
+import type { Shop } from '@shared/types/shop';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteQr } from './LotteQr';
 import { LOTTE_LINKS } from './lotteLinks';
@@ -38,6 +40,8 @@ import { useVoiceIntro } from '../jeju/voice/intro';
 import ui from './lotteUi.module.css';
 import s from './LotteMovieCourse.module.css';
 import { useReportScreen } from './lotteScreenReport';
+import { courseCard, shopDetail } from './lotteDetailItem';
+import { useLotteNav } from './lotteNav';
 
 const TITLE = "'롯데' 뭐하지";
 /** Sessions per poster — two chips fit the 402 column. */
@@ -65,7 +69,11 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   /** Course_When_* rows, by WHEN_OPTIONS id. */
   const whenLabel = (id: CourseWhen, authored: string): string =>
     lt(`Course_When_${id === 'both' ? 'Both' : id === 'before' ? 'Before' : 'After'}`, lang, authored);
-  const [now] = useState(() => new Date());
+  /* Back from a row's 상세: the result as it was (lotteNav keeps it for that one trip). */
+  const kept = useLotteNav((st) => st.course);
+  const keepCourse = useLotteNav((st) => st.keepCourse);
+  const setDetail = useDetailStore((st) => st.setItem);
+  const [now] = useState(() => (kept ? new Date(kept.now) : new Date()));
   /* The planner's words in the visitor's language (Korean = COURSE_KO, unchanged). */
   const words = useMemo<CourseWords>(
     () =>
@@ -100,12 +108,12 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
         .slice(0, MOVIES_SHOWN),
     [feed, now],
   );
-  const [choice, setChoice] = useState<Choice | null>(null);
-  const [when, setWhen] = useState<CourseWhen>('both');
-  const [party, setParty] = useState(1);
+  const [choice, setChoice] = useState<Choice | null>(kept?.choice ?? null);
+  const [when, setWhen] = useState<CourseWhen>(kept?.when ?? 'both');
+  const [party, setParty] = useState(kept?.party ?? 1);
   /** 즐길 거리 in the order tapped — at most MAX_INTERESTS, 영화 never in it. */
-  const [picks, setPicks] = useState<Interest[]>([]);
-  const [result, setResult] = useState(false);
+  const [picks, setPicks] = useState<Interest[]>(kept?.picks ?? []);
+  const [result, setResult] = useState(kept != null);
   useVoiceIntro(result ? VOICE_RESULT : VOICE_INPUT);
   useReportScreen(result ? 'ai_result' : 'ai_search');
 
@@ -164,6 +172,12 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
       session,
       course,
     });
+    /* A place row opens the shop's 상세, as the 뭐먹지 · 뭐사지 rows do; 뒤로 comes back here. */
+    const openShop = (shop: Shop): void => {
+      if (choice) keepCourse({ choice, when, party, picks: active, now: now.getTime() });
+      setDetail(shopDetail(shop, 'ai_search', TITLE, lang));
+      controller.navigate('detail', '코스 상세');
+    };
     return (
       <LottePageFrame
         controller={controller}
@@ -203,6 +217,7 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
                       : null
                 }
                 last={i === course.stops.length - 1}
+                onOpen={openShop}
                 emptyAfter={
                   stop.kind === 'here' && course.emptyBefore && when !== 'after'
                     ? course.beforeMinutes < SHORTEST_BEFORE_MIN
@@ -370,6 +385,7 @@ function Row({
   tag,
   last,
   emptyAfter,
+  onOpen,
 }: {
   stop: CourseStop;
   lang: Lang;
@@ -378,24 +394,52 @@ function Row({
   last: boolean;
   /** Line under '지금 여기' when the before-half found nothing, saying why. */
   emptyAfter: string | null;
+  /** A place row's tap: that shop's 상세. */
+  onOpen: (shop: Shop) => void;
 }): JSX.Element {
   const place = stop.kind === 'place';
+  const shop = place ? stop.shop : undefined;
+  const card = shop ? courseCard(shop, lang) : null;
   const badge =
     stop.kind === 'here' ? '★' : stop.kind === 'movie' ? '▶' : (stop.floor ?? tc('Course_EnterShort', lang));
+  const walk = stop.walk != null ? tcRow('Course_Walk', 'Course_Walk_Short', lang, { n: stop.walk }) : null;
+  const inner = (
+    <>
+      <span className={`${s.time} ${place ? s.timeRed : ''}`}>{toHm(stop.at)}</span>
+      <span className={`${s.badge} ${place ? s.badgeRose : ''}`}>{badge}</span>
+      <span className={s.body}>
+        <span className={s.name}>{stop.name}</span>
+        {card?.line && <span className={s.desc}>{card.line}</span>}
+        <span className={s.detail}>{stop.detail}</span>
+        {stop.open && <span className={s.open}>{stop.open}</span>}
+      </span>
+      {(tag || walk) && (
+        <span className={s.chips}>
+          {tag && <span className={ui.chipRose}>{tag}</span>}
+          {walk && <span className={ui.chipGrey}>{walk}</span>}
+        </span>
+      )}
+      {card?.photo && <img src={card.photo} alt="" className={s.thumb} draggable={false} />}
+      {!last && <span className={s.line} />}
+    </>
+  );
   return (
     <>
-      <div className={s.row}>
-        <span className={`${s.time} ${place ? s.timeRed : ''}`}>{toHm(stop.at)}</span>
-        <span className={`${s.badge} ${place ? s.badgeRose : ''}`}>{badge}</span>
-        <div className={s.body}>
-          <span className={s.name}>{stop.name}</span>
-          <span className={s.detail}>{stop.detail}</span>
-          {stop.open && <span className={s.open}>{stop.open}</span>}
+      {shop ? (
+        <button
+          type="button"
+          className={`${s.row} ${s.rowPlace}`}
+          data-stop="place"
+          data-name={shopName(shop, lang)}
+          onClick={() => onOpen(shop)}
+        >
+          {inner}
+        </button>
+      ) : (
+        <div className={s.row} data-stop={stop.kind}>
+          {inner}
         </div>
-        {tag && <span className={ui.chipRose}>{tag}</span>}
-        {stop.walk != null && <span className={ui.chipGrey}>{tcRow('Course_Walk', 'Course_Walk_Short', lang, { n: stop.walk })}</span>}
-        {!last && <span className={s.line} />}
-      </div>
+      )}
       {emptyAfter && <div className={s.empty}>{emptyAfter}</div>}
     </>
   );

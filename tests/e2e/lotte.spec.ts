@@ -233,3 +233,43 @@ test('a department store lists its own shops and its own facilities', async () =
     await kiosk.close();
   }
 });
+
+test('a course place opens its 상세, and 뒤로 brings the same result back', async () => {
+  test.slow();
+  const kiosk = await launchKiosk({ site: 'W012', apiBase: api.url });
+  try {
+    const { main } = kiosk;
+    await expect(main.getByText("'롯데' 뭐하지", { exact: true }).first()).toBeVisible({ timeout: 30_000 });
+    // Midday, so the places after the film are open whatever the runner's clock (CI is UTC). The
+    // showtimes are the sample ones, drawn from the same clock.
+    const noon = new Date();
+    noon.setHours(13, 0, 0, 0);
+    await main.clock.setFixedTime(noon);
+    await main.getByText("'롯데' 뭐하지", { exact: true }).first().click();
+    await main.getByRole('button', { name: /^\d\d:\d\d$/ }).first().click();
+    await main.getByRole('button', { name: '코스 추천받기' }).click();
+    await expect(main.getByText('지금 여기', { exact: true })).toBeVisible();
+    const places = main.locator('button[data-stop="place"]');
+    await expect(places.first()).toBeVisible();
+    const count = await places.count();
+    const names = await places.evaluateAll((els) => els.map((e) => e.getAttribute('data-name')));
+    await shot(main, 'course-result-rows');
+
+    await places.first().click();
+    await expect(main.getByRole('heading', { name: names[0]!, exact: true })).toBeVisible();
+    await shot(main, 'course-place-detail');
+    await main.getByRole('button', { name: '뒤로' }).first().click();
+    // The same course, not the input.
+    await expect(main.getByText('지금 여기', { exact: true })).toBeVisible();
+    await expect(places).toHaveCount(count);
+    expect(await places.evaluateAll((els) => els.map((e) => e.getAttribute('data-name')))).toEqual(names);
+
+    // Home drops it: the course opens on the input again.
+    await home(main);
+    await main.getByText("'롯데' 뭐하지", { exact: true }).first().click();
+    await expect(main.getByRole('button', { name: '코스 추천받기' })).toBeDisabled();
+    expect(appWindowErrors(kiosk.errors).filter((e) => !e.includes('hand-camera-missing'))).toEqual([]);
+  } finally {
+    await kiosk.close();
+  }
+});

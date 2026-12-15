@@ -28,6 +28,7 @@ import { LotteRestroomGuide } from './LotteFloorGuide';
 import { LotteLanguage } from './LotteLanguage';
 import { LotteListScreen } from './LotteListScreen';
 import { LotteMovieCourse } from './LotteMovieCourse';
+import { useLotteNav } from './lotteNav';
 import { LotteMovieShare } from './LotteMovieShare';
 import { LotteSearch } from './LotteSearch';
 import { LotteStories } from './LotteStories';
@@ -60,6 +61,11 @@ export function LotteKiosk(): JSX.Element {
     fill();
     return useShopStore.subscribe(fill);
   }, [controller.kioskId]);
+
+  /* A 뭐하지 result survives only the trip to one of its rows' 상세 and back (lotteNav). */
+  useEffect(() => {
+    if (cur !== 'ai_search' && cur !== 'detail') useLotteNav.getState().keepCourse(null);
+  }, [cur]);
 
   const foreground = controller.photoActive ? (
     <div style={{ position: 'absolute', inset: 0, ...PHOTO_THEME }}>

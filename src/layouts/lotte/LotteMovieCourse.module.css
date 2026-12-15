@@ -131,14 +131,60 @@
   color: #1E8E5A;
 }
 
-/* Connector down to the next badge: 6×120 at x325, from y170 of the row. */
+/* Connector down to the next badge, x325: from under this badge to past the next row's top (the
+   badges are opaque and sit above it), whatever the two rows' heights. */
 .line {
   position: absolute;
   left: 325px;
-  top: 170px;
+  top: calc(50% + 60px);
   width: 6px;
-  height: 120px;
+  height: calc(50% + 40px);
   background: #E8DCD5;
+}
+
+/* A place row is the shop's button (opens its 상세): it grows for the description line. */
+.rowPlace {
+  width: 100%;
+  height: auto;
+  min-height: 200px;
+  padding: 20px 0;
+  box-sizing: border-box;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* First sentence of the shop's description — one line, as on the 뭐먹지 · 뭐사지 rows. */
+.desc {
+  font-size: 40px;
+  font-weight: 500;
+  color: #555;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 즐길 거리 tag over the walk, so the photo leaves the body its width. */
+.chips {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+/* The shop's first photo — the 뭐먹지 · 뭐사지 row's picture at timeline size; none → no slot. */
+.thumb {
+  flex: none;
+  width: 240px;
+  height: 176px;
+  border-radius: 28px;
+  object-fit: cover;
+  background: #F3EEE7;
 }
 
 .empty {
