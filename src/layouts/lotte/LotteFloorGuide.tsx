@@ -28,6 +28,7 @@ import { useShopStore } from '@renderer/store/shopStore';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { LotteFloorBuilding, LotteFloorLabel, LotteFloorMap, LotteFloorPin } from '@shared/types/lotte';
 import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
+import { searchIconProps } from '../insadong/keyboard/searchIcon';
 import { HangulComposer } from '../insadong/keyboard/hangul';
 import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
 import { LottePageFrame } from './LottePageFrame';
@@ -427,6 +428,10 @@ export function LotteFloorGuide({
     }
     setQuery(c.value);
   };
+  const openSearch = (): void => {
+    pageRef.current?.scrollTo({ top: 0 });
+    setSearching(true);
+  };
 
   /* ── Places: what a chip marks (markers + the list under the map), or the one picked ────── */
   const hereText = lt(COPY.here.key, rawLang as Lang, HERE_TEXT);
@@ -592,12 +597,15 @@ export function LotteFloorGuide({
         <div
           className={`${s.search} ${query ? s.searchOn : ''}`}
           role="button"
-          onClick={() => {
-            pageRef.current?.scrollTo({ top: 0 });
-            setSearching(true);
-          }}
+          onClick={openSearch}
         >
-          <img src={lotteIconUrl(query ? 'fg-search-on' : 'fg-search')} alt="" className={s.searchIcon} draggable={false} />
+          <img
+            src={lotteIconUrl(query ? 'fg-search-on' : 'fg-search')}
+            alt=""
+            className={s.searchIcon}
+            draggable={false}
+            {...searchIconProps(query, applyKey, openSearch)}
+          />
           <span className={query ? s.searchValue : s.searchPlaceholder}>
             {query || say(COPY.search)}
             {searching && <span className={s.caret} />}

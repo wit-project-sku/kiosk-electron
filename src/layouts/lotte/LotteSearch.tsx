@@ -32,6 +32,7 @@ import {
 import { LottePageFrame } from './LottePageFrame';
 import { JejuShopCard } from '../jeju/JejuShopCard';
 import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
+import { searchIconProps } from '../insadong/keyboard/searchIcon';
 import { HangulComposer } from '../insadong/keyboard/hangul';
 import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
 import styles from './LotteSearch.module.css';
@@ -191,6 +192,7 @@ export function LotteSearch({ controller }: Props): JSX.Element {
                 alt=""
                 className={styles.searchIcon}
                 draggable={false}
+                {...searchIconProps(query, applyKey, () => setFocused(true))}
               />
             )}
           </div>

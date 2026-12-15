@@ -192,6 +192,7 @@ export const IpcChannels = {
   FootfallReport: 'footfall:report',
   FootfallStatus: 'footfall:status',
   FootfallGetStats: 'footfall:getStats',
+  FootfallCameraClaim: 'footfall:cameraClaim',
 
   // 자동 촬영 — main says when, the touch-screen window captures the frame.
   AutoShotPlan: 'autoShot:plan',

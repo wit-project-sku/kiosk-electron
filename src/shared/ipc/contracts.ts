@@ -87,6 +87,8 @@ import type {
 } from '../types/lotte';
 import type { UpdateStatus } from '../types/update';
 import type {
+  FootfallCameraClaim,
+  FootfallCameraStatus,
   FootfallReport,
   FootfallRuntime,
   FootfallStats,
@@ -611,12 +613,16 @@ export interface IpcContract {
     response: Result<{ accepted: number }>;
   };
   [IpcChannels.FootfallStatus]: {
-    request: { available: boolean; deviceId: string | null };
+    request: FootfallCameraStatus;
     response: Result<null>;
   };
   [IpcChannels.FootfallGetStats]: {
     request: void;
     response: Result<FootfallStats>;
+  };
+  [IpcChannels.FootfallCameraClaim]: {
+    request: FootfallCameraClaim;
+    response: Result<null>;
   };
 }
 

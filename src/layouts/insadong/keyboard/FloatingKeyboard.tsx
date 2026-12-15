@@ -1,6 +1,22 @@
+import type { MouseEvent as ReactMouseEvent } from 'react';
 import type { SupportedLanguage } from '@shared/types/kiosk';
 import { VirtualKeyboard, type KeyAction } from './VirtualKeyboard';
+import { KEYBOARD_PASS_ATTR } from './searchIcon';
 import styles from './FloatingKeyboard.module.css';
+
+/**
+ * Hands a backdrop tap to the marked element under it (a search field's magnifier — see
+ * searchIconProps) and reports whether it did. Only a real tap: the 제주 keypad's ✕ presses the
+ * backdrop itself to close the tray, and that press has no place on screen.
+ */
+function handOn(e: ReactMouseEvent<HTMLDivElement>): boolean {
+  if (!e.nativeEvent.isTrusted) return false;
+  const under = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el !== e.currentTarget);
+  const target = under?.closest(`[${KEYBOARD_PASS_ATTR}]`);
+  if (!target) return false;
+  target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  return true;
+}
 
 interface FloatingKeyboardProps {
   open: boolean;
@@ -39,8 +55,15 @@ export function FloatingKeyboard({ open, onKey, onClose, lang, lightBackspace, t
           Deliberately NOT a <button> or [role="button"] — the backdrop covers
           the whole artboard, and making it focusable would give the keypad's
           arrows a full-screen landing spot to fall into. Every other layout
-          ignores the attribute. See jeju/keypad/useJejuKeypad. */}
-      <div className={styles.backdrop} data-pad-dismiss onClick={onClose} />
+          ignores the attribute. See jeju/keypad/useJejuKeypad.
+          A tap on a search field's magnifier goes through to it (handOn), so it searches. */}
+      <div
+        className={styles.backdrop}
+        data-pad-dismiss
+        onClick={(e) => {
+          if (!handOn(e)) onClose();
+        }}
+      />
       {/* preventDefault on mousedown keeps the tap from clearing focus/selection
           or triggering any default action (no flicker, no refresh). */}
       <div
