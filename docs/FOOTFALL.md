@@ -176,6 +176,32 @@ Server behaviour and how the kiosk reacts:
 
 ---
 
+## Reading the kiosk log
+
+`%APPDATA%\kiosk-app(-beta)\logs\main.log`, all lines tagged `(footfall)`:
+
+- `Footfall camera opened { label, width, height, rotation }`: the camera in use and
+  the upright frame size. Logged again when the orientation probe settles.
+- `Footfall minute { … }`: the counter's own account of the last minute. Logged
+  every minute with movement or an error, else every 10th minute.
+
+| field | a zero here means |
+|---|---|
+| `frames` | the loop is not running on a ready frame (camera dark or not playing) |
+| `motionFrames` | nothing moved in front of the camera, or the picture is a still image |
+| `personFrames` / `bestScore` (per rotation) | the detector found no person: wrong camera, the picture on its side, too dark |
+| `confirmed` | people were seen but never long enough (3 sightings) to become a track |
+| `crossings` | tracks existed but nobody crossed the line (walking toward the camera, standing still) |
+| `errors` / `lastError` | (non-zero) the detector fails on frames; the message says why |
+
+`rotation: 'deciding'` with `probe: { '270': n, '0': m }` means the frame is landscape where a
+rotated camera was expected. Both turns run until one finds people clearly more often
+(6 frames at tracking strength, at least twice the other). Crossings are held back
+until then and only the winner's are kept.
+
+Virtual cameras (Elgato Camera Hub's "EƖgato Virtual Camera", OBS, …) are never used:
+they show a still picture whenever their program is not feeding them.
+
 ## Tuning a site
 
 All of it is env, no rebuild — see the 유동인구 block in `.env.example`. The two

@@ -1,6 +1,7 @@
 import type {
   FootfallCameraStatus,
   FootfallOrientation,
+  FootfallDiagnostics,
   FootfallReport,
   FootfallRuntime,
   FootfallStats,
@@ -359,7 +360,49 @@ export class FootfallService {
       this.deltaFor(kioskId, new Date()).activeSeconds += report.activeMs / 1000;
     }
 
+    if (report.diag) this.logDiagnostics(report.diag);
+
     return { accepted: report.crossings.length };
+  }
+
+  private quietDiagnostics = 0;
+
+  /**
+   * The pipeline's minute summary. Logged every minute in which something
+   * happened (movement, a detection, an error), and every 10th quiet minute as
+   * a heartbeat, so an idle night is ~150 lines rather than 1440.
+   */
+  private logDiagnostics(diag: FootfallDiagnostics): void {
+    const eventful =
+      diag.motionFrames > 0 ||
+      diag.errors > 0 ||
+      diag.perRotation.some((r) => r.personFrames > 0 || r.crossings > 0);
+    if (!eventful) {
+      this.quietDiagnostics += 1;
+      if (this.quietDiagnostics % 10 !== 1) return;
+    } else {
+      this.quietDiagnostics = 0;
+    }
+    const perRotation = diag.perRotation
+      .map(
+        (r) =>
+          `${r.rotation}°: personFrames ${r.personFrames}, maxPeople ${r.maxPeople}, ` +
+          `bestScore ${r.bestScore.toFixed(2)}, confirmed ${r.confirmedTracks}, crossings ${r.crossings}`,
+      )
+      .join(' | ');
+    const line = {
+      camera: `${diag.label} ${diag.width}x${diag.height}`,
+      seconds: diag.seconds,
+      fps: Math.round(diag.fps * 10) / 10,
+      frames: diag.frames,
+      motionFrames: diag.motionFrames,
+      rotation: diag.rotation ?? 'deciding',
+      ...(diag.probe ? { probe: diag.probe } : {}),
+      perRotation,
+      ...(diag.errors > 0 ? { errors: diag.errors, lastError: diag.lastError } : {}),
+    };
+    if (diag.errors > 0) log.warn('Footfall minute', line);
+    else log.info('Footfall minute', line);
   }
 
   /** Write buffered deltas to SQLite. Called on a timer, and at shutdown. */
