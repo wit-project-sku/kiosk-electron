@@ -7,6 +7,8 @@ import { Icon } from './Icon';
 import { useLang } from '@renderer/lib/i18n';
 import type { Lang } from '@renderer/lib/i18n';
 import { tx, tLines } from './text';
+import { HandGateDiag } from '@layouts/fillme/HandGateDiag';
+import type { NailShotDiag } from '@layouts/fillme/waitForNailShot';
 import styles from './FillmeCapture.module.css';
 
 /** 손 이름도 시트가 준다 — copy.ts 의 HAND_LABEL 은 한국어뿐이었다. */
@@ -24,6 +26,10 @@ interface Props {
   /** 촬영 순간 플래시 — 값이 바뀔 때마다 한 번 번쩍인다. */
   flashKey: number;
   onRetryCamera: () => void;
+  /** 손을 기다리는 동안의 보조 안내(손 인식 촬영). 빈 문자열이면 띄우지 않는다. */
+  hint?: string;
+  /** 손 인식 진단(개발 모드·테스트기에서만 넘어온다). */
+  diag?: NailShotDiag | null;
 }
 
 /** 촬영 팁 (7384:85727) — 그림은 시안에서 내보낸 파일, 글은 시트 KEY. */
@@ -88,6 +94,8 @@ export function FillmeCapture({
   count,
   flashKey,
   onRetryCamera,
+  hint = '',
+  diag = null,
 }: Props): JSX.Element {
   const lang = useLang();
   const rotation = cameraRotation();
@@ -148,7 +156,7 @@ export function FillmeCapture({
       </ul>
 
       {/* ── 카메라 미리보기 (8004:13812) ── */}
-      <div className={styles.camBox}>
+      <div className={styles.camBox} data-testid="fillme-cam" data-phase={phase}>
         <video
           ref={videoRef}
           className={styles.video}
@@ -220,6 +228,13 @@ export function FillmeCapture({
           </div>
         )}
         <div key={flashKey} className={flashKey ? styles.flash : undefined} />
+
+        {hint && phase === 'prepare' && (
+          <p className={styles.hint} aria-live="polite">
+            {hint}
+          </p>
+        )}
+        <HandGateDiag diag={diag} />
 
         {phase === 'loading' && (
           <div className={styles.state}>

@@ -20,6 +20,8 @@
  *   빌드 때 값으로 바꿔 넣는다. detailCardSave.ts 가 같은 이유로 같은 규칙을 쓴다.
  */
 
+import { FILLME_HAND_GATE } from '@layouts/fillme/handGateConfig';
+
 /**
  * 'demo' 는 카메라 없이 캔버스로 만든 가짜 영상으로 화면만 넘겨 본다(분석은 진짜).
  * 기기에서는 'real' 이어야 한다 — 그래서 기본값이 'real' 이다. 손톱 카메라가 아직
@@ -80,10 +82,17 @@ export const FILLME_CONFIG = {
     mirrorPreview: false,
   },
 
-  /** 자동 촬영 타이밍(초): 손 올릴 준비 → 카운트다운 → 촬영 완료 표시 */
+  /**
+   * 자동 촬영 타이밍(초): 손 올릴 준비 → 카운트다운 → 촬영 완료 표시.
+   * 손 인식(handGate)을 쓰면 '준비' 는 손이 들어와 안정될 때까지이고, prepareSeconds 는
+   * 손 인식을 못 쓸 때(모델 실패·꺼짐)의 시간 촬영에만 쓰인다.
+   */
   prepareSeconds: 3,
   countdownSeconds: 3,
   shotDoneSeconds: 1.2,
+
+  /** 손이 들어오면 카운트다운 — 값은 layouts/fillme/handGateConfig.ts(제주·롯데 공용). */
+  handGate: FILLME_HAND_GATE,
 
   /** 서버 업로드 제한(파일당 5MB)보다 작게 JPEG 로 압축한다. */
   maxImageBytes: 4.5 * 1024 * 1024,

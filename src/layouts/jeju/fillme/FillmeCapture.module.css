@@ -379,6 +379,25 @@
   padding: 0 160px;
 }
 
+/* 손을 기다리는 동안의 보조 안내 — 미리보기 아래쪽 띠. 가이드 그림을 가리지 않게 낮게 둔다. */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  max-width: 960px;
+  margin: 0;
+  padding: 18px 40px;
+  border-radius: 999px;
+  background: rgba(29, 25, 23, 0.78);
+  color: #fff;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  word-break: keep-all;
+}
+
 .stateTitle {
   font-size: 80px;
   font-weight: 800;

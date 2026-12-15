@@ -67,7 +67,7 @@ src/
   preload/         window.api 를 여는 다리
   renderer/        화면 진입점 2개 — index.html(터치 화면, 1번 모니터) · display.html(손님용 화면, 2번 모니터)
     src/           store/(zustand) · hooks/ · lib/ · features/display/(2번 모니터) · data/(시트에서 생성된 기본값)
-  layouts/         지점별 화면 — insadong · osan · hwaseong · jeju · kada · photo(공통 촬영 흐름) · components
+  layouts/         지점별 화면 — insadong · osan · hwaseong · jeju · kada · photo(공통 촬영 흐름) · components · fillme(제주·롯데 손톱 촬영 공용 — 손이 들어오면 카운트다운)
   shared/          main·renderer 가 같이 쓰는 타입·설정·IPC 계약 — config/kioskLocations.ts 가 지점표
 payment-agent/     카드 단말기용 로컬 서버(별도 저장소에서 빌드해 넣은 결과물)
 zed-height/        제주 키·체형 측정(Python, ZED 카메라)

@@ -34,8 +34,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { JejuPageFrame } from '../JejuPageFrame';
 import { FILLME_CONFIG, FILLME_CAMERA_MODE } from './config';
-import { ApiError, analyzeGuest, needsRecapture, type AnalysisResult, type Hand, type Sex } from './api';
+import {
+  ApiError,
+  analyzeGuest,
+  needsRecapture,
+  type AnalysisResult,
+  type Hand,
+  type Sex,
+} from './api';
 import { NailCamera } from './camera';
+import { NailHandWatcher } from '@layouts/fillme/NailHandWatcher';
+import { waitForNailShot, type NailShotDiag } from '@layouts/fillme/waitForNailShot';
+import { handHintText } from '@layouts/fillme/handGateCopy';
+import { useHandDiagEnabled } from '@layouts/fillme/HandGateDiag';
+import type { HandGateHint } from '@layouts/fillme/handGate';
 import { FIELD_ORDER, type ConsentKey, type FieldKey } from './copy';
 import { useLang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
@@ -71,10 +83,7 @@ interface Shot {
   url: string;
 }
 
-type ModalState =
-  | { kind: 'recapture'; hands: Hand[] }
-  | { kind: 'error'; error: ApiError }
-  | null;
+type ModalState = { kind: 'recapture'; hands: Hand[] } | { kind: 'error'; error: ApiError } | null;
 
 interface Props {
   controller: KioskController;
@@ -152,6 +161,28 @@ export function JejuFillme({ controller }: Props): JSX.Element {
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const cameraRef = useRef(new NailCamera(FILLME_CAMERA_MODE));
+  /** 손톱 카메라에 손이 들어왔는지 보는 것 — 손 인식을 끈 설정이면 null(시간 촬영). */
+  const watcherRef = useRef<NailHandWatcher | null>(null);
+  const watcher = useCallback((): NailHandWatcher | null => {
+    const gate = FILLME_CONFIG.handGate;
+    if (!gate.enabled) return null;
+    watcherRef.current ??= new NailHandWatcher({
+      detectIntervalMs: gate.detectIntervalMs,
+      minScore: gate.minScore,
+      changeAssist: gate.changeAssist,
+    });
+    return watcherRef.current;
+  }, []);
+  /** 카메라와 손 판정을 같이 끈다. */
+  const stopCamera = useCallback((): void => {
+    cameraRef.current.stop();
+    watcherRef.current?.stop();
+  }, []);
+  const [handHint, setHandHint] = useState<HandGateHint>('none');
+  const [handDiag, setHandDiag] = useState<NailShotDiag | null>(null);
+  const diagEnabled = useHandDiagEnabled();
+  const diagRef = useRef(diagEnabled);
+  diagRef.current = diagEnabled;
   /** 촬영 루프 세대 — 값이 바뀌면 진행 중이던 루프가 스스로 멈춘다. */
   const runRef = useRef(0);
   /** 분석 세대 — 늦게 도착한 응답이 새 세션의 화면을 덮어쓰지 못하게 한다. */
@@ -189,7 +220,7 @@ export function JejuFillme({ controller }: Props): JSX.Element {
   const resetAll = useCallback(() => {
     runRef.current += 1;
     sessionRef.current += 1;
-    cameraRef.current.stop();
+    stopCamera();
     stopProgress();
     replaceShots({ left: null, right: null });
     setInfo({ nums: EMPTY_NUMS, sex: null, pregnant: null });
@@ -203,7 +234,7 @@ export function JejuFillme({ controller }: Props): JSX.Element {
     setShare({ status: 'off' });
     setIdleLeft(null);
     setScreen('intro');
-  }, [replaceShots, stopProgress]);
+  }, [replaceShots, stopProgress, stopCamera]);
 
   // ───────────────────────────────── 촬영
   const startCapture = useCallback(
@@ -228,7 +259,7 @@ export function JejuFillme({ controller }: Props): JSX.Element {
 
   const analyze = useCallback(async () => {
     const session = sessionRef.current;
-    cameraRef.current.stop();
+    stopCamera();
     setModal(null);
     setScreen('analyzing');
     stopProgress();
@@ -264,7 +295,10 @@ export function JejuFillme({ controller }: Props): JSX.Element {
         const hands = HANDS.filter((h) => results.recapture.some((r) => String(r).startsWith(h)));
         const targets = hands.length ? hands : HANDS;
         // 모달(7334:84658)은 인식한 손톱 수를 그리지 않는다 — 운영에서 볼 수 있게 남긴다.
-        console.warn('[fillme] recapture needed', { hands: targets, detected: results.detectedFingers });
+        console.warn('[fillme] recapture needed', {
+          hands: targets,
+          detected: results.detectedFingers,
+        });
         setModal({ kind: 'recapture', hands: targets });
         return;
       }
@@ -278,25 +312,33 @@ export function JejuFillme({ controller }: Props): JSX.Element {
       if (session !== sessionRef.current) return;
       const error = e instanceof ApiError ? e : new ApiError('server', String(e));
       // 모달(7334:84538)은 상태·코드 줄을 그리지 않는다 — 원인은 로그에 남긴다.
-      console.error('[fillme] analysis failed', { kind: error.kind, status: error.status, code: error.code, error });
+      console.error('[fillme] analysis failed', {
+        kind: error.kind,
+        status: error.status,
+        code: error.code,
+        error,
+      });
       setModal({ kind: 'error', error });
     }
-  }, [stopProgress]);
+  }, [stopProgress, stopCamera]);
 
   // ───────────────────────────────── 결과 QR(휴대폰으로 받기)
   // 결과가 나오면 결과 이미지를 그려 admin-be 에 올리고, 돌려받은 주소를 QR 로 띄운다.
-  const makeShare = useCallback(async (target: AnalysisResult) => {
-    if (!FILLME_CONFIG.share.enabled) return;
-    const run = ++shareRunRef.current;
-    setShare({ status: 'loading' });
-    try {
-      const link = await createShare(await renderResultImage(target, lang));
-      if (run === shareRunRef.current) setShare({ status: 'ready', link });
-    } catch (e) {
-      console.error('[fillme] share failed', e);
-      if (run === shareRunRef.current) setShare({ status: 'error' });
-    }
-  }, [lang]);
+  const makeShare = useCallback(
+    async (target: AnalysisResult) => {
+      if (!FILLME_CONFIG.share.enabled) return;
+      const run = ++shareRunRef.current;
+      setShare({ status: 'loading' });
+      try {
+        const link = await createShare(await renderResultImage(target, lang));
+        if (run === shareRunRef.current) setShare({ status: 'ready', link });
+      } catch (e) {
+        console.error('[fillme] share failed', e);
+        if (run === shareRunRef.current) setShare({ status: 'error' });
+      }
+    },
+    [lang],
+  );
 
   useEffect(() => {
     if (result) void makeShare(result);
@@ -312,15 +354,32 @@ export function JejuFillme({ controller }: Props): JSX.Element {
         setCurrentHand(hand);
         camera.setDemoHand(hand);
         setPhase('prepare');
-        await sleep(FILLME_CONFIG.prepareSeconds * 1000);
-        if (cancelled()) return;
-
-        for (let n = FILLME_CONFIG.countdownSeconds; n > 0; n--) {
-          setCount(n);
-          setPhase('countdown');
-          await sleep(1000);
-          if (cancelled()) return;
-        }
+        setHandHint('none');
+        // 손이 들어와 안정되면 카운트다운, 빠지면 멈추고 다시 기다린다. 손 인식을 못
+        // 쓰면 예전처럼 시간으로 찍는다 — layouts/fillme/handGate.ts.
+        const outcome = await waitForNailShot({
+          hand,
+          watcher: watcher(),
+          config: FILLME_CONFIG.handGate,
+          timing: {
+            prepareMs: FILLME_CONFIG.prepareSeconds * 1000,
+            countdownMs: FILLME_CONFIG.countdownSeconds * 1000,
+          },
+          cancelled,
+          onView: (view) => {
+            if (view.kind === 'countdown') {
+              setCount(view.count);
+              setPhase('countdown');
+            } else if (view.kind === 'waiting') {
+              setPhase('prepare');
+              setHandHint(view.hint);
+            }
+          },
+          onDiag: diagRef.current ? setHandDiag : undefined,
+          verboseLog: diagRef.current,
+        });
+        if (outcome === 'cancelled' || cancelled()) return;
+        setHandHint('none');
 
         setFlashKey((k) => k + 1);
         let blob: Blob;
@@ -337,11 +396,11 @@ export function JejuFillme({ controller }: Props): JSX.Element {
         await sleep(FILLME_CONFIG.shotDoneSeconds * 1000);
         if (cancelled()) return;
       }
-      camera.stop();
+      stopCamera();
       if (afterRef.current === 'analyze') void analyze();
       else setScreen('info');
     },
-    [analyze, replaceShots],
+    [analyze, replaceShots, stopCamera, watcher],
   );
 
   const openCamera = useCallback(
@@ -352,13 +411,14 @@ export function JejuFillme({ controller }: Props): JSX.Element {
         if (!video) throw new Error('video-missing');
         await cameraRef.current.start(video);
         if (run !== runRef.current) return;
+        watcher()?.start(video);
         void runCapture(run, hands);
       } catch (e) {
         console.error('[fillme] camera start failed', e);
         if (run === runRef.current) setPhase('error');
       }
     },
-    [runCapture],
+    [runCapture, watcher],
   );
 
   // 촬영 화면이 그려진 뒤(video 가 붙은 뒤) 카메라를 연다.
@@ -387,7 +447,6 @@ export function JejuFillme({ controller }: Props): JSX.Element {
     const next = FIELD_ORDER[FIELD_ORDER.indexOf(keypad) + 1];
     setKeypad(next ?? null);
   };
-
 
   // ───────────────────────────────── 무입력
   // 입력을 받는 화면과 결과 화면에서만 센다. 모달을 띄운 채 자리를 떠나도 홈으로
@@ -425,14 +484,14 @@ export function JejuFillme({ controller }: Props): JSX.Element {
   // 화면을 떠날 때(홈·뒤로·전체 무입력 복귀 무엇이든) 카메라를 끄고 사진을 버린다.
   useEffect(
     () => () => {
-      cameraRef.current.stop();
+      stopCamera();
       window.clearInterval(progressTimer.current);
       for (const hand of HANDS) {
         const shot = shotsRef.current[hand];
         if (shot) URL.revokeObjectURL(shot.url);
       }
     },
-    [],
+    [stopCamera],
   );
 
   // ───────────────────────────────── 화면
@@ -467,7 +526,11 @@ export function JejuFillme({ controller }: Props): JSX.Element {
         body={tLines('Fillme_text048', lang).join('\n')}
         actions={[
           { label: tx('Fillme_text049', lang), onClick: resetAll },
-          { label: tx('Fillme_text050', lang), primary: true, onClick: () => startCapture(hands, 'analyze') },
+          {
+            label: tx('Fillme_text050', lang),
+            primary: true,
+            onClick: () => startCapture(hands, 'analyze'),
+          },
         ]}
       />
     );
@@ -486,8 +549,16 @@ export function JejuFillme({ controller }: Props): JSX.Element {
     const actions: ModalAction[] = [
       { label: tx('Fillme_text049', lang), onClick: resetAll },
       transient
-        ? { label: sheetText('Fillme_text058', lang, RETRY_LABEL), primary: true, onClick: () => void analyze() }
-        : { label: tx('Fillme_text050', lang), primary: true, onClick: () => startCapture(HANDS, 'analyze') },
+        ? {
+            label: sheetText('Fillme_text058', lang, RETRY_LABEL),
+            primary: true,
+            onClick: () => void analyze(),
+          }
+        : {
+            label: tx('Fillme_text050', lang),
+            primary: true,
+            onClick: () => startCapture(HANDS, 'analyze'),
+          },
     ];
     modalView = (
       <Modal
@@ -544,6 +615,8 @@ export function JejuFillme({ controller }: Props): JSX.Element {
             shots={shotUrls}
             count={count}
             flashKey={flashKey}
+            hint={handHintText(handHint, lang)}
+            diag={diagEnabled ? handDiag : null}
             onRetryCamera={() => {
               runRef.current += 1;
               void openCamera(runRef.current, captureHands);
@@ -558,7 +631,11 @@ export function JejuFillme({ controller }: Props): JSX.Element {
             onFocusField={setKeypad}
             onSex={(sex) => {
               setKeypad(null);
-              setInfo((prev) => ({ ...prev, sex, pregnant: sex === 'female' ? prev.pregnant : null }));
+              setInfo((prev) => ({
+                ...prev,
+                sex,
+                pregnant: sex === 'female' ? prev.pregnant : null,
+              }));
             }}
             onPregnant={(value) => setInfo((prev) => ({ ...prev, pregnant: value }))}
             onToggleAgree={() => {
@@ -588,7 +665,12 @@ export function JejuFillme({ controller }: Props): JSX.Element {
         )}
 
         {keypad && screen === 'info' && (
-          <Keypad field={keypad} onKey={pressKey} onNext={nextField} onClose={() => setKeypad(null)} />
+          <Keypad
+            field={keypad}
+            onKey={pressKey}
+            onNext={nextField}
+            onClose={() => setKeypad(null)}
+          />
         )}
         {/* 읽기만 하는 창 (7334:54335) — 동의는 화면의 체크로만 받는다. */}
         {policy && <PolicySheet target={policy} onClose={() => setPolicy(null)} />}

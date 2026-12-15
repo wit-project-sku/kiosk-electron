@@ -43,6 +43,11 @@ import {
   type Sex,
 } from './api';
 import { NailCamera } from './camera';
+import { NailHandWatcher } from '@layouts/fillme/NailHandWatcher';
+import { waitForNailShot, type NailShotDiag } from '@layouts/fillme/waitForNailShot';
+import { handHintText } from '@layouts/fillme/handGateCopy';
+import { useHandDiagEnabled } from '@layouts/fillme/HandGateDiag';
+import type { HandGateHint } from '@layouts/fillme/handGate';
 import { FIELD_ORDER, type ConsentKey, type FieldKey } from './copy';
 import { useLang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
@@ -157,6 +162,28 @@ export function LotteFillme({ controller }: Props): JSX.Element {
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const cameraRef = useRef(new NailCamera(FILLME_CAMERA_MODE));
+  /** 손톱 카메라에 손이 들어왔는지 보는 것 — 손 인식을 끈 설정이면 null(시간 촬영). */
+  const watcherRef = useRef<NailHandWatcher | null>(null);
+  const watcher = useCallback((): NailHandWatcher | null => {
+    const gate = FILLME_CONFIG.handGate;
+    if (!gate.enabled) return null;
+    watcherRef.current ??= new NailHandWatcher({
+      detectIntervalMs: gate.detectIntervalMs,
+      minScore: gate.minScore,
+      changeAssist: gate.changeAssist,
+    });
+    return watcherRef.current;
+  }, []);
+  /** 카메라와 손 판정을 같이 끈다. */
+  const stopCamera = useCallback((): void => {
+    cameraRef.current.stop();
+    watcherRef.current?.stop();
+  }, []);
+  const [handHint, setHandHint] = useState<HandGateHint>('none');
+  const [handDiag, setHandDiag] = useState<NailShotDiag | null>(null);
+  const diagEnabled = useHandDiagEnabled();
+  const diagRef = useRef(diagEnabled);
+  diagRef.current = diagEnabled;
   /** 촬영 루프 세대 — 값이 바뀌면 진행 중이던 루프가 스스로 멈춘다. */
   const runRef = useRef(0);
   /** 분석 세대 — 늦게 도착한 응답이 새 세션의 화면을 덮어쓰지 못하게 한다. */
@@ -194,7 +221,7 @@ export function LotteFillme({ controller }: Props): JSX.Element {
   const resetAll = useCallback(() => {
     runRef.current += 1;
     sessionRef.current += 1;
-    cameraRef.current.stop();
+    stopCamera();
     stopProgress();
     replaceShots({ left: null, right: null });
     setInfo({ nums: EMPTY_NUMS, sex: null, pregnant: null });
@@ -208,7 +235,7 @@ export function LotteFillme({ controller }: Props): JSX.Element {
     setShare({ status: 'off' });
     setIdleLeft(null);
     setScreen('intro');
-  }, [replaceShots, stopProgress]);
+  }, [replaceShots, stopProgress, stopCamera]);
 
   // ───────────────────────────────── 촬영
   const startCapture = useCallback(
@@ -233,7 +260,7 @@ export function LotteFillme({ controller }: Props): JSX.Element {
 
   const analyze = useCallback(async () => {
     const session = sessionRef.current;
-    cameraRef.current.stop();
+    stopCamera();
     setModal(null);
     setScreen('analyzing');
     stopProgress();
@@ -294,7 +321,7 @@ export function LotteFillme({ controller }: Props): JSX.Element {
       });
       setModal({ kind: 'error', error });
     }
-  }, [stopProgress]);
+  }, [stopProgress, stopCamera]);
 
   // ───────────────────────────────── 결과 QR(휴대폰으로 받기)
   // 결과가 나오면 결과 이미지를 그려 admin-be 에 올리고, 돌려받은 주소를 QR 로 띄운다.
@@ -328,15 +355,32 @@ export function LotteFillme({ controller }: Props): JSX.Element {
         setCurrentHand(hand);
         camera.setDemoHand(hand);
         setPhase('prepare');
-        await sleep(FILLME_CONFIG.prepareSeconds * 1000);
-        if (cancelled()) return;
-
-        for (let n = FILLME_CONFIG.countdownSeconds; n > 0; n--) {
-          setCount(n);
-          setPhase('countdown');
-          await sleep(1000);
-          if (cancelled()) return;
-        }
+        setHandHint('none');
+        // 손이 들어와 안정되면 카운트다운, 빠지면 멈추고 다시 기다린다. 손 인식을 못
+        // 쓰면 예전처럼 시간으로 찍는다 — layouts/fillme/handGate.ts.
+        const outcome = await waitForNailShot({
+          hand,
+          watcher: watcher(),
+          config: FILLME_CONFIG.handGate,
+          timing: {
+            prepareMs: FILLME_CONFIG.prepareSeconds * 1000,
+            countdownMs: FILLME_CONFIG.countdownSeconds * 1000,
+          },
+          cancelled,
+          onView: (view) => {
+            if (view.kind === 'countdown') {
+              setCount(view.count);
+              setPhase('countdown');
+            } else if (view.kind === 'waiting') {
+              setPhase('prepare');
+              setHandHint(view.hint);
+            }
+          },
+          onDiag: diagRef.current ? setHandDiag : undefined,
+          verboseLog: diagRef.current,
+        });
+        if (outcome === 'cancelled' || cancelled()) return;
+        setHandHint('none');
 
         setFlashKey((k) => k + 1);
         let blob: Blob;
@@ -353,11 +397,11 @@ export function LotteFillme({ controller }: Props): JSX.Element {
         await sleep(FILLME_CONFIG.shotDoneSeconds * 1000);
         if (cancelled()) return;
       }
-      camera.stop();
+      stopCamera();
       if (afterRef.current === 'analyze') void analyze();
       else setScreen('info');
     },
-    [analyze, replaceShots],
+    [analyze, replaceShots, stopCamera, watcher],
   );
 
   const openCamera = useCallback(
@@ -368,13 +412,14 @@ export function LotteFillme({ controller }: Props): JSX.Element {
         if (!video) throw new Error('video-missing');
         await cameraRef.current.start(video);
         if (run !== runRef.current) return;
+        watcher()?.start(video);
         void runCapture(run, hands);
       } catch (e) {
         console.error('[fillme] camera start failed', e);
         if (run === runRef.current) setPhase('error');
       }
     },
-    [runCapture],
+    [runCapture, watcher],
   );
 
   // 촬영 화면이 그려진 뒤(video 가 붙은 뒤) 카메라를 연다.
@@ -440,14 +485,14 @@ export function LotteFillme({ controller }: Props): JSX.Element {
   // 화면을 떠날 때(홈·뒤로·전체 무입력 복귀 무엇이든) 카메라를 끄고 사진을 버린다.
   useEffect(
     () => () => {
-      cameraRef.current.stop();
+      stopCamera();
       window.clearInterval(progressTimer.current);
       for (const hand of HANDS) {
         const shot = shotsRef.current[hand];
         if (shot) URL.revokeObjectURL(shot.url);
       }
     },
-    [],
+    [stopCamera],
   );
 
   // ───────────────────────────────── 화면
@@ -571,6 +616,8 @@ export function LotteFillme({ controller }: Props): JSX.Element {
             shots={shotUrls}
             count={count}
             flashKey={flashKey}
+            hint={handHintText(handHint, lang)}
+            diag={diagEnabled ? handDiag : null}
             onRetryCamera={() => {
               runRef.current += 1;
               void openCamera(runRef.current, captureHands);

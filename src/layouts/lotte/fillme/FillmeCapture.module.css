@@ -33,7 +33,7 @@
   font-size: 60px;
   font-weight: 700;
   line-height: 1;
-  color: #DA291C;
+  color: #da291c;
   text-align: center;
 }
 
@@ -62,7 +62,7 @@
 }
 
 .handActive {
-  background: #DA291C;
+  background: #da291c;
   color: #fff;
   font-weight: 700;
 }
@@ -89,7 +89,7 @@
   width: 490px;
   height: 570px;
   padding: 50px 65px 0;
-  border: 5px solid #F6E3E0;
+  border: 5px solid #f6e3e0;
   border-radius: 80px;
   background: #fff;
   display: flex;
@@ -103,7 +103,7 @@
   width: 215px;
   height: 215px;
   border-radius: 50%;
-  background: #F6E3E0;
+  background: #f6e3e0;
   display: grid;
   place-items: center;
 }
@@ -226,7 +226,7 @@
   width: 384px;
   height: 488px;
   box-sizing: border-box;
-  border: 6px dashed #DA291C;
+  border: 6px dashed #da291c;
   border-radius: 190px 190px 80px 80px;
   pointer-events: none;
 }
@@ -252,7 +252,7 @@
   font-weight: 500;
   line-height: 1.22;
   letter-spacing: 0.5px;
-  color: #DA291C;
+  color: #da291c;
   text-align: center;
   word-break: keep-all;
 }
@@ -377,6 +377,25 @@
   font-weight: 500;
   text-align: center;
   padding: 0 160px;
+}
+
+/* 손을 기다리는 동안의 보조 안내 — 미리보기 아래쪽 띠. 가이드 그림을 가리지 않게 낮게 둔다. */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  max-width: 960px;
+  margin: 0;
+  padding: 18px 40px;
+  border-radius: 999px;
+  background: rgba(29, 25, 23, 0.78);
+  color: #fff;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  word-break: keep-all;
 }
 
 .stateTitle {
