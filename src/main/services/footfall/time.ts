@@ -60,3 +60,15 @@ export function msUntilLocalTime(hour: number, minute: number, now: Date = new D
   if (next.getTime() <= now.getTime()) next.setDate(next.getDate() + 1);
   return next.getTime() - now.getTime();
 }
+
+/**
+ * Milliseconds until the next wall-clock `:minute` of any hour, always in the
+ * future. Same idea as {@link msUntilLocalTime}: recomputed from `now` on every
+ * reschedule, so a sleep or a clock correction cannot make it drift.
+ */
+export function msUntilNextMinuteOfHour(minute: number, now: Date = new Date()): number {
+  const next = new Date(now);
+  next.setMinutes(minute, 0, 0);
+  if (next.getTime() <= now.getTime()) next.setHours(next.getHours() + 1);
+  return next.getTime() - now.getTime();
+}

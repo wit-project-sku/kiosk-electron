@@ -1,5 +1,14 @@
 import type { ObjectDetector } from '@mediapipe/tasks-vision';
-import type { FootfallTuning } from '@shared/types/footfall';
+import type { FootfallLine, FootfallRotation, FootfallTuning } from '@shared/types/footfall';
+import {
+  MODEL_INPUT,
+  filterPeople,
+  mapZoomDetections,
+  mergeDetections,
+  zoomWindow,
+  type Rect,
+} from './farField';
+import { uprightSize } from './orientation';
 import type { Detection } from './types';
 
 /**
@@ -25,6 +34,13 @@ import type { Detection } from './types';
 /** Base path served by the appres:// protocol handler. */
 const RUNTIME_BASE = 'appres://mediapipe';
 const MODEL_FILE = 'efficientdet_lite0.tflite';
+const MAX_RESULTS = 20;
+/**
+ * Long edge of the full-frame canvas when the frame has to be turned first.
+ * Two model inputs' worth: enough that the graph's own downscale still has
+ * the pixels it would have had from the raw frame.
+ */
+const FULL_LONG_EDGE = 640;
 
 /**
  * One detector for the whole renderer, kept alive across suspends.
@@ -58,9 +74,10 @@ function loadDetector(tuning: FootfallTuning): Promise<ObjectDetector> {
       // Deliberately below the tracking threshold: weak boxes are what keep a
       // partially-occluded track alive (see ObjectTracker's double association).
       scoreThreshold: tuning.scoreThreshold,
-      // A kiosk walkway wide enough to hold more than this at 4 fps is a kiosk
-      // whose counting line is in the wrong place.
-      maxResults: 10,
+      // Per pass. With distant passers-by now in range a busy concourse can
+      // hold more than ten people, and a capped result list drops the weakest
+      // boxes first — which are exactly the far ones.
+      maxResults: MAX_RESULTS,
     });
   })().catch((error) => {
     // Clear the cache so a later resume retries instead of inheriting a rejected
@@ -83,7 +100,7 @@ async function loadWithCpuFallback(tuning: FootfallTuning): Promise<ObjectDetect
       runningMode: 'VIDEO',
       categoryAllowlist: ['person'],
       scoreThreshold: tuning.scoreThreshold,
-      maxResults: 10,
+      maxResults: MAX_RESULTS,
     }).catch((error) => {
       detectorPromise = null;
       throw error;
@@ -100,6 +117,8 @@ export class PersonDetector {
    * loop therefore carries its own monotonic clock.
    */
   private lastTimestamp = 0;
+  /** Working canvases for the turned full pass and the zoom pass; created lazily. */
+  private readonly canvases: { full?: CanvasRenderingContext2D | null; zoom?: CanvasRenderingContext2D | null } = {};
 
   async load(tuning: FootfallTuning): Promise<void> {
     this.detector = await loadWithCpuFallback(tuning);
@@ -121,10 +140,7 @@ export class PersonDetector {
   detect(video: HTMLVideoElement, tuning: FootfallTuning): Detection[] {
     if (!this.detector) return [];
 
-    const timestamp = Math.max(performance.now(), this.lastTimestamp + 1);
-    this.lastTimestamp = timestamp;
-
-    const result = this.detector.detectForVideo(video, timestamp);
+    const result = this.detector.detectForVideo(video, this.nextTimestamp());
     const frameArea = video.videoWidth * video.videoHeight;
     if (frameArea === 0) return [];
 
@@ -145,10 +161,145 @@ export class PersonDetector {
   }
 
   /**
+   * Footfall's detection: the full frame plus a zoomed pass around the counting
+   * line, merged. See `farField.ts` for why. The presence checks (AutoShot,
+   * SelfTest) keep using `detect()`. They look at someone standing at the
+   * kiosk, and the extra pass would buy them nothing.
+   *
+   * @param rotation Degrees clockwise that turn the raw frame upright
+   *   (`orientation.ts`). 0 on a 제주 kiosk whose Windows rotation is in
+   *   place. The model is trained on upright people, and the counting line
+   *   only means "walked past" in an upright frame.
+   * @returns Boxes in UPRIGHT frame pixels, with that frame's size. The tracker
+   *   and the line work in this space.
+   */
+  detectForCounting(
+    video: HTMLVideoElement,
+    rotation: FootfallRotation,
+    tuning: FootfallTuning,
+    line: FootfallLine,
+  ): { detections: Detection[]; width: number; height: number } {
+    const { width, height } = uprightSize(video.videoWidth, video.videoHeight, rotation);
+    if (!this.detector || width * height === 0) return { detections: [], width, height };
+
+    // ── Full frame ──
+    // Upright already: the video goes straight in, and the graph letterboxes it.
+    // Turned: drawn upright at FULL_LONG_EDGE first. The model reduces it to
+    // 320 anyway, so a larger canvas would only cost upload time.
+    let full: Detection[];
+    if (rotation === 0) {
+      full = toDetections(this.detector.detectForVideo(video, this.nextTimestamp()));
+    } else {
+      const scale = Math.min(1, FULL_LONG_EDGE / Math.max(width, height));
+      const canvas = this.drawUpright('full', video, rotation, { x: 0, y: 0, width, height }, scale);
+      full = canvas
+        ? toDetections(this.detector.detectForVideo(canvas, this.nextTimestamp())).map((d) =>
+            unscale(d, scale),
+          )
+        : [];
+    }
+
+    // ── Zoomed band around the line ──
+    let zoomed: Detection[] = [];
+    const rect = zoomWindow(line, width, height, tuning.zoomWidth);
+    if (rect) {
+      // At most the model's input size: anything larger is thrown away by its
+      // own resize after costing the upload.
+      const scale = Math.min(1, MODEL_INPUT / Math.max(rect.width, rect.height));
+      const canvas = this.drawUpright('zoom', video, rotation, rect, scale);
+      if (canvas) {
+        // Same VIDEO-mode graph, next timestamp. Its letterbox-and-resize treats
+        // the crop as one more frame. Nothing in the graph carries state between
+        // frames that a different image could confuse.
+        const result = this.detector.detectForVideo(canvas, this.nextTimestamp());
+        zoomed = mapZoomDetections(toDetections(result), rect, scale, width, height);
+      }
+    }
+
+    return {
+      detections: filterPeople(mergeDetections(full, zoomed), width * height, tuning.minBoxAreaRatio),
+      width,
+      height,
+    };
+  }
+
+  /**
+   * Draw `region` of the UPRIGHT frame into a reusable canvas at `scale`.
+   * A missing 2D context returns null, which only turns that pass off.
+   */
+  private drawUpright(
+    slot: 'full' | 'zoom',
+    video: HTMLVideoElement,
+    rotation: FootfallRotation,
+    region: Rect,
+    scale: number,
+  ): HTMLCanvasElement | null {
+    let ctx = this.canvases[slot];
+    if (ctx === undefined) {
+      ctx = document.createElement('canvas').getContext('2d');
+      this.canvases[slot] = ctx;
+    }
+    if (!ctx) return null;
+
+    const canvas = ctx.canvas;
+    const outW = Math.max(1, Math.round(region.width * scale));
+    const outH = Math.max(1, Math.round(region.height * scale));
+    if (canvas.width !== outW) canvas.width = outW;
+    if (canvas.height !== outH) canvas.height = outH;
+
+    if (rotation === 0) {
+      ctx.drawImage(video, region.x, region.y, region.width, region.height, 0, 0, outW, outH);
+      return canvas;
+    }
+
+    // Map upright coordinates onto the raw frame: scale and offset to the region,
+    // move to the upright frame's centre, turn, then draw the raw frame about
+    // its own centre. The canvas clips everything outside the region.
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const { width: uw, height: uh } = uprightSize(vw, vh, rotation);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, outW, outH);
+    ctx.scale(outW / region.width, outH / region.height);
+    ctx.translate(-region.x, -region.y);
+    ctx.translate(uw / 2, uh / 2);
+    ctx.rotate((rotation * Math.PI) / 180);
+    ctx.drawImage(video, -vw / 2, -vh / 2, vw, vh);
+    ctx.restore();
+    return canvas;
+  }
+
+  /** VIDEO mode needs strictly increasing timestamps, across both passes. */
+  private nextTimestamp(): number {
+    const timestamp = Math.max(performance.now(), this.lastTimestamp + 1);
+    this.lastTimestamp = timestamp;
+    return timestamp;
+  }
+
+  /**
    * Reset the frame clock. Called when the stream restarts — the next timestamp
    * still has to be monotonic, but the gap should not be attributed to motion.
    */
   resetClock(): void {
     this.lastTimestamp = performance.now();
   }
+}
+
+function toDetections(result: ReturnType<ObjectDetector['detectForVideo']>): Detection[] {
+  const detections: Detection[] = [];
+  for (const detection of result.detections) {
+    const box = detection.boundingBox;
+    if (!box) continue;
+    detections.push({
+      bbox: [box.originX, box.originY, box.width, box.height],
+      confidence: detection.categories[0]?.score ?? 0,
+    });
+  }
+  return detections;
+}
+
+function unscale(detection: Detection, scale: number): Detection {
+  const [x, y, w, h] = detection.bbox;
+  return { bbox: [x / scale, y / scale, w / scale, h / scale], confidence: detection.confidence };
 }

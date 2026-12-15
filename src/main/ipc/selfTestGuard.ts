@@ -54,6 +54,7 @@ export const SELF_TEST_BLOCKED_CHANNELS: ReadonlySet<string> = new Set([
   'update:checkNow',
   'update:installNow',
   'footfall:report',
+  'footfall:cameraClaim',
   'autoShot:run',
   'selfTest:cameraResult',
   'donations:submit',

@@ -42,7 +42,13 @@ import type {
 import type { CachedContent, SupportedLanguage } from '../types/kiosk';
 import type { CameraDeviceInfo, PhotoOption, PhotoWorkflowState } from '../types/photo';
 import type { SpotDiffRound } from '../types/spotDiff';
-import type { FootfallReport, FootfallRuntime, FootfallStats } from '../types/footfall';
+import type {
+  FootfallCameraClaim,
+  FootfallCameraStatus,
+  FootfallReport,
+  FootfallRuntime,
+  FootfallStats,
+} from '../types/footfall';
 import type { AutoShotPlan, AutoShotRunRequest, AutoShotRunResult } from '../types/autoShot';
 import type { SelfTestCameraOutcome, SelfTestCameraPlan } from '../types/selfTest';
 import type { OutfitCatalogue } from '../types/outfit';
@@ -356,9 +362,11 @@ export interface KioskBridge {
     /** Hand over a batch of line crossings plus the watch time behind them. */
     report(report: FootfallReport): Promise<Result<{ accepted: number }>>;
     /** Tell main whether a camera could actually be opened. */
-    status(status: { available: boolean; deviceId: string | null }): Promise<Result<null>>;
+    status(status: FootfallCameraStatus): Promise<Result<null>>;
     /** Diagnostic snapshot (today's totals, pending uploads). */
     getStats(): Promise<Result<FootfallStats>>;
+    /** A camera flow is opening (or has released) a camera — counting yields. See lib/cameraLease. */
+    claimCamera(claim: FootfallCameraClaim): Promise<Result<null>>;
   };
   /** Live paginated events list (from the witteria API, fetched per interaction). */
   eventsApi: {

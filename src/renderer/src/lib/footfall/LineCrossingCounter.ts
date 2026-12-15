@@ -23,17 +23,35 @@ export interface Crossing {
  * it. That trades a genuine second pass by the same person (rare, and they get
  * a new id once the track expires) for immunity to loitering (constant, and it
  * would otherwise dominate the data at a kiosk, which is a place people stand).
+ *
+ * ── Why "changed sides" and not "the last step crossed the line" ───────
+ * The first version counted a track only when the segment between its last
+ * two centroids straddled the line, on a frame where it was detected. That
+ * misses exactly the people who are hardest to see — distant ones, whose weak
+ * boxes drop out for a frame or two:
+ *   - missed ON the line: the track coasts across on its prediction, and the
+ *     step from the last prediction to the next real box no longer straddles;
+ *   - confirmed LATE: the third sighting (min hits) arrives after the line, so
+ *     the one step that did straddle happened while the track was too young.
+ * Now each track remembers which side it was first SEEN on, and is counted the
+ * first time a real detection puts it clearly on the other side. Predictions
+ * never count (only observed positions are judged), and a hysteresis band
+ * around the line keeps someone standing on it from being assigned a side by
+ * box jitter.
  */
 export class LineCrossingCounter {
   private readonly countedIds = new Set<number>();
+  /** Side of the line each live track was first observed on: -1 before, 1 after. */
+  private readonly originSide = new Map<number, -1 | 1>();
 
   /** Forget counted ids. Pairs with ObjectTracker.reset() — same reason. */
   reset(): void {
     this.countedIds.clear();
+    this.originSide.clear();
   }
 
   /**
-   * Test every track's last step against the line.
+   * Judge every observed track against the line.
    *
    * @param minHits Detections a track needs before it may be counted. A person
    *   is a thing that has been seen several times in a row; one flickering box
@@ -48,38 +66,42 @@ export class LineCrossingCounter {
   ): Crossing[] {
     const crossings: Crossing[] = [];
     const vertical = line.orientation === 'vertical';
-
-    // The line as a segment spanning the frame, in camera pixels.
     const linePosition = vertical ? line.position * frameWidth : line.position * frameHeight;
-    const lineA = vertical ? { x: linePosition, y: 0 } : { x: 0, y: linePosition };
-    const lineB = vertical
-      ? { x: linePosition, y: frameHeight }
-      : { x: frameWidth, y: linePosition };
 
     for (const track of tracks) {
       if (this.countedIds.has(track.id)) continue;
-      if (track.hits < minHits) continue;
-      if (track.path.length < 2) continue;
-      // A coasting track has no evidence behind its movement; let it come back
-      // into view and cross for real rather than counting a prediction.
+      // A coasting track has no evidence behind its position; wait for the next
+      // real detection rather than judging a prediction.
       if (track.missedFrames > 0) continue;
 
-      const previous = track.path[track.path.length - 2]!;
-      const current = track.centroid;
-      if (!segmentsIntersect(lineA, lineB, previous, current)) continue;
+      const [, , w, h] = track.bbox;
+      const offset = (vertical ? track.centroid.x : track.centroid.y) - linePosition;
+      // A tenth of the box along the crossing axis: wide enough that a person
+      // standing on the line is not given a side by jitter, narrow enough that
+      // a small distant box still leaves the band within a step or two.
+      const band = Math.max(2, 0.1 * (vertical ? w : h));
+      const side = offset > band ? 1 : offset < -band ? -1 : 0;
+      if (side === 0) continue;
+
+      const origin = this.originSide.get(track.id);
+      if (origin === undefined) {
+        this.originSide.set(track.id, side);
+        continue;
+      }
+      if (side === origin || track.hits < minHits) continue;
 
       // Direction along the axis the line cuts: rightwards past a vertical line,
       // downwards past a horizontal one.
-      const direction: FootfallDirection = vertical
-        ? current.x > previous.x
-          ? 'in'
-          : 'out'
-        : current.y > previous.y
-          ? 'in'
-          : 'out';
-
+      const direction: FootfallDirection = origin === -1 ? 'in' : 'out';
       this.countedIds.add(track.id);
+      this.originSide.delete(track.id);
       crossings.push({ trackId: track.id, direction });
+    }
+
+    // Origins of tracks the tracker has dropped can never be used again.
+    if (this.originSide.size > tracks.length) {
+      const live = new Set(tracks.map((t) => t.id));
+      for (const id of this.originSide.keys()) if (!live.has(id)) this.originSide.delete(id);
     }
 
     // The set would otherwise grow for the lifetime of the process. Ids are
@@ -93,17 +115,4 @@ export class LineCrossingCounter {
 
     return crossings;
   }
-}
-
-interface Point {
-  x: number;
-  y: number;
-}
-
-/** Standard counter-clockwise orientation test for segment intersection. */
-function segmentsIntersect(a: Point, b: Point, c: Point, d: Point): boolean {
-  const ccw = (p1: Point, p2: Point, p3: Point): boolean =>
-    (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
-
-  return ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
 }
