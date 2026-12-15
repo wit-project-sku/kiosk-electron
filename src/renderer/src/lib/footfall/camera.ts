@@ -26,8 +26,24 @@ export interface VideoInput {
   label: string;
 }
 
+/**
+ * Software cameras: the output of another program, not a sensor. Elgato Camera
+ * Hub installs "EƖgato Virtual Camera" (spelled with a look-alike letter, so
+ * it never matches "elgato"). When Camera Hub is not feeding it, it shows a
+ * still placeholder picture. Counting on it gave the office kiosk a day of
+ * zeros: nothing moved, so nothing was ever seen. OBS, Snap Camera, NVIDIA
+ * Broadcast and the like are the same kind of device.
+ */
+const VIRTUAL_CAMERA_PATTERN =
+  /virtual|\bobs\b|snap camera|manycam|xsplit|nvidia broadcast|camo\b|droidcam|iriun/i;
+
+export const isVirtualCamera = (label: string): boolean => VIRTUAL_CAMERA_PATTERN.test(label);
+
 export const isElgato = (label: string): boolean =>
-  PREFERRED_CAMERA_PATTERN.test(label) && !isReservedCamera(label);
+  PREFERRED_CAMERA_PATTERN.test(label) && !isReservedCamera(label) && !isVirtualCamera(label);
+
+/** Never a counting camera: owned by another feature, or not a sensor at all. */
+const unusable = (label: string): boolean => isReservedCamera(label) || isVirtualCamera(label);
 
 /**
  * Devices to try, in order.
@@ -54,13 +70,14 @@ export function cameraCandidates(
   const labelled = open.some((d) => d.label.trim().length > 0);
   if (!labelled) return hintFirst(open.map((d) => d.deviceId));
 
-  return hintFirst(open.filter((d) => !isReservedCamera(d.label)).map((d) => d.deviceId));
+  return hintFirst(open.filter((d) => !unusable(d.label)).map((d) => d.deviceId));
 }
 
 /**
  * What the opened track turned out to be.
  *  · 'reject': ZED or Arducam (by track label, or by stereo frame shape when
- *    the label is empty). Close it and never try that device again.
+ *    the label is empty), or a virtual camera. Close it and never try that
+ *    device again.
  *  · 'elgato': keep it.
  *  · 'other': a usable webcam that is not the Elgato. Keep it only if no
  *    Elgato is present.
@@ -70,6 +87,6 @@ export function judgeOpenedCamera(
   width: number,
   height: number,
 ): 'elgato' | 'other' | 'reject' {
-  if (isReservedCamera(label) || looksLikeStereoPair(width, height)) return 'reject';
+  if (unusable(label) || looksLikeStereoPair(width, height)) return 'reject';
   return isElgato(label) ? 'elgato' : 'other';
 }

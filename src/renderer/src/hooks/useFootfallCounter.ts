@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import type { FootfallCrossing, FootfallRuntime, FootfallTuning } from '@shared/types/footfall';
+import type {
+  FootfallCrossing,
+  FootfallDiagnostics,
+  FootfallRotation,
+  FootfallRuntime,
+  FootfallTuning,
+} from '@shared/types/footfall';
 import { FOOTFALL_REPORT_INTERVAL_MS } from '@shared/config/footfall';
 import { isOk } from '@shared/types/result';
 import { isCameraClaimed, onCameraClaimChanged } from '@renderer/lib/cameraLease';
@@ -12,7 +18,12 @@ import {
 import { LineCrossingCounter } from '@renderer/lib/footfall/LineCrossingCounter';
 import { MotionGate } from '@renderer/lib/footfall/MotionGate';
 import { ObjectTracker } from '@renderer/lib/footfall/ObjectTracker';
-import { frameRotation, tuningForFrame, uprightSize } from '@renderer/lib/footfall/orientation';
+import {
+  OrientationProbe,
+  rotationCandidates,
+  tuningForFrame,
+  uprightSize,
+} from '@renderer/lib/footfall/orientation';
 import { PersonDetector } from '@renderer/lib/footfall/PersonDetector';
 
 /**
@@ -40,7 +51,12 @@ import { PersonDetector } from '@renderer/lib/footfall/PersonDetector';
  * portrait frame. This used to ask for 640×480, a landscape shape, and
  * Chromium met that by cropping the portrait frame to a band across its middle.
  * The counter was watching a strip of the walkway. The frame is turned in the
- * app only if the Windows rotation has been lost (orientation.ts).
+ * app only where the frame shows people need it: a landscape frame where a
+ * rotated camera was expected is tried both ways (orientation.ts).
+ *
+ * ── It explains itself ─────────────────────────────────────────────────
+ * Once a minute it sends main a summary (camera, frames, movement, people seen,
+ * tracks, crossings, errors) that lands in the kiosk log as "Footfall minute".
  *
  * ── It is a guest on this machine ──────────────────────────────────────
  * It runs the detector a few times a second, not at frame rate, and skips it
@@ -135,25 +151,86 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
     let retryIndex = 0;
 
     const detector = new PersonDetector();
-    const tracker = new ObjectTracker();
-    const counter = new LineCrossingCounter();
     const motion = new MotionGate();
 
     // Replaced once the camera is open and the frame's shape is known.
-    let tuning: FootfallTuning = runtime.tuning;
-    let warmupLeft = tuning.warmupFrames;
-    let fps = tuning.targetFps;
+    const state: CountingState = {
+      pipelines: [],
+      probe: new OrientationProbe([0]),
+      tuning: runtime.tuning,
+      warmupLeft: runtime.tuning.warmupFrames,
+      fps: runtime.tuning.targetFps,
+      diag: newDiagPeriod('', 0, 0),
+    };
     let lastTickAt = 0;
+    let deviceId = '';
 
-    const flushReport = (): void => {
+    const takeDiagnostics = (force: boolean): FootfallDiagnostics | undefined => {
+      const period = state.diag;
+      const elapsed = performance.now() - period.startedAt;
+      if (!force && elapsed < DIAG_INTERVAL_MS) return undefined;
+      // A shutdown seconds after a start has nothing worth a log line.
+      if (force && period.frames === 0 && period.errors === 0) return undefined;
+      const decided = state.probe.decided();
+      const diag: FootfallDiagnostics = {
+        seconds: Math.round(elapsed / 1000),
+        label: period.label,
+        width: period.width,
+        height: period.height,
+        fps: state.fps,
+        frames: period.frames,
+        motionFrames: period.motionFrames,
+        rotation: decided,
+        ...(decided === null ? { probe: state.probe.evidence() } : {}),
+        perRotation: state.pipelines.map((p) => ({
+          rotation: p.rotation,
+          personFrames: p.stats.personFrames,
+          maxPeople: p.stats.maxPeople,
+          bestScore: p.stats.bestScore,
+          confirmedTracks: p.stats.confirmed.size,
+          crossings: p.stats.crossings,
+        })),
+        errors: period.errors,
+        ...(period.lastError ? { lastError: period.lastError } : {}),
+      };
+      state.diag = newDiagPeriod(period.label, period.width, period.height);
+      for (const p of state.pipelines) p.stats = newRotationStats();
+      return diag;
+    };
+
+    const flushReport = (force = false): void => {
       const crossings = bufferRef.current;
       const activeMs = activeMsRef.current;
-      if (crossings.length === 0 && activeMs === 0) return;
+      const diag = takeDiagnostics(force);
+      if (crossings.length === 0 && activeMs === 0 && !diag) return;
       bufferRef.current = [];
       activeMsRef.current = 0;
       // Fire and forget. A failed report is a handful of counts, and blocking
       // the loop on IPC would be a far worse trade than losing them.
-      void window.api.footfall.report({ crossings, activeMs });
+      void window.api.footfall.report({ crossings, activeMs, ...(diag ? { diag } : {}) });
+    };
+
+    /** The probe has picked a turn: keep its crossings, drop the other pipelines. */
+    const settle = (rotation: FootfallRotation, remember: boolean): void => {
+      const winner = state.pipelines.find((p) => p.rotation === rotation);
+      if (!winner) return;
+      bufferRef.current.push(...winner.pending);
+      for (const p of state.pipelines) p.pending = [];
+      if (!remember) return;
+      state.pipelines = [winner];
+      state.tuning = winner.tuning;
+      state.fps = Math.min(state.fps, winner.tuning.targetFps);
+      decidedRotations.set(rotationKey(deviceId, state.diag.width, state.diag.height), rotation);
+      const upright = uprightSize(state.diag.width, state.diag.height, rotation);
+      // Main logs the new turn as "Footfall camera opened … rotation".
+      void window.api.footfall.status({
+        available: true,
+        deviceId,
+        label: state.diag.label,
+        width: upright.width,
+        height: upright.height,
+        rotation,
+      });
     };
 
     /** Stop everything and give the camera back, synchronously. */
@@ -163,7 +240,13 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
       if (loopTimer) clearTimeout(loopTimer);
       if (reportTimer) clearInterval(reportTimer);
       if (retryTimer) clearTimeout(retryTimer);
-      flushReport();
+      // Stopped mid-probe (a photo flow began): keep the crossings of whichever
+      // turn is ahead, if one clearly is. A tie keeps nothing rather than guess.
+      if (state.probe.decided() === null) {
+        const leader = state.probe.leader();
+        if (leader !== null) settle(leader, false);
+      }
+      flushReport(true);
       // Releasing the device is the whole contract with the photo pipeline:
       // stopping the tracks is what actually hands the camera back, and it has
       // to happen here, synchronously, not on some later frame.
@@ -181,37 +264,28 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
       lastTickAt = started;
 
       try {
-        processFrame(videoElement, {
-          detector,
-          tracker,
-          counter,
-          motion,
-          runtime,
-          tuning,
-          skipWarmup: () => {
-            if (warmupLeft <= 0) return false;
-            warmupLeft -= 1;
-            return true;
-          },
-          onCrossing: (direction) => {
-            bufferRef.current.push({ direction, at: new Date().toISOString() });
-          },
+        processFrame(videoElement, detector, motion, runtime, state, settle, (crossing) => {
+          bufferRef.current.push(crossing);
         });
-      } catch {
+      } catch (error) {
         // A single bad frame (a stream that died between the readyState check
-        // and the detect call) must not kill the loop.
+        // and the detect call) must not kill the loop. Counted and logged in the
+        // minute summary: a detector failing on EVERY frame looked exactly like
+        // an empty walkway until it was.
+        state.diag.errors += 1;
+        state.diag.lastError = String(error instanceof Error ? error.message : error).slice(0, 200);
       }
 
       const elapsed = performance.now() - started;
-      if (elapsed > SLOW_FRAME_MS && fps > MIN_FPS) {
-        fps = Math.max(MIN_FPS, fps / 2);
-      } else if (elapsed < FAST_FRAME_MS && fps < tuning.targetFps) {
+      if (elapsed > SLOW_FRAME_MS && state.fps > MIN_FPS) {
+        state.fps = Math.max(MIN_FPS, state.fps / 2);
+      } else if (elapsed < FAST_FRAME_MS && state.fps < state.tuning.targetFps) {
         // Climb back gently rather than in one jump, so a machine hovering at
         // the threshold does not oscillate between full rate and half rate.
-        fps = Math.min(tuning.targetFps, fps * 1.25);
+        state.fps = Math.min(state.tuning.targetFps, state.fps * 1.25);
       }
 
-      loopTimer = setTimeout(tick, Math.max(0, 1000 / fps - elapsed));
+      loopTimer = setTimeout(tick, Math.max(0, 1000 / state.fps - elapsed));
     };
 
     const startCamera = async (): Promise<void> => {
@@ -236,40 +310,57 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
         await detector.load(runtime.tuning);
         if (cancelled) return;
 
-        // Now the frame's real shape is known: upright portrait on a 제주
-        // kiosk, and a portrait frame needs a faster loop (orientation.ts).
+        // Now the frame's real shape is known. Upright portrait on a 제주 kiosk
+        // needs a faster loop; a landscape frame where a rotated camera was
+        // expected is ambiguous, and both turns are tried (orientation.ts).
         const rawW = videoElement.videoWidth;
         const rawH = videoElement.videoHeight;
-        const rotation = frameRotation(rawW, rawH, runtime.orientation);
-        const upright = uprightSize(rawW, rawH, rotation);
-        tuning = tuningForFrame(runtime.tuning, upright.width, upright.height);
-        warmupLeft = tuning.warmupFrames;
-        fps = tuning.targetFps;
-        if (rotation !== 0 && runtime.orientation.driver !== null) {
-          console.warn(
-            '[footfall] camera frame is landscape but Windows should rotate this camera; turning it in the app',
-            { rawW, rawH, rotation },
-          );
-        }
+        deviceId = opened.deviceId;
+        const remembered = decidedRotations.get(rotationKey(deviceId, rawW, rawH));
+        const candidates =
+          remembered !== undefined
+            ? [remembered]
+            : rotationCandidates(rawW, rawH, runtime.orientation);
+        state.probe = new OrientationProbe(candidates);
+        state.pipelines = candidates.map((rotation) => {
+          const upright = uprightSize(rawW, rawH, rotation);
+          return {
+            rotation,
+            tuning: tuningForFrame(runtime.tuning, upright.width, upright.height),
+            tracker: new ObjectTracker(),
+            counter: new LineCrossingCounter(),
+            pending: [],
+            stats: newRotationStats(),
+          };
+        });
+        // While probing, run at the faster of the candidates' rates.
+        state.tuning = state.pipelines.reduce((a, p) =>
+          p.tuning.targetFps > a.tuning.targetFps ? p : a,
+        ).tuning;
+        state.warmupLeft = state.tuning.warmupFrames;
+        state.fps = state.tuning.targetFps;
+        state.diag = newDiagPeriod(opened.label, rawW, rawH);
+        // More than one candidate: the minute summary shows "rotation: deciding"
+        // and the probe's points until one turn wins.
 
         detector.resetClock();
         motion.reset();
-        tracker.reset();
-        counter.reset();
 
+        const first = candidates[0]!;
+        const upright = uprightSize(rawW, rawH, first);
         void window.api.footfall.status({
           available: true,
           deviceId: opened.deviceId,
           label: opened.label,
           width: upright.width,
           height: upright.height,
-          rotation,
+          rotation: first,
         });
         retryIndex = 0;
         setStatus('counting');
         lastTickAt = 0;
         tick();
-        reportTimer = setInterval(flushReport, FOOTFALL_REPORT_INTERVAL_MS);
+        reportTimer = setInterval(() => flushReport(), FOOTFALL_REPORT_INTERVAL_MS);
       } catch {
         // The camera may well have opened and the MODEL have been what failed.
         // Letting that stream live would mean the next retry opens a second one
@@ -391,44 +482,139 @@ async function openCountingCamera(
   return null;
 }
 
-interface FrameContext {
-  detector: PersonDetector;
+/** One candidate turn of the frame, with its own tracker and counter. */
+interface Pipeline {
+  rotation: FootfallRotation;
+  /** The runtime's tuning adjusted for this turn's upright shape (orientation.ts). */
+  tuning: FootfallTuning;
   tracker: ObjectTracker;
   counter: LineCrossingCounter;
-  motion: MotionGate;
-  runtime: FootfallRuntime;
-  /** The runtime's tuning adjusted for this frame's shape (orientation.ts). */
-  tuning: FootfallTuning;
-  skipWarmup: () => boolean;
-  onCrossing: (direction: FootfallCrossing['direction']) => void;
+  /** Crossings held back while the probe has not picked a turn. */
+  pending: FootfallCrossing[];
+  stats: RotationStats;
 }
 
+interface RotationStats {
+  personFrames: number;
+  maxPeople: number;
+  bestScore: number;
+  confirmed: Set<number>;
+  crossings: number;
+}
+
+interface DiagPeriod {
+  startedAt: number;
+  label: string;
+  width: number;
+  height: number;
+  frames: number;
+  motionFrames: number;
+  errors: number;
+  lastError?: string;
+}
+
+interface CountingState {
+  pipelines: Pipeline[];
+  probe: OrientationProbe;
+  /** Loop-level tuning: rate and warm-up. */
+  tuning: FootfallTuning;
+  warmupLeft: number;
+  fps: number;
+  diag: DiagPeriod;
+}
+
+/** How often the pipeline's own summary goes to the kiosk log. */
+const DIAG_INTERVAL_MS = 60_000;
+/** Crossings one undecided turn may hold back. A probe never runs this long. */
+const MAX_PENDING = 500;
+
+/**
+ * Turns already decided this session, by camera and raw frame size. A photo
+ * flow stops and restarts the counter many times a day; the probe runs once.
+ */
+const decidedRotations = new Map<string, FootfallRotation>();
+const rotationKey = (deviceId: string, w: number, h: number): string => `${deviceId}:${w}x${h}`;
+
+const newRotationStats = (): RotationStats => ({
+  personFrames: 0,
+  maxPeople: 0,
+  bestScore: 0,
+  confirmed: new Set(),
+  crossings: 0,
+});
+
+const newDiagPeriod = (label: string, width: number, height: number): DiagPeriod => ({
+  startedAt: performance.now(),
+  label,
+  width,
+  height,
+  frames: 0,
+  motionFrames: 0,
+  errors: 0,
+});
+
 /** One pass of the pipeline. Extracted so the loop above stays readable. */
-function processFrame(video: HTMLVideoElement | null, context: FrameContext): void {
-  const { detector, tracker, counter, motion, runtime, tuning, skipWarmup, onCrossing } = context;
+function processFrame(
+  video: HTMLVideoElement | null,
+  detector: PersonDetector,
+  motion: MotionGate,
+  runtime: FootfallRuntime,
+  state: CountingState,
+  settle: (rotation: FootfallRotation, remember: boolean) => void,
+  emit: (crossing: FootfallCrossing) => void,
+): void {
   if (!video || video.readyState < 2 || video.videoWidth === 0) return;
   if (!detector.isLoaded()) return;
+  state.diag.frames += 1;
 
   // Exposure is still settling; the detector hallucinates on the noise.
-  if (skipWarmup()) return;
+  if (state.warmupLeft > 0) {
+    state.warmupLeft -= 1;
+    return;
+  }
 
   // Nothing moved — the previous answer is still the right answer.
   if (!motion.shouldDetect(video)) return;
+  state.diag.motionFrames += 1;
 
-  // Per frame, not once: cheap, and it holds if the device's mode changes.
-  const rotation = frameRotation(video.videoWidth, video.videoHeight, runtime.orientation);
-  const { detections, width, height } = detector.detectForCounting(
-    video,
-    rotation,
-    tuning,
-    runtime.line,
-  );
-  const tracks = tracker.update(detections, {
-    matchThreshold: tuning.matchThreshold,
-    trackScoreThreshold: tuning.trackScoreThreshold,
-    maxAge: tuning.maxTrackAge,
-  });
+  const decided = state.probe.decided();
+  for (const pipeline of state.pipelines) {
+    const { tuning } = pipeline;
+    const { detections, width, height } = detector.detectForCounting(
+      video,
+      pipeline.rotation,
+      tuning,
+      runtime.line,
+    );
 
-  const crossings = counter.check(tracks, runtime.line, width, height, tuning.minTrackHits);
-  for (const crossing of crossings) onCrossing(crossing.direction);
+    const stats = pipeline.stats;
+    let best = 0;
+    for (const d of detections) best = Math.max(best, d.confidence);
+    if (detections.length > 0) stats.personFrames += 1;
+    stats.maxPeople = Math.max(stats.maxPeople, detections.length);
+    stats.bestScore = Math.max(stats.bestScore, best);
+    if (decided === null) state.probe.record(pipeline.rotation, best, tuning.trackScoreThreshold);
+
+    const tracks = pipeline.tracker.update(detections, {
+      matchThreshold: tuning.matchThreshold,
+      trackScoreThreshold: tuning.trackScoreThreshold,
+      maxAge: tuning.maxTrackAge,
+    });
+    for (const track of tracks) {
+      if (track.hits >= tuning.minTrackHits && track.missedFrames === 0) stats.confirmed.add(track.id);
+    }
+
+    const crossings = pipeline.counter.check(tracks, runtime.line, width, height, tuning.minTrackHits);
+    for (const crossing of crossings) {
+      stats.crossings += 1;
+      const entry: FootfallCrossing = { direction: crossing.direction, at: new Date().toISOString() };
+      if (decided !== null) emit(entry);
+      else if (pipeline.pending.length < MAX_PENDING) pipeline.pending.push(entry);
+    }
+  }
+
+  if (decided === null) {
+    const now = state.probe.decided();
+    if (now !== null) settle(now, true);
+  }
 }
