@@ -1,8 +1,8 @@
 /**
  * 롯데 home (W012~W014) — Figma A-01 (화면정의서 2026-11-13; W012 8746:1402 · W013 8746:1585 ·
  * W014 8746:1754). 롯데시네마-led: 3 cards (뭐하지 = 영화 전후 코스 · 위드마켓 · 이벤트), 4 tiles
- * (롯데시네마 · 영화 나눔 · 뭐먹지 · 뭐사지), 3 cards (여기는 롯데 · 안녕 · 오늘의 사연), the building
- * art with one 건물 단추 per building (→ 건물 안내), and the bottom actions.
+ * (롯데시네마 · 영화 나눔 · 뭐먹지 · 뭐사지), 3 cards (여기는 롯데 · 안녕 · 오늘의 사연), one 건물 단추
+ * per building (→ 건물 안내; 청량리 · 홍대 have none — site.trailerFoot), and the bottom actions.
  *
  * ♿ (배리어프리) re-lays the page low for a seated visitor — the 제주 home's low-reach shape
  * (mode bar · 573 promo · everything touchable re-stacked lower), in 롯데 colours. The 4 tiles
@@ -172,9 +172,7 @@ const TILES_LOW: typeof TILES = [
   ...MID_CARDS.map((c) => ({ screen: c.screen, label: c.label, icon: c.icon, plate: 'tilePlateCard' as const })),
 ];
 
-/** 건물 단추 lefts (A-01 W012, y3194). A single-building site centres its one button
- *  at site.buildingBtnTop (W013 · W014 3098: 청량리 · 건대스타시티 GUI, 2026-12-01 — the 113-tall
- *  pill 390 under its art's top; 3200 if unset). */
+/** 건물 단추 lefts (A-01 W012, y3194). */
 const BUILDING_X = [306, 805, 1193, 1533];
 /**
  * Other languages place the same four 건물 단추 by their CENTRES — Korean's left + half its
@@ -197,9 +195,6 @@ const BUILDING_SUB: Copy = { ko: '건물 안내', en: 'Building guide', ja: '館
 const SEARCH_ROW_BOTTOM_LOW = 1978;
 /** ♿: 건물 단추 tops — the art drops 24 (2663 → 2687), the buttons with it. */
 const BUILDING_TOP_LOW = 3218;
-const BUILDING_TOP_SINGLE = 3200;
-/** ♿: a department store's art sits flush with the low panel's bottom (2708 → 2792), its pill with it. */
-const ART_DROP_LOW = 84;
 const FILLME_LABEL: Copy = {
   ko: '스마트 헬스케어',
   en: 'Smart Healthcare',
@@ -223,8 +218,6 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   const openBuilding = useLotteNav((s) => s.openBuilding);
   /** `base` always, plus `alt` while ♿ is on. */
   const low = (base?: string, alt?: string): string => `${base ?? ''} ${lowReach ? alt ?? '' : ''}`;
-  /** A department store (W013 · W014): one building, drawn as the frames' art over the panel's foot. */
-  const storeArt = site.buildings.length === 1;
   const promo = useRotatingBanner(lotteIconUrl('banner-page'));
   const tiles = lowReach ? TILES_LOW : TILES;
   /** 홈-W011 (8869:21862): buildings as a third tile row instead of the art. */
@@ -477,7 +470,12 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         ))}
       </div>
 
-      {buildingTiles ? (
+      {/* 청량리 · 홍대: the foot waits for its 영화 예고편 — a placeholder until the video comes. */}
+      {site.trailerFoot ? (
+        <div className={low(styles.trailerSlot, styles.trailerSlotLow)} aria-hidden="true">
+          영화 예고편 자리
+        </div>
+      ) : buildingTiles ? (
         <div className={low(styles.buildingGrid, styles.buildingGridLow)} ref={buildingGridRef}>
           {site.buildings.map((b, i) => {
             const t = buildingTiles[i];
@@ -510,50 +508,32 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           })}
         </div>
       ) : site.art && lotteIconUrl(site.art) ? (
-        <>
-          <img
-            src={lotteIconUrl(site.art)}
-            alt=""
-            className={`${low(styles.skyline, styles.skylineLow)} ${
-              site.artPhoto
-                ? low(styles.skylinePhoto, styles.skylinePhotoLow)
-                : storeArt
-                  ? low(styles.skylineStore, styles.skylineStoreLow)
-                  : ''
-            }`}
-            style={site.artPosition ? { objectFit: 'cover', objectPosition: site.artPosition } : undefined}
-            draggable={false}
-          />
-          {/* 홍대입구: the panel's white fading over the picture's top (.skylineFade). */}
-          {site.artPhoto && <div className={low(styles.skylineFade, styles.skylineFadeLow)} />}
-        </>
+        <img
+          src={lotteIconUrl(site.art)}
+          alt=""
+          className={low(styles.skyline, styles.skylineLow)}
+          draggable={false}
+        />
       ) : (
         <div className={`${styles.skyline} ${styles.skylineHold} ${lowReach ? styles.skylineLow : ''}`}>
           {site.buildings[0]} 건물 그림 자리
         </div>
       )}
       <div ref={buildingsRef}>
-      {!buildingTiles && site.buildings.map((b, i) => {
-        const single = site.buildings.length === 1;
-        const pos: CSSProperties = single
+      {!buildingTiles && !site.trailerFoot && site.buildings.map((b, i) => {
+        const pos: CSSProperties = wide
           ? {
-              left: '50%',
-              top: (site.buildingBtnTop ?? BUILDING_TOP_SINGLE) + (lowReach ? ART_DROP_LOW : 0),
+              left: BUILDING_CX[i] ?? BUILDING_X[i],
+              maxWidth: buildingMaxWidth(i),
               transform: 'translateX(-50%)',
+              ...(lowReach ? { top: BUILDING_TOP_LOW } : {}),
             }
-          : wide
-            ? {
-                left: BUILDING_CX[i] ?? BUILDING_X[i],
-                maxWidth: buildingMaxWidth(i),
-                transform: 'translateX(-50%)',
-                ...(lowReach ? { top: BUILDING_TOP_LOW } : {}),
-              }
-            : { left: BUILDING_X[i], ...(lowReach ? { top: BUILDING_TOP_LOW } : {}) };
+          : { left: BUILDING_X[i], ...(lowReach ? { top: BUILDING_TOP_LOW } : {}) };
         return (
           <button
             key={b}
             type="button"
-            className={`${styles.buildingBtn} ${single ? styles.buildingBtnLarge : ''}`}
+            className={styles.buildingBtn}
             style={pos}
             onClick={() => {
               openBuilding(guideIndexFor(controller.kioskId, b));
