@@ -147,6 +147,18 @@
   -webkit-tap-highlight-color: transparent;
 }
 .floorOn { background: #DC3124; color: #fff; }
+/* The kiosk's own floor: a dot over the number's top right (white on the red chip). */
+.floorHere { position: relative; }
+.floorHereDot {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #DC3124;
+}
+.floorOn .floorHereDot { background: #fff; }
 /* A name longer than a floor number (롯데월드's MAGIC in other languages) in the same chip. */
 .floorLong { font-size: 28px; letter-spacing: -1px; }
 
@@ -341,6 +353,42 @@
 .cellShape { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .cellShape path { fill: #DC3124; stroke: #fff; stroke-width: 0.9; }
 .labelPicked { color: #fff; font-weight: 700; }
+/* 현위치 — the 제주 시설안내's pin and ground ring, held still. Its tip is the spot. */
+.here {
+  position: absolute;
+  width: 54px;
+  height: 80px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+.hereIcon { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hereRing {
+  position: absolute;
+  left: 10.2%;
+  top: 83.8%;
+  width: 79.2%;
+  height: 15.8%;
+  box-sizing: border-box;
+  border: 2px solid #f00;
+  border-top-width: 1px;
+  border-bottom-width: 3px;
+  border-radius: 50%;
+}
+.hereLabel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 12px;
+  border-radius: 20px;
+  background: #fff;
+  color: #f00;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
 .locationPin {
   position: absolute;
   width: 72px;

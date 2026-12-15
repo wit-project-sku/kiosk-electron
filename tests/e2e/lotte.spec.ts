@@ -219,11 +219,17 @@ test('a department store lists its own shops and its own facilities', async () =
     await shot(main, 'w012-intro');
     await home(main);
     await main.getByRole('button', { name: '화장실' }).click();
-    // 화장실 is the 층별안내 under its own header (the plans come from /api/lotte/floor-guide,
-    // which the fixtures do not record — so the screen says they are on the way).
+    // 화장실 is the 층별안내 under its own header. The fixture carries 청량리 1F·7F and the
+    // kiosk's 현위치 (V255: 7F, by the cinema entrance) — the plan opens on 7F, not 1F, with the pin.
     await expect(main.getByRole('heading', { name: '화장실' })).toBeVisible();
-    await expect(main.getByText('층별 안내도를 준비 중입니다', { exact: true })).toBeVisible();
+    await expect(main.getByRole('button', { name: '7F 현위치' })).toBeVisible();
+    await expect(main.getByText('청량리점 7F · 현위치', { exact: true })).toBeVisible();
+    await expect(main.getByText('현위치', { exact: true })).toBeVisible();
     await shot(main, 'w012-restroom');
+    // Another floor: no pin, the badge loses its 현위치.
+    await main.getByRole('button', { name: '1F', exact: true }).click();
+    await expect(main.getByText('청량리점 1F', { exact: true }).first()).toBeVisible();
+    await expect(main.getByText('현위치', { exact: true })).toHaveCount(0);
     await home(main);
     await main.getByText("'롯데' 뭐사지", { exact: true }).click();
     // 청량리's own catalogue, not 월드몰's.

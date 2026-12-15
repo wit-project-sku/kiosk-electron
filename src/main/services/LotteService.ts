@@ -5,6 +5,7 @@ import type {
   LotteBuildingHotspots,
   LotteFloorBuilding,
   LotteFloorGuide,
+  LotteFloorHere,
   LotteFloorLabel,
   LotteFloorMap,
   LotteFloorPin,
@@ -182,7 +183,17 @@ function normalizeGuide(raw: unknown): LotteFloorGuide | null {
   const floors = Array.isArray(r['floors'])
     ? r['floors'].map(normalizeFloor).filter((f): f is LotteFloorMap => f !== null)
     : [];
-  return { building, floors };
+  return { building, floors, here: normalizeHere(r['here']) };
+}
+
+/** here {floor, x, y} → the 현위치; a pin needs both ratios inside the plan. */
+function normalizeHere(raw: unknown): LotteFloorHere | null {
+  const r = rec(raw);
+  if (!r || !str(r['floor'])) return null;
+  const x = numOrNull(r['x']);
+  const y = numOrNull(r['y']);
+  const pinned = x !== null && y !== null && x >= 0 && x <= 1 && y >= 0 && y <= 1;
+  return { floor: str(r['floor']), x: pinned ? x : null, y: pinned ? y : null };
 }
 
 /**

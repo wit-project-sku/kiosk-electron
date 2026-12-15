@@ -131,10 +131,22 @@ export interface LotteFloorMap {
   pins: LotteFloorPin[];
 }
 
+/** Where this kiosk stands — on its own building only (V255). */
+export interface LotteFloorHere {
+  /** The floor it is on, as floors[].floor spells it — the 층별안내 opens here. */
+  floor: string;
+  /** The 현위치 pin on that floor's plan (0–1 ratios). Null while the spot is undecided or the
+   *  floor has no plan — then only the floor is marked. */
+  x: number | null;
+  y: number | null;
+}
+
 export interface LotteFloorGuide {
   building: LotteFloorBuilding;
   /** Bottom floor first. */
   floors: LotteFloorMap[];
+  /** This kiosk's 현위치 when it stands in this building, else null. */
+  here: LotteFloorHere | null;
 }
 
 /**

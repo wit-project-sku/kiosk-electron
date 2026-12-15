@@ -155,9 +155,22 @@ export function numberPinRadius(floor: LotteFloorMap): number {
   return gaps[gaps.length >> 1] ?? NUMBER_PIN_RADIUS;
 }
 
-/** The default floor: 1F where there is one, else the lowest. */
+/** The default floor: the kiosk's own (현위치) where this building has it, else 1F, else the lowest. */
 export const defaultFloor = (guide: LotteFloorGuide): string =>
-  guide.floors.find((f) => f.floor === '1F')?.floor ?? guide.floors[0]?.floor ?? '';
+  guide.floors.find((f) => f.floor === guide.here?.floor)?.floor ??
+  guide.floors.find((f) => f.floor === '1F')?.floor ??
+  guide.floors[0]?.floor ??
+  '';
+
+/** The building that opens first: the one the kiosk stands in, else the first. */
+export const defaultGuide = (guides: LotteFloorGuide[]): LotteFloorGuide | null =>
+  guides.find((g) => g.here && g.floors.some((f) => f.floor === g.here!.floor)) ?? guides[0] ?? null;
+
+/** The 현위치 pin on this floor — only on the kiosk's own floor, and only once its spot is set. */
+export const herePin = (guide: LotteFloorGuide, floor: string): { x: number; y: number } | null =>
+  guide.here && guide.here.floor === floor && guide.here.x != null && guide.here.y != null
+    ? { x: guide.here.x, y: guide.here.y }
+    : null;
 
 const norm = (s: string): string => s.toLowerCase().replace(/[\s·.\-_/&()]/g, '');
 

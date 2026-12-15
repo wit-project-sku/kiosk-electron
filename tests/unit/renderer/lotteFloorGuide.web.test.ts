@@ -4,6 +4,8 @@ import {
   buildingChips,
   countByName,
   defaultFloor,
+  defaultGuide,
+  herePin,
   floorChip,
   floorName,
   isNumberPin,
@@ -50,10 +52,12 @@ const MALL: LotteFloorGuide = {
     floor('B1F', [label('B1-1', '나이키', 'NIKE'), label('B1-2', '레고', 'LEGO')], [pin('RESTROOM', 'restroom', '화장실', 'Restroom')]),
     floor('1F', [label('1-1', '나이키 키즈', 'NIKE KIDS')], [pin('RESTROOM', 'restroom', '화장실'), pin('RESTROOM', 'accessible', '장애인 화장실'), pin(null, 'stairs', '계단')]),
   ],
+  here: null,
 };
 const TOWER: LotteFloorGuide = {
   building: 'LOTTE_TOWER',
   floors: [floor('12F', [label('12-1', '레고 하우스', 'LEGO HOUSE')], [pin('ELEVATOR', 'elevator', '엘리베이터')])],
+  here: null,
 };
 
 describe('floor guide names', () => {
@@ -129,5 +133,30 @@ describe('floor guide 번호 핀', () => {
     );
     expect(numberPinRadius(f) * 1820).toBeCloseTo(22, 5);
     expect(numberPinRadius(floor('2F', [], [])) * 1820).toBeCloseTo(22, 5);
+  });
+});
+
+describe('현위치 (here)', () => {
+  const at = (floor: string, x: number | null = null, y: number | null = null): LotteFloorGuide['here'] => ({ floor, x, y });
+
+  it('opens on the kiosk\'s own floor, and on 1F where the building has no 현위치', () => {
+    expect(defaultFloor(MALL)).toBe('1F');
+    expect(defaultFloor({ ...MALL, here: at('B1F') })).toBe('B1F');
+    // A 현위치 floor without a plan (홍대 10F before its plan arrives) falls back as before.
+    expect(defaultFloor({ ...MALL, here: at('10F') })).toBe('1F');
+  });
+
+  it('opens the building the kiosk stands in', () => {
+    expect(defaultGuide([MALL, TOWER])?.building).toBe('WORLD_MALL');
+    expect(defaultGuide([MALL, { ...TOWER, here: at('12F') }])?.building).toBe('LOTTE_TOWER');
+    expect(defaultGuide([])).toBeNull();
+  });
+
+  it('pins only the kiosk\'s own floor, and only once its spot is set (월드타워 5F: floor only)', () => {
+    const cy = { ...MALL, here: at('1F', 0.558, 0.07) };
+    expect(herePin(cy, '1F')).toEqual({ x: 0.558, y: 0.07 });
+    expect(herePin(cy, 'B1F')).toBeNull();
+    expect(herePin({ ...MALL, here: at('1F') }, '1F')).toBeNull();
+    expect(herePin(MALL, '1F')).toBeNull();
   });
 });

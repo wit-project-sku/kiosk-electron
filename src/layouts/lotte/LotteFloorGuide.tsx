@@ -40,6 +40,8 @@ import {
   countByName,
   countLine,
   defaultFloor,
+  defaultGuide,
+  herePin,
   floorChip,
   floorLang,
   floorName,
@@ -80,6 +82,18 @@ const PIN_H = 96;
 /** A 번호 핀's tap target, at least this wide whatever the circle's drawn size. */
 const NUMBER_PIN_HIT = 48;
 
+/** 현위치 in the 8 languages — the 제주 시설안내's words (JejuHelp YOU_ARE_HERE); the sheet row wins. */
+const HERE_TEXT = {
+  ko: '현위치',
+  en: 'You are here',
+  ja: '現在地',
+  zh: '当前位置',
+  vi: 'Vị trí hiện tại',
+  th: 'ตำแหน่งปัจจุบัน',
+  ru: 'Вы здесь',
+  id: 'Lokasi Anda',
+};
+
 /** The screen's words — the sheet's FloorGuide_* rows (Localization_Lotte), these until a row is there. */
 const COPY = {
   title: { key: 'FloorGuide_Title', ko: '층별안내', en: 'Floor Guide' },
@@ -104,6 +118,8 @@ const COPY = {
   details: { key: 'FloorGuide_Detail', ko: '자세히 보기', en: 'Details' },
   loading: { key: 'FloorGuide_Loading', ko: '층별 안내도를 불러오는 중이에요', en: 'Loading the floor plans…' },
   notReady: { key: 'FloorGuide_NotReady', ko: '층별 안내도를 준비 중입니다', en: 'Floor plans are on the way' },
+  /** The 현위치 mark — authored in all 8 languages (as the 제주 시설안내's) until the sheet row is in. */
+  here: { key: 'FloorGuide_Here', ko: '현위치', en: 'You are here' },
 } as const satisfies Record<string, SheetCopy>;
 
 const LEGEND = [
@@ -190,12 +206,15 @@ export function LotteFloorGuide({
     () => (guides ?? []).filter((g) => g.floors.length > 0 && (!only || g.building === only)),
     [guides, only],
   );
-  const guide = usable.find((g) => g.building === ui.building) ?? usable[0] ?? null;
+  const guide = usable.find((g) => g.building === ui.building) ?? defaultGuide(usable);
   const floor: LotteFloorMap | null =
     guide?.floors.find((f) => f.floor === ui.floor) ??
     guide?.floors.find((f) => f.floor === defaultFloor(guide)) ??
     null;
   const chips = useMemo(() => (guide ? buildingChips(guide, rawLang) : []), [guide, rawLang]);
+  /** The kiosk's own floor in this building (null elsewhere) and its pin on the floor shown. */
+  const hereFloor = guide?.here?.floor ?? null;
+  const here = guide && floor ? herePin(guide, floor.floor) : null;
   /** This floor's 번호 핀 radius, as a ratio of the plan's width. */
   const pinRatio = useMemo(() => (floor ? numberPinRadius(floor) : 0), [floor]);
 
@@ -410,7 +429,10 @@ export function LotteFloorGuide({
   };
 
   /* ── Places: what a chip marks (markers + the list under the map), or the one picked ────── */
+  const hereText = lt(COPY.here.key, rawLang as Lang, HERE_TEXT);
   const place = guide && floor ? `${buildingName(guide.building, rawLang)} ${floorName(floor.floor, rawLang)}` : '';
+  /** The map's badge also says when this is the kiosk's own floor (월드타워 5F has no pin to show it). */
+  const badge = floor && floor.floor === hereFloor ? `${place} · ${hereText}` : place;
   const placeOfPin = (p: LotteFloorPin, index: number): Place => {
     const label = p.labelId ? labels.find((l) => l.id === p.labelId) ?? null : null;
     return label
@@ -609,11 +631,13 @@ export function LotteFloorGuide({
                   type="button"
                   className={`${s.floor} ${f.floor === floor.floor ? s.floorOn : ''} ${
                     floorChip(f.floor, rawLang).length > 3 ? s.floorLong : ''
-                  }`}
+                  } ${f.floor === hereFloor ? s.floorHere : ''}`}
                   style={{ width: floorW }}
+                  aria-label={f.floor === hereFloor ? `${floorChip(f.floor, rawLang)} ${hereText}` : undefined}
                   onClick={() => pickFloor(f.floor)}
                 >
                   {floorChip(f.floor, rawLang)}
+                  {f.floor === hereFloor && <span className={s.floorHereDot} aria-hidden />}
                 </button>
               ))}
             </div>
@@ -773,6 +797,15 @@ export function LotteFloorGuide({
                       );
                     })()}
 
+                  {/* 현위치 — where the kiosk stands (V255). Still, unlike the 제주 one: no hop. */}
+                  {here && (
+                    <div className={s.here} style={{ left: here.x * w, top: here.y * h }}>
+                      <span className={s.hereRing} aria-hidden />
+                      <img src={lotteIconUrl('fg-here')} alt="" className={s.hereIcon} draggable={false} />
+                      <span className={s.hereLabel}>{hereText}</span>
+                    </div>
+                  )}
+
                   {/* A chip drops a marker on each of its places, as the 제주 시설안내 does;
                       tapping one (or its card below) leaves only that one, red under the 위치 핀. */}
                   {!picked &&
@@ -816,7 +849,7 @@ export function LotteFloorGuide({
                 </div>
               </div>
 
-              <span className={s.badge}>{place}</span>
+              <span className={s.badge}>{badge}</span>
               <button type="button" className={`${s.zoom} ${s.zoomIn}`} aria-label="+" onClick={() => step(1)}>
                 <img src={lotteIconUrl('fg-zoom-in')} alt="" draggable={false} />
               </button>
