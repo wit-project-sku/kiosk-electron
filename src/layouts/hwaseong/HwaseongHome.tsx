@@ -35,6 +35,7 @@ import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
 import { SearchIcon } from '@layouts/components/SearchIcon';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
+import { searchIconProps } from '../insadong/keyboard/searchIcon';
 import { HangulComposer } from '../insadong/keyboard/hangul';
 import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
 import { HwaseongBanner } from './HwaseongBanner';
@@ -494,7 +495,7 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
             {query || pick(SEARCH_PLACEHOLDER, lang)}
             {searching && <span className={styles.searchCaret} />}
           </span>
-          <span className={styles.searchIcon}>
+          <span className={styles.searchIcon} {...searchIconProps(query, applyKey, () => setSearching(true))}>
             <SearchIcon className={styles.searchIconSvg} />
           </span>
         </div>

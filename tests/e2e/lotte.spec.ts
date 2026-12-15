@@ -208,16 +208,8 @@ test('a department store lists its own shops and its own facilities', async () =
     const { main } = kiosk;
     await expect(main.getByText('오늘의 사연', { exact: true })).toBeVisible({ timeout: 30_000 });
     await shot(main, 'w012-home');
-    // 청량리 GUI (2026-12-01): the one 건물 단추 over the building art opens the 상세, and its
-    // 롯데백화점 button the 소개 page.
-    await main.getByRole('button', { name: /청량리점/ } /* Building_Btn@W013 */).click();
-    await expect(main.getByText('어떤 정보를 찾으시나요?', { exact: true })).toBeVisible();
-    await expect(main.getByText('7층 프리미엄 식당가', { exact: true })).toBeVisible();
-    await shot(main, 'w012-detail');
-    await main.getByRole('button', { name: '롯데백화점', exact: true }).click();
-    await expect(main.getByText('롯데 청량리점 입니다.', { exact: true })).toBeVisible();
-    await shot(main, 'w012-intro');
-    await home(main);
+    // The panel's foot is kept for a 영화 예고편 (2026-12-15): no building art, no 건물 단추.
+    await expect(main.getByRole('button', { name: /청량리점/ } /* Building_Btn@W013 */)).toHaveCount(0);
     await main.getByRole('button', { name: '화장실' }).click();
     // 화장실 is the 층별안내 under its own header (the plans come from /api/lotte/floor-guide,
     // which the fixtures do not record — so the screen says they are on the way).

@@ -232,28 +232,22 @@ export interface LotteSiteInfo {
   notice: string;
   /** Name on the 화장실 building tab for the main building. */
   branch: string;
-  /** Captions under the home's building art (스타시티 has only a placeholder so far). Each is a 건물 단추
-   *  that opens 건물 안내 (C-04 · A-07) for that building. */
+  /** The site's buildings. Each is a 건물 단추 on the home (a tile, or a pill over the art) that opens
+   *  건물 안내 (C-04 · A-07) for that building. */
   buildings: readonly string[];
   art: string | null;
   /**
-   * When set, the art FILLS the 1808×548 box (object-fit: cover) at this object-position, as the
-   * frame crops it — W013's is 1847.6 wide, cut 39 on the left. Unset: contained (W012).
+   * The panel's foot is kept for a 영화 예고편 video (청량리 · 홍대입구, 2026-12-15): no building art
+   * and no 건물 단추, so these homes have no way into 건물 안내. Until the video comes the foot shows
+   * a '영화 예고편 자리' placeholder (LotteHome .trailerSlot).
    */
-  artPosition?: string;
-  /** Top of a single-building site's one 건물 단추 (the frames differ: W013 3233, 건대스타시티 3220). */
-  buildingBtnTop?: number;
+  trailerFoot?: true;
   /**
    * The home's 화장실 opens 롯데 시설안내 (its 화장실 chip first) instead of the 층별안내 with the
    * 화장실 marked — for a site the server has no plans for (홍대입구: 롯데시네마 홍대점(화장실)
    * 100:325, "도면 없이 목록").
    */
   restroomList?: boolean;
-  /**
-   * The art is a PICTURE, not the department stores' transparent drawing (홍대입구, Figma 52:402 ·
-   * 52:403): 630 tall at 70% at the panel's foot, under a white fade — see LotteHome .skylinePhoto.
-   */
-  artPhoto?: true;
   /**
    * Figma 홈-W011 (8869:21862, 2026-11-26): the building art becomes a third tile row inside the
    * panel — one 300×300 plate per building, in `buildings` order (`plate` colour, `icon` drawn
@@ -299,28 +293,25 @@ const SITE: Record<string, LotteSiteInfo> = {
     notice: NOTICE_A01,
     branch: '청량리점',
     buildings: ['롯데백화점 청량리점'],
-    art: 'home-art-cheongnyangni',
-    buildingBtnTop: 3098,
+    art: null,
+    trailerFoot: true,
     buildingTiles: null,
     homeBg: null,
     helloTitle: '안녕 롯데',
     hours: '',
     title: '롯데백화점 청량리점',
   },
-  // 롯데시네마 홍대입구점 (와이즈파크) — a copy of 건대스타시티점 (2026-12-07) with its own names. The
-  // foot of the home is its own frame's since the same day (롯데시네마 홍대점 GUI - W015, its number
-  // then: the hall picture 52:402, the 건물 단추 52:404 — 1407 under the panel's top). No hours: a
-  // cinema runs by its screenings, and 건대스타시티점's 쇼핑몰 · 백화점 hours are not its own — 이용 안내
-  // is the sheet's Here_Usage_Info@W014 (2026-12-11).
+  // 롯데시네마 홍대입구점 (와이즈파크) — a copy of 건대스타시티점 (2026-12-07) with its own names. No
+  // hours: a cinema runs by its screenings, and 건대스타시티점's 쇼핑몰 · 백화점 hours are not its own —
+  // 이용 안내 is the sheet's Here_Usage_Info@W014 (2026-12-11).
   W014: {
     short: 'LOTTE CINEMA HONGDAE',
     cinema: '홍대입구',
     notice: NOTICE_A01,
     branch: '홍대입구점',
     buildings: ['롯데시네마 홍대입구점'],
-    art: 'home-art-hongdae',
-    artPhoto: true,
-    buildingBtnTop: 3091,
+    art: null,
+    trailerFoot: true,
     restroomList: true,
     buildingTiles: null,
     homeBg: null,

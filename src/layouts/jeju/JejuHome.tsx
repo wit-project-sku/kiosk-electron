@@ -42,6 +42,7 @@ import { modeBarVars } from './lowReach';
 import { JEJU_QURANG_LABEL, TAMNAO_LABEL, trimJoinDot } from './jejuEmbedLabels';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
+import { searchIconProps } from '../insadong/keyboard/searchIcon';
 import { HangulComposer } from '../insadong/keyboard/hangul';
 import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
 import styles from './JejuHome.module.css';
@@ -1129,7 +1130,13 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
             {searching && <span className={styles.searchCaret} />}
           </span>
           {jejuIconUrl('ico-search') && (
-            <img src={jejuIconUrl('ico-search')} alt="" className={styles.searchIcon} draggable={false} />
+            <img
+              src={jejuIconUrl('ico-search')}
+              alt=""
+              className={styles.searchIcon}
+              draggable={false}
+              {...searchIconProps(query, applyKey, () => setSearching(true))}
+            />
           )}
         </div>
 
