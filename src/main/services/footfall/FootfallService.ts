@@ -1,4 +1,6 @@
 import type {
+  FootfallCameraStatus,
+  FootfallOrientation,
   FootfallReport,
   FootfallRuntime,
   FootfallStats,
@@ -15,7 +17,8 @@ import {
   parseNumberInRange,
 } from '@shared/config/footfall';
 import { createLogger } from '@main/core/logger';
-import { getKioskLayout, isKadaLayout } from '@shared/config/kioskLocations';
+import { getKioskLayout, getKioskLocation, isKadaLayout } from '@shared/config/kioskLocations';
+import type { KioskId } from '@shared/types/kiosk';
 import type { KioskService } from '@main/services/KioskService';
 import type { CameraService } from '@main/services/camera/CameraService';
 import type {
@@ -38,6 +41,17 @@ type RuntimeListener = (runtime: FootfallRuntime) => void;
  * kiosk was busiest. Waiting a few seconds before re-arming lets them clear.
  */
 const RESUME_COOLDOWN_MS = 6_000;
+
+/**
+ * A camera claim older than this is assumed leaked and dropped, with a warning.
+ *
+ * A window that reloads or crashes is already handled (the IPC handler drops
+ * its claims). This covers a renderer bug that never releases. Without it,
+ * counting would stay off silently until the next restart. Every real camera flow
+ * ends long before this: the inactivity reset returns the kiosk home after a
+ * few idle minutes.
+ */
+const CLAIM_MAX_AGE_MS = 20 * 60_000;
 
 /**
  * 유동인구 — the durable half.
@@ -85,6 +99,10 @@ export class FootfallService {
    * try the device again.
    */
   private cameraAvailable = true;
+  /** Open camera claims: `<webContentsId>:<claimId>` → claimed at (ms). */
+  private readonly claims = new Map<string, number>();
+  /** Last camera reported by the renderer, so a change is logged once rather than per retry. */
+  private lastCameraKey: string | null = null;
   private lastUploadAt: string | null = null;
   private lastUploadError: string | null = null;
 
@@ -134,6 +152,14 @@ export class FootfallService {
         0,
         0.5,
       ),
+      // 0 turns the zoomed far-field pass off (e.g. on a machine that cannot
+      // afford a second detector pass); below 0.15 is treated as off too.
+      zoomWidth: parseNumberInRange(
+        process.env['FOOTFALL_ZOOM'],
+        DEFAULT_FOOTFALL_TUNING.zoomWidth,
+        0,
+        0.9,
+      ),
     };
   }
 
@@ -146,7 +172,10 @@ export class FootfallService {
     }
     if (this.flushTimer) return;
 
-    this.flushTimer = setInterval(() => this.flush(), FOOTFALL_FLUSH_INTERVAL_MS);
+    this.flushTimer = setInterval(() => {
+      this.expireStaleClaims();
+      this.flush();
+    }, FOOTFALL_FLUSH_INTERVAL_MS);
     if (typeof this.flushTimer.unref === 'function') this.flushTimer.unref();
 
     this.started = true;
@@ -175,6 +204,7 @@ export class FootfallService {
       // nothing has. A null here is not a failure — it means "open the default
       // camera", which on a single-camera kiosk is the same device anyway.
       deviceId: this.deviceId ?? this.camera.getPreferredDevice() ?? this.camera.resolveDeviceId(),
+      orientation: this.orientation(),
       line: this.line,
       tuning: this.tuning,
     };
@@ -219,7 +249,51 @@ export class FootfallService {
    * day anything runs one outside that window.
    */
   onMotionGameChanged(state: MotionGameState): void {
-    this.setBlocker('display-camera', state.game !== null);
+    // Its own reason, NOT 'display-camera'. When the two shared one flag, the game
+    // ending cleared it while the display could still be on the camera.
+    this.setBlocker('motion-game', state.game !== null);
+  }
+
+  /**
+   * A camera flow is about to open a camera, or has released one (lib/cameraLease).
+   *
+   * This catches every flow the two subscriptions above cannot see: auto-shot,
+   * the boot self-test camera check and FillMe. It also catches any capture path
+   * added later that goes through useKioskCamera. Counting runs only while NO
+   * claim is open, and resumes after the usual cool-down.
+   */
+  setCameraClaim(key: string, claimed: boolean): void {
+    if (claimed) this.claims.set(key, Date.now());
+    else this.claims.delete(key);
+    this.setBlocker('camera-claim', this.claims.size > 0);
+  }
+
+  /** Drop every claim whose key starts with `prefix` — a window that reloaded or died. */
+  releaseCameraClaims(prefix: string): void {
+    let dropped = 0;
+    for (const key of [...this.claims.keys()]) {
+      if (key.startsWith(prefix)) {
+        this.claims.delete(key);
+        dropped += 1;
+      }
+    }
+    if (dropped === 0) return;
+    log.info('Footfall camera claims dropped with their window', { dropped });
+    this.setBlocker('camera-claim', this.claims.size > 0);
+  }
+
+  /** Called on the flush timer; see CLAIM_MAX_AGE_MS. */
+  private expireStaleClaims(now = Date.now()): void {
+    let expired = 0;
+    for (const [key, at] of [...this.claims]) {
+      if (now - at > CLAIM_MAX_AGE_MS) {
+        this.claims.delete(key);
+        expired += 1;
+      }
+    }
+    if (expired === 0) return;
+    log.warn('Footfall camera claims expired without a release', { expired });
+    this.setBlocker('camera-claim', this.claims.size > 0);
   }
 
   /**
@@ -233,8 +307,21 @@ export class FootfallService {
   }
 
   /** The renderer reports which device it actually opened, for diagnostics. */
-  setActiveDevice(deviceId: string | null): void {
-    this.deviceId = deviceId;
+  setActiveDevice(status: FootfallCameraStatus): void {
+    if (!status.available) return;
+    this.deviceId = status.deviceId;
+    const key = `${status.label ?? ''}|${status.width}x${status.height}|${status.rotation}`;
+    if (key === this.lastCameraKey) return;
+    this.lastCameraKey = key;
+    // What a kiosk check reads first: if this does not say Elgato, or the size
+    // is landscape at a venue whose Elgato is rotated in Windows, the
+    // count cannot be trusted.
+    log.info('Footfall camera opened', {
+      label: status.label,
+      width: status.width,
+      height: status.height,
+      rotation: status.rotation,
+    });
   }
 
   /** Recorded by the uploader so the operator view can show the last attempt. */
@@ -338,6 +425,11 @@ export class FootfallService {
       this.pending.set(bucketStart, delta);
     }
     return delta;
+  }
+
+  private orientation(): FootfallOrientation {
+    const location = getKioskLocation(this.kiosk.getConfig().kioskId as KioskId);
+    return { app: location.cameraRotation, driver: location.cameraDriverRotation ?? null };
   }
 
   private firstBlocker(): FootfallSuspendReason | null {

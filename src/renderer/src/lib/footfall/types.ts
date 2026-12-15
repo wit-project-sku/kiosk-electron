@@ -18,7 +18,7 @@ export interface TrackedObject {
   bbox: [number, number, number, number];
   confidence: number;
   centroid: { x: number; y: number };
-  /** Recent centroids; the last two are what a crossing test looks at. */
+  /** Recent centroids (a short tail, including coasted predictions). */
   path: { x: number; y: number }[];
   /** Detections this track has been matched with — noise never gets far. */
   hits: number;

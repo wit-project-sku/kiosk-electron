@@ -4,7 +4,7 @@
  * A kiosk corridor is empty for most of the day and all of the night. Running a
  * neural network four times a second at 3 a.m. to confirm that a wall is still a
  * wall costs real watts and real CPU on a machine that is also decoding 4K
- * video. This downsamples the frame to a 32×24 thumbnail and compares it to the
+ * video. This downsamples the frame to a 64×48 thumbnail and compares it to the
  * previous one — a few hundred microseconds — and only wakes the detector when
  * enough of it changed.
  *
@@ -15,13 +15,27 @@
  * and the frame costs what it would have cost anyway.
  */
 
-/** Thumbnail size. Small enough to be free, large enough that a distant person
- *  still occupies more than one cell. */
-const GRID_WIDTH = 32;
-const GRID_HEIGHT = 24;
+/** Thumbnail size. 64×48 makes a cell 10 camera pixels square, so someone
+ *  walking past 10 m away (~20×50 px) still covers whole cells instead of being
+ *  averaged away inside one. Still only ~3k pixels to compare. */
+const GRID_WIDTH = 64;
+const GRID_HEIGHT = 48;
 
 /** Mean per-pixel luma change (0–255) that counts as "something happened". */
 const MOTION_THRESHOLD = 2.5;
+
+/**
+ * The LOCAL test, which is what lets a distant person through.
+ *
+ * The mean above is a whole-frame average: someone near the camera moves it
+ * easily, but a distant walker changes a handful of cells out of 3072, which
+ * comes to well under 0.1 — the gate stayed shut and the detector never saw
+ * them. So also pass when a few cells changed a LOT. Sensor noise averaged
+ * over a 10×10 block is around one luma step, far below CELL_THRESHOLD, and it
+ * does not cluster.
+ */
+const CELL_THRESHOLD = 14;
+const MIN_CHANGED_CELLS = 3;
 
 /**
  * Frames the gate lets through after motion stops.
@@ -61,14 +75,26 @@ export class MotionGate {
   shouldDetect(video: HTMLVideoElement): boolean {
     if (!this.ctx) return true;
 
+    // The grid follows the frame's shape. A portrait frame (the 제주 Elgato,
+    // 1080×1920) squeezed into 64×48 would make each cell 17×40 camera pixels,
+    // tall enough to average a distant walker away. 48×64 keeps cells square.
+    const portrait = video.videoHeight > video.videoWidth;
+    const gridW = portrait ? GRID_HEIGHT : GRID_WIDTH;
+    const gridH = portrait ? GRID_WIDTH : GRID_HEIGHT;
+    if (this.canvas.width !== gridW || this.canvas.height !== gridH) {
+      this.canvas.width = gridW;
+      this.canvas.height = gridH;
+      this.previous = null; // a different grid is not comparable
+    }
+
     try {
-      this.ctx.drawImage(video, 0, 0, GRID_WIDTH, GRID_HEIGHT);
+      this.ctx.drawImage(video, 0, 0, gridW, gridH);
     } catch {
       return true;
     }
 
-    const { data } = this.ctx.getImageData(0, 0, GRID_WIDTH, GRID_HEIGHT);
-    const current = new Float32Array(GRID_WIDTH * GRID_HEIGHT);
+    const { data } = this.ctx.getImageData(0, 0, gridW, gridH);
+    const current = new Float32Array(gridW * gridH);
     for (let i = 0; i < current.length; i++) {
       const p = i * 4;
       // Rec. 601 luma — chroma adds nothing to a "did it change" question.
@@ -79,11 +105,7 @@ export class MotionGate {
     this.previous = current;
     if (!previous) return true;
 
-    let sum = 0;
-    for (let i = 0; i < current.length; i++) sum += Math.abs(current[i]! - previous[i]!);
-    const meanDelta = sum / current.length;
-
-    if (meanDelta >= MOTION_THRESHOLD) {
+    if (hasMotion(previous, current)) {
       this.coasting = COAST_FRAMES;
       return true;
     }
@@ -93,4 +115,16 @@ export class MotionGate {
     }
     return false;
   }
+}
+
+/** The gate's decision for two luma grids of equal size. Exported for the selftest. */
+export function hasMotion(previous: Float32Array, current: Float32Array): boolean {
+  let sum = 0;
+  let changedCells = 0;
+  for (let i = 0; i < current.length; i++) {
+    const delta = Math.abs(current[i]! - previous[i]!);
+    sum += delta;
+    if (delta >= CELL_THRESHOLD) changedCells += 1;
+  }
+  return sum / current.length >= MOTION_THRESHOLD || changedCells >= MIN_CHANGED_CELLS;
 }

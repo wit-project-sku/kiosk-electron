@@ -2,33 +2,54 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { FootfallCrossing, FootfallRuntime, FootfallTuning } from '@shared/types/footfall';
 import { FOOTFALL_REPORT_INTERVAL_MS } from '@shared/config/footfall';
 import { isOk } from '@shared/types/result';
+import { isCameraClaimed, onCameraClaimChanged } from '@renderer/lib/cameraLease';
+import {
+  cameraCandidates,
+  isElgato,
+  judgeOpenedCamera,
+  type VideoInput,
+} from '@renderer/lib/footfall/camera';
 import { LineCrossingCounter } from '@renderer/lib/footfall/LineCrossingCounter';
 import { MotionGate } from '@renderer/lib/footfall/MotionGate';
 import { ObjectTracker } from '@renderer/lib/footfall/ObjectTracker';
+import { frameRotation, tuningForFrame, uprightSize } from '@renderer/lib/footfall/orientation';
 import { PersonDetector } from '@renderer/lib/footfall/PersonDetector';
 
 /**
  * 유동인구 — the seeing half.
  *
  * Runs the whole vision pipeline for the touch-screen window: open the camera,
- * detect people, track them, count the ones that cross the line, hand the
- * integers to main. It draws nothing, shows nothing, and stores nothing; a
- * visitor has no way to tell it is running, which is the point — a counter that
+ * detect people, track them, count the ones that cross the line, and hand the
+ * integers to main. It draws nothing, shows nothing and stores nothing. A
+ * visitor has no way to tell it is running, which is the point: a counter that
  * announces itself changes the behaviour it is measuring.
  *
+ * ── It only runs outside camera flows ──────────────────────────────────
+ * Counting holds the camera only when nothing else wants it. It stops:
+ *  · for the whole photo workflow, from 의상 선택 through generating and the
+ *    result screen, and for the customer display's camera and a motion game.
+ *    Main decides these (`runtime.active`).
+ *  · whenever ANY camera flow claims a camera through lib/cameraLease:
+ *    auto-shot, the self-test camera check, FillMe, useKioskCamera. In this window that
+ *    stop is synchronous, before the claimer's getUserMedia runs.
+ * It then waits for main's cool-down before it starts again.
+ *
+ * ── The Elgato, upright, uncropped ─────────────────────────────────────
+ * It opens only the Elgato (lib/footfall/camera.ts), at its native mode. The 제주
+ * Elgato is turned 90° left in Windows and arrives as an upright 1080×1920
+ * portrait frame. This used to ask for 640×480, a landscape shape, and
+ * Chromium met that by cropping the portrait frame to a band across its middle.
+ * The counter was watching a strip of the walkway. The frame is turned in the
+ * app only if the Windows rotation has been lost (orientation.ts).
+ *
  * ── It is a guest on this machine ──────────────────────────────────────
- * Three separate brakes keep it out of the way of the things visitors actually
- * see. It yields the camera entirely whenever main says something else needs it
- * (`runtime.active`). It runs the detector a few times a second, not at frame
- * rate. And it skips the detector completely while nothing in front of the
- * camera is moving. On an empty corridor at night the loop costs a canvas
- * thumbnail and a subtraction.
+ * It runs the detector a few times a second, not at frame rate, and skips it
+ * completely while nothing in front of the camera moves. It halves its own rate
+ * when a pass is slow.
  *
  * ── Failure is quiet ───────────────────────────────────────────────────
- * No camera, no model, no GPU, an unplugged USB cable: every one of these ends
- * with counting off and the kiosk otherwise untouched. Nothing here is allowed
- * to throw into the UI, and nothing here is on the path of anything a visitor is
- * waiting for.
+ * No camera, no model, no GPU, an unplugged cable: each ends with counting
+ * off and the kiosk otherwise untouched.
  */
 
 interface Options {
@@ -61,11 +82,14 @@ const FAST_FRAME_MS = 25;
 export function useFootfallCounter({ video }: Options): FootfallStatus {
   const [status, setStatus] = useState<FootfallStatus>('off');
   const [runtime, setRuntime] = useState<FootfallRuntime | null>(null);
+  const [claimed, setClaimed] = useState(isCameraClaimed);
 
   // Buffered crossings live in a ref, not state: they are produced by a timer
   // loop several times a second and must never cause a React render.
   const bufferRef = useRef<FootfallCrossing[]>([]);
   const activeMsRef = useRef(0);
+  /** Stops the running loop's camera NOW. Set while a loop is running. */
+  const releaseNowRef = useRef<(() => void) | null>(null);
 
   // ── What main wants us to do ─────────────────────────────────────────
   useEffect(() => {
@@ -75,13 +99,25 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
     return window.api.events.onFootfallRuntimeChanged(setRuntime);
   }, []);
 
+  // ── A camera flow in this window wants the device ────────────────────
+  // Released inside the claim call, not on the next render: the claimer's
+  // getUserMedia runs right after claimCamera() returns.
+  useEffect(
+    () =>
+      onCameraClaimChanged((isClaimed) => {
+        if (isClaimed) releaseNowRef.current?.();
+        setClaimed(isClaimed);
+      }),
+    [],
+  );
+
   // ── The loop ─────────────────────────────────────────────────────────
   useEffect(() => {
     if (!runtime || !runtime.enabled) {
       setStatus('off');
       return;
     }
-    if (!runtime.active) {
+    if (!runtime.active || claimed) {
       setStatus('suspended');
       return;
     }
@@ -103,8 +139,10 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
     const counter = new LineCrossingCounter();
     const motion = new MotionGate();
 
-    let warmupLeft = runtime.tuning.warmupFrames;
-    let fps = runtime.tuning.targetFps;
+    // Replaced once the camera is open and the frame's shape is known.
+    let tuning: FootfallTuning = runtime.tuning;
+    let warmupLeft = tuning.warmupFrames;
+    let fps = tuning.targetFps;
     let lastTickAt = 0;
 
     const flushReport = (): void => {
@@ -117,6 +155,23 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
       // the loop on IPC would be a far worse trade than losing them.
       void window.api.footfall.report({ crossings, activeMs });
     };
+
+    /** Stop everything and give the camera back, synchronously. */
+    const shutdown = (): void => {
+      if (cancelled) return;
+      cancelled = true;
+      if (loopTimer) clearTimeout(loopTimer);
+      if (reportTimer) clearInterval(reportTimer);
+      if (retryTimer) clearTimeout(retryTimer);
+      flushReport();
+      // Releasing the device is the whole contract with the photo pipeline:
+      // stopping the tracks is what actually hands the camera back, and it has
+      // to happen here, synchronously, not on some later frame.
+      stream?.getTracks().forEach((track) => track.stop());
+      stream = null;
+      if (videoElement) videoElement.srcObject = null;
+    };
+    releaseNowRef.current = shutdown;
 
     const tick = (): void => {
       if (cancelled) return;
@@ -132,6 +187,7 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
           counter,
           motion,
           runtime,
+          tuning,
           skipWarmup: () => {
             if (warmupLeft <= 0) return false;
             warmupLeft -= 1;
@@ -149,10 +205,10 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
       const elapsed = performance.now() - started;
       if (elapsed > SLOW_FRAME_MS && fps > MIN_FPS) {
         fps = Math.max(MIN_FPS, fps / 2);
-      } else if (elapsed < FAST_FRAME_MS && fps < runtime.tuning.targetFps) {
+      } else if (elapsed < FAST_FRAME_MS && fps < tuning.targetFps) {
         // Climb back gently rather than in one jump, so a machine hovering at
         // the threshold does not oscillate between full rate and half rate.
-        fps = Math.min(runtime.tuning.targetFps, fps * 1.25);
+        fps = Math.min(tuning.targetFps, fps * 1.25);
       }
 
       loopTimer = setTimeout(tick, Math.max(0, 1000 / fps - elapsed));
@@ -161,23 +217,15 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
     const startCamera = async (): Promise<void> => {
       setStatus('loading');
       try {
-        // 640×480 is all the detector can use (it resizes to 320 internally) and
-        // it is what keeps this stream cheap to decode next to everything else
-        // on screen. The photo pipeline's 1920×1080 is a different open of the
-        // same device — which is exactly why we let go of it rather than share.
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: runtime.deviceId
-            ? {
-                deviceId: { exact: runtime.deviceId },
-                width: { ideal: 640 },
-                height: { ideal: 480 },
-                frameRate: { ideal: 15 },
-              }
-            : { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 15 } },
-          audio: false,
-        });
+        const opened = await openCountingCamera(runtime.deviceId, () => cancelled);
+        if (!opened) {
+          if (cancelled) return;
+          throw new Error('No Elgato camera');
+        }
+        stream = opened.stream;
         if (cancelled) {
           stream.getTracks().forEach((track) => track.stop());
+          stream = null;
           return;
         }
 
@@ -188,12 +236,35 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
         await detector.load(runtime.tuning);
         if (cancelled) return;
 
+        // Now the frame's real shape is known: upright portrait on a 제주
+        // kiosk, and a portrait frame needs a faster loop (orientation.ts).
+        const rawW = videoElement.videoWidth;
+        const rawH = videoElement.videoHeight;
+        const rotation = frameRotation(rawW, rawH, runtime.orientation);
+        const upright = uprightSize(rawW, rawH, rotation);
+        tuning = tuningForFrame(runtime.tuning, upright.width, upright.height);
+        warmupLeft = tuning.warmupFrames;
+        fps = tuning.targetFps;
+        if (rotation !== 0 && runtime.orientation.driver !== null) {
+          console.warn(
+            '[footfall] camera frame is landscape but Windows should rotate this camera; turning it in the app',
+            { rawW, rawH, rotation },
+          );
+        }
+
         detector.resetClock();
         motion.reset();
         tracker.reset();
         counter.reset();
 
-        void window.api.footfall.status({ available: true, deviceId: runtime.deviceId });
+        void window.api.footfall.status({
+          available: true,
+          deviceId: opened.deviceId,
+          label: opened.label,
+          width: upright.width,
+          height: upright.height,
+          rotation,
+        });
         retryIndex = 0;
         setStatus('counting');
         lastTickAt = 0;
@@ -220,18 +291,10 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
     void startCamera();
 
     return () => {
-      cancelled = true;
-      if (loopTimer) clearTimeout(loopTimer);
-      if (reportTimer) clearInterval(reportTimer);
-      if (retryTimer) clearTimeout(retryTimer);
-      flushReport();
-      // Releasing the device is the whole contract with the photo pipeline —
-      // stopping the tracks is what actually hands the camera back, and it has
-      // to happen here, synchronously, not on some later frame.
-      stream?.getTracks().forEach((track) => track.stop());
-      if (videoElement) videoElement.srcObject = null;
+      shutdown();
+      if (releaseNowRef.current === shutdown) releaseNowRef.current = null;
     };
-  }, [runtime, video]);
+  }, [runtime, video, claimed]);
 
   // Last chance to keep the final few crossings when the window goes away.
   useEffect(() => {
@@ -251,19 +314,98 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
   return status;
 }
 
+interface OpenedCamera {
+  stream: MediaStream;
+  deviceId: string;
+  label: string;
+}
+
+async function listVideoInputs(): Promise<VideoInput[]> {
+  return (await navigator.mediaDevices.enumerateDevices())
+    .filter((d) => d.kind === 'videoinput')
+    .map((d) => ({ deviceId: d.deviceId, label: d.label }));
+}
+
+/**
+ * Open the Elgato, at its native mode, or nothing.
+ *
+ * Device only: no size, aspect or frame rate is requested. Any size request
+ * is a shape, and a shape the camera's mode does not have is met by CROPPING.
+ * The photo flow (useKioskCamera) and the motion game both learned this on the
+ * 제주 Elgato. This is the same lesson. It also means the counter's
+ * format is the photo flow's format, should the two ever overlap.
+ *
+ * Each opened track is judged by its own label and shape (lib/footfall/camera):
+ * the ZED and the Arducam are closed at once and never tried again this round.
+ */
+async function openCountingCamera(
+  hint: string | null,
+  isCancelled: () => boolean,
+): Promise<OpenedCamera | null> {
+  const rejected = new Set<string>();
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    if (isCancelled()) return null;
+    const candidates = cameraCandidates(await listVideoInputs(), hint, rejected);
+    const deviceId = candidates[0];
+    if (!deviceId) return null;
+
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { deviceId: { exact: deviceId } },
+        audio: false,
+      });
+    } catch {
+      rejected.add(deviceId);
+      continue;
+    }
+    const drop = (): void => stream.getTracks().forEach((t) => t.stop());
+    if (isCancelled()) {
+      drop();
+      return null;
+    }
+
+    const track = stream.getVideoTracks()[0];
+    const label = track?.label ?? '';
+    const { width = 0, height = 0 } = track?.getSettings() ?? {};
+    const verdict = judgeOpenedCamera(label, width, height);
+    if (verdict === 'reject') {
+      drop();
+      rejected.add(deviceId);
+      continue;
+    }
+    if (verdict === 'other') {
+      // Opened blind (labels were empty), and it is not the Elgato. The open
+      // has granted the labels; if an Elgato is attached, go to it.
+      const elgatoPresent = (await listVideoInputs()).some(
+        (d) => d.deviceId !== deviceId && !rejected.has(d.deviceId) && isElgato(d.label),
+      );
+      if (elgatoPresent) {
+        drop();
+        rejected.add(deviceId);
+        continue;
+      }
+    }
+    return { stream, deviceId, label };
+  }
+  return null;
+}
+
 interface FrameContext {
   detector: PersonDetector;
   tracker: ObjectTracker;
   counter: LineCrossingCounter;
   motion: MotionGate;
   runtime: FootfallRuntime;
+  /** The runtime's tuning adjusted for this frame's shape (orientation.ts). */
+  tuning: FootfallTuning;
   skipWarmup: () => boolean;
   onCrossing: (direction: FootfallCrossing['direction']) => void;
 }
 
 /** One pass of the pipeline. Extracted so the loop above stays readable. */
 function processFrame(video: HTMLVideoElement | null, context: FrameContext): void {
-  const { detector, tracker, counter, motion, runtime, skipWarmup, onCrossing } = context;
+  const { detector, tracker, counter, motion, runtime, tuning, skipWarmup, onCrossing } = context;
   if (!video || video.readyState < 2 || video.videoWidth === 0) return;
   if (!detector.isLoaded()) return;
 
@@ -273,20 +415,20 @@ function processFrame(video: HTMLVideoElement | null, context: FrameContext): vo
   // Nothing moved — the previous answer is still the right answer.
   if (!motion.shouldDetect(video)) return;
 
-  const tuning: FootfallTuning = runtime.tuning;
-  const detections = detector.detect(video, tuning);
+  // Per frame, not once: cheap, and it holds if the device's mode changes.
+  const rotation = frameRotation(video.videoWidth, video.videoHeight, runtime.orientation);
+  const { detections, width, height } = detector.detectForCounting(
+    video,
+    rotation,
+    tuning,
+    runtime.line,
+  );
   const tracks = tracker.update(detections, {
     matchThreshold: tuning.matchThreshold,
     trackScoreThreshold: tuning.trackScoreThreshold,
     maxAge: tuning.maxTrackAge,
   });
 
-  const crossings = counter.check(
-    tracks,
-    runtime.line,
-    video.videoWidth,
-    video.videoHeight,
-    tuning.minTrackHits,
-  );
+  const crossings = counter.check(tracks, runtime.line, width, height, tuning.minTrackHits);
   for (const crossing of crossings) onCrossing(crossing.direction);
 }

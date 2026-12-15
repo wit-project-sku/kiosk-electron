@@ -9,7 +9,13 @@ import { witteriaApiBase } from '@main/core/apiBase';
 import type { KioskService } from '@main/services/KioskService';
 import type { FootfallRepository } from '@main/database/repositories/FootfallRepository';
 import type { FootfallService } from './FootfallService';
-import { localDateDaysBefore, localDateOf, localIso, msUntilLocalTime } from './time';
+import {
+  localDateDaysBefore,
+  localDateOf,
+  localIso,
+  msUntilLocalTime,
+  msUntilNextMinuteOfHour,
+} from './time';
 
 const log = createLogger('footfall-upload');
 
@@ -36,6 +42,40 @@ const RETRY_DELAYS_MS = [60_000, 300_000];
  * visit if someone is standing there watching.
  */
 const STARTUP_CATCHUP_DELAY_MS = 120_000;
+
+/**
+ * When counts are pushed.
+ *  · 'nightly' (production): once a day at FOOTFALL_UPLOAD_HOUR:MINUTE (21:30).
+ *  · 'hourly' (beta): at HOURLY_UPLOAD_MINUTE past every hour, so a test
+ *    kiosk's numbers show up on the server within the hour instead of the
+ *    next night.
+ */
+export type FootfallUploadSchedule = 'nightly' | 'hourly';
+
+/**
+ * Five past: the hour that just ended is closed (and flushed to SQLite at most
+ * a minute later), and the run lands clear of anything scheduled on the hour.
+ * The current hour goes up too, partially. That is harmless: the server upserts
+ * per hour, and the row flips back to pending as it gains counts, so the next
+ * run replaces it with the full total.
+ */
+const HOURLY_UPLOAD_MINUTE = 5;
+
+/**
+ * Which schedule this machine runs.
+ *
+ * `FOOTFALL_UPLOAD_SCHEDULE=hourly|nightly` in the .env wins, so one kiosk can
+ * be switched either way without a rebuild. Otherwise beta builds upload hourly
+ * (for testing) and every production build keeps the nightly 21:30 run.
+ */
+export function resolveUploadSchedule(
+  env: string | undefined,
+  isBeta: boolean,
+): FootfallUploadSchedule {
+  const raw = env?.trim().toLowerCase();
+  if (raw === 'hourly' || raw === 'nightly') return raw;
+  return isBeta ? 'hourly' : 'nightly';
+}
 
 /** Wire body. `total` is the number the report is actually about. */
 interface FootfallUploadItem {
@@ -71,7 +111,8 @@ interface FootfallUploadBody {
 }
 
 /**
- * Ships the day's 유동인구 counts to the backend at 21:30 local, every night.
+ * Ships 유동인구 counts to the backend: at 21:30 local every night in
+ * production, every hour on beta (see {@link resolveUploadSchedule}).
  *
  * ── Idempotency is the whole design ────────────────────────────────────
  * Every bucket is identified by (kioskId, bucketStart) and the server is
@@ -99,6 +140,7 @@ export class FootfallUploader {
     private readonly repo: FootfallRepository,
     private readonly kiosk: KioskService,
     private readonly service: FootfallService,
+    private readonly schedule: FootfallUploadSchedule = 'nightly',
   ) {}
 
   /**
@@ -133,7 +175,11 @@ export class FootfallUploader {
     if (typeof this.catchupTimer.unref === 'function') this.catchupTimer.unref();
 
     log.info('Footfall uploader started', {
-      at: `${String(FOOTFALL_UPLOAD_HOUR).padStart(2, '0')}:${String(FOOTFALL_UPLOAD_MINUTE).padStart(2, '0')}`,
+      schedule: this.schedule,
+      at:
+        this.schedule === 'hourly'
+          ? `every hour at :${String(HOURLY_UPLOAD_MINUTE).padStart(2, '0')}`
+          : `${String(FOOTFALL_UPLOAD_HOUR).padStart(2, '0')}:${String(FOOTFALL_UPLOAD_MINUTE).padStart(2, '0')}`,
       configured: this.endpoint() !== null,
     });
   }
@@ -146,9 +192,12 @@ export class FootfallUploader {
   }
 
   private scheduleNext(): void {
-    const delayMs = msUntilLocalTime(FOOTFALL_UPLOAD_HOUR, FOOTFALL_UPLOAD_MINUTE);
+    const delayMs =
+      this.schedule === 'hourly'
+        ? msUntilNextMinuteOfHour(HOURLY_UPLOAD_MINUTE)
+        : msUntilLocalTime(FOOTFALL_UPLOAD_HOUR, FOOTFALL_UPLOAD_MINUTE);
     this.timer = setTimeout(() => {
-      void this.run('nightly').finally(() => this.scheduleNext());
+      void this.run(this.schedule).finally(() => this.scheduleNext());
     }, delayMs);
     if (typeof this.timer.unref === 'function') this.timer.unref();
     log.debug('Next footfall upload scheduled', {

@@ -60,7 +60,8 @@ import type { ShotLedger } from './services/shotLedger/ShotLedger';
 import { SqliteShotLedger } from './services/shotLedger/SqliteShotLedger';
 import { MotionGameService } from './services/motion/MotionGameService';
 import { FootfallService } from './services/footfall/FootfallService';
-import { FootfallUploader } from './services/footfall/FootfallUploader';
+import { FootfallUploader, resolveUploadSchedule } from './services/footfall/FootfallUploader';
+import { isBetaChannel } from './core/appIdentity';
 import { HeightService } from './services/height/HeightService';
 import { ScreenStateMonitor } from './core/ScreenStateMonitor';
 import { SelfTestService } from './services/selfTest/SelfTestService';
@@ -230,11 +231,20 @@ export function createContainer(): AppContainer {
   const autoShot = new AutoShotService(kiosk, stats, photoGeneration, photoWorkflow);
   photoWorkflow.subscribe((state) => footfall.onPhotoWorkflowChanged(state));
   display.subscribe((state) => footfall.onDisplayStateChanged(state));
-  const footfallUploader = new FootfallUploader(footfallRepo, kiosk, footfall);
+  // Beta builds upload hourly so test kiosks show their counts within the hour;
+  // production stays nightly. FOOTFALL_UPLOAD_SCHEDULE overrides either way.
+  const footfallUploader = new FootfallUploader(
+    footfallRepo,
+    kiosk,
+    footfall,
+    resolveUploadSchedule(process.env['FOOTFALL_UPLOAD_SCHEDULE'], isBetaChannel()),
+  );
 
   // 제주 모션 게임. A running camera game means the customer display has the
-  // camera open, so counting yields exactly as it does for a photo session —
-  // reusing the 'display-camera' reason, because that is literally what it is.
+  // camera open, so counting yields exactly as it does for a photo session.
+  // It has its own 'motion-game' reason so the game ending cannot clear
+  // the display's. Every other camera flow (auto-shot, self-test, FillMe)
+  // claims the camera itself through lib/cameraLease → footfall:cameraClaim.
   const motionGame = new MotionGameService();
   motionGame.subscribe((state) => footfall.onMotionGameChanged(state));
 
