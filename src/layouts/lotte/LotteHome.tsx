@@ -27,6 +27,7 @@ import { useSearchStore } from '@renderer/store/searchStore';
 import { useWeatherStore } from '@renderer/store/weatherStore';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
+import { searchIconProps } from '../insadong/keyboard/searchIcon';
 import { HangulComposer } from '../insadong/keyboard/hangul';
 import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
 import { LotteCinemaBoard } from './LotteCinemaBoard';
@@ -414,6 +415,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
               alt=""
               className={styles.searchIcon}
               draggable={false}
+              {...searchIconProps(query, applyKey, () => setSearching(true))}
             />
           )}
         </div>

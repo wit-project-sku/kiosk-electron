@@ -32,6 +32,7 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
 import { JejuShopCard } from './JejuShopCard';
 import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
+import { searchIconProps } from '../insadong/keyboard/searchIcon';
 import { HangulComposer } from '../insadong/keyboard/hangul';
 import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
 import styles from './JejuRentcar.module.css';
@@ -371,7 +372,13 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
           {focused && <span className={styles.caret} />}
         </span>
         {jejuIconUrl('ico-search') && (
-          <img src={jejuIconUrl('ico-search')} alt="" className={styles.searchIcon} draggable={false} />
+          <img
+              src={jejuIconUrl('ico-search')}
+              alt=""
+              className={styles.searchIcon}
+              draggable={false}
+              {...searchIconProps(query, applyKey, () => setFocused(true))}
+            />
         )}
       </div>
     </div>

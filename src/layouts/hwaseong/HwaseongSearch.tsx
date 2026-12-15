@@ -30,6 +30,7 @@ import {
 } from '@renderer/lib/shops';
 import { highlightMatch } from '@renderer/lib/highlightMatch';
 import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
+import { searchIconProps } from '../insadong/keyboard/searchIcon';
 import { HangulComposer } from '../insadong/keyboard/hangul';
 import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
 import { HwaseongHeader } from './HwaseongHeader';
@@ -149,7 +150,7 @@ export function HwaseongSearch({ controller }: Props): JSX.Element {
             <span className={styles.inputText}>{query || pick(T.placeholder, lang)}</span>
             {focused && <span className={styles.caret} />}
           </span>
-          <span className={styles.searchIcon}>
+          <span className={styles.searchIcon} {...searchIconProps(query, applyKey, () => setFocused(true))}>
             <SearchIcon className={styles.searchIconSvg} />
           </span>
         </button>
