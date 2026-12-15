@@ -4,6 +4,7 @@ import {
   isReservedCamera,
   looksLikeStereoPair,
 } from '@shared/config/cameras';
+import { claimCamera } from '@renderer/lib/cameraLease';
 
 interface UseKioskCameraOptions {
   deviceId: string | null;
@@ -74,6 +75,10 @@ export function useKioskCamera({ deviceId, enabled, rotation = 0 }: UseKioskCame
     }
 
     let cancelled = false;
+    // Before anything is opened: 유동인구 counting must let go of the camera
+    // first (synchronously, in this window), and it stays off until this flow
+    // is over. See lib/cameraLease.
+    const releaseLease = claimCamera('kiosk-camera');
 
     void (async () => {
       setError(null);
@@ -151,6 +156,8 @@ export function useKioskCamera({ deviceId, enabled, rotation = 0 }: UseKioskCame
     return () => {
       cancelled = true;
       stop();
+      // After stop(): the tracks are released, so counting may follow.
+      releaseLease();
     };
   }, [deviceId, enabled, stop]);
 

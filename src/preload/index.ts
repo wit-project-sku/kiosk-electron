@@ -250,6 +250,7 @@ const api: KioskBridge = {
     report: (report) => invoke(IpcChannels.FootfallReport, report),
     status: (status) => invoke(IpcChannels.FootfallStatus, status),
     getStats: () => invoke(IpcChannels.FootfallGetStats),
+    claimCamera: (claim) => invoke(IpcChannels.FootfallCameraClaim, claim),
   },
   eventsApi: {
     list: (query) => invoke(IpcChannels.EventsGet, query),

@@ -4,7 +4,8 @@ vi.mock('@main/core/logger', () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), debug: vi.fn(), error: vi.fn() }),
 }));
 
-import { FootfallUploader } from '@main/services/footfall/FootfallUploader';
+import { FootfallUploader, resolveUploadSchedule } from '@main/services/footfall/FootfallUploader';
+import { msUntilNextMinuteOfHour } from '@main/services/footfall/time';
 import type { FootfallBucket } from '@shared/types/footfall';
 import type { FootfallRepository } from '@main/database/repositories/FootfallRepository';
 import type { KioskService } from '@main/services/KioskService';
@@ -103,5 +104,25 @@ describe('footfall upload', () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(repo.markSynced).not.toHaveBeenCalled();
+  });
+});
+
+describe('upload schedule', () => {
+  it('beta uploads hourly, production nightly', () => {
+    expect(resolveUploadSchedule(undefined, true)).toBe('hourly');
+    expect(resolveUploadSchedule(undefined, false)).toBe('nightly');
+  });
+
+  it('FOOTFALL_UPLOAD_SCHEDULE overrides either way; junk is ignored', () => {
+    expect(resolveUploadSchedule('nightly', true)).toBe('nightly');
+    expect(resolveUploadSchedule(' HOURLY ', false)).toBe('hourly');
+    expect(resolveUploadSchedule('every-minute', false)).toBe('nightly');
+  });
+
+  it('hourly runs land at :05 of the next due hour', () => {
+    const at = (h: number, m: number) => new Date(2026, 11, 15, h, m, 0, 0);
+    expect(msUntilNextMinuteOfHour(5, at(14, 0))).toBe(5 * 60_000);
+    expect(msUntilNextMinuteOfHour(5, at(14, 5))).toBe(60 * 60_000);
+    expect(msUntilNextMinuteOfHour(5, at(23, 30))).toBe(35 * 60_000); // across midnight
   });
 });
