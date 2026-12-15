@@ -161,7 +161,7 @@ export const LOCALIZATION_LOTTE_SHEET: Record<string, LangText> = {
   "Story_Next": {"ko":"다음","en":"Next","ja":"次へ","zh":"下一个","vi":"Tiếp","th":"ถัดไป","ru":"Далее","id":"Berikutnya"},
   "Story_KioskOnly": {"ko":"사연은 키오스크에서 보낼 수 없어요. WITS 앱에서 보내 주세요.","en":"Stories can't be sent from the kiosk. Please use the WITS app.","ja":"ストーリーはキオスクから送れません。WITSアプリから送ってください。","zh":"无法在自助机上投稿，请使用WITS应用。","vi":"Không thể gửi câu chuyện từ kiosk. Vui lòng dùng ứng dụng WITS.","th":"ส่งเรื่องราวจากคีออสก์ไม่ได้ กรุณาใช้แอป WITS","ru":"С киоска истории не отправить — используйте WITS.","id":"Cerita tidak bisa dikirim dari kiosk. Gunakan aplikasi WITS."},
   "Here_Tab_Facility": {"ko":"시설 소개","en":"Facilities","ja":"施設紹介","zh":"设施介绍","vi":"Tiện ích","th":"สิ่งอำนวยความสะดวก","ru":"Объекты","id":"Fasilitas"},
-  "Here_Tab_Sights": {"ko":"볼거리","en":"Highlights","ja":"見どころ","zh":"看点","vi":"Điểm nổi bật","th":"จุดน่าชม","ru":"Что посмотреть","id":"Daya tarik"},
+  "Here_Tab_Sights": {"ko":"역사","en":"History","ja":"歴史","zh":"历史","vi":"Lịch sử","th":"ประวัติ","ru":"История","id":"Sejarah"},
   "Here_Tab_Nearby": {"ko":"주변 명소","en":"Nearby sights","ja":"周辺の名所","zh":"周边景点","vi":"Danh lam lân cận","th":"สถานที่ใกล้เคียง","ru":"Рядом","id":"Wisata sekitar"},
   "Here_History_Title": {"ko":"걸어온 길","en":"Our story","ja":"あゆみ","zh":"发展历程","vi":"Chặng đường","th":"เส้นทางของเรา","ru":"История","id":"Perjalanan kami"},
   "Here_Map_Soon": {"ko":"지점 안내 지도는 준비 중입니다","en":"The store map is coming soon","ja":"館内マップは準備中です","zh":"店内地图正在准备中","vi":"Bản đồ đang được chuẩn bị","th":"แผนผังกำลังจัดเตรียม","ru":"Карта скоро появится","id":"Peta sedang disiapkan"},

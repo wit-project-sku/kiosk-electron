@@ -155,6 +155,10 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await open('롯데 이벤트', '롯데 이벤트', 'events');
     await home(main);
     await open('여기는 롯데', '여기는 롯데', 'about');
+    // The middle tab reads 역사, not B-06's 볼거리 (2026-12-15).
+    await main.getByRole('button', { name: '역사', exact: true }).click();
+    await expect(main.getByText('롯데 소개', { exact: true })).toBeVisible();
+    await shot(main, 'about-history');
     await home(main);
 
     await main.getByRole('button', { name: '화장실' }).click();

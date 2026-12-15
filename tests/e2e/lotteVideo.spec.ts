@@ -170,8 +170,8 @@ async function viaTouchScreen(main: Page, display: Page): Promise<void> {
   };
   await main.getByText('여기는 롯데', { exact: true }).first().click();
   await expectPlays(display, ['Here-1'], '여기는 롯데');
-  await main.getByRole('button', { name: /볼거리/ }).click();
-  await expectPlays(display, ['Here-2'], '볼거리 tab');
+  await main.getByRole('button', { name: /역사/ }).click();
+  await expectPlays(display, ['Here-2'], '역사 tab');
   await main.getByRole('button', { name: /주변 명소/ }).click();
   await expectPlays(display, ['Here-3'], '주변 명소 tab');
   await home();
