@@ -296,7 +296,6 @@
   padding: 0;
   border: none;
   border-radius: 30px;
-  background: #fff;
   font-family: inherit;
   text-align: left;
   cursor: pointer;
@@ -328,12 +327,15 @@
   pointer-events: none;
 }
 
+/* The three card backgrounds are the ones every other site's cards have (2026-12-16; the
+   frame drew them white). */
 /* Card 1 — 전국도로교통상황. Title Noto Sans Bold at (363, 104). The car sits in
    Layer_1 (238×205 at 81,59) at inset 10.24% 14.79% 14.83% 9.24%, its export
    bleeding 1.04% top and bottom. */
 .cardTraffic {
   left: 0;
   width: 750px;
+  background: #f5f1ef;
 }
 .cardTraffic .cardTitle {
   left: 363px;
@@ -347,6 +349,7 @@
 .cardRest {
   left: 798px;
   width: 540px;
+  background: #f3eae3;
 }
 .cardRest .cardTitle {
   left: 57px;
@@ -360,6 +363,7 @@
 .cardEvents {
   left: 1386px;
   width: 540px;
+  background: #f5efe9;
 }
 .cardEvents .cardTitle { left: 40px; top: 108px; }
 .cardEvents .cardSub { left: 50.8px; top: 182px; }
