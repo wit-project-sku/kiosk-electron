@@ -322,6 +322,8 @@ const SITE: Record<string, LotteSiteInfo> = {
     trailerFoot: true,
     restroomList: true,
     buildingTiles: null,
+    // 261215 홈 for 홍대 too (WIT-WITH 9966:20681): btn_08 is the 홍대입구점 building (9966:20985).
+    squareTiles: { building: 'home-btn-bldg-w014' },
     homeBg: null,
     helloTitle: '안녕 롯데',
     hours: '',
