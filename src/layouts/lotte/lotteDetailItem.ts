@@ -79,6 +79,8 @@ export const shopDetail = (
   // The 상세 QR's link (as on every venue, the field is not a review count — see JejuDetail).
   blogReviews: lotteShopLink(shop),
   ...(isUrl(shop.homepage) ? { homepageUrl: shop.homepage.trim() } : {}),
+  // 건물 안 길안내 (route.indoor) — LotteIndoorDirections draws it when the server has one.
+  route: shop.route ?? null,
 });
 
 /**

@@ -7,8 +7,11 @@
  *   GET /api/movie-share/summary         영화 나눔 누적 편수 (all sites together)
  *   GET /api/lotte/floor-guide?kioskId=  층별안내 도면
  *   GET /api/lotte/buildings?kioskId=    건물별 핫스팟 (건물 상세의 지금 가장 인기있는 곳은?)
+ *   GET /api/lotte/events?kioskId=       롯데 이벤트 목록 (진행 중·예정, 관리자 웹 [건물 이벤트])
+ *   GET /api/lotte/events/{id}?kioskId=  롯데 이벤트 상세
  */
 import type { Attraction } from './attraction';
+import type { EventDetail } from './events';
 
 export interface LotteShowing {
   /** KST local ISO without offset, '2026-11-18T16:00:00'. */
@@ -158,3 +161,25 @@ export interface LotteBuildingHotspots {
   /** '여기는 롯데' sights rows of the building's area, in the server's order (= the shop shape). */
   hotspots: Attraction[];
 }
+
+/** 롯데 이벤트's chips. ETC = everything but 공연·전시 (축제·교육/체험 too) — the server's rule. */
+export type LotteEventCategory = 'ALL' | 'SHOW' | 'EXHIBITION' | 'ETC';
+
+/** GET /api/lotte/events — one row; the other kiosks' event row plus 롯데's `kind`. */
+export interface LotteEvent {
+  eventId: number;
+  title: string;
+  /** The building's name when the admin left it empty (server fills it). */
+  location: string;
+  startDate: string | null;
+  endDate: string | null;
+  /** SHOW · EXHIBITION · FESTIVAL · EDUEXP · … (raw). */
+  eventCategory: string;
+  /** Absolute image url, '' when the event has none. */
+  mainImage: string;
+  /** 롯데 종류 (e.g. MAIN_EVENT), null when absent. */
+  kind: string | null;
+}
+
+/** GET /api/lotte/events/{id} — the shared event detail record (EventDetailScreen) plus `kind`. */
+export type LotteEventDetail = EventDetail & { kind: string | null };

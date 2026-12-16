@@ -91,6 +91,9 @@ import type {
 import type { ExpresswayTrafficSnapshot } from '../types/traffic';
 import type {
   LotteBuildingHotspots,
+  LotteEvent,
+  LotteEventCategory,
+  LotteEventDetail,
   LotteFloorGuide,
   LotteMovieShareSummary,
   LotteShowtimes,
@@ -389,6 +392,10 @@ export interface KioskBridge {
     getFloorGuide(): Promise<Result<LotteFloorGuide[] | null>>;
     /** Each building's 핫스팟 (건물 상세's 지금 가장 인기있는 곳은?). */
     getBuildings(): Promise<Result<LotteBuildingHotspots[] | null>>;
+    /** 롯데 이벤트 of this site for a chip; null when unreachable. */
+    getEvents(category: LotteEventCategory): Promise<Result<LotteEvent[] | null>>;
+    /** One 롯데 이벤트's detail; null when gone or unreachable. */
+    getEventDetail(eventId: number): Promise<Result<LotteEventDetail | null>>;
   };
   /** 기부 — the admin-be donation API, called from main (the screens never fetch). */
   donations: {

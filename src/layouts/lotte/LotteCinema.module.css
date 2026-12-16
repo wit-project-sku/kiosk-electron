@@ -8,5 +8,28 @@ div.tabs > button { flex: 1 1 0; width: auto; }
 /* Not under ♿, where the row stays at the foot (LotteTabRow .tabsLow). */
 div.tabsTop { top: 570px; }
 
-/* 상영관 안내: the timetable from under the tabs (the panel's 850) to y3700, as before. */
-div.body { top: 850px; height: 2850px; }
+/* 상영시간 안내 (A-06 시안 1, 10061:12426): the body from the cinema name at 810 to 3748. */
+div.body { top: 810px; height: 2938px; }
+
+/* 전체 · 스페셜관 · 2시간 이내 · 19시 이후 — four 436 × 170 pills across the 1820 column (y910). */
+.filters { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 25.33px; }
+.filter { height: 170px; padding: 0 20px; border: 0; border-radius: 40px; background: #fff; font: inherit; font-size: 50px; font-weight: 500; line-height: 1.1; color: #999; word-break: keep-all; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.filterOn { background: var(--kiosk-primary, #DA291C); color: #fff; font-weight: 700; }
+
+/* One card per movie: head (poster 200 × 287 · rating · title · 'N분 · N개관'), then a row per hall. */
+.movie { flex: none; display: flex; flex-direction: column; gap: 28px; padding: 44px; border-radius: 45px; background: #fff; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.04)); line-height: 1.2; }
+.movieHead { display: flex; align-items: center; gap: 44px; }
+.poster { flex: none; width: 200px; height: 287px; box-sizing: border-box; padding: 16px; border-radius: 28px; background: #2A2320; color: #FFF4F3; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 30px; font-weight: 700; word-break: keep-all; }
+img.poster { padding: 0; object-fit: cover; }
+.movieText { min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+
+/* A hall: name in a 300 column, its sessions as 338-wide chips, four a line (gap 18). */
+.hall { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 26px; align-items: center; padding-top: 28px; border-top: 2px solid #F1ECE6; }
+.hallName { font-size: 42px; font-weight: 700; color: #2A2320; word-break: keep-all; overflow-wrap: anywhere; }
+.hallHead { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.hallType { font-size: 32px; color: #7A716B; word-break: keep-all; }
+.hallTimes { display: grid; grid-template-columns: repeat(4, 338px); gap: 18px; }
+.hallTimes > button.time { min-height: 148px; padding: 22px 26px; }
+.hallTimes .seats { color: #2A2320; opacity: 1; }
+.hallTimes .seatsLow { color: var(--kiosk-primary, #DA291C); }
+

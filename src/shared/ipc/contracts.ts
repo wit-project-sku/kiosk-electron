@@ -80,6 +80,9 @@ import type {
 import type { ExpresswayTrafficSnapshot } from '../types/traffic';
 import type {
   LotteBuildingHotspots,
+  LotteEvent,
+  LotteEventCategory,
+  LotteEventDetail,
   LotteFloorGuide,
   LotteMovieShareSummary,
   LotteShowtimes,
@@ -521,6 +524,16 @@ export interface IpcContract {
   [IpcChannels.LotteBuildingsGet]: {
     request: void;
     response: Result<LotteBuildingHotspots[] | null>;
+  };
+  /** 롯데 이벤트 — null on a non-롯데 kiosk or when the server could not be reached. */
+  [IpcChannels.LotteEventsGet]: {
+    request: { category: LotteEventCategory };
+    response: Result<LotteEvent[] | null>;
+  };
+  /** null when gone (404 — ended, deleted, another site's) or unreachable. */
+  [IpcChannels.LotteEventDetailGet]: {
+    request: { eventId: number };
+    response: Result<LotteEventDetail | null>;
   };
   /** 기부 — a read from the donation API; `data` of the server envelope. */
   [IpcChannels.DonationsGet]: {

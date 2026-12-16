@@ -179,22 +179,6 @@ export const upcomingSessions = (
     .flatMap((m) => m.sessions.map((s) => ({ ...s, title: m.title, grade: m.grade })))
     .sort((x, y) => x.start.localeCompare(y.start));
 
-export type SampleEventCategory = 'ALL' | 'SHOW' | 'EXHIBITION' | 'ETC';
-
-export const LOTTE_SAMPLE_EVENTS: ReadonlyArray<{
-  id: number;
-  title: string;
-  location: string;
-  category: Exclude<SampleEventCategory, 'ALL'>;
-}> = [
-  { id: 1, title: '예시 시즌 팝업', location: '1F 아트리움', category: 'ETC' },
-  { id: 2, title: '예시 브랜드 위크', location: '2F 행사장', category: 'ETC' },
-  { id: 3, title: '예시 미니 콘서트', location: '5F 광장', category: 'SHOW' },
-  { id: 4, title: '예시 가족 공연', location: '4F 문화홀', category: 'SHOW' },
-  { id: 5, title: '예시 작가 전시', location: '6F 갤러리', category: 'EXHIBITION' },
-  { id: 6, title: '예시 사진 전시', location: 'B1 전시 공간', category: 'EXHIBITION' },
-];
-
 export type AboutTab = 'facility' | 'sights' | 'nearby';
 export interface AboutItem {
   tab: AboutTab;
@@ -322,6 +306,8 @@ const SITE: Record<string, LotteSiteInfo> = {
     trailerFoot: true,
     restroomList: true,
     buildingTiles: null,
+    // 261215 홈 for 홍대 too (WIT-WITH 9966:20681): btn_08 is the 홍대입구점 building (9966:20985).
+    squareTiles: { building: 'home-btn-bldg-w014' },
     homeBg: null,
     helloTitle: '안녕 롯데',
     hours: '',

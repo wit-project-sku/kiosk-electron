@@ -321,7 +321,14 @@ function infoRows(d: EventDetail, lang: Lang): InfoRow[] {
 
 export interface EventDetailScreenProps {
   /** Event to show; the screen fetches its full record itself. */
-  eventId: number;
+  eventId?: number;
+  /**
+   * The record itself, for a host that asks its own endpoint (롯데 이벤트 — /api/lotte/events/{id}).
+   * Hosted (this or `loading` given), nothing is fetched here; null shows the failure line.
+   */
+  detail?: EventDetail | null;
+  /** The hosted record is still on its way. */
+  loading?: boolean;
   /** Kiosk brand color (Hwaseong #005ab4 / Osan #1a4d7e / Insadong #fe6c50). */
   accent: string;
   /** Card edge when a kiosk's frame draws a different one (오산 7838:115603). */
@@ -336,9 +343,13 @@ export interface EventDetailScreenProps {
  * One white card (1820×1825, r80) holds the poster + title + 6 info rows,
  * then 오시는 길 안내 with an interactive map centered on the event.
  */
-export function EventDetailScreen({ eventId, accent, cardShadow }: EventDetailScreenProps): JSX.Element {
+export function EventDetailScreen({ eventId, detail: given, loading: hostLoading, accent, cardShadow }: EventDetailScreenProps): JSX.Element {
   const lang = useLang();
-  const { detail, loading, error } = useEventDetail(eventId);
+  const hosted = given !== undefined || hostLoading !== undefined;
+  const fetched = useEventDetail(hosted ? null : (eventId ?? null));
+  const detail = hosted ? (given ?? null) : fetched.detail;
+  const loading = hosted ? hostLoading === true : fetched.loading;
+  const error = !hosted && fetched.error;
   const hasCoords = detail !== null && detail.latitude !== null && detail.longitude !== null;
 
   return (

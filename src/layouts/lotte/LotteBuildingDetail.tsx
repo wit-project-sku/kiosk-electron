@@ -49,6 +49,8 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { shopAddress, shopDescription, shopImages, shopName } from '@renderer/lib/shops';
 import type { Lang } from '@renderer/lib/i18n';
 import type { Attraction } from '@shared/types/attraction';
+import { QRCodeSVG } from 'qrcode.react';
+import { BUILDING_HOMEPAGE } from './lotteLinks';
 import styles from './LotteBuildingDetail.module.css';
 import { useReportScreen } from './lotteScreenReport';
 import { ModeBar } from '@layouts/components/ModeBar';
@@ -332,6 +334,18 @@ function DetailPage({
   );
 }
 
+/** The 소개 page's QR caption (sheet row BuildingIntro_HomeQr when it is added). */
+const QR_LABEL = {
+  ko: '공식홈 보기',
+  en: 'Official site',
+  ja: '公式サイト',
+  zh: '官方网站',
+  vi: 'Trang chính thức',
+  th: 'เว็บไซต์ทางการ',
+  ru: 'Официальный сайт',
+  id: 'Situs resmi',
+};
+
 /** The building's 소개 page — Figma 잠실-롯데백화점상세 (14:1105), 2160 × 4375, scrolled. */
 function IntroPage({
   controller,
@@ -353,6 +367,10 @@ function IntroPage({
   /* The photo rows' window: from just above the first row (photo or copy, whichever is higher) to the
      page's foot. Rows keep the frame's tops, measured from the window's own top. */
   const lowerTop = Math.min(...intro.features.map((f) => Math.min(f.box?.top ?? f.tops[0], f.tops[0]))) - LOWER_FADE;
+  const homepage = BUILDING_HOMEPAGE[detail.code];
+  /* '공식홈 보기' keeps one line in the card; a longer language shrinks to it. */
+  const qrLabelRef = useRef<HTMLSpanElement>(null);
+  useFitText(qrLabelRef, styles.introQrLabel, lang !== 'ko', 0.5, `${lang}|qr`);
 
   return (
     <div className={rootClass} lang={lang} style={modeBarVars}>
@@ -400,6 +418,19 @@ function IntroPage({
               <span key={l}>{l}</span>
             ))}
           </p>
+
+          {/* 261215 수정: the building's official site, its card 270 in from the right, top 1114 on every
+              building (9882:12606). */}
+          {homepage && (
+            <div className={styles.introQr}>
+              <div className={styles.introQrCode}>
+                <QRCodeSVG value={homepage} level="M" />
+              </div>
+              <span className={styles.introQrLabel} ref={qrLabelRef}>
+                {lt('BuildingIntro_HomeQr', lang, QR_LABEL)}
+              </span>
+            </div>
+          )}
 
           {/* Everything above stays put; the photo rows and the closing line scroll in this window. */}
           <div className={styles.lower} style={{ top: lowerTop }}>

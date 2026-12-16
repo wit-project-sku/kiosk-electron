@@ -499,4 +499,8 @@ export const LOCALIZATION_LOTTE_SHEET: Record<string, LangText> = {
   "Photo_Home": {"ko":"다시찍기","en":"Try Again","ja":"再撮影","zh":"重拍","vi":"Chụp lại","th":"ถ่ายใหม่","ru":"Переснять","id":"Ulangi Foto"},
   "Home_BuildingTile_Title@W013": {"ko":"청량리점","en":"Cheongnyangni","ja":"清凉里店","zh":"清凉里店","vi":"Cheongnyangni","th":"สาขาชองนยังนี","ru":"Чхоннянни","id":"Cheongnyangni"},
   "Home_BuildingTile_Sub@W013": {"ko":"백화점 안내","en":"Department store guide","ja":"百貨店案内","zh":"百货店指南","vi":"Hướng dẫn TTTM","th":"คู่มือห้างสรรพสินค้า","ru":"Об универмаге","id":"Panduan department store"},
+  "Home_BuildingTile_Title@W014": {"ko":"홍대입구점","en":"Hongdae","ja":"弘大入口店","zh":"弘大入口店","vi":"Hongdae","th":"สาขาฮงแด","ru":"Хондэ","id":"Hongdae"},
+  "Home_BuildingTile_Sub@W014": {"ko":"롯데시네마 안내","en":"LOTTE CINEMA guide","ja":"ロッテシネマ案内","zh":"乐天影城指南","vi":"Hướng dẫn LOTTE CINEMA","th":"คู่มือล็อตเต้ซีเนม่า","ru":"О LOTTE CINEMA","id":"Panduan LOTTE CINEMA"},
+  "MainButton_ToEat@W014": {"ko":"'홍대' 뭐먹지","en":"Hongdae To Eat","ja":"弘大で何食べる","zh":"在弘大吃什么","vi":"Ăn gì ở Hongdae","th":"กินอะไรที่ฮงแด","ru":"Что поесть в Хондэ","id":"Makan apa di Hongdae"},
+  "MainButton_ToBuy@W014": {"ko":"'홍대' 뭐사지","en":"Hongdae To Buy","ja":"弘大で何買う","zh":"在弘大买什么","vi":"Mua gì ở Hongdae","th":"ซื้ออะไรที่ฮงแด","ru":"Что купить в Хондэ","id":"Beli apa di Hongdae"},
 };
