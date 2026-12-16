@@ -6,7 +6,7 @@
  */
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { LottePageFrame } from './LottePageFrame';
 import { useLanguageStore } from '@renderer/store/languageStore';
@@ -17,8 +17,13 @@ import { lotteTitle, tcRow } from './lotteCopy';
 import { lt } from './lotteText';
 import { EventDetailScreen } from '@layouts/components/EventDetailScreen';
 import styles from './LotteEvents.module.css';
+import c from './lotteContent.module.css';
+import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 
 const TITLE = '롯데 이벤트';
+const arrow = lotteIconUrl('scroll-arrow');
+/** ▲▼ move one card row (the grid's 864 row pitch). */
+const SCROLL_STEP = 864;
 /** Filter chips — the sheet's Tab_All / Event_Filter_* rows, Korean as drawn. */
 const CATEGORY_TABS: ReadonlyArray<{ label: string; key: string; value: LotteEventCategory }> = [
   { label: '전체', key: 'Tab_All', value: 'ALL' },
@@ -79,6 +84,9 @@ export function LotteEvents({ controller }: { controller: KioskController }): JS
     else controller.navigate('home', '뒤로');
   };
   const lowReach = useAccessibilityStore((s) => s.lowReach);
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollBy = (delta: number): void =>
+    listRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
 
   return (
     <LottePageFrame
@@ -132,7 +140,10 @@ export function LotteEvents({ controller }: { controller: KioskController }): JS
           {lt('Event_None', lang, '지금 진행 중인 이벤트가 없습니다')}
         </p>
       ) : (
-        <div className={`${styles.listScroll} ${lowReach ? styles.listScrollLow : ''}`}>
+        <div
+          ref={listRef}
+          className={`${styles.listScroll} ${lowReach ? styles.listScrollLow : ''}`}
+        >
           <div className={styles.list}>
             {events.map((e) => (
               <button
@@ -154,6 +165,37 @@ export function LotteEvents({ controller }: { controller: KioskController }): JS
               </button>
             ))}
           </div>
+        </div>
+      )}
+      {/* E-01: the right-hand ▲▼ of the 롯데 lists (Group 1707482778 at x2027 · y2103), on the list only. */}
+      {openedId === null && events && events.length > 0 && (
+        <div className={`${c.scrollBtns} ${lowReach ? c.scrollBtnsLow : ''}`}>
+          <button
+            type="button"
+            className={c.scrollBtn}
+            aria-label="위로"
+            onClick={() => scrollBy(-SCROLL_STEP)}
+          >
+            <img
+              src={arrow}
+              alt=""
+              className={`${c.scrollBtnImg} ${c.scrollBtnImgUp}`}
+              draggable={false}
+            />
+          </button>
+          <button
+            type="button"
+            className={c.scrollBtn}
+            aria-label="아래로"
+            onClick={() => scrollBy(SCROLL_STEP)}
+          >
+            <img
+              src={arrow}
+              alt=""
+              className={`${c.scrollBtnImg} ${c.scrollBtnImgDown}`}
+              draggable={false}
+            />
+          </button>
         </div>
       )}
     </LottePageFrame>
