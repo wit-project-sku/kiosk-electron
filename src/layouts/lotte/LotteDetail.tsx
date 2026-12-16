@@ -27,16 +27,20 @@ import { listSubtitle } from './LotteListScreen';
 import { lotteTitle, tc } from './lotteCopy';
 import { lt } from './lotteText';
 import { useVoiceIntro } from '../jeju/voice/intro';
+import { LotteIndoorDirections } from './LotteIndoorDirections';
 import c from './lotteContent.module.css';
 
 const PHOTO_SLOTS = 4;
 
 type Text = Partial<Record<Lang, string>>;
 const pick = (m: Text, lang: Lang): string => m[lang] ?? m.en ?? m.ko ?? '';
-/** Caption under the map QR — the 롯데 voice script's promise: "매장 정보와 가는 길". */
+/**
+ * Caption under the shop's own QR. "매장 정보 · 가는 길" until the 건물 안 길안내 got its own QR
+ * (LotteIndoorDirections, 2026-12-16 hand-off): the way now lives there, so this one is the info.
+ */
 const MAP_QR: Text = {
-  ko: '매장 정보 · 가는 길', en: 'Info & directions', ja: '店舗情報・道案内', zh: '店铺信息·路线',
-  vi: 'Thông tin & chỉ đường', th: 'ข้อมูลและเส้นทาง', ru: 'Инфо и маршрут', id: 'Info & arah',
+  ko: '매장 정보', en: 'Store info', ja: '店舗情報', zh: '店铺信息',
+  vi: 'Thông tin cửa hàng', th: 'ข้อมูลร้าน', ru: 'О магазине', id: 'Info toko',
 };
 const HOMEPAGE_QR: Text = {
   ko: '홈페이지', en: 'Website', ja: 'ホームページ', zh: '官网', vi: 'Trang web', th: 'เว็บไซต์', ru: 'Сайт', id: 'Situs web',
@@ -142,6 +146,16 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
         </div>
         {item.description && <p className={c.detailText}>{item.description}</p>}
         {item.tags && !facility && <p className={c.detailTags}>{item.tags}</p>}
+        {!facility && (
+          <LotteIndoorDirections
+            indoor={item.route?.indoor}
+            shopName={item.name}
+            shopId={item.shopId}
+            from={item.from}
+            kioskId={controller.kioskId}
+            lang={lang as Lang}
+          />
+        )}
       </div>
       {lightboxIndex !== null && (
         <ImageLightbox

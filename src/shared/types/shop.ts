@@ -35,6 +35,32 @@ export interface ShopBusStop {
   walkMin?: number | null;
 }
 
+/** A spot on a floor plan, as ratios (0~1) of the plan's width / height. */
+export interface ShopPlanPoint {
+  x: number;
+  y: number;
+}
+
+/**
+ * 롯데 건물 안 길안내 (route.indoor, 2026-12-16): from the kiosk's floor by escalator or elevator to
+ * the shop's floor and cell. Only on shops in the same building as a 롯데 kiosk (12 · 13); null
+ * elsewhere. Floors are spelled as the 층별안내 (`/api/lotte/floor-guide`) spells them.
+ */
+export interface ShopIndoorRoute {
+  /** The floor-guide building code (DEPT_CHEONGNYANGNI …). */
+  building: string;
+  fromFloor: string;
+  toFloor: string;
+  /** WALK same floor · ESCALATOR 1~2 floors · ELEVATOR 3 or more (the server picks). */
+  via: 'WALK' | 'ESCALATOR' | 'ELEVATOR' | string;
+  /** Where to board on the kiosk's floor; null while the kiosk's spot is undecided, or WALK. */
+  fromVia: ShopPlanPoint | null;
+  /** Where to get off on the shop's floor; null with no shop cell, or WALK. */
+  toVia: ShopPlanPoint | null;
+  /** The shop's cell on the arrival plan (floor-guide `labels[].id`); null when unmatched. */
+  cellId: string | null;
+}
+
 /** Driving / transit directions from Jeju Airport to a rentcar shop (witteria `route`). */
 export interface ShopRoute {
   distanceKm: number | null;
@@ -46,6 +72,8 @@ export interface ShopRoute {
   walkMin?: number | null;
   busStop?: ShopBusStop | null;
   transit?: ShopTransit | null;
+  /** 롯데 건물 안 길안내 — see ShopIndoorRoute. */
+  indoor?: ShopIndoorRoute | null;
 }
 
 /**
