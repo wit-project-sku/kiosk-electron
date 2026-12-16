@@ -42,6 +42,7 @@ import { lotteSite } from './lotteSample';
 import { useVoiceIntro } from '../jeju/voice/intro';
 import { BARRIER_FREE, modeBarVars } from './lowReach';
 import styles from './LotteHome.module.css';
+import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 
 type Copy = { ko: string; en: string; ja: string; zh: string };
 
@@ -627,7 +628,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         aria-label="화장실"
       >
         <img
-          src={lotteIconUrl('ico-restroom-a01')}
+          src={restroomIcon}
           alt=""
           className={styles.actionImg}
           draggable={false}

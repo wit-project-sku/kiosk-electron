@@ -42,6 +42,7 @@ import { HwaseongBanner } from './HwaseongBanner';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongTrafficBoard } from './HwaseongTrafficBoard';
 import styles from './HwaseongHome.module.css';
+import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 
 type Text = Partial<Record<Lang, string>>;
 
@@ -600,7 +601,7 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
 
       <button type="button" className={styles.restroom} onClick={() => navigate('restroom', '화장실')} aria-label="화장실">
         {/* The kiosks' common restroom icon (WIT-WITH 9882:2374, 2026-12-15) as one picture. */}
-        {icon('home-restroom') && <img src={icon('home-restroom')} alt="" className={styles.actionImg} draggable={false} />}
+        <img src={restroomIcon} alt="" className={styles.actionImg} draggable={false} />
       </button>
       <span className={`${styles.actionLabel} ${styles.labelRestroom}`}>{t('MainButton_WC', lang)}</span>
 
