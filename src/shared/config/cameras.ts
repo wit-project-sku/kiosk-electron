@@ -25,7 +25,7 @@ export const DEPTH_CAMERA_PATTERN = /\bzed\b|stereolabs/i;
 /**
  * The FillMe 손톱 분석 hand camera — a third 제주 camera (Arducam 16MP, IMX298),
  * mounted looking down at the hand rest. It belongs to that screen alone
- * (`layouts/jeju/fillme/camera.ts`), so it is never valid as the photo, motion
+ * (`layouts/fillme/camera.ts`), so it is never valid as the photo, motion
  * or footfall camera: those would quietly open a close-up of a desk. Windows
  * also gives a UVC camera to one opener at a time, so footfall holding it would
  * leave the FillMe screen with "카메라를 사용할 수 없어요".

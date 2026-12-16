@@ -16,7 +16,7 @@ import { KioskArtboard } from '../components/KioskScreenImage';
 import { useJejuKeypad } from '../jeju/keypad/useJejuKeypad';
 import { useJejuVoice } from '@layouts/components/voice/useJejuVoice';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
-import { LotteFillme } from './fillme/LotteFillme';
+import { LotteFillme } from './LotteFillme';
 import { LotteAbout } from './LotteAbout';
 import { LotteBuildingScreen } from './LotteBuildingDetail';
 import { LotteCinema } from './LotteCinema';

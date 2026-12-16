@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { LotteFillme } from '../lotte/fillme/LotteFillme';
-import type { FillmeVenue } from '../lotte/fillme/venue';
+import { FillmeFlow } from '@layouts/fillme/FillmeFlow';
+import type { FillmeVenue } from '@layouts/fillme/venue';
 import { HyehwaPageFrame } from './HyehwaPageFrame';
 
 const HYEHWA_VENUE: FillmeVenue = {
@@ -15,6 +15,8 @@ const HYEHWA_VENUE: FillmeVenue = {
     '--soft': '#DBFFEB',
     '--beige': '#DBFFEB',
     '--beige-2': '#E3F3EA',
+    '--ink': '#2A2320',
+    '--art-filter': 'hue-rotate(-28deg) saturate(1.2)',
     '--shadow-rgb': '44, 136, 83',
     '--glow-rgb': '44, 136, 83',
     '--scan-from': '#FAFFFC',
@@ -23,7 +25,7 @@ const HYEHWA_VENUE: FillmeVenue = {
   } as CSSProperties,
 };
 
-/** 스마트 헬스케어 (FillMe) — 롯데's flow in the 혜화 frame and colours. */
+/** 스마트 헬스케어 (FillMe) in the 혜화 frame and colours. */
 export function HyehwaFillme({ controller }: { controller: KioskController }): JSX.Element {
-  return <LotteFillme controller={controller} venue={HYEHWA_VENUE} />;
+  return <FillmeFlow controller={controller} venue={HYEHWA_VENUE} />;
 }

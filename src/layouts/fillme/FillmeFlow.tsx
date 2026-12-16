@@ -1,6 +1,9 @@
 /**
- * 제주 AI 손톱 건강분석 (screen `fillme`) — FillMe(주식회사 링커버스) 손톱분석을
- * 제주 키오스크 안에서 직접 그린다. 웹뷰가 아니라 앱이 그리는 화면이다.
+ * AI 손톱 건강분석 (screen `fillme`) — FillMe(주식회사 링커버스) 손톱분석을 키오스크
+ * 안에서 직접 그린다. 웹뷰가 아니라 앱이 그리는 화면이다.
+ *
+ * 제주 · 롯데 · 혜화가 이 한 벌을 같이 쓴다. 지점마다 다른 화면 틀 · 색 · 음성 · 공유
+ * 이미지는 각 지점의 JejuFillme · LotteFillme · HyehwaFillme 가 venue 로 넘긴다.
  *
  * 흐름(샘플 앱 kiosk.js 와 같은 순서·규칙, fillme-jeju-prototype 을 거쳐 옮겼다):
  *   시작 → 손톱 촬영(왼손·오른손 자동) → 정보 입력 → AI 분석 중 → 결과
@@ -12,9 +15,9 @@
  * ("서비스 제공을 위해 이용자의 정보 수집을 동의합니다")로만 받는다.
  *
  * ── 시안과 달라진 곳 ───────────────────────────────────────────────────────
- *  · 틀: 시안의 JejuFrame(복제본) 대신 실제 JejuPageFrame 을 쓴다. 좌표계가 같아
+ *  · 틀: 시안의 LotteFrame(복제본) 대신 지점의 PageFrame 을 쓴다. 좌표계가 같아
  *    (2160×3840, 헤더 700, 레일 x50/y2043, 배너 y3267) 화면 본문은 손대지 않았다.
- *  · 홈/뒤로: 헤더와 레일의 홈은 키오스크 홈으로 나간다(다른 제주 화면과 같다).
+ *  · 홈/뒤로: 헤더와 레일의 홈은 키오스크 홈으로 나간다(다른 화면과 같다).
  *    화면 안의 '처음으로'만 이 기능의 첫 화면으로 돌아간다.
  *  · 무입력: 키오스크 전체 타이머(3분, useKioskController)와 별개로 이 화면이
  *    자기 타이머를 돌린다. 이 화면만 손 사진과 신체 정보를 들고 있어서, 전체
@@ -32,7 +35,6 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { JejuPageFrame } from '../JejuPageFrame';
 import { FILLME_CONFIG, FILLME_CAMERA_MODE } from './config';
 import {
   ApiError,
@@ -62,19 +64,12 @@ import { FillmeResult } from './FillmeResult';
 import { Keypad } from './Keypad';
 import { PolicySheet } from './PolicySheet';
 import { IdleModal, Modal, type ModalAction } from './Modal';
-import styles from './JejuFillme.module.css';
 import { speakKey, useVoiceIntro } from '@layouts/components/voice/intro';
+import type { FillmeScreen, FillmeVenue } from './venue';
+import styles from './FillmeFlow.module.css';
 
-type Screen = 'intro' | 'capture' | 'info' | 'analyzing' | 'result';
+type Screen = FillmeScreen;
 
-/** Voice intro per step. 정보 입력 adds that what is typed is never read aloud. */
-const VOICE_INTROS: Record<Screen, readonly string[]> = {
-  intro: ['fillme.start'],
-  capture: ['fillme.capture'],
-  info: ['fillme.info', 'global.privacy.notice'],
-  analyzing: ['fillme.analyzing'],
-  result: ['fillme.result'],
-};
 /** 촬영이 끝난 뒤 어디로 — 처음 촬영이면 정보 입력, 재촬영이면 곧바로 재분석. */
 type After = 'info' | 'analyze';
 
@@ -87,6 +82,8 @@ type ModalState = { kind: 'recapture'; hands: Hand[] } | { kind: 'error'; error:
 
 interface Props {
   controller: KioskController;
+  /** 화면 틀 · 색 · 음성 · 공유 이미지 — 지점마다 다른 것은 모두 여기로 들어온다 (venue.ts). */
+  venue: FillmeVenue;
 }
 
 const HANDS: Hand[] = ['left', 'right'];
@@ -94,7 +91,7 @@ const EMPTY_NUMS: Record<FieldKey, string> = { age: '', height: '', weight: '' }
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 /**
- * 헤더 제목·설명. 제주의 다른 화면과 같은 자리(JejuHeader)에 그려진다.
+ * 헤더 제목·설명. 지점의 다른 화면과 같은 자리(PageFrame 의 헤더)에 그려진다.
  *
  * 한국어 그대로인 이유는 파일 머리말과 같다 — 이 기능의 문구는 아직 시트에 없다.
  * 시트에 올릴 때는 다른 화면처럼 여기 제목이 `screenTitle` 의 키가 된다.
@@ -135,7 +132,8 @@ const TIMEOUT_BODY = { ko: '분석 시간이 너무 오래 걸리고 있어요.\
 const NETWORK_BODY = { ko: '인터넷 연결이 원활하지 않아요.\n잠시 후 다시 시도해 주세요.' };
 const RETRY_LABEL = { ko: '다시 시도' };
 
-export function JejuFillme({ controller }: Props): JSX.Element {
+export function FillmeFlow({ controller, venue }: Props): JSX.Element {
+  const { Frame, voiceIntros, share: shareBrand, vars } = venue;
   const lang = useLang();
   const [screen, setScreen] = useState<Screen>('intro');
   const [phase, setPhase] = useState<CapturePhase>('loading');
@@ -157,7 +155,7 @@ export function JejuFillme({ controller }: Props): JSX.Element {
   const [modal, setModal] = useState<ModalState>(null);
   const [share, setShare] = useState<ShareState>({ status: 'off' });
   const [idleLeft, setIdleLeft] = useState<number | null>(null);
-  useVoiceIntro(VOICE_INTROS[screen]);
+  useVoiceIntro(voiceIntros?.[screen] ?? null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const cameraRef = useRef(new NailCamera(FILLME_CAMERA_MODE));
@@ -330,14 +328,14 @@ export function JejuFillme({ controller }: Props): JSX.Element {
       const run = ++shareRunRef.current;
       setShare({ status: 'loading' });
       try {
-        const link = await createShare(await renderResultImage(target, lang));
+        const link = await createShare(await renderResultImage(target, lang, shareBrand));
         if (run === shareRunRef.current) setShare({ status: 'ready', link });
       } catch (e) {
         console.error('[fillme] share failed', e);
         if (run === shareRunRef.current) setShare({ status: 'error' });
       }
     },
-    [lang],
+    [lang, shareBrand],
   );
 
   useEffect(() => {
@@ -582,7 +580,7 @@ export function JejuFillme({ controller }: Props): JSX.Element {
   }, [showIdle]);
 
   return (
-    <JejuPageFrame
+    <Frame
       controller={controller}
       title={title}
       subtitle={subtitle}
@@ -597,6 +595,7 @@ export function JejuFillme({ controller }: Props): JSX.Element {
     >
       <div
         className={styles.root}
+        style={vars}
         /* 한국어가 아닌 일곱 언어만 고르는 CSS 의 손잡이 — 각 화면 스타일시트의
            `[data-lang]:not([data-lang='ko'])` 규칙. 한국어 화면은 그 규칙을 하나도
            받지 않는다. */
@@ -684,6 +683,6 @@ export function JejuFillme({ controller }: Props): JSX.Element {
           />
         )}
       </div>
-    </JejuPageFrame>
+    </Frame>
   );
 }

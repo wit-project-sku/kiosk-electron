@@ -95,9 +95,9 @@ Google Sheets (the CMS sync) is intentionally left out of this list.
 | Google OAuth (Drive token) | POST | `https://oauth2.googleapis.com/token` | Google auth |
 | Digicon AR AI | POST | `https://kr-kiosk.digicon.pro/api/v2/process_image` | ARImageTransport (solo) |
 | Digicon AR AI | POST | `https://kr-kiosk.digicon.pro/api/v2/process_and_combine` | ARImageTransport (together) |
-| Fillme | POST | `https://admin-v2.fillme.co.kr/api/analysis/guest` | layouts/jeju/fillme |
-| Fillme | GET | `https://admin-v2.fillme.co.kr/api/analysis/guest/result` | layouts/jeju/fillme |
-| Fillme | POST | `https://admin-v2.fillme.co.kr/api/fillme/shares` | layouts/jeju/fillme |
+| Fillme | POST | `https://admin-v2.fillme.co.kr/api/analysis/guest` | layouts/fillme |
+| Fillme | GET | `https://admin-v2.fillme.co.kr/api/analysis/guest/result` | layouts/fillme |
+| Fillme | POST | `https://admin-v2.fillme.co.kr/api/fillme/shares` | layouts/fillme |
 | OpenStreetMap | GET | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | EventDetailScreen map |
 
 ---

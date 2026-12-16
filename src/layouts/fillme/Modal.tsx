@@ -94,7 +94,11 @@ export function Modal({ art, title, body, timeLeft, secondary, actions }: Props)
             key={a.label}
             type="button"
             className={
-              a.primary ? styles.primary : secondary === 'solid' ? styles.secondarySolid : styles.secondaryPlain
+              a.primary
+                ? styles.primary
+                : secondary === 'solid'
+                  ? styles.secondarySolid
+                  : styles.secondaryPlain
             }
             onClick={a.onClick}
           >
@@ -122,7 +126,7 @@ interface IdleProps {
  *   촬영하기' 는 이미 찍은 사진을 버리게 한다. 묻는 말(계속 이용하시겠어요?)에
  *   맞는 답이 계속하기다.
  *
- * 화면 뿌리가 모든 터치에서 무입력 시간을 되돌리므로(JejuFillme 의 poke) 아무 곳을
+ * 화면 뿌리가 모든 터치에서 무입력 시간을 되돌리므로(FillmeFlow 의 poke) 아무 곳을
  * 눌러도 계속된다. 그 되돌림이 이 모달을 먼저 닫아 버리므로 '처음으로' 는 click 이
  * 아니라 pointerdown 에서 처리한다 — 같은 터치 안에서 처리되어야 사라지지 않는다.
  */
@@ -143,7 +147,12 @@ export function IdleModal({ remaining, total, onContinue, onReset }: IdleProps):
           </>
         }
       >
-        <button type="button" className={styles.secondaryPlain} onPointerDown={onReset} onClick={onReset}>
+        <button
+          type="button"
+          className={styles.secondaryPlain}
+          onPointerDown={onReset}
+          onClick={onReset}
+        >
           처음으로
         </button>
         <button type="button" className={styles.primary} onClick={onContinue}>

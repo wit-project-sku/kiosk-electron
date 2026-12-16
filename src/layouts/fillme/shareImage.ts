@@ -292,7 +292,7 @@ export async function renderResultImage(
   const m = document.createElement('canvas').getContext('2d') as Ctx;
   const blocks: Block[] = [];
 
-  // ── 머리: JEJU · 날짜 / 제목 / 안내
+  // ── 머리: 지점 이름 · 날짜 / 제목 / 안내
   m.font = font(500, 28);
   const noteLines = wrap(m, disclaimer, INNER - 44);
   blocks.push({
