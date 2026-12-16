@@ -26,3 +26,14 @@ export interface TrackedObject {
   missedFrames: number;
   velocity: { x: number; y: number };
 }
+
+/**
+ * One camera frame, wherever it lives: the hidden `<video>` on the page, or an
+ * `ImageBitmap` handed to the detector worker (detector.worker.ts). The motion
+ * gate and the detector never touch the page, so the same code runs in both.
+ */
+export interface FrameSource {
+  image: TexImageSource & CanvasImageSource;
+  width: number;
+  height: number;
+}

@@ -222,6 +222,12 @@ export interface FootfallDiagnostics {
   zoom?: boolean;
   /** Smoothed cost of one detecting frame, ms. */
   detectMs?: number;
+  /** Where the detector runs: its own worker thread, or (fallback) the page. */
+  detector?: 'worker' | 'page' | 'loading';
+  /** Why the worker is not used, when `detector` is 'page'. */
+  fallbackReason?: string;
+  /** Longest time the page's thread spent on one counting frame, ms. */
+  mainMsMax?: number;
   errors: number;
   lastError?: string;
 }
