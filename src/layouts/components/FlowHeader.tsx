@@ -78,7 +78,10 @@ export function FlowHeader({
   }, []);
 
   return (
-    <header ref={headerRef} className={`${styles.header} ${compact || subtitleHidden ? styles.headerCompact : ''}`}>
+    <header
+      ref={headerRef}
+      className={`${styles.header} ${compact || subtitleHidden ? styles.headerCompact : ''}`}
+    >
       <div className={styles.headerBlock}>
         <div className={styles.topRow}>
           <div className={styles.brand}>
@@ -98,11 +101,11 @@ export function FlowHeader({
             disabled={navDisabled}
             aria-label="홈으로"
           >
-            {site.icons.home && (
-              <img src={site.icons.home} alt="" draggable={false} />
-            )}
+            {site.icons.home && <img src={site.icons.home} alt="" draggable={false} />}
           </button>
-          <h1 className={`${styles.title} ${wide ? styles.titleLong : ''} ${light ? styles.titleLight : ''}`}>
+          <h1
+            className={`${styles.title} ${wide ? styles.titleLong : ''} ${light ? styles.titleLight : ''}`}
+          >
             {localizedTitle}
           </h1>
           <button
@@ -112,9 +115,7 @@ export function FlowHeader({
             disabled={navDisabled}
             aria-label="뒤로"
           >
-            {site.icons.back && (
-              <img src={site.icons.back} alt="" draggable={false} />
-            )}
+            {site.icons.back && <img src={site.icons.back} alt="" draggable={false} />}
           </button>
         </div>
       </div>
@@ -124,10 +125,11 @@ export function FlowHeader({
           ref={subtitleRef}
           className={`${styles.subtitle} ${wide ? (styles.subtitleLong ?? '') : ''} ${subtitleClassName ?? ''}`}
         >
-          {!strongSubtitle && (
-            <span className={styles.star}>{site.star}</span>
-          )}
-          <span ref={subTextRef} className={`${styles.subtitleText} ${strongSubtitle ? styles.subtitleStrong : ''}`}>
+          {!strongSubtitle && <span className={styles.star}>{site.star}</span>}
+          <span
+            ref={subTextRef}
+            className={`${styles.subtitleText} ${strongSubtitle ? styles.subtitleStrong : ''}`}
+          >
             {sub}
           </span>
         </div>

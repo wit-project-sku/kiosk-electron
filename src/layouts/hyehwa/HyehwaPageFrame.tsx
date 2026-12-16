@@ -83,12 +83,7 @@ export function HyehwaPageFrame({
 
       <div className={styles.body}>{children}</div>
 
-      <SideRail
-        icons={RAIL_ICONS}
-        onHome={goHome}
-        onBack={goBack}
-        navDisabled={navDisabled}
-      />
+      <SideRail icons={RAIL_ICONS} onHome={goHome} onBack={goBack} navDisabled={navDisabled} />
 
       {showBanner && banner && (
         <div className={styles.banner}>

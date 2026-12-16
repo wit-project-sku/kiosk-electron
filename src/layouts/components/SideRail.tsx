@@ -93,10 +93,22 @@ export function SideRail({
       className={styles.rail}
       style={modePush ? { transform: `translateY(calc(-1 * ${modePush}))` } : undefined}
     >
-      <button type="button" className={styles.button} onClick={onHome} disabled={navDisabled} aria-label="홈으로">
+      <button
+        type="button"
+        className={styles.button}
+        onClick={onHome}
+        disabled={navDisabled}
+        aria-label="홈으로"
+      >
         {icons.home && <img src={icons.home} alt="" draggable={false} />}
       </button>
-      <button type="button" className={styles.button} onClick={onBack ?? onHome} disabled={navDisabled} aria-label="뒤로">
+      <button
+        type="button"
+        className={styles.button}
+        onClick={onBack ?? onHome}
+        disabled={navDisabled}
+        aria-label="뒤로"
+      >
         {icons.back && <img src={icons.back} alt="" draggable={false} />}
       </button>
       <button

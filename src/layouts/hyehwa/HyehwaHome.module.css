@@ -538,7 +538,9 @@
   transform: translateY(592.759px);
 }
 
-.homeLow .gridCard { height: 1368px; }
+.homeLow .gridCard {
+  height: 1368px;
+}
 
 .homeLow .grid {
   height: 1270px;
@@ -556,7 +558,9 @@
   height: 230px;
 }
 
-.homeLow .tileArt { border-radius: 65.78px; }
+.homeLow .tileArt {
+  border-radius: 65.78px;
+}
 
 .homeLow .banner {
   top: 145.759px;

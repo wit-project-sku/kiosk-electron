@@ -20,7 +20,15 @@ interface HomeCardProps {
  * subtitle down instead of running past the art or out of the card. The size, type and colours the
  * sites share are in homeCardBase.module.css.
  */
-export function HomeCard({ styles, variant, title, sub, wide, art, onClick }: HomeCardProps): JSX.Element {
+export function HomeCard({
+  styles,
+  variant,
+  title,
+  sub,
+  wide,
+  art,
+  onClick,
+}: HomeCardProps): JSX.Element {
   const copy = (
     <>
       <span className={styles.cardTitle}>{title}</span>
