@@ -313,6 +313,91 @@ describe('building hotspots (건물 상세)', () => {
   });
 });
 
+describe('롯데 이벤트 (GET /api/lotte/events — the /api/events shape)', () => {
+  /** The detail as admin-be sends it (local run 2026-12-16): the /api/events detail keys + kind. */
+  const DETAIL = {
+    eventId: 7,
+    title: '연말 팝업 마켓',
+    location: '7F 영화관 입구',
+    startDate: '2026-12-16',
+    endDate: '2026-12-31',
+    eventTime: '매일 11:00 ~ 20:00',
+    eventCategory: 'FESTIVAL',
+    orgName: null,
+    recruitTarget: null,
+    price: '무료',
+    inquiry: null,
+    description: '연말을 맞아 영화관 앞에서 여는 팝업 마켓입니다.',
+    orgLink: 'https://www.lotteshopping.com',
+    mainImage: 'https://cdn.example/lotte/event/a.webp',
+    latitude: 37.5806,
+    longitude: 127.0476,
+    isFree: true,
+    kind: 'POP_UP',
+  };
+
+  it('asks for this kiosk and the chip, and keeps rows in the shared EventItem shape', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(
+        ok([
+          {
+            eventId: 7,
+            title: '연말 팝업 마켓',
+            location: '7F 영화관 입구',
+            startDate: '2026-12-16',
+            endDate: '2026-12-31',
+            eventCategory: 'FESTIVAL',
+            mainImage: null,
+            kind: 'POP_UP',
+          },
+          { eventId: 8, title: '', location: 'x' },
+          { title: 'no id' },
+        ]),
+      );
+    vi.stubGlobal('fetch', fetch);
+    const rows = await new LotteService(kiosk(13)).getEvents('ETC');
+    expect(String(fetch.mock.calls[0]![0])).toMatch(
+      /\/api\/lotte\/events\?kioskId=13&eventCategory=ETC$/,
+    );
+    expect(rows).toEqual([
+      {
+        eventId: 7,
+        title: '연말 팝업 마켓',
+        location: '7F 영화관 입구',
+        startDate: '2026-12-16',
+        endDate: '2026-12-31',
+        eventCategory: 'FESTIVAL',
+        mainImage: '',
+      },
+    ]);
+  });
+
+  it('sends no category for 전체, and null when the server cannot be reached', async () => {
+    const fetch = vi.fn().mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', fetch);
+    expect(await new LotteService(kiosk(12)).getEvents('ALL')).toBeNull();
+    expect(String(fetch.mock.calls[0]![0])).toMatch(/\/api\/lotte\/events\?kioskId=12$/);
+  });
+
+  it('reads the detail as the shared EventDetail (photo, info rows, map point)', async () => {
+    const fetch = vi.fn().mockResolvedValue(ok(DETAIL));
+    vi.stubGlobal('fetch', fetch);
+    const d = await new LotteService(kiosk(13)).getEvent(7);
+    expect(String(fetch.mock.calls[0]![0])).toMatch(/\/api\/lotte\/events\/7$/);
+    const { kind: _kind, ...shared } = DETAIL;
+    expect(d).toEqual(shared);
+  });
+
+  it('never asks from another venue', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    expect(await new LotteService(kiosk(8)).getEvents('ALL')).toBeNull();
+    expect(await new LotteService(kiosk(8)).getEvent(1)).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
 describe('screen adapters', () => {
   it("turns showtimes into the cinema screens' shape", async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(SHOWTIMES)));

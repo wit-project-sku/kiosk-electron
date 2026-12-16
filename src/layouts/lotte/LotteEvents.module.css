@@ -584,6 +584,20 @@
   top: 1557px;
 }
 
+/* The shared event detail (EventDetailScreen) in place of the list — its root is a full-artboard
+   pointer-events:none layer, so the host must not catch taps on the header either (제주's rule). */
+.detailHost,
+.detailHost > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ♿: the page drops the same 469px the list does (1088 → 1557). */
+.detailHostLow {
+  transform: translateY(469px);
+}
+
 /* listScrollLow ends at 1557 + 1782 = 3339; same ~30px gap as standing. */
 .listSourceLow {
   top: 3369px;

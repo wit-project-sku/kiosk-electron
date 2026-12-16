@@ -152,7 +152,21 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await shot(main, 'building-detail-mall');
     await home(main);
 
+    // 롯데 이벤트 — rows from the admin web (GET /api/lotte/events, the /api/events shape); a card
+    // opens the shared event detail (photo · info rows · 오시는 길), back returns to the list.
     await open('롯데 이벤트', '롯데 이벤트', 'events');
+    await expect(main.getByText('로비 미니 콘서트', { exact: true })).toBeVisible();
+    await main.getByRole('button', { name: '공연', exact: true }).click();
+    await expect(main.getByText('겨울 시즌 팝업', { exact: true })).toHaveCount(0);
+    await main.getByRole('button', { name: '전시', exact: true }).click();
+    await expect(main.getByText('지금 진행 중인 이벤트가 없습니다', { exact: true })).toBeVisible();
+    await main.getByRole('button', { name: '전체', exact: true }).click();
+    await main.getByText('겨울 시즌 팝업', { exact: true }).click();
+    await expect(main.getByText('겨울 시즌을 맞아 아트리움에서 여는 팝업입니다.', { exact: true })).toBeVisible();
+    await expect(main.getByText('매일 10:30 ~ 22:00', { exact: true })).toBeVisible();
+    await shot(main, 'event-detail');
+    await main.getByRole('button', { name: '뒤로', exact: true }).first().click();
+    await expect(main.getByText('로비 미니 콘서트', { exact: true })).toBeVisible();
     await home(main);
     await open('여기는 롯데', '여기는 롯데', 'about');
     await home(main);

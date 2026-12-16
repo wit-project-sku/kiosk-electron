@@ -266,6 +266,8 @@ const api: KioskBridge = {
     getMovieShareSummary: () => invoke(IpcChannels.LotteMovieShareSummaryGet),
     getFloorGuide: () => invoke(IpcChannels.LotteFloorGuideGet),
     getBuildings: () => invoke(IpcChannels.LotteBuildingsGet),
+    getEvents: (category) => invoke(IpcChannels.LotteEventsGet, { category }),
+    getEvent: (eventId) => invoke(IpcChannels.LotteEventGet, { eventId }),
   },
   donations: {
     get: (request) => invoke(IpcChannels.DonationsGet, request),

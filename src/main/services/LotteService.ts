@@ -21,6 +21,7 @@ import type { KioskService } from './KioskService';
 import type { RemoteImageCache } from './RemoteImageCache';
 import { normalizeShops } from './normalizeShop';
 import type { Attraction } from '@shared/types/attraction';
+import type { EventCategory, EventDetail, EventItem } from '@shared/types/events';
 
 const log = createLogger('lotte-service');
 /** Give up on a slow/offline network rather than hold a screen. */
@@ -60,6 +61,56 @@ const numOrNull = (v: unknown): number | null =>
   typeof v === 'number' && Number.isFinite(v) ? v : null;
 const rec = (v: unknown): Record<string, unknown> | null =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+
+/** Categories the events endpoint knows — anything else arrives as ETC (a chip must not lose a row). */
+const EVENT_CATEGORIES: ReadonlySet<string> = new Set(['SHOW', 'EXHIBITION', 'FESTIVAL', 'EDUEXP', 'ETC']);
+const eventCategory = (v: unknown): Exclude<EventCategory, 'ALL'> =>
+  (typeof v === 'string' && EVENT_CATEGORIES.has(v) ? v : 'ETC') as Exclude<EventCategory, 'ALL'>;
+
+/**
+ * One row of GET /api/lotte/events — the same shape as GET /api/events (plus `kind`, unused here),
+ * so it lands in the shared EventItem and every events screen can draw it.
+ */
+export function normalizeLotteEventItem(raw: unknown): EventItem | null {
+  const r = rec(raw);
+  const id = r ? numOrNull(r['eventId']) : null;
+  if (!r || id === null || !str(r['title'])) return null;
+  return {
+    eventId: id,
+    title: str(r['title']),
+    location: str(r['location']),
+    startDate: str(r['startDate']),
+    endDate: str(r['endDate']),
+    eventCategory: eventCategory(r['eventCategory']),
+    mainImage: str(r['mainImage']),
+  };
+}
+
+/** GET /api/lotte/events/{id} — the shared EventDetail (the same shape as GET /api/events/{id}). */
+export function normalizeLotteEventDetail(raw: unknown): EventDetail | null {
+  const r = rec(raw);
+  const id = r ? numOrNull(r['eventId']) : null;
+  if (!r || id === null || !str(r['title'])) return null;
+  return {
+    eventId: id,
+    title: str(r['title']),
+    location: str(r['location']),
+    startDate: strOrNull(r['startDate']),
+    endDate: strOrNull(r['endDate']),
+    eventTime: strOrNull(r['eventTime']),
+    eventCategory: eventCategory(r['eventCategory']),
+    orgName: strOrNull(r['orgName']),
+    recruitTarget: strOrNull(r['recruitTarget']),
+    price: strOrNull(r['price']),
+    inquiry: strOrNull(r['inquiry']),
+    description: strOrNull(r['description']),
+    orgLink: strOrNull(r['orgLink']),
+    mainImage: str(r['mainImage']),
+    latitude: numOrNull(r['latitude']),
+    longitude: numOrNull(r['longitude']),
+    isFree: typeof r['isFree'] === 'boolean' ? r['isFree'] : null,
+  };
+}
 
 function normalizeShowing(raw: unknown): LotteShowing | null {
   const r = rec(raw);
@@ -411,6 +462,25 @@ export class LotteService {
       log.warn('Could not read a mirrored floor plan', { file, error: String(error) });
       return null;
     }
+  }
+
+  /**
+   * 롯데 이벤트 — this kiosk's ongoing and upcoming events, registered on the admin web. Live like
+   * the other venues' events (no cache): null when the server could not be reached.
+   */
+  async getEvents(category: EventCategory): Promise<EventItem[] | null> {
+    const n = this.lotteNum();
+    if (n === null) return null;
+    const query = category === 'ALL' ? '' : `&eventCategory=${encodeURIComponent(category)}`;
+    const data = await this.get(`/api/lotte/events?kioskId=${n}${query}`);
+    if (!Array.isArray(data)) return null;
+    return data.map(normalizeLotteEventItem).filter((e): e is EventItem => e !== null);
+  }
+
+  /** One 롯데 이벤트 in full (photo · description · map point), or null. */
+  async getEvent(eventId: number): Promise<EventDetail | null> {
+    if (this.lotteNum() === null || !Number.isInteger(eventId)) return null;
+    return normalizeLotteEventDetail(await this.get(`/api/lotte/events/${eventId}`));
   }
 
   /** GET the envelope's `data`, or undefined on any failure (logged). */

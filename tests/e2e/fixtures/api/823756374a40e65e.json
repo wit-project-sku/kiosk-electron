@@ -1,0 +1,1 @@
+{"key":"GET /api/lotte/events?eventCategory=EXHIBITION&kioskId=12","status":200,"body":{"success":true,"code":200,"message":"OK","data":[]}}

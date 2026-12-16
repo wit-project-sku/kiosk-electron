@@ -82,7 +82,9 @@ import type { KioskBanner } from '../types/banner';
 import type { KioskBackground } from '../types/background';
 import type { UpdateStatus } from '../types/update';
 import type {
+  EventCategory,
   EventDetail,
+  EventItem,
   EventRecommendation,
   EventsPage,
   EventsQuery,
@@ -389,6 +391,10 @@ export interface KioskBridge {
     getFloorGuide(): Promise<Result<LotteFloorGuide[] | null>>;
     /** Each building's 핫스팟 (건물 상세's 지금 가장 인기있는 곳은?). */
     getBuildings(): Promise<Result<LotteBuildingHotspots[] | null>>;
+    /** 롯데 이벤트 — the same rows as eventsApi.list, for this kiosk; null when unreachable. */
+    getEvents(category: EventCategory): Promise<Result<EventItem[] | null>>;
+    /** One 롯데 이벤트 — the same record as eventsApi.detail; null when unreachable or gone. */
+    getEvent(eventId: number): Promise<Result<EventDetail | null>>;
   };
   /** 기부 — the admin-be donation API, called from main (the screens never fetch). */
   donations: {

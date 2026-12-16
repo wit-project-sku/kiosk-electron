@@ -71,7 +71,9 @@ import type {
 } from '../types/jejuCourse';
 import type { InsaCourseQuery, InsaCourseSet } from '../types/insaCourse';
 import type {
+  EventCategory,
   EventDetail,
+  EventItem,
   EventRecommendation,
   EventsPage,
   EventsQuery,
@@ -521,6 +523,16 @@ export interface IpcContract {
   [IpcChannels.LotteBuildingsGet]: {
     request: void;
     response: Result<LotteBuildingHotspots[] | null>;
+  };
+  /** 롯데 이벤트 — this kiosk's events, the /api/events list shape; null when unreachable. */
+  [IpcChannels.LotteEventsGet]: {
+    request: { category: EventCategory };
+    response: Result<EventItem[] | null>;
+  };
+  /** 롯데 이벤트 상세 — the /api/events detail shape; null when unreachable or gone. */
+  [IpcChannels.LotteEventGet]: {
+    request: { eventId: number };
+    response: Result<EventDetail | null>;
   };
   /** 기부 — a read from the donation API; `data` of the server envelope. */
   [IpcChannels.DonationsGet]: {
