@@ -72,6 +72,8 @@ const STORIES: Record<Exclude<Tab, 'intro'>, ReadonlyArray<readonly [string, str
   ],
 };
 const TAG_KEYS = ['Greeting_Tag1', 'Greeting_Tag2', 'Greeting_Tag3'] as const;
+/** B-08's photo grid: six slots, 3 across. */
+const PHOTO_SLOTS = [1, 2, 3, 4, 5, 6];
 const TAG_SLOT = ['#해시태그 자리', '#해시태그 자리'];
 
 /** 음성 안내 per tab (the 롯데 sheet's Text-to-speech_Script). */
@@ -156,13 +158,22 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
                 </div>
               </div>
               <img className={h.divider} src={lotteIconUrl('hello-divider')} alt="" draggable={false} />
-              <div className={h.details}>
-                {DETAILS.map(([label, authored]) => (
-                  <div key={label} className={h.detail}>
-                    <span className={h.key}>{lt(label, lang, authored)}</span>
-                    <span className={h.val}>{value(`${label}Content`)}</span>
-                  </div>
-                ))}
+              {/* B-08: below the hairline scrolls — the longer rows, then a 3 × 2 photo grid
+                  (grey slots until the character team's pictures arrive); LotteScrollbar draws the thumb. */}
+              <div className={h.lower}>
+                <div className={h.details}>
+                  {DETAILS.map(([label, authored]) => (
+                    <div key={label} className={h.detail}>
+                      <span className={h.key}>{lt(label, lang, authored)}</span>
+                      <span className={h.val}>{value(`${label}Content`)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className={h.photos}>
+                  {PHOTO_SLOTS.map((n) => (
+                    <div key={n} className={h.photo} />
+                  ))}
+                </div>
               </div>
               {/* ♿ keeps the hashtags + SNS on the card's last line: the tab row sits at the foot. */}
               {lowReach && <div className={h.foot}>{footItems(h.tag)}</div>}

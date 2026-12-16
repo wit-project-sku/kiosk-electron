@@ -15,8 +15,9 @@
   box-shadow: 0 21.45px 21.45px rgba(143, 147, 157, 0.1);
   color: #000;
 }
-/* Card top y972 = tabs (700 + 170) + 102; the body starts at 920. */
-.cardBelowTabs { margin-top: 52px; }
+/* Card top y972 = tabs (700 + 170) + 102; the body starts at 920. B-08 runs the card down under
+   the red band (y3641), so it stops there with square bottom corners. */
+.cardBelowTabs { height: 2669px; margin-top: 52px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 
 .top {
   flex: none;
@@ -57,16 +58,33 @@
 
 .divider { flex: none; display: block; width: 1731px; height: 2.145px; margin-left: 44px; }
 
-/* The longer rows: x92 (1635 wide, centred), y1156. */
-.details {
+/* Everything under the hairline scrolls (B-08). Its red thumb is the page's LotteScrollbar,
+   which follows whichever element scrolls. */
+.lower {
   flex: 1 1 0;
   min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 74px 93px 60px 92px;
+}
+
+/* The longer rows: x92 (1635 wide, centred), y1156. */
+.details {
   display: flex;
   flex-direction: column;
   gap: 30px;
-  padding: 74px 93px 0 92px;
   font-size: 50px;
 }
+
+/* 3 × 2 grid of 530 squares, 44 under the rows (x gap 20, y gap 10 as drawn). */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(3, 530px);
+  column-gap: 20px;
+  row-gap: 10px;
+  margin-top: 44px;
+}
+.photo { width: 530px; height: 530px; background: #D9D9D9; }
 .detail { display: flex; align-items: flex-start; gap: 40px; }
 .detail > .key { line-height: 65px; }
 .detail > .val { flex: 1 1 0; line-height: 65px; }
