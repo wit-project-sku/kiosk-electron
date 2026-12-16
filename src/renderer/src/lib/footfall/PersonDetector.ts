@@ -9,7 +9,16 @@ import {
   type Rect,
 } from './farField';
 import { uprightSize } from './orientation';
-import type { Detection } from './types';
+import type { Detection, FrameSource } from './types';
+
+/** The page's video element as a frame source. */
+export const videoFrame = (video: HTMLVideoElement): FrameSource => ({
+  image: video,
+  width: video.videoWidth,
+  height: video.videoHeight,
+});
+
+type Ctx2D = OffscreenCanvasRenderingContext2D;
 
 /**
  * Person detection for 유동인구 counting.
@@ -63,10 +72,11 @@ let detectorPromise: Promise<ObjectDetector> | null = null;
  * and auto-shot's "nobody in front of the camera" check never saw anybody.
  * The hand and pose landmarkers are a different graph and are unaffected.
  *
- * CPU costs ~50 ms per pass on a 16-core office PC, and the same for a small
- * crop as for a full frame (the model always runs at 320×320). The footfall
- * loop budgets for that (useFootfallCounter: one pass per frame, rate from
- * measured cost).
+ * CPU costs 50–115 ms per pass on a 16-core office PC (~115 ms in the counting
+ * worker with the whole kiosk app running), and the same for a small crop as
+ * for a full frame: the model always runs at 320×320. So the footfall counter
+ * runs it in a worker thread (detector.worker.ts), one pass per frame, at a
+ * rate set from the measured cost (useFootfallCounter).
  */
 function loadDetector(tuning: FootfallTuning): Promise<ObjectDetector> {
   detectorPromise ??= (async () => {
@@ -104,7 +114,7 @@ export class PersonDetector {
    */
   private lastTimestamp = 0;
   /** Working canvases for the turned full pass and the zoom pass; created lazily. */
-  private readonly canvases: { full?: CanvasRenderingContext2D | null; zoom?: CanvasRenderingContext2D | null } = {};
+  private readonly canvases: { full?: Ctx2D | null; zoom?: Ctx2D | null } = {};
 
   async load(tuning: FootfallTuning): Promise<void> {
     this.detector = await loadDetector(tuning);
@@ -162,13 +172,13 @@ export class PersonDetector {
    *   and the line work in this space.
    */
   detectForCounting(
-    video: HTMLVideoElement,
+    frame: FrameSource,
     rotation: FootfallRotation,
     tuning: FootfallTuning,
     line: FootfallLine,
     zoom = true,
   ): { detections: Detection[]; width: number; height: number } {
-    const { width, height } = uprightSize(video.videoWidth, video.videoHeight, rotation);
+    const { width, height } = uprightSize(frame.width, frame.height, rotation);
     if (!this.detector || width * height === 0) return { detections: [], width, height };
 
     // ── Full frame ──
@@ -177,10 +187,10 @@ export class PersonDetector {
     // 320 anyway, so a larger canvas would only cost upload time.
     let full: Detection[];
     if (rotation === 0) {
-      full = toDetections(this.detector.detectForVideo(video, this.nextTimestamp()));
+      full = toDetections(this.detector.detectForVideo(frame.image, this.nextTimestamp()));
     } else {
       const scale = Math.min(1, FULL_LONG_EDGE / Math.max(width, height));
-      const canvas = this.drawUpright('full', video, rotation, { x: 0, y: 0, width, height }, scale);
+      const canvas = this.drawUpright('full', frame, rotation, { x: 0, y: 0, width, height }, scale);
       full = canvas
         ? toDetections(this.detector.detectForVideo(canvas, this.nextTimestamp())).map((d) =>
             unscale(d, scale),
@@ -195,7 +205,7 @@ export class PersonDetector {
       // At most the model's input size: anything larger is thrown away by its
       // own resize after costing the upload.
       const scale = Math.min(1, MODEL_INPUT / Math.max(rect.width, rect.height));
-      const canvas = this.drawUpright('zoom', video, rotation, rect, scale);
+      const canvas = this.drawUpright('zoom', frame, rotation, rect, scale);
       if (canvas) {
         // Same VIDEO-mode graph, next timestamp. Its letterbox-and-resize treats
         // the crop as one more frame. Nothing in the graph carries state between
@@ -218,14 +228,15 @@ export class PersonDetector {
    */
   private drawUpright(
     slot: 'full' | 'zoom',
-    video: HTMLVideoElement,
+    frame: FrameSource,
     rotation: FootfallRotation,
     region: Rect,
     scale: number,
-  ): HTMLCanvasElement | null {
+  ): OffscreenCanvas | null {
     let ctx = this.canvases[slot];
     if (ctx === undefined) {
-      ctx = document.createElement('canvas').getContext('2d');
+      // OffscreenCanvas, not a <canvas>: there is no document in the worker.
+      ctx = new OffscreenCanvas(1, 1).getContext('2d');
       this.canvases[slot] = ctx;
     }
     if (!ctx) return null;
@@ -237,15 +248,15 @@ export class PersonDetector {
     if (canvas.height !== outH) canvas.height = outH;
 
     if (rotation === 0) {
-      ctx.drawImage(video, region.x, region.y, region.width, region.height, 0, 0, outW, outH);
+      ctx.drawImage(frame.image, region.x, region.y, region.width, region.height, 0, 0, outW, outH);
       return canvas;
     }
 
     // Map upright coordinates onto the raw frame: scale and offset to the region,
     // move to the upright frame's centre, turn, then draw the raw frame about
     // its own centre. The canvas clips everything outside the region.
-    const vw = video.videoWidth;
-    const vh = video.videoHeight;
+    const vw = frame.width;
+    const vh = frame.height;
     const { width: uw, height: uh } = uprightSize(vw, vh, rotation);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -254,7 +265,7 @@ export class PersonDetector {
     ctx.translate(-region.x, -region.y);
     ctx.translate(uw / 2, uh / 2);
     ctx.rotate((rotation * Math.PI) / 180);
-    ctx.drawImage(video, -vw / 2, -vh / 2, vw, vh);
+    ctx.drawImage(frame.image, -vw / 2, -vh / 2, vw, vh);
     ctx.restore();
     return canvas;
   }

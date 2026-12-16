@@ -102,6 +102,7 @@ drifts back and forth across it and must not become a dozen visitors.
 | **Model unavailable** | A load failure leaves counting off and the kiosk otherwise untouched. Nothing here is on the path of anything a visitor waits for. The detector runs on the CPU only: with the GPU delegate EfficientDet-Lite0 returns no people at all in Electron's Chromium (measured 2026-12-16), which is why every hour read 0 before beta.222. |
 | **Camera warm-up** | The first 8 frames after a (re)start are discarded while auto-exposure settles — the detector hallucinates on that noise. |
 | **Nothing is moving** | A 64×48 luma diff gates the detector: it opens on a whole-frame mean change *or* on a few cells changing a lot, so a single distant walker still wakes it. On an empty corridor the loop costs a thumbnail and a subtraction, not a neural network. |
+| **Kiosk screen stays smooth** | The motion check and the person detector run in a worker thread (`lib/footfall/detector.worker.ts`) with its own core. The screen's thread only starts an `ImageBitmap` of each frame and hands it over without a pixel copy; it never waits for a detection. If the worker cannot start, detection falls back to the page and the minute line says `detector: 'page'`. |
 | **Machine busy** | The rate follows the measured cost of a detecting frame: at most 40% of the renderer's time, never below 3 fps (fewer sightings than a count needs). The zoomed far-field pass runs only while a frame costs under 45 ms; on CPU it is dropped first. While the orientation is being decided, the two turns alternate frames. |
 | **Only one window counts** | The counter is mounted in the touch-screen window, which always exists. The customer display opens only when a second monitor is present. |
 | **Hour / midnight rollover** | Every crossing is bucketed by its own timestamp, so a batch spanning 14:59:58 → 15:00:01 splits correctly. |
@@ -192,6 +193,8 @@ Server behaviour and how the kiosk reacts:
 | `personFrames` / `bestScore` (per rotation) | the detector found no person: wrong camera, the picture on its side, too dark |
 | `confirmed` | people were seen but never long enough (3 sightings) to become a track |
 | `crossings` | tracks existed but nobody crossed the line (walking toward the camera, standing still) |
+| `detector` | `worker` normally. `page` means the worker could not start (`fallbackReason` says why); counting still works but costs the screen's thread each pass |
+| `mainMsMax` | the longest the kiosk screen's thread spent on one counting frame; a few ms with the worker |
 | `detectMs` / `zoom` | cost of one detecting frame and whether the far-field pass runs; `fps` follows from `detectMs` |
 | `errors` / `lastError` | (non-zero) the detector fails on frames; the message says why |
 
