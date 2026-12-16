@@ -384,7 +384,7 @@ describe('롯데 이벤트 (GET /api/lotte/events — the /api/events shape)', (
     const fetch = vi.fn().mockResolvedValue(ok(DETAIL));
     vi.stubGlobal('fetch', fetch);
     const d = await new LotteService(kiosk(13)).getEvent(7);
-    expect(String(fetch.mock.calls[0]![0])).toMatch(/\/api\/lotte\/events\/7$/);
+    expect(String(fetch.mock.calls[0]![0])).toMatch(/\/api\/lotte\/events\/7\?kioskId=13$/);
     const { kind: _kind, ...shared } = DETAIL;
     expect(d).toEqual(shared);
   });

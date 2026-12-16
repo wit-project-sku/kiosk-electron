@@ -63,7 +63,13 @@ const rec = (v: unknown): Record<string, unknown> | null =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 
 /** Categories the events endpoint knows — anything else arrives as ETC (a chip must not lose a row). */
-const EVENT_CATEGORIES: ReadonlySet<string> = new Set(['SHOW', 'EXHIBITION', 'FESTIVAL', 'EDUEXP', 'ETC']);
+const EVENT_CATEGORIES: ReadonlySet<string> = new Set([
+  'SHOW',
+  'EXHIBITION',
+  'FESTIVAL',
+  'EDUEXP',
+  'ETC',
+]);
 const eventCategory = (v: unknown): Exclude<EventCategory, 'ALL'> =>
   (typeof v === 'string' && EVENT_CATEGORIES.has(v) ? v : 'ETC') as Exclude<EventCategory, 'ALL'>;
 
@@ -168,7 +174,8 @@ function normalizeText(raw: unknown): LotteFloorText {
 }
 
 function normalizeBox(raw: unknown): LotteFloorLabel['box'] {
-  if (!Array.isArray(raw) || raw.length !== 4 || !raw.every((v) => typeof v === 'number')) return null;
+  if (!Array.isArray(raw) || raw.length !== 4 || !raw.every((v) => typeof v === 'number'))
+    return null;
   const [l, t, r, b] = raw as [number, number, number, number];
   return [l, t, r, b] as const;
 }
@@ -415,7 +422,8 @@ export class LotteService {
       this.buildings = null;
       this.buildingsKiosk = n;
     }
-    if (this.buildings && Date.now() - this.buildingsAt < BUILDINGS_MIN_REFETCH_MS) return this.buildings;
+    if (this.buildings && Date.now() - this.buildingsAt < BUILDINGS_MIN_REFETCH_MS)
+      return this.buildings;
     this.buildingsInflight ??= this.fetchBuildings(n).finally(() => {
       this.buildingsInflight = null;
     });
@@ -425,7 +433,9 @@ export class LotteService {
   private async fetchBuildings(n: number): Promise<LotteBuildingHotspots[] | null> {
     const data = await this.get(`/api/lotte/buildings?kioskId=${n}`);
     if (!Array.isArray(data)) return this.buildings;
-    this.buildings = data.map(normalizeBuildingHotspots).filter((b): b is LotteBuildingHotspots => b !== null);
+    this.buildings = data
+      .map(normalizeBuildingHotspots)
+      .filter((b): b is LotteBuildingHotspots => b !== null);
     this.buildingsAt = Date.now();
     return this.buildings;
   }
@@ -444,7 +454,9 @@ export class LotteService {
         return {
           ...f,
           mapUrl: maps.localize(f.mapUrl),
-          labels: shapes ? f.labels.map((l) => (shapes[l.id] ? { ...l, shape: shapes[l.id] } : l)) : f.labels,
+          labels: shapes
+            ? f.labels.map((l) => (shapes[l.id] ? { ...l, shape: shapes[l.id] } : l))
+            : f.labels,
         };
       }),
     }));
@@ -479,8 +491,10 @@ export class LotteService {
 
   /** One 롯데 이벤트 in full (photo · description · map point), or null. */
   async getEvent(eventId: number): Promise<EventDetail | null> {
-    if (this.lotteNum() === null || !Number.isInteger(eventId)) return null;
-    return normalizeLotteEventDetail(await this.get(`/api/lotte/events/${eventId}`));
+    const n = this.lotteNum();
+    if (n === null || !Number.isInteger(eventId)) return null;
+    // kioskId is required: the server answers 404 for another branch's event.
+    return normalizeLotteEventDetail(await this.get(`/api/lotte/events/${eventId}?kioskId=${n}`));
   }
 
   /** GET the envelope's `data`, or undefined on any failure (logged). */
