@@ -5,7 +5,7 @@
  * secondCategoryKr: 1-시설 소개 · 2-볼거리 · 3-주변 명소 · 4-건물. A tab whose group is empty falls
  * back to the sheet rows below.
  *
- *   시설 소개 (A-04 8723:2486/2606/2697) — the site map (제주's JejuSpotMap: OSM tiles, opened on the
+ *   시설 소개 (A-04 8723:2486/2606/2697) — the site map (제주's SpotMap: OSM tiles, opened on the
  *             venue's own pin, plus any facility row that carries coordinates) over place cards:
  *             1-시설 소개, else the 롯데 sheet's `Here_Sight_n_Name/Desc@W0xx` rows, else the
  *             collected list.
@@ -33,7 +33,7 @@ import type { Lang } from '@renderer/lib/i18n';
 import type { Attraction } from '@shared/types/attraction';
 import type { KioskId } from '@shared/types/kiosk';
 import { getKioskLocation } from '@shared/config/kioskLocations';
-import { JejuSpotMap, type MapSpot } from '../jeju/JejuSpotMap';
+import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteTabRow } from './LotteTabRow';
 import { shopDetail } from './lotteDetailItem';
@@ -221,7 +221,7 @@ export function LotteAbout({ controller }: { controller: KioskController }): JSX
   if (tab === 'facility') {
     content = (
       <>
-        <JejuSpotMap
+        <SpotMap
           className={c.map}
           spots={mapSpots}
           width={MAP_W}

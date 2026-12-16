@@ -27,7 +27,7 @@ import { useLanguageStore } from '@renderer/store/languageStore';
 import { pick, screenTitle, type Lang } from '@renderer/lib/i18n';
 import { hasLoc, t } from '@renderer/lib/loc';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuCourseSpotCard } from './JejuCourseSpotCard';
+import { CourseSpotCard } from '@layouts/components/CourseSpotCard';
 import { JejuSpotDetailCard } from './JejuSpotDetailCard';
 import styles from './JejuDetail.module.css';
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
@@ -216,7 +216,7 @@ export function JejuDetail({ controller }: Props): JSX.Element {
                 detail screen, so the next stop is the same page with new content —
                 and `from` travels with the item, so 뒤로 still returns to the
                 course list however far down the day a visitor has walked. */}
-            <JejuCourseSpotCard
+            <CourseSpotCard
               width={1793}
               photo={next.item.photos[0] ?? jejuIconUrl('noimage') ?? ''}
               name={next.item.name}

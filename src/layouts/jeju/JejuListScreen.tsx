@@ -40,10 +40,10 @@ import {
   shopSecondCategory,
   shopsForBase,
 } from '@renderer/lib/shops';
-import { JejuChosungRow } from './JejuChosungRow';
+import { ChosungRow } from '@layouts/components/ChosungRow';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuShopCard } from './JejuShopCard';
+import { ShopCard } from '@layouts/components/ShopCard';
 import styles from './JejuListScreen.module.css';
 import { belowModeBar } from './lowReach';
 
@@ -258,7 +258,7 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
     visible.length > 0 ? (
       <div className={styles.list} data-voice-list>
         {visible.map((shop) => (
-          <JejuShopCard
+          <ShopCard
             key={shop.id}
             shop={shop}
             lang={lang}
@@ -301,7 +301,7 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
       </div>
 
       {showChosung && (
-        <JejuChosungRow
+        <ChosungRow
           className={styles.chosung}
           /* 14 × 120.43 = 1686, Figma's x237–1923 for the ㄱ…ㅎ run. The
              low-reach frames set the row wider — their text box is x208–1952
@@ -387,13 +387,12 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
       </button>
 
       {/* The frames' bottom-right ▲▼ pair (6212:55250 / 6212:55201) used to be
-          drawn here as a second scroll control (JejuScrollHint). Removed
+          drawn here as a second scroll control. Removed
           2026-09-03 by request: these three screens ALSO carry the right-hand
           ▲▼ circles above, at the visitor's own eye level, and two controls
           doing exactly the same thing in two corners is one too many. The
           corner triangles are the further away and the smaller of the pair, so
-          they are the ones that go. JejuScrollHint itself stays — 렌트카 still
-          renders it. */}
+          they are the ones that go. */}
     </JejuPageFrame>
   );
 }

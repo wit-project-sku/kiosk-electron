@@ -16,7 +16,7 @@
  *   1081  photo r45, centred — 959×1509 (취미생활) or 869×1546 (건강습관)
  *   2670  card 1820×549 at x170 — title + copy, then the footer at y3052
  *
- * 소개 — the tab row is JejuTabRow's (x170 / y700). Everything else is one card:
+ * 소개 — the tab row is TabRow's (x170 / y700). Everything else is one card:
  *   972   card 1820×2160 at x170   (everything below is card-relative)
  *   65    portrait circle 939²
  *   230   profile column w733      → rel 1107
@@ -528,7 +528,7 @@
  * standard uses.
  * ──────────────────────────────────────────────────────────────────────────── */
 
-/* Doubled class: `.tabs` / `.row` live in JejuTabRow's and JejuSubTabRow's own
+/* Doubled class: `.tabs` / `.row` live in TabRow's and JejuSubTabRow's own
    modules, so an equal-specificity override from this file would be decided by
    bundler stylesheet order. 0-2-0 settles it. */
 .tabsLow.tabsLow {

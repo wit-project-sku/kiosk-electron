@@ -12,7 +12,7 @@
  *
  * The map is not decoration: it FILTERS the grid the way Airbnb's does. It opens
  * fitted to every pin (no filtering), and once the visitor pans or zooms, the
- * cards narrow to what is on screen — see `mapIds` and JejuSpotMap. The frame
+ * cards narrow to what is on screen — see `mapIds` and SpotMap. The frame
  * places it inside the scroller, so it scrolls away as the list is read.
  *
  * 관광명소 drills down IN PLACE (6212:59326): tapping a card swaps the grid for
@@ -45,11 +45,11 @@ import {
 import { trackEvent } from '@renderer/lib/analytics';
 import { JejuAttractionCard } from './JejuAttractionCard';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { JejuChosungRow } from './JejuChosungRow';
+import { ChosungRow } from '@layouts/components/ChosungRow';
 import { JejuPageFrame } from './JejuPageFrame';
 import { JejuSpotDetailCard } from './JejuSpotDetailCard';
-import { JejuSpotMap, type MapSpot } from './JejuSpotMap';
-import { JejuTabRow } from './JejuTabRow';
+import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
+import { TabRow } from '@layouts/components/TabRow';
 import styles from './JejuAbout.module.css';
 
 import history1 from '@renderer/assets/photos/jeju/about/history-1.jpg';
@@ -636,7 +636,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
       lowReachModeBar
       lowReachShift={belowModeBar()}
     >
-      <JejuTabRow
+      <TabRow
         tabs={TABS.map(({ id, key, label }) => ({ id, label: sheetText(key, lang, label) }))}
         value={tab}
         onChange={select}
@@ -804,7 +804,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
       {tab === 'attractions' && (
         <>
           {showChosung && (
-            <JejuChosungRow
+            <ChosungRow
               className={`${styles.chosung} ${lowReach ? styles.chosungLow : ''}`}
               {...(lowReach ? { cellWidth: LOW_CHOSUNG_CELL } : {})}
               value={jamo}
@@ -861,7 +861,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
                     which fitView already handles by centring on 제주 with no
                     pins rather than fitting to nothing. */}
                 {mappable && (
-                  <JejuSpotMap
+                  <SpotMap
                     spots={mapSpots}
                     activeId={pinned}
                     onSelect={setPinned}

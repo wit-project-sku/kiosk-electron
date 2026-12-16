@@ -64,9 +64,9 @@ import { claimCamera } from '@renderer/lib/cameraLease';
 import { getCameraRotation } from '@shared/config/kioskLocations';
 import type { KioskId } from '@shared/types/kiosk';
 import { useKioskStore } from '@renderer/store/kioskStore';
-import { FrameSource } from './FrameSource';
+import { FrameSource } from '@layouts/components/handTracking/FrameSource';
 import { OneEuroFilter } from './oneEuro';
-import { HandTracker } from './HandTracker';
+import { HandTracker } from '@layouts/components/handTracking/HandTracker';
 import { PoseTracker } from './PoseTracker';
 import { emptyTrackingState, type PlayerTrackingState, type TrackingStatus } from './poseTypes';
 import {

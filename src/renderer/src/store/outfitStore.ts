@@ -46,7 +46,7 @@ export interface PickerOutfit extends OutfitCategoryLabels {
    * The chip this outfit sits under, or null. Null for every outfit on a
    * catalogue with no sub-categories (prod today) and for the bundled PNGs,
    * which is why an unpicked chip row must show the whole category rather than
-   * filtering on it — see the chip row in JejuHanbokSelect.
+   * filtering on it — see the chip row in RichHanbokSelect.
    */
   subCategoryId: number | null;
 }

@@ -22,6 +22,7 @@ import { OsanLeftNav } from './OsanLeftNav';
 import { osanShopDetail } from './osanShopDetail';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import styles from './OsanListScreen.module.css';
+import { leadingChosung } from '@renderer/lib/chosung';
 
 /** Osan screen → witteria API `baseCategoryKr` (exact match, kioskId=4 data). */
 const OSAN_BASE_CATEGORY: Partial<Record<KioskScreenId, string>> = {
@@ -39,16 +40,6 @@ const breakAfterSlash = (s: string): string => s.replace(/\/(?!\s)/g, '/\u200B')
 /** 7838:115935 — the ㄱ–ㅎ row; a tap keeps the shops whose Korean name starts
     with that consonant (tense ㄲ/ㄸ/ㅃ/ㅆ/ㅉ count as their plain letter). */
 const INITIALS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
-const CHOSEONG = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-const PLAIN: Record<string, string> = { ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ' };
-
-/** First consonant of a name's first Hangul syllable ('' for "CU", "1층…"). */
-function initialOf(name: string): string {
-  const code = name.trim().charCodeAt(0) - 0xac00;
-  if (code < 0 || code > 11171) return '';
-  const c = CHOSEONG[Math.floor(code / 588)]!;
-  return PLAIN[c] ?? c;
-}
 
 /** One card (390) + the 60 gap — what ▲/▼ move the list by. */
 const CARD_PITCH = 450;
@@ -125,7 +116,7 @@ export function OsanListScreen({
 
   const visible = useMemo(() => {
     const filtered = baseShops.filter(
-      (s) => s.secondCategoryKr === activeKr && (!initial || initialOf(s.shopNameKr) === initial),
+      (s) => s.secondCategoryKr === activeKr && (!initial || leadingChosung(s.shopNameKr) === initial),
     );
     // Show in random order, but float shops that HAVE photos to the top.
     // Fisher–Yates shuffle, then a stable sort by "has images" keeps the

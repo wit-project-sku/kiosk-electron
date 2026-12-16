@@ -29,8 +29,9 @@ import { useFitText } from '@layouts/components/fitText';
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
-import { InitialsRow, ListScrollControls, initialOf, useListScroll } from './HwaseongListParts';
+import { InitialsRow, ListScrollControls, useListScroll } from './HwaseongListParts';
 import styles from './HwaseongListScreen.module.css';
+import { leadingChosung } from '@renderer/lib/chosung';
 
 interface Props {
   title: string;
@@ -102,7 +103,7 @@ export function HwaseongListScreen({ title, controller, baseCategory, fixedTabs,
     const filtered = baseShops.filter(
       (s) =>
         (!hasCats || s.secondCategoryKr === activeKr) &&
-        (!initial || initialOf(s.shopNameKr ?? '') === initial),
+        (!initial || leadingChosung(s.shopNameKr ?? '') === initial),
     );
     // Random order, with the shops that HAVE photos floated to the top: a
     // Fisher–Yates shuffle, then a stable sort on "has images".

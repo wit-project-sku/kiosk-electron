@@ -6,7 +6,7 @@
  * Data: the shop's `route.indoor` (shops/v2) and the 층별안내 plans (`/api/lotte/floor-guide`,
  * already cached by LotteService). Nothing draws without `route.indoor` — the 상세 stays as it was.
  *
- * Look: 제주's JejuAirportDirections.module.css as is (the memo: no new values), tinted #F6E3E0.
+ * Look: 제주's AirportDirections.module.css as is (the memo: no new values), tinted #F6E3E0.
  *  · Line: "{출발지}에서 N개 층 아래|위" / "{출발지}와 같은 층"; time slot "7F → 3F" / "같은 층 7F".
  *  · Steps: 출발 "{출발지} {층}" (· "현위치 · 지도의 {수단}로 이동", "현위치" when the kiosk's spot or
  *    the boarding point is unknown) → 수단 + pill + "N개 층 아래로" → the shop (hollow dot) with
@@ -30,7 +30,7 @@ import type { ShopIndoorRoute } from '@shared/types/shop';
 import type { LotteFloorGuide, LotteFloorMap } from '@shared/types/lotte';
 import { floorChip, useFloorGuides } from './lotteFloorGuideData';
 import { lt } from './lotteText';
-import d from '../jeju/JejuAirportDirections.module.css';
+import d from '@layouts/components/AirportDirections.module.css';
 import s from './LotteIndoorDirections.module.css';
 
 type Text = Partial<Record<Lang, string>>;

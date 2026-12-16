@@ -51,7 +51,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.tabOn {
+.tabActive {
   background: var(--kiosk-primary, #fe6c50);
   color: #ffffff;
 }
@@ -74,7 +74,7 @@
   white-space: nowrap;
 }
 
-.results {
+.liveScroll {
   position: absolute;
   top: calc(970px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
   left: 0;
@@ -84,26 +84,26 @@
   overflow-x: hidden;
 }
 
-.results::-webkit-scrollbar {
+.liveScroll::-webkit-scrollbar {
   width: 28px;
 }
-.results::-webkit-scrollbar-thumb {
+.liveScroll::-webkit-scrollbar-thumb {
   background: var(--kiosk-primary, #fe6c50);
   border-radius: 14px;
 }
-.results::-webkit-scrollbar-track {
+.liveScroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
 /* Rate list — 210 rows on a 250 pitch (7553:50292 and its siblings). */
-.list {
+.liveList {
   display: flex;
   flex-direction: column;
   gap: 40px; /* 250 pitch − 210 row */
   padding: 0 170px 60px;
 }
 
-.row {
+.liveRow {
   flex: 0 0 210px;
   height: 210px;
   box-sizing: border-box;
@@ -118,7 +118,7 @@
   font-family: var(--kiosk-font, sans-serif);
 }
 
-.left {
+.liveLeft {
   flex: 0 0 560px;
   display: flex;
   align-items: center;
@@ -127,12 +127,12 @@
 
 /* The list flag is 150 where the calculator's is 170; .ccyFlag carries the
    shared circle-crop and this narrows it. */
-.flag {
+.liveFlag {
   width: 150px;
   height: 150px;
 }
 
-.label {
+.liveLabel {
   font-weight: 500;
   font-size: 60px;
   line-height: 1;
@@ -140,7 +140,7 @@
   white-space: nowrap;
 }
 
-.rate {
+.liveRate {
   width: 354px;
   font-weight: 500;
   font-size: 60px;
@@ -163,7 +163,7 @@
  * The cell sizes to its content instead, with 354 as its minimum. The row is
  * `space-between` and only about half full, so the extra width comes out of the
  * empty middle, not out of the currency name. */
-.rateLong {
+.liveRateLong {
   width: auto;
   min-width: 354px;
 }
@@ -585,7 +585,7 @@
   z-index: 4;
 }
 
-.resultsLow.resultsLow {
+.liveScrollLow.liveScrollLow {
   top: 856px;
   bottom: 523px;
 }

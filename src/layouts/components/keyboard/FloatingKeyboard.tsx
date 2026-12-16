@@ -55,7 +55,7 @@ export function FloatingKeyboard({ open, onKey, onClose, lang, lightBackspace, t
           Deliberately NOT a <button> or [role="button"] — the backdrop covers
           the whole artboard, and making it focusable would give the keypad's
           arrows a full-screen landing spot to fall into. Every other layout
-          ignores the attribute. See jeju/keypad/useJejuKeypad.
+          ignores the attribute. See components/keypad/useJejuKeypad.
           A tap on a search field's magnifier goes through to it (handOn), so it searches. */}
       <div
         className={styles.backdrop}

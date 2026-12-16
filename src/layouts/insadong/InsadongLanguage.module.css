@@ -129,6 +129,7 @@
 }
 
 .currentCard {
+  composes: card;
   position: absolute;
   left: 0;
   top: 141px;
@@ -138,8 +139,12 @@
 }
 
 /* Figma: 현재 언어 name is pure black; the change cards use #333. */
-.currentCard .langName {
-  color: #000000;
+.currentRow {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 40px;
 }
 
 .cardOn {
@@ -184,6 +189,11 @@
   line-height: 1;
   color: #333333;
   white-space: nowrap;
+}
+
+.currentName {
+  composes: langName;
+  color: #000000;
 }
 
 .check {

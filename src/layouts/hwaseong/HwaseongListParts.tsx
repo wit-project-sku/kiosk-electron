@@ -12,16 +12,6 @@ import styles from './HwaseongListScreen.module.css';
 /** The ㄱ–ㅎ row; a tap keeps the names starting with that consonant (tense
     ㄲ/ㄸ/ㅃ/ㅆ/ㅉ count as their plain letter). */
 const INITIALS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
-const CHOSEONG = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-const PLAIN: Record<string, string> = { ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ' };
-
-/** First consonant of a name's first Hangul syllable ('' for "TOY 매장", "JDX"). */
-export function initialOf(name: string): string {
-  const code = name.trim().charCodeAt(0) - 0xac00;
-  if (code < 0 || code > 11171) return '';
-  const c = CHOSEONG[Math.floor(code / 588)]!;
-  return PLAIN[c] ?? c;
-}
 
 /** One card (390) + the 60 gap — what ▲/▼ move the list by. */
 const CARD_PITCH = 450;

@@ -28,6 +28,7 @@ import { JejuPageFrame } from './JejuPageFrame';
 import styles from './JejuEvents.module.css';
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { CATEGORY_TABS } from '@layouts/components/events/eventTabs';
 
 interface Props {
   controller: KioskController;
@@ -69,18 +70,6 @@ const TABS: Array<{ id: string; key: string | null; label: string }> = [
 const VOICE_LIST = ['jeju.event.list'] as const;
 const VOICE_DETAIL = ['jeju.event.detail'] as const;
 const VOICE_MBTI = ['jeju.event.mbti'] as const;
-
-/**
- * Category chips under the region tabs (Figma 6052:46478). Labels come from the
- * localization table by key. Localization_Jeju now carries all four itself, so
- * `t()` answers from the 제주 rows rather than falling through to Insadong's.
- */
-const CATEGORY_TABS: { key: string; value: EventCategory }[] = [
-  { key: 'Event_Category_All', value: 'ALL' },
-  { key: 'Event_Category_performance', value: 'SHOW' },
-  { key: 'Event_Category_exibition', value: 'EXHIBITION' },
-  { key: 'Event_Category_etc', value: 'ETC' },
-];
 
 /**
  * The design draws a SCROLLBAR beside the grid and no page buttons — unlike

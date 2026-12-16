@@ -35,7 +35,7 @@ import { trackEvent } from '@renderer/lib/analytics';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { jejuMascot, type JejuMascot, type JejuMascotBio } from './jejuMascot';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuTabRow } from './JejuTabRow';
+import { TabRow } from '@layouts/components/TabRow';
 import styles from './JejuHello.module.css';
 
 import tiktokIcon from '@renderer/assets/photos/jeju/hello/tiktok.png';
@@ -57,6 +57,7 @@ import ysHealthNeck from '@renderer/assets/photos/jeju/hello/yusan-health-neck.j
 import ysHealthWaist from '@renderer/assets/photos/jeju/hello/yusan-health-waist.jpg';
 import ysHealthRefresh from '@renderer/assets/photos/jeju/hello/yusan-health-refresh.jpg';
 import { belowModeBar } from './lowReach';
+import { hashPill } from '@layouts/components/hashPill';
 
 type TabId = 'profile' | 'hobbies' | 'health';
 /** The two sub-tabbed tabs; `profile` has no sub-tabs. */
@@ -403,19 +404,6 @@ const SOCIAL_BRANDS: ReadonlyArray<{ id: string; icon: string }> = [
   { id: 'instagram', icon: instaIcon },
 ];
 
-/**
- * Hashtag pills + SNS tiles. Both built tabs draw the identical 1582×100 row;
- * only which card it sits in, and so its `top`, differs.
- *
- * Pill 0 stays the roman brand (`#HAYOUNG` / `#YUSAN`). Pills 1 and 2 come from
- * Localization_Jeju `Greeting_Hashtag1` / `Greeting_Hashtag2` (heritage table on
- * W011), with the mascot's authored tags as fallback.
- */
-function hashPill(raw: string): string {
-  const bare = raw.replace(/^#+/, '').trim();
-  return bare ? `#${bare}` : '';
-}
-
 function HelloFooter({
   mascot,
   position,
@@ -627,7 +615,7 @@ export function JejuHello({ controller }: Props): JSX.Element {
       lowReachModeBar
       lowReachShift={belowModeBar()}
     >
-      <JejuTabRow
+      <TabRow
         tabs={helloTabs(mascot).map(({ id, key, label: fb }) => ({
           id,
           label: greet(mascot, key, lang, fb),

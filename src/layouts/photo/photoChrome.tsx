@@ -47,7 +47,7 @@ export interface PhotoHeaderProps {
 export interface PhotoChrome {
   isOsan: boolean;
   isHwaseong: boolean;
-  /** 제주 replaces the whole outfit-selection step — see JejuHanbokSelect. */
+  /** 제주 replaces the whole outfit-selection step — see RichHanbokSelect. */
   isJeju: boolean;
   isLotte: boolean;
   /** 인사동 W001–W003 (both INSADONG and NAM_INSADONG layouts). */
@@ -73,7 +73,7 @@ export interface PhotoChrome {
      They travel as a set for a reason: see `gestureCapture`. */
 
   /**
-   * Draw the rich outfit picker (JejuHanbokSelect) instead of the legacy
+   * Draw the rich outfit picker (RichHanbokSelect) instead of the legacy
    * HanbokSelect. API-driven throughout — tabs come from
    * `/api/outfits/categories` and cards from `/api/outfits`, both already
    * filtered by kioskId — so it renders the HOST location's catalogue, not

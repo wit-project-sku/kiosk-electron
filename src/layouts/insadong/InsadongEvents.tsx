@@ -1,57 +1,31 @@
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useState } from 'react';
 import qrCodeImg from '@renderer/assets/event-qr.png';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import type { EventCategory, EventRecommendation, EventRegion } from '@shared/types/events';
-import { isOk } from '@shared/types/result';
+import type { EventRegion } from '@shared/types/events';
 import { iconUrl } from '@renderer/assets/icons/insadong';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
-import { useEvents } from '@renderer/hooks/useEvents';
 import { EventDetailScreen } from '@layouts/components/EventDetailScreen';
 import { useLang } from '@renderer/lib/i18n';
 import { t, tExact } from '@renderer/lib/loc';
-import { ui, uiParts, type UiTextKey } from '@renderer/lib/uiText';
+import { ui, uiParts } from '@renderer/lib/uiText';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongEvents.module.css';
+import { CATEGORY_TABS, EVENT_ROW_PITCH } from '@layouts/components/events/eventTabs';
+import { QrZoom } from '@layouts/components/events/QrZoom';
+import { useEventsScreen } from '@layouts/components/events/useEventsScreen';
+import {
+  MBTI_GRID,
+  MBTI_LABEL_KEYS,
+  useMbtiPicker,
+} from '@layouts/components/events/useMbtiPicker';
 
-/** Region tabs → API eventRegion (MBTI has no region; it opens the quiz).
- *  Figma 7525:77241 draws exactly two pills — 인사동 and MBTI. `id` is the
- *  stable selection key; `key` is the Localization_Insa row for the label.
- *  MBTI is a brand name with no sheet row, so it falls back to its literal. */
-const REGION_TABS: { id: string; key: string | null; region: EventRegion | null }[] = [
-  { id: 'INSA', key: 'Event_Tab_Insadong', region: 'INSA' },
-  { id: 'MBTI', key: null, region: null },
-];
-/** Category tabs → API eventCategory, labels from Localization_Insa. */
-const CATEGORY_TABS: { key: string; value: EventCategory }[] = [
-  { key: 'Event_Category_All', value: 'ALL' },
-  { key: 'Event_Category_performance', value: 'SHOW' },
-  { key: 'Event_Category_exibition', value: 'EXHIBITION' },
-  { key: 'Event_Category_etc', value: 'ETC' },
-];
 /** One generous page — the list scrolls (Figma draws a scrollbar and ▲/▼,
  *  not page numbers). Six cards (3×2) are visible at rest. */
-const PAGE_SIZE = 30;
-/** One row of the event grid (Figma pitch 1088 → 1952). */
-const SCROLL_STEP = 864;
 /** Result slots the modal draws (Figma 7525:77364 has exactly two columns). */
 const RESULT_SLOTS = 2;
 
-type MbtiAxis = 'E' | 'I' | 'S' | 'N' | 'T' | 'F' | 'J' | 'P';
-const MBTI_PAIRS: [MbtiAxis, MbtiAxis][] = [
-  ['E', 'I'],
-  ['S', 'N'],
-  ['T', 'F'],
-  ['J', 'P'],
-];
 // Figma row-major order (5494:151799): E S T J / I N F P.
-const MBTI_GRID: MbtiAxis[] = ['E', 'S', 'T', 'J', 'I', 'N', 'F', 'P'];
-/** Axis label keys — resolved per language at render (see lib/uiText.ts). */
-const MBTI_LABEL_KEYS = {
-  E: 'mbtiE', I: 'mbtiI', S: 'mbtiS', N: 'mbtiN',
-  T: 'mbtiT', F: 'mbtiF', J: 'mbtiJ', P: 'mbtiP',
-} as const satisfies Record<MbtiAxis, UiTextKey>;
-
 interface MbtiSectionProps {
   /** API region for the recommendation call (fixed per kiosk). */
   region: EventRegion;
@@ -65,31 +39,7 @@ interface MbtiSectionProps {
  */
 function MbtiSection({ region }: MbtiSectionProps): JSX.Element {
   const lang = useLang();
-  const [selected, setSelected] = useState<Set<MbtiAxis>>(new Set());
-  const [status, setStatus] = useState<'idle' | 'loading' | 'results'>('idle');
-  const [results, setResults] = useState<EventRecommendation[]>([]);
-
-  const toggle = (letter: MbtiAxis): void => {
-    if (status === 'loading') return;
-    setSelected((prev) => {
-      const next = new Set(prev);
-      const pair = MBTI_PAIRS.find((p) => p.includes(letter))!;
-      const other = pair[0] === letter ? pair[1] : pair[0];
-      next.delete(other);
-      if (next.has(letter)) next.delete(letter);
-      else next.add(letter);
-      return next;
-    });
-  };
-
-  const getResults = async (): Promise<void> => {
-    setStatus('loading');
-    // Selected letters in canonical axis order (e.g. "ENFP"; may be partial).
-    const mbti = MBTI_PAIRS.map(([a, b]) => (selected.has(a) ? a : selected.has(b) ? b : '')).join('');
-    const res = await window.api.eventsApi.recommend({ region, mbti });
-    setResults(isOk(res) ? res.value : []);
-    setStatus('results');
-  };
+  const { selected, status, results, toggle, submit, close } = useMbtiPicker(region);
 
   return (
     <>
@@ -113,7 +63,7 @@ function MbtiSection({ region }: MbtiSectionProps): JSX.Element {
           {ui('mbtiLoading', lang)}
         </div>
       ) : (
-        <button type="button" className={styles.mbtiCta} onClick={() => void getResults()}>
+        <button type="button" className={styles.mbtiCta} onClick={() => void submit()}>
           {tExact('Event_MBTI_results', lang) || ui('mbtiSubmit', lang)}
         </button>
       )}
@@ -127,7 +77,9 @@ function MbtiSection({ region }: MbtiSectionProps): JSX.Element {
         {uiParts('mbtiIntro', lang)[1]}
         <br />
         <br />
-        {(tExact('Event_MBTI_guide2', lang).replace(/<br\s*\/?>\s*/gi, '\n') || ui('mbtiHint', lang))
+        {(
+          tExact('Event_MBTI_guide2', lang).replace(/<br\s*\/?>\s*/gi, '\n') || ui('mbtiHint', lang)
+        )
           .split('\n')
           .map((line, i, all) => (
             <span key={i}>
@@ -138,17 +90,30 @@ function MbtiSection({ region }: MbtiSectionProps): JSX.Element {
       </p>
 
       {status === 'results' && (
-        <div className={styles.modalOverlay} onClick={() => setStatus('idle')}>
+        <div className={styles.modalOverlay} onClick={close}>
           <div className={styles.resultsBox} onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               className={styles.modalClose}
-              onClick={() => setStatus('idle')}
+              onClick={close}
               aria-label={ui('close', lang)}
             >
               <svg className={styles.modalCloseIcon} viewBox="0 0 125 125" aria-hidden="true">
-                <circle cx="62.5" cy="62.5" r="58" fill="none" stroke="currentColor" strokeWidth="4.3" />
-                <path d="M44 44 L81 81 M81 44 L44 81" fill="none" stroke="currentColor" strokeWidth="4.3" strokeLinecap="round" />
+                <circle
+                  cx="62.5"
+                  cy="62.5"
+                  r="58"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4.3"
+                />
+                <path
+                  d="M44 44 L81 81 M81 44 L44 81"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4.3"
+                  strokeLinecap="round"
+                />
               </svg>
             </button>
             {results.length > 0 ? (
@@ -188,61 +153,30 @@ export function InsadongEvents({ controller }: InsadongEventsProps): JSX.Element
   const banner = useRotatingBanner();
   const lang = useLang();
   /** Tab label from the sheet; MBTI (no key) keeps its literal id. */
-  const tabLabel = (tab: { id: string; key: string | null }): string =>
-    tab.key ? t(tab.key, lang) : tab.id;
 
-  const [regionId, setRegionId] = useState(REGION_TABS[0]!.id);
-  const [categoryValue, setCategoryValue] = useState<EventCategory>(CATEGORY_TABS[0]!.value);
   const [qrZoomOpen, setQrZoomOpen] = useState(false);
-  const [detailId, setDetailId] = useState<number | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-
-  const activeRegion = REGION_TABS.find((r) => r.id === regionId) ?? REGION_TABS[0]!;
-  const activeCategory = CATEGORY_TABS.find((c) => c.value === categoryValue) ?? CATEGORY_TABS[0]!;
-  const isMbti = activeRegion.region === null;
-
-  const { items, loading, error } = useEvents(
-    isMbti ? null : activeRegion.region,
-    activeCategory.value,
-    1,
-    PAGE_SIZE,
-  );
-
-  const selectRegion = (id: string): void => {
-    setRegionId(id);
-    setDetailId(null);
-  };
-  const selectCategory = (value: EventCategory): void => {
-    setCategoryValue(value);
-    setDetailId(null);
-  };
-  const scrollBy = (dy: number): void => listRef.current?.scrollBy({ top: dy, behavior: 'smooth' });
-  // Back closes the detail page first; from the list it leaves the screen.
-  const goBack = (): void => {
-    if (detailId !== null) setDetailId(null);
-    else goHome();
-  };
+  const page = useEventsScreen('INSA', 'Event_Tab_Insadong', goHome);
 
   return (
     <>
       {iconUrl('bg') && <img className={styles.bg} src={iconUrl('bg')} alt="" draggable={false} />}
 
-      <InsadongHeader title="인사동 이벤트" onHome={goHome} onBack={goBack} />
+      <InsadongHeader title="인사동 이벤트" onHome={goHome} onBack={page.goBack} />
 
       <div className={styles.regionTabs}>
-        {REGION_TABS.map((r) => (
+        {page.tabs.map((tab) => (
           <button
-            key={r.id}
+            key={tab.id}
             type="button"
-            className={`${styles.regionTab} ${r.id === regionId ? styles.regionTabSelected : ''}`}
-            onClick={() => selectRegion(r.id)}
+            className={`${styles.regionTab} ${tab.selected ? styles.regionTabSelected : ''}`}
+            onClick={tab.select}
           >
-            {tabLabel(r)}
+            {tab.label}
           </button>
         ))}
       </div>
 
-      {isMbti ? (
+      {page.isMbti ? (
         <MbtiSection region="INSA" />
       ) : (
         <>
@@ -252,8 +186,8 @@ export function InsadongEvents({ controller }: InsadongEventsProps): JSX.Element
                 {i > 0 && <span className={styles.categorySep}>ㅣ</span>}
                 <button
                   type="button"
-                  className={`${styles.categoryTab} ${c.value === categoryValue ? styles.categoryTabSelected : ''}`}
-                  onClick={() => selectCategory(c.value)}
+                  className={`${styles.categoryTab} ${c.value === page.category ? styles.categoryTabSelected : ''}`}
+                  onClick={() => page.selectCategory(c.value)}
                 >
                   {t(c.key, lang)}
                 </button>
@@ -261,18 +195,18 @@ export function InsadongEvents({ controller }: InsadongEventsProps): JSX.Element
             ))}
           </div>
 
-          {detailId !== null ? (
-            <EventDetailScreen eventId={detailId} accent="var(--kiosk-primary)" />
+          {page.detailId !== null ? (
+            <EventDetailScreen eventId={page.detailId} accent="var(--kiosk-primary)" />
           ) : (
             <>
-              <div ref={listRef} className={styles.listScroll}>
+              <div ref={page.listRef} className={styles.listScroll}>
                 <div className={styles.grid}>
-                  {items.map((event) => (
+                  {page.items.map((event) => (
                     <button
                       key={event.eventId}
                       type="button"
                       className={styles.card}
-                      onClick={() => setDetailId(event.eventId)}
+                      onClick={() => page.openDetail(event.eventId)}
                     >
                       <div className={styles.thumb}>
                         {event.mainImage && <img src={event.mainImage} alt="" draggable={false} />}
@@ -283,33 +217,43 @@ export function InsadongEvents({ controller }: InsadongEventsProps): JSX.Element
                   ))}
                 </div>
 
-                {!loading && items.length === 0 && (
+                {!page.loading && page.items.length === 0 && (
                   <p className={styles.emptyState}>
-                    {error ? ui('eventsLoadFailed', lang) : ui('eventsEmpty', lang)}
+                    {page.error ? ui('eventsLoadFailed', lang) : ui('eventsEmpty', lang)}
                   </p>
                 )}
               </div>
 
-              {items.length > 0 && (
+              {page.items.length > 0 && (
                 <>
                   <button
                     type="button"
                     className={`${styles.scrollBtn} ${styles.scrollUp}`}
-                    onClick={() => scrollBy(-SCROLL_STEP)}
+                    onClick={() => page.scrollBy(-EVENT_ROW_PITCH)}
                     aria-label="위로"
                   >
                     {iconUrl('scroll-arrow') && (
-                      <img src={iconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
+                      <img
+                        src={iconUrl('scroll-arrow')}
+                        alt=""
+                        className={styles.scrollBtnImg}
+                        draggable={false}
+                      />
                     )}
                   </button>
                   <button
                     type="button"
                     className={`${styles.scrollBtn} ${styles.scrollDown}`}
-                    onClick={() => scrollBy(SCROLL_STEP)}
+                    onClick={() => page.scrollBy(EVENT_ROW_PITCH)}
                     aria-label="아래로"
                   >
                     {iconUrl('scroll-arrow') && (
-                      <img src={iconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
+                      <img
+                        src={iconUrl('scroll-arrow')}
+                        alt=""
+                        className={styles.scrollBtnImg}
+                        draggable={false}
+                      />
                     )}
                   </button>
                 </>
@@ -319,39 +263,35 @@ export function InsadongEvents({ controller }: InsadongEventsProps): JSX.Element
 
           <div className={styles.qrFooter}>
             <div className={styles.qrDivider} />
-            <p className={styles.qrSource}>{tExact('Event_Source', lang) || ui('eventSource', lang)}</p>
-            <button type="button" className={styles.qrFrame} onClick={() => setQrZoomOpen(true)} aria-label="QR">
+            <p className={styles.qrSource}>
+              {tExact('Event_Source', lang) || ui('eventSource', lang)}
+            </p>
+            <button
+              type="button"
+              className={styles.qrFrame}
+              onClick={() => setQrZoomOpen(true)}
+              aria-label="QR"
+            >
               <img src={qrCodeImg} alt="" draggable={false} />
             </button>
           </div>
         </>
       )}
 
-      <InsadongLeftNav onHome={goHome} onBack={goBack} />
+      <InsadongLeftNav onHome={goHome} onBack={page.goBack} />
 
       {banner && (
-        <button type="button" className={styles.banner} onClick={() => controller.startPhoto()} aria-label="가상 한복 체험">
+        <button
+          type="button"
+          className={styles.banner}
+          onClick={() => controller.startPhoto()}
+          aria-label="가상 한복 체험"
+        >
           <img src={banner} alt="" draggable={false} />
         </button>
       )}
 
-      {qrZoomOpen && (
-        <div className={`${styles.modalOverlay} ${styles.qrOverlay}`} onClick={() => setQrZoomOpen(false)}>
-          <div className={styles.qrZoomBox} onClick={(e) => e.stopPropagation()}>
-            <button type="button" className={styles.qrZoomClose} onClick={() => setQrZoomOpen(false)} aria-label="닫기">
-              ✕
-            </button>
-            <div className={styles.qrZoomFrame}>
-              <img src={qrCodeImg} alt="QR" style={{ width: '100%', height: '100%', objectFit: 'contain' }} draggable={false} />
-              <span className={`${styles.qrCorner} ${styles.qrCornerTL}`}>⌜</span>
-              <span className={`${styles.qrCorner} ${styles.qrCornerTR}`}>⌝</span>
-              <span className={`${styles.qrCorner} ${styles.qrCornerBL}`}>⌞</span>
-              <span className={`${styles.qrCorner} ${styles.qrCornerBR}`}>⌟</span>
-            </div>
-            <p className={styles.qrZoomHint}>{ui('qrAlign', lang)}</p>
-          </div>
-        </div>
-      )}
+      {qrZoomOpen && <QrZoom styles={styles} onClose={() => setQrZoomOpen(false)} />}
     </>
   );
 }

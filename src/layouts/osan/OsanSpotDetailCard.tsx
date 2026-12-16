@@ -8,6 +8,7 @@ import { useLang } from '@renderer/lib/i18n';
 import { useFitText } from '@layouts/components/fitText';
 import { ImageLightbox } from '../components/ImageLightbox';
 import styles from './OsanSpotDetailCard.module.css';
+import { RatingStar } from '@layouts/components/RatingStar';
 
 /** Normalised data for the shared 상세 card. */
 export interface SpotDetailData {
@@ -22,17 +23,6 @@ export interface SpotDetailData {
   rating: string;
   instagram: string;
   blog: string;
-}
-
-function RatingStar({ filled }: { filled: boolean }): JSX.Element {
-  return (
-    <svg className={styles.star} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path
-        d="M12 2.4l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 18.06l-5.88 3.09 1.12-6.55L2.48 9.96l6.58-.96z"
-        fill={filled ? '#FECF45' : '#DADADA'}
-      />
-    </svg>
-  );
 }
 
 /**
@@ -200,7 +190,7 @@ export function OsanSpotDetailCard({
                 <img className={styles.ratingIcon} src={iconNaver} alt="" draggable={false} />
                 <span className={styles.stars}>
                   {[0, 1, 2, 3, 4].map((i) => (
-                    <RatingStar key={i} filled={i < filledStars} />
+                    <RatingStar className={styles.star} key={i} filled={i < filledStars} />
                   ))}
                 </span>
                 <span className={styles.ratingText}>{data.rating}</span>

@@ -3,7 +3,7 @@
  *
  * ── Why this is a module and not three CSS literals ─────────────────────────
  * The orange "지금은 배리어프리 모드입니다." bar is drawn by THREE different files
- * — JejuHome, JejuPageFrame (15 sub-pages) and JejuHanbokSelect — and it had
+ * — JejuHome, JejuPageFrame (15 sub-pages) and RichHanbokSelect — and it had
  * drifted: 191px on the home screen against 113px everywhere else, which is the
  * mismatch this replaces. Worse, the bar's height is not just its own: it is the
  * origin every low-reach page stacks off, so each of those files ALSO carried

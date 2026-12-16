@@ -312,7 +312,7 @@
 
 /* Selected state.
    6532:39157 draws it as a SOLID #FF7F0F plate with white type — the same move
-   every other picked control on 제주 has made (JejuPill's tabs, JejuListScreen's
+   every other picked control on 제주 has made (pill's tabs, JejuListScreen's
    chips, 지역화폐's two tabs), replacing the pale #F8ECDE-with-orange-rule look
    the older 6052:45974 rendered. The border stays 5px and only changes colour so
    the cell's outer box is byte-identical between states and nothing nudges when

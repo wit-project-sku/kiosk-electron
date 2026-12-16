@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 // Layout module with no DOM/window use — imported relatively (no @layouts alias under tsconfig.node.json).
-import { removeInsertedCssSafely } from '../../../src/layouts/jeju/webviewCss';
+import { removeInsertedCssSafely } from '../../../src/layouts/components/webviewCss';
 
 const DETACHED =
   'The WebView must be attached to the DOM and the dom-ready event emitted before this method can be called.';
