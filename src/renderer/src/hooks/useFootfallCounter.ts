@@ -16,7 +16,6 @@ import {
   type VideoInput,
 } from '@renderer/lib/footfall/camera';
 import { LineCrossingCounter } from '@renderer/lib/footfall/LineCrossingCounter';
-import { MotionGate } from '@renderer/lib/footfall/MotionGate';
 import { ObjectTracker } from '@renderer/lib/footfall/ObjectTracker';
 import {
   OrientationProbe,
@@ -24,7 +23,7 @@ import {
   tuningForFrame,
   uprightSize,
 } from '@renderer/lib/footfall/orientation';
-import { PersonDetector } from '@renderer/lib/footfall/PersonDetector';
+import { loadCountingDetector, type CountingDetector } from '@renderer/lib/footfall/countingDetector';
 
 /**
  * 유동인구 — the seeing half.
@@ -60,11 +59,11 @@ import { PersonDetector } from '@renderer/lib/footfall/PersonDetector';
  *
  * ── It is a guest on this machine ──────────────────────────────────────
  * It runs the detector a few times a second, not at frame rate, and skips it
- * completely while nothing in front of the camera moves. It halves its own rate
- * when a pass is slow.
+ * completely while nothing in front of the camera moves. Its rate follows what a
+ * detector pass measurably costs on this machine (DETECT_SHARE below).
  *
  * ── Failure is quiet ───────────────────────────────────────────────────
- * No camera, no model, no GPU, an unplugged cable: each ends with counting
+ * No camera, no model, an unplugged cable: each ends with counting
  * off and the kiosk otherwise untouched.
  */
 
@@ -82,18 +81,31 @@ export type FootfallStatus = 'off' | 'loading' | 'counting' | 'suspended' | 'una
 const RETRY_DELAYS_MS = [2_000, 5_000, 15_000, 30_000, 60_000];
 
 /**
- * Detector budget. If a pass costs more than this the machine is busy with
- * something that matters more (an AI generation, a 4K decode), so the loop
- * halves its own rate rather than competing.
+ * Detector budget. The person detector runs on the CPU (PersonDetector: the
+ * GPU delegate returns wrong answers), at ~50 ms a pass on an office PC. The
+ * rate follows the MEASURED cost of a detecting frame: at most this share of
+ * the renderer's time goes to detection. A busy machine (an AI generation, a
+ * 4K decode) makes passes slower, and the rate drops with them; it climbs back
+ * as they speed up.
+ *
+ * The old rule halved the rate whenever a pass took over 60 ms and only climbed
+ * back under 25 ms. With CPU passes that pinned the counter at 1 fps, at which
+ * a passer-by is seen once or twice, never the 3 times a count needs.
  */
-const SLOW_FRAME_MS = 60;
-const MIN_FPS = 1;
+const PAGE_DETECT_SHARE = 0.4;
 /**
- * ...and the way back up. Without this, one busy stretch (an AI generation, a
- * content sync) would leave the counter at 1 fps for the rest of the day, and
- * the hours after it would quietly under-count.
+ * The same budget when the detector runs in its worker. That thread has a core
+ * of its own and the screen does not wait for it, so it may work harder; half
+ * its time still leaves the machine's other cores to everything else.
  */
-const FAST_FRAME_MS = 25;
+const WORKER_DETECT_SHARE = 0.5;
+/** Below this a passer-by is not seen often enough to count; slow down no further. */
+const MIN_FPS = 3;
+/**
+ * The zoomed second pass (far passers-by) runs only while a whole detecting
+ * frame costs less than this. On CPU it does not; the full pass alone is kept.
+ */
+const ZOOM_MAX_FRAME_MS = 45;
 
 export function useFootfallCounter({ video }: Options): FootfallStatus {
   const [status, setStatus] = useState<FootfallStatus>('off');
@@ -150,8 +162,8 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
     let retryIndex = 0;
 
-    const detector = new PersonDetector();
-    const motion = new MotionGate();
+    let detector: CountingDetector | null = null;
+    let reloading = false;
 
     // Replaced once the camera is open and the frame's shape is known.
     const state: CountingState = {
@@ -161,6 +173,9 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
       warmupLeft: runtime.tuning.warmupFrames,
       fps: runtime.tuning.targetFps,
       diag: newDiagPeriod('', 0, 0),
+      zoom: true,
+      frameCostMs: null,
+      detectTurn: 0,
     };
     let lastTickAt = 0;
     let deviceId = '';
@@ -182,6 +197,11 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
         motionFrames: period.motionFrames,
         rotation: decided,
         ...(decided === null ? { probe: state.probe.evidence() } : {}),
+        zoom: state.zoom,
+        detector: detector?.where ?? 'loading',
+        ...(detector?.fallbackReason ? { fallbackReason: detector.fallbackReason } : {}),
+        mainMsMax: Math.round(period.mainMsMax),
+        ...(state.frameCostMs !== null ? { detectMs: Math.round(state.frameCostMs) } : {}),
         perRotation: state.pipelines.map((p) => ({
           rotation: p.rotation,
           personFrames: p.stats.personFrames,
@@ -256,17 +276,45 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
     };
     releaseNowRef.current = shutdown;
 
-    const tick = (): void => {
+    /** A worker that crashed or hung is replaced; counting pauses until then. */
+    const replaceDeadDetector = (): void => {
+      if (!detector || detector.isAlive() || reloading) return;
+      detector = null;
+      reloading = true;
+      loadCountingDetector(runtime.tuning)
+        .then((next) => {
+          if (!cancelled) detector = next;
+        })
+        .catch((error: unknown) => {
+          state.diag.errors += 1;
+          state.diag.lastError = String(error instanceof Error ? error.message : error).slice(0, 200);
+        })
+        .finally(() => {
+          reloading = false;
+        });
+    };
+
+    const tick = async (): Promise<void> => {
       if (cancelled) return;
 
       const started = performance.now();
       if (lastTickAt > 0) activeMsRef.current += started - lastTickAt;
       lastTickAt = started;
 
+      replaceDeadDetector();
+      let detectMs: number | null = null;
       try {
-        processFrame(videoElement, detector, motion, runtime, state, settle, (crossing) => {
-          bufferRef.current.push(crossing);
-        });
+        detectMs = await processFrame(
+          videoElement,
+          detector,
+          runtime,
+          state,
+          settle,
+          (crossing) => {
+            bufferRef.current.push(crossing);
+          },
+          () => cancelled,
+        );
       } catch (error) {
         // A single bad frame (a stream that died between the readyState check
         // and the detect call) must not kill the loop. Counted and logged in the
@@ -276,16 +324,26 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
         state.diag.lastError = String(error instanceof Error ? error.message : error).slice(0, 200);
       }
 
+      if (cancelled) return;
       const elapsed = performance.now() - started;
-      if (elapsed > SLOW_FRAME_MS && state.fps > MIN_FPS) {
-        state.fps = Math.max(MIN_FPS, state.fps / 2);
-      } else if (elapsed < FAST_FRAME_MS && state.fps < state.tuning.targetFps) {
-        // Climb back gently rather than in one jump, so a machine hovering at
-        // the threshold does not oscillate between full rate and half rate.
-        state.fps = Math.min(state.tuning.targetFps, state.fps * 1.25);
+      if (detectMs !== null) {
+        // Only detecting frames are measured: a frame the motion gate stopped
+        // costs a millisecond and says nothing about what a pass costs. The
+        // cost is the DETECTOR's time (in the worker, or on the page).
+        const cost = state.frameCostMs === null ? detectMs : state.frameCostMs * 0.7 + detectMs * 0.3;
+        state.frameCostMs = cost;
+        if (state.zoom && cost > ZOOM_MAX_FRAME_MS) {
+          // Two passes a frame cannot hold a counting rate here. Keep the full
+          // pass, and measure again from scratch without the zoom.
+          state.zoom = false;
+          state.frameCostMs = null;
+        }
+        const share = detector?.where === 'page' ? PAGE_DETECT_SHARE : WORKER_DETECT_SHARE;
+        const affordable = (share * 1000) / cost;
+        state.fps = Math.max(MIN_FPS, Math.min(state.tuning.targetFps, affordable));
       }
 
-      loopTimer = setTimeout(tick, Math.max(0, 1000 / state.fps - elapsed));
+      loopTimer = setTimeout(() => void tick(), Math.max(0, 1000 / state.fps - elapsed));
     };
 
     const startCamera = async (): Promise<void> => {
@@ -307,7 +365,7 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
         videoElement.srcObject = stream;
         await videoElement.play();
 
-        await detector.load(runtime.tuning);
+        detector = await loadCountingDetector(runtime.tuning);
         if (cancelled) return;
 
         // Now the frame's real shape is known. Upright portrait on a 제주 kiosk
@@ -343,8 +401,8 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
         // More than one candidate: the minute summary shows "rotation: deciding"
         // and the probe's points until one turn wins.
 
-        detector.resetClock();
-        motion.reset();
+        // A new stream: the next frame is a fresh motion baseline.
+        detector.reset();
 
         const first = candidates[0]!;
         const upright = uprightSize(rawW, rawH, first);
@@ -359,7 +417,7 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
         retryIndex = 0;
         setStatus('counting');
         lastTickAt = 0;
-        tick();
+        void tick();
         reportTimer = setInterval(() => flushReport(), FOOTFALL_REPORT_INTERVAL_MS);
       } catch {
         // The camera may well have opened and the MODEL have been what failed.
@@ -511,6 +569,8 @@ interface DiagPeriod {
   motionFrames: number;
   errors: number;
   lastError?: string;
+  /** Longest stretch the PAGE's thread spent on one counting frame, ms. */
+  mainMsMax: number;
 }
 
 interface CountingState {
@@ -521,6 +581,12 @@ interface CountingState {
   warmupLeft: number;
   fps: number;
   diag: DiagPeriod;
+  /** Run the zoomed second pass. Turned off for good once a frame is too slow. */
+  zoom: boolean;
+  /** Smoothed cost of one detecting frame, ms. Null until measured. */
+  frameCostMs: number | null;
+  /** While probing: which candidate turn the next detecting frame runs. */
+  detectTurn: number;
 }
 
 /** How often the pipeline's own summary goes to the kiosk log. */
@@ -551,70 +617,96 @@ const newDiagPeriod = (label: string, width: number, height: number): DiagPeriod
   frames: 0,
   motionFrames: 0,
   errors: 0,
+  mainMsMax: 0,
 });
 
-/** One pass of the pipeline. Extracted so the loop above stays readable. */
-function processFrame(
+/**
+ * One pass of the pipeline. Extracted so the loop above stays readable.
+ *
+ * @returns The detector's time for this frame, or null when no detection ran
+ *   (not ready, warming up, nothing moved). The page's own share of the work
+ *   (starting the frame copy, tracking) is recorded in `diag.mainMsMax`.
+ */
+async function processFrame(
   video: HTMLVideoElement | null,
-  detector: PersonDetector,
-  motion: MotionGate,
+  detector: CountingDetector | null,
   runtime: FootfallRuntime,
   state: CountingState,
   settle: (rotation: FootfallRotation, remember: boolean) => void,
   emit: (crossing: FootfallCrossing) => void,
-): void {
-  if (!video || video.readyState < 2 || video.videoWidth === 0) return;
-  if (!detector.isLoaded()) return;
+  isCancelled: () => boolean,
+): Promise<number | null> {
+  if (!video || video.readyState < 2 || video.videoWidth === 0) return null;
+  if (!detector) return null;
+  let pageStarted = performance.now();
   state.diag.frames += 1;
 
   // Exposure is still settling; the detector hallucinates on the noise.
   if (state.warmupLeft > 0) {
     state.warmupLeft -= 1;
-    return;
+    return null;
   }
 
-  // Nothing moved — the previous answer is still the right answer.
-  if (!motion.shouldDetect(video)) return;
-  state.diag.motionFrames += 1;
-
   const decided = state.probe.decided();
-  for (const pipeline of state.pipelines) {
-    const { tuning } = pipeline;
-    const { detections, width, height } = detector.detectForCounting(
-      video,
-      pipeline.rotation,
-      tuning,
-      runtime.line,
-    );
+  // One detector pass per frame. While probing, the candidate turns take turns
+  // on frames with movement: each keeps its own tracker, which simply sees
+  // every other such frame.
+  const pipeline = state.pipelines[state.detectTurn % state.pipelines.length]!;
+  const { tuning } = pipeline;
+  // Motion check, then detection only if something moved (in the worker).
+  const pending = detector.process(video, {
+    rotation: pipeline.rotation,
+    tuning,
+    line: runtime.line,
+    zoom: state.zoom,
+  });
+  // Everything up to here ran on the page: for the worker, only starting the
+  // frame copy. The wait below does not block the page.
+  notePageTime(state, pageStarted);
+  const outcome = await pending;
+  pageStarted = performance.now();
+  // Stopped while the worker was busy (a camera flow took the camera): this
+  // frame's answer belongs to a session that has ended.
+  if (isCancelled()) return null;
+  // Nothing moved: the previous answer is still the right answer.
+  if (!outcome.moved) return null;
+  state.diag.motionFrames += 1;
+  state.detectTurn += 1;
+  const { detections, width, height, ms: detectMs } = outcome;
 
-    const stats = pipeline.stats;
-    let best = 0;
-    for (const d of detections) best = Math.max(best, d.confidence);
-    if (detections.length > 0) stats.personFrames += 1;
-    stats.maxPeople = Math.max(stats.maxPeople, detections.length);
-    stats.bestScore = Math.max(stats.bestScore, best);
-    if (decided === null) state.probe.record(pipeline.rotation, best, tuning.trackScoreThreshold);
+  const stats = pipeline.stats;
+  let best = 0;
+  for (const d of detections) best = Math.max(best, d.confidence);
+  if (detections.length > 0) stats.personFrames += 1;
+  stats.maxPeople = Math.max(stats.maxPeople, detections.length);
+  stats.bestScore = Math.max(stats.bestScore, best);
+  if (decided === null) state.probe.record(pipeline.rotation, best, tuning.trackScoreThreshold);
 
-    const tracks = pipeline.tracker.update(detections, {
-      matchThreshold: tuning.matchThreshold,
-      trackScoreThreshold: tuning.trackScoreThreshold,
-      maxAge: tuning.maxTrackAge,
-    });
-    for (const track of tracks) {
-      if (track.hits >= tuning.minTrackHits && track.missedFrames === 0) stats.confirmed.add(track.id);
-    }
+  const tracks = pipeline.tracker.update(detections, {
+    matchThreshold: tuning.matchThreshold,
+    trackScoreThreshold: tuning.trackScoreThreshold,
+    maxAge: tuning.maxTrackAge,
+  });
+  for (const track of tracks) {
+    if (track.hits >= tuning.minTrackHits && track.missedFrames === 0) stats.confirmed.add(track.id);
+  }
 
-    const crossings = pipeline.counter.check(tracks, runtime.line, width, height, tuning.minTrackHits);
-    for (const crossing of crossings) {
-      stats.crossings += 1;
-      const entry: FootfallCrossing = { direction: crossing.direction, at: new Date().toISOString() };
-      if (decided !== null) emit(entry);
-      else if (pipeline.pending.length < MAX_PENDING) pipeline.pending.push(entry);
-    }
+  const crossings = pipeline.counter.check(tracks, runtime.line, width, height, tuning.minTrackHits);
+  for (const crossing of crossings) {
+    stats.crossings += 1;
+    const entry: FootfallCrossing = { direction: crossing.direction, at: new Date().toISOString() };
+    if (decided !== null) emit(entry);
+    else if (pipeline.pending.length < MAX_PENDING) pipeline.pending.push(entry);
   }
 
   if (decided === null) {
     const now = state.probe.decided();
     if (now !== null) settle(now, true);
   }
+  notePageTime(state, pageStarted);
+  return detectMs;
+}
+
+function notePageTime(state: CountingState, since: number): void {
+  state.diag.mainMsMax = Math.max(state.diag.mainMsMax, performance.now() - since);
 }
