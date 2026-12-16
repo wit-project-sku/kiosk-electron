@@ -27,6 +27,7 @@ import {
 } from './resultView';
 import { fillmeArtUrl, fillmeDiagnosisIconUrl } from '@renderer/assets/fillme';
 import { ingredientIconSources } from './ingredients';
+import type { FillmeShareBrand } from './venue';
 
 const W = 1080;
 const PAD = 60;
@@ -43,10 +44,7 @@ const GAP = 36;
  */
 const FONT = "Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif";
 const C = {
-  ground: '#F3EEE7',
   card: '#FFFFFF',
-  primary: '#DA291C',
-  tint: '#FFF1E4',
   ink: '#1A1A1A',
   body: '#2B2B2B',
   ink2: '#5E5E5E',
@@ -191,11 +189,11 @@ async function diagnosisIcon(s: Solution): Promise<HTMLImageElement | null> {
   return s.iconUrl ? loadImage(s.iconUrl, /^https?:/i.test(s.iconUrl)) : null;
 }
 
-function drawPill(ctx: Ctx, cx: number, cy: number): void {
+function drawPill(ctx: Ctx, cx: number, cy: number, color: string): void {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(-Math.PI / 4);
-  ctx.fillStyle = C.primary;
+  ctx.fillStyle = color;
   roundRect(ctx, -54, -24, 108, 48, 24);
   ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
@@ -234,7 +232,11 @@ function cardBlock(
  * `lang` 은 부르는 쪽이 넘긴다 — 이 파일은 React 밖(캔버스)이라 useLang 을 쓸 수
  * 없고, 저장된 결과 이미지는 손님이 보던 화면과 같은 언어여야 한다.
  */
-export async function renderResultImage(raw: AnalysisResult, lang: Lang): Promise<Blob> {
+export async function renderResultImage(
+  raw: AnalysisResult,
+  lang: Lang,
+  brand: FillmeShareBrand,
+): Promise<Blob> {
   // 결과 화면과 같은 값 — 개발 빌드는 시안 값으로 빈 칸을 채우고, 운영 빌드는 그대로다.
   const result = withSample(raw);
   const view = toResultView(result);
@@ -264,7 +266,7 @@ export async function renderResultImage(raw: AnalysisResult, lang: Lang): Promis
     productName,
     rs.title,
     rs.description,
-    'LOTTE Powered by 0123456789',
+    `${brand.name} Powered by 0123456789`,
     ...IMAGE_COPY.map((k) => copy(k, lang)),
     ...solutions.flatMap((s) => [
       s.name,
@@ -297,9 +299,9 @@ export async function renderResultImage(raw: AnalysisResult, lang: Lang): Promis
     h: 34 + 28 + 64 + 28 + noteLines.length * 40,
     draw: (ctx, y) => {
       ctx.font = font(700, 34);
-      ctx.fillStyle = C.primary;
+      ctx.fillStyle = brand.primary;
       ctx.textAlign = 'left';
-      lines(ctx, ['LOTTE'], PAD, y, 34, 34);
+      lines(ctx, [brand.name], PAD, y, 34, 34);
       ctx.font = font(600, 30);
       ctx.fillStyle = C.ink;
       ctx.textAlign = 'right';
@@ -333,7 +335,7 @@ export async function renderResultImage(raw: AnalysisResult, lang: Lang): Promis
         ctx.arc(cx, cy, R, Math.PI, Math.PI * 2);
         ctx.stroke();
         if (score > 0) {
-          ctx.strokeStyle = C.primary;
+          ctx.strokeStyle = brand.primary;
           ctx.beginPath();
           ctx.arc(cx, cy, R, Math.PI, Math.PI + (Math.PI * score) / 100);
           ctx.stroke();
@@ -346,7 +348,7 @@ export async function renderResultImage(raw: AnalysisResult, lang: Lang): Promis
         const uw = ctx.measureText(unit).width;
         const sx = cx - (vw + 14 + uw) / 2;
         ctx.font = font(900, 112);
-        ctx.fillStyle = C.primary;
+        ctx.fillStyle = brand.primary;
         ctx.fillText(value, sx, cy - 6);
         ctx.font = font(700, 48);
         ctx.fillStyle = C.muted;
@@ -381,7 +383,7 @@ export async function renderResultImage(raw: AnalysisResult, lang: Lang): Promis
           const tab = copy('overall', lang);
           ctx.font = font(700, 36);
           const tw = Math.max(160, ctx.measureText(tab).width + 48);
-          ctx.fillStyle = C.primary;
+          ctx.fillStyle = brand.primary;
           ctx.textAlign = 'center';
           lines(ctx, [tab], x + tw / 2, cy, TAB_H - 10, 36);
           ctx.fillRect(x, cy + TAB_H - 5, tw, 5);
@@ -403,7 +405,7 @@ export async function renderResultImage(raw: AnalysisResult, lang: Lang): Promis
             const bx = plotX + slotW * i + (slotW - 44) / 2;
             if (v != null) {
               const bh = (PLOT_H * clamp(v)) / 100;
-              ctx.fillStyle = FINGER_BAR_COLORS[i % FINGER_BAR_COLORS.length] ?? C.tint;
+              ctx.fillStyle = FINGER_BAR_COLORS[i % FINGER_BAR_COLORS.length] ?? brand.tint;
               roundRect(ctx, bx, cy + PLOT_H - bh, 44, bh, 6);
               ctx.fill();
             }
@@ -600,7 +602,7 @@ export async function renderResultImage(raw: AnalysisResult, lang: Lang): Promis
         lines(ctx, [copy('aiResult', lang)], x, cy, 40, 34);
         cy += 40 + 20;
         ctx.font = font(900, 50);
-        ctx.fillStyle = C.primary;
+        ctx.fillStyle = brand.primary;
         lines(ctx, productLines, x, cy, 64, 50);
         cy += productLines.length * 64;
         if (boxH) {
@@ -652,7 +654,7 @@ export async function renderResultImage(raw: AnalysisResult, lang: Lang): Promis
             card(ctx, x, rowY, CELL_W, h, 36);
             const pcx = x + CELL_W / 2;
             const pcy = rowY + 36 + 75;
-            dot(ctx, pcx, pcy, 75, PLATES[i % PLATES.length] ?? C.tint);
+            dot(ctx, pcx, pcy, 75, PLATES[i % PLATES.length] ?? brand.tint);
             const icon = ingIcons[i];
             if (icon) {
               const s = 104;
@@ -664,7 +666,7 @@ export async function renderResultImage(raw: AnalysisResult, lang: Lang): Promis
               const ih = ratio >= 1 ? s / ratio : s;
               ctx.drawImage(icon, pcx - iw / 2, pcy - ih / 2, iw, ih);
             } else {
-              drawPill(ctx, pcx, pcy);
+              drawPill(ctx, pcx, pcy, brand.primary);
             }
             ctx.font = font(700, 34);
             ctx.fillStyle = C.ink;
@@ -707,7 +709,7 @@ export async function renderResultImage(raw: AnalysisResult, lang: Lang): Promis
   canvas.height = H;
   const ctx = canvas.getContext('2d') as Ctx;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = C.ground;
+  ctx.fillStyle = brand.ground;
   ctx.fillRect(0, 0, W, H);
   let y = TOP;
   for (const b of blocks) {

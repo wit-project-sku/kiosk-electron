@@ -32,10 +32,11 @@ import { OsanHeader } from './OsanHeader';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanPageBg } from './OsanPageBg';
 import { osanShopDetail } from './osanShopDetail';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { searchIconProps } from '../insadong/keyboard/searchIcon';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import styles from './OsanSearch.module.css';
 
 const T = {
@@ -98,19 +99,15 @@ export function OsanSearch({ controller }: OsanSearchProps): JSX.Element {
 
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':     c.inputJamo(action.value);    break;
-      case 'literal':  c.inputLiteral(action.value); break;
-      case 'space':    c.inputLiteral(' ');           break;
-      case 'backspace': c.backspace();                break;
-      case 'enter':
-        setStoreQuery(c.value.trim());
-        setFocused(false);
-        setQuery(c.value);
-        listRef.current?.scrollTo({ top: 0 });
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
+    setStoreQuery(c.value.trim());
+    setFocused(false);
     setQuery(c.value);
+    listRef.current?.scrollTo({ top: 0 });
   };
 
   const openDetail = (shop: Shop): void => {

@@ -19,6 +19,13 @@
   --primary-press: var(--kiosk-primary-hover, #A31A12);
   --primary-tint: #FBEDEB;
   --primary-line: #F0B8B3;
+  /* 연한 판·테두리와 카드 그림자·촬영 빛. 다른 지점은 venue.ts 의 vars 로 덮는다. */
+  --soft: #F6E3E0;
+  --shadow-rgb: 253, 126, 20;
+  --glow-rgb: 255, 127, 15;
+  --scan-from: #fffdfb;
+  --scan-to: #fff1e8;
+  --spinner-track: #ffe3cb;
   --ink: #2A2320;
   --ink-2: #555555;
   --muted: #909090;

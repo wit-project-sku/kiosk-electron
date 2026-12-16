@@ -8,11 +8,13 @@ import { t } from '@renderer/lib/loc';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { buildDetailCardSaveUrlForQr } from '@renderer/lib/detailCardSave';
-import { barrierFreeTitle, DETAIL_LOW_REACH_STYLE } from './barrierFree';
+import { DETAIL_LOW_REACH_STYLE } from './barrierFree';
 import { InsadongHeader } from './InsadongHeader';
 import { SpotDetailCard, type SpotDetailData } from './SpotDetailCard';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongDetail.module.css';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { barrierFreeTitle } from '@layouts/components/barrierFree';
 
 interface InsadongDetailProps {
   controller: KioskController;
@@ -39,7 +41,7 @@ export function InsadongDetail({ controller }: InsadongDetailProps): JSX.Element
     return (
       <div className={lowReach ? styles.lowRoot : undefined} style={lowReach ? DETAIL_LOW_REACH_STYLE : undefined}>
         {iconUrl('bg') && <img className={styles.bg} src={iconUrl('bg')} alt="" draggable={false} />}
-        {lowReach && <div className={styles.modeBar}>{barrierFreeTitle(lang)}</div>}
+        {lowReach && <ModeBar title={barrierFreeTitle(lang)} />}
         <InsadongHeader title="상세" onHome={goHome} />
       </div>
     );
@@ -77,7 +79,7 @@ export function InsadongDetail({ controller }: InsadongDetailProps): JSX.Element
     <div className={lowReach ? styles.lowRoot : undefined} style={lowReach ? DETAIL_LOW_REACH_STYLE : undefined}>
       {iconUrl('bg') && <img className={styles.bg} src={iconUrl('bg')} alt="" draggable={false} />}
 
-      {lowReach && <div className={styles.modeBar}>{barrierFreeTitle(lang)}</div>}
+      {lowReach && <ModeBar title={barrierFreeTitle(lang)} />}
 
       <InsadongHeader
         title={screenTitle(item.title, lang)}

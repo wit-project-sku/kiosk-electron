@@ -14,7 +14,6 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import type { Lang } from '@renderer/lib/i18n';
-import { sheetText } from '@renderer/lib/loc';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
@@ -26,10 +25,10 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useSearchStore } from '@renderer/store/searchStore';
 import { useWeatherStore } from '@renderer/store/weatherStore';
 import { useFitText } from '@layouts/components/fitText';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { searchIconProps } from '../insadong/keyboard/searchIcon';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
 import { LotteCinemaBoard } from './LotteCinemaBoard';
 import { LotteVoiceButton } from './LotteVoiceButton';
 import { LotteWeatherPanel } from './LotteWeatherPanel';
@@ -39,28 +38,18 @@ import { useFloorGuideUi } from './lotteFloorGuideData';
 import { lt } from './lotteText';
 import { parseNotice } from './lotteNotice';
 import { lotteSite } from './lotteSample';
-import { useVoiceIntro } from '../jeju/voice/intro';
-import { BARRIER_FREE, modeBarVars } from './lowReach';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { formatDateTime } from '@layouts/components/kioskDate';
+import { langCode } from '@layouts/components/langCode';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
+import { modeBarVars } from './lowReach';
 import styles from './LotteHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { HomeCard } from '@layouts/components/HomeCard';
 
 type Copy = { ko: string; en: string; ja: string; zh: string };
-
-const LANG_CODE: Record<string, string> = {
-  ko: 'KR',
-  en: 'EN',
-  ja: 'JP',
-  zh: 'CN',
-  vi: 'VN',
-  th: 'TH',
-  ru: 'RU',
-  id: 'ID',
-};
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const pad = (n: number): string => String(n).padStart(2, '0');
-const formatDateTime = (d: Date): string =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}(${DAY_NAMES[d.getDay()]})  ㅣ  ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 const SEARCH_PLACEHOLDER: Copy = {
   ko: '롯데에 대해 검색해보세요!',
@@ -203,9 +192,9 @@ const buildingMaxWidth = (i: number): number => {
   const gaps = [BUILDING_CX[i]! - (BUILDING_CX[i - 1] ?? -Infinity), (BUILDING_CX[i + 1] ?? Infinity) - BUILDING_CX[i]!];
   return Math.min(...gaps, 2 * (BUILDING_CX[i]! - 150)) - 14;
 };
-const SEARCH_ROW_BOTTOM = 1277;
-/** 홈-W011 (8869:21862): the search row sits at y1169. */
-const SEARCH_ROW_BOTTOM_TILES = 1351;
+const SEARCH_ROW_BOTTOM = 1318;
+/** 홈-W011 (8869:21862): the search row sits at y1146 (the frame's 1169 less 23, 2026-12-16). */
+const SEARCH_ROW_BOTTOM_TILES = 1328;
 /** Subtitle under a building tile — sheet row `MainButton_Building`; this is the fallback. */
 const BUILDING_SUB: Copy = { ko: '건물 안내', en: 'Building guide', ja: '館内案内', zh: '建筑指南' };
 /** ♿: the search row drops to y1796 (182 tall). */
@@ -260,26 +249,14 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   const [searching, setSearching] = useState(false);
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter':
-        setStoreQuery(c.value.trim());
-        setSearching(false);
-        controller.navigate('search', '검색');
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
-    setQuery(c.value);
+    setStoreQuery(c.value.trim());
+    setSearching(false);
+    controller.navigate('search', '검색');
   };
 
   const go = (screen: KioskScreenId, label: string): void => controller.navigate(screen, label);
@@ -307,29 +284,18 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
     lt(BUILDING_KEYS[kioskId]?.[i] ?? 'Building_Btn', lang, b, kioskId);
 
   const renderCard = (c: CardDef): ReactElement => {
-    const title = <span className={styles.cardTitle}>{titleOf(c.screen)}</span>;
-    const sub = <span className={styles.cardSub}>{subOf(c.screen)}</span>;
     const art = lotteIconUrl(c.icon);
     return (
-      <button
+      <HomeCard
         key={c.screen}
-        type="button"
-        className={`${styles.card} ${styles[c.variant]}`}
+        styles={styles}
+        variant={c.variant}
+        title={titleOf(c.screen)}
+        sub={subOf(c.screen)}
+        wide={wide}
         onClick={() => go(c.screen, c.label)}
-      >
-        {wide ? (
-          <span className={styles.cardText}>
-            {title}
-            {sub}
-          </span>
-        ) : (
-          <>
-            {title}
-            {sub}
-          </>
-        )}
-        {art && <img src={art} alt="" className={styles.cardArt} draggable={false} />}
-      </button>
+        art={art && <img src={art} alt="" className={styles.cardArt} draggable={false} />}
+      />
     );
   };
 
@@ -346,9 +312,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
     >
       {homeBg && <img src={homeBg} alt="" className={styles.homeBg} draggable={false} />}
       {lowReach && (
-        <div className={styles.modeBar}>
-          {sheetText('BarrierFree_Title', lang as Lang, BARRIER_FREE)}
-        </div>
+        <ModeBar title={barrierFreeTitle(lang as Lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={2} />
       )}
       {lowReach && promo && (
         <div className={styles.hero}>
@@ -445,7 +409,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           onClick={() => go('language', '언어선택')}
           aria-label="언어선택"
         >
-          {LANG_CODE[lang] ?? 'KR'}
+          {langCode(lang)}
         </button>
       </div>
 

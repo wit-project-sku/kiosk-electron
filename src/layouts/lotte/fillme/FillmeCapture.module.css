@@ -33,7 +33,7 @@
   font-size: 60px;
   font-weight: 700;
   line-height: 1;
-  color: #da291c;
+  color: var(--primary);
   text-align: center;
 }
 
@@ -62,7 +62,7 @@
 }
 
 .handActive {
-  background: #da291c;
+  background: var(--primary);
   color: #fff;
   font-weight: 700;
 }
@@ -89,7 +89,7 @@
   width: 490px;
   height: 570px;
   padding: 50px 65px 0;
-  border: 5px solid #f6e3e0;
+  border: 5px solid var(--soft);
   border-radius: 80px;
   background: #fff;
   display: flex;
@@ -103,7 +103,7 @@
   width: 215px;
   height: 215px;
   border-radius: 50%;
-  background: #f6e3e0;
+  background: var(--soft);
   display: grid;
   place-items: center;
 }
@@ -226,7 +226,7 @@
   width: 384px;
   height: 488px;
   box-sizing: border-box;
-  border: 6px dashed #da291c;
+  border: 6px dashed var(--primary);
   border-radius: 190px 190px 80px 80px;
   pointer-events: none;
 }
@@ -252,7 +252,7 @@
   font-weight: 500;
   line-height: 1.22;
   letter-spacing: 0.5px;
-  color: #da291c;
+  color: var(--primary);
   text-align: center;
   word-break: keep-all;
 }
@@ -267,8 +267,8 @@
   left: 0;
   right: 0;
   height: 14px;
-  background: linear-gradient(90deg, transparent, rgba(255, 127, 15, 0.95), transparent);
-  box-shadow: 0 0 60px 20px rgba(255, 127, 15, 0.25);
+  background: linear-gradient(90deg, transparent, rgba(var(--glow-rgb), 0.95), transparent);
+  box-shadow: 0 0 60px 20px rgba(var(--glow-rgb), 0.25);
   animation: scan 1.6s ease-in-out infinite alternate;
 }
 

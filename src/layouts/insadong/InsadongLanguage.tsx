@@ -8,10 +8,11 @@ import { iconUrl } from '@renderer/assets/icons/insadong';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { pick, type Lang } from '@renderer/lib/i18n';
 import { t } from '@renderer/lib/loc';
-import { barrierFreeTitle } from './barrierFree';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongLanguage.module.css';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { barrierFreeTitle } from '@layouts/components/barrierFree';
 
 /** Bar 145.759 + the 573 promo = the header's new top (frame y719). */
 const LOW_REACH_STYLE = {
@@ -70,7 +71,7 @@ export function InsadongLanguage({ controller }: InsadongLanguageProps): JSX.Ele
       {iconUrl('bg') && <img className={styles.bg} src={iconUrl('bg')} alt="" draggable={false} />}
 
       {lowReach && (
-        <div className={styles.modeBar}>{barrierFreeTitle(current as Lang)}</div>
+        <ModeBar title={barrierFreeTitle(current as Lang)} />
       )}
 
       <InsadongHeader title={t('Language_Select_Language', current)} onHome={goHome} />

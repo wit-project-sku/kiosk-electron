@@ -36,9 +36,12 @@
 }
 
 /* 상단 위치/날짜: h82 */
+/* The home's top bar, to the pixel (84 · 125 · 2000 × 83), so the brand and the date do not move
+   when a page opens (2026-12-16). Wider than the 1820 column under it, which keeps its place. */
 .topRow {
-  width: 1820px;
-  height: 82px;
+  width: 2000px;
+  height: 83px;
+  margin: 0 0 -1px -86px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -47,7 +50,7 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 25.74px;
+  gap: 26px;
   color: var(--kiosk-primary);
   /* Figma I7516:63306;1233:2164 is Pretendard **Bold**, not Black — 900 made the
      wordmark heavier here than the renewal home draws it at the same 68px. */

@@ -27,7 +27,7 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
 import styles from './JejuEvents.module.css';
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
-import { useVoiceIntro } from './voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 
 interface Props {
   controller: KioskController;

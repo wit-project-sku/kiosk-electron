@@ -26,7 +26,7 @@ import { LotteQr } from './LotteQr';
 import { listSubtitle } from './LotteListScreen';
 import { lotteTitle, tc } from './lotteCopy';
 import { lt } from './lotteText';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { LotteIndoorDirections } from './LotteIndoorDirections';
 import c from './lotteContent.module.css';
 

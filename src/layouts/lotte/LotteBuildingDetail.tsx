@@ -35,9 +35,10 @@ import { lotteSite } from './lotteSample';
 import { lt, ltLines } from './lotteText';
 import { useLotteNav } from './lotteNav';
 import { LotteBuilding } from './LotteBuilding';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { formatDate } from '@layouts/components/kioskDate';
 import { LotteSideRail } from './LotteSideRail';
-import { BARRIER_FREE, modeBarVars } from './lowReach';
+import { modeBarVars } from './lowReach';
 import { LotteFloorGuide } from './LotteFloorGuide';
 import { useFloorGuideUi } from './lotteFloorGuideData';
 import { useLotteBuildings } from './lotteLive';
@@ -45,7 +46,6 @@ import { shopDetail } from './lotteDetailItem';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { sheetText } from '@renderer/lib/loc';
 import { shopAddress, shopDescription, shopImages, shopName } from '@renderer/lib/shops';
 import type { Lang } from '@renderer/lib/i18n';
 import type { Attraction } from '@shared/types/attraction';
@@ -53,14 +53,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import { BUILDING_HOMEPAGE } from './lotteLinks';
 import styles from './LotteBuildingDetail.module.css';
 import { useReportScreen } from './lotteScreenReport';
-/* The ♿ mode bar is the shared frame's (one rule, sized by --lotte-mode-bar). */
-import frame from './LottePageFrame.module.css';
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const pad = (n: number): string => String(n).padStart(2, '0');
-/** The frames' top bar: the date alone, '2026-11-09(Mon)'. */
-const formatDate = (d: Date): string =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}(${DAY_NAMES[d.getDay()]})`;
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
 
 /** Card tops: 2454, then every 460 (390 card + 70 gap). */
 const SPOT_TOP = 2454;
@@ -129,11 +123,11 @@ function useDate(): string {
  * ♿ low layout, as on the 롯데 pages that have no layout of their own: the mode bar over the top and
  * the page (photo, header, the window it scrolls) starting under it — `.rootLow` moves the stage.
  */
-function ModeBar(): JSX.Element | null {
+function DetailModeBar(): JSX.Element | null {
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
   if (!lowReach) return null;
-  return <div className={frame.modeBar}>{sheetText('BarrierFree_Title', lang, BARRIER_FREE)}</div>;
+  return <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={3} />;
 }
 const useRootClass = (): string => {
   const lowReach = useAccessibilityStore((s) => s.lowReach);
@@ -226,7 +220,7 @@ function DetailPage({
 
   return (
     <div className={rootClass} lang={lang} style={modeBarVars}>
-      <ModeBar />
+      <DetailModeBar />
       <div className={styles.stage}>
         <div className={styles.detailPage}>
           <img
@@ -380,7 +374,7 @@ function IntroPage({
 
   return (
     <div className={rootClass} lang={lang} style={modeBarVars}>
-      <ModeBar />
+      <DetailModeBar />
       <div className={styles.stage}>
         <div className={styles.introPage}>
           <img

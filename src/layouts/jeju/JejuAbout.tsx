@@ -63,7 +63,7 @@ import cultureStone from '@renderer/assets/photos/jeju/about/culture-stone.jpg';
 import cultureLiving from '@renderer/assets/photos/jeju/about/culture-living.jpg';
 import cultureFood from '@renderer/assets/photos/jeju/about/culture-food.jpg';
 import { belowModeBar } from './lowReach';
-import { useVoiceIntro } from './voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 
 type TabId = 'history' | 'culture' | 'attractions';
 

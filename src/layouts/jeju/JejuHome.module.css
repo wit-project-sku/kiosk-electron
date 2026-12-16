@@ -354,35 +354,15 @@
 }
 
 .card {
-  position: absolute;
-  top: 0;
-  height: 310px;
-  padding: 0;
-  border: none;
-  border-radius: 30px;
-  cursor: pointer;
-  text-align: left;
-  -webkit-tap-highlight-color: transparent;
+  composes: card from '../components/homeCardBase.module.css';
 }
 
 .cardTitle {
-  position: absolute;
-  margin: 0;
-  font-size: 45px;
-  font-weight: 700;
-  line-height: 1;
-  color: #000;
-  white-space: nowrap;
+  composes: title from '../components/homeCardBase.module.css';
 }
 
 .cardSub {
-  position: absolute;
-  margin: 0;
-  font-size: 38px;
-  font-weight: 400;
-  line-height: 1;
-  color: #999;
-  white-space: nowrap;
+  composes: sub from '../components/homeCardBase.module.css';
 }
 
 .cardArt {
@@ -394,9 +374,9 @@
 /* Card 1 — '제주' 뭐하지 (AI). NORMALISED: Figma puts the title at x426 and the
    subtitle at x436; both are visually left-aligned, so both use 426. */
 .cardAi {
+  composes: first from '../components/homeCardBase.module.css';
   left: 0;
   width: 670px;
-  background: #f5f1ef;
 }
 .cardAi .cardTitle { left: 356px; top: 104px; }
 .cardAi .cardSub   { left: 356px; top: 178px; }
@@ -404,9 +384,9 @@
 
 /* Card 2 — 위드마켓 */
 .cardMarket {
+  composes: second from '../components/homeCardBase.module.css';
   left: 718px;
   width: 570px;
-  background: #f3eae3;
 }
 .cardMarket .cardTitle { left: 57px; top: 108px; }
 .cardMarket .cardSub   { left: 57px; top: 182px; }
@@ -416,9 +396,9 @@
    the 탐나오 app icon (a red squircle), so it gets a square box, not the
    위드마켓 figure's tall one. */
 .cardTamnao {
+  composes: second from '../components/homeCardBase.module.css';
   left: 718px;
   width: 570px;
-  background: #f3eae3;
 }
 .cardTamnao .cardTitle { left: 57px; top: 108px; }
 .cardTamnao .cardSub   { left: 57px; top: 182px; }
@@ -427,9 +407,9 @@
 /* Card 3 — 제주도 이벤트. NORMALISED: Figma has title x40 / subtitle x50.8;
    both render left-aligned in the design, so both use 40. */
 .cardEvents {
+  composes: third from '../components/homeCardBase.module.css';
   left: 1336px;
   width: 590px;
-  background: #f5efe9;
 }
 .cardEvents .cardTitle { left: 50px; top: 108px; }
 .cardEvents .cardSub   { left: 50px; top: 182px; }
@@ -759,25 +739,6 @@
  * Side controls (shared with every 제주 low-reach page via PageFrame /
  * scrollUpLow): left rail y2163, ♿ y2403, right ▲▼ y2223 / y2428.
  * ──────────────────────────────────────────────────────────────────────────── */
-.modeBar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 2160px;
-  /* Was a hardcoded 191 — the one bar on the kiosk that did not agree with the
-     other sixteen. Height now comes from lowReach.ts via the root's inline
-     --jeju-mode-bar, so home and the sub-pages cannot drift apart again. */
-  height: var(--jeju-mode-bar);
-  background: var(--kiosk-primary, #ff7f0f);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 68px;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-}
-
 /* 한복 promo banner under the mode bar — same 2160×573 slot as PageFrame's
    low-reach banner, not the older 853 AI hero with orange rules. */
 .hero {
@@ -1027,36 +988,7 @@
  *    scales down together (`--fit` on .cards, ≥ 0.75).
  */
 .cardText {
-  position: absolute;
-  top: 20px;
-  bottom: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: calc(29px * var(--fit, 1)); /* Korean: subtitle 178 − title foot 149 */
-}
-
-/* Wrap at word boundaries only — never inside a word ("Мероприяти / е").
-   A word too long for the column is caught by the fit instead, which scales
-   the cards down until it fits (fitText.ts checks width as well as height).
-   `normal`, not `keep-all`: this block is never Korean, and keep-all would turn
-   a Japanese or Chinese title into one unbreakable run. */
-.cardText .cardTitle,
-.cardText .cardSub {
-  position: static;
-  white-space: normal;
-  word-break: normal;
-  overflow-wrap: normal;
-}
-
-.cardText .cardTitle {
-  font-size: calc(45px * var(--fit, 1));
-  line-height: 1.02; /* 46 on 45 — the leading the frame's wrap note uses */
-}
-
-.cardText .cardSub {
-  font-size: calc(38px * var(--fit, 1));
-  line-height: 1.1;
+  composes: text from '../components/homeCardBase.module.css';
 }
 
 /* Column x is the Korean title's; the width stops 44 short of 뭐하지's edge and

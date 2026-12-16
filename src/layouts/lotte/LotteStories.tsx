@@ -16,7 +16,7 @@ import { STORY_KIND_LABEL, toStory, type Story } from './lotteStoryData';
 import { lt } from './lotteText';
 import { tc } from './lotteCopy';
 import { useLanguageStore } from '@renderer/store/languageStore';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 import ui from './lotteUi.module.css';
 import s from './LotteStories.module.css';
 

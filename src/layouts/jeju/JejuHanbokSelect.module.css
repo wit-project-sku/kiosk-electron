@@ -1305,24 +1305,6 @@
   --lotte-shift: var(--jeju-mode-bar);
 }
 
-.modeBar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 2160px;
-  /* Shared with home and JejuPageFrame — see lowReach.ts. */
-  height: var(--jeju-mode-bar);
-  z-index: 3;
-  background: var(--kiosk-primary, var(--kiosk-primary, #ff7f0f));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 68px;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-}
-
 /* The 한복 설명 sub-page has no low-reach frame of its own, so ♿ moves it the
    one way the bar demands: both blocks drop by the bar's height, keeping their
    own 700 / 1583 relative to it. The card still clears the banner — it ends at

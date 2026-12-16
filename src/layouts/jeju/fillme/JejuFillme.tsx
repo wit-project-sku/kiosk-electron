@@ -63,7 +63,7 @@ import { Keypad } from './Keypad';
 import { PolicySheet } from './PolicySheet';
 import { IdleModal, Modal, type ModalAction } from './Modal';
 import styles from './JejuFillme.module.css';
-import { speakKey, useVoiceIntro } from '../voice/intro';
+import { speakKey, useVoiceIntro } from '@layouts/components/voice/intro';
 
 type Screen = 'intro' | 'capture' | 'info' | 'analyzing' | 'result';
 

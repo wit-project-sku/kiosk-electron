@@ -7,11 +7,13 @@
 #
 #   W001 = 북인사마당   W002 = 인사동센터   W003 = 남인사마당
 #   W004 = 오산 오색시장  W005 = 화성휴게소   W008 = 제주국제공항
-#   W009 = 제주국제여객터미널   W010 = 세계자연유산본부
+#   W009 = 제주국제여객터미널   W011 = 세계자연유산본부
+#   W012 = 롯데월드몰   W013 = 롯데백화점 청량리점   W014 = 롯데시네마 홍대입구점
+#   W015 = 혜화
 #
 #   -ShopId is the witteria shop-API id for this kiosk. LEAVE IT OFF unless the
 #   API tells you otherwise: without it the app uses the digits of the kiosk id
-#   (W003 -> 3, W008 -> 8, W009 -> 9, W010 -> 10). Passing it overrides that,
+#   (W003 -> 3, W008 -> 8, W009 -> 9, W011 -> 11). Passing it overrides that,
 #   so a wrong value silently empties every shop list.
 #
 # Tip: launch the app once first so its data folder exists, then run this,
@@ -48,10 +50,13 @@ if (-not $dir) {
 }
 
 $file = Join-Path $dir 'kiosk-config.json'
+# The id given here is already in today's numbering. Without every flag the app's one-shot
+# renumbers (src/shared/config/kioskRenumber.ts) would move it: W015 -> W014, W011 -> W012.
+$flags = ',"jejuIdShift202610":true,"kioskIdShift202611":true,"testRigIdShift202611":true,"lotteIdShift202612":true'
 if ($ShopId -gt 0) {
-  $json = '{"kioskId":"' + $id + '","shopApiKioskId":' + $ShopId + ',"jejuIdShift202610":true'
+  $json = '{"kioskId":"' + $id + '","shopApiKioskId":' + $ShopId + $flags
 } else {
-  $json = '{"kioskId":"' + $id + '","jejuIdShift202610":true'
+  $json = '{"kioskId":"' + $id + '"' + $flags
 }
 # Keep the card-terminal settings provision-payment.ps1 wrote: this script
 # rewrites the whole file, and losing paymentTerminalId stops the payment agent.

@@ -5,14 +5,7 @@ import { screenSubtitle, screenTitle, useLang } from '@renderer/lib/i18n';
 import styles from './HwaseongHeader.module.css';
 import { useFitText } from '@layouts/components/fitText';
 import { useHeaderPush } from '@layouts/components/headerPush';
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-function formatDate(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}(${DAY_NAMES[d.getDay()]})`;
-}
+import { formatDate } from '@layouts/components/kioskDate';
 
 interface Props {
   /** Controller for default home/back navigation. Optional when onHome/onBack given. */

@@ -1,6 +1,6 @@
 /**
  * 롯데 voice guidance (음성 안내) — what differs from 제주. The engine is 제주's
- * (layouts/jeju/voice: speechSynthesis, the three layers, keys 1 2 3 7 8 9, idle
+ * (layouts/components/voice: speechSynthesis, the three layers, keys 1 2 3 7 8 9, idle
  * reset); LotteKiosk mounts it, and lines.ts reads this file on the LOTTE layout.
  *
  * Lines come from the 롯데 sheet's own Text-to-speech_Script tab: bundled as

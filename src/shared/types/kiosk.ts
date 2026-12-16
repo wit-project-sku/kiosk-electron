@@ -57,10 +57,12 @@ export type KioskLayoutId =
   | 'JEJU_HERITAGE'
   | 'KADA'
   // 롯데 W012~W014 — one design for all three venues.
-  | 'LOTTE';
+  | 'LOTTE'
+  // 혜화 W015 — its own design family; a skeleton until the 시안 arrives.
+  | 'HYEHWA';
 
 /** Well-known kiosk deployment IDs. */
-export type KioskId = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | (string & {});
+export type KioskId = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W015' | (string & {});
 
 export interface KioskConfig {
   /** Location-derived id — on the test rig this is the preview site (see shared/config/testRig). */
