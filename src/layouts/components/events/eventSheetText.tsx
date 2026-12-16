@@ -27,7 +27,9 @@ export function mbtiLabel(letter: MbtiAxis, lang: Lang, fallback: UiTextKey): st
     .split(/[,，、]/)
     .map((s) => s.trim())
     .filter(Boolean);
-  return labels.length === SHEET_ORDER.length ? labels[SHEET_ORDER.indexOf(letter)]! : ui(fallback, lang);
+  return labels.length === SHEET_ORDER.length
+    ? labels[SHEET_ORDER.indexOf(letter)]!
+    : ui(fallback, lang);
 }
 
 export function mbtiSubmitText(lang: Lang): string {
@@ -49,7 +51,11 @@ export function mbtiGuideText(lang: Lang): string {
  * text contains (the venue's "화성시 이벤트") is drawn in `accentClass`, the way
  * the authored sentence marks it; a translation without it is drawn plain.
  */
-export function renderSheetLines(text: string, accents: readonly string[] = [], accentClass?: string): ReactNode {
+export function renderSheetLines(
+  text: string,
+  accents: readonly string[] = [],
+  accentClass?: string,
+): ReactNode {
   const accent = accents.find((a) => a && text.includes(a));
   return text.split(/<\s*br\s*\/?\s*>|\n/i).map((line, i, all) => {
     const trimmed = line.trim();

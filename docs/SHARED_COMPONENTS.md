@@ -18,6 +18,11 @@
 | `FlowHeader` | 하위 화면 헤더 | ● | ● | – | – | – | – |
 | `FixedHeader` | 하위 화면 헤더 | – | – | – | ● | ● | – |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
+| `FlowLanguagePicker` | 언어 선택 | ● | ● | ● | – | – | – |
+| `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | – |
+| `BoxExchange` | 환율 | – | ● | ● | – | – | – |
+| `PillExchange` | 환율 | ● | – | – | ● | – | – |
+| `EventsPage` | 이벤트 | ○ | ● | ● | ○ | – | – |
 | `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | – |
 | `voice/` | 음성 안내 | – | – | – | ● | ● | – |
 | `fillme/` | AI 손톱 건강 분석 | – | – | – | ● | ● | ● |
@@ -72,6 +77,21 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 
 - 인사동 · 혜화는 카드 안 배치가 달라 **배경색만** 가져온다.
 - 롯데는 **구조(`HomeCard`)만** 쓴다. 카드 색상은 롯데 시안(261215)을 따르므로 맞추지 않는다.
+
+### 언어 선택 (`components/language`)
+- **언어를 추가하거나 이름을 바꿀 때는 `languages.ts`의 `LANG_META` 한 곳만 고친다.** 언어 선택 화면과 홈의 언어 버튼이 함께 바뀐다.
+- 고르는 동작과 통계는 `useLanguagePicker`에 있다.
+- 화면은 두 가지다. 인사동 · 오색 · 화성은 `FlowLanguagePicker`, 제주 · 롯데는 `FixedLanguagePicker`를 쓴다.
+
+### 환율 (`components/exchange`)
+- `BoxExchange`(오색 · 화성)는 배경 · 헤더 · 배너를 props로 받는 화면 전체다.
+- `PillExchange`(인사동 · 제주)는 본문만 그린다. 헤더와 배너는 지점 화면이 그린다.
+- ⚠️ 탭 이름의 시트 키 순서가 지점마다 다르다. 제주는 `Exchange_tab_1`이 계산기이고, 다른 지점은 실시간 환율이다. `PillExchange`는 `tabKeys`로 받는다.
+
+### 이벤트 (`components/events`)
+- `EventsPage`(오색 · 화성)는 화면 전체다. 지점마다 다른 값과 MBTI 결과 창은 `site`로 넘긴다.
+- 인사동은 화면을 따로 그리고 `useEventsScreen`(목록 · 상세 · 탭), `useMbtiPicker`(MBTI), `QrZoom`을 함께 쓴다.
+- 제주는 분류 탭 목록(`eventTabs.ts`의 `CATEGORY_TABS`)만 함께 쓴다.
 
 ### 그 밖의 화면 부품
 
@@ -151,6 +171,7 @@ const applyKey = (action: KeyAction): void => {
 | `layouts/jeju/voice` | `layouts/components/voice` |
 | `layouts/jeju/fillme` · `layouts/lotte/fillme` | `layouts/fillme` |
 | `insadong/barrierFree.ts`의 `barrierFreeTitle` | `layouts/components/barrierFree.ts` |
+| `layouts/components/eventSheetText.tsx` | `layouts/components/events/eventSheetText.tsx` |
 
 ## 8. 일부러 합치지 않은 것
 

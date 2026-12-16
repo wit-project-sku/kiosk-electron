@@ -51,8 +51,14 @@
   white-space: nowrap;
 }
 
-.labelCurrent { top: 0; height: 76px; }
-.labelTarget  { top: 614px; height: 66px; }
+.labelCurrent {
+  top: 0;
+  height: 76px;
+}
+.labelTarget {
+  top: 614px;
+  height: 66px;
+}
 
 /* ── 현재 언어 card (y841 → 141 inside .area) ── */
 .currentCard {
@@ -64,7 +70,7 @@
   box-sizing: border-box;
   padding: 55px 60px;
   border-radius: 42.9px;
-  background: #ffeac7;
+  background: var(--lang-selected);
   display: flex;
   align-items: center;
 }
@@ -104,7 +110,7 @@
 
 /* Selected: the same treatment as the 현재 언어 card, plus the Figma drop shadow. */
 .cardSelected {
-  background: #ffeac7;
+  background: var(--lang-selected);
   filter: drop-shadow(0 21.45px 21.45px rgba(143, 147, 157, 0.1));
 }
 
@@ -133,14 +139,14 @@
 }
 
 .pillOn {
-  background: var(--kiosk-primary, #ff7f0f);
+  background: var(--kiosk-primary);
   color: #fff;
 }
 
 .pillOff {
   background: transparent;
-  border: 2.145px solid var(--kiosk-primary, #ff7f0f);
-  color: var(--kiosk-primary, #ff7f0f);
+  border: 2.145px solid var(--kiosk-primary);
+  color: var(--kiosk-primary);
 }
 
 .langName {
@@ -166,7 +172,9 @@
 }
 
 /* The 현재 언어 card's name is pure black; the change-list cards use #333. */
-.currentCard .langName { color: #000; }
+.currentCard .langName {
+  color: #000;
+}
 
 .check {
   flex: 0 0 auto;

@@ -2,15 +2,9 @@
    out at EXACT Figma px on the 2160×3840 artboard (nodes 5494:154504 / 156455 /
    5535:6134 / 157827). Navy [오색시장] main01 var(--kiosk-primary), selected-soft var(--kiosk-secondary). */
 
-.bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  /* ♿ stays at y0 while the page under the mode bar moves down (OsanKiosk). */
-  transform: translateY(calc(-1 * var(--osan-mode-push, 0px)));
+/* No stacking context: the modals are placed against the artboard. */
+.root {
+  display: contents;
 }
 
 /* ── Region tabs (오산시 / MBTI) — R>컴포넌트=코스추천-카테고리; centered (2 tabs) ── */
