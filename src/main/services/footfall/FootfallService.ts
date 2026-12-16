@@ -396,6 +396,8 @@ export class FootfallService {
       fps: Math.round(diag.fps * 10) / 10,
       frames: diag.frames,
       motionFrames: diag.motionFrames,
+      ...(diag.detectMs !== undefined ? { detectMs: diag.detectMs } : {}),
+      ...(diag.zoom !== undefined ? { zoom: diag.zoom } : {}),
       rotation: diag.rotation ?? 'deciding',
       ...(diag.probe ? { probe: diag.probe } : {}),
       perRotation,

@@ -218,6 +218,10 @@ export interface FootfallDiagnostics {
   /** Probe points per candidate turn, while deciding. */
   probe?: Record<string, number>;
   perRotation: FootfallRotationDiagnostics[];
+  /** Whether the zoomed second pass is running. */
+  zoom?: boolean;
+  /** Smoothed cost of one detecting frame, ms. */
+  detectMs?: number;
   errors: number;
   lastError?: string;
 }

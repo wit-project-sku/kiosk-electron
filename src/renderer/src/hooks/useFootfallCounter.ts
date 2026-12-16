@@ -60,11 +60,11 @@ import { PersonDetector } from '@renderer/lib/footfall/PersonDetector';
  *
  * ── It is a guest on this machine ──────────────────────────────────────
  * It runs the detector a few times a second, not at frame rate, and skips it
- * completely while nothing in front of the camera moves. It halves its own rate
- * when a pass is slow.
+ * completely while nothing in front of the camera moves. Its rate follows what a
+ * detector pass measurably costs on this machine (DETECT_SHARE below).
  *
  * ── Failure is quiet ───────────────────────────────────────────────────
- * No camera, no model, no GPU, an unplugged cable: each ends with counting
+ * No camera, no model, an unplugged cable: each ends with counting
  * off and the kiosk otherwise untouched.
  */
 
@@ -82,18 +82,25 @@ export type FootfallStatus = 'off' | 'loading' | 'counting' | 'suspended' | 'una
 const RETRY_DELAYS_MS = [2_000, 5_000, 15_000, 30_000, 60_000];
 
 /**
- * Detector budget. If a pass costs more than this the machine is busy with
- * something that matters more (an AI generation, a 4K decode), so the loop
- * halves its own rate rather than competing.
+ * Detector budget. The person detector runs on the CPU (PersonDetector: the
+ * GPU delegate returns wrong answers), at ~50 ms a pass on an office PC. The
+ * rate follows the MEASURED cost of a detecting frame: at most this share of
+ * the renderer's time goes to detection. A busy machine (an AI generation, a
+ * 4K decode) makes passes slower, and the rate drops with them; it climbs back
+ * as they speed up.
+ *
+ * The old rule halved the rate whenever a pass took over 60 ms and only climbed
+ * back under 25 ms. With CPU passes that pinned the counter at 1 fps, at which
+ * a passer-by is seen once or twice, never the 3 times a count needs.
  */
-const SLOW_FRAME_MS = 60;
-const MIN_FPS = 1;
+const DETECT_SHARE = 0.4;
+/** Below this a passer-by is not seen often enough to count; slow down no further. */
+const MIN_FPS = 3;
 /**
- * ...and the way back up. Without this, one busy stretch (an AI generation, a
- * content sync) would leave the counter at 1 fps for the rest of the day, and
- * the hours after it would quietly under-count.
+ * The zoomed second pass (far passers-by) runs only while a whole detecting
+ * frame costs less than this. On CPU it does not; the full pass alone is kept.
  */
-const FAST_FRAME_MS = 25;
+const ZOOM_MAX_FRAME_MS = 45;
 
 export function useFootfallCounter({ video }: Options): FootfallStatus {
   const [status, setStatus] = useState<FootfallStatus>('off');
@@ -161,6 +168,9 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
       warmupLeft: runtime.tuning.warmupFrames,
       fps: runtime.tuning.targetFps,
       diag: newDiagPeriod('', 0, 0),
+      zoom: true,
+      frameCostMs: null,
+      detectTurn: 0,
     };
     let lastTickAt = 0;
     let deviceId = '';
@@ -182,6 +192,8 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
         motionFrames: period.motionFrames,
         rotation: decided,
         ...(decided === null ? { probe: state.probe.evidence() } : {}),
+        zoom: state.zoom,
+        ...(state.frameCostMs !== null ? { detectMs: Math.round(state.frameCostMs) } : {}),
         perRotation: state.pipelines.map((p) => ({
           rotation: p.rotation,
           personFrames: p.stats.personFrames,
@@ -263,8 +275,9 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
       if (lastTickAt > 0) activeMsRef.current += started - lastTickAt;
       lastTickAt = started;
 
+      let detected = false;
       try {
-        processFrame(videoElement, detector, motion, runtime, state, settle, (crossing) => {
+        detected = processFrame(videoElement, detector, motion, runtime, state, settle, (crossing) => {
           bufferRef.current.push(crossing);
         });
       } catch (error) {
@@ -277,12 +290,19 @@ export function useFootfallCounter({ video }: Options): FootfallStatus {
       }
 
       const elapsed = performance.now() - started;
-      if (elapsed > SLOW_FRAME_MS && state.fps > MIN_FPS) {
-        state.fps = Math.max(MIN_FPS, state.fps / 2);
-      } else if (elapsed < FAST_FRAME_MS && state.fps < state.tuning.targetFps) {
-        // Climb back gently rather than in one jump, so a machine hovering at
-        // the threshold does not oscillate between full rate and half rate.
-        state.fps = Math.min(state.tuning.targetFps, state.fps * 1.25);
+      if (detected) {
+        // Only detecting frames are measured: a frame the motion gate stopped
+        // costs a millisecond and says nothing about what a pass costs.
+        const cost = state.frameCostMs === null ? elapsed : state.frameCostMs * 0.7 + elapsed * 0.3;
+        state.frameCostMs = cost;
+        if (state.zoom && cost > ZOOM_MAX_FRAME_MS) {
+          // Two passes a frame cannot hold a counting rate here. Keep the full
+          // pass, and measure again from scratch without the zoom.
+          state.zoom = false;
+          state.frameCostMs = null;
+        }
+        const affordable = (DETECT_SHARE * 1000) / cost;
+        state.fps = Math.max(MIN_FPS, Math.min(state.tuning.targetFps, affordable));
       }
 
       loopTimer = setTimeout(tick, Math.max(0, 1000 / state.fps - elapsed));
@@ -521,6 +541,12 @@ interface CountingState {
   warmupLeft: number;
   fps: number;
   diag: DiagPeriod;
+  /** Run the zoomed second pass. Turned off for good once a frame is too slow. */
+  zoom: boolean;
+  /** Smoothed cost of one detecting frame, ms. Null until measured. */
+  frameCostMs: number | null;
+  /** While probing: which candidate turn the next detecting frame runs. */
+  detectTurn: number;
 }
 
 /** How often the pipeline's own summary goes to the kiosk log. */
@@ -562,29 +588,36 @@ function processFrame(
   state: CountingState,
   settle: (rotation: FootfallRotation, remember: boolean) => void,
   emit: (crossing: FootfallCrossing) => void,
-): void {
-  if (!video || video.readyState < 2 || video.videoWidth === 0) return;
-  if (!detector.isLoaded()) return;
+): boolean {
+  if (!video || video.readyState < 2 || video.videoWidth === 0) return false;
+  if (!detector.isLoaded()) return false;
   state.diag.frames += 1;
 
   // Exposure is still settling; the detector hallucinates on the noise.
   if (state.warmupLeft > 0) {
     state.warmupLeft -= 1;
-    return;
+    return false;
   }
 
   // Nothing moved — the previous answer is still the right answer.
-  if (!motion.shouldDetect(video)) return;
+  if (!motion.shouldDetect(video)) return false;
   state.diag.motionFrames += 1;
 
   const decided = state.probe.decided();
-  for (const pipeline of state.pipelines) {
+  // One detector pass per frame. While probing, the candidate turns take turns:
+  // each keeps its own tracker, which simply sees every other frame.
+  const pipelines =
+    state.pipelines.length > 1
+      ? [state.pipelines[state.detectTurn++ % state.pipelines.length]!]
+      : state.pipelines;
+  for (const pipeline of pipelines) {
     const { tuning } = pipeline;
     const { detections, width, height } = detector.detectForCounting(
       video,
       pipeline.rotation,
       tuning,
       runtime.line,
+      state.zoom,
     );
 
     const stats = pipeline.stats;
@@ -617,4 +650,5 @@ function processFrame(
     const now = state.probe.decided();
     if (now !== null) settle(now, true);
   }
+  return true;
 }

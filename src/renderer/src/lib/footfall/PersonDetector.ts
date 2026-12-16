@@ -53,20 +53,27 @@ const FULL_LONG_EDGE = 640;
  */
 let detectorPromise: Promise<ObjectDetector> | null = null;
 
+/**
+ * ── CPU, never GPU ─────────────────────────────────────────────────────
+ * With the GPU delegate this model returns WRONG results in Electron's Chromium,
+ * silently: on five photo-booth captures, each with a person filling the
+ * frame, GPU found no person at all (one "bench 0.48"), and CPU found the
+ * person in every one at 0.84–0.97. Measured 2026-12-16, Electron 34, both in
+ * IMAGE and VIDEO mode. On the kiosks that meant every footfall hour read 0
+ * and auto-shot's "nobody in front of the camera" check never saw anybody.
+ * The hand and pose landmarkers are a different graph and are unaffected.
+ *
+ * CPU costs ~50 ms per pass on a 16-core office PC, and the same for a small
+ * crop as for a full frame (the model always runs at 320×320). The footfall
+ * loop budgets for that (useFootfallCounter: one pass per frame, rate from
+ * measured cost).
+ */
 function loadDetector(tuning: FootfallTuning): Promise<ObjectDetector> {
   detectorPromise ??= (async () => {
-    // Dynamic import: the MediaPipe glue is only needed by the two features that
-    // use a camera, and keeping it out of the initial chunk keeps boot instant.
     const { FilesetResolver, ObjectDetector: Detector } = await import('@mediapipe/tasks-vision');
     const fileset = await FilesetResolver.forVisionTasks(RUNTIME_BASE);
     return Detector.createFromOptions(fileset, {
-      baseOptions: {
-        modelAssetPath: `${RUNTIME_BASE}/${MODEL_FILE}`,
-        // GPU keeps a 320×320 pass near 5 ms. CPU is several times that and
-        // competes with the attract video's decode for the same cores — but see
-        // the fallback below: an unavailable GPU must not disable counting.
-        delegate: 'GPU',
-      },
+      baseOptions: { modelAssetPath: `${RUNTIME_BASE}/${MODEL_FILE}`, delegate: 'CPU' },
       runningMode: 'VIDEO',
       // The model knows 80 COCO classes and we care about exactly one. Filtering
       // inside the graph means the other 79 never cross into JavaScript.
@@ -88,27 +95,6 @@ function loadDetector(tuning: FootfallTuning): Promise<ObjectDetector> {
   return detectorPromise;
 }
 
-/** Retry once on CPU when the GPU delegate is unavailable on this machine. */
-async function loadWithCpuFallback(tuning: FootfallTuning): Promise<ObjectDetector> {
-  try {
-    return await loadDetector(tuning);
-  } catch {
-    const { FilesetResolver, ObjectDetector: Detector } = await import('@mediapipe/tasks-vision');
-    const fileset = await FilesetResolver.forVisionTasks(RUNTIME_BASE);
-    detectorPromise = Detector.createFromOptions(fileset, {
-      baseOptions: { modelAssetPath: `${RUNTIME_BASE}/${MODEL_FILE}`, delegate: 'CPU' },
-      runningMode: 'VIDEO',
-      categoryAllowlist: ['person'],
-      scoreThreshold: tuning.scoreThreshold,
-      maxResults: MAX_RESULTS,
-    }).catch((error) => {
-      detectorPromise = null;
-      throw error;
-    });
-    return detectorPromise;
-  }
-}
-
 export class PersonDetector {
   private detector: ObjectDetector | null = null;
   /**
@@ -121,7 +107,7 @@ export class PersonDetector {
   private readonly canvases: { full?: CanvasRenderingContext2D | null; zoom?: CanvasRenderingContext2D | null } = {};
 
   async load(tuning: FootfallTuning): Promise<void> {
-    this.detector = await loadWithCpuFallback(tuning);
+    this.detector = await loadDetector(tuning);
   }
 
   isLoaded(): boolean {
@@ -170,6 +156,8 @@ export class PersonDetector {
    *   (`orientation.ts`). 0 on a 제주 kiosk whose Windows rotation is in
    *   place. The model is trained on upright people, and the counting line
    *   only means "walked past" in an upright frame.
+   * @param zoom Run the second, zoomed pass. Off when the machine cannot afford
+   *   two passes a frame at a counting rate (useFootfallCounter decides).
    * @returns Boxes in UPRIGHT frame pixels, with that frame's size. The tracker
    *   and the line work in this space.
    */
@@ -178,6 +166,7 @@ export class PersonDetector {
     rotation: FootfallRotation,
     tuning: FootfallTuning,
     line: FootfallLine,
+    zoom = true,
   ): { detections: Detection[]; width: number; height: number } {
     const { width, height } = uprightSize(video.videoWidth, video.videoHeight, rotation);
     if (!this.detector || width * height === 0) return { detections: [], width, height };
@@ -201,7 +190,7 @@ export class PersonDetector {
 
     // ── Zoomed band around the line ──
     let zoomed: Detection[] = [];
-    const rect = zoomWindow(line, width, height, tuning.zoomWidth);
+    const rect = zoom ? zoomWindow(line, width, height, tuning.zoomWidth) : null;
     if (rect) {
       // At most the model's input size: anything larger is thrown away by its
       // own resize after costing the upload.

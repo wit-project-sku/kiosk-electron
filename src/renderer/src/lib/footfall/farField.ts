@@ -14,8 +14,10 @@ import type { Detection } from './types';
  * person who is COUNTED is, at that moment, standing on the line. So the only
  * part of the frame that needs to be seen well is a band around the line.
  * Cropping that band and running the detector on it a second time doubles the
- * magnification exactly where the count happens, for one extra ~5 ms pass, and
- * needs no new model in the installer.
+ * magnification exactly where the count happens, for one extra pass, and
+ * needs no new model in the installer. On CPU (PersonDetector: the GPU delegate
+ * is broken) a pass costs ~50 ms, and the counter drops this pass rather than
+ * its frame rate: see ZOOM_MAX_FRAME_MS in useFootfallCounter.
  *
  * Everything here is pure geometry so the selftest can exercise it.
  */
