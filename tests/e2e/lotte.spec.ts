@@ -212,8 +212,9 @@ test('a department store lists its own shops and its own facilities', async () =
     const { main } = kiosk;
     await expect(main.getByText('오늘의 사연', { exact: true })).toBeVisible({ timeout: 30_000 });
     await shot(main, 'w012-home');
-    // The panel's foot is kept for a 영화 예고편 (2026-12-15): no building art, no 건물 단추.
-    await expect(main.getByRole('button', { name: /청량리점/ } /* Building_Btn@W013 */)).toHaveCount(0);
+    // 261215 홈 (2026-12-16): the 4-column buttons end with 청량리점 / 백화점 안내
+    // (Home_BuildingTile_*@W013); the panel's foot is kept for a 영화 예고편.
+    await expect(main.getByRole('button', { name: '청량리점 백화점 안내', exact: true })).toBeVisible();
     await main.getByRole('button', { name: '화장실' }).click();
     // 화장실 is the 층별안내 under its own header. The fixture carries 청량리 1F·7F and the
     // kiosk's 현위치 (V255: 7F, by the cinema entrance) — the plan opens on 7F, not 1F, with the pin.
