@@ -14,6 +14,8 @@ electron-builder.
 
 ---
 
+> **Contributing?** Read the team [code conventions](docs/CODE_CONVENTION.md) (Korean) first.
+
 ## Table of contents
 
 1. [Quick start](#quick-start)
