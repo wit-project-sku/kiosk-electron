@@ -36,9 +36,10 @@ const PRESETS = {
   W012: { kioskId: 'W012', layout: 'LOTTE' },
   W013: { kioskId: 'W013', layout: 'LOTTE' },
   W014: { kioskId: 'W014', layout: 'LOTTE' },
+  W015: { kioskId: 'W015', layout: 'HYEHWA' },
 };
 
-const VALID_LAYOUTS = new Set(['LOTTE', 'INSADONG', 'NAM_INSADONG', 'OSAN', 'HWASEONG', 'JEJU_AIRPORT', 'JEJU_HERITAGE']);
+const VALID_LAYOUTS = new Set(['HYEHWA', 'LOTTE', 'INSADONG', 'NAM_INSADONG', 'OSAN', 'HWASEONG', 'JEJU_AIRPORT', 'JEJU_HERITAGE']);
 
 function defaultDataDir() {
   // Must match Electron's app.getPath('userData'), which derives from the
@@ -83,7 +84,7 @@ function printUsage() {
   console.log(`
 Provision kiosk identity (kiosk-config.json)
 
-  node scripts/provision-kiosk.mjs <W001|W002|W003|W004|W005|W008|W009|W011|W012|W013|W014>
+  node scripts/provision-kiosk.mjs <W001|W002|W003|W004|W005|W008|W009|W011|W012|W013|W014|W015>
   node scripts/provision-kiosk.mjs --kiosk-id W005 --layout HWASEONG
   node scripts/provision-kiosk.mjs W001 --data-dir "C:\\Custom\\Kiosk App"
 
@@ -96,6 +97,7 @@ Presets:
   W008  제주국제공항        → JEJU_AIRPORT
   W009  제주국제여객터미널   → JEJU_AIRPORT
   W011  세계자연유산본부     → JEJU_HERITAGE
+  W015  혜화                → HYEHWA
 `);
 }
 

@@ -108,6 +108,7 @@ tests/unit/        단위 테스트(Vitest)
 | W005 | 화성휴게소(`layouts/hwaseong`) | HWASEONG |
 | W008·W009·W011 | 제주(`layouts/jeju`) | JEJU_AIRPORT · JEJU_PORT · JEJU_HERITAGE |
 | W012·W013·W014 | 롯데(`layouts/lotte`) — W014 = 롯데시네마 홍대입구점 | LOTTE_WORLD_MALL · LOTTE_CHEONGNYANGNI · LOTTE_HONGDAE |
+| W015 | 혜화(`layouts/hyehwa`) — 기본 뼈대, 스테이지 전용 | HYEHWA |
 
 KADA(`layouts/kada`, 옛 W202) 화면 코드는 남아 있지만 표에 그 지점이 없어 쓰이지 않는다. 옛 번호로 저장된 PC 는 켜질 때 `shared/config/kioskRenumber.ts` 가 새 번호로 옮긴다.
 

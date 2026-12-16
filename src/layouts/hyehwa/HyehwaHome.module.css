@@ -1,0 +1,563 @@
+/* 혜화 홈 — 인사동 홈 (insadong/InsadongHomeRenewal.module.css)'s geometry in the 혜화 colours,
+   kept as its own copy because the 혜화 시안 will move it. 1 CSS px = 1 Figma px (2160×3840). */
+
+.home {
+  position: absolute;
+  inset: 0;
+  background: var(--kiosk-bg);
+  font-family: var(--kiosk-font, sans-serif);
+  color: var(--kiosk-text);
+}
+
+.header {
+  position: absolute;
+  left: 84px;
+  top: 125px;
+  width: 2000px;
+  height: 83px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  color: var(--kiosk-primary);
+  font-weight: 700;
+  font-size: 68px;
+  line-height: 1;
+}
+
+.pin {
+  width: 63px;
+  height: 82px;
+  object-fit: contain;
+  flex: none;
+}
+
+.date {
+  width: 993px;
+  text-align: right;
+  color: #232323;
+  font-weight: 700;
+  font-size: 68px;
+  line-height: 1;
+  white-space: pre;
+}
+
+.infoCard {
+  position: absolute;
+  left: 80px;
+  top: 297px;
+  width: 2000px;
+  height: 429px;
+  border-radius: 45px;
+  background: var(--kiosk-secondary);
+}
+
+.noticeRule {
+  position: absolute;
+  left: 91px;
+  top: 93px;
+  width: 6.435px;
+  height: 242.383px;
+  border-radius: 3.22px;
+  background: var(--kiosk-primary);
+}
+
+.noticeText {
+  position: absolute;
+  left: 140px;
+  top: 0;
+  width: 1080px;
+  height: 100%;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-size: 60px;
+  font-weight: 400;
+  line-height: 70px;
+  color: #000000;
+  word-break: keep-all;
+}
+
+.weather {
+  position: absolute;
+  left: 1260px;
+  top: 49px;
+  width: 665px;
+  height: 332px;
+  border-radius: 45px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.weatherInner {
+  position: absolute;
+  left: 38px;
+  top: 21px;
+  width: 589px;
+  height: 290px;
+}
+
+.temp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 246.673px;
+  height: 145px;
+  display: flex;
+  align-items: flex-start;
+  font-size: 145px;
+  font-weight: 700;
+  line-height: 1;
+  color: #333333;
+  white-space: nowrap;
+}
+
+.weatherGlyph {
+  position: absolute;
+  left: 169.676px;
+  top: 0;
+  width: 418.889px;
+  height: 289.998px;
+  object-fit: contain;
+}
+
+/* ── 검색장 ── */
+
+.searchRow {
+  position: absolute;
+  left: 80px;
+  top: 778px;
+  width: 2000px;
+  height: 182px;
+}
+
+.homeBtn,
+.krBtn {
+  position: absolute;
+  top: 0;
+  width: 180px;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  background: var(--kiosk-primary);
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.homeBtn {
+  left: 0;
+}
+
+.krBtn {
+  left: 1820px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 60.06px;
+  line-height: 1;
+}
+
+.homeBtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.searchInput {
+  position: absolute;
+  left: 232px;
+  top: 0;
+  width: 1536px;
+  height: 182px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  background: #ffffff;
+  border: 4.29px solid var(--kiosk-primary);
+  border-radius: 120px;
+  padding: 55px 75px;
+  overflow: hidden;
+  font-family: var(--kiosk-font, sans-serif);
+}
+
+.inputPlaceholder {
+  font-size: 60.06px;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #999999;
+}
+
+.searchIcon {
+  flex: none;
+  width: 71px;
+  height: 68px;
+  color: var(--kiosk-primary);
+}
+
+/* ── 퀵 카드 3종 — 오색시장's card spec (OsanHome .cards: 310 tall, 750 / 540 / 540) ── */
+
+.quickRow {
+  position: absolute;
+  left: 120px;
+  top: 1012px;
+  width: 1926px;
+  height: 310px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.quickCard {
+  position: relative;
+  height: 310px;
+  border-radius: 30px;
+  overflow: hidden;
+  font-family: var(--kiosk-font, sans-serif);
+  text-align: left;
+}
+
+.quickAi {
+  width: 750px;
+  background: #f5f1ef;
+}
+
+.quickMarket {
+  width: 540px;
+  background: #f3eae3;
+}
+
+.quickEvents {
+  width: 540px;
+  background: #f5efe9;
+}
+
+.quickArt {
+  position: absolute;
+  object-fit: contain;
+}
+
+.quickAi .quickArt {
+  left: 53px;
+  top: 57px;
+  width: 238px;
+  height: 205px;
+}
+
+.quickMarket .quickArt {
+  left: 328.32px;
+  top: 57px;
+  width: 126.911px;
+  height: 196px;
+}
+
+.quickEvents .quickArt {
+  left: 331px;
+  top: 68px;
+  width: 173.527px;
+  height: 173.527px;
+}
+
+.quickCopy {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 29px;
+}
+
+.quickTitle {
+  font-size: 45px;
+  font-weight: 700;
+  line-height: 1;
+  color: #000000;
+  word-break: keep-all;
+}
+
+.quickSub {
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1;
+  color: #999999;
+  word-break: keep-all;
+}
+
+.quickAi .quickCopy {
+  left: 426px;
+  top: 104px;
+  width: 269px;
+}
+
+.quickMarket .quickCopy {
+  left: 57px;
+  top: 108px;
+  width: 270px;
+}
+
+.quickEvents .quickCopy {
+  left: 40px;
+  top: 108px;
+  width: 286px;
+}
+
+/* ── 메인 그리드 — 3 rows of 4 ── */
+
+.gridCard {
+  position: absolute;
+  left: 135px;
+  top: 1374px;
+  width: 1889px;
+  height: 1462px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.grid {
+  position: absolute;
+  left: 68px;
+  top: 49px;
+  width: 1741px;
+  height: 1364px;
+  display: grid;
+  grid-template-columns: repeat(4, 300px);
+  grid-auto-rows: 412px;
+  column-gap: 180px;
+  row-gap: 64px;
+}
+
+.tile {
+  width: 300px;
+  height: 412px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 35px;
+  font-family: var(--kiosk-font, sans-serif);
+}
+
+/* The tile art is blank until the 혜화 icons are drawn. */
+.tileArt {
+  flex: none;
+  width: 300px;
+  height: 300px;
+  border-radius: 85.799px;
+  background: var(--kiosk-secondary);
+}
+
+.tileCaption {
+  flex: none;
+  width: 300px;
+  height: 77px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tileLabel {
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  color: #000000;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.tileSub {
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+  color: #000000;
+  opacity: 0.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* ── 하단 버튼 3종 ── */
+
+.navItem {
+  position: absolute;
+  font-family: var(--kiosk-font, sans-serif);
+}
+
+.navItem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.navFillme {
+  left: 304px;
+  top: 2921px;
+  width: 381px;
+  height: 235px;
+}
+
+.navCamera {
+  left: 950px;
+  top: 2871px;
+  width: 353.382px;
+  height: 354.799px;
+}
+
+.navRestroom {
+  left: 1632px;
+  top: 2922px;
+  width: 233.272px;
+  height: 234.125px;
+}
+
+.navLabel {
+  position: absolute;
+  top: 3181.233px;
+  height: 50.828px;
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1;
+  color: #000000;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.navLabelFillme {
+  left: 294px;
+  width: 400.037px;
+}
+
+.navLabelRestroom {
+  left: 1678px;
+  width: 141.949px;
+}
+
+/* ── 하단 배너 — the server's 혜화 banners; a blank plate while it has none ── */
+
+.banner {
+  position: absolute;
+  left: 0;
+  top: 3267px;
+  width: 2160px;
+  height: 573px;
+  background: var(--kiosk-secondary);
+  overflow: hidden;
+}
+
+.bannerImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── ♿ — 인사동's low-reach arrangement: the mode bar, the banner under it, then the page ── */
+
+.homeLow .header,
+.homeLow .infoCard,
+.homeLow .searchRow {
+  transform: translateY(718.759px);
+}
+
+.homeLow .quickRow {
+  left: 170px;
+  width: 1860px;
+  height: 250px;
+  transform: translateY(732.759px);
+}
+
+.homeLow .quickCard {
+  height: 250px;
+}
+
+.homeLow .quickAi {
+  width: 706px;
+}
+
+.homeLow .quickAi .quickArt {
+  left: 55.82px;
+  top: 31.49px;
+  width: 222.357px;
+  height: 191.421px;
+}
+
+.homeLow .quickMarket .quickArt {
+  left: 337.06px;
+  top: 45px;
+  width: 109.428px;
+  height: 169px;
+}
+
+.homeLow .quickEvents .quickArt {
+  left: 354px;
+  top: 60px;
+  width: 143.331px;
+  height: 143.331px;
+}
+
+.homeLow .quickAi .quickCopy {
+  left: 401px;
+  top: 74px;
+}
+
+.homeLow .quickMarket .quickCopy,
+.homeLow .quickEvents .quickCopy {
+  top: 78px;
+}
+
+.homeLow .gridCard {
+  transform: translateY(686.759px);
+}
+
+.homeLow .navItem,
+.homeLow .navLabel {
+  transform: translateY(592.759px);
+}
+
+.homeLow .gridCard { height: 1368px; }
+
+.homeLow .grid {
+  height: 1270px;
+  grid-auto-rows: 390px;
+  row-gap: 50px;
+}
+
+.homeLow .tile {
+  height: 390px;
+  gap: 30px;
+}
+
+.homeLow .tileArt {
+  width: 230px;
+  height: 230px;
+}
+
+.homeLow .tileArt { border-radius: 65.78px; }
+
+.homeLow .modeBar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  width: 2160px;
+  height: 145.759px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--kiosk-primary);
+  color: #ffffff;
+  font-family: var(--kiosk-font, sans-serif);
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+.homeLow .banner {
+  top: 145.759px;
+}

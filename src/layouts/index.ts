@@ -7,6 +7,7 @@ import { HwaseongLayout } from './HwaseongLayout';
 import { JejuLayout } from './JejuLayout';
 import { KadaLayout } from './KadaLayout';
 import { LotteLayout } from './LotteLayout';
+import { HyehwaLayout } from './HyehwaLayout';
 
 const LAYOUTS: Record<KioskLayoutId, ComponentType> = {
   INSADONG: InsadongLayout,
@@ -18,10 +19,11 @@ const LAYOUTS: Record<KioskLayoutId, ComponentType> = {
   JEJU_HERITAGE: JejuLayout,
   KADA: KadaLayout,
   LOTTE: LotteLayout,
+  HYEHWA: HyehwaLayout,
 };
 
 export function resolveLayout(layout: KioskLayoutId): ComponentType {
   return LAYOUTS[layout];
 }
 
-export { InsadongLayout, NamInsadongLayout, OsanLayout, HwaseongLayout, JejuLayout, KadaLayout, LotteLayout };
+export { InsadongLayout, NamInsadongLayout, OsanLayout, HwaseongLayout, JejuLayout, KadaLayout, LotteLayout, HyehwaLayout };

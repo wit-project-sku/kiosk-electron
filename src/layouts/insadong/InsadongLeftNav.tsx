@@ -6,6 +6,8 @@ interface InsadongLeftNavProps {
   onHome: () => void;
   /** Back chevron handler; falls back to onHome when omitted. */
   onBack?: () => void;
+  /** Another site's home / back art (혜화). The ♿ glyph follows --kiosk-primary by itself. */
+  icons?: { home: string | undefined; back: string | undefined };
 }
 
 /**
@@ -75,17 +77,18 @@ function AccessibilityIcon({ on }: { on: boolean }): JSX.Element {
  * the promo under it, then the header and the list. Other pages still keep
  * their ordinary layout until their own frames arrive.
  */
-export function InsadongLeftNav({ onHome, onBack }: InsadongLeftNavProps): JSX.Element {
+export function InsadongLeftNav({ onHome, onBack, icons }: InsadongLeftNavProps): JSX.Element {
+  const { home, back } = icons ?? { home: iconUrl('home-btn'), back: iconUrl('back-arrow') };
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
 
   return (
     <div className={styles.leftNav}>
       <button type="button" className={styles.leftNavBtn} onClick={onHome} aria-label="홈으로">
-        {iconUrl('home-btn') && <img src={iconUrl('home-btn')} alt="" draggable={false} />}
+        {home && <img src={home} alt="" draggable={false} />}
       </button>
       <button type="button" className={styles.leftNavBtn} onClick={onBack ?? onHome} aria-label="뒤로">
-        {iconUrl('back-arrow') && <img src={iconUrl('back-arrow')} alt="" draggable={false} />}
+        {back && <img src={back} alt="" draggable={false} />}
       </button>
       <button
         type="button"

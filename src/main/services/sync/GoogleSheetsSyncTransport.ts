@@ -115,6 +115,8 @@ const CONTENT_SHEETS: Record<KioskLayoutId, ContentSheet> = {
       keyPrefix: 'Fillme_',
     },
   },
+  // 혜화 W015 has no content sheet yet — skipped on the empty sheetId, as KADA is.
+  HYEHWA: { sheetId: '', localizationRange: '' },
 };
 
 /**

@@ -1,0 +1,25 @@
+{
+  "_comment": "W015 혜화. Main colour #2C8853, light colour #DBFFEB on a #F0FFF7 page (2026-12-16). White on the main colour is 4.4:1 — fine at the kiosk's large sizes, not for small print.",
+  "id": "hyehwa",
+  "name": "혜화",
+  "colors": {
+    "primary": "#2C8853",
+    "primaryHover": "#236D42",
+    "secondary": "#DBFFEB",
+    "background": "#F0FFF7",
+    "surface": "#FFFFFF",
+    "text": "#232323",
+    "textMuted": "#6B6B6B",
+    "accent": "#2C8853"
+  },
+  "typography": {
+    "fontFamily": "'Pretendard', 'Noto Sans KR', 'Noto Sans SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "headingSize": "2.5rem",
+    "bodySize": "1.125rem",
+    "buttonSize": "1.25rem"
+  },
+  "spacing": {
+    "screenPadding": "2rem",
+    "buttonGap": "1rem"
+  }
+}

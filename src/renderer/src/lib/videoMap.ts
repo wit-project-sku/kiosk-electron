@@ -171,6 +171,8 @@ const VIDEO_SET_BY_LAYOUT: Record<KioskLayoutId, VideoSet> = {
   // 롯데 (W012–W014) — one set for every branch: the 로시 (LOCI) clips are the
   // same at each one (VideoSubtitle_LOCI, files `LOCI=<Key>.mp4`).
   LOTTE: 'lotte',
+  // 혜화 (W015) — its own set, empty until its footage exists (as KADA's).
+  HYEHWA: 'hyehwa',
 };
 
 /**
@@ -796,6 +798,7 @@ const SCREEN_KEYS_BY_LAYOUT: Record<KioskLayoutId, LayoutScreenKeys> = {
   // nothing worth inheriting — Insadong's screen names do not exist here.
   KADA: { map: {}, inherit: false },
   LOTTE: { map: LOTTE_SCREEN_TO_VIDEO_KEY, inherit: false },
+  HYEHWA: { map: {}, inherit: false },
 };
 
 // Every kiosk carries a dedicated ChangeLanguage_* clip per UI language (all 8),
