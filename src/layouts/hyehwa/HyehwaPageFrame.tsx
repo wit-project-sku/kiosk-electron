@@ -14,7 +14,7 @@ const HOME_ICON = hyehwaIconUrl('home-btn');
 const BACK_ICON = hyehwaIconUrl('back-arrow');
 const RAIL_ICONS = { home: HOME_ICON, back: BACK_ICON };
 
-/** As on the home: without server banners the plate stays blank. */
+/** As on the home: without server banners the illustration shows. */
 const NO_BUNDLED_BANNER: readonly string[] = [];
 
 /**
@@ -40,6 +40,7 @@ export function HyehwaPageFrame({
 
   return (
     <div className={lowReach ? `${styles.root} ${styles.rootLow}` : styles.root}>
+      <img className={styles.bgImage} src={hyehwaIconUrl('bg')} alt="" draggable={false} />
       {lowReach && <div className={styles.modeBar}>{barrierFreeTitle(lang)}</div>}
 
       <header className={styles.header}>
@@ -88,9 +89,9 @@ export function HyehwaPageFrame({
         navDisabled={navDisabled}
       />
 
-      {showBanner && (
+      {showBanner && banner && (
         <div className={styles.banner}>
-          {banner && <img src={banner} alt="" draggable={false} />}
+          <img src={banner} alt="" draggable={false} />
         </div>
       )}
     </div>

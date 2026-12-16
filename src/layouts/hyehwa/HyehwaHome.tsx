@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { getKioskTitle } from '@shared/config/kioskLocations';
 import { SearchIcon } from '@layouts/components/SearchIcon';
+import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { weatherIconName, weatherIconUrl } from '@renderer/assets/weather';
@@ -37,7 +38,7 @@ const QUICK_CARDS = [
   { art: 'card-events', label: '혜화 이벤트', sub: '혜화 행사', className: styles.quickEvents },
 ] as const;
 
-/** 혜화 has no bundled promo: without server banners the plate stays blank, never 인사동's ads. */
+/** 혜화 has no bundled promo: without server banners the illustration shows, never 인사동's ads. */
 const NO_BUNDLED_BANNER: readonly string[] = [];
 
 const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-arrow') };
@@ -95,6 +96,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
 
   return (
     <div className={lowReach ? `${styles.home} ${styles.homeLow}` : styles.home}>
+      <Art className={styles.bgImage} src={hyehwaIconUrl('bg')} />
       {lowReach && <div className={styles.modeBar}>{barrierFreeTitle('ko')}</div>}
       <header className={styles.header}>
         <div className={styles.brand}>
@@ -166,14 +168,16 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         <Art src={hyehwaIconUrl('nav-camera')} />
       </div>
       <div className={`${styles.navItem} ${styles.navRestroom}`}>
-        <Art src={hyehwaIconUrl('nav-restroom')} />
+        <Art src={restroomIcon} />
       </div>
       <div className={`${styles.navLabel} ${styles.navLabelFillme}`}>스마트 헬스케어</div>
       <div className={`${styles.navLabel} ${styles.navLabelRestroom}`}>화장실</div>
 
-      <div className={styles.banner}>
-        <Art className={styles.bannerImg} src={banner} />
-      </div>
+      {banner && (
+        <div className={styles.banner}>
+          <Art className={styles.bannerImg} src={banner} />
+        </div>
+      )}
 
       <InsadongLeftNav
         icons={RAIL_ICONS}
