@@ -31,10 +31,11 @@ import {
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
 import { JejuShopCard } from './JejuShopCard';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { searchIconProps } from '../insadong/keyboard/searchIcon';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import styles from './JejuRentcar.module.css';
 import { belowModeBar } from './lowReach';
 
@@ -249,26 +250,14 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
 
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter':
-        setFocused(false);
-        setQuery(c.value);
-        resetScroll();
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
+    setFocused(false);
     setQuery(c.value);
+    resetScroll();
   };
 
   const cardBadge = (shop: Shop): { label: string; variant: RentcarBadgeVariant } | null => {

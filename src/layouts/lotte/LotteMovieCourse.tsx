@@ -36,7 +36,7 @@ import { useCinemaMovies } from './lotteLive';
 import type { CinemaMovie } from './lotteSample';
 import { lt } from './lotteText';
 import { useLanguageStore } from '@renderer/store/languageStore';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 import ui from './lotteUi.module.css';
 import s from './LotteMovieCourse.module.css';
 import { useReportScreen } from './lotteScreenReport';

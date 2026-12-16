@@ -34,15 +34,19 @@ import { sheetText, t, tExact } from '@renderer/lib/loc';
 import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
 import { SearchIcon } from '@layouts/components/SearchIcon';
 import { useFitText } from '@layouts/components/fitText';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { searchIconProps } from '../insadong/keyboard/searchIcon';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { formatDateTime } from '@layouts/components/kioskDate';
+import { langCode } from '@layouts/components/langCode';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { HwaseongBanner } from './HwaseongBanner';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongTrafficBoard } from './HwaseongTrafficBoard';
 import styles from './HwaseongHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
+import { HomeCard } from '@layouts/components/HomeCard';
 
 type Text = Partial<Record<Lang, string>>;
 
@@ -253,6 +257,17 @@ function EventsArt(): JSX.Element {
   );
 }
 
+const CARD_ICONS: Partial<Record<Card['variant'], string>> = {
+  cardTraffic: 'home-card-traffic',
+  cardRest: 'home-card-reststop',
+};
+
+function CardArt({ variant }: { variant: Card['variant'] }): JSX.Element | null {
+  if (variant === 'cardEvents') return <EventsArt />;
+  const src = hwaseongIconUrl(CARD_ICONS[variant] ?? '');
+  return src ? <img src={src} alt="" className={styles.cardArt} draggable={false} /> : null;
+}
+
 // ── Copy ───────────────────────────────────────────────────────────────
 const SEARCH_PLACEHOLDER: Text = {
   ko: '화성휴게소에 대해 검색해보세요!',
@@ -276,11 +291,6 @@ const SMART_TOUR: Text = {
   th: 'การท่องเที่ยวอัจฉริยะ',
   ru: 'Умный туризм',
   id: 'Pariwisata Cerdas',
-};
-
-/** Language button label — must match the 언어선택 pill codes (HwaseongLanguage). */
-const LANG_CODE: Record<string, string> = {
-  ko: 'KR', en: 'EN', ja: 'JP', zh: 'CN', vi: 'VN', th: 'TH', ru: 'RU', id: 'ID',
 };
 
 /**
@@ -308,17 +318,6 @@ function parseNotice(text: string): Run[] {
 }
 
 // ── Date / time ────────────────────────────────────────────────────────
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-/** `2025-09-13(Mon)  ㅣ  06:00` — the frame's top-bar format. */
-function formatDateTime(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${y}-${m}-${day}(${DAY_NAMES[d.getDay()]})  ㅣ  ${hh}:${mm}`;
-}
 
 /** 키보드 tray top — Figma 7956:82920 draws it at 1315, 3 over the search row
  *  (1136 + 182). */
@@ -356,14 +355,12 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
 
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':      c.inputJamo(action.value);    break;
-      case 'literal':   c.inputLiteral(action.value); break;
-      case 'space':     c.inputLiteral(' ');          break;
-      case 'backspace': c.backspace();                break;
-      case 'enter':     submitSearch(); return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
-    setQuery(c.value);
+    submitSearch();
   };
 
   /**
@@ -502,43 +499,24 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
         </div>
 
         <button type="button" className={styles.langBtn} onClick={() => navigate('language', '언어선택')} aria-label="언어선택">
-          {LANG_CODE[lang] ?? lang.toUpperCase()}
+          {langCode(lang)}
         </button>
       </div>
 
       {/* ── Three feature cards ── */}
       <div className={styles.cards} ref={cardsRef}>
-        {CARDS.map((card) => {
-          const title = <span className={styles.cardTitle}>{titleOf(card)}</span>;
-          const sub = <span className={styles.cardSub}>{subOf(card)}</span>;
-          return (
-            <button
-              key={card.screen}
-              type="button"
-              className={`${styles.card} ${styles[card.variant]}`}
-              onClick={() => navigate(card.screen, card.label)}
-            >
-              {wide ? (
-                <span className={styles.cardText}>
-                  {title}
-                  {sub}
-                </span>
-              ) : (
-                <>
-                  {title}
-                  {sub}
-                </>
-              )}
-              {card.variant === 'cardTraffic' && icon('home-card-traffic') && (
-                <img src={icon('home-card-traffic')} alt="" className={styles.cardArt} draggable={false} />
-              )}
-              {card.variant === 'cardRest' && icon('home-card-reststop') && (
-                <img src={icon('home-card-reststop')} alt="" className={styles.cardArt} draggable={false} />
-              )}
-              {card.variant === 'cardEvents' && <EventsArt />}
-            </button>
-          );
-        })}
+        {CARDS.map((card) => (
+          <HomeCard
+            key={card.screen}
+            styles={styles}
+            variant={card.variant}
+            title={titleOf(card)}
+            sub={subOf(card)}
+            wide={wide}
+            onClick={() => navigate(card.screen, card.label)}
+            art={<CardArt variant={card.variant} />}
+          />
+        ))}
       </div>
 
       {/* ── Menu grid on its white panel ── */}

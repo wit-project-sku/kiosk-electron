@@ -62,10 +62,11 @@ import { FillmeResult } from './FillmeResult';
 import { Keypad } from './Keypad';
 import { PolicySheet } from './PolicySheet';
 import { IdleModal, Modal, type ModalAction } from './Modal';
-import { speakKey, useVoiceIntro } from '../../jeju/voice/intro';
+import { speakKey, useVoiceIntro } from '@layouts/components/voice/intro';
+import type { FillmeScreen, FillmeVenue } from './venue';
 import styles from './LotteFillme.module.css';
 
-type Screen = 'intro' | 'capture' | 'info' | 'analyzing' | 'result';
+type Screen = FillmeScreen;
 
 /** 음성 안내 per step (the 롯데 sheet's Text-to-speech_Script). 정보 입력 adds that what is typed is never read aloud. */
 const VOICE_INTROS: Record<Screen, readonly string[]> = {
@@ -74,6 +75,12 @@ const VOICE_INTROS: Record<Screen, readonly string[]> = {
   info: ['lotte.fillme.info', 'global.privacy.notice'],
   analyzing: ['lotte.fillme.analyzing'],
   result: ['lotte.fillme.result'],
+};
+
+const LOTTE_VENUE: FillmeVenue = {
+  Frame: LottePageFrame,
+  voiceIntros: VOICE_INTROS,
+  share: { name: 'LOTTE', primary: '#DA291C', ground: '#F3EEE7', tint: '#FFF1E4' },
 };
 
 /** 촬영이 끝난 뒤 어디로 — 처음 촬영이면 정보 입력, 재촬영이면 곧바로 재분석. */
@@ -88,6 +95,8 @@ type ModalState = { kind: 'recapture'; hands: Hand[] } | { kind: 'error'; error:
 
 interface Props {
   controller: KioskController;
+  /** 화면 틀·색·음성을 바꿔 끼운다. 혜화가 이 흐름을 같이 쓴다(hyehwa/HyehwaFillme). */
+  venue?: FillmeVenue;
 }
 
 const HANDS: Hand[] = ['left', 'right'];
@@ -136,7 +145,8 @@ const TIMEOUT_BODY = { ko: '분석 시간이 너무 오래 걸리고 있어요.\
 const NETWORK_BODY = { ko: '인터넷 연결이 원활하지 않아요.\n잠시 후 다시 시도해 주세요.' };
 const RETRY_LABEL = { ko: '다시 시도' };
 
-export function LotteFillme({ controller }: Props): JSX.Element {
+export function LotteFillme({ controller, venue = LOTTE_VENUE }: Props): JSX.Element {
+  const { Frame, voiceIntros, share: shareBrand, vars } = venue;
   const lang = useLang();
   const [screen, setScreen] = useState<Screen>('intro');
   const [phase, setPhase] = useState<CapturePhase>('loading');
@@ -158,7 +168,7 @@ export function LotteFillme({ controller }: Props): JSX.Element {
   const [modal, setModal] = useState<ModalState>(null);
   const [share, setShare] = useState<ShareState>({ status: 'off' });
   const [idleLeft, setIdleLeft] = useState<number | null>(null);
-  useVoiceIntro(VOICE_INTROS[screen]);
+  useVoiceIntro(voiceIntros?.[screen] ?? null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const cameraRef = useRef(new NailCamera(FILLME_CAMERA_MODE));
@@ -331,14 +341,14 @@ export function LotteFillme({ controller }: Props): JSX.Element {
       const run = ++shareRunRef.current;
       setShare({ status: 'loading' });
       try {
-        const link = await createShare(await renderResultImage(target, lang));
+        const link = await createShare(await renderResultImage(target, lang, shareBrand));
         if (run === shareRunRef.current) setShare({ status: 'ready', link });
       } catch (e) {
         console.error('[fillme] share failed', e);
         if (run === shareRunRef.current) setShare({ status: 'error' });
       }
     },
-    [lang],
+    [lang, shareBrand],
   );
 
   useEffect(() => {
@@ -583,7 +593,7 @@ export function LotteFillme({ controller }: Props): JSX.Element {
   }, [showIdle]);
 
   return (
-    <LottePageFrame
+    <Frame
       controller={controller}
       title={title}
       subtitle={subtitle}
@@ -598,6 +608,7 @@ export function LotteFillme({ controller }: Props): JSX.Element {
     >
       <div
         className={styles.root}
+        style={vars}
         /* 한국어가 아닌 일곱 언어만 고르는 CSS 의 손잡이 — 각 화면 스타일시트의
            `[data-lang]:not([data-lang='ko'])` 규칙. 한국어 화면은 그 규칙을 하나도
            받지 않는다. */
@@ -685,6 +696,6 @@ export function LotteFillme({ controller }: Props): JSX.Element {
           />
         )}
       </div>
-    </LottePageFrame>
+    </Frame>
   );
 }

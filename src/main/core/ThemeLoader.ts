@@ -19,6 +19,7 @@ const THEME_FILES: Record<KioskLayoutId, string> = {
   JEJU_HERITAGE: 'jeju-heritage.json',
   KADA: 'kada.json',
   LOTTE: 'lotte.json',
+  HYEHWA: 'hyehwa.json',
 };
 
 function themesDirectory(): string {
@@ -138,6 +139,16 @@ const FALLBACK_COLORS: Record<KioskLayoutId, KioskTheme['colors']> = {
     textMuted: '#7A716B',
     accent: '#B8935A',
   },
+  HYEHWA: {
+    primary: '#2C8853',
+    primaryHover: '#236D42',
+    secondary: '#DBFFEB',
+    background: '#F0FFF7',
+    surface: '#FFFFFF',
+    text: '#232323',
+    textMuted: '#6B6B6B',
+    accent: '#2C8853',
+  },
 };
 
 function fallbackTheme(layout: KioskLayoutId): KioskTheme {
@@ -150,6 +161,7 @@ function fallbackTheme(layout: KioskLayoutId): KioskTheme {
     JEJU_HERITAGE: 'jeju-heritage',
     KADA: 'kada',
     LOTTE: 'lotte',
+    HYEHWA: 'hyehwa',
   };
   const NAME_MAP: Record<KioskLayoutId, string> = {
     INSADONG: 'Insadong',
@@ -160,6 +172,7 @@ function fallbackTheme(layout: KioskLayoutId): KioskTheme {
     JEJU_HERITAGE: '세계자연유산본부',
     KADA: 'Korea-ASEAN Digital Academy',
     LOTTE: '롯데',
+    HYEHWA: '혜화',
   };
   const theme: KioskTheme = {
     id: ID_MAP[layout] ?? layout.toLowerCase(),

@@ -759,25 +759,6 @@
  * Side controls (shared with every 제주 low-reach page via PageFrame /
  * scrollUpLow): left rail y2163, ♿ y2403, right ▲▼ y2223 / y2428.
  * ──────────────────────────────────────────────────────────────────────────── */
-.modeBar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 2160px;
-  /* Was a hardcoded 191 — the one bar on the kiosk that did not agree with the
-     other sixteen. Height now comes from lowReach.ts via the root's inline
-     --lotte-mode-bar, so home and the sub-pages cannot drift apart again. */
-  height: var(--lotte-mode-bar);
-  background: var(--kiosk-primary, #DA291C);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 68px;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-}
-
 /* 한복 promo banner under the mode bar — same 2160×573 slot as PageFrame's
    low-reach banner, not the older 853 AI hero with orange rules. */
 .hero {
@@ -1270,8 +1251,11 @@
 .noticeText { word-break: keep-all; }
 
 /* ── 2026-11-09 Figma #W012~13=롯데(키오스크)-V1 홈: 3 cards · 4 tiles · 3 cards · building art. ── */
-.searchRow { top: 1095px; }
-.cards { top: 1325px; }
+/* 2026-12-16 (requested): the search row and the cards sit where 오색시장 · 화성 · 제주 have them
+   (1136 · 1407), not at the frame's 1095 · 1325; the panel keeps its foot (3281) and gives up
+   the room inside. */
+.searchRow { top: 1136px; }
+.cards { top: 1407px; }
 .card { background: #F5EFE9; }
 .card .cardTitle { color: #000; }
 .card .cardSub { color: #999; }
@@ -1282,7 +1266,7 @@
 .cardMarket .cardArt { left: 328px; top: 57px; width: 127px; height: 196px; }
 .cardEvents { left: 1386px; width: 540px; background: #F5EFE9; }
 .cardEvents .cardArt { left: 267px; top: 30px; width: 250px; height: 250px; }
-.cardsMid { left: 198px; top: 2246px; width: 1740px; }
+.cardsMid { left: 198px; top: 2314px; width: 1740px; }
 .cardWide1, .cardWide2, .cardWide3 { width: 548px; background: #F5EFE9; }
 .cardWide1 { left: 0; }
 .cardWide2 { left: 596px; }
@@ -1291,10 +1275,10 @@
 .cardWide1 .cardSub, .cardWide2 .cardSub, .cardWide3 .cardSub { left: 48px; top: 182px; }
 .cardWide1 .cardArt, .cardWide2 .cardArt, .cardWide3 .cardArt { left: 324px; top: 55px; width: 200px; height: 200px; }
 .cardWide1 .cardText, .cardWide2 .cardText, .cardWide3 .cardText { left: 48px; width: 270px; }
-.panel { top: 1684px; height: 1597px; }
-.grid { left: 198px; top: 1746px; height: 420px; }
+.panel { top: 1772px; height: 1509px; }
+.grid { left: 198px; top: 1824px; height: 420px; }
 .tileTitle { font-weight: 500; }
-.comingSoon { position: absolute; top: 1746px; width: 300px; height: 412px; text-align: center; }
+.comingSoon { position: absolute; top: 1824px; width: 300px; height: 412px; text-align: center; }
 .comingPlate { position: absolute; left: 0; top: 0; width: 300px; height: 300px; border-radius: 85.799px; background: #E3F0FB; }
 .comingLabel { position: absolute; left: 0; top: 335px; width: 300px; font-size: 38px; font-weight: 500; line-height: 1; color: #000; }
 .skyline { position: absolute; left: 173px; top: 2663px; width: 1808px; height: 548px; object-fit: contain; pointer-events: none; }
@@ -1316,7 +1300,7 @@
 .cardEvents .cardTitle { left: 40px; }
 .cardEvents .cardSub { left: 51px; }
 .cardEvents .cardArt { top: 28px; }
-.panel { left: 135px; width: 1889px; top: 1684px; height: 1597px; }
+.panel { left: 135px; width: 1889px; top: 1772px; height: 1509px; }
 
 /* Plates the frame builds itself: a coloured squircle with the art centred on it. */
 .tilePlateCinema { background: #BCE1FF; display: flex; align-items: center; justify-content: center; }
@@ -1422,24 +1406,17 @@
  *   top bar           125               817
  *   공지 panel         297  h750         998    h750
  *   상영 시간표 board   732               1433   (더보기 963 → 1664)
- *   검색장             1095              1796   (1910 wide at x125; no home icon)
- *   top cards         1325 h310         2026   h250 (x170 / w1860)
- *   panel             1684 h1597        2324   h1041 (x150 / w1860)
- *   icon row          1746 4 × 300      2360   7 × 210 (4 tiles + 3 cards), step 261.67
- *   second card row   2246 h310         —      (in the icon row)
+ *   검색장             1136              1796   (1910 wide at x125; no home icon)
+ *   top cards         1407 h310         2026   h250 (x170 / w1860)
+ *   panel             1772 h1509        2324   h1041 (x150 / w1860)
+ *   icon row          1824 4 × 300      2360   7 × 210 (4 tiles + 3 cards), step 261.67
+ *   second card row   2314 h310         —      (in the icon row)
  *   building art      2663 h548         2687   h548 (same size and x)
  *   건물 단추           3194 (3200)       3218 (3224) — BUILDING_TOP_LOW in the TSX
  *   bottom row        3341…3651         3420…3730  (+79, as 제주)
  *
  * The left rail is already at the 제주 low-reach tops (2163 / ♿ 2403 / 음성 2523).
  * ──────────────────────────────────────────────────────────────────────────── */
-.modeBar {
-  z-index: 2;
-  text-align: center;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
 .topBarLow { top: 817px; }
 
 /* The 제주 copy above makes this panel 885 tall (998 → 1883), which ran over the search row at
@@ -1549,12 +1526,14 @@
 .tileHome .weatherTemp,
 .tileHome .weatherIcon { top: 29.2px; }
 
-.tileHome .searchRow { left: 88px; top: 1169px; }
-.tileHome .cards { left: 116px; top: 1430px; }
-.tileHome .panel { left: 143px; top: 1813px; height: 1437px; }
-/* The panel's column: tiles 1875 (412) · 80 · cards 2367 (310) · 80 · buildings 2757 (420). */
-.tileHome .grid { left: 206.5px; top: 1875px; }
-.tileHome .cardsMid { left: 206.5px; top: 2367px; }
+/* The frame has these five 23 lower (cards 1430); moved up together on 2026-12-16 so the cards
+   start at 1407, as on every other site. */
+.tileHome .searchRow { left: 88px; top: 1146px; }
+.tileHome .cards { left: 116px; top: 1407px; }
+.tileHome .panel { left: 143px; top: 1790px; height: 1437px; }
+/* The panel's column: tiles 1852 (412) · 80 · cards 2344 (310) · 80 · buildings 2734 (420). */
+.tileHome .grid { left: 206.5px; top: 1852px; }
+.tileHome .cardsMid { left: 206.5px; top: 2344px; }
 
 .tileHome .tilePlateShare { border-radius: 85.8px; }
 .tileHome .tilePlateShare img { width: 260px; height: 259px; }
@@ -1562,7 +1541,7 @@
 .buildingGrid {
   position: absolute;
   left: 206.5px;
-  top: 2757px;
+  top: 2734px;
   width: 1740px;
   height: 420px;
 }
@@ -1579,19 +1558,20 @@
 
 /* ── 261215 홈 (site.squareTiles): square buttons, two rows of four ─────────────────────────────────
    Each button is the designer's 300×300 export; its corners are clipped to the plate's own radius
-   (영화 나눔 · 안녕 60, the rest 85.8) as the exports carry a square backdrop. Row 2 sits 496 under row 1 (1746 → 2242). */
+   (영화 나눔 · 안녕 60, the rest 85.8) as the exports carry a square backdrop. Row 2 sits 460 under row 1 (1824 → 2284): the
+   frame has 496 (1746 → 2242), but the panel starts 88 lower here (2026-12-16) and keeps its foot. */
 .tileArtSquare { border-radius: 85.799px; }
 .tileArtSquareSoft { border-radius: 60px; }
-.gridSquareRow2 { top: 2242px; }
+.gridSquareRow2 { top: 2284px; }
 
 /* ── 영화 예고편 자리 (청량리 · 홍대, site.trailerFoot) ─────────────────────────────────────────────
    WIT-WITH 화면정의서 `Area_영상 상영 (영화 예고편)` 9882:2354 (261215 수정): a black box with square
-   corners, 1806 × 490 at (173, 2722) — 38 in from the panel's left. Box only for now (2026-12-16):
+   corners, 1806 × 490 at (173, 2722), drawn at 2736 to clear row 2 — 38 in from the panel's left. Box only for now (2026-12-16):
    the trailer picture stays out until the video comes. */
 .trailerSlot {
   position: absolute;
   left: 173px;
-  top: 2722px;
+  top: 2736px;
   width: 1806px;
   height: 490px;
   display: flex;

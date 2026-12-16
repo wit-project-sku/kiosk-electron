@@ -303,22 +303,24 @@
   }
 }
 
-/* ── 퀵 카드 3종 (7507:51979) — x120 y1012 1926×278 ──────────────────────
+/* ── 퀵 카드 3종 (7507:51979) — x120 y1012 1926×310 ──────────────────────
    The renewal lifts AI검색 · 인사랑 · 인사동 이벤트 out of the tile grid into three
-   wide cards. Widths are literal (750 / 540 / 540) with space-between. */
+   wide cards (750 / 540 / 540, space-between). Since 2026-12-16 the cards are 오색시장's
+   spec (OsanHome .cards), 310 tall instead of the frame's 278, in both modes; the grid below
+   gives up the 32px from its row gaps, so the bottom row stays where it was. */
 .quickRow {
   position: absolute;
   left: 120px;
   top: 1012px;
   width: 1926px;
-  height: 278px;
+  height: 310px;
   display: flex;
   justify-content: space-between;
 }
 
 .quickCard {
   position: relative;
-  height: 278px;
+  height: 310px;
   border: none;
   padding: 0;
   border-radius: 30px;
@@ -329,18 +331,18 @@
 }
 
 .quickAi {
+  composes: first from '../components/homeCardBase.module.css';
   width: 750px;
-  background: #f5f1ef;
 }
 
 .quickInsarang {
+  composes: second from '../components/homeCardBase.module.css';
   width: 540px;
-  background: #f3eae3;
 }
 
 .quickEvents {
+  composes: third from '../components/homeCardBase.module.css';
   width: 540px;
-  background: #f5efe9;
 }
 
 .quickArt {
@@ -348,28 +350,28 @@
   object-fit: contain;
 }
 
-/* Jeju card-ai (249×214), centered in the 278-tall card. */
+/* Jeju card-ai at 오색시장's 238×205. */
 .quickAi .quickArt {
   left: 53px;
-  top: 32px;
-  width: 249px;
-  height: 214px;
+  top: 57px;
+  width: 238px;
+  height: 205px;
 }
 
-/* Jeju card-market (140×216), on the right of the 540 card. */
+/* Jeju card-market at 127×196, on the right of the 540 card. */
 .quickInsarang .quickArt {
-  left: 362px;
-  top: 31px;
-  width: 140px;
-  height: 216px;
+  left: 328.32px;
+  top: 57px;
+  width: 126.911px;
+  height: 196px;
 }
 
-/* Jeju card-events (177²), on the right of the 540 card. */
+/* Jeju card-events at 173.5², on the right of the 540 card. */
 .quickEvents .quickArt {
-  left: 348px;
-  top: 50px;
-  width: 177px;
-  height: 177px;
+  left: 331px;
+  top: 68px;
+  width: 173.527px;
+  height: 173.527px;
 }
 
 /* Title + sub-caption are ONE flowing column, not two boxes pinned to their own
@@ -402,7 +404,7 @@
 /* Per-card Figma origin of the title; the caption sits a few px right of it. */
 .quickAi .quickCopy {
   left: 426px;
-  top: 72px;
+  top: 104px;
   width: 269px;
 }
 
@@ -412,15 +414,15 @@
 
 .quickInsarang .quickCopy {
   left: 57px;
-  top: 80.5px;
-  /* The sheet's full "인사랑(준비중)" — 305 is all there is before the art at x362. */
-  width: 300px;
+  top: 108px;
+  /* The sheet's full "인사랑(준비중)" — 270 is all there is before the art at x328. */
+  width: 270px;
 }
 
 .quickEvents .quickCopy {
   left: 40px;
   top: 108px;
-  width: 290.52px;
+  width: 286px;
 }
 
 .quickEvents .quickSub {
@@ -433,30 +435,30 @@
   pointer-events: none;
 }
 
-/* ── 메인 그리드 카드 (7507:52091) — x135 y1342 1889×1494 ─────────────────── */
+/* ── 메인 그리드 카드 (7507:52091) — x135 y1374 1889×1462 ─────────────────── */
 .gridCard {
   position: absolute;
   left: 135px;
-  top: 1342px;
+  top: 1374px;
   width: 1889px;
-  height: 1494px;
+  height: 1462px;
   border-radius: 50px;
   background: rgba(255, 255, 255, 0.7);
 }
 
-/* Frame 2085667107 (7507:52093) — x203 y1391 1741×1396 → 68 / 49 inside the card.
-   3 rows of 4: tile 300 wide, column pitch 480, row pitch 492. */
+/* Frame 2085667107 (7507:52093) — 68 / 49 inside the card, 1741×1364.
+   3 rows of 4: tile 300 wide, column pitch 480, row pitch 476 (the frame's 492 less the cards' 32). */
 .grid {
   position: absolute;
   left: 68px;
   top: 49px;
   width: 1741px;
-  height: 1396px;
+  height: 1364px;
   display: grid;
   grid-template-columns: repeat(4, 300px);
   grid-auto-rows: 412px;
   column-gap: 180px;
-  row-gap: 80px;
+  row-gap: 64px;
 }
 
 /* Tile: 300×300 art, 35px gap, then a 77px caption band (38 + 14 + 25). */
@@ -640,7 +642,7 @@
  * two to four times longer, so each band is given a real height/width for
  * `useFitText` to measure and one shared shrink factor per group. */
 
-/* Caption band: 77px of its own + the 80px row gap below it. Capping at 130px
+/* Caption band: 77px of its own + the 64px row gap below it. Capping at 130px
  * keeps the longest label clear of the next row's art. */
 .tileCaptionLong {
   height: 130px;
@@ -656,9 +658,9 @@
   line-height: 1.15;
 }
 
-/* Quick cards: the column is given the card's full height and centres its two
+/* Quick cards: the column is given the card's height and centres its two
  * lines, so a title that wraps to two or three lines and a caption that does the
- * same share the 230px without touching. It is also the box useFitText measures
+ * same share the 270px without touching. It is also the box useFitText measures
  * (a title alone never "overflows" — it just grows), so one shrink factor
  * applies to all three cards until the whole column fits. */
 .quickCopyLong {
@@ -668,13 +670,24 @@
 
 /* Spelled with the card class so they outrank the per-card Korean offsets above
  * (`.quickAi .quickCopy { top: 72px }` …) — a bare `.quickCopyLong` lost to them
- * and left the column 48px too low, its caption cut off by the card edge. */
+ * and left the column too low, its caption cut off by the card edge. */
 .quickAi .quickCopyLong,
 .quickInsarang .quickCopyLong,
 .quickEvents .quickCopyLong {
-  top: 24px;
-  height: 230px;
-  width: 300px;
+  top: 20px;
+  height: 270px;
+}
+
+.quickAi .quickCopyLong {
+  width: 280px;
+}
+
+.quickInsarang .quickCopyLong {
+  width: 236px;
+}
+
+.quickEvents .quickCopyLong {
+  width: 256px;
 }
 
 .quickAi .quickCopyLong .quickSub,
@@ -716,8 +729,8 @@
  *   brand row           125           843.759
  *   공지 panel           297  h429      1015.759
  *   검색장               778  h182      1496.759
- *   quick row           1012 h278      1730.759
- *   tile card           1342 h1494     2060.759 h1368  (plate 300 -> 230)
+ *   quick row           1012 h310      1744.759 h250  (오색시장's ♿ cards)
+ *   tile card           1374 h1462     2060.759 h1368  (plate 300 -> 230)
  *   bottom 3종           2871…3232     3469.759…3830.6
  *
  * The shift is 718.759 — the mode bar plus the promo — and NOT the 593.759 it
@@ -738,10 +751,66 @@
  * screen is the bottom, so the slack belongs above them, not below. */
 .homeLow .header,
 .homeLow .infoCard,
-.homeLow .searchRow,
-.homeLow .quickRow,
-.homeLow .gridCard {
+.homeLow .searchRow {
   transform: translateY(718.759px);
+}
+
+/* ♿ cards — 오색시장's (OsanHome .homeLow .cards): 1860 wide at x170, 250 tall, 706 / 540 / 540.
+   The row sits midway between the search bar's foot and the tile card. */
+.homeLow .quickRow {
+  left: 170px;
+  width: 1860px;
+  height: 250px;
+  transform: translateY(732.759px);
+}
+
+.homeLow .quickCard {
+  height: 250px;
+}
+
+.homeLow .quickAi {
+  width: 706px;
+}
+
+.homeLow .quickAi .quickArt {
+  left: 55.82px;
+  top: 31.49px;
+  width: 222.357px;
+  height: 191.421px;
+}
+
+.homeLow .quickInsarang .quickArt {
+  left: 337.06px;
+  top: 45px;
+  width: 109.428px;
+  height: 169px;
+}
+
+.homeLow .quickEvents .quickArt {
+  left: 354px;
+  top: 60px;
+  width: 143.331px;
+  height: 143.331px;
+}
+
+.homeLow .quickAi .quickCopy {
+  left: 401px;
+  top: 74px;
+}
+
+.homeLow .quickInsarang .quickCopy,
+.homeLow .quickEvents .quickCopy {
+  top: 78px;
+}
+
+.homeLow .quickCard .quickCopyLong {
+  top: 20px;
+  height: 210px;
+}
+
+/* 2060.759 − 1374: the ♿ tile card keeps its place. */
+.homeLow .gridCard {
+  transform: translateY(686.759px);
 }
 
 /* 35 below the card's foot (3428.76 + 35 = 3463.76), not 718.759 below its
@@ -758,9 +827,9 @@
  *   plate          300 x 300 r85.8     230 x 230 r65.8   (제주: 230, r52)
  *   caption band   77 / 130 (long)     77 / 130 (long)   - unchanged
  *   tile           412                 390
- *   row gap        80                  50
- *   grid           1396                1270
- *   card           1494                1368
+ *   row gap        64                  50
+ *   grid           1364                1270
+ *   card           1462                1368
  *
  * ONLY the plate shrinks. The caption keeps BOTH lines at their standing sizes
  * and their standing band — 77 in Korean, 130 where the label wraps — because a
@@ -768,7 +837,7 @@
  * half of what a tile says. (제주's ♿ tiles do hide their second line; that is
  * not followed here.)
  *
- * The room comes out of the row gap (80 -> 50) instead, which is enough: the
+ * The room comes out of the row gap (64 -> 50) instead, which is enough: the
  * tile is 390 at its tallest (230 plate + 30 + a 130 two-line caption), so the
  * three rows plus two gaps are 1270 and the card 1368. That puts the card's
  * foot at 3428.76 and leaves the bottom 3종 — which ride 592.759 rather than the
@@ -806,25 +875,6 @@
 /* No caption overrides at all: `.tileCaption` (77) and `.tileCaptionLong` (130)
    apply exactly as they do standing, both lines included, at their own weights.
    Kept as a comment so the next reader does not re-add the 제주 hide. */
-
-.homeLow .modeBar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 6;
-  width: 2160px;
-  height: 145.759px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--kiosk-primary);
-  color: #ffffff;
-  font-family: var(--kiosk-font, sans-serif);
-  font-size: 68px;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-}
 
 .homeLow .banner {
   top: 145.759px;

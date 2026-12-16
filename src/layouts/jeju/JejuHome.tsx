@@ -41,14 +41,19 @@ import { JejuWeatherPanel } from './JejuWeatherPanel';
 import { modeBarVars } from './lowReach';
 import { JEJU_QURANG_LABEL, TAMNAO_LABEL, trimJoinDot } from './jejuEmbedLabels';
 import { useFitText } from '@layouts/components/fitText';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { searchIconProps } from '../insadong/keyboard/searchIcon';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
 import styles from './JejuHome.module.css';
-import { useVoiceIntro } from './voice/intro';
-import { VoiceToggle } from './voice/VoiceToggle';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
+import { formatDateTime } from '@layouts/components/kioskDate';
+import { langCode } from '@layouts/components/langCode';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { HomeCard } from '@layouts/components/HomeCard';
 
 const VOICE_WEATHER = ['jeju.weather'] as const;
 
@@ -60,11 +65,6 @@ interface Props {
    *  stage builds (KioskSwitcher). */
   onPlaneTap?: (e: PointerEvent<HTMLElement>) => void;
 }
-
-/** Search-bar language button → the current language's display code. */
-const LANG_CODE: Record<string, string> = {
-  ko: 'KR', en: 'EN', ja: 'JP', zh: 'CN', vi: 'VN', th: 'TH', ru: 'RU', id: 'ID',
-};
 
 /**
  * Notice + search placeholder now come from Localization_Jeju (`NoticeContent`,
@@ -371,17 +371,6 @@ function parseNotice(text: string): Run[] {
 }
 
 // ── Date / time ────────────────────────────────────────────────────────
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-/** `2025-09-13(Mon)  ㅣ  06:00` — the exact format in the Figma top bar. */
-function formatDateTime(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${y}-${m}-${day}(${DAY_NAMES[d.getDay()]})  ㅣ  ${hh}:${mm}`;
-}
 
 // ── Tiles ──────────────────────────────────────────────────────────────
 interface Tile {
@@ -846,18 +835,14 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
 
   function applyKey(action: KeyAction): void {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':      c.inputJamo(action.value);    break;
-      case 'literal':   c.inputLiteral(action.value); break;
-      case 'space':     c.inputLiteral(' ');          break;
-      case 'backspace': c.backspace();                break;
-      case 'enter':
-        setStoreQuery(c.value.trim());
-        setSearching(false);
-        controller.navigate('search', '검색');
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
-    setQuery(c.value);
+    setStoreQuery(c.value.trim());
+    setSearching(false);
+    controller.navigate('search', '검색');
   }
 
   /** Always navigate through the controller — that is what resolves the DB
@@ -964,28 +949,18 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
     cycle: boolean;
     onClick: () => void;
   }): ReactElement => {
-    const title = <span className={styles.cardTitle}>{c.cycle ? <CyclingTileTitle label={c.label} /> : c.label}</span>;
-    const sub = <span className={styles.cardSub}>{c.sub}</span>;
     const art = c.icon ? jejuIconUrl(c.icon) : undefined;
     return (
-      <button key={c.key} type="button" className={`${styles.card} ${styles[c.variant]}`} onClick={c.onClick}>
-        {/* Non-Korean: title and subtitle as ONE column centred in the card
-            (7058:22669, "크기 넘으면 단 내리기"), so a title that wraps pushes
-            its subtitle down instead of running past the art or out of the card
-            — see .cardText. Korean keeps the frame's two pinned lines. */}
-        {wide ? (
-          <span className={styles.cardText}>
-            {title}
-            {sub}
-          </span>
-        ) : (
-          <>
-            {title}
-            {sub}
-          </>
-        )}
-        {art && <img src={art} alt="" className={styles.cardArt} draggable={false} />}
-      </button>
+      <HomeCard
+        key={c.key}
+        styles={styles}
+        variant={c.variant}
+        title={c.cycle ? <CyclingTileTitle label={c.label} /> : c.label}
+        sub={c.sub}
+        wide={wide}
+        onClick={c.onClick}
+        art={art && <img src={art} alt="" className={styles.cardArt} draggable={false} />}
+      />
     );
   };
   /* The ♿ toggle swaps to its orange active render while low-reach is on
@@ -1032,7 +1007,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
       )}
 
       {lowReach && (
-        <div className={styles.modeBar}>{homeText('BarrierFree_Title', lang)}</div>
+        <ModeBar title={homeText('BarrierFree_Title', lang)} layer="auto" />
       )}
       {lowReach && jejuIconUrl('banner-page') && (
         <div className={styles.hero}>
@@ -1147,7 +1122,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
           onClick={() => go('language', '언어선택')}
           aria-label="언어선택"
         >
-          {LANG_CODE[lang] ?? 'KR'}
+          {langCode(lang)}
         </button>
       </div>
 

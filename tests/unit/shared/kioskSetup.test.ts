@@ -78,9 +78,9 @@ describe('지점 설정 — sites and confirmation', () => {
     expect(SETUP_SITES.find((s) => s.code === 'W008')?.testRig).toBe(false);
   });
 
-  it('a stage build offers every kiosk number the stage server has (1~14; not 203 — 건대, never installed)', () => {
+  it('a stage build offers every kiosk number the stage server has (1~15; not 203 — 건대, never installed)', () => {
     expect(setupSites({ stageServer: true }).map((s) => num(s.code))).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
     ]);
   });
 
@@ -90,10 +90,10 @@ describe('지점 설정 — sites and confirmation', () => {
     expect(SETUP_SITES.map((s) => s.code)).toContain('W201');
   });
 
-  it('a production build leaves out what production does not have yet: 롯데 W012~W014 and HQ W010', () => {
+  it('a production build leaves out what production does not have yet: 롯데 W012~W014, 혜화 W015 and HQ W010', () => {
     const production = SETUP_SITES.map((s) => s.code);
     const stage = setupSites({ stageServer: true }).map((s) => s.code);
-    for (const code of ['W012', 'W013', 'W014'] as const) {
+    for (const code of ['W012', 'W013', 'W014', 'W015'] as const) {
       expect(KIOSK_LOCATIONS[code].setupStageOnly).toBe(true);
       expect(production).not.toContain(code);
       expect(stage).toContain(code);
@@ -108,7 +108,7 @@ describe('지점 설정 — sites and confirmation', () => {
     expect(KIOSK_LOCATIONS.W012.name).toBe('롯데월드몰');
     expect(KIOSK_LOCATIONS.W013.name).toBe('롯데백화점 청량리점');
     expect(KIOSK_LOCATIONS.W014.name).toBe('롯데시네마 홍대입구점');
-    for (const gone of ['W010', 'W015', 'W202'])
+    for (const gone of ['W010', 'W202'])
       expect(Object.keys(KIOSK_LOCATIONS)).not.toContain(gone);
   });
 
@@ -117,6 +117,7 @@ describe('지점 설정 — sites and confirmation', () => {
     expect(stage.find((s) => s.code === 'W001')!.name).toBe('#W001-인사동=북인사광장');
     expect(stage.find((s) => s.code === 'W007')!.name).toBe('#W007 HQ-2개 모니터');
     expect(stage.find((s) => s.code === 'W014')!.name).toBe('#W014-마포구=롯데시네마 홍대입구');
+    expect(stage.find((s) => s.code === 'W015')!.name).toBe('#W015-종로구=혜화역');
     for (const s of stage) expect(s.name).toMatch(new RegExp(`^#${s.code}[ -]`));
   });
 

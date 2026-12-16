@@ -75,23 +75,9 @@ import { usePhotoChrome } from '../photo/photoChrome';
 import { modeBarVars } from './lowReach';
 import { JejuBgMotion } from './JejuBgMotion';
 import styles from './JejuSpotDiffGame.module.css';
-import { VoiceToggle } from './voice/VoiceToggle';
-
-/**
- * The ♿ bar's copy. Sheet-first (`BarrierFree_Title`) with this as the
- * fallback, exactly as JejuHanbokSelect does it — the same one string on every
- * 제주 low-reach screen, so it must not drift between them.
- */
-const BARRIER_FREE: Partial<Record<Lang, string>> = {
-  ko: '지금은 배리어프리 모드입니다.',
-  en: 'Currently in Barrier-Free Mode.',
-  ja: '現在はバリアフリーモードです。',
-  zh: '现在是无障碍模式。',
-  vi: 'Hiện tại là chế độ không rào cản.',
-  th: 'ขณะนี้อยู่ในโหมดไร้อุปสรรค',
-  ru: 'В настоящее время используется безбарьерный режим.',
-  id: 'Saat ini dalam mode bebas hambatan.',
-};
+import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
 
 /** Wrong taps allowed before the round is lost. */
 const MAX_LIVES = 5;
@@ -754,7 +740,7 @@ export function JejuSpotDiffGame({
           follows it down through `--jeju-shift` (see .rootLowReach in the CSS);
           everything else is re-placed there against the frame's own y map. */}
       {lowReach && (
-        <div className={styles.modeBar}>{sheetText('BarrierFree_Title', lang, BARRIER_FREE)}</div>
+        <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={3} />
       )}
 
       {/* Same title as the AR 한복 steps before it: Localization_Jeju's

@@ -9,27 +9,6 @@
   inset: 0;
 }
 
-.modeBar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 6;
-  width: 2160px;
-  height: var(--insa-mode-bar, 145.759px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--kiosk-primary);
-  color: #ffffff;
-  font-family: var(--kiosk-font, sans-serif);
-  font-size: 68px;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
 .bg {
   position: absolute;
   inset: 0;

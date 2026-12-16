@@ -80,7 +80,7 @@ screens that load it share one plate and need no extra CSS.
 
 ## Left nav + scroll rail
 - The ♿ low-reach toggle (3rd button on `InsadongLeftNav`) has NO asset — it is
-  drawn inline in InsadongLeftNav.tsx so it can take `--kiosk-primary`. 제주's
+  drawn inline in components/SideRail.tsx so it can take `--kiosk-primary`. 제주's
   `ico-accessibility` is baked at its own #FF7F0F and embeds the figure as a
   raster pattern, so it cannot be recoloured; beside 인사동's #FE6C50 home/back it
   was visibly the wrong orange. NOT in the 인사동 frames — added for 제주 parity.

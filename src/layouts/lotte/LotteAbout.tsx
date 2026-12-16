@@ -40,7 +40,7 @@ import { shopDetail } from './lotteDetailItem';
 import { kioskNumOf, LOTTE_KIOSK_NUMS, lotteAbout, lotteSite, type AboutTab } from './lotteSample';
 import { hasLt, lt } from './lotteText';
 import { COPY, siteHours, slot, tc, tcRow } from './lotteCopy';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 import c from './lotteContent.module.css';
 import s from './LotteAbout.module.css';
 import { useReportScreen } from './lotteScreenReport';

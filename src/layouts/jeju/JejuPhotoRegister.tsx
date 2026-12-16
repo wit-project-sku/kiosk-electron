@@ -20,8 +20,8 @@
 import { useState } from 'react';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { pick, useLang } from '@renderer/lib/i18n';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
 import korFlag from '@renderer/assets/photos/insadong/exchange/kor.png';
 import jpnFlag from '@renderer/assets/photos/insadong/exchange/jpn.svg';
 import usaFlag from '@renderer/assets/photos/insadong/exchange/usa.svg';

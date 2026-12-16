@@ -102,7 +102,7 @@ function NumberField({
           .filter(Boolean)
           .join(' ')}
         onClick={onFocus}
-        aria-label={`${f.label} 입력`}
+        aria-label={`${tx(f.label, lang)} 입력`}
         data-voice-label={tx(f.label, lang)}
       >
         <span className={raw ? styles.value : styles.placeholder}>

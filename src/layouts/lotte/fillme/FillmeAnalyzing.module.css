@@ -32,8 +32,8 @@
   border-radius: 53px;
   background: #fff;
   box-shadow:
-    0 32px 60px rgba(253, 126, 20, 0.07),
-    0 12px 24px rgba(253, 126, 20, 0.08);
+    0 32px 60px rgba(var(--shadow-rgb), 0.07),
+    0 12px 24px rgba(var(--shadow-rgb), 0.08);
   overflow: hidden;
 }
 
@@ -73,10 +73,10 @@
   width: 1134px;
   height: 1048px;
   border-radius: 53px;
-  background: linear-gradient(90deg, #fffdfb, #fff1e8);
+  background: linear-gradient(90deg, var(--scan-from), var(--scan-to));
   box-shadow:
-    0 32px 60px rgba(253, 126, 20, 0.07),
-    0 12px 24px rgba(253, 126, 20, 0.08);
+    0 32px 60px rgba(var(--shadow-rgb), 0.07),
+    0 12px 24px rgba(var(--shadow-rgb), 0.08);
   overflow: hidden;
 }
 
@@ -103,7 +103,7 @@
 /* 격자선 — 주황 45%, 2px 흐림. 위치는 컴포넌트가 준다. */
 .line {
   position: absolute;
-  background: #DA291C;
+  background: var(--primary);
   opacity: 0.45;
   filter: blur(2px);
   pointer-events: none;
@@ -160,7 +160,7 @@
   font-size: 40px;
   font-weight: 700;
   line-height: 1.2;
-  color: #DA291C;
+  color: var(--primary);
   text-align: center;
 }
 
@@ -187,7 +187,7 @@
 .fill {
   height: 100%;
   border-radius: 100px;
-  background: #DA291C;
+  background: var(--primary);
   transition: width 0.25s linear;
 }
 
@@ -198,7 +198,7 @@
   font-size: 38px;
   font-weight: 800;
   line-height: 1.2;
-  color: #DA291C;
+  color: var(--primary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -246,7 +246,7 @@
 }
 
 .current {
-  color: #DA291C;
+  color: var(--primary);
 }
 
 .pending {

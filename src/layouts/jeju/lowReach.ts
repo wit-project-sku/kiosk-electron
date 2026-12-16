@@ -22,9 +22,7 @@
  * frame's own number and it survives the artboard scale.
  */
 import type { CSSProperties } from 'react';
-
-/** Height of the 베리어프리 mode bar. Full-bleed 2160 wide, pinned to y0. */
-export const MODE_BAR_HEIGHT = 145.759;
+import { MODE_BAR_HEIGHT } from '@layouts/components/barrierFree';
 
 /** The 573px promo banner some low-reach pages keep, flush under the bar. */
 export const LOW_REACH_BANNER_HEIGHT = 573;

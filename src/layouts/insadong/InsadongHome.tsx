@@ -15,10 +15,13 @@ import { useOrderedTiles, type TileKey } from '@renderer/lib/buttonLayout';
 import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
 import { t, tExact } from '@renderer/lib/loc';
 import { useFitText } from '@layouts/components/fitText';
-import { FloatingKeyboard } from './keyboard/FloatingKeyboard';
-import { searchIconProps } from './keyboard/searchIcon';
-import { HangulComposer } from './keyboard/hangul';
-import type { KeyAction } from './keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { formatDate } from '@layouts/components/kioskDate';
+import { langCode } from '@layouts/components/langCode';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongHome.module.css';
 
@@ -138,21 +141,6 @@ const SEARCH_PLACEHOLDER: Partial<Record<Lang, string>> = {
   id: 'Cari tentang Insadong!',
 };
 
-/** Language-selector button label per language. Must match the 언어선택 picker
- *  pill codes (LANG_META in InsadongLanguage.tsx): ja → JP, zh → CN. */
-const LANG_CODE: Partial<Record<Lang, string>> = {
-  ko: 'KR', en: 'EN', ja: 'JP', vi: 'VN', zh: 'CN',
-  th: 'TH', ru: 'RU', id: 'ID',
-};
-const langCode = (lang: Lang): string => LANG_CODE[lang] ?? lang.toUpperCase();
-
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-function formatDate(d: Date): string {
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}(${WEEKDAYS[d.getDay()]})`;
-}
-
 /** A real grid tile: exported Figma illustration (or fallback) + real label. */
 function Tile({
   tile,
@@ -259,24 +247,12 @@ export function InsadongHome({ controller }: InsadongHomeProps): JSX.Element {
 
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter':
-        submitSearch();
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
-    setQuery(c.value);
+    submitSearch();
   };
 
   const weatherSrc = weather ? weatherIconUrl(weatherIconName(weather.icon, weather.main)) : undefined;
@@ -364,7 +340,6 @@ export function InsadongHome({ controller }: InsadongHomeProps): JSX.Element {
             {langCode(lang)}
           </button>
         </div>
-
 
         <div ref={gridRef} className={styles.grid}>
           {orderedTiles.map((tile) => {

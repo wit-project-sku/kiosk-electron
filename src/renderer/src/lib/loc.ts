@@ -6,6 +6,7 @@ import { LOCALIZATION_HWASEONG } from '@renderer/data/localization-hwaseong.gene
 import { LOCALIZATION_JEJU } from '@renderer/data/localization-jeju.generated';
 import { LOCALIZATION_JEJU_HERITAGE_OVERRIDES } from '@renderer/data/localization-jeju-heritage.generated';
 import { LOCALIZATION_LOTTE } from '@renderer/data/localization-lotte';
+import { LOCALIZATION_HYEHWA } from '@renderer/data/localization-hyehwa';
 import { getKioskLocation } from '@shared/config/kioskLocations';
 import { useKioskStore } from '@renderer/store/kioskStore';
 
@@ -43,6 +44,7 @@ function bundledTable(): typeof LOCALIZATION {
   if (layout === 'JEJU_AIRPORT') return LOCALIZATION_JEJU;
   if (layout === 'JEJU_HERITAGE') return LOCALIZATION_JEJU_HERITAGE;
   if (layout === 'LOTTE') return LOCALIZATION_LOTTE;
+  if (layout === 'HYEHWA') return LOCALIZATION_HYEHWA;
   return LOCALIZATION;
 }
 

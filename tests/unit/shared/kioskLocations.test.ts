@@ -30,6 +30,8 @@ const EXPECTED = {
   W013: { layout: 'LOTTE', region: 'LOTTE_CHEONGNYANGNI', hasCardTerminal: true },
   // 2026-12-11 renumber (V254): 홍대입구 15 → 14; 건대스타시티점 (the old W014) and KADA W202 left.
   W014: { layout: 'LOTTE', region: 'LOTTE_HONGDAE', hasCardTerminal: true },
+  // 2026-12-16 혜화 takes the number 홍대입구 had until V254.
+  W015: { layout: 'HYEHWA', region: 'HYEHWA', hasCardTerminal: false },
 } as const;
 
 describe('kioskLocations', () => {
@@ -75,7 +77,7 @@ describe('usesGestureCapture', () => {
     expect(usesGestureCapture('JEJU_AIRPORT')).toBe(true);
     expect(usesGestureCapture('JEJU_HERITAGE')).toBe(true);
     expect(usesGestureCapture('LOTTE')).toBe(true);
-    for (const layout of ['INSADONG', 'NAM_INSADONG', 'OSAN', 'HWASEONG', 'KADA'] as const) {
+    for (const layout of ['INSADONG', 'NAM_INSADONG', 'OSAN', 'HWASEONG', 'KADA', 'HYEHWA'] as const) {
       expect(usesGestureCapture(layout), layout).toBe(false);
     }
   });
@@ -105,6 +107,7 @@ describe('getKioskTitle', () => {
     ['W005', 'HWASEONG S/A'],
     ['W008', 'JEJU'],
     ['W011', 'JEJU'],
+    ['W015', 'HYEHWA'],
   ])('%s → %s (matches the layout header)', (id, title) => {
     expect(getKioskTitle(id)).toBe(title);
   });

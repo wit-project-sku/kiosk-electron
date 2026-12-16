@@ -21,15 +21,17 @@ import {
   padImages,
 } from '@renderer/lib/shops';
 import { highlightMatch } from '@renderer/lib/highlightMatch';
-import { barrierFreeTitle } from './barrierFree';
 import bf from './barrierFree.module.css';
 import { InsadongHeader } from './InsadongHeader';
-import { FloatingKeyboard } from './keyboard/FloatingKeyboard';
-import { searchIconProps } from './keyboard/searchIcon';
-import { HangulComposer } from './keyboard/hangul';
-import type { KeyAction } from './keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongSearch.module.css';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { MODE_BAR_HEIGHT, barrierFreeTitle } from '@layouts/components/barrierFree';
 
 const T = {
   placeholder: { ko: '인사동에 대해 검색해보세요!', en: 'Search about Insadong!', ja: '仁寺洞について検索！', zh: '搜索关于仁寺洞的内容！', vi: 'Tìm kiếm về Insadong!', th: 'ค้นหาเกี่ยวกับอินซาดง!', ru: 'Поиск об Инсадоне!', id: 'Cari tentang Insadong!' },
@@ -53,8 +55,6 @@ const SEARCH_SHIFT = { '--insa-header-shift': `${STANDING_SHIFT}px` } as CSSProp
  *  tray sits on their sum so it never covers the field. */
 const BODY_TOP = 700;
 const SEARCH_BAR_HEIGHT = 182;
-/** barrierFree.MODE_BAR_HEIGHT as a number; ♿ uses it as the header shift. */
-const MODE_BAR_PX = 145.759;
 
 interface InsadongSearchProps {
   controller: KioskController;
@@ -95,29 +95,17 @@ export function InsadongSearch({ controller }: InsadongSearchProps): JSX.Element
 
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter':
-        setStoreQuery(c.value.trim());
-        setFocused(false);
-        setQuery(c.value);
-        /* 재생조건 "검색 후 엔터": Search_Enter plays while the result list is up;
-           an emptied query hands the display back to the Search clip. */
-        void window.api.kiosk.setScreen(c.value.trim() ? 'search_enter' : 'search');
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
+    setStoreQuery(c.value.trim());
+    setFocused(false);
     setQuery(c.value);
+    /* 재생조건 "검색 후 엔터": Search_Enter plays while the result list is up;
+       an emptied query hands the display back to the Search clip. */
+    void window.api.kiosk.setScreen(c.value.trim() ? 'search_enter' : 'search');
   };
 
   const openDetail = (shop: Shop): void => {
@@ -146,7 +134,7 @@ export function InsadongSearch({ controller }: InsadongSearchProps): JSX.Element
       className={lowReach ? `${bf.lowRoot} ${bf.shiftBar}` : undefined}
       style={lowReach ? undefined : SEARCH_SHIFT}
     >
-      {lowReach && <div className={bf.modeBar}>{barrierFreeTitle(lang as Lang)}</div>}
+      {lowReach && <ModeBar title={barrierFreeTitle(lang as Lang)} />}
       {iconUrl('bg') && <img className={styles.bg} src={iconUrl('bg')} alt="" draggable={false} />}
 
       <InsadongHeader title="검색" onHome={goHome} />
@@ -234,7 +222,7 @@ export function InsadongSearch({ controller }: InsadongSearchProps): JSX.Element
         onKey={applyKey}
         onClose={() => setFocused(false)}
         lang={lang}
-        top={BODY_TOP + (lowReach ? MODE_BAR_PX : STANDING_SHIFT) + SEARCH_BAR_HEIGHT}
+        top={BODY_TOP + (lowReach ? MODE_BAR_HEIGHT : STANDING_SHIFT) + SEARCH_BAR_HEIGHT}
       />
     </div>
   );
