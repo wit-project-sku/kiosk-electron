@@ -617,3 +617,16 @@
 /* 롯데 draws ONE main tab (415…1745); the 제주 .tabsLow above re-sizes the row for its two, so
    ♿ keeps the 롯데 row's own box and only takes the top. */
 .tabsLowSingle { left: 415px; width: 1330px; }
+
+/* B-02 이벤트 상세 (9970:57960) — the shared EventDetailScreen in place of the list. Its root is a
+   transparent full-artboard layer: only its card and map take taps. */
+.detailHost,
+.detailHost > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* ♿: the list drops 1088 → 1557; the shared detail draws at standing y, so the host rides it. */
+.detailHostLow {
+  transform: translateY(469px);
+}
