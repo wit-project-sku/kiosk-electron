@@ -387,13 +387,12 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
       </button>
 
       {/* The frames' bottom-right ▲▼ pair (6212:55250 / 6212:55201) used to be
-          drawn here as a second scroll control (JejuScrollHint). Removed
+          drawn here as a second scroll control. Removed
           2026-09-03 by request: these three screens ALSO carry the right-hand
           ▲▼ circles above, at the visitor's own eye level, and two controls
           doing exactly the same thing in two corners is one too many. The
           corner triangles are the further away and the smaller of the pair, so
-          they are the ones that go. JejuScrollHint itself stays — 렌트카 still
-          renders it. */}
+          they are the ones that go. */}
     </JejuPageFrame>
   );
 }

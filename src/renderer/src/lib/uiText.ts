@@ -33,8 +33,7 @@ const UI_TEXT = {
   // ── 고궁안내 detail labels ─────────────────────────────────────────────
   // Palace_History / _Attraction / _OpeningTime / _Fee were Localization_Insa rows
   // until the sheet was restructured (2026-09-30) and were dropped without a
-  // replacement. PalaceDetailCard still asks the sheet first, so an operator who
-  // restores the rows wins; these stop t() printing the bare key in the meantime.
+  // replacement. The card that drew them left with the old 고궁안내 상세 (2026-12-17).
   palaceHistory: {
     ko: '역사', en: 'History', ja: '歴史', zh: '历史',
     vi: 'Lịch sử', th: 'ประวัติ', ru: 'История', id: 'Sejarah',
