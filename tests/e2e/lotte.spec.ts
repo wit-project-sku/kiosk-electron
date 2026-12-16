@@ -45,8 +45,9 @@ const home = async (main: Page): Promise<void> => {
 
 test('home draws the 화면정의서 rows and each destination opens', async () => {
   // Walks every destination: on the Windows CI runner each click takes ~8 s (2026-11-30 trace),
-  // which outruns the default 90 s.
-  test.slow();
+  // and on a slow runner 16–20 s (2026-12-16 trace, the walk reached 스마트 헬스케어 at 268 s),
+  // which outruns both the default 90 s and test.slow()'s 270 s.
+  test.setTimeout(480_000);
   const kiosk = await launchKiosk({ site: 'W012', apiBase: api.url });
   try {
     const { main } = kiosk;
