@@ -617,6 +617,49 @@
   line-height: 101.4px;
 }
 
+/* 261215 수정 — the '공식홈 보기' QR card (9882:12527): red #E30413, 232 × 291, its white 200 box and
+   the caption under it. Top 1114, 270 in from the right on every building (9882:12606). */
+.introQr {
+  position: absolute;
+  top: 1114px;
+  right: 164px;
+  z-index: 2;
+  width: 232px;
+  height: 291px;
+  box-sizing: border-box;
+  padding-top: 19px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 22px;
+  background: #E30413;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+.introQrCode {
+  width: 200px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 17px;
+  background: #fff;
+}
+.introQrCode > svg {
+  width: 160px;
+  height: 160px;
+}
+.introQrLabel {
+  /* A box the card's width less its margins, so useFitText sees an overflow. */
+  width: 212px;
+  margin-top: 10px;
+  text-align: center;
+  white-space: nowrap;
+  color: #fff;
+  font-size: calc(40px * var(--fit, 1));
+  font-weight: 500;
+  line-height: 48px;
+}
+
 .featurePhoto {
   position: absolute;
   object-fit: cover;

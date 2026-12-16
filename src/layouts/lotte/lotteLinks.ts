@@ -1,4 +1,5 @@
 import type { KioskId } from '@shared/types/kiosk';
+import type { BuildingCode } from './lotteBuildingDetailData';
 import { AI_COURSE_SAVE_ORIGIN } from '@renderer/lib/aiCourseSave';
 import { kioskNumOf, LOTTE_KIOSK_NUMS } from './lotteSample';
 
@@ -49,3 +50,21 @@ export const storySubmitLink = (kioskId: KioskId): string | null => witsPage(kio
 
 export const withQuery = (base: string | null, key: string, value: string): string | null =>
   base ? `${base}${base.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(value)}` : null;
+
+/**
+ * 건물 소개 page — the '공식홈 보기' QR (261215 수정, WIT-WITH 9882:12529 · 9882:12606): each
+ * building's own official page, checked 2026-12-16.
+ *  - 백화점: lotteshopping.com's branch page (cstrCd 0002 잠실 · 0004 청량리 · 0028 건대스타시티).
+ *  - 롯데월드몰: lwt.co.kr ("롯데월드타워 • 몰"). 롯데월드타워's 소개 page is 서울스카이 → its own site.
+ *  - 롯데월드: adventure.lotteworld.com.
+ *  - 롯데시네마 홍대입구: lottecinema.co.kr cinema 1005 (its cinema list API).
+ */
+export const BUILDING_HOMEPAGE: Record<BuildingCode, string | null> = {
+  Dept: 'https://www.lotteshopping.com/store/main?cstrCd=0002',
+  Mall: 'https://www.lwt.co.kr/',
+  World: 'https://adventure.lotteworld.com/',
+  Tower: 'https://seoulsky.lotteworld.com/',
+  Cheongnyangni: 'https://www.lotteshopping.com/store/main?cstrCd=0004',
+  StarCity: 'https://www.lotteshopping.com/store/main?cstrCd=0028',
+  Hongdae: 'https://www.lottecinema.co.kr/NLCHS/Cinema/Detail?divisionCode=1&detailDivisionCode=1&cinemaID=1005',
+};
