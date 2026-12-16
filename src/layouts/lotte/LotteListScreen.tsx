@@ -14,7 +14,7 @@ import { useLanguageStore } from '@renderer/store/languageStore';
 import { useShopStore } from '@renderer/store/shopStore';
 import { leadingChosung, type Chosung } from '@renderer/lib/chosung';
 import { shopName, shopSecondCategory, shopsForBase } from '@renderer/lib/shops';
-import { LotteChosungRow } from './LotteChosungRow';
+import { ChosungRow } from '@layouts/components/ChosungRow';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteShopRow } from './LotteShopRow';
 import { useLotteNav } from './lotteNav';
@@ -150,7 +150,7 @@ export function LotteListScreen({
             </button>
           ))}
         </div>
-        {showChosung && <LotteChosungRow value={jamo} onChange={setJamo} />}
+        {showChosung && <ChosungRow value={jamo} onChange={setJamo} />}
         <div className={c.listWrap}>
           {visible.length > 0 ? (
             <div className={c.list1col} ref={scrollRef}>

@@ -11,8 +11,8 @@ import { OsanPageBg } from './OsanPageBg';
 import { osanAiTitle } from './OsanAiCourse';
 import { useEffect, useRef } from 'react';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
-import { JejuCourseSpotCard } from '@layouts/jeju/JejuCourseSpotCard';
-import { JejuAirportDirections } from '@layouts/jeju/JejuAirportDirections';
+import { CourseSpotCard } from '@layouts/components/CourseSpotCard';
+import { AirportDirections } from '@layouts/components/AirportDirections';
 import styles from './OsanAiDetail.module.css';
 
 /** The directions block's "…에서 n km" origin — the course starts at this kiosk. */
@@ -39,7 +39,7 @@ interface OsanAiDetailProps {
  *
  * Like 제주's course detail (JejuDetail), a stop that has a next stop on the
  * route draws it under the place: a down chevron, then the 다음 장소 card with
- * its 체류시간 — 제주's JejuCourseSpotCard in 오산's navy. Tapping it shows that
+ * its 체류시간 — 제주's CourseSpotCard in 오산's navy. Tapping it shows that
  * stop here (the store item is swapped; 뒤로 still returns to the course).
  */
 export function OsanAiDetail({ controller }: OsanAiDetailProps): JSX.Element {
@@ -86,7 +86,7 @@ export function OsanAiDetail({ controller }: OsanAiDetailProps): JSX.Element {
   const directions =
     item && route && typeof route.distanceKm === 'number' && Number.isFinite(route.distanceKm) ? (
       <div style={{ ['--dir-card-tint' as string]: 'var(--kiosk-secondary)' }}>
-        <JejuAirportDirections route={route} destination={item.name} lang={lang} origin={FROM_MARKET} />
+        <AirportDirections route={route} destination={item.name} lang={lang} origin={FROM_MARKET} />
       </div>
     ) : null;
 
@@ -110,7 +110,7 @@ export function OsanAiDetail({ controller }: OsanAiDetailProps): JSX.Element {
             {next && osanIconUrl('course-next-chevron') && (
               <img src={osanIconUrl('course-next-chevron')} alt="" className={styles.nextChevron} draggable={false} />
             )}
-            {next && <JejuCourseSpotCard
+            {next && <CourseSpotCard
               width={1793}
               photo={next.item.photos[0] ?? osanIconUrl('noimage') ?? ''}
               name={next.item.name}

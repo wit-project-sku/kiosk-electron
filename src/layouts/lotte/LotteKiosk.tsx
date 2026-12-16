@@ -13,7 +13,7 @@ import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { useShopStore } from '@renderer/store/shopStore';
 import { WEB_EMBED_URLS } from '@shared/constants/webEmbeds';
 import { KioskArtboard } from '../components/KioskScreenImage';
-import { useJejuKeypad } from '../jeju/keypad/useJejuKeypad';
+import { useJejuKeypad } from '@layouts/components/keypad/useJejuKeypad';
 import { useJejuVoice } from '@layouts/components/voice/useJejuVoice';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { LotteFillme } from './LotteFillme';

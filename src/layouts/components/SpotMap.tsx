@@ -31,7 +31,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { pick, type Lang } from '@renderer/lib/i18n';
-import styles from './JejuSpotMap.module.css';
+import styles from './SpotMap.module.css';
 
 /**
  * Default drawn size — Figma 6876:62701, the map filling the 관광명소 grid
@@ -361,7 +361,7 @@ interface Props {
   fallbackZoom?: number;
 }
 
-export function JejuSpotMap({
+export function SpotMap({
   spots,
   width = MAP_W,
   height = MAP_H,

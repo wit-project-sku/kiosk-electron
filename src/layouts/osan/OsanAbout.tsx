@@ -29,13 +29,15 @@ import { getKioskLocation } from '@shared/config/kioskLocations';
 import { toLocalizedLang, type LocalizedLang } from '@shared/config/languages';
 import type { Shop } from '@shared/types/shop';
 import { useFitText } from '@layouts/components/fitText';
-import { JejuSpotMap, type MapSpot } from '@layouts/jeju/JejuSpotMap';
+import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
 import { OsanHeader } from './OsanHeader';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanPageBg } from './OsanPageBg';
 import { OsanSpotDetailCard, type SpotDetailData } from './OsanSpotDetailCard';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import styles from './OsanAbout.module.css';
+import { leadingChosung } from '@renderer/lib/chosung';
+import { spotCoords } from '@layouts/components/spotCoords';
 
 interface OsanAboutProps {
   controller: KioskController;
@@ -44,31 +46,14 @@ interface OsanAboutProps {
 type AboutTab = 'attraction' | 'history' | 'culture';
 
 const INITIALS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
-const CHOSEONG = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-const PLAIN: Record<string, string> = { ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ' };
 /** One row of cards — card 730 + the 60 gap under it (7862:44837 − 44794). */
 const SCROLL_STEP = 790;
 /** Cards drawn up front, and added per step as the visitor nears the end of the grid. */
 const PAGE_SIZE = 24;
 
-function shopInitial(name: string): string {
-  const code = name.trim().charCodeAt(0) - 0xac00;
-  if (code < 0 || code > 11171) return '';
-  const c = CHOSEONG[Math.floor(code / 588)]!;
-  return PLAIN[c] ?? c;
-}
-
 /** A place's pin position, or null when the row cannot be placed (see InsadongAbout). */
 /** The shop-catalogue base 오색's sights are entered under (`정이 관광명소`). */
 const SIGHT_BASE = /관광명소$/;
-
-const spotCoords = (s: Shop): { lat: number; lng: number } | null => {
-  const { latitude, longitude } = s as Shop & { latitude?: unknown; longitude?: unknown };
-  if (typeof latitude !== 'number' || typeof longitude !== 'number') return null;
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
-  if (latitude === 0 && longitude === 0) return null;
-  return { lat: latitude, lng: longitude };
-};
 
 type L8 = Record<LocalizedLang, string>;
 const L = (
@@ -505,7 +490,7 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
     return [...mine.filter(hasPhoto), ...mine.filter((s) => !hasPhoto(s))];
   }, [attractions, shops, kioskNum]);
   const visible = useMemo(
-    () => places.filter((s) => !initial || shopInitial(shopName(s, 'ko')) === initial),
+    () => places.filter((s) => !initial || leadingChosung(shopName(s, 'ko')) === initial),
     [places, initial],
   );
 
@@ -678,7 +663,7 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
           data={detail}
           className={styles.detailEmbed}
           map={
-            <JejuSpotMap
+            <SpotMap
               className={styles.detailMap}
               spots={
                 detailAt && spot
@@ -697,7 +682,7 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
         <div ref={listRef} className={`${styles.body} ${tab === 'attraction' ? '' : styles.storyBody}`}>
           {tab === 'attraction' && (
             <>
-              <JejuSpotMap
+              <SpotMap
                 className={styles.map}
                 spots={mapSpots}
                 width={1812}

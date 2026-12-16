@@ -17,7 +17,7 @@
  *     under them to 1134, now starting at x310 — the card column — and clipped
  *     at its 1678 width like the frame's own row;
  *   · stops the visitor did not pick are drawn as the compact 289px "추천 코스"
- *     card instead of the full 515px plate (see JejuCourseSpotCard's compact
+ *     card instead of the full 515px plate (see CourseSpotCard's compact
  *     variant, and `isPicked` in the component);
  *   · the summary bar reads 총 소요시간 · 이동거리 · 방문 인원/ 일정 · 이동수단 —
  *     난이도 left the bar (it stays on every card), 방문 인원/일정 came in.
@@ -425,7 +425,7 @@
 }
 
 /* The spot card itself (the white plate) lives in
-   JejuCourseSpotCard.module.css — the 2026-08-26 pass put the same card under
+   CourseSpotCard.module.css — the 2026-08-26 pass put the same card under
    the spot detail too, and the `slim` variant there is this list's 1588×416
    plate. Only the list geometry above is still here. */
 /* ── Start-point plate, type and plate treatment (7334:9874) ──

@@ -14,7 +14,7 @@ import {
 } from '@renderer/lib/shops';
 import type { ShopRoute, ShopTransitLeg } from '@shared/types/shop';
 import type { ReactNode } from 'react';
-import styles from './JejuAirportDirections.module.css';
+import styles from './AirportDirections.module.css';
 
 const T = {
   fromAirport: {
@@ -207,7 +207,7 @@ function buildTimeline(route: ShopRoute, destination: string, lang: Lang): Timel
   return nodes;
 }
 
-export function JejuAirportDirections({
+export function AirportDirections({
   route,
   destination,
   lang,

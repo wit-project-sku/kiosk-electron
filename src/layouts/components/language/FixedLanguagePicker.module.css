@@ -1,8 +1,8 @@
 /*
  * 제주공항 언어선택 — Figma node 6212:50714 (제주>언어선택), 2026-08 redesign.
  *
- * These cards carry NO border, unlike every other 제주 card/pill (JejuPill,
- * JejuTabRow, JejuShopCard… all 5px #e8e8e8 + orange when active). The redesign
+ * These cards carry NO border, unlike every other 제주 card/pill (pill,
+ * TabRow, ShopCard… all 5px #e8e8e8 + orange when active). The redesign
  * distinguishes them by fill alone — white vs #ffeac7 ([제주] main 02) — with the
  * drop shadow as the only edge on the selected one. Don't "fix" the missing
  * border back in for consistency; the design is deliberately flat here.

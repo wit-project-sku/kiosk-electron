@@ -69,7 +69,7 @@ export function GameShell({
     <div className={lowOsan ? `${styles.root} ${styles.rootLowOsan}` : styles.root}>
       {pageBg && <img className={styles.bg} src={pageBg} alt="" draggable={false} />}
 
-      {/* `subtitleHidden` matches steps ① and ② of the AR flow (JejuHanbokSelect):
+      {/* `subtitleHidden` matches steps ① and ② of the AR flow (RichHanbokSelect):
           the 한복체험 header reads title-only by operator request. Without it
           JejuHeader resolves a generic 제주 description from the sheet and the
           game screens would carry a line about travel information over a game. */}

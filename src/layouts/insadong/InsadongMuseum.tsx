@@ -21,6 +21,7 @@ import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import list from './InsadongListScreen.module.css';
 import styles from './InsadongMuseum.module.css';
+import { leadingChosung } from '@renderer/lib/chosung';
 
 const BASE_CATEGORY = '인사동 미술관';
 /** Sheet key id. The header resolves it to MainButton_ToGallery ("인사동 미술관"). */
@@ -30,16 +31,7 @@ const HEADER_TITLE = '인사 미술관';
 const CATEGORY_IDS = ['고미술', '화랑', '표구', '전시관', '역사유적지', '기타'] as const;
 
 const INITIALS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'] as const;
-const CHOSEONG = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
-const CHOSEONG_FOLD: Record<string, string> = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
 const SCROLL_STEP = 450;
-
-function shopInitial(name: string): string {
-  const code = name.trim().charCodeAt(0);
-  if (code < 0xac00 || code > 0xd7a3) return '';
-  const cho = CHOSEONG[Math.floor((code - 0xac00) / 588)] ?? '';
-  return CHOSEONG_FOLD[cho] ?? cho;
-}
 
 /** Shop rows are numbered ("1-고미술") and sometimes longer than the tab
  *  ("표구·액자"). Fold those onto the frame's tab; anything else stays its own tab. */
@@ -80,7 +72,6 @@ export function InsadongMuseum({ controller }: InsadongMuseumProps): JSX.Element
     if (!showInitials && initial !== '') setInitial('');
   }, [showInitials, initial]);
 
-
   const baseShops = useMemo(() => shopsForBase(shops, BASE_CATEGORY), [shops]);
 
   const catLabels = useMemo(() => {
@@ -104,7 +95,7 @@ export function InsadongMuseum({ controller }: InsadongMuseumProps): JSX.Element
   const visible = useMemo(() => {
     const filtered = baseShops.filter((s) => {
       if (tabIdOf(s.secondCategoryKr ?? '') !== active) return false;
-      if (initial && shopInitial(s.shopNameKr ?? '') !== initial) return false;
+      if (initial && leadingChosung(s.shopNameKr ?? '') !== initial) return false;
       return true;
     });
     return [...filtered].sort(

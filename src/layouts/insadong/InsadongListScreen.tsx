@@ -20,6 +20,7 @@ import { useFitText } from '@layouts/components/fitText';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongListScreen.module.css';
+import { leadingChosung } from '@renderer/lib/chosung';
 
 interface InsadongListScreenProps {
   /** Header title (Korean id; localized by the header). */
@@ -30,16 +31,7 @@ interface InsadongListScreenProps {
 /** Korean initial-consonant index (Figma 7525:77716). Doubled initials fold
  *  onto the single letter the row actually draws (ㄲ→ㄱ, ㄸ→ㄷ, …). */
 const INITIALS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'] as const;
-const CHOSEONG = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
-const CHOSEONG_FOLD: Record<string, string> = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
 const SCROLL_STEP = 450;
-
-function shopInitial(name: string): string {
-  const code = name.trim().charCodeAt(0);
-  if (code < 0xac00 || code > 0xd7a3) return '';
-  const cho = CHOSEONG[Math.floor((code - 0xac00) / 588)] ?? '';
-  return CHOSEONG_FOLD[cho] ?? cho;
-}
 
 /**
  * Reusable list screen (category pills + result cards) for 뭐먹지 / 뭐사지 / 숙박.
@@ -94,7 +86,7 @@ export function InsadongListScreen({ title, controller }: InsadongListScreenProp
   const visible = useMemo(() => {
     const filtered = baseShops.filter((s) => {
       if (s.secondCategoryKr !== activeKr) return false;
-      if (initial && shopInitial(s.shopNameKr ?? '') !== initial) return false;
+      if (initial && leadingChosung(s.shopNameKr ?? '') !== initial) return false;
       return true;
     });
     // Show in random order, but float shops that HAVE photos to the top.

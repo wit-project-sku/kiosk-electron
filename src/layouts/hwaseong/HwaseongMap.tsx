@@ -6,7 +6,7 @@ import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongBanner } from './HwaseongBanner';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
-import { ZoomableImage } from '../insadong/ZoomableImage';
+import { ZoomableImage } from '@layouts/components/ZoomableImage';
 import styles from './HwaseongMap.module.css';
 
 interface Props {

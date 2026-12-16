@@ -90,7 +90,7 @@ export class ARImageTransport implements AITransport {
    * UI at all. We therefore ALWAYS send the field explicitly.
    *
    * `false` is the default because 제주 deliberately pre-selects no background
-   * (JejuHanbokSelect: "a pre-selected card would silently decide it"), so
+   * (RichHanbokSelect: "a pre-selected card would silently decide it"), so
    * "no choice made" is a normal, common state — not an edge case.
    *
    * `backgroundId` doubles as `background_to_use`: the witteria CMS assigns the

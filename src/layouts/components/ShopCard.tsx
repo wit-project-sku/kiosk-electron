@@ -22,7 +22,7 @@ import {
 } from '@renderer/lib/shops';
 import { highlightMatch } from '@renderer/lib/highlightMatch';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
-import styles from './JejuShopCard.module.css';
+import styles from './ShopCard.module.css';
 
 /** Thumbnails per card — the Figma draws a fixed 2×2 grid. */
 const THUMBS = 4;
@@ -86,7 +86,7 @@ function rowPhotos(shop: Shop): string[] {
   return ['', jejuIconUrl('noimage') ?? ''];
 }
 
-export function JejuShopCard({
+export function ShopCard({
   shop,
   lang,
   query = '',

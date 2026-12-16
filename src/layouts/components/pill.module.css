@@ -40,11 +40,11 @@
 
    NOTE this is the OLD picked treatment, and 6393:59030 still draws it that way
    for this component (I6393:59050;4164:90304). The four list frames draw the
-   SAME component picked as a solid #DA291C plate with white type, which is what
+   SAME component picked as a solid #FF7F0F plate with white type, which is what
    JejuListScreen does. Flagged rather than unified — see the summary. */
 .pillActive {
-  border: 5px solid var(--kiosk-primary, #DA291C);
+  border: 5px solid var(--kiosk-primary);
   background: #ffeac7;
   font-weight: 700;
-  color: var(--kiosk-primary, #DA291C);
+  color: var(--kiosk-primary);
 }

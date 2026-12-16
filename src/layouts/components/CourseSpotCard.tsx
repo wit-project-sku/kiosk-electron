@@ -12,7 +12,7 @@
  */
 import type { CSSProperties } from 'react';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
-import styles from './JejuCourseSpotCard.module.css';
+import styles from './CourseSpotCard.module.css';
 
 interface Props {
   /** Already resolved by the caller, placeholder included — an empty string
@@ -109,7 +109,7 @@ function ToggleChip({
   );
 }
 
-export function JejuCourseSpotCard({
+export function CourseSpotCard({
   photo,
   name,
   category,

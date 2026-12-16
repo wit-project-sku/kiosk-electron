@@ -40,10 +40,10 @@ import {
   shopSecondCategory,
   shopsForBase,
 } from '@renderer/lib/shops';
-import { JejuChosungRow } from './JejuChosungRow';
+import { ChosungRow } from '@layouts/components/ChosungRow';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuShopCard } from './JejuShopCard';
+import { ShopCard } from '@layouts/components/ShopCard';
 import styles from './JejuListScreen.module.css';
 import { belowModeBar } from './lowReach';
 
@@ -258,7 +258,7 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
     visible.length > 0 ? (
       <div className={styles.list} data-voice-list>
         {visible.map((shop) => (
-          <JejuShopCard
+          <ShopCard
             key={shop.id}
             shop={shop}
             lang={lang}
@@ -301,7 +301,7 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
       </div>
 
       {showChosung && (
-        <JejuChosungRow
+        <ChosungRow
           className={styles.chosung}
           /* 14 × 120.43 = 1686, Figma's x237–1923 for the ㄱ…ㅎ run. The
              low-reach frames set the row wider — their text box is x208–1952

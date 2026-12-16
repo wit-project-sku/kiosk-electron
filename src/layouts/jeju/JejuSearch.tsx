@@ -30,7 +30,7 @@ import {
   shopSecondCategory,
 } from '@renderer/lib/shops';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuShopCard } from './JejuShopCard';
+import { ShopCard } from '@layouts/components/ShopCard';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { HangulComposer } from '@layouts/components/keyboard/hangul';
@@ -186,7 +186,7 @@ export function JejuSearch({ controller }: Props): JSX.Element {
         {results.length > 0 ? (
           <div className={styles.list}>
             {results.map((shop) => (
-              <JejuShopCard
+              <ShopCard
                 key={shop.id}
                 shop={shop}
                 lang={lang}

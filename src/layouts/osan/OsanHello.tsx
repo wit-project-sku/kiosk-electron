@@ -36,6 +36,7 @@ import { OsanHeader } from './OsanHeader';
 import { OsanLeftNav } from './OsanLeftNav';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import styles from './OsanHello.module.css';
+import { hashPill } from '@layouts/components/hashPill';
 
 type L8 = Partial<Record<Lang, string>>;
 type TabId = 'profile' | 'hobbies' | 'health';
@@ -267,11 +268,6 @@ const st = (key: string, lang: Lang, fallback?: L8): string =>
   sheetText(key, lang, fallback).replace(/\\n(\r?\n)?/g, '\n');
 const fromSheet = (key: string, lang: Lang, ko: string): string => st(key, lang, ko ? { ko } : undefined);
 const labelText = (id: LabelId, lang: Lang): string => st(LABEL_KEY[id], lang, LABEL[id]);
-
-function hashPill(raw: string): string {
-  const bare = raw.replace(/^#+/, '').trim();
-  return bare ? `#${bare}` : '';
-}
 
 /** Hashtag pills + the TikTok/Instagram tiles and their codes (7853:34500).
  *  The tags are what visitors search for on TikTok/Instagram, so they are

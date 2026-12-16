@@ -39,7 +39,7 @@ import { selectIdleHeld, useIdleHold } from '@renderer/store/idleHoldStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { usePhotoStore } from '@renderer/store/photoStore';
-import { BACK_SELECTOR, FOCUS_EVENT, HOME_SELECTOR } from '../../jeju/keypad/useJejuKeypad';
+import { BACK_SELECTOR, FOCUS_EVENT, HOME_SELECTOR } from '@layouts/components/keypad/useJejuKeypad';
 import { announceKeys, currentIntro, setPhotoIntro, speakKey } from './intro';
 import { focusLine, sheetLine, toVoiceLang } from './lines';
 import { Priority, say, stop, canSpeak, listVoices, type Line } from './speech';

@@ -12,30 +12,33 @@
  * #FF7F0F plate with white Bold — checked against BOTH nodes before touching the
  * shared component, since it is the one place the two pages meet.
  */
-import styles from './JejuTabRow.module.css';
+import styles from './TabRow.module.css';
 
 interface Tab<Id extends string> {
   id: Id;
   label: string;
 }
 
-interface Props<Id extends string> {
+export interface TabRowProps<Id extends string> {
   tabs: ReadonlyArray<Tab<Id>>;
   value: Id;
   onChange: (next: Id) => void;
   /** Extra class on the row, for callers that re-place it — 여기는 제주도 moves
    *  it to the foot of the page in the low-reach layout. */
   className?: string;
+  /** Moves the row from its y700, for a page whose ♿ layout puts it elsewhere. */
+  top?: number;
 }
 
-export function JejuTabRow<Id extends string>({
+export function TabRow<Id extends string>({
   tabs,
   value,
   onChange,
   className,
-}: Props<Id>): JSX.Element {
+  top,
+}: TabRowProps<Id>): JSX.Element {
   return (
-    <div className={`${styles.tabs} ${className ?? ''}`}>
+    <div className={`${styles.tabs} ${className ?? ''}`} style={{ top }}>
       {tabs.map(({ id, label }) => (
         <button
           key={id}

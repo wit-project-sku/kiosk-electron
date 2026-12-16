@@ -102,6 +102,16 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | `ImageLightbox` | 사진 크게 보기 | 인사동 · 오색 · 화성 · 제주 · 롯데 |
 | `DonationView` | 기부 화면 | 인사동 · 오색 · 화성 · 제주 |
 | `SearchIcon` | 검색창 돋보기 | 인사동 · 오색 · 화성 · 혜화 |
+| `SpotMap` | 관광지 지도 | 인사동 · 오색 · 제주 · 롯데 |
+| `AirportDirections` | 길안내 | 오색 · 제주 (롯데는 스타일만) |
+| `CourseSpotCard` | 코스의 장소 카드 | 오색 · 제주 |
+| `ShopCard` | 매장 카드 | 제주 · 롯데 |
+| `TabRow` | 탭 줄 | 제주 · 롯데 |
+| `ChosungRow` | 초성 줄 (ㄱ ㄴ ㄷ …) | 제주 · 롯데 |
+| `PromoBanner` | 하단 배너 | 오색 · 화성 |
+| `PageBg` | 페이지 배경 그림 | 오색 · 화성 |
+| `RatingStar` | 별점의 별 하나 | 인사동 · 오색 · 화성 · 제주 |
+| `ZoomableImage` | 확대되는 그림 | 인사동 · 오색 · 화성 |
 
 ## 3. 함수
 
@@ -113,6 +123,9 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | `barrierFreeTitle` | `barrierFree.ts` | ♿ 안내줄 문구 |
 | `useFitText` | `fitText.ts` | 긴 번역문을 칸에 맞게 줄임 |
 | `useHeaderPush` | `headerPush.ts` | 헤더 설명이 여러 줄이면 본문을 아래로 밀어냄 |
+| `hashPill` | `hashPill.ts` | 해시태그를 `#` 하나로 정리 |
+| `spotCoords` | `spotCoords.ts` | 매장의 지도 좌표. 없으면 `null` |
+| `leadingChosung` | `@renderer/lib/chosung` | 이름의 첫 초성. `까페` → `ㄱ` |
 
 ## 4. 화면 키보드 (`components/keyboard`)
 
@@ -146,6 +159,10 @@ const applyKey = (action: KeyAction): void => {
 
 `useJejuVoice`는 이름과 달리 롯데도 함께 쓴다. 지점의 Kiosk 컴포넌트에서 한 번만 부른다.
 
+### 키패드 · 손 인식
+- `components/keypad` — 물리 키패드로 화면을 움직이는 기능. 제주 · 롯데가 쓴다. `useJejuKeypad`는 이름과 달리 롯데도 쓴다.
+- `components/handTracking` — 카메라에서 손을 찾는 기능. FillMe와 제주 모션 게임이 쓴다.
+
 ## 6. FillMe — AI 손톱 건강 분석 (`src/layouts/fillme`)
 
 제주 · 롯데 · 혜화가 한 벌을 같이 쓴다. 지점마다 다른 값은 `venue`로 넘긴다.
@@ -172,6 +189,12 @@ const applyKey = (action: KeyAction): void => {
 | `layouts/jeju/fillme` · `layouts/lotte/fillme` | `layouts/fillme` |
 | `insadong/barrierFree.ts`의 `barrierFreeTitle` | `layouts/components/barrierFree.ts` |
 | `layouts/components/eventSheetText.tsx` | `layouts/components/events/eventSheetText.tsx` |
+| `jeju/JejuSpotMap` · `JejuCourseSpotCard` · `JejuAirportDirections` · `JejuShopCard` | `layouts/components/`의 `SpotMap` · `CourseSpotCard` · `AirportDirections` · `ShopCard` |
+| `jeju/JejuTabRow` · `JejuChosungRow` · `lotte/LotteChosungRow` | `layouts/components/`의 `TabRow` · `ChosungRow` |
+| `jeju/JejuHanbokSelect` | `layouts/photo/RichHanbokSelect` |
+| `insadong/ZoomableImage` · `jeju/webviewCss` | `layouts/components/` |
+| `jeju/keypad` | `layouts/components/keypad` |
+| `jeju/games/motion/HandTracker` · `FrameSource` | `layouts/components/handTracking` |
 
 ## 8. 일부러 합치지 않은 것
 

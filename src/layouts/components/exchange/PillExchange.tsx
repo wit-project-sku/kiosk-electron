@@ -557,7 +557,7 @@ export function PillExchange({
                         search keyboard carries. A visitor entering an amount
                         has a number pad under their hand; making them arrow
                         across this grid instead would be absurd. See
-                        jeju/keypad/useJejuKeypad. */}
+                        components/keypad/useJejuKeypad. */}
                     {KEYS.slice(row * 3, row * 3 + 3).map((k) => (
                       <button
                         key={k}

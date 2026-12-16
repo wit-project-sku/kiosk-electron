@@ -17,8 +17,9 @@ import { useFitText } from '@layouts/components/fitText';
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
-import { InitialsRow, ListScrollControls, initialOf, useListScroll } from './HwaseongListParts';
+import { InitialsRow, ListScrollControls, useListScroll } from './HwaseongListParts';
 import styles from './HwaseongListScreen.module.css';
+import { leadingChosung } from '@renderer/lib/chosung';
 
 /** One region tab: the sheet `province.ko` values it holds, and the Korean
  *  label when it differs from the first of them (서울 → 서울시). */
@@ -54,7 +55,7 @@ export function HwaseongMarketList({ controller, title, tabs, data = NATIONWIDE_
   const visible = useMemo(() => {
     const provinces = new Set(tabs[active]?.provinces ?? []);
     return data.filter(
-      (m) => provinces.has(m.province.ko.trim()) && (!initial || initialOf(m.name.ko ?? '') === initial),
+      (m) => provinces.has(m.province.ko.trim()) && (!initial || leadingChosung(m.name.ko ?? '') === initial),
     );
   }, [data, tabs, active, initial]);
 

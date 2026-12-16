@@ -63,7 +63,7 @@
 
 /* Same 1360×170 row, same 200 gutter — only the y moves. `.tabs` is local to
    this file, so plain source order settles it (unlike JejuAbout's `.tabsLow`,
-   which had to be doubled to beat JejuTabRow's `.tabs` from another module). */
+   which had to be doubled to beat TabRow's `.tabs` from another module). */
 .tabsLow {
   top: 3467.5px;
 }

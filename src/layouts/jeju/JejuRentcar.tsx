@@ -30,7 +30,7 @@ import {
 } from '@renderer/lib/shops';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuShopCard } from './JejuShopCard';
+import { ShopCard } from '@layouts/components/ShopCard';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { HangulComposer } from '@layouts/components/keyboard/hangul';
@@ -335,7 +335,7 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
         const routeLine = cardRouteLine(shop);
         const footerLine = cardFooterLine(shop);
         return (
-          <JejuShopCard
+          <ShopCard
             key={shop.id}
             shop={shop}
             lang={lang}

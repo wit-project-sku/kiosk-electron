@@ -42,7 +42,7 @@
    #ffeac7 fill with an orange rule and an orange label. Same treatment the
    category chips and the events tabs now use. */
 .tabActive {
-  background: var(--kiosk-primary, #ff7f0f);
+  background: var(--kiosk-primary);
   font-weight: 700;
   color: #fff;
 }

@@ -115,13 +115,13 @@ import { Grid, FreeMode } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/grid';
 import 'swiper/css/free-mode';
-import { usePhotoChrome } from '../photo/photoChrome';
+import { usePhotoChrome } from './photoChrome';
 import { getKioskLocation } from '@shared/config/kioskLocations';
-import { HANBOK_INFO, PRIVACY } from '../photo/photoTexts';
+import { HANBOK_INFO, PRIVACY } from './photoTexts';
 import hanbokInfo from '@renderer/assets/photos/insadong/hanbok/hanbok-info.png';
 import { t, sheetText, tExact } from '@renderer/lib/loc';
-import type { CaptureMode } from '../photo/HanbokSelect';
-import { SwipeNav, useSwipeNav } from '../photo/SwipeNav';
+import type { CaptureMode } from './HanbokSelect';
+import { SwipeNav, useSwipeNav } from './SwipeNav';
 import { useOutfitStore } from '@renderer/store/outfitStore';
 import type { PickerOutfit } from '@renderer/store/outfitStore';
 import type { OutfitSubCategory } from '@shared/types/outfit';
@@ -139,14 +139,14 @@ import {
 import { cameraIconUrl } from '@renderer/assets/icons/insadong/camera';
 import { pick, useLang, type Lang } from '@renderer/lib/i18n';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { modeBarVars } from './lowReach';
+import { modeBarVars } from '@layouts/jeju/lowReach';
 import { useKioskStore } from '@renderer/store/kioskStore';
-import { jejuMascot, type JejuMascot } from './jejuMascot';
-import { JejuBgMotion } from './JejuBgMotion';
+import { jejuMascot, type JejuMascot } from '@layouts/jeju/jejuMascot';
+import { JejuBgMotion } from '@layouts/jeju/JejuBgMotion';
 /* The privacy modal and the camera-direction popup are identical on every
    layout, so their styles are reused from the shared step rather than copied. */
-import shared from '../photo/HanbokSelect.module.css';
-import styles from './JejuHanbokSelect.module.css';
+import shared from './HanbokSelect.module.css';
+import styles from './RichHanbokSelect.module.css';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 import { ModeBar } from '@layouts/components/ModeBar';
@@ -433,7 +433,7 @@ const PRIVACY_LINK = {
   id: '[Kebijakan Privasi]',
 };
 
-export function JejuHanbokSelect({
+export function RichHanbokSelect({
   onCapture,
   onHome,
   countdownActive = false,

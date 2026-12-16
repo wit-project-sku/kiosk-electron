@@ -13,7 +13,7 @@
 }
 
 .jamo {
-  width: var(--jeju-jamo-cell, 129px);
+  width: var(--jamo-cell, 129px);
   height: 82px;
   padding: 0;
   border: none;
@@ -39,5 +39,5 @@
   font-style: normal;
   font-weight: 900;
   line-height: normal;
-  color: var(--kiosk-primary, #ff7f0f);
+  color: var(--kiosk-primary);
 }

@@ -14,7 +14,7 @@
  *
  * The phone resolves every shopId against GET /api/shops/{id} for the name,
  * category, address, description, hours, coordinates and photo — exactly the
- * fields JejuCourseSpotCard draws from `stop.shop`. NO KOREAN TEXT GOES IN THE QR.
+ * fields CourseSpotCard draws from `stop.shop`. NO KOREAN TEXT GOES IN THE QR.
  *
  * ── Why the RESULT travels, not the request ──────────────────────────
  * `POST /api/jeju/courses/recommend` is rule-based and deterministic, so it is

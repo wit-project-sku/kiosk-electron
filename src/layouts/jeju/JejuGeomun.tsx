@@ -3,7 +3,7 @@
  * The page behind W011's 거문오름 예약 home tile (2026-09 redesign, home
  * 6792:126444).
  *
- * Three tabs on the shared JejuTabRow (the frames draw exactly its 580×170
+ * Three tabs on the shared TabRow (the frames draw exactly its 580×170
  * pills): 탐방 예약 · 거문오름 소개 · 탐방 안내. Only the last two have frames;
  * 탐방 예약 shows the 준비중 hold until its state lands — presumably the
  * reservation flow or a QR to the booking site — and the page therefore OPENS on
@@ -35,7 +35,7 @@ import { pick, type Lang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
 import { trackEvent } from '@renderer/lib/analytics';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuTabRow } from './JejuTabRow';
+import { TabRow } from '@layouts/components/TabRow';
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
 import styles from './JejuGeomun.module.css';
 
@@ -344,7 +344,7 @@ export function JejuGeomun({ controller }: Props): JSX.Element {
       lowReachBarBanner
       lowReachShift={belowModeBar(LOW_REACH_BANNER_HEIGHT)}
     >
-      <JejuTabRow
+      <TabRow
         tabs={TABS.map(({ id, key, label }) => ({ id, label: sheetText(key, lang, label) }))}
         value={tab}
         onChange={select}

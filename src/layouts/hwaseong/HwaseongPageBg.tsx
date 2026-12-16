@@ -1,5 +1,5 @@
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
-import styles from './HwaseongPageBg.module.css';
+import { PageBg } from '@layouts/components/PageBg';
 
 /**
  * The one 화성휴게소 page background: the watercolour `page-bg` art at 60% over
@@ -7,10 +7,5 @@ import styles from './HwaseongPageBg.module.css';
  * same component — no page brings its own background image.
  */
 export function HwaseongPageBg(): JSX.Element {
-  const src = hwaseongIconUrl('page-bg');
-  return (
-    <div className={styles.bg} aria-hidden>
-      {src && <img className={styles.img} src={src} alt="" draggable={false} />}
-    </div>
-  );
+  return <PageBg src={hwaseongIconUrl('page-bg')} opacity={0.6} />;
 }

@@ -69,7 +69,7 @@ export function VirtualKeyboard({ onKey, lang, lightBackspace = false }: Virtual
             from the pad instead of arrowing across the keyboard ten times. An
             attribute rather than the key's label, which restyling or localizing
             could change under it. Purely a marker — no styling or behaviour hangs
-            off it, and every other layout ignores it. See jeju/keypad/useJejuKeypad. */}
+            off it, and every other layout ignores it. See components/keypad/useJejuKeypad. */}
         {NUM_ROW.map((n) => (
           <button key={n} type="button" className={styles.key} data-vk-digit={n} onClick={() => onKey({ type: 'literal', value: n })}>
             {n}

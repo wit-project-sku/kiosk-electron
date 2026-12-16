@@ -9,7 +9,7 @@
  */
 import type { CSSProperties } from 'react';
 import { CHOSUNG_INDEX, type Chosung } from '@renderer/lib/chosung';
-import styles from './JejuChosungRow.module.css';
+import styles from './ChosungRow.module.css';
 
 interface Props {
   /** Selected letter, or null for "no filter". */
@@ -27,11 +27,11 @@ interface Props {
   cellWidth?: number;
 }
 
-export function JejuChosungRow({ value, onChange, className = '', cellWidth }: Props): JSX.Element {
+export function ChosungRow({ value, onChange, className = '', cellWidth }: Props): JSX.Element {
   return (
     <div
       className={`${styles.row} ${className}`}
-      style={cellWidth ? ({ '--jeju-jamo-cell': `${cellWidth}px` } as CSSProperties) : undefined}
+      style={cellWidth ? ({ '--jamo-cell': `${cellWidth}px` } as CSSProperties) : undefined}
     >
       {CHOSUNG_INDEX.map((c) => (
         <button

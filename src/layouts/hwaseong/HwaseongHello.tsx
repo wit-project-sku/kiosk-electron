@@ -38,6 +38,7 @@ import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
 import styles from './HwaseongHello.module.css';
+import { hashPill } from '@layouts/components/hashPill';
 
 const INSTAGRAM_URL = 'https://www.instagram.com/hue_stargram?igsh=YjJqeXBtMTVwbzFr';
 
@@ -165,11 +166,6 @@ const SOCIAL_LINKS = [
 
 /** Sheet titles carry a leading "> " list marker — drop it for display. */
 const stripArrow = (s: string): string => s.replace(/^\s*>\s*/, '');
-
-function hashPill(raw: string): string {
-  const bare = raw.replace(/^#+/, '').trim();
-  return bare ? `#${bare}` : '';
-}
 
 /** Hashtag pills + the TikTok/Instagram tiles and their codes. */
 function HelloFooter({ lang, className }: { lang: Lang; className: string }): JSX.Element {

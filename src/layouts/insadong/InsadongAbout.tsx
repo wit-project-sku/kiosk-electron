@@ -33,11 +33,13 @@ import { kioskPlaceName } from '@renderer/lib/kioskName';
 import { toLocalizedLang, type LocalizedLang } from '@shared/config/languages';
 import type { Shop } from '@shared/types/shop';
 import { useFitText } from '@layouts/components/fitText';
-import { JejuSpotMap, type MapSpot } from '@layouts/jeju/JejuSpotMap';
+import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import { SpotDetailCard, type SpotDetailData } from './SpotDetailCard';
 import styles from './InsadongAbout.module.css';
+import { leadingChosung } from '@renderer/lib/chosung';
+import { spotCoords } from '@layouts/components/spotCoords';
 
 interface InsadongAboutProps {
   controller: KioskController;
@@ -47,8 +49,6 @@ interface InsadongAboutProps {
 type AboutTab = 'attraction' | 'history' | 'culture';
 
 const INITIALS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'] as const;
-const CHOSEONG = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
-const CHOSEONG_FOLD: Record<string, string> = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
 /** One row of cards — card 730 + the 60 gap under it (7567:60844 − 60801). */
 const SCROLL_STEP = 790;
 
@@ -56,34 +56,6 @@ const SCROLL_STEP = 790;
  *  else in the Insadong catalogue (galleries, and any later place category)
  *  is a sight on this page. */
 const RESERVED_BASES = new Set(['인사 뭐먹지', '인사 뭐사지', '인사동 숙박', '인사 도와줘']);
-
-/**
- * A shop's pin position, or null when the row cannot be placed.
- *
- * `latitude` / `longitude` are NOT on the `Shop` type, but the API sends them
- * (84 columns on `/api/shops`) and normalizeShop spreads the raw row, so they
- * reach the renderer untouched — the same read 제주 makes via `Partial<Attraction>`.
- *
- * ⚠ As of this writing every 인사동 row has them NULL (0 of 822 on kiosk 1),
- * while 제주 has 661 of 661 — VERIFIED against production, not inferred from the
- * type. The map is drawn either way: OpenStreetMap tiles are global, so it opens
- * on this kiosk's own coordinates and pans and zooms like 제주's. Only the PINS
- * wait on the data, and they appear with no code change once it lands.
- */
-const spotCoords = (s: Shop): { lat: number; lng: number } | null => {
-  const { latitude, longitude } = s as Shop & { latitude?: unknown; longitude?: unknown };
-  if (typeof latitude !== 'number' || typeof longitude !== 'number') return null;
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
-  if (latitude === 0 && longitude === 0) return null;
-  return { lat: latitude, lng: longitude };
-};
-
-function shopInitial(name: string): string {
-  const code = name.trim().charCodeAt(0);
-  if (code < 0xac00 || code > 0xd7a3) return '';
-  const cho = CHOSEONG[Math.floor((code - 0xac00) / 588)] ?? '';
-  return CHOSEONG_FOLD[cho] ?? cho;
-}
 
 type L8 = Record<LocalizedLang, string>;
 const L = (
@@ -554,7 +526,7 @@ export function InsadongAbout({ controller }: InsadongAboutProps): JSX.Element {
     return [...list.filter(hasPhoto), ...list.filter((s) => !hasPhoto(s))];
   }, [attractions, shops, kioskNum]);
   const visible = useMemo(
-    () => places.filter((s) => !initial || shopInitial(shopName(s, 'ko')) === initial),
+    () => places.filter((s) => !initial || leadingChosung(shopName(s, 'ko')) === initial),
     [places, initial],
   );
 
@@ -745,7 +717,7 @@ export function InsadongAbout({ controller }: InsadongAboutProps): JSX.Element {
         >
           {tab === 'attraction' && (
             <>
-              <JejuSpotMap
+              <SpotMap
                 className={styles.map}
                 spots={mapSpots}
                 width={1812}
