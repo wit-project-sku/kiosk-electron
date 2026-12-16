@@ -42,6 +42,7 @@ import { HwaseongBanner } from './HwaseongBanner';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongTrafficBoard } from './HwaseongTrafficBoard';
 import styles from './HwaseongHome.module.css';
+import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 
 type Text = Partial<Record<Lang, string>>;
 
@@ -599,14 +600,8 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
       </button>
 
       <button type="button" className={styles.restroom} onClick={() => navigate('restroom', '화장실')} aria-label="화장실">
-        {icon('home-restroom-disc') && <img src={icon('home-restroom-disc')} alt="" className={styles.actionImg} draggable={false} />}
-        <span className={`${styles.wcFigure} ${styles.wcFigureLeft}`}>
-          <img src={icon('home-restroom-figures')} alt="" draggable={false} />
-        </span>
-        <span className={`${styles.wcFigure} ${styles.wcFigureRight}`}>
-          <img src={icon('home-restroom-figures')} alt="" draggable={false} />
-        </span>
-        <img src={icon('home-restroom-dot')} alt="" className={styles.wcDot} draggable={false} />
+        {/* The kiosks' common restroom icon (WIT-WITH 9882:2374, 2026-12-15) as one picture. */}
+        <img src={restroomIcon} alt="" className={styles.actionImg} draggable={false} />
       </button>
       <span className={`${styles.actionLabel} ${styles.labelRestroom}`}>{t('MainButton_WC', lang)}</span>
 

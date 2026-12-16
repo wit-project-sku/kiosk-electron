@@ -751,7 +751,7 @@ const LOTTE_SCREEN_TO_VIDEO_KEY: Record<string, string> = {
   movie_share:       'FilmShare',
   stories:           'Story',
 
-  // 여기는 롯데 tabs: 시설 소개 · 볼거리 · 주변 명소.
+  // 여기는 롯데 tabs: 시설 소개 · 역사 · 주변 명소.
   about:             'Here#1',
   about_facility:    'Here#1',
   about_sights:      'Here#2',

@@ -13,7 +13,8 @@
  *             steps (`Here_History_Title`, `Here_History_1..6@W0xx`, each 'YYYY.MM what'), 시설 안내
  *             (`Here_Facility_Info@W0xx`, shown once the sheet has it), 이용 안내
  *             (`Here_Usage_Info@W0xx`, else the site's opening hours). The 2-볼거리 rows are not
- *             drawn: B-06 has no list, and cards there read as the 주변 명소 tab's.
+ *             drawn: B-06 has no list, and cards there read as the 주변 명소 tab's. The tab reads 역사,
+             not B-06's 볼거리 (2026-12-15).
  *   주변 명소 (B-07 8723:6598) — 3-주변 명소, else the sheet's `Here_Nearby_n_Name/Desc@W0xx` cards.
  *
  * The frames' photos are 인사동/제주 stand-ins and the specs say 사진은 자리 표시, so photos are
@@ -47,7 +48,7 @@ import { useReportScreen } from './lotteScreenReport';
 const TITLE = '여기는 롯데';
 const TABS: ReadonlyArray<{ id: AboutTab; key: string; label: string }> = [
   { id: 'facility', key: 'Here_Tab_Facility', label: '시설 소개' },
-  { id: 'sights', key: 'Here_Tab_Sights', label: '볼거리' },
+  { id: 'sights', key: 'Here_Tab_Sights', label: '역사' },
   { id: 'nearby', key: 'Here_Tab_Nearby', label: '주변 명소' },
 ];
 /*

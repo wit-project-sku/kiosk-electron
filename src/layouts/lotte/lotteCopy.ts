@@ -50,7 +50,7 @@ export const COPY = {
   // ── 롯데 이벤트 · 여기는 롯데 ──
   Event_Subtitle: L('진행 중인 행사와 혜택을 확인하세요', 'See current events and offers.', '開催中のイベントと特典をご確認ください', '查看正在进行的活动和优惠', 'Xem sự kiện và ưu đãi đang diễn ra.', 'ดูกิจกรรมและสิทธิพิเศษที่กำลังจัด', 'Текущие события и предложения.', 'Lihat acara dan promo yang sedang berlangsung.'),
   Event_DescPending: L('이벤트 소개는 등록 후 표시합니다. 지금은 화면 확인용 예시 문구입니다.', 'The event description will appear once it is registered.', 'イベント紹介は登録後に表示されます。', '活动介绍将在登记后显示。', 'Mô tả sự kiện sẽ hiển thị sau khi được đăng ký.', 'รายละเอียดกิจกรรมจะแสดงหลังลงทะเบียน', 'Описание появится после регистрации события.', 'Deskripsi acara akan tampil setelah didaftarkan.'),
-  // 볼거리 (B-06) section titles — rows the sheet does not carry yet (Here_History_Title it does).
+  // 역사 tab (B-06) section titles — rows the sheet does not carry yet (Here_History_Title it does).
   Here_About_Title: L('롯데 소개', 'About LOTTE', 'ロッテ紹介', '乐天介绍', 'Giới thiệu LOTTE', 'เกี่ยวกับล็อตเต้', 'О LOTTE', 'Tentang LOTTE'),
   Here_History_Title: L('롯데의 역사 흐름', 'Our story', 'あゆみ', '发展历程', 'Chặng đường', 'เส้นทางของเรา', 'История', 'Perjalanan kami'),
   Here_Facility_Title: L('시설 안내', 'Facility guide', '施設案内', '设施指南', 'Hướng dẫn tiện ích', 'ข้อมูลสิ่งอำนวยความสะดวก', 'Объекты', 'Panduan fasilitas'),

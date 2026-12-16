@@ -29,8 +29,8 @@ const FILLED = 3;
 export function LotteMovieShare({ controller }: { controller: KioskController }): JSX.Element {
   const check = lotteIconUrl('ico-film-check');
   const lang = useLanguageStore((st) => st.currentLanguage);
-  // FilmShare_Total is '함께 나눈 영화 {n}편': the label before the number, the unit after it.
-  const [totalLabel = '', totalUnit = ''] = lt('FilmShare_Total', lang, '지금까지 함께 나눈 영화 {n}편')
+  // FilmShare_Total is '관객들이 함께 나눈 영화 {n}편' (12-16): the label before the number, the unit after it.
+  const [totalLabel = '', totalUnit = ''] = lt('FilmShare_Total', lang, '관객들이 함께 나눈 영화 {n}편')
     .split('{n}')
     .map((part) => part.trim());
   /* 함께 나눈 영화 — GET /api/movie-share/summary, all three sites together. Hidden until it has

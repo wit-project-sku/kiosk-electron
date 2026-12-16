@@ -1,3 +1,5 @@
+import type { FrameSource } from './types';
+
 /**
  * The cheap question asked before the expensive one: did anything move?
  *
@@ -47,15 +49,14 @@ const MIN_CHANGED_CELLS = 3;
 const COAST_FRAMES = 8;
 
 export class MotionGate {
-  private readonly canvas: HTMLCanvasElement;
-  private readonly ctx: CanvasRenderingContext2D | null;
+  private readonly canvas: OffscreenCanvas;
+  private readonly ctx: OffscreenCanvasRenderingContext2D | null;
   private previous: Float32Array | null = null;
   private coasting = 0;
 
   constructor() {
-    this.canvas = document.createElement('canvas');
-    this.canvas.width = GRID_WIDTH;
-    this.canvas.height = GRID_HEIGHT;
+    // OffscreenCanvas, not a <canvas>: this runs in the detector worker.
+    this.canvas = new OffscreenCanvas(GRID_WIDTH, GRID_HEIGHT);
     // willReadFrequently keeps Chromium from promoting this to a GPU-backed
     // canvas, which would make every getImageData a stall.
     this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
@@ -72,13 +73,13 @@ export class MotionGate {
    *   canvas is unavailable for any reason, every frame is passed through, so a
    *   broken optimization can only cost performance, never counts.
    */
-  shouldDetect(video: HTMLVideoElement): boolean {
+  shouldDetect(frame: FrameSource): boolean {
     if (!this.ctx) return true;
 
     // The grid follows the frame's shape. A portrait frame (the 제주 Elgato,
     // 1080×1920) squeezed into 64×48 would make each cell 17×40 camera pixels,
     // tall enough to average a distant walker away. 48×64 keeps cells square.
-    const portrait = video.videoHeight > video.videoWidth;
+    const portrait = frame.height > frame.width;
     const gridW = portrait ? GRID_HEIGHT : GRID_WIDTH;
     const gridH = portrait ? GRID_WIDTH : GRID_HEIGHT;
     if (this.canvas.width !== gridW || this.canvas.height !== gridH) {
@@ -88,7 +89,7 @@ export class MotionGate {
     }
 
     try {
-      this.ctx.drawImage(video, 0, 0, gridW, gridH);
+      this.ctx.drawImage(frame.image, 0, 0, gridW, gridH);
     } catch {
       return true;
     }

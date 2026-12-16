@@ -48,6 +48,7 @@ import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
 import styles from './JejuHome.module.css';
 import { useVoiceIntro } from './voice/intro';
 import { VoiceToggle } from './voice/VoiceToggle';
+import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 
 const VOICE_WEATHER = ['jeju.weather'] as const;
 
@@ -1294,9 +1295,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
         onClick={() => go('restroom', '화장실')}
         aria-label="화장실"
       >
-        {jejuIconUrl('ico-restroom') && (
-          <img src={jejuIconUrl('ico-restroom')} alt="" className={styles.actionImg} draggable={false} />
-        )}
+        <img src={restroomIcon} alt="" className={styles.actionImg} draggable={false} />
       </button>
       {/* MainButton_WC is fully translated in Localization_Jeju (8/8 langs);
           this label was the one home-screen string still hardcoded Korean.
