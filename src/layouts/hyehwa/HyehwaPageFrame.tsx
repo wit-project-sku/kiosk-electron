@@ -7,7 +7,7 @@ import { getKioskTitle } from '@shared/config/kioskLocations';
 import { InsadongLeftNav } from '../insadong/InsadongLeftNav';
 import { barrierFreeTitle } from '../insadong/barrierFree';
 import type { FillmeFrameProps } from '../lotte/fillme/venue';
-import { formatDate } from './hyehwaDate';
+import { formatDate } from '@layouts/components/kioskDate';
 import styles from './HyehwaPageFrame.module.css';
 
 const HOME_ICON = hyehwaIconUrl('home-btn');

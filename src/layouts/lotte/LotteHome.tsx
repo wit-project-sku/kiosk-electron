@@ -26,10 +26,10 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useSearchStore } from '@renderer/store/searchStore';
 import { useWeatherStore } from '@renderer/store/weatherStore';
 import { useFitText } from '@layouts/components/fitText';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { searchIconProps } from '../insadong/keyboard/searchIcon';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
 import { LotteCinemaBoard } from './LotteCinemaBoard';
 import { LotteVoiceButton } from './LotteVoiceButton';
 import { LotteWeatherPanel } from './LotteWeatherPanel';
@@ -39,28 +39,15 @@ import { useFloorGuideUi } from './lotteFloorGuideData';
 import { lt } from './lotteText';
 import { parseNotice } from './lotteNotice';
 import { lotteSite } from './lotteSample';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { formatDateTime } from '@layouts/components/kioskDate';
+import { langCode } from '@layouts/components/langCode';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { BARRIER_FREE, modeBarVars } from './lowReach';
 import styles from './LotteHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 
 type Copy = { ko: string; en: string; ja: string; zh: string };
-
-const LANG_CODE: Record<string, string> = {
-  ko: 'KR',
-  en: 'EN',
-  ja: 'JP',
-  zh: 'CN',
-  vi: 'VN',
-  th: 'TH',
-  ru: 'RU',
-  id: 'ID',
-};
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const pad = (n: number): string => String(n).padStart(2, '0');
-const formatDateTime = (d: Date): string =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}(${DAY_NAMES[d.getDay()]})  ㅣ  ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 const SEARCH_PLACEHOLDER: Copy = {
   ko: '롯데에 대해 검색해보세요!',
@@ -260,26 +247,14 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   const [searching, setSearching] = useState(false);
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter':
-        setStoreQuery(c.value.trim());
-        setSearching(false);
-        controller.navigate('search', '검색');
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
-    setQuery(c.value);
+    setStoreQuery(c.value.trim());
+    setSearching(false);
+    controller.navigate('search', '검색');
   };
 
   const go = (screen: KioskScreenId, label: string): void => controller.navigate(screen, label);
@@ -445,7 +420,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           onClick={() => go('language', '언어선택')}
           aria-label="언어선택"
         >
-          {LANG_CODE[lang] ?? 'KR'}
+          {langCode(lang)}
         </button>
       </div>
 

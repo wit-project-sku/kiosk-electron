@@ -41,13 +41,16 @@ import { JejuWeatherPanel } from './JejuWeatherPanel';
 import { modeBarVars } from './lowReach';
 import { JEJU_QURANG_LABEL, TAMNAO_LABEL, trimJoinDot } from './jejuEmbedLabels';
 import { useFitText } from '@layouts/components/fitText';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { searchIconProps } from '../insadong/keyboard/searchIcon';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
 import styles from './JejuHome.module.css';
-import { useVoiceIntro } from './voice/intro';
-import { VoiceToggle } from './voice/VoiceToggle';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
+import { formatDateTime } from '@layouts/components/kioskDate';
+import { langCode } from '@layouts/components/langCode';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 
 const VOICE_WEATHER = ['jeju.weather'] as const;
@@ -60,11 +63,6 @@ interface Props {
    *  stage builds (KioskSwitcher). */
   onPlaneTap?: (e: PointerEvent<HTMLElement>) => void;
 }
-
-/** Search-bar language button → the current language's display code. */
-const LANG_CODE: Record<string, string> = {
-  ko: 'KR', en: 'EN', ja: 'JP', zh: 'CN', vi: 'VN', th: 'TH', ru: 'RU', id: 'ID',
-};
 
 /**
  * Notice + search placeholder now come from Localization_Jeju (`NoticeContent`,
@@ -371,17 +369,6 @@ function parseNotice(text: string): Run[] {
 }
 
 // ── Date / time ────────────────────────────────────────────────────────
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-/** `2025-09-13(Mon)  ㅣ  06:00` — the exact format in the Figma top bar. */
-function formatDateTime(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${y}-${m}-${day}(${DAY_NAMES[d.getDay()]})  ㅣ  ${hh}:${mm}`;
-}
 
 // ── Tiles ──────────────────────────────────────────────────────────────
 interface Tile {
@@ -846,18 +833,14 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
 
   function applyKey(action: KeyAction): void {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':      c.inputJamo(action.value);    break;
-      case 'literal':   c.inputLiteral(action.value); break;
-      case 'space':     c.inputLiteral(' ');          break;
-      case 'backspace': c.backspace();                break;
-      case 'enter':
-        setStoreQuery(c.value.trim());
-        setSearching(false);
-        controller.navigate('search', '검색');
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
-    setQuery(c.value);
+    setStoreQuery(c.value.trim());
+    setSearching(false);
+    controller.navigate('search', '검색');
   }
 
   /** Always navigate through the controller — that is what resolves the DB
@@ -1147,7 +1130,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
           onClick={() => go('language', '언어선택')}
           aria-label="언어선택"
         >
-          {LANG_CODE[lang] ?? 'KR'}
+          {langCode(lang)}
         </button>
       </div>
 

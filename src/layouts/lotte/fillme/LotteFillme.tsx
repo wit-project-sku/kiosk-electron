@@ -62,7 +62,7 @@ import { FillmeResult } from './FillmeResult';
 import { Keypad } from './Keypad';
 import { PolicySheet } from './PolicySheet';
 import { IdleModal, Modal, type ModalAction } from './Modal';
-import { speakKey, useVoiceIntro } from '../../jeju/voice/intro';
+import { speakKey, useVoiceIntro } from '@layouts/components/voice/intro';
 import type { FillmeScreen, FillmeVenue } from './venue';
 import styles from './LotteFillme.module.css';
 

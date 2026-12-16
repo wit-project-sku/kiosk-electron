@@ -17,10 +17,13 @@ import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
 import { t, tExact } from '@renderer/lib/loc';
 import { barrierFreeTitle } from './barrierFree';
 import { useFitText } from '@layouts/components/fitText';
-import { FloatingKeyboard } from './keyboard/FloatingKeyboard';
-import { searchIconProps } from './keyboard/searchIcon';
-import { HangulComposer } from './keyboard/hangul';
-import type { KeyAction } from './keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { formatDateTime } from '@layouts/components/kioskDate';
+import { langCode } from '@layouts/components/langCode';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongHomeRenewal.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
@@ -216,24 +219,6 @@ const SEARCH_PLACEHOLDER: Partial<Record<Lang, string>> = {
   id: 'Cari tentang Insadong!',
 };
 
-/** Language-selector button label per language. Must match the 언어선택 picker
- *  pill codes (LANG_META in InsadongLanguage.tsx): ja → JP, zh → CN. */
-const LANG_CODE: Partial<Record<Lang, string>> = {
-  ko: 'KR', en: 'EN', ja: 'JP', vi: 'VN', zh: 'CN',
-  th: 'TH', ru: 'RU', id: 'ID',
-};
-const langCode = (lang: Lang): string => LANG_CODE[lang] ?? lang.toUpperCase();
-
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-/** `2025-09-13(Mon)  ㅣ  06:00` — Figma 7507:52073. The renewal puts the clock
- *  beside the date; the separator and its double spaces are literal. */
-function formatDateTime(d: Date): string {
-  const p2 = (n: number): string => String(n).padStart(2, '0');
-  const date = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}(${WEEKDAYS[d.getDay()]})`;
-  return `${date}  ㅣ  ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-}
-
 /** A grid tile: exported Figma squircle + label + the renewal's sub-caption. */
 function Tile({
   tile,
@@ -348,24 +333,12 @@ export function InsadongHomeRenewal({ controller }: InsadongHomeRenewalProps): J
 
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter':
-        submitSearch();
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
-    setQuery(c.value);
+    submitSearch();
   };
 
 /**

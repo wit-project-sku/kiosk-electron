@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { VOICE_JEJU } from '@renderer/data/voice-jeju.generated';
 import { VOICE_LOTTE } from '@renderer/data/voice-lotte.generated';
 import { useKioskStore } from '@renderer/store/kioskStore';
-import { screenKeys, sheetLine } from '@layouts/jeju/voice/lines';
-import { Priority } from '@layouts/jeju/voice/speech';
+import { screenKeys, sheetLine } from '@layouts/components/voice/lines';
+import { Priority } from '@layouts/components/voice/speech';
 import { LOTTE_KEY_ALIASES, LOTTE_SCREEN_INTROS } from '@layouts/lotte/lotteVoice';
 
 const initial = useKioskStore.getState();

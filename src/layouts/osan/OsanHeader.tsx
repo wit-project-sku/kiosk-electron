@@ -4,13 +4,7 @@ import { screenSubtitle, screenTitle, useLang } from '@renderer/lib/i18n';
 import styles from './OsanHeader.module.css';
 import { useFitText } from '@layouts/components/fitText';
 import { useHeaderPush } from '@layouts/components/headerPush';
-
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-function formatDate(d: Date): string {
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}(${WEEKDAYS[d.getDay()]})`;
-}
+import { formatDate } from '@layouts/components/kioskDate';
 
 interface OsanHeaderProps {
   title: string;

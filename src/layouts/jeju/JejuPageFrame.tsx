@@ -18,7 +18,7 @@ import { JejuHeader } from './JejuHeader';
 import { modeBarVars } from './lowReach';
 import { JejuBgMotion } from './JejuBgMotion';
 import styles from './JejuPageFrame.module.css';
-import { VoiceToggle } from './voice/VoiceToggle';
+import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 
 /** Fallback — sheet `BarrierFree_Title`. */
 const BARRIER_FREE: Partial<Record<Lang, string>> = {

@@ -18,7 +18,7 @@ import { LottePageFrame } from './LottePageFrame';
 import { LotteTabRow } from './LotteTabRow';
 import { lt } from './lotteText';
 import { slot, tc, type CopyKey } from './lotteCopy';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { LotteQr } from './LotteQr';
 import { LOTTE_LINKS } from './lotteLinks';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';

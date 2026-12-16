@@ -27,7 +27,7 @@ import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 const arrow = lotteIconUrl('scroll-arrow');
 import { lt } from './lotteText';
 import { tc } from './lotteCopy';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 
 /**
  * 롯데 시설안내's line. Not a route intro (lotteVoice): only 홍대입구 opens this list today, and its

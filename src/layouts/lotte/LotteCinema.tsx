@@ -17,7 +17,7 @@ import { useLanguageStore } from '@renderer/store/languageStore';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteTabRow } from './LotteTabRow';
 import { LotteCinemaAbout } from './LotteCinemaAbout';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { belowModeBar } from './lowReach';
 import { useCinemaMovies } from './lotteLive';
 import { lotteSite } from './lotteSample';

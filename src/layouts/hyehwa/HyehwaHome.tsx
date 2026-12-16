@@ -11,7 +11,7 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useWeatherStore } from '@renderer/store/weatherStore';
 import { InsadongLeftNav } from '../insadong/InsadongLeftNav';
 import { barrierFreeTitle } from '../insadong/barrierFree';
-import { formatDateTime } from './hyehwaDate';
+import { formatDateTime } from '@layouts/components/kioskDate';
 import styles from './HyehwaHome.module.css';
 
 /** The twelve grid tiles in 인사동's order. Their art is blank until the 혜화 icons are drawn. */

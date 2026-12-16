@@ -16,15 +16,7 @@ import { lotteTitle } from './lotteCopy';
 import { lotteSite } from './lotteSample';
 import { screenSubtitle, useLang, type Lang } from '@renderer/lib/i18n';
 import styles from './LotteHeader.module.css';
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-function formatDate(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}(${DAY_NAMES[d.getDay()]})`;
-}
+import { formatDate } from '@layouts/components/kioskDate';
 
 /**
  * Shown when a page has no description of its own.

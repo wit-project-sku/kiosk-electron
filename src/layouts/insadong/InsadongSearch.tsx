@@ -24,10 +24,11 @@ import { highlightMatch } from '@renderer/lib/highlightMatch';
 import { barrierFreeTitle } from './barrierFree';
 import bf from './barrierFree.module.css';
 import { InsadongHeader } from './InsadongHeader';
-import { FloatingKeyboard } from './keyboard/FloatingKeyboard';
-import { searchIconProps } from './keyboard/searchIcon';
-import { HangulComposer } from './keyboard/hangul';
-import type { KeyAction } from './keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongSearch.module.css';
 
@@ -95,29 +96,17 @@ export function InsadongSearch({ controller }: InsadongSearchProps): JSX.Element
 
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter':
-        setStoreQuery(c.value.trim());
-        setFocused(false);
-        setQuery(c.value);
-        /* 재생조건 "검색 후 엔터": Search_Enter plays while the result list is up;
-           an emptied query hands the display back to the Search clip. */
-        void window.api.kiosk.setScreen(c.value.trim() ? 'search_enter' : 'search');
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
+    setStoreQuery(c.value.trim());
+    setFocused(false);
     setQuery(c.value);
+    /* 재생조건 "검색 후 엔터": Search_Enter plays while the result list is up;
+       an emptied query hands the display back to the Search clip. */
+    void window.api.kiosk.setScreen(c.value.trim() ? 'search_enter' : 'search');
   };
 
   const openDetail = (shop: Shop): void => {

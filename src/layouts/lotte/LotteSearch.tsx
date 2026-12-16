@@ -31,10 +31,11 @@ import {
 } from '@renderer/lib/shops';
 import { LottePageFrame } from './LottePageFrame';
 import { JejuShopCard } from '../jeju/JejuShopCard';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { searchIconProps } from '../insadong/keyboard/searchIcon';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import styles from './LotteSearch.module.css';
 import { lotteShopLink } from './lotteDetailItem';
 import { belowModeBar } from './lowReach';
@@ -110,32 +111,19 @@ export function LotteSearch({ controller }: Props): JSX.Element {
 
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter': {
-        const entered = c.value.trim();
-        setStoreQuery(entered);
-        setFocused(false);
-        setQuery(c.value);
-        /* VideoSubtitle_귀이, 재생조건 "검색창 -> 검색어 입력 후 엔터":
-           Search_Enter plays while the result list is up. Clearing the query
-           hands the display back to the screen's own Search clip. */
-        void window.api.kiosk.setScreen(entered ? 'search_enter' : 'search');
-        return;
-      }
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
+    const entered = c.value.trim();
+    setStoreQuery(entered);
+    setFocused(false);
     setQuery(c.value);
+    /* VideoSubtitle_귀이, 재생조건 "검색창 -> 검색어 입력 후 엔터":
+       Search_Enter plays while the result list is up. Clearing the query
+       hands the display back to the screen's own Search clip. */
+    void window.api.kiosk.setScreen(entered ? 'search_enter' : 'search');
   };
 
   const scrollBy = (delta: number): void =>

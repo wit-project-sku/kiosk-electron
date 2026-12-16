@@ -147,8 +147,8 @@ import { JejuBgMotion } from './JejuBgMotion';
    layout, so their styles are reused from the shared step rather than copied. */
 import shared from '../photo/HanbokSelect.module.css';
 import styles from './JejuHanbokSelect.module.css';
-import { useVoiceIntro } from './voice/intro';
-import { VoiceToggle } from './voice/VoiceToggle';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 
 interface Props {
   /** Third argument: the step ② 배경 테마 plate, or null when none was tapped. */

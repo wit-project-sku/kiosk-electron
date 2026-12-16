@@ -14,7 +14,7 @@ import { useShopStore } from '@renderer/store/shopStore';
 import { WEB_EMBED_URLS } from '@shared/constants/webEmbeds';
 import { KioskArtboard } from '../components/KioskScreenImage';
 import { useJejuKeypad } from '../jeju/keypad/useJejuKeypad';
-import { useJejuVoice } from '../jeju/voice/useJejuVoice';
+import { useJejuVoice } from '@layouts/components/voice/useJejuVoice';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { LotteFillme } from './fillme/LotteFillme';
 import { LotteAbout } from './LotteAbout';

@@ -1,5 +1,5 @@
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
-import { VOICE_TOGGLE_EVENT, useVoiceStore } from '../jeju/voice/voiceStore';
+import { VOICE_TOGGLE_EVENT, useVoiceStore } from '@layouts/components/voice/voiceStore';
 
 /**
  * The 음성 안내 art for the voice state, as 제주's rail draws it (VoiceToggle): a white disc in a

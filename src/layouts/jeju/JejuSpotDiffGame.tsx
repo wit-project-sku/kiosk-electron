@@ -75,7 +75,7 @@ import { usePhotoChrome } from '../photo/photoChrome';
 import { modeBarVars } from './lowReach';
 import { JejuBgMotion } from './JejuBgMotion';
 import styles from './JejuSpotDiffGame.module.css';
-import { VoiceToggle } from './voice/VoiceToggle';
+import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 
 /**
  * The ♿ bar's copy. Sheet-first (`BarrierFree_Title`) with this as the

@@ -35,7 +35,8 @@ import { lotteSite } from './lotteSample';
 import { lt, ltLines } from './lotteText';
 import { useLotteNav } from './lotteNav';
 import { LotteBuilding } from './LotteBuilding';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { formatDate } from '@layouts/components/kioskDate';
 import { LotteSideRail } from './LotteSideRail';
 import { BARRIER_FREE, modeBarVars } from './lowReach';
 import { LotteFloorGuide } from './LotteFloorGuide';
@@ -53,12 +54,6 @@ import styles from './LotteBuildingDetail.module.css';
 import { useReportScreen } from './lotteScreenReport';
 /* The ♿ mode bar is the shared frame's (one rule, sized by --lotte-mode-bar). */
 import frame from './LottePageFrame.module.css';
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const pad = (n: number): string => String(n).padStart(2, '0');
-/** The frames' top bar: the date alone, '2026-11-09(Mon)'. */
-const formatDate = (d: Date): string =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}(${DAY_NAMES[d.getDay()]})`;
 
 /** Card tops: 2454, then every 460 (390 card + 70 gap). */
 const SPOT_TOP = 2454;

@@ -31,7 +31,7 @@ import { JejuCourseSpotCard } from './JejuCourseSpotCard';
 import { JejuSpotDetailCard } from './JejuSpotDetailCard';
 import styles from './JejuDetail.module.css';
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
-import { useVoiceIntro } from './voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 
 /** 렌트카 opens this same page; its own intro is about the shuttle. */
 const VOICE_RENTCAR = ['jeju.rentcar.detail'] as const;

@@ -11,7 +11,7 @@ import type { KioskScreenId } from '@shared/types/kiosk';
 import { pick, useLang } from '@renderer/lib/i18n';
 import { JejuPageFrame } from './JejuPageFrame';
 import styles from './JejuScreen.module.css';
-import { useVoiceIntro } from './voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 
 /** Every scaffold page is a 준비중 page; 세계유산센터 has a sentence of its own. */
 const VOICE_CENTER = ['heritage.center'] as const;
