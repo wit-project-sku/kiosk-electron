@@ -1309,9 +1309,10 @@
    under the art, ♿ + 음성 안내 on the rail, bottom row re-set. */
 .root { background: #FFF1F0; }
 .noticeText { width: 1003px; font-size: 48px; line-height: 60px; }
-.cardAi { background: #F5F1EF; }
+/* 261215 수정 (main 3버튼 컬러, WIT-WITH 9882:2103 · 2107 · 2124). */
+.cardAi { background: #E5E9F8; }
 .cardMarket { background: #F3EAE3; }
-.cardEvents { background: #F5EFE9; }
+.cardEvents { background: #E7E6E6; }
 .cardEvents .cardTitle { left: 40px; }
 .cardEvents .cardSub { left: 51px; }
 .cardEvents .cardArt { top: 28px; }
@@ -1576,27 +1577,32 @@
 }
 .tilePlateBuilding img { flex: none; object-fit: contain; }
 
-/* ── 영화 예고편 자리 (청량리 · 홍대, site.trailerFoot — 2026-12-15) ───────────────────────────────
-   The panel's foot under the second card row, until the trailer video comes: the cards' columns
-   (198, 1740 wide), 48 under them as the cards are 48 apart, 63 above the panel's bottom as the
-   cards are 63 in from its side. Dark like the page's 광고·안내 배너 자리. */
+/* ── 261215 홈 (site.squareTiles): square buttons, two rows of four ─────────────────────────────────
+   Each button is the designer's 300×300 export; its corners are clipped to the plate's own radius
+   (영화 나눔 · 안녕 60, the rest 85.8) as the exports carry a square backdrop. Row 2 sits 496 under row 1 (1746 → 2242). */
+.tileArtSquare { border-radius: 85.799px; }
+.tileArtSquareSoft { border-radius: 60px; }
+.gridSquareRow2 { top: 2242px; }
+
+/* ── 영화 예고편 자리 (청량리 · 홍대, site.trailerFoot) ─────────────────────────────────────────────
+   WIT-WITH 화면정의서 `Area_영상 상영 (영화 예고편)` 9882:2354 (261215 수정): a black box with square
+   corners, 1806 × 490 at (173, 2722) — 38 in from the panel's left. Box only for now (2026-12-16):
+   the trailer picture stays out until the video comes. */
 .trailerSlot {
   position: absolute;
-  left: 198px;
-  top: 2604px;
-  width: 1740px;
-  height: 614px;
+  left: 173px;
+  top: 2722px;
+  width: 1806px;
+  height: 490px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 30px;
-  background: #2A2320;
+  background: #000;
   font-size: 56px;
   font-weight: 700;
   line-height: 1;
-  color: #FAF7F2;
+  color: #FFF;
   pointer-events: none;
 }
-/* ♿: the low panel's foot — its icon row's columns (190, 1780), 40 under the labels (2680) and
-   40 above the panel's bottom (3365). */
-.trailerSlotLow { left: 190px; top: 2720px; width: 1780px; height: 605px; }
+/* ♿: the same box, at the low panel's foot (its labels end at 2680). */
+.trailerSlotLow { top: 2720px; }

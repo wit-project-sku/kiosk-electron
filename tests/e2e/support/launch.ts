@@ -38,7 +38,13 @@ export type Site = (typeof SITES)[number];
  * errors" fail at random.
  */
 export function appWindowErrors(errors: readonly string[]): string[] {
-  return errors.filter((e) => /^\[(index|display|setup)\.html\]/.test(e));
+  return errors.filter(
+    (e) =>
+      /^\[(index|display|setup)\.html\]/.test(e) &&
+      // TensorFlow Lite (the footfall person detector) prints its INFO notes to stderr, which
+      // reaches the page as console.error ("INFO: Created TensorFlow Lite XNNPACK delegate").
+      !/console\.error: INFO: /.test(e),
+  );
 }
 
 export interface LaunchedKiosk {

@@ -254,6 +254,13 @@ export interface LotteSiteInfo {
    * `size` square on it). null keeps the art + 건물 단추 (the A-01 home). ♿ draws the same tiles in its panel.
    */
   buildingTiles: readonly { icon: string; plate: string; size: number }[] | null;
+  /**
+   * WIT-WITH 화면정의서 홈 (9882:2089, '261215 수정 메인 홈 버튼'): the panel is two rows of four
+   * square buttons — 롯데시네마 · 영화 나눔 · 뭐먹지 · 뭐사지 / 여기는 롯데 · 안녕 · 오늘의 사연 · this
+   * site's building — each the designer's 300×300 export (home-btn-*), over the 영화 예고편 foot.
+   * `building` is the 8th button's picture. ♿ keeps its own icon row.
+   */
+  squareTiles?: { building: string };
   /** Full-page home picture, drawn at 70% over white (the same frame). null keeps the flat field. */
   homeBg: string | null;
   /** Title of the home's 안녕 card — the A-01 frames name it per site (W012 '안녕 로시'). */
@@ -296,6 +303,7 @@ const SITE: Record<string, LotteSiteInfo> = {
     art: null,
     trailerFoot: true,
     buildingTiles: null,
+    squareTiles: { building: 'home-btn-bldg-w013' },
     homeBg: null,
     helloTitle: '안녕 롯데',
     hours: '',

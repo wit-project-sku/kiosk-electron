@@ -625,8 +625,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Group 7904:104941 — dark disc, then the two figures cut from one image (image
-   500) and a small dot, at their offsets from the disc's (1632, 3389). */
+/* Group 7904:104941 — the common restroom icon as one picture (2026-12-15). */
 .restroom {
   position: absolute;
   left: 1632px;
@@ -644,35 +643,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  pointer-events: none;
-}
-
-.wcFigure {
-  position: absolute;
-  top: 25.89px;
-  height: 183px;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.wcFigure img {
-  position: absolute;
-  top: 0;
-  height: 99.96%;
-  max-width: none;
-}
-
-.wcFigureLeft { left: 25.74px; width: 99px; }
-.wcFigureLeft img { left: -84.85%; width: 184.77%; }
-.wcFigureRight { left: 111.74px; width: 84px; }
-.wcFigureRight img { left: 0; width: 217.76%; }
-
-.wcDot {
-  position: absolute;
-  left: 149.18px;
-  top: 133.71px;
-  width: 13.576px;
-  height: 16.077px;
   pointer-events: none;
 }
 

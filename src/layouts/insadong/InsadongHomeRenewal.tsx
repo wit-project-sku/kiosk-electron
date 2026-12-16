@@ -23,6 +23,7 @@ import { HangulComposer } from './keyboard/hangul';
 import type { KeyAction } from './keyboard/VirtualKeyboard';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongHomeRenewal.module.css';
+import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 
 /**
  * 인사동 리뉴얼 홈 — Figma page `인사동 리뉴얼`:
@@ -585,7 +586,7 @@ const stripParenthetical = (label: string): string =>
             onClick={() => navigate('restroom', '화장실')}
             aria-label="화장실"
           >
-            {iconUrl('nav-restroom') && <img src={iconUrl('nav-restroom')} alt="" draggable={false} />}
+            <img src={restroomIcon} alt="" draggable={false} />
           </button>
           <div
             ref={kdramaRef}

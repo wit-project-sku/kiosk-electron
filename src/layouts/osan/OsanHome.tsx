@@ -43,6 +43,7 @@ import { OsanLeftNav } from './OsanLeftNav';
 import { OsanBanner } from './OsanBanner';
 import { OsanShopBoard } from './OsanShopBoard';
 import styles from './OsanHome.module.css';
+import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 
 type Text = Partial<Record<Lang, string>>;
 
@@ -564,7 +565,7 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
       </button>
 
       <button type="button" className={styles.restroom} onClick={() => navigate('restroom', '화장실')} aria-label="화장실">
-        {icon('home-restroom') && <img src={icon('home-restroom')} alt="" className={styles.actionImg} draggable={false} />}
+        <img src={restroomIcon} alt="" className={styles.actionImg} draggable={false} />
       </button>
       <span className={`${styles.actionLabel} ${styles.labelRestroom}`}>{t('MainButton_WC', lang)}</span>
 
