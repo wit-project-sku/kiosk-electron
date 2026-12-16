@@ -3,6 +3,9 @@ import { createLogger } from '@main/core/logger';
 import { witteriaApiBase } from '@main/core/apiBase';
 import type {
   LotteBuildingHotspots,
+  LotteEvent,
+  LotteEventCategory,
+  LotteEventDetail,
   LotteFloorBuilding,
   LotteFloorGuide,
   LotteFloorHere,
@@ -21,6 +24,7 @@ import type { KioskService } from './KioskService';
 import type { RemoteImageCache } from './RemoteImageCache';
 import { normalizeShops } from './normalizeShop';
 import type { Attraction } from '@shared/types/attraction';
+import { decodeEntities } from './EventsService';
 
 const log = createLogger('lotte-service');
 /** Give up on a slow/offline network rather than hold a screen. */
@@ -222,6 +226,62 @@ function normalizeBuildingHotspots(raw: unknown): LotteBuildingHotspots | null {
   return { building, hotspots: shops as Attraction[] };
 }
 
+/** An event picture as an absolute url ('' when none) — stage already sends absolute ones. */
+const eventImage = (v: unknown): string => {
+  const u = str(v).trim();
+  if (!u) return '';
+  return /^https?:\/\//i.test(u) ? u : `${witteriaApiBase()}/${u.replace(/^\/+/, '')}`;
+};
+const text = (v: unknown): string => decodeEntities(str(v));
+const textOrNull = (v: unknown): string | null => {
+  const t = strOrNull(v);
+  return t === null ? null : decodeEntities(t);
+};
+
+/** GET /api/lotte/events row; a row with no id is dropped. */
+export function normalizeLotteEvent(raw: unknown): LotteEvent | null {
+  const r = rec(raw);
+  const id = r ? numOrNull(r['eventId']) : null;
+  if (!r || id === null) return null;
+  return {
+    eventId: id,
+    title: text(r['title']),
+    location: text(r['location']),
+    startDate: strOrNull(r['startDate']),
+    endDate: strOrNull(r['endDate']),
+    eventCategory: str(r['eventCategory']),
+    mainImage: eventImage(r['mainImage']),
+    kind: strOrNull(r['kind']),
+  };
+}
+
+/** GET /api/lotte/events/{id} as the shared event detail's record. */
+export function normalizeLotteEventDetail(raw: unknown): LotteEventDetail | null {
+  const r = rec(raw);
+  const id = r ? numOrNull(r['eventId']) : null;
+  if (!r || id === null) return null;
+  return {
+    eventId: id,
+    title: text(r['title']),
+    location: text(r['location']),
+    startDate: strOrNull(r['startDate']),
+    endDate: strOrNull(r['endDate']),
+    eventTime: textOrNull(r['eventTime']),
+    eventCategory: str(r['eventCategory']),
+    orgName: textOrNull(r['orgName']),
+    recruitTarget: textOrNull(r['recruitTarget']),
+    price: textOrNull(r['price']),
+    inquiry: textOrNull(r['inquiry']),
+    description: textOrNull(r['description']),
+    orgLink: strOrNull(r['orgLink']),
+    mainImage: eventImage(r['mainImage']),
+    latitude: numOrNull(r['latitude']),
+    longitude: numOrNull(r['longitude']),
+    isFree: typeof r['isFree'] === 'boolean' ? r['isFree'] : null,
+    kind: strOrNull(r['kind']),
+  };
+}
+
 /**
  * The 롯데-only kiosk endpoints. The shared content (shops, banners, backgrounds, subtitles …)
  * comes through the region-keyed services like every other kiosk; these three are keyed by the
@@ -411,6 +471,26 @@ export class LotteService {
       log.warn('Could not read a mirrored floor plan', { file, error: String(error) });
       return null;
     }
+  }
+
+  /**
+   * 롯데 이벤트 for one chip — live per tap, like the other kiosks' events (the list is short and
+   * changes in the admin). null when the server could not be reached.
+   */
+  async getEvents(category: LotteEventCategory): Promise<LotteEvent[] | null> {
+    const n = this.lotteNum();
+    if (n === null) return null;
+    const q = category === 'ALL' ? '' : `&eventCategory=${encodeURIComponent(category)}`;
+    const data = await this.get(`/api/lotte/events?kioskId=${n}${q}`);
+    if (!Array.isArray(data)) return null;
+    return data.map(normalizeLotteEvent).filter((e): e is LotteEvent => e !== null);
+  }
+
+  /** One 롯데 이벤트 — null when it is gone (ended, deleted, another site's: 404) or unreachable. */
+  async getEventDetail(eventId: number): Promise<LotteEventDetail | null> {
+    const n = this.lotteNum();
+    if (n === null || !Number.isInteger(eventId)) return null;
+    return normalizeLotteEventDetail(await this.get(`/api/lotte/events/${eventId}?kioskId=${n}`));
   }
 
   /** GET the envelope's `data`, or undefined on any failure (logged). */

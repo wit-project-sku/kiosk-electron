@@ -17,7 +17,7 @@ const DEFAULT_API_BASE = 'https://api-v3.witmarket.net';
 const REQUEST_TIMEOUT_MS = 8000;
 
 /** The API stores HTML-encoded text (e.g. `&middot;`, `&amp;`); decode for display. */
-function decodeEntities(s: string): string {
+export function decodeEntities(s: string): string {
   return s
     .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
     .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))

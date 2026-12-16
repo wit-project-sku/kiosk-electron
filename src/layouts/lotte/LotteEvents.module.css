@@ -96,7 +96,8 @@
   font-family: inherit;
   font-size: 60px;
   font-style: normal;
-  font-weight: 600;
+  /* 롯데 10030:1384: idle chips and ㅣ are Medium. */
+  font-weight: 500;
   line-height: normal;
   color: #1a1a1a;
   white-space: nowrap;
@@ -227,29 +228,23 @@
   overflow-wrap: anywhere;
 }
 
-/* Restores the shared event detail's own pointer model (see LotteEvents.tsx):
-   the transparent full-bleed root must not intercept, only its card and map do. */
-.detailHost,
-.detailHost > * {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* ♿: header drops +686 (mode bar + promo); the shared EventDetailScreen still
-   draws at standing y (card 1090), so the host rides the same offset or the
-   plate sits under the lowered header. */
-.detailHostLow {
-  transform: translateY(400px);
-}
-
+/* E-04 결과 없음 (10027:1756): Event_None centred, 300 below the list's top (1088 + 300 = 1388). */
 .listEmpty {
-  margin: 300px 0 0;
+  position: absolute;
+  left: 0;
+  top: 1388px;
+  width: 2160px;
+  margin: 0;
   font-size: 60px;
   font-weight: 500;
   line-height: 1.4;
   color: #909090;
   text-align: center;
+}
+
+/* ♿: the list drops to 1557, so does its empty line. */
+.listEmptyLow {
+  top: 1857px;
 }
 
 /* Event_Source attribution — bottom-right under the card grid (list ends ~2870).

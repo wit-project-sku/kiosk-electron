@@ -361,3 +361,63 @@ describe('screen adapters', () => {
     });
   });
 });
+
+describe('롯데 이벤트 (GET /api/lotte/events)', () => {
+  /** Trimmed from stage GET /api/lotte/events?kioskId=13 (2026-12-16). */
+  const ROW = {
+    eventId: 24,
+    title: '동대문 옛 사진전 &middot; 「청량리 100년」',
+    location: '9F 문화홀',
+    startDate: '2026-12-02',
+    endDate: '2027-01-15',
+    eventCategory: 'EXHIBITION',
+    mainImage: 'https://img.test/24.webp',
+    kind: 'MAIN_EVENT',
+  };
+
+  it('asks for this kiosk and the chip (전체 sends no category), decoding the text', async () => {
+    const fetch = vi.fn().mockResolvedValue(ok([ROW, { title: 'no id' }]));
+    vi.stubGlobal('fetch', fetch);
+    const svc = new LotteService(kiosk(13));
+    const all = await svc.getEvents('ALL');
+    expect(String(fetch.mock.calls[0]![0])).toMatch(/\/api\/lotte\/events\?kioskId=13$/);
+    expect(all).toEqual([{ ...ROW, title: '동대문 옛 사진전 · 「청량리 100년」' }]);
+    await svc.getEvents('ETC');
+    expect(String(fetch.mock.calls[1]![0])).toMatch(/kioskId=13&eventCategory=ETC$/);
+  });
+
+  it('gives null (not an empty list) when the server cannot be reached', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    expect(await new LotteService(kiosk(12)).getEvents('ALL')).toBeNull();
+  });
+
+  it('reads a detail as the shared event record, and null when it is gone (404)', async () => {
+    const detail = {
+      ...ROW,
+      eventTime: '10:30 ~ 20:00',
+      price: '무료',
+      latitude: 37.58,
+      longitude: 127.04,
+      isFree: true,
+    };
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(ok(detail))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: false, code: 404 }), { status: 404 }),
+      );
+    vi.stubGlobal('fetch', fetch);
+    const svc = new LotteService(kiosk(13));
+    const d = (await svc.getEventDetail(24))!;
+    expect(String(fetch.mock.calls[0]![0])).toMatch(/\/api\/lotte\/events\/24\?kioskId=13$/);
+    expect(d).toMatchObject({
+      eventId: 24,
+      eventTime: '10:30 ~ 20:00',
+      price: '무료',
+      latitude: 37.58,
+      recruitTarget: null,
+      kind: 'MAIN_EVENT',
+    });
+    expect(await svc.getEventDetail(99)).toBeNull();
+  });
+});
