@@ -1,0 +1,98 @@
+import { useMemo } from 'react';
+import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
+import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
+import { useLang } from '@renderer/lib/i18n';
+import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
+import { getKioskTitle } from '@shared/config/kioskLocations';
+import { InsadongLeftNav } from '../insadong/InsadongLeftNav';
+import { barrierFreeTitle } from '../insadong/barrierFree';
+import type { FillmeFrameProps } from '../lotte/fillme/venue';
+import { formatDate } from './hyehwaDate';
+import styles from './HyehwaPageFrame.module.css';
+
+const HOME_ICON = hyehwaIconUrl('home-btn');
+const BACK_ICON = hyehwaIconUrl('back-arrow');
+const RAIL_ICONS = { home: HOME_ICON, back: BACK_ICON };
+
+/** As on the home: without server banners the plate stays blank. */
+const NO_BUNDLED_BANNER: readonly string[] = [];
+
+/**
+ * Chrome of a 혜화 sub-page: header, side rail and bottom banner, on the same coordinates as
+ * 제주 and 롯데's page frames (header 700 tall, banner at y3267), so a body drawn for those fits.
+ * ♿ moves the banner to the top and everything else down by its 573.
+ */
+export function HyehwaPageFrame({
+  controller,
+  title,
+  subtitle,
+  onBack,
+  showBanner = true,
+  navDisabled = false,
+  children,
+}: FillmeFrameProps): JSX.Element {
+  const lang = useLang();
+  const lowReach = useAccessibilityStore((s) => s.lowReach);
+  const banner = useRotatingBanner(NO_BUNDLED_BANNER);
+  const today = useMemo(() => formatDate(new Date()), []);
+  const goHome = (): void => controller.navigate('home', 'Home');
+  const goBack = onBack ?? goHome;
+
+  return (
+    <div className={lowReach ? `${styles.root} ${styles.rootLow}` : styles.root}>
+      {lowReach && <div className={styles.modeBar}>{barrierFreeTitle(lang)}</div>}
+
+      <header className={styles.header}>
+        <div className={styles.topRow}>
+          <div className={styles.brand}>
+            <img
+              className={styles.pin}
+              src={hyehwaIconUrl('location-pin')}
+              alt=""
+              draggable={false}
+            />
+            <span>{getKioskTitle(controller.kioskId)}</span>
+          </div>
+          <span className={styles.date}>{today}</span>
+        </div>
+        <div className={styles.titleRow}>
+          <button
+            type="button"
+            className={styles.navBtn}
+            onClick={goHome}
+            disabled={navDisabled}
+            aria-label="홈"
+          >
+            <img src={HOME_ICON} alt="" draggable={false} />
+          </button>
+          <h1 className={styles.title}>{title}</h1>
+          <button
+            type="button"
+            className={styles.navBtn}
+            onClick={goBack}
+            disabled={navDisabled}
+            aria-label="뒤로"
+          >
+            <img src={BACK_ICON} alt="" draggable={false} />
+          </button>
+        </div>
+        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+      </header>
+
+      <div className={styles.body}>{children}</div>
+
+      <InsadongLeftNav
+        icons={RAIL_ICONS}
+        onHome={goHome}
+        onBack={goBack}
+        navDisabled={navDisabled}
+      />
+
+      {showBanner && (
+        <div className={styles.banner}>
+          {banner && <img src={banner} alt="" draggable={false} />}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -10,6 +10,7 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useWeatherStore } from '@renderer/store/weatherStore';
 import { InsadongLeftNav } from '../insadong/InsadongLeftNav';
 import { barrierFreeTitle } from '../insadong/barrierFree';
+import { formatDateTime } from './hyehwaDate';
 import styles from './HyehwaHome.module.css';
 
 /** The twelve grid tiles in 인사동's order. Their art is blank until the 혜화 icons are drawn. */
@@ -42,14 +43,6 @@ const NO_BUNDLED_BANNER: readonly string[] = [];
 const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-arrow') };
 
 const CLOCK_TICK_MS = 30_000;
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-/** `2026-12-16(Wed)  ㅣ  06:00`, as 인사동's header writes it. */
-function formatDateTime(d: Date): string {
-  const p2 = (n: number): string => String(n).padStart(2, '0');
-  const date = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}(${WEEKDAYS[d.getDay()]})`;
-  return `${date}  ㅣ  ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-}
 
 function useNow(): Date {
   const [now, setNow] = useState(() => new Date());
@@ -60,7 +53,13 @@ function useNow(): Date {
   return now;
 }
 
-function Art({ src, className }: { src: string | undefined; className?: string }): JSX.Element | null {
+function Art({
+  src,
+  className,
+}: {
+  src: string | undefined;
+  className?: string;
+}): JSX.Element | null {
   return src ? <img className={className} src={src} alt="" draggable={false} /> : null;
 }
 
@@ -85,8 +84,8 @@ function WeatherCard(): JSX.Element {
 /**
  * 혜화 (W015) home, laid out as 인사동's (InsadongHomeRenewal).
  *
- * Only the side rail is live (홈 · 뒤로 · ♿). The rest are not buttons yet: the screens
- * behind them do not exist. Give an item its handler when its screen is built.
+ * Only the side rail (홈 · 뒤로 · ♿) and FillMe are live. The rest are not buttons yet: the
+ * screens behind them do not exist. Give an item its handler when its screen is built.
  */
 export function HyehwaHome({ controller }: { controller: KioskController }): JSX.Element {
   const { kioskId, navigate } = controller;
@@ -154,9 +153,15 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       </div>
 
       {/* 필미 (FillMe) — the same tile and caption as 제주 and 롯데's homes. */}
-      <div className={`${styles.navItem} ${styles.navFillme}`} data-testid="hyehwa-fillme">
+      <button
+        type="button"
+        className={`${styles.navItem} ${styles.navFillme}`}
+        onClick={() => navigate('fillme', '필미')}
+        aria-label="스마트 헬스케어"
+        data-testid="hyehwa-fillme"
+      >
         <Art src={jejuIconUrl('btn-fillme')} />
-      </div>
+      </button>
       <div className={`${styles.navItem} ${styles.navCamera}`}>
         <Art src={hyehwaIconUrl('nav-camera')} />
       </div>

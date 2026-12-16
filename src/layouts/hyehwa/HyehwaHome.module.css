@@ -395,6 +395,10 @@
 }
 
 .navFillme {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
   left: 304px;
   top: 2921px;
   width: 381px;

@@ -8,6 +8,8 @@ interface InsadongLeftNavProps {
   onBack?: () => void;
   /** Another site's home / back art (혜화). The ♿ glyph follows --kiosk-primary by itself. */
   icons?: { home: string | undefined; back: string | undefined };
+  /** Grey out home / back and make them inert, for a screen not to be left mid-way. */
+  navDisabled?: boolean;
 }
 
 /**
@@ -77,17 +79,22 @@ function AccessibilityIcon({ on }: { on: boolean }): JSX.Element {
  * the promo under it, then the header and the list. Other pages still keep
  * their ordinary layout until their own frames arrive.
  */
-export function InsadongLeftNav({ onHome, onBack, icons }: InsadongLeftNavProps): JSX.Element {
+export function InsadongLeftNav({
+  onHome,
+  onBack,
+  icons,
+  navDisabled = false,
+}: InsadongLeftNavProps): JSX.Element {
   const { home, back } = icons ?? { home: iconUrl('home-btn'), back: iconUrl('back-arrow') };
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
 
   return (
     <div className={styles.leftNav}>
-      <button type="button" className={styles.leftNavBtn} onClick={onHome} aria-label="홈으로">
+      <button type="button" className={styles.leftNavBtn} onClick={onHome} disabled={navDisabled} aria-label="홈으로">
         {home && <img src={home} alt="" draggable={false} />}
       </button>
-      <button type="button" className={styles.leftNavBtn} onClick={onBack ?? onHome} aria-label="뒤로">
+      <button type="button" className={styles.leftNavBtn} onClick={onBack ?? onHome} disabled={navDisabled} aria-label="뒤로">
         {back && <img src={back} alt="" draggable={false} />}
       </button>
       <button

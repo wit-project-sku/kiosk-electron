@@ -40,6 +40,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.leftNavBtn:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
 .leftNavBtn img,
 .leftNavBtn svg {
   display: block;

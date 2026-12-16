@@ -31,7 +31,7 @@
   height: 755px;
   box-sizing: border-box;
   padding: 130px;
-  border: 1px solid #F6E3E0;
+  border: 1px solid var(--soft);
   border-radius: 130px;
   background: #fff;
   filter: drop-shadow(0 43px 43px rgba(0, 0, 0, 0.05));
@@ -58,8 +58,8 @@
 .badge {
   padding: 22px 43px;
   border-radius: 43px;
-  background: #F6E3E0;
-  color: #DA291C;
+  background: var(--soft);
+  color: var(--primary);
   font-size: 50px;
   font-weight: 800;
   line-height: 1.2;
@@ -101,7 +101,7 @@
 
 .title em {
   font-style: normal;
-  color: #DA291C;
+  color: var(--primary);
 }
 
 .desc {
@@ -131,9 +131,9 @@
   width: 505px;
   height: 505px;
   box-sizing: border-box;
-  border: 11px dashed #DA291C;
+  border: 11px dashed var(--primary);
   border-radius: 50%;
-  background: #F6E3E0;
+  background: var(--soft);
 }
 
 .artHand {
@@ -181,7 +181,7 @@
   height: 105px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: #DA291C;
+  background: var(--primary);
   color: #fff;
   font-size: 65px;
   font-weight: 700;
@@ -193,7 +193,7 @@
   box-sizing: border-box;
   width: 570px;
   padding: 108px 65px;
-  border: 1px solid #F6E3E0;
+  border: 1px solid var(--soft);
   border-radius: 108px;
   background: #fff;
   display: flex;
@@ -206,8 +206,8 @@
   width: 281px;
   height: 281px;
   border-radius: 50%;
-  background: #F6E3E0;
-  color: #DA291C;
+  background: var(--soft);
+  color: var(--primary);
   display: grid;
   place-items: center;
 }

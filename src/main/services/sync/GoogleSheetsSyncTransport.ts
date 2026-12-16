@@ -65,6 +65,14 @@ const JEJU_VOICE_RANGE = "'Text-to-speech_Script'!A:M";
 const JEJU_AI_CATEGORY_RANGE = 'AICategory_Jeju!A:Z';
 const JEJU_FACILITY_RANGE = 'AirportFacilityData_Jeju!A:AJ';
 
+/** FillMe's copy and 개인정보처리방침 — kept in the 제주 tab only, read by every other FillMe venue. */
+const FILLME_ROWS: NonNullable<ContentSheet['borrowedRows']> = {
+  sheetId: JEJU_SHEET_ID,
+  range: 'Localization_Jeju_v3!A:L',
+  sourceLayout: 'JEJU_AIRPORT',
+  keyPrefix: 'Fillme_',
+};
+
 const CONTENT_SHEETS: Record<KioskLayoutId, ContentSheet> = {
   INSADONG: { sheetId: INSADONG_SHEET_ID, localizationRange: 'Localization_Insa!A:L' },
   NAM_INSADONG: { sheetId: INSADONG_SHEET_ID, localizationRange: 'Localization_Insa!A:L' },
@@ -108,15 +116,10 @@ const CONTENT_SHEETS: Record<KioskLayoutId, ContentSheet> = {
     sheetId: LOTTE_SHEET_ID,
     localizationRange: LOTTE_LOCALIZATION_RANGE,
     voiceRange: JEJU_VOICE_RANGE,
-    borrowedRows: {
-      sheetId: JEJU_SHEET_ID,
-      range: 'Localization_Jeju_v3!A:L',
-      sourceLayout: 'JEJU_AIRPORT',
-      keyPrefix: 'Fillme_',
-    },
+    borrowedRows: FILLME_ROWS,
   },
-  // 혜화 W015 has no content sheet yet — skipped on the empty sheetId, as KADA is.
-  HYEHWA: { sheetId: '', localizationRange: '' },
+  // 혜화 W015 has no content sheet yet: only the FillMe rows are read.
+  HYEHWA: { sheetId: '', localizationRange: '', borrowedRows: FILLME_ROWS },
 };
 
 /**
@@ -259,6 +262,10 @@ export class GoogleSheetsSyncTransport implements SyncTransport {
     // another location's sheet — that is exactly the cross-kiosk contamination
     // this per-layout mapping exists to prevent. Skip and keep the bundled table.
     if (!sheetId) {
+      if (borrowedRows) {
+        this.replaceTranslations(await this.downloadBorrowed(config, borrowedRows), borrowedRows.range);
+        return;
+      }
       log.warn('No content sheet configured for this layout; skipping translation sync', { layout });
       return;
     }
@@ -290,18 +297,23 @@ export class GoogleSheetsSyncTransport implements SyncTransport {
       // have to ride in the same batch or this write would drop them.
       if (voiceRange) mergeInto(byLang, await this.downloadVoice(client, voiceRange));
 
-      let total = 0;
-      for (const [lang, entries] of Object.entries(byLang)) {
-        if (!entries || Object.keys(entries).length === 0) continue;
-        this.translations.replaceLanguage(lang as SupportedLanguage, entries);
-        total += Object.keys(entries).length;
-      }
-      log.info('Translations updated from Google Sheets', { range, total });
+      this.replaceTranslations(byLang, range);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       this.failedRequests.record('sync_content', { range }, message);
       log.warn('Translation download failed', { range, error: message });
     }
+  }
+
+  /** Rewrite each language that has rows; one with none keeps what it had. */
+  private replaceTranslations(byLang: LocalizationByLang, range: string): void {
+    let total = 0;
+    for (const [lang, entries] of Object.entries(byLang)) {
+      if (!entries || Object.keys(entries).length === 0) continue;
+      this.translations.replaceLanguage(lang as SupportedLanguage, entries);
+      total += Object.keys(entries).length;
+    }
+    log.info('Translations updated from Google Sheets', { range, total });
   }
 
   /**

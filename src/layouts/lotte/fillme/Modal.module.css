@@ -86,7 +86,7 @@
   font-size: 64px;
   font-weight: 700;
   line-height: 1;
-  color: #DA291C;
+  color: var(--primary);
 }
 
 /* 다시 촬영: 새로고침 그림 100 (그리는 틀은 획 두께만큼 6% 큰 112). */
@@ -102,7 +102,7 @@
   font-size: 150px;
   font-weight: 500;
   line-height: 1;
-  color: #DA291C;
+  color: var(--primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -138,7 +138,7 @@
 .barFill {
   height: 100%;
   border-radius: 999px;
-  background: #DA291C;
+  background: var(--primary);
   /* 1초마다 한 칸씩 줄어드는 타이머를 부드럽게 잇는다. */
   transition: width 1s linear;
 }
@@ -174,7 +174,7 @@
 }
 
 .primary {
-  background: #DA291C;
+  background: var(--primary);
   color: #fff;
 }
 
