@@ -1,0 +1,165 @@
+# 공통 컴포넌트 목록
+
+여러 지점이 함께 쓰는 화면 부품과 함수 목록이다. **새 화면을 만들거나 비슷한 코드를 복사하기 전에 먼저 확인한다.**
+
+- 위치: `src/layouts/components` (FillMe는 `src/layouts/fillme`, 촬영은 `src/layouts/photo`)
+- import: `@layouts/components/...`
+- ⚠️ 여기 있는 파일을 고치면 **표에 적힌 모든 지점이 함께 바뀐다.** 고친 뒤에는 해당 지점 화면을 모두 확인한다.
+- 폴더 구조는 [ARCHITECTURE.md](ARCHITECTURE.md), 공통화 기준은 [CODE_CONVENTION.md](CODE_CONVENTION.md)를 본다.
+
+## 1. 한눈에 보기
+
+● 사용 · ○ 일부만 사용 · – 사용 안 함
+
+| 컴포넌트 | 하는 일 | 인사동 | 오색 | 화성 | 제주 | 롯데 | 혜화 |
+|---|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| `SideRail` | 왼쪽 버튼 (홈 · 뒤로 · ♿) | ● | ● | ● | – | – | ● |
+| `ModeBar` | ♿ 모드 안내줄 | ● | ● | ● | ● | ● | ● |
+| `FlowHeader` | 하위 화면 헤더 | ● | ● | – | – | – | – |
+| `FixedHeader` | 하위 화면 헤더 | – | – | – | ● | ● | – |
+| `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
+| `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | – |
+| `voice/` | 음성 안내 | – | – | – | ● | ● | – |
+| `fillme/` | AI 손톱 건강 분석 | – | – | – | ● | ● | ● |
+| `photo/` | AR 한복 촬영 | ● | ● | ● | ● | ● | – |
+
+KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
+
+## 2. 화면 부품
+
+### `SideRail` — 왼쪽 버튼
+홈 · 뒤로 · ♿ 버튼 3개. ♿를 누르면 저상 모드가 켜지고 꺼진다.
+
+```tsx
+<SideRail icons={{ home, back }} onHome={goHome} onBack={goBack} />
+```
+
+- 인사동 · 오색 · 화성 화면에서는 아이콘이 이미 들어 있는 `InsadongLeftNav` · `OsanLeftNav` · `HwaseongLeftNav`를 쓴다.
+- 제주 · 롯데는 그림 한 장 위에 터치 영역을 얹고 음성 버튼까지 있는 다른 구조라 따로 둔다.
+
+### `ModeBar` — ♿ 모드 안내줄
+"지금은 베리어프리 모드입니다." 줄. 문구와 높이는 `barrierFree.ts`에 있다.
+
+```tsx
+{lowReach && <ModeBar title={barrierFreeTitle(lang)} />}
+```
+
+- 제주 · 롯데 시안은 '배리어프리'로 적는다: `barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)`
+- 높이를 계산에 쓸 때는 숫자를 적지 말고 `MODE_BAR_HEIGHT`를 쓴다.
+
+### `FlowHeader` · `FixedHeader` — 하위 화면 헤더
+화면에서는 직접 쓰지 않고 `InsadongHeader` · `OsanHeader` · `JejuHeader` · `LotteHeader`를 쓴다.
+
+- 화성(`HwaseongHeader`)과 혜화(`HyehwaPageFrame`)는 구조가 달라 따로 그린다.
+- **지점 이름과 날짜 줄은 모든 지점에서 홈과 같은 자리(왼쪽 84, 위 125, 너비 2000)에 둔다.** 화면을 옮겨도 움직이지 않아야 한다. 헤더를 새로 만들 때도 지킨다.
+
+### `HomeCard` — 홈 카드
+카드 구조는 `HomeCard.tsx`, 공통 크기 · 글자 · 배경색은 `homeCardBase.module.css`에 있다. 지점 CSS에서 `composes`로 가져온다.
+
+```css
+.cardAi {
+  composes: first from '../components/homeCardBase.module.css';
+  left: 0;
+  width: 750px;
+}
+```
+
+| 순서 | 클래스 | 배경색 |
+|---|---|---|
+| 첫 번째 | `first` | `#f5f1ef` |
+| 두 번째 | `second` | `#f3eae3` |
+| 세 번째 | `third` | `#f5efe9` |
+
+- 인사동 · 혜화는 카드 안 배치가 달라 **배경색만** 가져온다.
+- 롯데는 **구조(`HomeCard`)만** 쓴다. 카드 색상은 롯데 시안(261215)을 따르므로 맞추지 않는다.
+
+### 그 밖의 화면 부품
+
+| 이름 | 하는 일 | 쓰는 곳 |
+|---|---|---|
+| `KioskScreenImage`의 `KioskArtboard` | 2160×3840 화면 틀 | 모든 지점 |
+| `EventDetailScreen` | 이벤트 상세 | 인사동 · 오색 · 화성 · 제주 · 롯데 |
+| `ImageLightbox` | 사진 크게 보기 | 인사동 · 오색 · 화성 · 제주 · 롯데 |
+| `DonationView` | 기부 화면 | 인사동 · 오색 · 화성 · 제주 |
+| `SearchIcon` | 검색창 돋보기 | 인사동 · 오색 · 화성 · 혜화 |
+
+## 3. 함수
+
+| 이름 | 파일 | 하는 일 |
+|---|---|---|
+| `formatDate` | `kioskDate.ts` | `2026-12-16(Wed)` — 하위 화면 헤더 |
+| `formatDateTime` | `kioskDate.ts` | `2026-12-16(Wed)  ㅣ  06:00` — 홈 헤더 |
+| `langCode` | `langCode.ts` | 언어 버튼 글자. `ja` → `JP`, `zh` → `CN` |
+| `barrierFreeTitle` | `barrierFree.ts` | ♿ 안내줄 문구 |
+| `useFitText` | `fitText.ts` | 긴 번역문을 칸에 맞게 줄임 |
+| `useHeaderPush` | `headerPush.ts` | 헤더 설명이 여러 줄이면 본문을 아래로 밀어냄 |
+
+## 4. 화면 키보드 (`components/keyboard`)
+
+| 이름 | 하는 일 |
+|---|---|
+| `FloatingKeyboard` | 검색창 아래에 뜨는 키보드 |
+| `HangulComposer` | 자모를 한글로 조합 (`hangul.ts`) |
+| `typeKey` | 누른 키 하나를 입력값에 반영 |
+| `searchIconProps` | 키보드가 열려 있어도 돋보기를 누를 수 있게 함 (`searchIcon.ts`) |
+
+Enter를 눌렀을 때의 동작은 화면마다 다르므로 각 화면에서 정한다.
+
+```tsx
+const applyKey = (action: KeyAction): void => {
+  const c = composer.current;
+  if (action.type !== 'enter') {
+    typeKey(c, action);
+    setQuery(c.value);
+    return;
+  }
+  // 이 화면에서 Enter가 할 일
+};
+```
+
+## 5. 음성 안내 (`components/voice`)
+
+제주 · 롯데가 쓴다. 화면에서 주로 쓰는 것은 두 가지다.
+
+- `useVoiceIntro(keys)` — 화면이 열릴 때 읽을 문구를 등록한다. 문구는 시트의 키로 적는다.
+- `VoiceToggle` — 음성 켜기 · 끄기 버튼 (제주, 촬영 화면). 롯데는 `LotteVoiceButton`을 쓴다.
+
+`useJejuVoice`는 이름과 달리 롯데도 함께 쓴다. 지점의 Kiosk 컴포넌트에서 한 번만 부른다.
+
+## 6. FillMe — AI 손톱 건강 분석 (`src/layouts/fillme`)
+
+제주 · 롯데 · 혜화가 한 벌을 같이 쓴다. 지점마다 다른 값은 `venue`로 넘긴다.
+
+| `venue` 항목 | 내용 |
+|---|---|
+| `Frame` | 지점의 화면 틀 (예: `JejuPageFrame`) |
+| `voiceIntros` | 단계별 음성 키. 음성이 없으면 `null` |
+| `share` | QR로 받는 결과 이미지의 지점 이름과 색 |
+| `vars` | 화면 색상. 적지 않으면 제주 색을 쓴다 |
+
+- 지점 설정: `jeju/JejuFillme.tsx` · `lotte/LotteFillme.tsx` · `hyehwa/HyehwaFillme.tsx`
+- 새 지점에 붙일 때는 `HyehwaFillme.tsx`를 참고한다.
+- 고친 뒤에는 `tests/e2e/fillmeFlow.spec.ts`로 세 지점의 전체 흐름을 확인한다.
+
+## 7. 옮겨진 파일
+
+예전 위치를 쓰는 브랜치는 아래에 맞춰 고친다.
+
+| 예전 위치 | 지금 위치 |
+|---|---|
+| `layouts/insadong/keyboard` | `layouts/components/keyboard` |
+| `layouts/jeju/voice` | `layouts/components/voice` |
+| `layouts/jeju/fillme` · `layouts/lotte/fillme` | `layouts/fillme` |
+| `insadong/barrierFree.ts`의 `barrierFreeTitle` | `layouts/components/barrierFree.ts` |
+
+## 8. 일부러 합치지 않은 것
+
+- **홈 화면 전체** — 지점마다 내용이 많이 달라, 합치면 지점별 조건문만 늘어난다.
+- **여기는 OO · 도와줘 · AI 검색** — 이름은 비슷하지만 내용이 다르다.
+
+## 9. 공통 컴포넌트를 추가하거나 고칠 때
+
+1. 두 지점 이상에서 실제로 같은 코드가 반복될 때만 옮긴다.
+2. 지점마다 다른 값은 props로 받는다. 공통 파일 안에 지점 이름으로 조건문을 넣지 않는다.
+3. 쓰는 지점의 화면을 일반 모드와 ♿ 모드에서 모두 확인한다.
+4. 이 문서의 표도 함께 고친다.
