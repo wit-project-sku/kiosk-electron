@@ -539,8 +539,14 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
                 draggable={false}
               />
               <span className={`${styles.tileText} ${wide ? styles.tileTextFit : ''}`}>
-                <span className={styles.tileTitle}>{buildingLabel(site.buildings[0]!, 0)}</span>
-                <span className={styles.tileSub}>{lt('MainButton_Building', lang, BUILDING_SUB, kioskId)}</span>
+                {/* Rows Home_BuildingTile_*@<site> carry the design's short words (청량리점 / 백화점 안내);
+                    a site without them keeps the building name and 건물 안내. */}
+                <span className={styles.tileTitle}>
+                  {lt('Home_BuildingTile_Title', lang, buildingLabel(site.buildings[0]!, 0), kioskId)}
+                </span>
+                <span className={styles.tileSub}>
+                  {lt('Home_BuildingTile_Sub', lang, lt('MainButton_Building', lang, BUILDING_SUB, kioskId), kioskId)}
+                </span>
               </span>
             </button>
           )}
