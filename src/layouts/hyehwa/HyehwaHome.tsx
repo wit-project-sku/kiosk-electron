@@ -9,10 +9,11 @@ import { weatherIconName, weatherIconUrl } from '@renderer/assets/weather';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useWeatherStore } from '@renderer/store/weatherStore';
-import { InsadongLeftNav } from '../insadong/InsadongLeftNav';
-import { barrierFreeTitle } from '../insadong/barrierFree';
+import { SideRail } from '@layouts/components/SideRail';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import styles from './HyehwaHome.module.css';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { barrierFreeTitle } from '@layouts/components/barrierFree';
 
 /** The twelve grid tiles in 인사동's order. Their art is blank until the 혜화 icons are drawn. */
 const GRID_TILES: ReadonlyArray<{ label: string; sub: string }> = [
@@ -97,7 +98,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
   return (
     <div className={lowReach ? `${styles.home} ${styles.homeLow}` : styles.home}>
       <Art className={styles.bgImage} src={hyehwaIconUrl('bg')} />
-      {lowReach && <div className={styles.modeBar}>{barrierFreeTitle('ko')}</div>}
+      {lowReach && <ModeBar title={barrierFreeTitle('ko')} />}
       <header className={styles.header}>
         <div className={styles.brand}>
           <Art className={styles.pin} src={hyehwaIconUrl('location-pin')} />
@@ -179,7 +180,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         </div>
       )}
 
-      <InsadongLeftNav
+      <SideRail
         icons={RAIL_ICONS}
         onHome={() => navigate('home', 'Home')}
         onBack={() => navigate('home', 'Back')}

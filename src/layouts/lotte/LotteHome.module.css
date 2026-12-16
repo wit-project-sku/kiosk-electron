@@ -759,25 +759,6 @@
  * Side controls (shared with every 제주 low-reach page via PageFrame /
  * scrollUpLow): left rail y2163, ♿ y2403, right ▲▼ y2223 / y2428.
  * ──────────────────────────────────────────────────────────────────────────── */
-.modeBar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 2160px;
-  /* Was a hardcoded 191 — the one bar on the kiosk that did not agree with the
-     other sixteen. Height now comes from lowReach.ts via the root's inline
-     --lotte-mode-bar, so home and the sub-pages cannot drift apart again. */
-  height: var(--lotte-mode-bar);
-  background: var(--kiosk-primary, #DA291C);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 68px;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-}
-
 /* 한복 promo banner under the mode bar — same 2160×573 slot as PageFrame's
    low-reach banner, not the older 853 AI hero with orange rules. */
 .hero {
@@ -1436,13 +1417,6 @@
  *
  * The left rail is already at the 제주 low-reach tops (2163 / ♿ 2403 / 음성 2523).
  * ──────────────────────────────────────────────────────────────────────────── */
-.modeBar {
-  z-index: 2;
-  text-align: center;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
 .topBarLow { top: 817px; }
 
 /* The 제주 copy above makes this panel 885 tall (998 → 1883), which ran over the search row at

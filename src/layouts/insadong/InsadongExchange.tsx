@@ -44,11 +44,12 @@ import cadFlag from '@renderer/assets/photos/insadong/exchange/cad.svg';
 import hkgFlag from '@renderer/assets/photos/insadong/exchange/hkg.svg';
 import thbFlag from '@renderer/assets/photos/insadong/exchange/thb.svg';
 import sarFlag from '@renderer/assets/photos/insadong/exchange/sar.svg';
-import { barrierFreeTitle } from './barrierFree';
 import bf from './barrierFree.module.css';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongExchange.module.css';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { barrierFreeTitle } from '@layouts/components/barrierFree';
 
 interface InsadongExchangeProps {
   controller: KioskController;
@@ -302,7 +303,7 @@ export function InsadongExchange({ controller }: InsadongExchangeProps): JSX.Ele
           : undefined
       }
     >
-      {lowReach && <div className={bf.modeBar}>{barrierFreeTitle(lang)}</div>}
+      {lowReach && <ModeBar title={barrierFreeTitle(lang)} />}
       {iconUrl('bg') && <img className={styles.bg} src={iconUrl('bg')} alt="" draggable={false} />}
 
       <InsadongHeader title="환율" onHome={goHome} />

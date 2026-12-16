@@ -47,6 +47,7 @@ import { OsanBanner } from './OsanBanner';
 import { OsanShopBoard } from './OsanShopBoard';
 import styles from './OsanHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
+import { HomeCard } from '@layouts/components/HomeCard';
 
 type Text = Partial<Record<Lang, string>>;
 
@@ -466,35 +467,24 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
 
       {/* ── Three feature cards ── */}
       <div className={styles.cards} ref={cardsRef}>
-        {CARDS.map((card) => {
-          const title = <span className={styles.cardTitle}>{titleOf(card)}</span>;
-          const sub = <span className={styles.cardSub}>{subOf(card)}</span>;
-          return (
-            <button
-              key={card.screen}
-              type="button"
-              className={`${styles.card} ${styles[card.variant]}`}
-              onClick={() => navigate(card.screen, card.label)}
-            >
-              {wide ? (
-                <span className={styles.cardText}>
-                  {title}
-                  {sub}
-                </span>
-              ) : (
-                <>
-                  {title}
-                  {sub}
-                </>
-              )}
+        {CARDS.map((card) => (
+          <HomeCard
+            key={card.screen}
+            styles={styles}
+            variant={card.variant}
+            title={titleOf(card)}
+            sub={subOf(card)}
+            wide={wide}
+            onClick={() => navigate(card.screen, card.label)}
+            art={
               <span className={styles.cardArt}>
                 {icon(card.icon) && (
                   <img src={icon(card.icon)} alt="" className={styles.cardArtImg} draggable={false} />
                 )}
               </span>
-            </button>
-          );
-        })}
+            }
+          />
+        ))}
       </div>
 
       {/* ── Menu grid on its white panel ── */}

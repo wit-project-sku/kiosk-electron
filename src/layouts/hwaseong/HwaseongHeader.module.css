@@ -17,6 +17,8 @@
   gap: 65px;
   box-sizing: border-box;
   z-index: 5;
+  /* Set here: some pages put Noto Sans on their root, and the header must not follow them. */
+  font-family: 'Pretendard', var(--kiosk-font, sans-serif);
 }
 
 .headerTop {
@@ -26,18 +28,21 @@
   width: 1820px;
 }
 
+/* The home's top bar, to the pixel (84 · 125 · 2000 × 83), so the brand and the date do not move
+   when a page opens (2026-12-16). Wider than the 1820 column under it, which keeps its place. */
 .row1 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 1820px;
-  height: 82px;
+  width: 2000px;
+  height: 83px;
+  margin: 0 0 -1px -86px;
 }
 
 .left {
   display: flex;
   align-items: center;
-  gap: 25.74px;
+  gap: 26px;
 }
 
 .pin {

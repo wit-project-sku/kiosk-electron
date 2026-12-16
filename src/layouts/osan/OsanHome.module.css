@@ -296,36 +296,16 @@
 }
 
 .card {
-  position: absolute;
-  top: 0;
-  height: 310px;
-  padding: 0;
-  border: none;
-  border-radius: 30px;
+  composes: card from '../components/homeCardBase.module.css';
   font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .cardTitle {
-  position: absolute;
-  margin: 0;
-  font-size: 45px;
-  font-weight: 700;
-  line-height: 1;
-  color: #000;
-  white-space: nowrap;
+  composes: title from '../components/homeCardBase.module.css';
 }
 
 .cardSub {
-  position: absolute;
-  margin: 0;
-  font-size: 38px;
-  font-weight: 400;
-  line-height: 1;
-  color: #999;
-  white-space: nowrap;
+  composes: sub from '../components/homeCardBase.module.css';
 }
 
 .cardArt {
@@ -342,9 +322,9 @@
 
 /* Card 1 — '정이' 뭐하지. Title Noto Sans Bold at x426, subtitle at x436. */
 .cardAi {
+  composes: first from '../components/homeCardBase.module.css';
   left: 0;
   width: 750px;
-  background: #f5f1ef;
 }
 .cardAi .cardTitle {
   left: 426px;
@@ -357,9 +337,9 @@
 /* Card 2 — 위드마켓. Title Noto Sans Bold. The art's export is 129.931×198.953
    for a 126.911×196 box (it bleeds 1.5px each way) — positioned, not scaled. */
 .cardMarket {
+  composes: second from '../components/homeCardBase.module.css';
   left: 798px;
   width: 540px;
-  background: #f3eae3;
 }
 .cardMarket .cardTitle {
   left: 57px;
@@ -378,9 +358,9 @@
 
 /* Card 3 — 오산시 이벤트. Title Pretendard Bold at x40, subtitle at x50.8. */
 .cardEvents {
+  composes: third from '../components/homeCardBase.module.css';
   left: 1386px;
   width: 540px;
-  background: #f5efe9;
 }
 .cardEvents .cardTitle { left: 40px; top: 108px; }
 .cardEvents .cardSub { left: 50.8px; top: 182px; }
@@ -608,31 +588,7 @@
  *    and bounded by the art (or 뭐하지's edge), so a wrapping title pushes its
  *    subtitle down; all three cards scale together if one still overflows. */
 .cardText {
-  position: absolute;
-  top: 20px;
-  bottom: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: calc(29px * var(--fit, 1));
-}
-
-.cardText .cardTitle,
-.cardText .cardSub {
-  position: static;
-  white-space: normal;
-  word-break: normal;
-  overflow-wrap: normal;
-}
-
-.cardText .cardTitle {
-  font-size: calc(45px * var(--fit, 1));
-  line-height: 1.02;
-}
-
-.cardText .cardSub {
-  font-size: calc(38px * var(--fit, 1));
-  line-height: 1.1;
+  composes: text from '../components/homeCardBase.module.css';
 }
 
 .cardAi .cardText     { left: 426px; width: 280px; }

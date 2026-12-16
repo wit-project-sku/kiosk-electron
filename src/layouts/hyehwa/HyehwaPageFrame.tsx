@@ -4,11 +4,12 @@ import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { useLang } from '@renderer/lib/i18n';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { getKioskTitle } from '@shared/config/kioskLocations';
-import { InsadongLeftNav } from '../insadong/InsadongLeftNav';
-import { barrierFreeTitle } from '../insadong/barrierFree';
+import { SideRail } from '@layouts/components/SideRail';
 import type { FillmeFrameProps } from '../lotte/fillme/venue';
 import { formatDate } from '@layouts/components/kioskDate';
 import styles from './HyehwaPageFrame.module.css';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { barrierFreeTitle } from '@layouts/components/barrierFree';
 
 const HOME_ICON = hyehwaIconUrl('home-btn');
 const BACK_ICON = hyehwaIconUrl('back-arrow');
@@ -41,7 +42,7 @@ export function HyehwaPageFrame({
   return (
     <div className={lowReach ? `${styles.root} ${styles.rootLow}` : styles.root}>
       <img className={styles.bgImage} src={hyehwaIconUrl('bg')} alt="" draggable={false} />
-      {lowReach && <div className={styles.modeBar}>{barrierFreeTitle(lang)}</div>}
+      {lowReach && <ModeBar title={barrierFreeTitle(lang)} layer={3} />}
 
       <header className={styles.header}>
         <div className={styles.topRow}>
@@ -82,7 +83,7 @@ export function HyehwaPageFrame({
 
       <div className={styles.body}>{children}</div>
 
-      <InsadongLeftNav
+      <SideRail
         icons={RAIL_ICONS}
         onHome={goHome}
         onBack={goBack}

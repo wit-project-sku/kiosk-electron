@@ -46,6 +46,7 @@ import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongTrafficBoard } from './HwaseongTrafficBoard';
 import styles from './HwaseongHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
+import { HomeCard } from '@layouts/components/HomeCard';
 
 type Text = Partial<Record<Lang, string>>;
 
@@ -254,6 +255,17 @@ function EventsArt(): JSX.Element {
       <img src={i('home-card-events-i')} alt="" className={styles.evI} draggable={false} />
     </span>
   );
+}
+
+const CARD_ICONS: Partial<Record<Card['variant'], string>> = {
+  cardTraffic: 'home-card-traffic',
+  cardRest: 'home-card-reststop',
+};
+
+function CardArt({ variant }: { variant: Card['variant'] }): JSX.Element | null {
+  if (variant === 'cardEvents') return <EventsArt />;
+  const src = hwaseongIconUrl(CARD_ICONS[variant] ?? '');
+  return src ? <img src={src} alt="" className={styles.cardArt} draggable={false} /> : null;
 }
 
 // ── Copy ───────────────────────────────────────────────────────────────
@@ -493,37 +505,18 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
 
       {/* ── Three feature cards ── */}
       <div className={styles.cards} ref={cardsRef}>
-        {CARDS.map((card) => {
-          const title = <span className={styles.cardTitle}>{titleOf(card)}</span>;
-          const sub = <span className={styles.cardSub}>{subOf(card)}</span>;
-          return (
-            <button
-              key={card.screen}
-              type="button"
-              className={`${styles.card} ${styles[card.variant]}`}
-              onClick={() => navigate(card.screen, card.label)}
-            >
-              {wide ? (
-                <span className={styles.cardText}>
-                  {title}
-                  {sub}
-                </span>
-              ) : (
-                <>
-                  {title}
-                  {sub}
-                </>
-              )}
-              {card.variant === 'cardTraffic' && icon('home-card-traffic') && (
-                <img src={icon('home-card-traffic')} alt="" className={styles.cardArt} draggable={false} />
-              )}
-              {card.variant === 'cardRest' && icon('home-card-reststop') && (
-                <img src={icon('home-card-reststop')} alt="" className={styles.cardArt} draggable={false} />
-              )}
-              {card.variant === 'cardEvents' && <EventsArt />}
-            </button>
-          );
-        })}
+        {CARDS.map((card) => (
+          <HomeCard
+            key={card.screen}
+            styles={styles}
+            variant={card.variant}
+            title={titleOf(card)}
+            sub={subOf(card)}
+            wide={wide}
+            onClick={() => navigate(card.screen, card.label)}
+            art={<CardArt variant={card.variant} />}
+          />
+        ))}
       </div>
 
       {/* ── Menu grid on its white panel ── */}

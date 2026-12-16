@@ -6,15 +6,16 @@ import { useRef, type CSSProperties, type ReactNode } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
-import { sheetText } from '@renderer/lib/loc';
 import type { Lang } from '@renderer/lib/i18n';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { LotteHeader } from './LotteHeader';
 import { LotteScrollbar } from './LotteScrollbar';
 import { LotteSideRail } from './LotteSideRail';
-import { BARRIER_FREE, modeBarVars } from './lowReach';
+import { modeBarVars } from './lowReach';
 import styles from './LottePageFrame.module.css';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
 
 /** Resolved once: the bundled art never changes at runtime. */
 const pageBg = lotteIconUrl('bg-page');
@@ -137,7 +138,6 @@ export function LottePageFrame({
 
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const lang = useLanguageStore((s) => s.currentLanguage) as Lang;
-  const barrierFreeTitle = sheetText('BarrierFree_Title', lang, BARRIER_FREE);
   /*
    * The variant re-stacks the page around the banner, so it only applies to
    * pages that HAVE one. `showBanner` is exactly the right test and not a
@@ -200,7 +200,7 @@ export function LottePageFrame({
           sub-page like 제주's bg-page. The outfit picker reads the same file through photoChrome. */}
       {pageBg && <img src={pageBg} alt="" className={styles.bgImage} draggable={false} />}
 
-      {(modeBar || autoBar) && <div className={styles.modeBar}>{barrierFreeTitle}</div>}
+      {(modeBar || autoBar) && <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={3} />}
 
       {heroSrc && (
         <div className={styles.hero}>

@@ -14,7 +14,6 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import type { Lang } from '@renderer/lib/i18n';
-import { sheetText } from '@renderer/lib/loc';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
@@ -43,9 +42,12 @@ import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import { langCode } from '@layouts/components/langCode';
 import { typeKey } from '@layouts/components/keyboard/typeKey';
-import { BARRIER_FREE, modeBarVars } from './lowReach';
+import { modeBarVars } from './lowReach';
 import styles from './LotteHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { HomeCard } from '@layouts/components/HomeCard';
 
 type Copy = { ko: string; en: string; ja: string; zh: string };
 
@@ -282,29 +284,18 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
     lt(BUILDING_KEYS[kioskId]?.[i] ?? 'Building_Btn', lang, b, kioskId);
 
   const renderCard = (c: CardDef): ReactElement => {
-    const title = <span className={styles.cardTitle}>{titleOf(c.screen)}</span>;
-    const sub = <span className={styles.cardSub}>{subOf(c.screen)}</span>;
     const art = lotteIconUrl(c.icon);
     return (
-      <button
+      <HomeCard
         key={c.screen}
-        type="button"
-        className={`${styles.card} ${styles[c.variant]}`}
+        styles={styles}
+        variant={c.variant}
+        title={titleOf(c.screen)}
+        sub={subOf(c.screen)}
+        wide={wide}
         onClick={() => go(c.screen, c.label)}
-      >
-        {wide ? (
-          <span className={styles.cardText}>
-            {title}
-            {sub}
-          </span>
-        ) : (
-          <>
-            {title}
-            {sub}
-          </>
-        )}
-        {art && <img src={art} alt="" className={styles.cardArt} draggable={false} />}
-      </button>
+        art={art && <img src={art} alt="" className={styles.cardArt} draggable={false} />}
+      />
     );
   };
 
@@ -321,9 +312,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
     >
       {homeBg && <img src={homeBg} alt="" className={styles.homeBg} draggable={false} />}
       {lowReach && (
-        <div className={styles.modeBar}>
-          {sheetText('BarrierFree_Title', lang as Lang, BARRIER_FREE)}
-        </div>
+        <ModeBar title={barrierFreeTitle(lang as Lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={2} />
       )}
       {lowReach && promo && (
         <div className={styles.hero}>

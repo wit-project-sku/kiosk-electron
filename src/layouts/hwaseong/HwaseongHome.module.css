@@ -290,36 +290,16 @@
 }
 
 .card {
-  position: absolute;
-  top: 0;
-  height: 310px;
-  padding: 0;
-  border: none;
-  border-radius: 30px;
+  composes: card from '../components/homeCardBase.module.css';
   font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .cardTitle {
-  position: absolute;
-  margin: 0;
-  font-size: 45px;
-  font-weight: 700;
-  line-height: 1;
-  color: #000;
-  white-space: nowrap;
+  composes: title from '../components/homeCardBase.module.css';
 }
 
 .cardSub {
-  position: absolute;
-  margin: 0;
-  font-size: 38px;
-  font-weight: 400;
-  line-height: 1;
-  color: #999;
-  white-space: nowrap;
+  composes: sub from '../components/homeCardBase.module.css';
 }
 
 .cardArt {
@@ -333,9 +313,9 @@
    Layer_1 (238×205 at 81,59) at inset 10.24% 14.79% 14.83% 9.24%, its export
    bleeding 1.04% top and bottom. */
 .cardTraffic {
+  composes: first from '../components/homeCardBase.module.css';
   left: 0;
   width: 750px;
-  background: #f5f1ef;
 }
 .cardTraffic .cardTitle {
   left: 363px;
@@ -347,9 +327,9 @@
 
 /* Card 2 — 전국휴게소. Title Noto Sans Bold at (57, 108). */
 .cardRest {
+  composes: second from '../components/homeCardBase.module.css';
   left: 798px;
   width: 540px;
-  background: #f3eae3;
 }
 .cardRest .cardTitle {
   left: 57px;
@@ -361,9 +341,9 @@
 
 /* Card 3 — 화성시 이벤트. Title Pretendard Bold at x40, subtitle at x50.8. */
 .cardEvents {
+  composes: third from '../components/homeCardBase.module.css';
   left: 1386px;
   width: 540px;
-  background: #f5efe9;
 }
 .cardEvents .cardTitle { left: 40px; top: 108px; }
 .cardEvents .cardSub { left: 50.8px; top: 182px; }
@@ -708,31 +688,7 @@
 
 /* 2. Feature cards — title + subtitle as one column bounded by the art. */
 .cardText {
-  position: absolute;
-  top: 20px;
-  bottom: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: calc(29px * var(--fit, 1));
-}
-
-.cardText .cardTitle,
-.cardText .cardSub {
-  position: static;
-  white-space: normal;
-  word-break: normal;
-  overflow-wrap: normal;
-}
-
-.cardText .cardTitle {
-  font-size: calc(45px * var(--fit, 1));
-  line-height: 1.02;
-}
-
-.cardText .cardSub {
-  font-size: calc(38px * var(--fit, 1));
-  line-height: 1.1;
+  composes: text from '../components/homeCardBase.module.css';
 }
 
 .cardTraffic .cardText { left: 363px; width: 350px; }

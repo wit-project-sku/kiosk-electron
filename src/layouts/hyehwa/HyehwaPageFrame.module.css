@@ -23,24 +23,6 @@
   --page-shift: 573px;
 }
 
-.modeBar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  width: 2160px;
-  height: 145.759px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--kiosk-primary);
-  color: #ffffff;
-  font-size: 68px;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-}
-
 /* Above the body, whose root covers the whole artboard; only the buttons take taps. */
 .header {
   position: absolute;
@@ -62,9 +44,13 @@
   justify-content: space-between;
 }
 
+/* The home's top bar, to the pixel (84 · 125 · 2000 × 83; the header starts at 170), so the brand
+   and the date do not move when a page opens. */
 .topRow {
+  left: -86px;
   top: 125px;
-  height: 82px;
+  width: 2000px;
+  height: 83px;
   font-size: 68px;
   font-weight: 700;
   line-height: 1;

@@ -331,18 +331,18 @@
 }
 
 .quickAi {
+  composes: first from '../components/homeCardBase.module.css';
   width: 750px;
-  background: #f5f1ef;
 }
 
 .quickInsarang {
+  composes: second from '../components/homeCardBase.module.css';
   width: 540px;
-  background: #f3eae3;
 }
 
 .quickEvents {
+  composes: third from '../components/homeCardBase.module.css';
   width: 540px;
-  background: #f5efe9;
 }
 
 .quickArt {
@@ -875,25 +875,6 @@
 /* No caption overrides at all: `.tileCaption` (77) and `.tileCaptionLong` (130)
    apply exactly as they do standing, both lines included, at their own weights.
    Kept as a comment so the next reader does not re-add the 제주 hide. */
-
-.homeLow .modeBar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 6;
-  width: 2160px;
-  height: 145.759px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--kiosk-primary);
-  color: #ffffff;
-  font-family: var(--kiosk-font, sans-serif);
-  font-size: 68px;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-}
 
 .homeLow .banner {
   top: 145.759px;

@@ -52,6 +52,8 @@ import { formatDateTime } from '@layouts/components/kioskDate';
 import { langCode } from '@layouts/components/langCode';
 import { typeKey } from '@layouts/components/keyboard/typeKey';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { HomeCard } from '@layouts/components/HomeCard';
 
 const VOICE_WEATHER = ['jeju.weather'] as const;
 
@@ -947,28 +949,18 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
     cycle: boolean;
     onClick: () => void;
   }): ReactElement => {
-    const title = <span className={styles.cardTitle}>{c.cycle ? <CyclingTileTitle label={c.label} /> : c.label}</span>;
-    const sub = <span className={styles.cardSub}>{c.sub}</span>;
     const art = c.icon ? jejuIconUrl(c.icon) : undefined;
     return (
-      <button key={c.key} type="button" className={`${styles.card} ${styles[c.variant]}`} onClick={c.onClick}>
-        {/* Non-Korean: title and subtitle as ONE column centred in the card
-            (7058:22669, "크기 넘으면 단 내리기"), so a title that wraps pushes
-            its subtitle down instead of running past the art or out of the card
-            — see .cardText. Korean keeps the frame's two pinned lines. */}
-        {wide ? (
-          <span className={styles.cardText}>
-            {title}
-            {sub}
-          </span>
-        ) : (
-          <>
-            {title}
-            {sub}
-          </>
-        )}
-        {art && <img src={art} alt="" className={styles.cardArt} draggable={false} />}
-      </button>
+      <HomeCard
+        key={c.key}
+        styles={styles}
+        variant={c.variant}
+        title={c.cycle ? <CyclingTileTitle label={c.label} /> : c.label}
+        sub={c.sub}
+        wide={wide}
+        onClick={c.onClick}
+        art={art && <img src={art} alt="" className={styles.cardArt} draggable={false} />}
+      />
     );
   };
   /* The ♿ toggle swaps to its orange active render while low-reach is on
@@ -1015,7 +1007,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
       )}
 
       {lowReach && (
-        <div className={styles.modeBar}>{homeText('BarrierFree_Title', lang)}</div>
+        <ModeBar title={homeText('BarrierFree_Title', lang)} layer="auto" />
       )}
       {lowReach && jejuIconUrl('banner-page') && (
         <div className={styles.hero}>

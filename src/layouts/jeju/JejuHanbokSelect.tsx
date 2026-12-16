@@ -149,6 +149,8 @@ import shared from '../photo/HanbokSelect.module.css';
 import styles from './JejuHanbokSelect.module.css';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
 
 interface Props {
   /** Third argument: the step ② 배경 테마 plate, or null when none was tapped. */
@@ -418,20 +420,6 @@ const NO_BACKGROUNDS = {
   th: 'พื้นหลังกำลังจัดเตรียม',
   ru: 'Фоны готовятся.',
   id: 'Latar sedang disiapkan.',
-};
-
-/**
- * ♿ mode bar — Localization_Jeju `BarrierFree_Title` (all eight languages).
- */
-const BARRIER_FREE: Partial<Record<Lang, string>> = {
-  ko: '지금은 배리어프리 모드입니다.',
-  en: 'Currently in Barrier-Free Mode.',
-  ja: '現在はバリアフリーモードです。',
-  zh: '现在是无障碍模式。',
-  vi: 'Hiện tại là chế độ không rào cản.',
-  th: 'ขณะนี้อยู่ในโหมดไร้อุปสรรค',
-  ru: 'В настоящее время используется безбарьерный режим.',
-  id: 'Saat ini dalam mode bebas hambatan.',
 };
 
 const PRIVACY_LINK = {
@@ -818,7 +806,7 @@ export function JejuHanbokSelect({
         {/* This page has no low-reach frame of its own — so ♿ gives it the mode
             bar and pushes both blocks past the bar's height (the `.rootLowReach`
             calcs on `.infoOutfits` / `.infoCard`, off --jeju-mode-bar). */}
-        {lowReach && <div className={styles.modeBar}>{sheetText('BarrierFree_Title', lang, BARRIER_FREE)}</div>}
+        {lowReach && <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={3} />}
         <Header
           title={t('MainButton_Hanbok', lang)}
           onHome={onHome}
@@ -943,7 +931,7 @@ export function JejuHanbokSelect({
       {pageBg && <img src={pageBg} alt="" className={styles.bg} draggable={false} />}
       {icon('bg-page') && !isLotte && <JejuBgMotion />}
 
-      {lowReach && <div className={styles.modeBar}>{sheetText('BarrierFree_Title', lang, BARRIER_FREE)}</div>}
+      {lowReach && <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={3} />}
 
       {/* Title only — the description row is dropped on this page by request
           (2026-09-03); without the flag JejuHeader would draw the sheet's

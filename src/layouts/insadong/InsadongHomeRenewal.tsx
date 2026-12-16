@@ -15,7 +15,6 @@ import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { useHasDonationTile } from '@renderer/lib/buttonLayout';
 import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
 import { t, tExact } from '@renderer/lib/loc';
-import { barrierFreeTitle } from './barrierFree';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
@@ -27,6 +26,8 @@ import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongHomeRenewal.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { barrierFreeTitle } from '@layouts/components/barrierFree';
 
 /**
  * 인사동 리뉴얼 홈 — Figma page `인사동 리뉴얼`:
@@ -390,7 +391,7 @@ const stripParenthetical = (label: string): string =>
       {/* No plate here: 인사>홈 is a flat #FBF8F3 frame. The blossom background
           belongs to the sub-pages (언어선택 / 검색 / 검색상세), which load bg.png. */}
       <div className={lowReach ? `${styles.home} ${styles.homeLow}` : styles.home}>
-        {lowReach && <div className={styles.modeBar}>{barrierFreeTitle(lang)}</div>}
+        {lowReach && <ModeBar title={barrierFreeTitle(lang)} />}
         {/* ── 상단 위치/날짜 ── */}
         <header className={styles.header}>
           <div className={styles.brand}>

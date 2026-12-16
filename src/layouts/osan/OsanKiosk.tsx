@@ -30,11 +30,10 @@ import { OsanTaxfree } from './OsanTaxfree';
 import { OsanScreen } from './OsanScreen';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLang } from '@renderer/lib/i18n';
-import { barrierFreeTitle } from '../insadong/barrierFree';
 import styles from './OsanKiosk.module.css';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { MODE_BAR_HEIGHT, barrierFreeTitle } from '@layouts/components/barrierFree';
 
-/** Mode bar height (Figma 7894:57571), the shift every participating page takes. */
-const MODE_BAR = 145.759;
 /**
  * Screens with their own barrier-free layout (7894:57182 home, 7878:44195
  * language, 7878:44658 / 45935 / 44811 '정이' 뭐하지, 7878:46736 위드마켓). Every other Osan screen is moved down as a
@@ -148,17 +147,13 @@ export function OsanKiosk(): JSX.Element {
   const barOn = lowReach && (photoActive || cur !== 'donation');
   const shiftOn = barOn && (photoActive || !MODE_DEDICATED.has(cur));
   const shiftStyle = (
-    shiftOn ? { position: 'absolute', inset: 0, transform: `translateY(${MODE_BAR}px)`, '--osan-mode-push': `${MODE_BAR}px` } : { position: 'absolute', inset: 0 }
+    shiftOn ? { position: 'absolute', inset: 0, transform: `translateY(${MODE_BAR_HEIGHT}px)`, '--osan-mode-push': `${MODE_BAR_HEIGHT}px` } : { position: 'absolute', inset: 0 }
   ) as CSSProperties;
 
   return (
     <KioskArtboard>
       {barOn && (
-        <div
-          style={{ position: 'absolute', top: 0, left: 0, width: 2160, height: MODE_BAR, background: '#1a4d7e', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Pretendard, sans-serif', fontWeight: 700, fontSize: 68, zIndex: 60 }}
-        >
-          {barrierFreeTitle(lang)}
-        </div>
+        <ModeBar title={barrierFreeTitle(lang)} layer={60} fontFamily="Pretendard, sans-serif" />
       )}
       {/* Persistent background image — stays mounted across screen changes.
           Outside the ♿ shift: every frame keeps the art at y0 (7878:44427). */}
