@@ -58,11 +58,21 @@ export const DEFAULT_FOOTFALL_TUNING: FootfallTuning = {
    */
   minTrackHits: 3,
   /**
-   * 1.5% of the frame. Filters the people visible through a doorway at the far
-   * end of a concourse — real people, but not people passing THIS kiosk, and
-   * counting them would inflate every hour by a constant nobody can subtract.
+   * 0.2% of the frame — about 20×50 px at 640×480, someone walking past roughly
+   * 10 m out. It used to be 1.5%, which dropped everyone beyond a few metres:
+   * people who did walk past the kiosk, just on the far side of the walkway.
+   * Small boxes also have to look like a person (taller than wide — see
+   * `filterPeople`). Raise it again at a site where the camera looks down a
+   * long concourse and the far end is not traffic past THIS kiosk.
    */
-  minBoxAreaRatio: 0.015,
+  minBoxAreaRatio: 0.002,
+  /**
+   * Half the frame, centred on the counting line: the model sees that band at
+   * twice the scale it sees the whole frame, which is what makes distant
+   * passers-by detectable. Costs one extra detector pass per frame, and only on
+   * frames where something moved.
+   */
+  zoomWidth: 0.5,
   /**
    * USB cameras open dark and auto-expose over the first second or so, and the
    * detector hallucinates on the noise while they do. Discard those frames

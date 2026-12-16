@@ -7,6 +7,7 @@ import {
   usesGestureCapture,
 } from '@shared/config/kioskLocations';
 import { useKioskStore } from '@renderer/store/kioskStore';
+import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { iconUrl } from '@renderer/assets/icons/insadong';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
@@ -16,6 +17,8 @@ import { InsadongHeader } from '@layouts/insadong/InsadongHeader';
 import { OsanHeader } from '@layouts/osan/OsanHeader';
 import { HwaseongHeader } from '@layouts/hwaseong/HwaseongHeader';
 import { JejuHeader } from '@layouts/jeju/JejuHeader';
+import { LotteHeader } from '../lotte/LotteHeader';
+import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { KadaHeader } from '@layouts/kada/KadaHeader';
 
 /** Header props common to every location header used by the photo workflow. */
@@ -25,21 +28,18 @@ export interface PhotoHeaderProps {
   onBack?: () => void;
   subtitle?: string;
   /**
-   * Drop the description row under the title. Like `navDisabled` below, only
-   * JejuHeader honours it — its header otherwise resolves a subtitle from the
+   * Drop the description row under the title. Honoured by JejuHeader (its header otherwise resolves a subtitle from the
    * sheet (or a generic fallback) even when none is passed, which is what the
-   * AR 한복체험 page uses this to switch off. A no-op on the other headers, which
-   * draw a subtitle only when one is explicitly given.
+   * AR 한복체험 page uses this to switch off) and by OsanHeader / HwaseongHeader.
+   * The 인사동 header draws a subtitle only when one is explicitly given.
    */
   subtitleHidden?: boolean;
   /**
    * Grey out 홈/뒤로 and stop them responding.
    *
-   * ★ Only JejuHeader honours this — it is the only location with a screen that
-   * must not be walked away from (틀린그림찾기, which runs over a photo that is
-   * already generating). Passing it to the other three is a no-op rather than an
-   * error, so if another location ever grows a comparable screen, wire the prop
-   * in that header rather than assuming this one already did.
+   * Every location's header honours this (인사동 / 오산 / 화성 since 2026-10-16,
+   * when 틀린그림찾기 went standalone there): the photo wait must not be walked
+   * away from — the game runs over a photo that is already generating.
    */
   navDisabled?: boolean;
 }
@@ -49,6 +49,7 @@ export interface PhotoChrome {
   isHwaseong: boolean;
   /** 제주 replaces the whole outfit-selection step — see JejuHanbokSelect. */
   isJeju: boolean;
+  isLotte: boolean;
   /** 인사동 W001–W003 (both INSADONG and NAM_INSADONG layouts). */
   isInsadong: boolean;
   /** KADA (W202) — the venue's K-CULTURE CHALLENGE entry into this same flow. */
@@ -94,13 +95,9 @@ export interface PhotoChrome {
   /** Fill the AI wait with the 게임존 instead of a static popup. */
   waitingGames: boolean;
   /**
-   * Whether the 게임존 offers the camera games as well as the touch ones.
-   *
-   * 제주-only for now: the motion games run on the CUSTOMER DISPLAY and need
-   * pose tracking on its camera, and the one that exists (`jeju-run`) is
-   * Jeju-branded end to end. 인사동 takes the hub with 틀린그림찾기 alone,
-   * whose puzzles come from a GLOBAL endpoint (no kioskId) and so need no
-   * per-location content.
+   * Whether the wait offers the camera games as well as 틀린그림찾기.
+   * Off: the jump game (`jeju-run`) is not shown, and the wait opens straight
+   * into the find-difference board.
    */
   motionGames: boolean;
 }
@@ -137,14 +134,25 @@ export function usePhotoChrome(): PhotoChrome {
   const isJeju = isJejuLayout(layout);
   const isKada = isKadaLayout(layout);
   const isInsadong = isInsadongLayout(layout);
+  /* 롯데's promo, as its home draws it (LotteHome `promo`): the server's banners for this region,
+     else the bundled stand-in. Asked on every layout — a hook cannot be conditional — and used on 롯데's. */
+  const lottePromo = useRotatingBanner(lotteIconUrl('banner-page'));
+  const isLotte = layout === 'LOTTE';
 
   const icon = isOsan
     // Osan's content pages draw page-bg (the 70% 한옥 art), so the picker uses it too.
     ? (name: string) => osanIconUrl(name === 'bg' ? 'page-bg' : name) ?? iconUrl(name)
     : isHwaseong
       ? (name: string) => hwaseongIconUrl(name) ?? iconUrl(name)
-      : isJeju
-        ? (name: string) => jejuIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) ?? iconUrl(name)
+      : isJeju || isLotte
+        ? (name: string) =>
+            // 롯데 draws ♿ on every page (기획 2026-12-03), in its own rail's art — inverted while
+            // on, as 인사동's (rail-a11y-on).
+            isLotte && name.startsWith('ico-accessibility')
+              ? lotteIconUrl(name === 'ico-accessibility-on' ? 'rail-a11y-on' : 'rail-a11y')
+              : ((isLotte ? lotteIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) : undefined) ??
+                jejuIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) ??
+                iconUrl(name))
         : isKada
           ? // KADA ships no AR-screen art of its own — only the home furniture in
             // assets/icons/kada. Everything the capture/result steps ask for
@@ -160,7 +168,9 @@ export function usePhotoChrome(): PhotoChrome {
       ? OsanHeader
       : isHwaseong
         ? HwaseongHeader
-        : isJeju
+        : isLotte
+          ? LotteHeader
+          : isJeju
           ? JejuHeader
           : isKada
             ? KadaHeader
@@ -173,13 +183,19 @@ export function usePhotoChrome(): PhotoChrome {
     isJeju,
     isInsadong,
     isKada,
+    isLotte,
     // 인사동 joined 제주 on all three 2026-09-28; Osan/Hwaseong/KADA keep the
     // legacy picker and the timer countdown.
-    richOutfit: isJeju || isInsadong,
+    richOutfit: isJeju || isInsadong || isLotte,
     // Shared with the customer display, which draws the chips — see the helper.
     gestureCapture: usesGestureCapture(layout),
-    waitingGames: isJeju || isInsadong || isOsan,
-    motionGames: isJeju,
+    // 화성 joined 2026-10-16 (틀린그림찾기 only, like 오산 / 인사동). Its CMS has no
+    // puzzles yet, so SpotDiffService serves its generated placeholder round.
+    // 롯데 joined 2026-11-20. Its CMS has no puzzles yet either (stage: 0 for LOTTE_WORLD_MALL),
+    // so it plays the placeholder round until some are uploaded for its region.
+    waitingGames: isJeju || isInsadong || isOsan || isHwaseong || isLotte,
+    // The jump game stays off the wait screen. 틀린그림찾기 is the only game shown.
+    motionGames: false,
     icon,
     Header,
     // KADA's audience reads English and Vietnamese, not Korean — this string is
@@ -197,6 +213,9 @@ export function usePhotoChrome(): PhotoChrome {
         // kiosk. '' is non-nullish so it wins the ??, and every render site
         // guards with `{banner && …}`, so nothing is drawn.
         ''
+      : isLotte
+        ? // The home's promo (2026-12-08), never insadong's set: '' when there is none.
+          (lottePromo ?? '')
       : isOsan
         ? osanIconUrl('banner')
         : isHwaseong

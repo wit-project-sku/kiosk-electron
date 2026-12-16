@@ -209,6 +209,9 @@ const api: KioskBridge = {
       invoke(IpcChannels.KioskSetScreen, { screen, buttonId: buttonId ?? null }),
     playWeatherVideo: (key) => invoke(IpcChannels.KioskPlayWeatherVideo, { key }),
     switchLocation: (kioskId) => invoke(IpcChannels.KioskSwitchLocation, { kioskId }),
+    applySetup: (kioskId, options) =>
+      invoke(IpcChannels.KioskSetupApply, { kioskId, ...options }),
+    launchFromSetup: () => invoke(IpcChannels.KioskSetupLaunch),
   },
   shops: {
     list: () => invoke(IpcChannels.ShopsList),
@@ -234,16 +237,44 @@ const api: KioskBridge = {
     checkNow: () => invoke(IpcChannels.UpdateCheckNow),
     installNow: () => invoke(IpcChannels.UpdateInstallNow),
   },
+  autoShot: {
+    plan: () => invoke(IpcChannels.AutoShotPlan),
+    run: (request) => invoke(IpcChannels.AutoShotRun, request),
+  },
+  selfTest: {
+    cameraPlan: () => invoke(IpcChannels.SelfTestCameraPlan),
+    cameraResult: (outcome) => invoke(IpcChannels.SelfTestCameraResult, outcome),
+  },
   footfall: {
     getRuntime: () => invoke(IpcChannels.FootfallGetRuntime),
     report: (report) => invoke(IpcChannels.FootfallReport, report),
     status: (status) => invoke(IpcChannels.FootfallStatus, status),
     getStats: () => invoke(IpcChannels.FootfallGetStats),
+    claimCamera: (claim) => invoke(IpcChannels.FootfallCameraClaim, claim),
   },
   eventsApi: {
     list: (query) => invoke(IpcChannels.EventsGet, query),
     recommend: (query) => invoke(IpcChannels.EventsRecommend, query),
     detail: (eventId) => invoke(IpcChannels.EventsDetailGet, { eventId }),
+  },
+  traffic: {
+    getExpressway: () => invoke(IpcChannels.TrafficExpresswayGet),
+  },
+  lotte: {
+    getShowtimes: () => invoke(IpcChannels.LotteShowtimesGet),
+    getStories: () => invoke(IpcChannels.LotteStoriesGet),
+    getMovieShareSummary: () => invoke(IpcChannels.LotteMovieShareSummaryGet),
+    getFloorGuide: () => invoke(IpcChannels.LotteFloorGuideGet),
+    getBuildings: () => invoke(IpcChannels.LotteBuildingsGet),
+    getEvents: (category) => invoke(IpcChannels.LotteEventsGet, { category }),
+    getEvent: (eventId) => invoke(IpcChannels.LotteEventGet, { eventId }),
+  },
+  donations: {
+    get: (request) => invoke(IpcChannels.DonationsGet, request),
+    submit: (request) => invoke(IpcChannels.DonationsSubmit, request),
+    uploadPhoto: (photo) => invoke(IpcChannels.DonationsUploadPhoto, photo),
+    pay: (request) => invoke(IpcChannels.DonationsPay, request),
+    cancelPending: (merchantUid) => invoke(IpcChannels.DonationsCancelPending, { merchantUid }),
   },
   view: {
     bounds: ZOOM_BOUNDS,
@@ -260,6 +291,7 @@ const api: KioskBridge = {
     onMonitorsChanged: (listener) => subscribe(IpcEvents.MonitorsChanged, listener),
     onSyncStatsChanged: (listener) => subscribe(IpcEvents.SyncStatsChanged, listener),
     onContentChanged: (listener) => subscribe(IpcEvents.ContentChanged, listener),
+    onTranslationsChanged: (listener) => subscribe(IpcEvents.TranslationsChanged, listener),
     onPhotoWorkflowChanged: (listener) => subscribe(IpcEvents.PhotoWorkflowChanged, listener),
     onMotionGameChanged: (listener) => subscribe(IpcEvents.MotionGameChanged, listener),
     onLanguageChanged: (listener) => subscribe(IpcEvents.LanguageChanged, listener),

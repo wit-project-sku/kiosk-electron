@@ -1,0 +1,1 @@
+{"key":"GET /api/lotte/events?eventCategory=SHOW&kioskId=12","status":200,"body":{"success":true,"code":200,"message":"OK","data":[{"eventId":2,"title":"로비 미니 콘서트","location":"롯데월드몰","startDate":"2026-12-01","endDate":"2027-12-31","eventCategory":"SHOW","mainImage":null,"kind":"MAIN_EVENT"}]}}

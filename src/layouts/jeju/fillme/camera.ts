@@ -8,6 +8,7 @@
  */
 import { FILLME_CONFIG } from './config';
 import { fillmeArtUrl } from '@renderer/assets/fillme';
+import { claimCamera } from '@renderer/lib/cameraLease';
 import type { Hand } from './api';
 
 export type CameraMode = 'real' | 'demo';
@@ -139,6 +140,8 @@ export class NailCamera {
   private demo: DemoFeed | null = null;
   private video: HTMLVideoElement | null = null;
   private starting: Promise<void> | null = null;
+  /** 유동인구 카운팅 양보 — 실제 카메라를 여는 동안만 잡는다(lib/cameraLease). */
+  private releaseLease: (() => void) | null = null;
 
   constructor(private mode: CameraMode) {}
 
@@ -174,6 +177,8 @@ export class NailCamera {
         this.stream = this.demo.stream;
       } else {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('camera-unsupported');
+        // 촬영 흐름 중에는 유동인구 카운팅을 멈춘다 — 장치를 열기 전에 잡는다.
+        this.releaseLease ??= claimCamera('fillme');
         const keyword = cfg.labelKeyword.toLowerCase();
         const deviceId = await pickDeviceId(keyword);
         this.stream = await navigator.mediaDevices.getUserMedia({
@@ -210,6 +215,8 @@ export class NailCamera {
     this.stream?.getTracks().forEach((track) => track.stop());
     this.stream = null;
     if (this.video) this.video.srcObject = null;
+    this.releaseLease?.();
+    this.releaseLease = null;
   }
 
   async capture(maxBytes: number): Promise<Blob> {

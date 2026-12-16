@@ -25,6 +25,7 @@ import { barrierFreeTitle } from './barrierFree';
 import bf from './barrierFree.module.css';
 import { InsadongHeader } from './InsadongHeader';
 import { FloatingKeyboard } from './keyboard/FloatingKeyboard';
+import { searchIconProps } from './keyboard/searchIcon';
 import { HangulComposer } from './keyboard/hangul';
 import type { KeyAction } from './keyboard/VirtualKeyboard';
 import { InsadongLeftNav } from './InsadongLeftNav';
@@ -161,7 +162,7 @@ export function InsadongSearch({ controller }: InsadongSearchProps): JSX.Element
               )}
               {focused && <span className={styles.caret} />}
             </span>
-            <SearchIcon className={styles.searchIcon} />
+            <SearchIcon className={styles.searchIcon} {...searchIconProps(query, applyKey, () => setFocused(true))} />
           </button>
         </div>
 

@@ -2,12 +2,12 @@ import { useEffect, type CSSProperties } from 'react';
 import { useKioskController } from '@renderer/hooks/useKioskController';
 import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { useExchangeSync } from '@renderer/hooks/useExchangeSync';
-import { WEB_EMBED_URLS, donationUrl } from '@shared/constants/webEmbeds';
+import { WEB_EMBED_URLS } from '@shared/constants/webEmbeds';
 import { DONATION_COMING_SOON } from '@shared/config/donation';
 import { useHasDonationTile } from '@renderer/lib/buttonLayout';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { KioskArtboard } from '../components/KioskScreenImage';
-import { DonationWebScreen } from '../components/DonationWebScreen';
+import { DonationView } from '../components/DonationView';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { OsanHome } from './OsanHome';
 import { OsanLanguage } from './OsanLanguage';
@@ -31,6 +31,7 @@ import { OsanScreen } from './OsanScreen';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLang } from '@renderer/lib/i18n';
 import { barrierFreeTitle } from '../insadong/barrierFree';
+import styles from './OsanKiosk.module.css';
 
 /** Mode bar height (Figma 7894:57571), the shift every participating page takes. */
 const MODE_BAR = 145.759;
@@ -177,7 +178,8 @@ export function OsanKiosk(): JSX.Element {
           }}
         />
       )}
-      <div style={shiftStyle}>
+      {/* Japanese / Chinese: see OsanKiosk.module.css. */}
+      <div style={shiftStyle} className={lang === 'ja' || lang === 'zh' ? styles.cjk : undefined}>
       {foreground}
 
       {/* Pre-warmed web screens (위드마켓 · 오산시 이벤트) — collapse to 0×0 when inactive. */}
@@ -228,7 +230,7 @@ export function OsanKiosk(): JSX.Element {
                 : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
             }
           >
-            <DonationWebScreen url={donationUrl(controller.kioskId)} controller={controller} />
+            <DonationView controller={controller} active={active} />
           </div>
         );
       })()}

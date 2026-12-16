@@ -1,5 +1,5 @@
 /**
- * 제주공항 (W006) 운항정보 — the full board behind the home screen's
+ * 제주공항 (W008) 운항정보 — the full board behind the home screen's
  * `▼ 운항 정보 더보기`.
  *
  * Figma 제주>운항정보=출발 (6412:75981) and 제주>운항정보=도착 (6412:76071),
@@ -57,6 +57,7 @@ import { flightPlaceLabel } from '@renderer/lib/jejuAirportPlaces';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useFlightStore } from '@renderer/store/flightStore';
 import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
+import { searchIconProps } from '../insadong/keyboard/searchIcon';
 import { HangulComposer } from '../insadong/keyboard/hangul';
 import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
 import { JejuPageFrame } from './JejuPageFrame';
@@ -463,7 +464,13 @@ export function JejuFlights({ controller }: Props): JSX.Element {
           {focused && <span className={styles.caret} />}
         </span>
         {jejuIconUrl('ico-search') && (
-          <img src={jejuIconUrl('ico-search')} alt="" className={styles.searchIcon} draggable={false} />
+          <img
+              src={jejuIconUrl('ico-search')}
+              alt=""
+              className={styles.searchIcon}
+              draggable={false}
+              {...searchIconProps(query, applyKey, openSearch)}
+            />
         )}
       </div>
 
@@ -551,7 +558,9 @@ export function JejuFlights({ controller }: Props): JSX.Element {
       <div className={low(styles.scroll, styles.scrollLow)} ref={scrollRef}>
         <div key={direction} className={styles.rows}>
           {rows.length === 0 ? (
-            <p className={styles.empty}>{emptyCopy}</p>
+            <p className={styles.empty} data-voice-state={isLoading ? 'loading' : 'empty'}>
+              {emptyCopy}
+            </p>
           ) : (
             rows.map((row) => {
               // Whole-row accent on this board only: 출발예정 (not 탑승최종) / 도착.

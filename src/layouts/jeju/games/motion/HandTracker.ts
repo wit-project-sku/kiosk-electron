@@ -68,6 +68,10 @@ const MAX_HANDS = 2;
  * is a disk-cache hit; sharing the INSTANCE would couple the games' frame clock
  * to the photo gate's, and MediaPipe's VIDEO mode is exactly where shared
  * timestamp state goes wrong — see nextFrameStamp.
+ *
+ * FillMe's nail camera (layouts/fillme/NailHandWatcher) DOES share this one: it
+ * never runs at the same time as a game, and it stamps frames from the same
+ * nextFrameStamp clock, so there is no second clock to drift.
  */
 let landmarkerPromise: Promise<HandLandmarker> | null = null;
 
@@ -131,6 +135,8 @@ function load(): Promise<HandLandmarker> {
 /** One hand's 21 landmarks as the model reports them, before correction. */
 export interface RawHand {
   landmarks: HandLandmark[];
+  /** The model's handedness confidence (0–1) for this hand, when it reports one. */
+  score?: number;
 }
 
 export class HandTracker {
@@ -177,8 +183,9 @@ export class HandTracker {
     const result = landmarker.detectForVideo(source, nextFrameStamp());
     if (!result.landmarks || result.landmarks.length === 0) return [];
 
-    return result.landmarks.map((landmarks) => ({
+    return result.landmarks.map((landmarks, i) => ({
       landmarks: landmarks as HandLandmark[],
+      score: result.handedness?.[i]?.[0]?.score,
     }));
   }
 }

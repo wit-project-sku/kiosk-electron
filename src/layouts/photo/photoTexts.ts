@@ -1,4 +1,5 @@
-import type { Lang } from '@renderer/lib/i18n';
+import { pick, type Lang } from '@renderer/lib/i18n';
+import { tExact } from '@renderer/lib/loc';
 
 export interface ResultCopy {
   subtitle: string;
@@ -111,6 +112,50 @@ export const RESULT: Partial<Record<Lang, ResultCopy>> = {
   },
 };
 
+/** A sheet cell's literal "\n" (typed into the cell as text) as a real break. */
+const sheetBreaks = (s: string): string => s.replace(/\\n/g, '\n');
+/** Drop every `<b>` / `<color=…>` tag, balanced or not. */
+const stripSheetTags = (s: string): string => s.replace(/<\/?(?:b|color)(?:=[^>]*)?>/gi, '');
+
+/**
+ * Split `Photo_QRExplain` ("사진을 저장하려면 <color=#FE6C50>QR을 카메라로 찍어주세요!</color>")
+ * into the hint's plain lead and its accent-coloured clause. A cell without a
+ * colour span is all lead; any text after `</color>` stays with the accent so
+ * nothing is dropped.
+ */
+function splitSaveHint(cell: string): { lead: string; accent: string } {
+  const m = /^([\s\S]*?)<color=[^>]*>([\s\S]*?)<\/color>([\s\S]*)$/i.exec(cell);
+  if (!m) return { lead: stripSheetTags(cell), accent: '' };
+  return { lead: stripSheetTags(m[1] ?? ''), accent: stripSheetTags((m[2] ?? '') + (m[3] ?? '')) };
+}
+
+/**
+ * The 저장하기 result copy with the location's Localization sheet laid over
+ * `RESULT`, per language: Photo_ResultSubHeader, Photo_QRExplain, Photo_SNS,
+ * Photo_Save, Photo_Goods, Photo_Home. A cell the sheet leaves empty keeps the
+ * authored line. KADA has no sheet — callers keep `RESULT_KADA` for it.
+ */
+export function resultFromSheet(lang: Lang): ResultCopy {
+  const base = pick(RESULT, lang);
+  const hint = tExact('Photo_QRExplain', lang);
+  const sns = tExact('Photo_SNS', lang);
+  const note = sns
+    ? stripSheetTags(sheetBreaks(sns))
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean)
+    : [];
+  return {
+    ...base,
+    subtitle: stripSheetTags(tExact('Photo_ResultSubHeader', lang)) || base.subtitle,
+    saveHint: hint ? splitSaveHint(hint) : base.saveHint,
+    note: note.length ? note : base.note,
+    save: stripSheetTags(tExact('Photo_Save', lang)) || base.save,
+    goods: stripSheetTags(tExact('Photo_Goods', lang)) || base.goods,
+    retake: stripSheetTags(tExact('Photo_Home', lang)) || base.retake,
+  };
+}
+
 export interface HanbokInfo {
   heading: string;
   paragraphs: string[];
@@ -204,7 +249,7 @@ export const PRIVACY: Partial<Record<Lang, PrivacyPolicy>> = {
       { title: '4. 개인정보의 제3자 제공', lines: ['당사는 사용자의 개인정보를 원칙적으로 제3자에게 제공하지 않습니다. 다만, 다음과 같은 경우에 한해 개인정보를 제공할 수 있습니다:', '법적 의무: 법령에 의한 요구나 법적 절차에 따르는 경우', '서비스 제공을 위한 제휴사: 기능 및 프로모션 제공을 위해 필요한 외부 업체와의 협력 시, 최소한의 개인정보를 공유할 수 있습니다.', '사용자의 사전 동의: 사용자가 동의한 경우에 한해 개인정보를 제공할 수 있습니다.'] },
       { title: '5. 개인정보의 안전성 확보 조치', lines: ['당사는 사용자의 개인정보를 보호하기 위해 다음과 같은 조치를 취하고 있습니다:', '데이터 암호화: 개인정보를 암호화하여 저장하고 전송합니다.', '접근 제한: 개인정보에 대한 접근을 필요한 직원 및 제휴사로 제한합니다.', '보안 업데이트: 정기적인 보안 점검 및 업데이트를 통해 시스템의 취약점을 방지합니다.'] },
       { title: '6. 개인정보 처리방침의 변경', lines: ['본 개인정보 처리방침은 법적 요구사항이나 서비스 변경에 따라 수정될 수 있습니다. 변경 사항이 있을 경우, 변경된 사항을 앱 또는 웹사이트를 통해 고지합니다.'] },
-      { title: '7. 개인정보 보호 담당자', lines: ['담당자: 인다라', '연락처: company @witworldwide.com'] },
+      { title: '7. 개인정보 보호 담당자', lines: ['담당자: 진현욱', '연락처: company@witworldwide.com'] },
     ],
   },
   en: {
@@ -216,7 +261,7 @@ export const PRIVACY: Partial<Record<Lang, PrivacyPolicy>> = {
       { title: '4. Provision to third parties', lines: ['In principle we do not provide personal data to third parties. However, it may be provided in the following cases:', 'Legal obligation: when required by law or legal procedure', 'Service partners: minimal data may be shared with external partners needed to provide features and promotions', 'Prior consent: data may be provided only when the user consents'] },
       { title: '5. Security measures', lines: ['We take the following measures to protect personal data:', 'Encryption: personal data is stored and transmitted encrypted', 'Access control: access is limited to necessary staff and partners', 'Security updates: regular checks and updates prevent system vulnerabilities'] },
       { title: '6. Changes to this policy', lines: ['This policy may be revised in line with legal requirements or service changes. Any changes will be announced via the app or website.'] },
-      { title: '7. Data protection officer', lines: ['Officer: Indara', 'Contact: company @witworldwide.com'] },
+      { title: '7. Data protection officer', lines: ['Officer: Jay Jin', 'Contact: company@witworldwide.com'] },
     ],
   },
   ja: {
@@ -228,7 +273,7 @@ export const PRIVACY: Partial<Record<Lang, PrivacyPolicy>> = {
       { title: '4. 個人情報の第三者提供', lines: ['当社は原則として個人情報を第三者に提供しません。ただし、次の場合に限り提供することがあります:', '法的義務: 法令による要求や法的手続きに従う場合', 'サービス提供のための提携先: 機能やプロモーション提供に必要な外部業者との協力時に、最小限の個人情報を共有することがあります。', '利用者の事前同意: 利用者が同意した場合に限り提供できます。'] },
       { title: '5. 個人情報の安全性確保措置', lines: ['当社は個人情報を保護するため次の措置を講じています:', 'データ暗号化: 個人情報を暗号化して保存・送信します。', 'アクセス制限: 個人情報へのアクセスを必要な職員および提携先に限定します。', 'セキュリティ更新: 定期的な点検と更新でシステムの脆弱性を防ぎます。'] },
       { title: '6. プライバシーポリシーの変更', lines: ['本ポリシーは法的要件やサービス変更により改定されることがあります。変更がある場合はアプリまたはウェブサイトで告知します。'] },
-      { title: '7. 個人情報保護責任者', lines: ['責任者: インダラ', '連絡先: company @witworldwide.com'] },
+      { title: '7. 個人情報保護責任者', lines: ['責任者: Jay Jin', '連絡先: company@witworldwide.com'] },
     ],
   },
   zh: {
@@ -240,7 +285,7 @@ export const PRIVACY: Partial<Record<Lang, PrivacyPolicy>> = {
       { title: '4. 向第三方提供', lines: ['原则上我们不向第三方提供个人信息。但在以下情况下可提供：', '法律义务：依法律要求或法律程序时', '服务合作方：为提供功能及促销，与必要的外部公司合作时，可共享最少限度的个人信息。', '用户事先同意：仅在用户同意的情况下提供。'] },
       { title: '5. 安全保障措施', lines: ['为保护个人信息，我们采取以下措施：', '数据加密：个人信息加密存储与传输。', '访问限制：将访问权限限于必要的员工及合作方。', '安全更新：通过定期检查与更新防止系统漏洞。'] },
       { title: '6. 政策的变更', lines: ['本隐私政策可能依法律要求或服务变更而修订。如有变更，将通过应用或网站予以公告。'] },
-      { title: '7. 个人信息保护负责人', lines: ['负责人：因陀罗', '联系方式：company @witworldwide.com'] },
+      { title: '7. 个人信息保护负责人', lines: ['负责人：Jay Jin', '联系方式：company@witworldwide.com'] },
     ],
   },
   vi: {
@@ -252,7 +297,7 @@ export const PRIVACY: Partial<Record<Lang, PrivacyPolicy>> = {
       { title: '4. Cung cấp thông tin cá nhân cho bên thứ ba', lines: ['Về nguyên tắc, chúng tôi không cung cấp thông tin cá nhân của người dùng cho bên thứ ba. Tuy nhiên, thông tin cá nhân có thể được cung cấp trong các trường hợp sau:', 'Nghĩa vụ pháp lý: khi có yêu cầu theo quy định pháp luật hoặc theo thủ tục pháp lý', 'Đối tác cung cấp dịch vụ: khi hợp tác với các đơn vị bên ngoài cần thiết để cung cấp tính năng và khuyến mãi, chúng tôi có thể chia sẻ thông tin cá nhân ở mức tối thiểu.', 'Sự đồng ý trước của người dùng: chỉ cung cấp thông tin cá nhân khi người dùng đã đồng ý.'] },
       { title: '5. Biện pháp bảo đảm an toàn thông tin cá nhân', lines: ['Chúng tôi thực hiện các biện pháp sau để bảo vệ thông tin cá nhân của người dùng:', 'Mã hóa dữ liệu: thông tin cá nhân được mã hóa khi lưu trữ và truyền tải.', 'Hạn chế truy cập: giới hạn quyền truy cập thông tin cá nhân cho những nhân viên và đối tác cần thiết.', 'Cập nhật bảo mật: ngăn ngừa lỗ hổng của hệ thống thông qua việc kiểm tra và cập nhật bảo mật định kỳ.'] },
       { title: '6. Thay đổi chính sách quyền riêng tư', lines: ['Chính sách quyền riêng tư này có thể được sửa đổi theo yêu cầu pháp lý hoặc thay đổi dịch vụ. Nếu có thay đổi, chúng tôi sẽ thông báo nội dung thay đổi qua ứng dụng hoặc trang web.'] },
-      { title: '7. Người phụ trách bảo vệ thông tin cá nhân', lines: ['Người phụ trách: Indara', 'Liên hệ: company @witworldwide.com'] },
+      { title: '7. Người phụ trách bảo vệ thông tin cá nhân', lines: ['Người phụ trách: Jin Hyeon-uk', 'Liên hệ: company@witworldwide.com'] },
     ],
   },
   th: {
@@ -264,7 +309,7 @@ export const PRIVACY: Partial<Record<Lang, PrivacyPolicy>> = {
       { title: '4. การเปิดเผยข้อมูลส่วนบุคคลแก่บุคคลที่สาม', lines: ['โดยหลักการ เราจะไม่เปิดเผยข้อมูลส่วนบุคคลของผู้ใช้แก่บุคคลที่สาม อย่างไรก็ตาม อาจมีการเปิดเผยข้อมูลส่วนบุคคลเฉพาะในกรณีต่อไปนี้:', 'ภาระผูกพันทางกฎหมาย: กรณีที่มีการร้องขอตามกฎหมายหรือตามกระบวนการทางกฎหมาย', 'พันธมิตรเพื่อการให้บริการ: เมื่อร่วมมือกับผู้ให้บริการภายนอกที่จำเป็นเพื่อมอบฟังก์ชันและโปรโมชัน เราอาจแบ่งปันข้อมูลส่วนบุคคลในระดับขั้นต่ำ', 'ความยินยอมล่วงหน้าของผู้ใช้: เราจะเปิดเผยข้อมูลส่วนบุคคลเฉพาะกรณีที่ผู้ใช้ให้ความยินยอมเท่านั้น'] },
       { title: '5. มาตรการรักษาความปลอดภัยของข้อมูลส่วนบุคคล', lines: ['เราดำเนินมาตรการต่อไปนี้เพื่อปกป้องข้อมูลส่วนบุคคลของผู้ใช้:', 'การเข้ารหัสข้อมูล: จัดเก็บและส่งข้อมูลส่วนบุคคลในรูปแบบที่เข้ารหัส', 'การจำกัดการเข้าถึง: จำกัดการเข้าถึงข้อมูลส่วนบุคคลไว้เฉพาะพนักงานและพันธมิตรที่จำเป็น', 'การอัปเดตความปลอดภัย: ป้องกันช่องโหว่ของระบบด้วยการตรวจสอบและอัปเดตความปลอดภัยอย่างสม่ำเสมอ'] },
       { title: '6. การเปลี่ยนแปลงนโยบายความเป็นส่วนตัว', lines: ['นโยบายความเป็นส่วนตัวนี้อาจมีการแก้ไขตามข้อกำหนดทางกฎหมายหรือการเปลี่ยนแปลงบริการ หากมีการเปลี่ยนแปลง เราจะแจ้งให้ทราบผ่านแอปพลิเคชันหรือเว็บไซต์'] },
-      { title: '7. ผู้รับผิดชอบด้านการคุ้มครองข้อมูลส่วนบุคคล', lines: ['ผู้รับผิดชอบ: อินดารา', 'ติดต่อ: company @witworldwide.com'] },
+      { title: '7. ผู้รับผิดชอบด้านการคุ้มครองข้อมูลส่วนบุคคล', lines: ['ผู้รับผิดชอบ: Jin Hyeon-uk', 'ติดต่อ: company@witworldwide.com'] },
     ],
   },
   ru: {
@@ -276,7 +321,7 @@ export const PRIVACY: Partial<Record<Lang, PrivacyPolicy>> = {
       { title: '4. Передача персональных данных третьим лицам', lines: ['Как правило, мы не передаём персональные данные пользователя третьим лицам. Однако персональные данные могут быть предоставлены в следующих случаях:', 'Правовое обязательство: при наличии требования согласно законодательству или в рамках юридической процедуры', 'Партнёры для предоставления услуги: при сотрудничестве с необходимыми внешними компаниями для предоставления функций и акций мы можем передавать минимально необходимый объём персональных данных.', 'Предварительное согласие пользователя: персональные данные предоставляются только при наличии согласия пользователя.'] },
       { title: '5. Меры по обеспечению безопасности персональных данных', lines: ['Для защиты персональных данных пользователя мы принимаем следующие меры:', 'Шифрование данных: персональные данные хранятся и передаются в зашифрованном виде.', 'Ограничение доступа: доступ к персональным данным ограничен необходимыми сотрудниками и партнёрами.', 'Обновления безопасности: предотвращение уязвимостей системы посредством регулярных проверок и обновлений безопасности.'] },
       { title: '6. Изменение политики конфиденциальности', lines: ['Настоящая политика конфиденциальности может быть изменена в соответствии с требованиями законодательства или изменениями услуги. При наличии изменений мы уведомим об изменённых положениях через приложение или веб-сайт.'] },
-      { title: '7. Ответственный за защиту персональных данных', lines: ['Ответственный: Индара', 'Контакт: company @witworldwide.com'] },
+      { title: '7. Ответственный за защиту персональных данных', lines: ['Ответственный: Jay Jin', 'Контакт: company@witworldwide.com'] },
     ],
   },
   id: {
@@ -288,7 +333,7 @@ export const PRIVACY: Partial<Record<Lang, PrivacyPolicy>> = {
       { title: '4. Pemberian data pribadi kepada pihak ketiga', lines: ['Pada prinsipnya kami tidak memberikan data pribadi pengguna kepada pihak ketiga. Namun, data pribadi dapat diberikan hanya dalam kasus berikut:', 'Kewajiban hukum: apabila diminta berdasarkan peraturan perundang-undangan atau mengikuti prosedur hukum', 'Mitra untuk penyediaan layanan: saat bekerja sama dengan perusahaan eksternal yang diperlukan untuk menyediakan fitur dan promosi, kami dapat membagikan data pribadi seminimal mungkin.', 'Persetujuan sebelumnya dari pengguna: data pribadi hanya diberikan apabila pengguna telah menyetujuinya.'] },
       { title: '5. Langkah-langkah pengamanan data pribadi', lines: ['Kami mengambil langkah-langkah berikut untuk melindungi data pribadi pengguna:', 'Enkripsi data: data pribadi disimpan dan dikirim dalam bentuk terenkripsi.', 'Pembatasan akses: membatasi akses terhadap data pribadi hanya untuk karyawan dan mitra yang diperlukan.', 'Pembaruan keamanan: mencegah kerentanan sistem melalui pemeriksaan dan pembaruan keamanan secara berkala.'] },
       { title: '6. Perubahan kebijakan privasi', lines: ['Kebijakan privasi ini dapat direvisi sesuai dengan persyaratan hukum atau perubahan layanan. Apabila terdapat perubahan, kami akan memberitahukan perubahan tersebut melalui aplikasi atau situs web.'] },
-      { title: '7. Petugas perlindungan data pribadi', lines: ['Petugas: Indara', 'Kontak: company @witworldwide.com'] },
+      { title: '7. Petugas perlindungan data pribadi', lines: ['Petugas: Jin Hyeon-uk', 'Kontak: company@witworldwide.com'] },
     ],
   },
 };
@@ -329,3 +374,40 @@ export const RESULT_KADA: Partial<Record<Lang, ResultCopy>> = {
     retake: 'Chụp lại',
   },
 };
+
+/** The sheet's paragraph mark (U+2028, LINE SEPARATOR). */
+const PARA_MARK = String.fromCharCode(0x2028);
+
+/**
+ * 개인정보 처리방침 as the Localization sheet writes it (`Photo_PrivacyPolicyContent`):
+ * the title on the first line, then blank-line separated sections, each a
+ * "N. 제목" line followed by its lines. `null` when the cell is empty, so the
+ * authored {@link PRIVACY} copy covers that language.
+ */
+export function parsePrivacySheet(text: string): PrivacyPolicy | null {
+  const lines = text.split(PARA_MARK).join('\n').split('\n').map((l) => l.trim());
+  const title = lines.find((l) => l !== '');
+  if (!title) return null;
+  const sections: PrivacySection[] = [];
+  for (const line of lines.slice(lines.indexOf(title) + 1)) {
+    if (line === '') continue;
+    if (/^\d+\s*\./.test(line) || sections.length === 0) sections.push({ title: line, lines: [] });
+    else sections[sections.length - 1]!.lines.push(line);
+  }
+  return sections.length > 0 ? { title, sections } : null;
+}
+
+/**
+ * 한복 설명 body from the sheet (`HanbokExplain_Content`). The cell breaks lines
+ * where its own mock-up wrapped; paragraphs are split on the sheet's paragraph
+ * marks (U+2028 or a blank line) and the line breaks inside one are reflowed, so
+ * the card wraps the text to its own width. `null` when the cell is empty.
+ */
+export function parseHanbokSheet(text: string): string[] | null {
+  const paras = text
+    .split(PARA_MARK).join('\n\n')
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim())
+    .filter(Boolean);
+  return paras.length > 0 ? paras : null;
+}

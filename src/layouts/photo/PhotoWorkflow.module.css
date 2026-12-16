@@ -177,7 +177,8 @@
 }
 
 /*
- * 제주 only. 6980:17803 puts the rail at x50/y2163 with a THIRD control (the ♿
+ * 제주 — and 롯데, whose rail sits at the same x50/y2163 on every page (LotteSideRail).
+ * 6980:17803 puts the rail at x50/y2163 with a THIRD control (the ♿
  * toggle) under 홈 and 뒤로, which is where every other 제주 page draws it; the
  * shared x21/y1995 pair above stays for W003/W004, whose own frames put it
  * there. Doubled so it beats `.leftNav` regardless of the order CSS modules

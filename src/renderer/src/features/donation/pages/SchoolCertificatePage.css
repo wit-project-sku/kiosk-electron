@@ -1,0 +1,211 @@
+.donation-root {
+  /* 학교 기부증서/기부한컷 결과 (Figma 5659:96278) */
+  .school-certificate {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page-body.school-certificate {
+    padding: 0;
+    gap: 0;
+  }
+
+  .sc2-body {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 170px 0;
+  }
+
+  /* 합성 사진 카드 — Figma 5843:87972: 1074.5×1910.25, radius 38, 테두리 없음 */
+  .sc2-photo {
+    position: relative;
+    width: 1074.5px;
+    height: 1910.25px;
+    border-radius: 38px;
+    overflow: hidden;
+  }
+
+  .sc2-photo__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* 사진 없음 — 기본 이미지를 넣지 않고 어두운 배경만 (Figma 5843:87972 글씨-main #999) */
+  .sc2-photo--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #999999;
+  }
+
+  /* 학교 엠블럼 — Figma 5843:88007: 469×460, 카드 중앙 */
+  .sc2-photo__emblem {
+    width: 469px;
+    height: 460px;
+    object-fit: contain;
+  }
+
+  /* 하단 오버레이 — Figma 5776:25584: rgba(0,0,0,.5), h161, 사진 하단.
+     내부: 학교 로고(엠블럼) + 학교명·졸업 (흰 Medium 50). */
+  .sc2-photo__overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 161px;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 0 40px;
+  }
+
+  /* 학교 로고 배지 — 기부한컷 벽 상세(.swd-photo__badge)와 동일 규격(오버레이도 h161로 같다) */
+  .sc2-photo__badge {
+    flex: 0 0 auto;
+    width: 77.5px;
+    height: 76px;
+    object-fit: contain;
+  }
+
+  /* 학교명 · 졸업 — Figma 5843:88006 Medium 50 흰색 (사진 유무와 무관하게 동일) */
+  .sc2-photo__caption {
+    font-size: 50px;
+    font-weight: 500;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 날짜 · 이름 — Figma 5535:19843/19845 */
+  .sc2-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    margin: 40px 0;
+  }
+
+  .sc2-meta__line {
+    width: 240px;
+    height: 5px;
+    background: #d0d0d0;
+  }
+
+  .sc2-meta__date,
+  .sc2-meta__name {
+    font-size: 50px;
+    font-weight: 500;
+    color: #000000;
+    white-space: nowrap;
+  }
+
+  /* QR + 액션 — Figma 5659:95750 */
+  /* Figma 5843:87964: 폭 1732.78, 양끝 정렬 (QR ← 저장하기 · 기부내역보기) */
+  .sc2-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 1732.78px;
+  }
+
+  .sc2-qr {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 214px;
+    height: 214px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 4.29px solid var(--donation-accent);
+    border-radius: 21.45px;
+    cursor: pointer;
+  }
+
+  .sc2-qr svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* QR 크게 보기 팝업 */
+  /* QR 팝업 딤 — Figma 5843:87936 rgba(0,0,0,0.2) */
+  .sc2-qr-dim {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  /* QR 카드 + 닫기 — 닫기는 카드 오른쪽 위 바깥에 나란히 */
+  .sc2-qr-panel {
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+  }
+
+  /* 흰 카드 — QR 만 담는다(문구 없음) */
+  .sc2-qr-modal {
+    box-sizing: border-box;
+    display: flex;
+    padding: 80px;
+    background: #ffffff;
+    border-radius: 45px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+  }
+
+  /* 닫기 — 카드 바깥(오른쪽 위) 원형 ✕. QR 위에 겹치지 않는다. */
+  .sc2-qr-modal__close {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 105px;
+    height: 105px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 54px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .sc2-arrow {
+    flex: 0 0 auto;
+    font-size: 80px;
+    line-height: 1;
+  }
+
+  /* 저장하기(초록) / 기부내역보기(#616161) — Figma 5659:95754/95756 */
+  .sc2-action {
+    flex: 0 0 auto;
+    width: 650px;
+    height: 150px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 42.9px;
+    box-shadow: 0 21.45px 42.9px rgba(143, 147, 157, 0.1);
+    color: #e9e9e9;
+    font-size: 58px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sc2-action--history {
+    background: #616161;
+  }
+}

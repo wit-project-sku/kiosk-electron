@@ -1,0 +1,218 @@
+.donation-root {
+  .campaign-detail {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 상세: 헤더가 히어로에 오버레이되도록 풀블리드(PageBody 패딩/gap 제거) */
+  .page-body.campaign-detail {
+    position: relative;
+    padding: 0;
+    gap: 0;
+  }
+
+  /* 헤더를 다크 히어로 위에 오버레이 (Figma 5535:17968, light·타이틀 NGO) */
+  .cd-header-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+  }
+
+  /* Hero — Figma 5535:17967 image284 h1242 + 0.2 black dim */
+  .cd-hero {
+    position: relative;
+    flex: 0 0 auto;
+    height: 1242px;
+    overflow: hidden;
+  }
+
+  .cd-hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cd-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  /* White sheet — Figma 5535:17969 rounded-top 100, 히어로 위로 겹침(≈254).
+     시트 상단 y≈987, 히어로 이미지 1242 → 겹침 255. */
+  .cd-body {
+    position: relative;
+    z-index: 1;
+    margin-top: -255px;
+    background: #fff;
+    border-radius: 100px 100px 0 0;
+    padding: 130px 170px 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 기부하기 — Figma 5535:17974: 모금 현황 아래 전체폭 버튼(테마색, h210, radius45, 흰 80) */
+  .cd-cta {
+    flex: 0 0 auto;
+    height: 210px;
+    margin-bottom: 100px;
+    border: none;
+    border-radius: 45px;
+    color: #ffffff;
+    font-size: 80px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* 제목 + 마감일 (Figma 5535:17973 Bold 80 / 5535:17994 Bold 50 테마색) */
+  .cd-titlebar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 40px;
+    margin-bottom: 100px;
+  }
+
+  /* Figma 5535:17973: 불릿 리스트 항목(list-disc) + Bold 80 검정 */
+  .cd-title {
+    margin: 0;
+    font-size: 80px;
+    font-weight: 700;
+    color: #000000;
+  }
+
+  .cd-title::before {
+    content: '•';
+    margin-right: 34px;
+  }
+
+  .cd-deadline {
+    flex: 0 0 auto;
+    font-size: 50px;
+    font-weight: 700;
+  }
+
+  /* 활동영역 카드 3개 (Figma 5535:17976: w530/h350, border5 테마색, radius45) */
+  .cd-programs {
+    display: grid;
+    grid-template-columns: repeat(3, 530px);
+    justify-content: space-between;
+    margin-bottom: 120px;
+  }
+
+  .cd-prog {
+    box-sizing: border-box;
+    position: relative;
+    height: 297px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 40px;
+    background: #fff;
+    border: 5px solid;
+    border-radius: 45px;
+  }
+
+  /* 번호 뱃지 — 카드 상단 중앙, 테두리에 걸침 (Figma ellipse40 100원, Paperlogy 7Bold 60) */
+  .cd-prog__num {
+    position: absolute;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 999px;
+    color: #fff;
+    font-family: var(--font-paperlogy);
+    font-size: 60px;
+    font-weight: 700;
+  }
+
+  /* 활동명 Figma 5535:17979 Display Bold 55 테마색 */
+  .cd-prog__label {
+    font-size: 55px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  /* 캠페인 설명 Figma 5535:17971 Noto Sans Medium 55 #636363 */
+  .cd-desc {
+    margin: 0 0 90px;
+    font-size: 55px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #636363;
+  }
+
+  /* "이 캠페인은 [로고] 와 함께합니다." Figma 5535:21551 Regular 70 #636363 */
+  .cd-partner-line {
+    margin: 0 0 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    font-size: 70px;
+    font-weight: 400;
+    color: #636363;
+  }
+
+  .cd-partner-line__logo {
+    height: 70px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* 모금 현황 카드 Figma 5558:18540: 흰 배경, border5 #e8e8e8, radius45, h416 */
+  .cd-funding {
+    box-sizing: border-box;
+    min-height: 416px;
+    border: 5px solid #e8e8e8;
+    border-radius: 45px;
+    padding: 60px 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 44px;
+    margin-bottom: 100px;
+  }
+
+  /* 모금 현황 라벨 Figma 5558:18545 불릿 리스트(list-disc) + Bold 76 테마색 */
+  .cd-funding__label {
+    margin: 0;
+    font-size: 76px;
+    font-weight: 700;
+  }
+
+  .cd-funding__label::before {
+    content: '•';
+    margin-right: 30px;
+  }
+
+  .cd-funding__bar {
+    height: 24px;
+    border-radius: 999px;
+    background: #e8e8e8;
+    overflow: hidden;
+  }
+
+  .cd-funding__fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  /* 금액 Figma 5558:18541 Bold 76 테마색, 우측 정렬 */
+  .cd-funding__amount {
+    margin: 0;
+    text-align: right;
+    font-size: 76px;
+    font-weight: 700;
+  }
+}

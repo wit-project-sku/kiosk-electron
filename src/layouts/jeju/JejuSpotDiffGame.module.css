@@ -1,5 +1,5 @@
 /*
- * 제주공항 (W006) 틀린그림찾기 — the AR 한복 waiting game. Figma 6258:78631.
+ * 제주공항 (W008) 틀린그림찾기 — the AR 한복 waiting game. Figma 6258:78631.
  *
  * Inside KioskArtboard 1 CSS px = 1 Figma px (2160×3840), so the absolute
  * numbers here are read straight out of the design.
@@ -521,6 +521,15 @@
   color: #616161;
 }
 
+/* 결과 보기 before the photo exists (standalone only, see the TSX): visibly
+   inert until the AI photo lands, then it switches back on by itself. */
+.skipBtn:disabled {
+  border-color: #eeeeee;
+  background: #f5f5f5;
+  color: #bdbdbd;
+  cursor: default;
+}
+
 /* ── Banner ─────────────────────────────────────────────────────────────
    The frame draws the 가상 한복 착장 banner here, so it is drawn. It is NOT a
    button, unlike every other 제주 page: the visitor's photo is mid-generation,
@@ -572,6 +581,8 @@
   /* JejuHeader's own `top` reads this, so the header block follows the bar and
      the banner down without this file knowing anything about its internals. */
   --jeju-shift: calc(var(--jeju-mode-bar) + 573px);
+  /* 롯데 draws this page with LotteHeader, which reads its own name for the same thing. */
+  --lotte-shift: calc(var(--jeju-mode-bar) + 573px);
 }
 
 .modeBar {

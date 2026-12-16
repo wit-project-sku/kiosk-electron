@@ -12,8 +12,13 @@ import type { TranslationService } from '@main/services/TranslationService';
 import {
   MENU_TOUCH_REQUEST_TYPE,
   PHOTO_SHOT_REQUEST_TYPE,
+  PHOTO_SHOT_V2_REQUEST_TYPE,
   type StatsService,
 } from '@main/services/StatsService';
+import {
+  DONATION_SUBMIT_REQUEST_TYPE,
+  type DonationService,
+} from '@main/services/DonationService';
 import { NoopSyncTransport, type SyncTransport } from './SyncTransport';
 import { GoogleSheetsSyncTransport } from './GoogleSheetsSyncTransport';
 import { NightSyncScheduler } from './NightSyncScheduler';
@@ -41,6 +46,8 @@ export class SyncService {
   private readonly nightTasks: Array<() => Promise<void>> = [];
   /** Set via setStatsService — used to retry failed menu-touch POSTs. */
   private statsService?: StatsService;
+  /** Set via setDonationService — re-sends donation saves kept after payment. */
+  private donationService?: DonationService;
 
   constructor(
     private readonly queue: SyncQueueRepository,
@@ -70,6 +77,11 @@ export class SyncService {
    *  stored photo shots are batch re-sent via the photo-shots/sync endpoint. */
   setStatsService(stats: StatsService): void {
     this.statsService = stats;
+  }
+
+  /** Wire the donation service so saves the server missed after payment are re-sent at night. */
+  setDonationService(donations: DonationService): void {
+    this.donationService = donations;
   }
 
   /** Register a job to run on every midnight sync (e.g. refresh shop data). */
@@ -163,6 +175,8 @@ export class SyncService {
         await this.statsService.syncMenuTouches();
         await this.statsService.syncPhotoShots();
       }
+      // Same: its own admin-be endpoint, independent of the content transport.
+      if (this.donationService) await this.donationService.retryPendingSubmits();
 
       if (!this.transport.isConfigured()) {
         log.info('No remote transport configured; seeding local cache only');
@@ -254,9 +268,16 @@ export class SyncService {
   private async retryFailedRequests(): Promise<void> {
     const pending = this.failedRequests.listRetryable(FAILED_RETRY_BATCH);
     for (const req of pending) {
-      // Menu touches and photo shots are re-sent via dedicated once-a-day batch
-      // endpoints, not one-by-one here. Skip so this loop never deletes them.
-      if (req.type === MENU_TOUCH_REQUEST_TYPE || req.type === PHOTO_SHOT_REQUEST_TYPE) continue;
+      // Menu touches, photo shots and donation saves are re-sent by their own
+      // services, not one-by-one here. Skip so this loop never deletes them.
+      if (
+        req.type === MENU_TOUCH_REQUEST_TYPE ||
+        req.type === PHOTO_SHOT_REQUEST_TYPE ||
+        req.type === PHOTO_SHOT_V2_REQUEST_TYPE ||
+        req.type === DONATION_SUBMIT_REQUEST_TYPE
+      ) {
+        continue;
+      }
       try {
         if (req.type === 'upload_analytics') {
           const eventIds = (req.payload['eventIds'] as number[]) ?? [];

@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import type { EventDetail } from '@shared/types/events';
-import { useEventDetail } from '@renderer/hooks/useEvents';
+import { useEventDetail, type EventDetailSource } from '@renderer/hooks/useEvents';
 import type { Lang } from '@renderer/lib/i18n';
 import { useLang } from '@renderer/lib/i18n';
-import { t } from '@renderer/lib/loc';
+import { sheetText, t } from '@renderer/lib/loc';
 import { ui } from '@renderer/lib/uiText';
 import styles from './EventDetailScreen.module.css';
 
@@ -326,6 +326,8 @@ export interface EventDetailScreenProps {
   accent: string;
   /** Card edge when a kiosk's frame draws a different one (오산 7838:115603). */
   cardShadow?: string;
+  /** 롯데 reads its own endpoint — same record shape, so the page is unchanged. */
+  source?: EventDetailSource;
 }
 
 /**
@@ -336,9 +338,9 @@ export interface EventDetailScreenProps {
  * One white card (1820×1825, r80) holds the poster + title + 6 info rows,
  * then 오시는 길 안내 with an interactive map centered on the event.
  */
-export function EventDetailScreen({ eventId, accent, cardShadow }: EventDetailScreenProps): JSX.Element {
+export function EventDetailScreen({ eventId, accent, cardShadow, source }: EventDetailScreenProps): JSX.Element {
   const lang = useLang();
-  const { detail, loading, error } = useEventDetail(eventId);
+  const { detail, loading, error } = useEventDetail(eventId, source);
   const hasCoords = detail !== null && detail.latitude !== null && detail.longitude !== null;
 
   return (
@@ -348,7 +350,7 @@ export function EventDetailScreen({ eventId, accent, cardShadow }: EventDetailSc
       {loading && (
         <div className={styles.pending}>
           <span className={styles.spinner} />
-          불러오는 중..
+          {ui('loading', lang)}
         </div>
       )}
 
@@ -390,7 +392,8 @@ export function EventDetailScreen({ eventId, accent, cardShadow }: EventDetailSc
               />
               <circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" strokeWidth="2" />
             </svg>
-            <span className={styles.mapTitle}>{ui('directions', lang)}</span>
+            {/* Event_Path_Guide where the venue's sheet has it (오산: "오시는 길 안내"). */}
+            <span className={styles.mapTitle}>{sheetText('Event_Path_Guide', lang, { [lang]: ui('directions', lang) })}</span>
           </div>
 
           {hasCoords ? (

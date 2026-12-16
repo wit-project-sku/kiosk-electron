@@ -16,6 +16,7 @@ import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
 import { t, tExact } from '@renderer/lib/loc';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from './keyboard/FloatingKeyboard';
+import { searchIconProps } from './keyboard/searchIcon';
 import { HangulComposer } from './keyboard/hangul';
 import type { KeyAction } from './keyboard/VirtualKeyboard';
 import { InsadongLeftNav } from './InsadongLeftNav';
@@ -357,7 +358,7 @@ export function InsadongHome({ controller }: InsadongHomeProps): JSX.Element {
               )}
               {focused && <span className={styles.caret} />}
             </span>
-            <SearchIcon className={styles.searchIcon} />
+            <SearchIcon className={styles.searchIcon} {...searchIconProps(query, applyKey, () => setFocused(true))} />
           </button>
           <button type="button" className={styles.krBtn} onClick={() => navigate('language', '언어선택')}>
             {langCode(lang)}

@@ -4,6 +4,7 @@ import { is } from '@electron-toolkit/utils';
 import { createLogger } from '@main/core/logger';
 import { applyWebContentsSecurity } from '@main/core/security';
 import { baseWebPreferences, RENDERER_DIR, rendererUrl } from './windowConfig';
+import { keepKioskForeground } from './keepForeground';
 
 const log = createLogger('display-window');
 
@@ -32,6 +33,9 @@ export function createDisplayWindow(options: DisplayWindowOptions): BrowserWindo
     frame: false,
     fullscreen: true,
     kiosk: is.dev ? false : options.kiosk,
+    // Always above other programs (user decision 2026-12-01), without taking
+    // focus — see keepKioskForeground.
+    alwaysOnTop: true,
     autoHideMenuBar: true,
     title: 'Customer Display',
     backgroundColor: '#000000',
@@ -59,6 +63,8 @@ export function createDisplayWindow(options: DisplayWindowOptions): BrowserWindo
     // and has never needed focus for anything.
     window.showInactive();
   });
+
+  keepKioskForeground(window, { reclaimFocus: false });
 
   const devUrl = rendererUrl();
   if (is.dev && devUrl) {

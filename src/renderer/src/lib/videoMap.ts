@@ -86,6 +86,17 @@ export function initVideoFiles(bySet: VideoFilesBySet): void {
   }
 }
 
+/**
+ * How many distinct clips `kioskId`'s video set has in a VideosList result —
+ * counted the way initVideoFiles resolves them (a 제주 set includes the
+ * pre-split shared folder). The 지점 설정 screen warns when a site has none.
+ */
+export function siteVideoCount(bySet: VideoFilesBySet, kioskId: KioskId): number {
+  const set = videoSetFor(kioskId);
+  const folders: (keyof VideoFilesBySet)[] = JEJU_SETS.includes(set) ? [set, ...LEGACY_VIDEO_SETS] : [set];
+  return new Set(folders.flatMap((folder) => (bySet[folder] ?? []).map(norm))).size;
+}
+
 /** Every playable video URL in a set, in listing order (generic attract wall). */
 export function videoUrlsForSet(set: VideoSet): string[] {
   return FILES_BY_SET[set].map(mediaUrl);
@@ -130,10 +141,10 @@ function buildByButton(entries: VideoEntry[]): Map<number, VideoEntry[]> {
 }
 
 // Mutable maps, one per video set — populated by initSubtitles() once main's
-// SubtitleService answers. Its source is the CMS API (SQLite-cached), with one
-// exception: a 제주 kiosk whose API has no rows gets its VideoSubtitle Google
-// Sheet tab instead, read at runtime (production still answers W006–W008 with
-// zero rows). There is no bundled table, so a never-synced kiosk with no
+// SubtitleService answers. Its source is the CMS API (SQLite-cached), except
+// where the venue's VideoSubtitle Google Sheet tab is read at runtime instead:
+// 인사동 always, and 제주 first (the API only when the sheet yields nothing —
+// see SubtitleService). There is no bundled table, so a never-synced kiosk with no
 // network shows no clips (the generic attract wall) until it reaches one once.
 let BY_KEY: Record<VideoSet, Map<string, VideoEntry[]>> = emptyBySet(() => new Map());
 
@@ -157,12 +168,15 @@ const VIDEO_SET_BY_LAYOUT: Record<KioskLayoutId, VideoSet> = {
   // empty set resolves no clips, so the customer display stays on its attract
   // slideshow until KADA footage is dropped into that folder.
   KADA: 'kada',
+  // 롯데 (W012–W014) — one set for every branch: the 로시 (LOCI) clips are the
+  // same at each one (VideoSubtitle_LOCI, files `LOCI=<Key>.mp4`).
+  LOTTE: 'lotte',
 };
 
 /**
  * Per-KIOSK overrides, consulted before the layout table.
  *
- * Layout is the right granularity everywhere except 제주: W006 제주공항 and W007
+ * Layout is the right granularity everywhere except 제주: W008 제주공항 and W009
  * 제주국제여객터미널 deliberately share the JEJU_AIRPORT layout (one design, one
  * sheet, one mascot) but must NOT share footage — the airport reels are about
  * 항공편/탑승구 and the terminal's about 여객선/뱃길. So the venue that diverges
@@ -170,7 +184,7 @@ const VIDEO_SET_BY_LAYOUT: Record<KioskLayoutId, VideoSet> = {
  * it does not need.
  */
 const VIDEO_SET_BY_KIOSK: Partial<Record<KioskId, VideoSet>> = {
-  W007: 'jeju-terminal',
+  W009: 'jeju-terminal',
 };
 
 /** Which video set a kiosk's own subtitle entries belong to — the caller
@@ -285,8 +299,13 @@ const JEJU_API_KEY_ALIASES: Record<string, string> = {
   'ToStay-3': 'ToStay_Detail',
 };
 
+/** Layouts whose sheet writes `Key-N` for the N-th clip of one key (see below). */
+function usesClipIndexKeys(layout: KioskLayoutId): boolean {
+  return isJejuLayout(layout) || layout === 'LOTTE';
+}
+
 /**
- * Normalize 제주 API playKeys to the form this module addresses.
+ * Normalize 제주 / 롯데 API playKeys to the form this module addresses.
  *
  * The CMS carries the sheet's keys verbatim — `Default-1`…`Default-10`,
  * `TaxFree-1`…`-4` — where the trailing `-N` is the clip INDEX within one key,
@@ -303,17 +322,23 @@ const JEJU_API_KEY_ALIASES: Record<string, string> = {
  * the kiosk reports the TAB, not the sub-tab, so a tab's clips cycle on it),
  * then the generic clip-index strip.
  *
- * 제주 layouts only: the `-N` convention is VideoSubtitle_귤이's, and other
- * venues' live keys must not be rewritten on the chance one ends in a dash-number.
+ * 제주 and 롯데 only: the `-N` convention is VideoSubtitle_귤이's (and
+ * VideoSubtitle_LOCI's, which copied it), and other venues' live keys must not be
+ * rewritten on the chance one ends in a dash-number.
  */
 export function normalizeClipIndexKeys(entries: VideoEntry[], kioskId?: KioskId): VideoEntry[] {
-  if (kioskId == null || !isJejuLayout(getKioskLocation(kioskId).layout)) return entries;
+  if (kioskId == null || !usesClipIndexKeys(getKioskLocation(kioskId).layout)) return entries;
+  // The aliases fix 귤이 sheet keys only (`AISearch-2` is 제주's 관심사 단계; 롯데's
+  // AISearch-2 is the 코스 결과 clip and must stay an index).
+  const aliases: Record<string, string> = isJejuLayout(getKioskLocation(kioskId).layout)
+    ? JEJU_API_KEY_ALIASES
+    : {};
 
   const normalizeOne = (e: VideoEntry): VideoEntry => {
     const trimmed = e.key.trim();
     // An alias can itself carry a clip index (`FlightInf-2` → `FlightInfo-2`), so
     // it feeds the rules below rather than returning early.
-    const raw = JEJU_API_KEY_ALIASES[trimmed] ?? trimmed;
+    const raw = aliases[trimmed] ?? trimmed;
     let m = /^Greeting-2(?:-(\d+))?$/.exec(raw);
     if (m) return { ...e, key: 'Greeting_Hobby', sortOrder: m[1] ? Number(m[1]) : e.sortOrder };
     m = /^Greeting-3(?:-(\d+))?$/.exec(raw);
@@ -511,7 +536,7 @@ const INSADONG_SCREEN_TO_VIDEO_KEY: Record<string, string> = {
 };
 
 /**
- * 제주 (W006 공항 / W007 여객터미널 / W008 세계자연유산본부) screen→key mapping,
+ * 제주 (W008 공항 / W009 여객터미널 / W011 세계자연유산본부) screen→key mapping,
  * transcribed from VideoSubtitle_귤이's `Key (개발)` + `재생조건(Condition)` columns.
  *
  * `inherit: false`, like Hwaseong: the 제주 home grid is its own (렌트카 · 탐나오 ·
@@ -628,6 +653,9 @@ const JEJU_SCREEN_TO_VIDEO_KEY: Record<string, string> = {
   // 제주-only home tiles.
   rentcar:          'RentCar',
   tamnao:           'Tamnao',
+  // 제주큐랑 split off 탐나오's page (W008) — no clip of its own, so it keeps the
+  // one it played as 탐나오's second tab.
+  jejuqrang:        'Tamnao',
   // MarketPaper-1 온누리상품권 · -2 탐나는전. The page opens on 탐나는전.
   localpay:         'MarketPaper#2',
   localpay_onnuri:  'MarketPaper#1',
@@ -682,6 +710,77 @@ interface LayoutScreenKeys {
   inherit: boolean;
 }
 
+/**
+ * 롯데 (W012–W014) screen → VideoSubtitle_LOCI key. Each line follows that tab's
+ * 재생조건 / Description column. `Key#N` = the N-th clip of a key (`Here-2` →
+ * `Here#2`); a bare key cycles all of its clips (Default-1~10, Event-1·2, …).
+ *
+ * The weather clips (Weather_*) are not screens: the home weather card plays them
+ * through useWeatherVideo, like every other venue.
+ */
+const LOTTE_SCREEN_TO_VIDEO_KEY: Record<string, string> = {
+  home:              'Default',
+  language:          'Default',      // overridden per-lang in screenKey()
+  detail:            'Default',      // generic detail — context comes from `<from>_detail`
+
+  search:            'Search',
+  search_enter:      'Search_Enter',
+  search_detail:     'Search_Detail',
+
+  // '롯데' 뭐하지 = 영화 전후 코스: 입력(C-01) → 결과(C-02). LotteMovieCourse reports both.
+  ai_search:         'AISearch#1',
+  ai_result:         'AISearch#2',
+
+  market:            'WITHMarket',
+  events:            'Event',
+
+  eat:               'ToEat',
+  eat_category:      'ToEat_Category',
+  eat_detail:        'ToEat_Detail',
+  shop:              'ToBuy',
+  shop_category:     'ToBuy_Category',
+  shop_detail:       'ToBuy_Detail',
+
+  // 상영시간표: entering plays Cinema-1, picking a 회차 Cinema-2. The home board's
+  // row opens the same page but reports `cinema_info` (CinemaInfo-1·2 cycle).
+  cinema:            'Cinema#1',
+  cinema_session:    'Cinema#2',
+  cinema_info:       'CinemaInfo',
+  movie_share:       'FilmShare',
+  stories:           'Story',
+
+  // 여기는 롯데 tabs: 시설 소개 · 볼거리 · 주변 명소.
+  about:             'Here#1',
+  about_facility:    'Here#1',
+  about_sights:      'Here#2',
+  about_nearby:      'Here#3',
+
+  // 건물 상세 (every 롯데 building has one) lists the building's 핫스팟 → Building-2;
+  // its 지점 소개 page → Building-1. The 이벤트/핫스팟 tab page is only the fallback
+  // for a building with no 상세.
+  building:          'Building#2',
+  building_intro:    'Building#1',
+  building_events:   'Building#1',
+  building_hotspots: 'Building#2',
+
+  // 안녕 '로시': 소개 tab, then 취미생활 / 건강습관 — each lists its three stories
+  // at once, so the tab cycles its three clips.
+  hello:             'Greeting',
+  hello_intro:       'Greeting',
+  hello_hobby:       'Greeting_Hobby',
+  hello_health:      'Greeting_Stretching',
+
+  fillme:            'SmartHealth',
+  restroom:          'Toilet',
+
+  // AR 사진 — the shared PhotoWorkflow reports each stage (as on 제주).
+  photo:             'Photo',
+  photo_guide:       'Photo_SelectHanbok',
+  photo_creating:    'Photo_Creating',
+  photo_complete:    'Photo_Complete',
+  hanbok_explain:    'HanbokExplain',
+};
+
 const SCREEN_KEYS_BY_LAYOUT: Record<KioskLayoutId, LayoutScreenKeys> = {
   INSADONG: { map: INSADONG_SCREEN_TO_VIDEO_KEY, inherit: true },
   NAM_INSADONG: { map: INSADONG_SCREEN_TO_VIDEO_KEY, inherit: true },
@@ -689,13 +788,14 @@ const SCREEN_KEYS_BY_LAYOUT: Record<KioskLayoutId, LayoutScreenKeys> = {
   HWASEONG: { map: HWASEONG_SCREEN_TO_VIDEO_KEY, inherit: false },
   // Both 제주 layouts read the SAME map: VideoSubtitle_귤이 is one tab for all
   // three venues, and the grid differences between them (렌트카 vs 크루즈 운항,
-  // W008's 제주세계유산 trio) are extra screens, not different keys for the same
+  // W011's 제주세계유산 trio) are extra screens, not different keys for the same
   // screen. What differs per venue is the video SET, above.
   JEJU_AIRPORT: { map: JEJU_SCREEN_TO_VIDEO_KEY, inherit: false },
   JEJU_HERITAGE: { map: JEJU_SCREEN_TO_VIDEO_KEY, inherit: false },
   // KADA has five screens and no video set, so there is nothing to map and
   // nothing worth inheriting — Insadong's screen names do not exist here.
   KADA: { map: {}, inherit: false },
+  LOTTE: { map: LOTTE_SCREEN_TO_VIDEO_KEY, inherit: false },
 };
 
 // Every kiosk carries a dedicated ChangeLanguage_* clip per UI language (all 8),
@@ -852,7 +952,8 @@ export function clipsForScreen(
   // screen map addresses them by position (`TaxFree#1`, `Here#2`, …) per the
   // 재생조건 column. The by-button path would return the whole key group — all
   // four TAX-FREE stage clips cycling on entry — so the map stays authoritative.
-  if (buttonId != null && !isJejuLayout(layoutOf(kioskId))) {
+  // 롯데 writes its sheet the same way (`Here-1/2/3`, `Building-1/2`), so it too.
+  if (buttonId != null && !usesClipIndexKeys(layoutOf(kioskId))) {
     const byId = clipsForButton(buttonId, lang, set);
     if (byId.length > 0) return byId;
     // else fall through: this button has no API-associated clip → legacy map.
