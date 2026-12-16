@@ -187,9 +187,9 @@ const buildingMaxWidth = (i: number): number => {
   const gaps = [BUILDING_CX[i]! - (BUILDING_CX[i - 1] ?? -Infinity), (BUILDING_CX[i + 1] ?? Infinity) - BUILDING_CX[i]!];
   return Math.min(...gaps, 2 * (BUILDING_CX[i]! - 150)) - 14;
 };
-const SEARCH_ROW_BOTTOM = 1277;
-/** 홈-W011 (8869:21862): the search row sits at y1169. */
-const SEARCH_ROW_BOTTOM_TILES = 1351;
+const SEARCH_ROW_BOTTOM = 1318;
+/** 홈-W011 (8869:21862): the search row sits at y1146 (the frame's 1169 less 23, 2026-12-16). */
+const SEARCH_ROW_BOTTOM_TILES = 1328;
 /** Subtitle under a building tile — sheet row `MainButton_Building`; this is the fallback. */
 const BUILDING_SUB: Copy = { ko: '건물 안내', en: 'Building guide', ja: '館内案内', zh: '建筑指南' };
 /** ♿: the search row drops to y1796 (182 tall). */
