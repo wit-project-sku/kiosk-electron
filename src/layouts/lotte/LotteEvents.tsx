@@ -132,13 +132,14 @@ export function LotteEvents({ controller }: { controller: KioskController }): JS
                 </span>
               </button>
             ))}
-            {/* A chip with nothing under it — the sheet's Event_None. */}
-            {loaded && items.length === 0 && (
-              <p className={styles.cardTitle}>
-                {lt('Event_None', lang, '지금 진행 중인 이벤트가 없습니다')}
-              </p>
-            )}
           </div>
+          {/* A chip with nothing under it — the sheet's Event_None, centred under the chips
+              like the other sites' event lists (제주 .listEmpty). */}
+          {loaded && items.length === 0 && (
+            <p className={styles.listEmpty}>
+              {lt('Event_None', lang, '지금 진행 중인 이벤트가 없습니다')}
+            </p>
+          )}
         </div>
       )}
     </LottePageFrame>

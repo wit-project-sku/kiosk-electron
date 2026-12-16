@@ -23,7 +23,8 @@ function fixtureShopNames(region: string, base: string): string[] {
       key: string;
       body: { data: Array<{ baseCategoryKr?: string; shopNameKr: string }> };
     };
-    if (fx.key === key) return fx.body.data.filter((x) => x.baseCategoryKr === base).map((x) => x.shopNameKr);
+    if (fx.key === key)
+      return fx.body.data.filter((x) => x.baseCategoryKr === base).map((x) => x.shopNameKr);
   }
   throw new Error(`no shop fixture for ${region}`);
 }
@@ -108,16 +109,23 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await expect(main.getByRole('button', { name: '코스 추천받기' })).toBeDisabled();
     // 즐길 거리: 12 tiles, 영화 already in, up to three picks counted in the heading.
     await expect(main.getByRole('heading', { name: /^무엇을 하고 싶나요\?/ })).toBeVisible();
-    await expect(main.getByRole('button', { name: '영화 코스에 포함', exact: true })).toBeDisabled();
+    await expect(
+      main.getByRole('button', { name: '영화 코스에 포함', exact: true }),
+    ).toBeDisabled();
     await expect(main.getByText('0 / 3 · 최대 3개', { exact: true })).toBeVisible();
     const tile = main
-      .getByRole('button', { name: /^(맛집|카페·디저트|장보기|여성패션|남성패션|패션잡화|뷰티|스포츠|키즈|리빙|문화)$/ })
+      .getByRole('button', {
+        name: /^(맛집|카페·디저트|장보기|여성패션|남성패션|패션잡화|뷰티|스포츠|키즈|리빙|문화)$/,
+      })
       .and(main.locator(':not([disabled])'))
       .first();
     await tile.click();
     await expect(main.getByText('1 / 3 · 최대 3개', { exact: true })).toBeVisible();
     await shot(main, 'course-input');
-    await main.getByRole('button', { name: /^\d\d:\d\d$/ }).first().click();
+    await main
+      .getByRole('button', { name: /^\d\d:\d\d$/ })
+      .first()
+      .click();
     await main.getByRole('button', { name: '2명', exact: true }).click();
     await main.getByRole('button', { name: '코스 추천받기' }).click();
     await expect(main.getByText('지금 여기', { exact: true })).toBeVisible();
@@ -159,10 +167,21 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await main.getByRole('button', { name: '공연', exact: true }).click();
     await expect(main.getByText('겨울 시즌 팝업', { exact: true })).toHaveCount(0);
     await main.getByRole('button', { name: '전시', exact: true }).click();
-    await expect(main.getByText('지금 진행 중인 이벤트가 없습니다', { exact: true })).toBeVisible();
+    // Event_None sits centred under the chips, as on the other sites' event lists.
+    const empty = main.getByText('지금 진행 중인 이벤트가 없습니다', { exact: true });
+    await expect(empty).toBeVisible();
+    const emptyBox = await empty.boundingBox();
+    const pageBox = await main.locator('body').boundingBox();
+    expect(emptyBox && pageBox).toBeTruthy();
+    expect(
+      Math.abs(emptyBox!.x + emptyBox!.width / 2 - (pageBox!.x + pageBox!.width / 2)),
+    ).toBeLessThan(pageBox!.width * 0.02);
+    await shot(main, 'events-empty');
     await main.getByRole('button', { name: '전체', exact: true }).click();
     await main.getByText('겨울 시즌 팝업', { exact: true }).click();
-    await expect(main.getByText('겨울 시즌을 맞아 아트리움에서 여는 팝업입니다.', { exact: true })).toBeVisible();
+    await expect(
+      main.getByText('겨울 시즌을 맞아 아트리움에서 여는 팝업입니다.', { exact: true }),
+    ).toBeVisible();
     await expect(main.getByText('매일 10:30 ~ 22:00', { exact: true })).toBeVisible();
     await shot(main, 'event-detail');
     await main.getByRole('button', { name: '뒤로', exact: true }).first().click();
@@ -223,7 +242,9 @@ test('a department store lists its own shops and its own facilities', async () =
     await expect(main.getByText('오늘의 사연', { exact: true })).toBeVisible({ timeout: 30_000 });
     await shot(main, 'w012-home');
     // The panel's foot is kept for a 영화 예고편 (2026-12-15): no building art, no 건물 단추.
-    await expect(main.getByRole('button', { name: /청량리점/ } /* Building_Btn@W013 */)).toHaveCount(0);
+    await expect(
+      main.getByRole('button', { name: /청량리점/ } /* Building_Btn@W013 */),
+    ).toHaveCount(0);
     await main.getByRole('button', { name: '화장실' }).click();
     // 화장실 is the 층별안내 under its own header. The fixture carries 청량리 1F·7F and the
     // kiosk's 현위치 (V255: 7F, by the cinema entrance) — the plan opens on 7F, not 1F, with the pin.
@@ -240,7 +261,11 @@ test('a department store lists its own shops and its own facilities', async () =
     await main.getByText("'롯데' 뭐사지", { exact: true }).click();
     // 청량리's own catalogue, not 월드몰's.
     await expect(
-      main.getByRole('button', { name: anyOf(fixtureShopNames('LOTTE_CHEONGNYANGNI', '롯데 뭐사지')) }).first(),
+      main
+        .getByRole('button', {
+          name: anyOf(fixtureShopNames('LOTTE_CHEONGNYANGNI', '롯데 뭐사지')),
+        })
+        .first(),
     ).toBeVisible();
     await shot(main, 'w012-shop');
   } finally {
@@ -253,14 +278,19 @@ test('a course place opens its 상세, and 뒤로 brings the same result back', 
   const kiosk = await launchKiosk({ site: 'W012', apiBase: api.url });
   try {
     const { main } = kiosk;
-    await expect(main.getByText("'롯데' 뭐하지", { exact: true }).first()).toBeVisible({ timeout: 30_000 });
+    await expect(main.getByText("'롯데' 뭐하지", { exact: true }).first()).toBeVisible({
+      timeout: 30_000,
+    });
     // Midday, so the places after the film are open whatever the runner's clock (CI is UTC). The
     // showtimes are the sample ones, drawn from the same clock.
     const noon = new Date();
     noon.setHours(13, 0, 0, 0);
     await main.clock.setFixedTime(noon);
     await main.getByText("'롯데' 뭐하지", { exact: true }).first().click();
-    await main.getByRole('button', { name: /^\d\d:\d\d$/ }).first().click();
+    await main
+      .getByRole('button', { name: /^\d\d:\d\d$/ })
+      .first()
+      .click();
     await main.getByRole('button', { name: '코스 추천받기' }).click();
     await expect(main.getByText('지금 여기', { exact: true })).toBeVisible();
     const places = main.locator('button[data-stop="place"]');
@@ -276,13 +306,17 @@ test('a course place opens its 상세, and 뒤로 brings the same result back', 
     // The same course, not the input.
     await expect(main.getByText('지금 여기', { exact: true })).toBeVisible();
     await expect(places).toHaveCount(count);
-    expect(await places.evaluateAll((els) => els.map((e) => e.getAttribute('data-name')))).toEqual(names);
+    expect(await places.evaluateAll((els) => els.map((e) => e.getAttribute('data-name')))).toEqual(
+      names,
+    );
 
     // Home drops it: the course opens on the input again.
     await home(main);
     await main.getByText("'롯데' 뭐하지", { exact: true }).first().click();
     await expect(main.getByRole('button', { name: '코스 추천받기' })).toBeDisabled();
-    expect(appWindowErrors(kiosk.errors).filter((e) => !e.includes('hand-camera-missing'))).toEqual([]);
+    expect(appWindowErrors(kiosk.errors).filter((e) => !e.includes('hand-camera-missing'))).toEqual(
+      [],
+    );
   } finally {
     await kiosk.close();
   }
