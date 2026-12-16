@@ -47,7 +47,7 @@ import { JejuFlights } from './JejuFlights';
 import { JejuCruise } from './JejuCruise';
 import { JejuExchange } from './JejuExchange';
 import { JejuRentcar } from './JejuRentcar';
-import { JejuFillme } from './fillme/JejuFillme';
+import { JejuFillme } from './JejuFillme';
 import { useJejuKeypad } from './keypad/useJejuKeypad';
 import { useJejuVoice } from '@layouts/components/voice/useJejuVoice';
 import maintenanceUrl from '@renderer/assets/icons/jeju/maintenance.jpg';
@@ -265,7 +265,7 @@ export function JejuKiosk(): JSX.Element {
     <JejuRentcar controller={controller} />
   ) : cur === 'fillme' ? (
     // AI 손톱 건강분석 — the home screen's 필미 button. Its own camera
-    // (a USB nail camera), separate from 사진촬영's; see fillme/JejuFillme.tsx.
+    // (a USB nail camera), separate from 사진촬영's; see layouts/fillme.
     <JejuFillme controller={controller} />
   ) : cur === 'taxfree' ? (
     <JejuTaxFree controller={controller} />

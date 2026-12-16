@@ -23,12 +23,12 @@ export interface FillmeShareBrand {
   tint: string;
 }
 
-/** Everything that differs between the venues sharing this flow (롯데 · 혜화). */
+/** Everything that differs between the venues sharing this flow (제주 · 롯데 · 혜화). */
 export interface FillmeVenue {
   Frame: ComponentType<FillmeFrameProps>;
   /** 음성 안내 per step; null where the venue has no voice script. */
   voiceIntros: Record<FillmeScreen, readonly string[]> | null;
   share: FillmeShareBrand;
-  /** Overrides for the colour variables in LotteFillme.module.css. */
+  /** Overrides for the colour variables in FillmeFlow.module.css. */
   vars?: CSSProperties;
 }

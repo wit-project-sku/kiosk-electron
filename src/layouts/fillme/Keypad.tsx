@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import { FIELDS, FIELD_ORDER, type FieldKey } from './copy';
 import { useLang } from '@renderer/lib/i18n';
 import { tx } from './text';
-import { lotteIconUrl } from '@renderer/assets/icons/lotte';
+import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import styles from './Keypad.module.css';
 
 interface Props {
@@ -19,7 +19,7 @@ const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
  *
  * 시안은 회색 띠 위의 12칸이 전부다: 1~9 · 지우기 · 0 · 다음. 머리말도 '완료'도
  * 없어서, 마지막 칸의 '다음' 이 키패드를 닫는 자리다(onNext 가 다음 칸이 없으면
- * 닫는다 — LotteFillme 의 nextField). 띠 밖을 누르면 그냥 닫힌다.
+ * 닫는다 — FillmeFlow 의 nextField). 띠 밖을 누르면 그냥 닫힌다.
  */
 export function Keypad({ field, onKey, onNext, onClose }: Props): JSX.Element {
   const lang = useLang();
@@ -53,7 +53,7 @@ export function Keypad({ field, onKey, onNext, onClose }: Props): JSX.Element {
             onClick={() => onKey('back')}
             aria-label="지우기"
           >
-            <img src={lotteIconUrl('ico-backspace')} alt="" className={styles.backIcon} />
+            <img src={jejuIconUrl('ico-backspace')} alt="" className={styles.backIcon} />
           </button>
           <button type="button" className={styles.key} data-vk-digit="0" onClick={() => onKey('0')}>
             0

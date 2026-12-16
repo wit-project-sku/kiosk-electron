@@ -5,7 +5,7 @@ import { useLang } from '@renderer/lib/i18n';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { getKioskTitle } from '@shared/config/kioskLocations';
 import { SideRail } from '@layouts/components/SideRail';
-import type { FillmeFrameProps } from '../lotte/fillme/venue';
+import type { FillmeFrameProps } from '@layouts/fillme/venue';
 import { formatDate } from '@layouts/components/kioskDate';
 import styles from './HyehwaPageFrame.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';

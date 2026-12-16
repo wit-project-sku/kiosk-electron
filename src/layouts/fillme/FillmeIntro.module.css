@@ -308,5 +308,7 @@
   line-height: 1.3;
 }
 
-/* 롯데: the step glyphs are orange exports; turn them to the red palette until 롯데 art exists. */
-.stepGlyph, .stepArt { filter: hue-rotate(-28deg) saturate(1.2); }
+.stepGlyph,
+.stepArt {
+  filter: var(--art-filter);
+}
