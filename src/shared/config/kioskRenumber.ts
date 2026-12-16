@@ -21,6 +21,9 @@
  *    layout) rather than turning into 홍대입구; a test kiosk previewing 건대
  *    drops the preview and falls back to the default one (testRig.ts).
  *
+ * W015 itself is 혜화 since 2026-12-16 — a different site from the 홍대입구 moved above. Only
+ * the flag tells the two apart, so anything that writes a site must write every flag.
+ *
  * They chain in order, so a machine provisioned before 2026-10-26 as the old
  * 유산본부 code (W008) ends at W011, and a pre-V224 건대 (W013) ends at W203.
  */
