@@ -2,15 +2,6 @@
    new 실시간/일반 코스 tabs in place of DAY, new summary cells).
    Inside KioskArtboard 1 CSS px === 1 Figma px (2160×3840). */
 
-.bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-
 /* 7681:59368 — the course's own hashtags, above the summary bar. Bold primary. */
 .tags {
   position: absolute;
@@ -159,7 +150,7 @@
   display: flex;
   height: 134px;
   border-radius: 40px 40px 0 0;
-  background: #ffeee6;
+  background: var(--course-tabs, #ffeee6);
 }
 
 .tab {
@@ -267,7 +258,7 @@
   bottom: 52px;
   width: 6px;
   transform: translateX(-3px);
-  background: #ffe1d9;
+  background: var(--course-rail, #ffe1d9);
   border-radius: 3px;
 }
 
@@ -501,32 +492,6 @@
   text-align: center;
   word-break: keep-all;
 }
-
-/* ── Right-hand scroll (7574:70034 / 70037) — same tops as 검색 ─────────── */
-.scrollBtn {
-  position: absolute;
-  left: 2027px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  z-index: 20;
-}
-
-.scrollUp { top: calc(2103px + var(--insa-header-shift, 0px)); }
-.scrollDown { top: calc(2223px + var(--insa-header-shift, 0px)); }
-
-.scrollBtnImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.scrollUp .scrollBtnImg { transform: rotate(90deg); }
-.scrollDown .scrollBtnImg { transform: rotate(-90deg); }
 
 /* ── Other languages ─────────────────────────────────────────────────────
  * The summary bar is the tight one: four fixed cells around "약 4~5시간" that

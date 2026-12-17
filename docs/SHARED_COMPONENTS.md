@@ -23,6 +23,7 @@
 | `ShopList` | 뭐먹지 · 뭐사지 목록 (분류 탭 · 초성 · 카드) | ● | – | – | – | – | ● |
 | `SpotDetailCard` | 장소 상세 카드 | ● | – | – | – | – | ● |
 | `AttractionGrid` | 관광명소 지도와 카드 | ● | – | – | – | – | ● |
+| `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | – | – | – | – | ● |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
 | `FlowLanguagePicker` | 언어 선택 | ● | ● | ● | – | – | – |
 | `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | ● |
@@ -140,6 +141,18 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | `PageBg` | 페이지 배경 그림 | 오색 · 화성 |
 | `RatingStar` | 별점의 별 하나 | 인사동 · 오색 · 화성 · 제주 |
 | `ZoomableImage` | 확대되는 그림 | 인사동 · 오색 · 화성 |
+
+### `course/` — 뭐하지 (AI 코스 추천)
+코스 선택 · 질문 화면(`CourseBuilder`)과 추천 결과(`CourseResult`). 두 화면 모두 `POST /api/courses/recommend`를 키오스크의 지역으로 부른다.
+
+```tsx
+<CourseBuilder controller={controller} site={HYEHWA_COURSE} />
+```
+
+- 지점마다 다른 것은 `CourseSite` 하나로 넘긴다: 화면 틀, 즐길 거리 분류, 추천코스별 기본 분류, 상세 정보.
+- 예: `insadong/insadongCourse.tsx`, `hyehwa/hyehwaCourse.tsx`
+- 연한 배경색은 `--course-tabs` · `--course-rail`로 바꾼다.
+- 오색시장은 이동수단을 묻는 질문이 더 있어 따로 둔다.
 
 ### 공용 아이콘 (`assets/icons/common`)
 모든 지점이 같은 그림을 쓰는 홈 버튼이다. **지점 폴더에 복사본을 만들지 않는다.** 파일 하나를 바꾸면 모든 지점이 함께 바뀐다.

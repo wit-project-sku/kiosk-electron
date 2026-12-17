@@ -10,9 +10,14 @@ const SHARED_ROWS = Object.fromEntries(
   Object.entries(LOCALIZATION_JEJU).filter(([key]) => /^(Fillme|Language)_/.test(key)),
 ) as typeof LOCALIZATION_JEJU;
 
-/** 인사동's copy of the list, 상세 and 관광명소 screens 혜화 shares with it. It names no venue. */
-const LIST_ROWS = Object.fromEntries(
-  Object.entries(LOCALIZATION).filter(([key]) => /^(SubHeader_(ToEat|ToBuy|Detail)|Here_Attraction|Search_NoContent)$/.test(key)),
+const SCREEN_KEYS = /^(SubHeader_(ToEat|ToBuy|Detail)|Here_Attraction|Search_NoContent)$/;
+/** 뭐하지 (components/course). `Insa_Todo_Title` stays out: it names 인사동. */
+const COURSE_KEYS =
+  /^(Insa_Todo_(Subtitle1|result_\w+)|(My|Recommended)_Course_\w+|Visitor_\w+|StayTime_\w+|SubmitButton|TotalStayTime|TimeToAdjourn|NotAvailableTime)$/;
+
+/** 인사동's copy of the screens 혜화 shares with it. It names no venue. */
+const INSADONG_ROWS = Object.fromEntries(
+  Object.entries(LOCALIZATION).filter(([key]) => SCREEN_KEYS.test(key) || COURSE_KEYS.test(key)),
 ) as typeof LOCALIZATION;
 
 /**
@@ -21,6 +26,6 @@ const LIST_ROWS = Object.fromEntries(
  */
 export const LOCALIZATION_HYEHWA: typeof LOCALIZATION_JEJU = {
   ...SHARED_ROWS,
-  ...LIST_ROWS,
+  ...INSADONG_ROWS,
   ...LOCALIZATION_HYEHWA_SHEET,
 };

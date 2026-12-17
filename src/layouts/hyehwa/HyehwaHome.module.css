@@ -163,6 +163,12 @@
   text-align: left;
 }
 
+button.quickCard {
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+
 .quickAi {
   composes: first from '../components/homeCardBase.module.css';
   width: 750px;

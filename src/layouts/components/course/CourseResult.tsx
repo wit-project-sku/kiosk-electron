@@ -3,15 +3,13 @@ import { QRCodeSVG } from 'qrcode.react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { InsaCourse } from '@shared/types/insaCourse';
 import type { Shop } from '@shared/types/shop';
-import { iconUrl } from '@renderer/assets/icons/insadong';
 import iconMarker from '@renderer/assets/photos/insadong/ai/icon-marker.png';
 import iconAlarm from '@renderer/assets/photos/insadong/ai/icon-alarm.png';
 import { useAiStore } from '@renderer/store/aiStore';
 import { useShopStore } from '@renderer/store/shopStore';
 import { useDetailStore } from '@renderer/store/detailStore';
-import { pick as pickLang, useLang } from '@renderer/lib/i18n';
+import { useLang } from '@renderer/lib/i18n';
 import { kioskPlaceName } from '@renderer/lib/kioskName';
-import type { Lang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
 import { buildAiCourseSaveUrlForQr } from '@renderer/lib/aiCourseSave';
 import {
@@ -29,11 +27,12 @@ import {
   shopSecondCategory,
   stripPrefix,
 } from '@renderer/lib/shops';
-import { useFitText } from '@layouts/components/fitText';
-import { localizeInsaAiPick } from './InsadongAiCourse';
-import { InsadongHeader } from './InsadongHeader';
-import { InsadongLeftNav } from './InsadongLeftNav';
-import styles from './InsadongAiCourseResult.module.css';
+import { useFitText } from '../fitText';
+import { ScrollButtons } from '../shops/ScrollButtons';
+import { localizeCoursePick, type L8 } from './courseCopy';
+import { DwellIcon } from './CourseIcons';
+import type { CourseSite } from './courseSite';
+import styles from './CourseResult.module.css';
 
 /**
  * AI 맞춤 추천 코스 — Figma 7681:59122, the redraw of 7519:75267: the same cards
@@ -53,15 +52,13 @@ import styles from './InsadongAiCourseResult.module.css';
  * the same language → Korean (`line`, over `sheetText`). The chip answers the
  * visitor gave arrive from the store in KOREAN — that is what the API matches
  * on — so they are translated back through the builder's own chip tables
- * (`localizeInsaAiPick`), which guarantees the summary repeats the exact words
+ * (`localizeCoursePick`), which guarantees the summary repeats the exact words
  * the chips showed.
  *
  * Only `TotalStayTime` exists on the 인사 tab for the summary bar today; the
  * other three labels are authored in all eight languages and step aside the
  * moment their rows land.
  */
-
-type L8 = Partial<Record<Lang, string>>;
 
 /** The page's own copy — keys are the renewal vocabulary Localization_Jeju uses
  *  for the identical frame, so the 인사 tab can be filled the same way. */
@@ -129,14 +126,6 @@ const TEXT = {
     ko: '머무는 시간', en: 'Time here', ja: '滞在時間', zh: '停留时间',
     vi: 'Thời gian ở lại', th: 'เวลาที่แวะ', ru: 'Время на месте', id: 'Waktu di sini',
   } as L8,
-  scrollUp: {
-    ko: '위로', en: 'Scroll up', ja: '上へ', zh: '向上',
-    vi: 'Lên trên', th: 'เลื่อนขึ้น', ru: 'Вверх', id: 'Ke atas',
-  } as L8,
-  scrollDown: {
-    ko: '아래로', en: 'Scroll down', ja: '下へ', zh: '向下',
-    vi: 'Xuống dưới', th: 'เลื่อนลง', ru: 'Вниз', id: 'Ke bawah',
-  } as L8,
 };
 
 /** One scheduled stop. */
@@ -179,16 +168,18 @@ const fromInsa = (course: InsaCourse): Day[] =>
         },
       ];
 
+/** One card and the gap under it: what ▲/▼ scroll by. */
+const CARD_PITCH = 466;
+
 interface Props {
   controller: KioskController;
-  debug?: boolean;
+  site: CourseSite;
 }
 
-export function InsadongAiCourseResult({ controller }: Props): JSX.Element {
+export function CourseResult({ controller, site }: Props): JSX.Element {
   const { navigate, kioskId } = controller;
   const lang = useLang();
   const long = lang !== 'ko';
-  const goHome = (): void => navigate('home', 'Back');
   const setResumeQuestions = useAiStore((s) => s.setResumeQuestions);
   /* Back to the questionnaire this visitor just filled in, not to the course
      picker in front of it — this page is only reached through it. */
@@ -263,23 +254,7 @@ export function InsadongAiCourseResult({ controller }: Props): JSX.Element {
   const dayKm = route ? route.totalWalkMeters / 1000 : stops.reduce((t, s) => t + s.travelKm, 0);
 
   const openStop = (stop: Stop, shop: Shop): void => {
-    setDetail({
-      from: 'ai_result',
-      shopId: shop.id,
-      title: 'AI 추천',
-      name: shopName(shop, lang),
-      category: shopSecondCategory(shop, lang) || stop.category,
-      photos: shopImages(shop),
-      address: shopAddress(shop, lang),
-      hours: shop.openTime ?? '',
-      phone: shop.tel ?? '',
-      description: shopDescription(shop, lang),
-      tags: '',
-      rating: shop.naverRating != null ? String(shop.naverRating) : '',
-      instagram: '',
-      blogReviews: shop.naverLink ?? '',
-      route: shop.route ?? null,
-    });
+    setDetail(site.stopDetail(shop, lang, stop.category));
     navigate('ai_detail', 'AI 상세');
   };
 
@@ -313,10 +288,6 @@ export function InsadongAiCourseResult({ controller }: Props): JSX.Element {
       ro.disconnect();
     };
   }, [tab, stops.length]);
-
-  const scrollBy = (dy: number): void => panelRef.current?.scrollBy({ top: dy, behavior: 'smooth' });
-  const arrow = iconUrl('scroll-arrow');
-  const dwellIcon = iconUrl('course-dwell');
 
   /*
    * The real direction-fe `/ai` payload, built by the shared helper rather than
@@ -359,19 +330,12 @@ export function InsadongAiCourseResult({ controller }: Props): JSX.Element {
   );
 
   return (
-    <>
-      {iconUrl('bg') && <img className={styles.bg} src={iconUrl('bg')} alt="" draggable={false} />}
-
-      <InsadongHeader
-        /* The id, not a pre-localized string: screenTitle maps it to
-           MainButton_AI, which the 인사 tab carries in all eight languages. */
-        title="‘인사’ 뭐하지 (AI 검색)"
-        subtitle={line('Insa_Todo_result_Subtitle', TEXT.result)}
-        strongSubtitle
-        onHome={goHome}
-        onBack={goBack}
-      />
-
+    <site.Frame
+      controller={controller}
+      subtitle={line('Insa_Todo_result_Subtitle', TEXT.result)}
+      strongSubtitle
+      onBack={goBack}
+    >
       <p className={styles.tags}>{line('Insa_Todo_result_tags', TEXT.tags)}</p>
 
       {qrValue && (
@@ -398,14 +362,14 @@ export function InsadongAiCourseResult({ controller }: Props): JSX.Element {
         <div className={styles.summaryCell}>
           <span className={`${styles.summaryLabel} ${styles.summaryLabelLarge}`}>{line('Visitor_Title', TEXT.visitors)}</span>
           <span className={`${styles.summaryValue} ${long ? styles.summaryValueLong : ''}`}>
-            {visitors ? localizeInsaAiPick(visitors, lang) : '-'}
+            {visitors ? localizeCoursePick(visitors, lang) : '-'}
           </span>
         </div>
         <span className={styles.summaryRule} />
         <div className={styles.summaryCell}>
           <span className={styles.summaryLabel}>{line('Insa_Todo_result_Schedule', TEXT.schedule)}</span>
           <span className={`${styles.summaryValue} ${long ? styles.summaryValueLong : ''}`}>
-            {stay ? localizeInsaAiPick(stay, lang) : '-'}
+            {stay ? localizeCoursePick(stay, lang) : '-'}
           </span>
         </div>
       </div>
@@ -464,7 +428,7 @@ export function InsadongAiCourseResult({ controller }: Props): JSX.Element {
                       <span className={styles.cardRow}>
                         <img
                           className={styles.photo}
-                          src={photo ?? iconUrl('noimage')}
+                          src={photo ?? site.noImage}
                           alt=""
                           draggable={false}
                           loading="lazy"
@@ -491,7 +455,7 @@ export function InsadongAiCourseResult({ controller }: Props): JSX.Element {
                               </span>
                             </span>
                             <span className={styles.dwellCell}>
-                              {dwellIcon && <img className={styles.hoursIcon} src={dwellIcon} alt="" draggable={false} />}
+                              <DwellIcon className={styles.hoursIcon} />
                               <span className={styles.dwellText}>
                                 {line('TimeToAdjourn', TEXT.dwell)} : {minutesLabel(stop.dwellMinutes, lang)}
                               </span>
@@ -526,28 +490,7 @@ export function InsadongAiCourseResult({ controller }: Props): JSX.Element {
         </div>
       )}
 
-      {stops.length > 0 && (
-        <>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollUp}`}
-            onClick={() => scrollBy(-466)}
-            aria-label={pickLang(TEXT.scrollUp, lang)}
-          >
-            {arrow && <img className={styles.scrollBtnImg} src={arrow} alt="" draggable={false} />}
-          </button>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollDown}`}
-            onClick={() => scrollBy(466)}
-            aria-label={pickLang(TEXT.scrollDown, lang)}
-          >
-            {arrow && <img className={styles.scrollBtnImg} src={arrow} alt="" draggable={false} />}
-          </button>
-        </>
-      )}
-
-      <InsadongLeftNav onHome={goHome} onBack={goBack} />
-    </>
+      {stops.length > 0 && <ScrollButtons target={panelRef} step={CARD_PITCH} />}
+    </site.Frame>
   );
 }

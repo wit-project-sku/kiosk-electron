@@ -69,6 +69,7 @@ const QUICK_CARDS = [
     ...item('MainButton_AI', "'혜화' 뭐하지", 'AI 검색하기'),
     art: 'card-ai',
     className: styles.quickAi,
+    opens: 'ai_search',
   },
   {
     ...item('MainButton_WITH_Market', '위드마켓', '굿즈 만들기'),
@@ -115,8 +116,8 @@ function Art({
  * 혜화 (W015) home, laid out as 오색시장's (OsanHome): the 공지 card holds the notice, the weather
  * and the 오늘의 상점 board, in 오색시장's style with the 혜화 green as accent (2026-12-17).
  *
- * Live: the side rail (홈 · 뒤로 · ♿), the language button, 오늘의 상점, the tiles with `opens` and
- * FillMe. The rest are not buttons yet: the screens behind them do not exist. Give an item its handler when its screen is built.
+ * Live: the side rail (홈 · 뒤로 · ♿), the language button, 오늘의 상점, the tiles and cards with `opens`
+ * and FillMe. The rest are not buttons yet: the screens behind them do not exist. Give an item its handler when its screen is built.
  */
 export function HyehwaHome({ controller }: { controller: KioskController }): JSX.Element {
   const { kioskId, navigate } = controller;
@@ -194,19 +195,33 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       </div>
 
       <div className={styles.quickRow} ref={quickRef}>
-        {QUICK_CARDS.map((card) => (
-          <div
-            key={card.art}
-            className={`${styles.quickCard} ${card.className}`}
-            data-testid="hyehwa-quick"
-          >
-            <Art className={styles.quickArt} src={jejuIconUrl(card.art)} />
-            <div className={styles.quickCopy}>
-              <span className={styles.quickTitle}>{text(card.key, card.label)}</span>
-              <span className={styles.quickSub}>{text(card.subKey, card.sub)}</span>
+        {QUICK_CARDS.map((card) => {
+          const className = `${styles.quickCard} ${card.className}`;
+          const content = (
+            <>
+              <Art className={styles.quickArt} src={jejuIconUrl(card.art)} />
+              <span className={styles.quickCopy}>
+                <span className={styles.quickTitle}>{text(card.key, card.label)}</span>
+                <span className={styles.quickSub}>{text(card.subKey, card.sub)}</span>
+              </span>
+            </>
+          );
+          return 'opens' in card ? (
+            <button
+              key={card.art}
+              type="button"
+              className={className}
+              onClick={() => navigate(card.opens, card.label)}
+              data-testid="hyehwa-quick"
+            >
+              {content}
+            </button>
+          ) : (
+            <div key={card.art} className={className} data-testid="hyehwa-quick">
+              {content}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className={styles.gridCard}>

@@ -120,6 +120,58 @@ test('W015 뭐사지 and 오늘의 상점 open the 상세, in both modes and in 
   }
 });
 
+test('W015 뭐하지 asks the course API for 혜화 and opens a stop of the route', async () => {
+  const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
+  const { main } = kiosk;
+  const shot = (name: string) =>
+    main.screenshot({ path: test.info().outputPath(`hyehwa-${name}.png`) });
+  const heading = main.getByRole('heading', { name: "'혜화' 뭐하지", exact: true });
+  const back = () => main.getByRole('button', { name: '뒤로', exact: true }).first().click();
+  const submit = main.getByRole('button', { name: '코스 추천받기' });
+  const lastAsked = () =>
+    api.requests.filter((r) => r.key === 'POST /api/courses/recommend').at(-1)?.body;
+  try {
+    await main.getByRole('button', { name: /뭐하지/ }).click();
+    await expect(heading).toBeVisible();
+    await shot('course');
+
+    // 커스텀 코스: the tiles are the 혜화 catalogue's, without 숙박 and 도와줘.
+    await main.getByRole('button', { name: /나만의 코스/ }).click();
+    await expect(main.getByRole('button', { name: '한옥숙소' })).toHaveCount(0);
+    await expect(main.getByRole('button', { name: '편의점' })).toHaveCount(0);
+    await main.getByRole('button', { name: '카페/디저트' }).click();
+    await main.getByRole('button', { name: '연극 극장' }).click();
+    await shot('course-custom');
+    await submit.click();
+    await expect(main.getByRole('tab', { name: '실시간 코스' })).toBeVisible();
+    expect(lastAsked()).toMatchObject({
+      region: 'HYEHWA',
+      interests: ['8-카페/디저트', '1-연극 극장'],
+      duration: '2-4',
+      numberOfPeople: 2,
+    });
+    await shot('course-result');
+
+    await main.getByRole('button', { name: /아트포레스트/ }).click();
+    await expect(heading).toBeVisible();
+    await expect(main.getByRole('tab')).toHaveCount(0);
+    await shot('course-detail');
+    await back();
+    await expect(main.getByRole('tab', { name: '실시간 코스' })).toBeVisible();
+
+    // 뒤로 returns to the answers, then to the cards; a card sends its own presets.
+    await back();
+    await expect(submit).toBeVisible();
+    await back();
+    await main.getByRole('button', { name: /가족·체험/ }).click();
+    await submit.click();
+    await expect(main.getByRole('tab', { name: '실시간 코스' })).toBeVisible();
+    expect(lastAsked()).toMatchObject({ interests: ['1-연극 극장', '8-놀거리'] });
+  } finally {
+    await kiosk.close();
+  }
+});
+
 test('W015 숙박안내, 극장안내, 혜화 미술관 and 여기는 혜화 each show their own venues', async () => {
   const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
   const { main } = kiosk;

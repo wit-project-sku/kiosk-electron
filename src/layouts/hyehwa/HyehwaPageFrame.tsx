@@ -15,6 +15,11 @@ const HOME_ICON = hyehwaIconUrl('home-btn');
 const BACK_ICON = hyehwaIconUrl('back-arrow');
 const RAIL_ICONS = { home: HOME_ICON, back: BACK_ICON };
 
+interface HyehwaPageFrameProps extends FillmeFrameProps {
+  /** The description in bold and without its star, as 뭐하지's result draws it. */
+  strongSubtitle?: boolean;
+}
+
 /** As on the home: without server banners the illustration shows. */
 const NO_BUNDLED_BANNER: readonly string[] = [];
 
@@ -28,11 +33,12 @@ export function HyehwaPageFrame({
   controller,
   title,
   subtitle,
+  strongSubtitle = false,
   onBack,
   showBanner = true,
   navDisabled = false,
   children,
-}: FillmeFrameProps): JSX.Element {
+}: HyehwaPageFrameProps): JSX.Element {
   const lang = useLang();
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const banner = useRotatingBanner(NO_BUNDLED_BANNER);
@@ -82,8 +88,8 @@ export function HyehwaPageFrame({
           </button>
         </div>
         {subtitle && (
-          <p className={styles.subtitle}>
-            <span className={styles.star}>★</span>
+          <p className={`${styles.subtitle} ${strongSubtitle ? styles.subtitleStrong : ''}`}>
+            {!strongSubtitle && <span className={styles.star}>★</span>}
             {subtitle}
           </p>
         )}
