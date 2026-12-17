@@ -10,9 +10,9 @@ const SHARED_ROWS = Object.fromEntries(
   Object.entries(LOCALIZATION_JEJU).filter(([key]) => /^(Fillme|Language)_/.test(key)),
 ) as typeof LOCALIZATION_JEJU;
 
-/** 인사동's page descriptions of the list and 상세 screens 혜화 shares with it. They name no venue. */
+/** 인사동's copy of the list, 상세 and 관광명소 screens 혜화 shares with it. It names no venue. */
 const LIST_ROWS = Object.fromEntries(
-  Object.entries(LOCALIZATION).filter(([key]) => /^SubHeader_(ToEat|ToBuy|Detail)$/.test(key)),
+  Object.entries(LOCALIZATION).filter(([key]) => /^(SubHeader_(ToEat|ToBuy|Detail)|Here_Attraction|Search_NoContent)$/.test(key)),
 ) as typeof LOCALIZATION;
 
 /**

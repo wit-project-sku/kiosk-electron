@@ -24,8 +24,6 @@ export const LOCALIZATION_HYEHWA_SHEET: Record<string, LangText> = {
   "MainButton_Greeting_Subtext": {"ko":"'혜화' 소개","en":"About 'HYEHWA'","ja":"「ヘファ」の紹介","zh":"“惠化”介绍","vi":"Giới thiệu 'HYEHWA'","th":"แนะนำ 'HYEHWA'","ru":"Знакомство с 'HYEHWA'","id":"Pengenalan 'HYEHWA'"},
   "MainButton_ToHelp": {"ko":"도와줘 '혜화'","en":"Help","ja":"ヘルプとサービスです","zh":"请帮忙","vi":"Giúp với 'HYEHWA'","th":"ช่วยด้วย 'HYEHWA'","ru":"Помощь","id":"Tolong 'HYEHWA'"},
   "MainButton_ToHelp_Subtext": {"ko":"편의시설 안내","en":"Facility Information","ja":"施設案内","zh":"设施指南","vi":"Thông tin cơ sở vật chất","th":"ข้อมูลสิ่งอำนวยความสะดวก","ru":"Информация об удобствах","id":"Informasi Fasilitas"},
-  "MainButton_ToTheater": {"ko":"혜화 극장","en":"Hyehwa Theaters","ja":"恵化の劇場","zh":"惠化剧场","vi":"Nhà hát Hyehwa","th":"โรงละครฮเยฮวา","ru":"Театры Хехва","id":"Teater Hyehwa"},
-  "MainButton_ToTheater_Subtext": {"ko":"공연장 안내","en":"Theater Guide","ja":"劇場案内","zh":"剧场指南","vi":"Hướng dẫn nhà hát","th":"ข้อมูลโรงละคร","ru":"Информация о театрах","id":"Informasi Teater"},
   "MainButton_Exchange": {"ko":"환율","en":"Exchange","ja":"為替レート情報","zh":"汇率信息","vi":"Tỷ giá","th":"อัตราแลกเปลี่ยน","ru":"Обмен валют","id":"Kurs"},
   "MainButton_Exchange_Subtext": {"ko":"환율 계산기","en":"Exchange Rate Calculator","ja":"為替レート計算機","zh":"汇率计算器","vi":"Máy tính tỷ giá","th":"เครื่องคำนวณอัตราแลกเปลี่ยน","ru":"Калькулятор обменного курса","id":"Kalkulator Nilai Tukar"},
   "MainButton_Map": {"ko":"혜화 지도","en":"Hyehwa Map","ja":"恵化の地図","zh":"惠化地图","vi":"Bản đồ Hyehwa","th":"แผนที่ฮเยฮวา","ru":"Карта Хехва","id":"Peta Hyehwa"},
@@ -40,4 +38,8 @@ export const LOCALIZATION_HYEHWA_SHEET: Record<string, LangText> = {
   "MainButton_Theater": {"ko":"극장안내","en":"Theaters","ja":"劇場案内","zh":"剧场指南","vi":"Nhà hát","th":"ข้อมูลโรงละคร","ru":"Театры","id":"Info Teater"},
   "MainButton_Theater_Subtext": {"ko":"혜화 공연장 모음","en":"Hyehwa Venues","ja":"恵化の公演会場一覧","zh":"惠化演出场所推荐","vi":"Tổng hợp nhà hát Hyehwa","th":"รวมโรงละครในฮเยฮวา","ru":"Театральные площадки Хехва","id":"Koleksi Teater Hyehwa"},
   "Language_Now_Language": {"ko":"현재 언어","en":"Current Language","ja":"現在の言語","zh":"当前语言","vi":"Ngôn ngữ hiện tại","th":"ภาษาปัจจุบัน","ru":"Текущий язык","id":"Bahasa saat ini"},
+  "MainButton_ToGallery": {"ko":"혜화 미술관","en":"Art Venues","ja":"恵化の美術館","zh":"惠化美术馆","vi":"Bảo tàng Hyehwa","th":"หอศิลป์ฮเยฮวา","ru":"Галереи","id":"Galeri Hyehwa"},
+  "MainButton_ToGallery_Subtext": {"ko":"전시관·미술관 안내","en":"Art Galleries & Exhibitions","ja":"美術館・展示会案内","zh":"美术馆及展览指南","vi":"Hướng dẫn bảo tàng & triển lãm","th":"ข้อมูลหอศิลป์และนิทรรศการ","ru":"Информация о галереях и выставках","id":"Informasi Galeri Seni & Pameran"},
+  "Here_IsHyehwa_Subtitle": {"ko":"* 혜화의 역사와 문화유산을 만나보세요.","en":"* Discover Hyehwa's history and heritage.","ja":"* 恵化の歴史と文化遺産に出会いましょう。","zh":"* 探索惠化的历史与文化遗产。","vi":"* Khám phá lịch sử và di sản của Hyehwa.","th":"* สัมผัสประวัติศาสตร์และมรดกของฮเยฮวา","ru":"* Откройте историю и наследие Хехва.","id":"* Temukan sejarah dan warisan Hyehwa."},
+  "Language_Target_Language": {"ko":"변경 언어","en":"Change Language","ja":"変更する言語","zh":"更改语言","vi":"Đổi ngôn ngữ","th":"เปลี่ยนภาษา","ru":"Сменить язык","id":"Ubah bahasa"},
 };

@@ -46,6 +46,7 @@ test('W015 home draws the 오색시장 arrangement with its own notice and blank
     // 언어선택 → English: the home reads the sheet's English, and none of the Korean is left.
     await main.getByRole('button', { name: '언어선택' }).click();
     await main.getByText('English', { exact: true }).click();
+    await expect(main.getByText('Change Language', { exact: true })).toBeVisible();
     await main.screenshot({ path: test.info().outputPath('hyehwa-language.png') });
     await main.getByRole('button', { name: '홈', exact: true }).click();
     await expect(main.getByText('Hyehwa Map', { exact: true })).toBeVisible();
@@ -116,43 +117,69 @@ test('W015 뭐사지 and 오늘의 상점 open the 상세, in both modes and in 
   }
 });
 
-test('W015 숙박안내 and 극장안내 list their venues; 혜화 극장 stays unlinked', async () => {
+test('W015 숙박안내, 극장안내, 혜화 미술관 and 여기는 혜화 each show their own venues', async () => {
   const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
   const { main } = kiosk;
   const shot = (name: string) =>
     main.screenshot({ path: test.info().outputPath(`hyehwa-${name}.png`) });
   const back = () => main.getByRole('button', { name: '뒤로', exact: true }).first().click();
+  const heading = (name: string) => main.getByRole('heading', { name, exact: true });
+  const initialRow = main.getByRole('button', { name: 'ㄱ', exact: true });
   try {
     await expect(main.getByText('고궁안내')).toHaveCount(0);
-    await expect(main.getByText('혜화 극장', { exact: true })).toBeVisible();
-    await expect(main.getByRole('button', { name: /^혜화 극장/ })).toHaveCount(0);
+    await expect(main.getByText('혜화 극장', { exact: true })).toHaveCount(0);
 
     await main.getByRole('button', { name: /^숙박안내/ }).click();
-    await expect(main.getByRole('heading', { name: '숙박안내' })).toBeVisible();
+    await expect(heading('숙박안내')).toBeVisible();
     await expect(main.getByRole('button', { name: '한옥숙소', exact: true })).toBeVisible();
-    await expect(main.getByRole('button', { name: 'ㄱ', exact: true })).toHaveCount(0);
+    await expect(initialRow).toHaveCount(0);
     await expect(main.getByText(/인사동/)).toHaveCount(0);
     await shot('lodging');
     await back();
 
+    // The server files these three under one base category; no screen may show another's rows.
     await main.getByRole('button', { name: /^극장안내/ }).click();
-    await expect(main.getByRole('heading', { name: '극장안내' })).toBeVisible();
-    await expect(main.getByRole('button', { name: '연극 극장', exact: true })).toBeVisible();
-    await expect(main.getByRole('button', { name: 'ㄱ', exact: true })).toBeVisible();
-    await shot('theater');
-    await main.locator('button:has(p)').first().click();
-    await expect(main.getByRole('heading', { name: '극장안내' })).toBeVisible();
+    await expect(heading('극장안내')).toBeVisible();
+    await expect(initialRow).toBeVisible();
+    await expect(main.getByText('아트포레스트', { exact: true })).toBeVisible();
+    for (const other of ['딩딩딩', '서재', '신삼문'])
+      await expect(main.getByText(other, { exact: true })).toHaveCount(0);
     await expect(main.getByRole('button', { name: '연극 극장', exact: true })).toHaveCount(0);
-    await shot('theater-detail');
-    await back();
-    await expect(main.getByRole('button', { name: '연극 극장', exact: true })).toBeVisible();
+    await shot('theater');
     await back();
 
-    await main.getByRole('button', { name: '언어선택' }).click();
-    await main.getByText('English', { exact: true }).click();
-    await main.getByRole('button', { name: '홈', exact: true }).click();
-    await expect(main.getByRole('button', { name: /Hyehwa Venues/ })).toBeVisible();
-    await shot('home-theater-en');
+    await main.getByRole('button', { name: /^혜화 미술관/ }).click();
+    await expect(heading('혜화 미술관')).toBeVisible();
+    await expect(main.getByText('아트포레스트', { exact: true })).toHaveCount(0);
+    await shot('museum');
+    await main.getByText('딩딩딩', { exact: true }).click();
+    await expect(heading('혜화 미술관')).toBeVisible();
+    await back();
+    await expect(initialRow).toBeVisible();
+    await back();
+
+    await main.getByRole('button', { name: /^여기는 혜화/ }).click();
+    await expect(heading('여기는 혜화')).toBeVisible();
+    await expect(main.getByText('관광명소', { exact: true })).toBeVisible();
+    await expect(main.getByText('혜화의 역사와 문화유산을 만나보세요.')).toBeVisible();
+    const cards = main.locator('[data-spot-id]');
+    await expect(cards).toHaveCount(2);
+    await main.waitForTimeout(2_000); // map tiles
+    await shot('about');
+    await main.getByRole('button', { name: 'ㅅ', exact: true }).click();
+    await expect(cards).toHaveCount(2);
+    await main.getByRole('button', { name: 'ㅋ', exact: true }).click();
+    await expect(cards).toHaveCount(0);
+    await main.getByRole('button', { name: 'ㅋ', exact: true }).click();
+    await main.getByRole('button', { name: '저상 화면' }).click();
+    await shot('about-low');
+    await main.getByRole('button', { name: '저상 화면' }).click();
+    await cards.first().click();
+    await expect(heading('여기는 혜화')).toBeVisible();
+    await expect(cards).toHaveCount(0);
+    await shot('about-detail');
+    await back();
+    await expect(cards).toHaveCount(2);
   } finally {
     await kiosk.close();
   }

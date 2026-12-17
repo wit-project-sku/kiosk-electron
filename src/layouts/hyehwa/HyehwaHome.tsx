@@ -17,7 +17,7 @@ import { useFitText } from '@layouts/components/fitText';
 import { langCode } from '@layouts/components/langCode';
 import { SideRail } from '@layouts/components/SideRail';
 import { formatDateTime } from '@layouts/components/kioskDate';
-import { HYEHWA_LISTS, hyehwaShopDetail, type HyehwaListId } from './hyehwaShops';
+import { HYEHWA_LISTS, HYEHWA_SIGHTS, hyehwaShopDetail, type HyehwaListId } from './hyehwaShops';
 import styles from './HyehwaHome.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
@@ -37,22 +37,22 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
   sub,
 });
 
-/** The twelve grid tiles; `list` opens its screen. Their art is blank until the 혜화 icons are drawn. */
-const GRID_TILES: ReadonlyArray<HomeItem & { list?: HyehwaListId }> = [
-  { ...item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'), list: 'eat' },
+/** The twelve grid tiles; `opens` is the tile's screen. Their art is blank until the 혜화 icons are drawn. */
+const GRID_TILES: ReadonlyArray<HomeItem & { opens?: HyehwaListId | 'about' }> = [
+  { ...item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'), opens: 'eat' },
   // The sheets spell this one row with a capital T.
   {
     ...item('MainButton_ToBuy', "'혜화' 뭐사지", '쇼핑 추천', 'MainButton_ToBuy_SubText'),
-    list: 'shop',
+    opens: 'shop',
   },
-  { ...item('MainButton_ToStay', '숙박안내', '혜화 숙소 모음'), list: 'lodging' },
+  { ...item('MainButton_ToStay', '숙박안내', '혜화 숙소 모음'), opens: 'lodging' },
   // 고궁안내 until 2026-12-17.
-  { ...item('MainButton_Theater', '극장안내', '혜화 공연장 모음'), list: 'museum' },
-  item('MainButton_Here', '여기는 혜화', '관광지 추천'),
+  { ...item('MainButton_Theater', '극장안내', '혜화 공연장 모음'), opens: 'theater' },
+  { ...item('MainButton_Here', '여기는 혜화', '관광지 추천'), opens: 'about' },
   item('MainButton_Greeting', "안녕 '혜화'", "'혜화' 소개"),
   item('MainButton_ToHelp', "도와줘 '혜화'", '편의시설 안내'),
-  // Not linked on purpose (2026-12-17): the venues open from 극장안내.
-  item('MainButton_ToTheater', '혜화 극장', '공연장 안내'),
+  // 혜화 극장 until 2026-12-17.
+  { ...item('MainButton_ToGallery', '혜화 미술관', '전시관·미술관 안내'), opens: 'museum' },
   item('MainButton_Exchange', '환율', '환율 계산기'),
   item('MainButton_Map', '혜화 지도', '혜화 안내'),
   item('MainButton_Transport', '교통안내', '대중교통'),
@@ -111,7 +111,7 @@ function Art({
  * 혜화 (W015) home, laid out as 오색시장's (OsanHome): the 공지 card holds the notice, the weather
  * and the 오늘의 상점 board, in 오색시장's style with the 혜화 green as accent (2026-12-17).
  *
- * Live: the side rail (홈 · 뒤로 · ♿), the language button, 오늘의 상점, the tiles with a `list` and
+ * Live: the side rail (홈 · 뒤로 · ♿), the language button, 오늘의 상점, the tiles with `opens` and
  * FillMe. The rest are not buttons yet: the screens behind them do not exist. Give an item its handler when its screen is built.
  */
 export function HyehwaHome({ controller }: { controller: KioskController }): JSX.Element {
@@ -208,26 +208,25 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       <div className={styles.gridCard}>
         <div className={styles.grid} ref={gridRef}>
           {GRID_TILES.map((tile) => {
-            const { list } = tile;
+            const { opens } = tile;
+            const title = opens && (opens === 'about' ? HYEHWA_SIGHTS : HYEHWA_LISTS[opens]).title;
             const content = (
               <>
                 <span className={styles.tileArt} />
                 <span className={styles.tileCaption}>
                   <span className={styles.tileLabel}>
-                    {list
-                      ? screenTitle(HYEHWA_LISTS[list].title, lang)
-                      : text(tile.key, tile.label)}
+                    {title ? screenTitle(title, lang) : text(tile.key, tile.label)}
                   </span>
                   <span className={styles.tileSub}>{text(tile.subKey, tile.sub)}</span>
                 </span>
               </>
             );
-            return list ? (
+            return opens ? (
               <button
                 key={tile.key}
                 type="button"
                 className={styles.tile}
-                onClick={() => navigate(list, HYEHWA_LISTS[list].title)}
+                onClick={() => navigate(opens, title)}
                 data-testid="hyehwa-tile"
               >
                 {content}
