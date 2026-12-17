@@ -1,4 +1,4 @@
-// 혜화 (W015) home: 오색시장's arrangement, with the notice and the twelve tile images left blank.
+// 혜화 (W015) home: 오색시장's arrangement, with the twelve tile images left blank.
 import { expect, test } from '@playwright/test';
 import { startFakeApi, type FakeApi } from './support/fake-api';
 import { launchKiosk } from './support/launch';
@@ -9,12 +9,12 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => api.close());
 
-test('W015 home draws the 오색시장 arrangement with blank notice and tile art', async () => {
+test('W015 home draws the 오색시장 arrangement with its own notice and blank tile art', async () => {
   const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
   try {
     const { main } = kiosk;
     await expect(main.getByText('HYEHWA', { exact: true })).toBeVisible();
-    await expect(main.getByTestId('home-notice')).toHaveText('');
+    await expect(main.getByTestId('home-notice')).toContainText('혜화에 오신 것을 환영합니다!');
 
     // 오색시장's 오늘의 상점 board, filled from the 혜화 catalogue.
     const board = main.getByTestId('notice-board');
@@ -111,6 +111,48 @@ test('W015 뭐사지 and 오늘의 상점 open the 상세, in both modes and in 
     await expect(main.getByRole('heading', { name: 'To eat' })).toBeVisible();
     await expect(main.getByRole('button', { name: 'ㄱ', exact: true })).toHaveCount(0);
     await shot('eat-en');
+  } finally {
+    await kiosk.close();
+  }
+});
+
+test('W015 숙박안내 and 극장안내 list their venues; 혜화 극장 stays unlinked', async () => {
+  const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
+  const { main } = kiosk;
+  const shot = (name: string) =>
+    main.screenshot({ path: test.info().outputPath(`hyehwa-${name}.png`) });
+  const back = () => main.getByRole('button', { name: '뒤로', exact: true }).first().click();
+  try {
+    await expect(main.getByText('고궁안내')).toHaveCount(0);
+    await expect(main.getByText('혜화 극장', { exact: true })).toBeVisible();
+    await expect(main.getByRole('button', { name: /^혜화 극장/ })).toHaveCount(0);
+
+    await main.getByRole('button', { name: /^숙박안내/ }).click();
+    await expect(main.getByRole('heading', { name: '숙박안내' })).toBeVisible();
+    await expect(main.getByRole('button', { name: '한옥숙소', exact: true })).toBeVisible();
+    await expect(main.getByRole('button', { name: 'ㄱ', exact: true })).toHaveCount(0);
+    await expect(main.getByText(/인사동/)).toHaveCount(0);
+    await shot('lodging');
+    await back();
+
+    await main.getByRole('button', { name: /^극장안내/ }).click();
+    await expect(main.getByRole('heading', { name: '극장안내' })).toBeVisible();
+    await expect(main.getByRole('button', { name: '연극 극장', exact: true })).toBeVisible();
+    await expect(main.getByRole('button', { name: 'ㄱ', exact: true })).toBeVisible();
+    await shot('theater');
+    await main.locator('button:has(p)').first().click();
+    await expect(main.getByRole('heading', { name: '극장안내' })).toBeVisible();
+    await expect(main.getByRole('button', { name: '연극 극장', exact: true })).toHaveCount(0);
+    await shot('theater-detail');
+    await back();
+    await expect(main.getByRole('button', { name: '연극 극장', exact: true })).toBeVisible();
+    await back();
+
+    await main.getByRole('button', { name: '언어선택' }).click();
+    await main.getByText('English', { exact: true }).click();
+    await main.getByRole('button', { name: '홈', exact: true }).click();
+    await expect(main.getByRole('button', { name: /Hyehwa Venues/ })).toBeVisible();
+    await shot('home-theater-en');
   } finally {
     await kiosk.close();
   }

@@ -278,6 +278,7 @@ const TITLE_KEYS: Record<string, TitleKeySpec> = {
   "도와줘 '정이'": { title: 'MainButton_ToHelp', sub: 'SubHeader_ToHelp' },
   "'혜화' 뭐먹지": { title: 'MainButton_ToEat', sub: 'SubHeader_ToEat' },
   "'혜화' 뭐사지": { title: 'MainButton_ToBuy', sub: 'SubHeader_ToBuy' },
+  극장안내: { title: 'MainButton_Theater', sub: 'SubHeader_Theater' },
   "'정이' 뭐먹지": { title: 'MainButton_ToEat', sub: 'SubHeader_ToEat' },
   "'정이' 뭐사지(식품)": { title: 'MainButton_ToBuy', sub: 'SubHeader_ToBuy' },
   // 물품 has its OWN rows in Localization_Osaek (MainButton_ToBuy2 "'정이' 뭐사지?(물품)",

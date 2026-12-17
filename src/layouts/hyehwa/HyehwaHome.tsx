@@ -6,7 +6,7 @@ import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
-import { useLang } from '@renderer/lib/i18n';
+import { screenTitle, useLang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
 import { useDetailStore } from '@renderer/store/detailStore';
 import type { Shop } from '@shared/types/shop';
@@ -45,12 +45,13 @@ const GRID_TILES: ReadonlyArray<HomeItem & { list?: HyehwaListId }> = [
     ...item('MainButton_ToBuy', "'혜화' 뭐사지", '쇼핑 추천', 'MainButton_ToBuy_SubText'),
     list: 'shop',
   },
-  item('MainButton_ToStay', '숙박안내', '혜화 숙소 모음'),
-  item('MainButton_Palace', '고궁안내', '한국의 전통 궁'),
+  { ...item('MainButton_ToStay', '숙박안내', '혜화 숙소 모음'), list: 'lodging' },
+  // 고궁안내 until 2026-12-17.
+  { ...item('MainButton_Theater', '극장안내', '혜화 공연장 모음'), list: 'museum' },
   item('MainButton_Here', '여기는 혜화', '관광지 추천'),
   item('MainButton_Greeting', "안녕 '혜화'", "'혜화' 소개"),
   item('MainButton_ToHelp', "도와줘 '혜화'", '편의시설 안내'),
-  // 인사동 미술관's slot: the server files 혜화's venues under `혜화 극장`.
+  // Not linked on purpose (2026-12-17): the venues open from 극장안내.
   item('MainButton_ToTheater', '혜화 극장', '공연장 안내'),
   item('MainButton_Exchange', '환율', '환율 계산기'),
   item('MainButton_Map', '혜화 지도', '혜화 안내'),
@@ -81,7 +82,7 @@ const QUICK_CARDS = [
 const NO_BUNDLED_BANNER: readonly string[] = [];
 
 /** 오늘의 상점 draws from these; 극장 · 숙박 · 도와줘 are not shops to feature. */
-const BOARD_CATEGORIES = Object.values(HYEHWA_LISTS).map((list) => list.baseCategory);
+const BOARD_CATEGORIES = [HYEHWA_LISTS.eat.baseCategory, HYEHWA_LISTS.shop.baseCategory];
 
 const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-arrow') };
 
@@ -110,8 +111,8 @@ function Art({
  * 혜화 (W015) home, laid out as 오색시장's (OsanHome): the 공지 card holds the notice, the weather
  * and the 오늘의 상점 board, in 오색시장's style with the 혜화 green as accent (2026-12-17).
  *
- * Live: the side rail (홈 · 뒤로 · ♿), the language button, 오늘의 상점, 뭐먹지 / 뭐사지 and FillMe. The rest are not buttons yet: the
- * screens behind them do not exist. Give an item its handler when its screen is built.
+ * Live: the side rail (홈 · 뒤로 · ♿), the language button, 오늘의 상점, the tiles with a `list` and
+ * FillMe. The rest are not buttons yet: the screens behind them do not exist. Give an item its handler when its screen is built.
  */
 export function HyehwaHome({ controller }: { controller: KioskController }): JSX.Element {
   const { kioskId, navigate } = controller;
@@ -153,7 +154,6 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         <span className={styles.date}>{formatDateTime(now)}</span>
       </header>
 
-      {/* 공지: NoticeContent is still empty in the sheet, so only the rule shows. */}
       <NoticePanel
         text={text('NoticeContent', '')}
         wide={wide}
@@ -213,7 +213,11 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
               <>
                 <span className={styles.tileArt} />
                 <span className={styles.tileCaption}>
-                  <span className={styles.tileLabel}>{text(tile.key, tile.label)}</span>
+                  <span className={styles.tileLabel}>
+                    {list
+                      ? screenTitle(HYEHWA_LISTS[list].title, lang)
+                      : text(tile.key, tile.label)}
+                  </span>
                   <span className={styles.tileSub}>{text(tile.subKey, tile.sub)}</span>
                 </span>
               </>

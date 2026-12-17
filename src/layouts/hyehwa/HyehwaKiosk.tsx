@@ -6,11 +6,11 @@ import { HyehwaFillme } from './HyehwaFillme';
 import { HyehwaHome } from './HyehwaHome';
 import { HyehwaLanguage } from './HyehwaLanguage';
 import { HyehwaListScreen } from './HyehwaListScreen';
+import { isHyehwaList } from './hyehwaShops';
 
 /**
- * 혜화 (W015) screen router. The home, 언어선택, 뭐먹지 / 뭐사지 with their
- * 상세, and FillMe exist until the 시안 arrives, so every
- * other screen id draws the home — a kiosk must never dead-end on a screen it cannot draw.
+ * 혜화 (W015) screen router. The home, 언어선택, the lists (HYEHWA_LISTS) with their 상세, and
+ * FillMe exist until the 시안 arrives, so every other screen id draws the home — a kiosk must never dead-end on a screen it cannot draw.
  */
 export function HyehwaKiosk(): JSX.Element {
   const controller = useKioskController();
@@ -22,7 +22,7 @@ export function HyehwaKiosk(): JSX.Element {
         <HyehwaFillme controller={controller} />
       ) : controller.screen === 'language' ? (
         <HyehwaLanguage controller={controller} />
-      ) : controller.screen === 'eat' || controller.screen === 'shop' ? (
+      ) : isHyehwaList(controller.screen) ? (
         <HyehwaListScreen
           key={controller.screen}
           screen={controller.screen}
