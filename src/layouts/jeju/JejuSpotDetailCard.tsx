@@ -8,7 +8,7 @@
  *   · 뭐먹지/뭐사지 > 상세     nodes 6212:55208 / 6212:55257 (card 164px lower)
  * (Diffing the two renders below y700: 976 of 4.75M pixels differ, all
  * antialiasing.) Only the page header changes, so the callers own that and
- * share this. Same split Osan uses with OsanSpotDetailCard.
+ * share this. The other sites share shops/SpotDetailCard.
  */
 import { useMemo, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';

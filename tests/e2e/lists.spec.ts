@@ -91,3 +91,22 @@ test('W001 고궁안내 lists the palaces above the promo', async () => {
     await kiosk.close();
   }
 });
+
+test('W004 상세 puts the no-image plate where a photo fails to load', async () => {
+  const kiosk = await launchKiosk({ site: 'W004', apiBase: api.url });
+  const { main } = kiosk;
+  const { button } = parts(kiosk);
+  const photos = main.locator('[class*="galleryCell"]');
+  try {
+    await main.route('**/img/**', (route) => route.abort());
+    await button(/뭐먹지/).click();
+    await button('한식').click();
+    await button(/부용식당/).click();
+    await expect(photos).toHaveCount(4);
+    // The plate does not open the lightbox.
+    await expect(main.locator('[class*="galleryCell"][data-clickable]')).toHaveCount(0);
+    await expect(photos.first().locator('img')).toHaveAttribute('src', /noimage|data:image/);
+  } finally {
+    await kiosk.close();
+  }
+});

@@ -23,7 +23,7 @@
 | `useShopList` | 뭐먹지 · 뭐사지의 동작 (분류 탭 · 초성 · 정렬) | ● | ● | ○ | ● | ● | ● |
 | `ShopList` | 뭐먹지 · 뭐사지 · 숙박 · 미술관 · 도와줘 목록 | ● | ● | ○ | – | – | ● |
 | `PlaceList` | 목록 화면의 모양 (탭 · 초성 · 카드 · ▲▼) | ● | ● | ● | – | – | ● |
-| `SpotDetailCard` | 장소 상세 카드 | ● | – | – | – | – | ● |
+| `SpotDetailCard` | 장소 상세 카드 | ● | ● | – | – | – | ● |
 | `AttractionGrid` | 관광명소 지도와 카드 | ● | – | – | – | – | ● |
 | `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | – | – | – | – | ● |
 | `WebScreen` | 외부 사이트를 띄우는 화면 (위드마켓 · 탐나오 · 제주큐랑) | – | – | – | ● | ● | – |
@@ -88,6 +88,11 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 
 - 매장을 상세로 넘길 때는 `spotDetail.ts`의 `shopDetailItem`, 상세 화면에서 읽을 때는 `spotDetailData`를 쓴다.
 - 사용 예: `InsadongListScreen` · `InsadongDetail`, `HyehwaListScreen` · `HyehwaDetail`
+- `SpotDetailCard`는 내용만큼 길어지고, 넘치면 헤더와 하단 배너 사이에서 스크롤된다.
+  - `map`은 이름 위의 지도, `directions`는 이동수단별 길 안내, `after`는 카드 아래에 이어지는 내용(다음 장소)이다.
+  - 불러오지 못한 사진은 빈 이미지로 바뀐다.
+  - 지점마다 다른 값은 `--detail-*` 변수로 준다. 예: `osan/osanShopDetail.ts`
+  - 화성(휴게소 층별 지도)과 제주는 구성이 달라 따로 둔다.
 - `ShopList`에 `category`를 주면 그 분류만 보여 주고 탭을 그리지 않는다. (예: 혜화 극장안내)
 - `AttractionGrid`는 여기는 OO의 관광명소다. 지도에 보이는 곳만 카드로 남고, 핀을 누르면 그 카드로 이동한다.
 - 오른쪽 위아래 버튼은 `ScrollButtons`다.

@@ -584,11 +584,7 @@
   text-align: center;
 }
 
-/* 상세 (7862:44966): the card at (170, 979), its map row 1514×631. */
-.detailEmbed {
-  top: calc(979px + var(--header-push, 0px));
-}
-
+/* 상세 (7862:44966): the map row above the name. */
 .detailMap {
   width: 1514px;
   height: 631px;
@@ -693,11 +689,6 @@
 .low .storyBody {
   top: calc(1413px - var(--osan-mode-push, 0px));
   bottom: calc(505px + var(--osan-mode-push, 0px));
-}
-
-/* 관광명소 상세 — the card at 998. */
-.low .detailEmbed {
-  top: calc(998px - var(--osan-mode-push, 0px));
 }
 
 /* ▲/▼ at 2223 / 2343. */
