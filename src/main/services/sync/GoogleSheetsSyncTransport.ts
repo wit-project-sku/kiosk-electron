@@ -39,7 +39,7 @@ function mergeInto(target: LocalizationByLang, extra: LocalizationByLang): void 
  */
 const INSADONG_SHEET_ID = '1QdAcj8RIcOI9WF9nBjcBd_xAnOQHAYK9pXmwZZ0RN1U';
 const OSAEK_SHEET_ID = '1w5JBggWkaZv5sqkZ6HE0fVRueIx_hSY36IogiIQd51M';
-const HWASEONG_SHEET_ID = '14aWRWrJXPC_J-W4GpZqa_g-3fDjjUsy6BpAhDg8OvVU';
+const HWASEONG_SHEET_ID = '1btS3I0ACO63D2HXXr50FTaRrpnpoVGpP7zNM8HdtaEY';
 const JEJU_SHEET_ID = '1A90MnKneWksKeL2zEcCUn75JKbnMFj7-OBmQsTkI72I';
 
 interface ContentSheet {
