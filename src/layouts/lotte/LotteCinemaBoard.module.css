@@ -91,9 +91,8 @@
 }
 
 /* 상영 정보 더보기: downward red triangle in the frame's 81-wide slot at x910 y963 + 38px label at
-   x991. The triangle is the 60 × 60 icon handed over 2026-12-04 (45 × 39, drawn pointing down, its
-   centroid on the icon's centre) — centred in the slot the frame's 70 × 38 one had, so the label
-   stays at x991, and on the label's line. */
+   x991. The triangle is the frame's own Polygon 17 (9938:32875): 70.15 × 38.25, flat and wide,
+   pointing down, centred in the slot and on the label's line. */
 .more {
   position: absolute;
   left: 910px;
@@ -108,16 +107,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Lifted 6.5: the icon's frame is centred on the triangle's centroid, which leaves the triangle's
-   own box (y17 ~ 56 of 60) that far under the frame's centre — and it read as hanging low beside
-   the label. Lifted, the box is centred on the label's glyphs (measured: both on y991). */
 .chevron {
   flex: 0 0 auto;
-  position: relative;
-  top: -6.5px;
-  width: 60px;
-  height: 60px;
-  margin: 0 10.5px;
+  width: 70.15px;
+  height: 38.25px;
+  margin: 0 5.43px;
 }
 
 .moreText {
