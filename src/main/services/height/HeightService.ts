@@ -26,6 +26,9 @@ const log = createLogger('height');
 const RETENTION_DAYS = 180;
 
 const cm = (value: number | null): string => (value === null ? '--' : value.toFixed(1));
+/** Signed, so "+3.2" vs "-3.2" shows which way the floor drifted from calibration. */
+const floorDrift = (value: number | null): string =>
+  value === null ? '--' : `${value >= 0 ? '+' : ''}${value.toFixed(1)} cm`;
 
 /** A sidecar result waiting to be attached to the shot it was taken during. */
 export interface ShotMeasurement extends HeightMeasurement {
@@ -240,7 +243,8 @@ export class HeightService {
               `| shoulder ${cm(measurement.shoulderWidthCm)} chest ${cm(measurement.chestWidthCm)} ` +
               `waist ${cm(measurement.waistWidthCm)} hip ${cm(measurement.hipWidthCm)} ` +
               `(confidence ${measurement.confidence.toFixed(2)}, ` +
-              `${measurement.samples} frames, v${measurement.version ?? '?'}) =====`,
+              `${measurement.samples} frames, v${measurement.version ?? '?'}, ` +
+              `${measurement.method ?? '?'}, floor@feet ${floorDrift(measurement.floorAtFeetCm)}) =====`,
       );
     } catch (error) {
       // A failed analytics write is not worth surfacing anywhere: the photo is
