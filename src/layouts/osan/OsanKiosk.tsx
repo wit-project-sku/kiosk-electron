@@ -15,8 +15,9 @@ import { OsanSearch } from './OsanSearch';
 import { OsanListScreen } from './OsanListScreen';
 import { isOsanList } from './osanLists';
 import { OsanDetail } from './OsanDetail';
-import { OsanAiCourse } from './OsanAiCourse';
-import { OsanAiCourseResult } from './OsanAiCourseResult';
+import { CourseBuilder } from '@layouts/components/course/CourseBuilder';
+import { CourseResult } from '@layouts/components/course/CourseResult';
+import { OSAN_COURSE } from './osanCourse';
 import { OsanAiDetail } from './OsanAiDetail';
 import { OsanExchange } from './OsanExchange';
 import { OsanHello } from './OsanHello';
@@ -98,10 +99,10 @@ export function OsanKiosk(): JSX.Element {
   ) : cur === 'ai_search' ? (
     /* 오산>코스선택 7812:110430 (landing) + 오산>코스카테고리-01 7812:110570
        (builder) — one screen with a step, on the 인사동 course API. */
-    <OsanAiCourse controller={controller} />
+    <CourseBuilder controller={controller} site={OSAN_COURSE} />
   ) : cur === 'ai_result' ? (
     /* 오산>코스 결과-01 7812:110989. */
-    <OsanAiCourseResult controller={controller} />
+    <CourseResult controller={controller} site={OSAN_COURSE} />
   ) : cur === 'ai_detail' ? (
     <OsanAiDetail controller={controller} />
   ) : isOsanList(cur) ? (

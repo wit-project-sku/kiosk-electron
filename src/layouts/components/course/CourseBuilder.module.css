@@ -19,7 +19,7 @@
   display: flex;
   align-items: center;
   gap: 30px;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--course-font, var(--kiosk-font, sans-serif));
   font-weight: 600;
   font-size: 76px;
   line-height: 1;
@@ -44,7 +44,7 @@
   top: calc(700px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
   width: 1678px;
   height: 2078px;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--course-font, var(--kiosk-font, sans-serif));
 }
 
 /* 7519:74985 — centred on the block, Pretendard Bold 60, primary. */
@@ -164,7 +164,7 @@
 .themeCard {
   position: absolute;
   width: 780px;
-  height: 482px;
+  height: calc(482px + var(--theme-grow, 0px)); /* useThemeGrow */
   padding: 0;
   background: #ffffff;
   border: none;
@@ -182,6 +182,7 @@
   width: var(--art-w);
   height: var(--art-h);
   object-fit: contain;
+  translate: 0 calc(var(--theme-grow, 0px) / 2);
 }
 
 .themeCopy {
@@ -209,7 +210,7 @@
 .builder {
   position: absolute;
   inset: 0;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--course-font, var(--kiosk-font, sans-serif));
 }
 
 /* 7519:75265 — only the tall variant carries it, x365 w1486 at y700. */
@@ -239,15 +240,28 @@
 }
 
 /* Compact tops (7519:76902). */
-.sectionParty     { top: calc(700px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
-.sectionStay      { top: calc(1129px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
-.sectionTransport { top: calc(1558px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+.sectionParty { top: calc(700px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+.sectionStay  { top: calc(1129px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
 
 /* Tall tops (7519:74960) — the 선택영역 starts at 822 and stacks 방문 인원 (326),
-   체류 기간 (326), 즐길 거리 (1488) on a 50px gap; there is no 이동수단 row. */
-.builderFull .sectionParty     { top: calc(822px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
-.builderFull .sectionStay      { top: calc(1198px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
-.builderFull .sectionJoy       { top: calc(1574px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+   체류 기간 (326), 즐길 거리 (1488) on a 50px gap. */
+.builderFull .sectionParty { top: calc(822px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+.builderFull .sectionStay  { top: calc(1198px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+.builderFull .sectionJoy   { top: calc(1574px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+
+/* With the 이동수단 row (오산>코스카테고리-01 7812:110570). */
+.withTransport .sectionStay      { top: calc(1089px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+.withTransport .sectionTransport { top: calc(1478px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+.withTransport.builderFull .sectionStay      { top: calc(1198px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+.withTransport.builderFull .sectionTransport { top: calc(1574px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+.withTransport.builderFull .sectionJoy       { top: calc(1950px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+
+/* ♿ in two pages, at the foot of the page (7878:45935 / 44811). */
+.lowQuestions .sectionParty     { top: 2280px; }
+.lowQuestions .sectionStay      { top: 2666px; }
+.lowQuestions .sectionTransport { top: 3052px; }
+.lowJoy .sectionJoy             { top: 2043px; }
+.lowJoy .joyBar .label          { flex: none; width: 371px; }
 
 .pillRow {
   display: flex;
@@ -505,6 +519,20 @@
 
 .builderFull .cta {
   top: calc(3112px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+  translate: 0 var(--joy-grow, 0px); /* useJoyGrow */
+}
+.withTransport .cta {
+  top: calc(1867px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+}
+.withTransport.builderFull .cta {
+  top: calc(3488px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+}
+.lowQuestions .cta {
+  top: 3438px;
+}
+.lowJoy .cta {
+  top: 3445px;
+  translate: 0 var(--joy-grow, 0px);
 }
 
 .cta:disabled {
@@ -525,7 +553,16 @@
 }
 
 .joyChipTextLong {
+  max-width: 100%;
+  min-width: 0;
   font-size: calc(45px * var(--fit, 1));
+}
+
+/* A name that needs more lines makes its tile, and the row, taller. */
+.joyGridLong .joyChip {
+  height: auto;
+  min-height: 215px;
+  padding: 24px 12px;
 }
 
 .themeTitleLong {
@@ -536,11 +573,22 @@
   font-size: calc(70px * var(--fit, 1));
 }
 
-/* The landing notice is one nowrap line centred on 1678; a translation runs
-   past both ends, so it wraps and shrinks instead. */
-.landingNoticeLong,
-.builderNoticeLong {
+/* One nowrap line centred over the block; a translation runs past both ends. The landing has room
+   for a second line. */
+.landingNoticeLong {
   white-space: normal;
   line-height: 1.2;
   font-size: calc(60px * var(--fit, 1));
+}
+
+/* The builder has not: the first question starts 62 below, so the line shrinks until it is one. */
+.builderNoticeLong {
+  white-space: normal;
+  font-size: calc(60px * var(--fit, 1));
+}
+
+/* Japanese and Chinese have no spaces: a line may end between any two characters. Last, to win over
+   the `keep-all` above. */
+.cjk * {
+  word-break: normal;
 }

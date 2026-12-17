@@ -26,7 +26,7 @@
 | `PlaceCard` | 목록과 검색의 한 줄 카드 | ● | ● | ● | – | – | ● |
 | `SpotDetailCard` | 장소 상세 카드 | ● | ● | – | – | – | ● |
 | `AttractionGrid` | 관광명소 지도와 카드 | ● | – | – | – | – | ● |
-| `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | – | – | – | – | ● |
+| `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | ● | – | – | – | ● |
 | `WebScreen` | 외부 사이트를 띄우는 화면 (위드마켓 · 탐나오 · 제주큐랑) | – | – | – | ● | ● | – |
 | `ShopSearch` | 검색 화면 (사진 4장 카드) | – | – | – | ● | ● | – |
 | `ListSearch` | 검색 화면 (한 줄 카드) | ● | ● | ● | – | – | ● |
@@ -189,9 +189,19 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 ```
 
 - 지점마다 다른 것은 `CourseSite` 하나로 넘긴다: 화면 틀, 즐길 거리 분류, 추천코스별 기본 분류, 상세 정보.
-- 예: `insadong/insadongCourse.tsx`, `hyehwa/hyehwaCourse.tsx`
+- 예: `insadong/insadongCourse.tsx`, `hyehwa/hyehwaCourse.tsx`, `osan/osanCourse.tsx`
 - 연한 배경색은 `--course-tabs` · `--course-rail`로 바꾼다.
-- 오색시장은 이동수단을 묻는 질문이 더 있어 따로 둔다.
+- 오색시장이 쓰는 기능은 `CourseSite`의 선택 항목이다. 다른 지점도 켜면 쓸 수 있다.
+
+| 항목 | 내용 |
+|---|---|
+| `asksTransport` | 이동수단을 묻고 API와 QR에 보낸다 |
+| `bareParty` | 방문 인원 버튼에 숫자만 적는다 |
+| `lowTwoPages` | ♿에서 질문과 즐길 거리를 두 페이지로 나눈다 |
+| `themeRefresh` | 추천코스 결과에 새로고침 버튼을 둔다 |
+| `chainStops` | 장소 상세에서 다음 장소로 이어진다 |
+
+- 제주와 롯데의 뭐하지는 API와 질문이 달라 따로 둔다.
 
 ### 공용 아이콘 (`assets/icons/common`)
 모든 지점이 같은 그림을 쓰는 홈 버튼이다. **지점 폴더에 복사본을 만들지 않는다.** 파일 하나를 바꾸면 모든 지점이 함께 바뀐다.

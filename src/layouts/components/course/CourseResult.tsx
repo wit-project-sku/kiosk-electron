@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import type { InsaCourse } from '@shared/types/insaCourse';
+import type { InsaCourse, InsaDuration } from '@shared/types/insaCourse';
 import type { Shop } from '@shared/types/shop';
+import { isOk } from '@shared/types/result';
 import iconMarker from '@renderer/assets/photos/insadong/ai/icon-marker.png';
 import iconAlarm from '@renderer/assets/photos/insadong/ai/icon-alarm.png';
 import { useAiStore } from '@renderer/store/aiStore';
 import { useShopStore } from '@renderer/store/shopStore';
-import { useDetailStore } from '@renderer/store/detailStore';
-import { useLang } from '@renderer/lib/i18n';
+import { useDetailStore, type DetailItem } from '@renderer/store/detailStore';
+import { pick, useLang } from '@renderer/lib/i18n';
 import { kioskPlaceName } from '@renderer/lib/kioskName';
 import { sheetText } from '@renderer/lib/loc';
 import { buildAiCourseSaveUrlForQr } from '@renderer/lib/aiCourseSave';
@@ -29,8 +30,10 @@ import {
 } from '@renderer/lib/shops';
 import { useFitText } from '../fitText';
 import { ScrollButtons } from '../shops/ScrollButtons';
-import { localizeCoursePick, type L8 } from './courseCopy';
-import { DwellIcon } from './CourseIcons';
+import { CUSTOM_SECTION, localIso, localizeCoursePick, transportOf, type L8 } from './courseCopy';
+import { DIFFICULTY, TEXT } from './courseResultCopy';
+import { THEME_CARDS, themeTitle } from './courseThemes';
+import { DwellIcon, RefreshIcon } from './CourseIcons';
 import type { CourseSite } from './courseSite';
 import styles from './CourseResult.module.css';
 
@@ -60,79 +63,11 @@ import styles from './CourseResult.module.css';
  * moment their rows land.
  */
 
-/** The page's own copy — keys are the renewal vocabulary Localization_Jeju uses
- *  for the identical frame, so the 인사 tab can be filled the same way. */
-const TEXT = {
-  /** The header description, followed by " - 1일차". */
-  result: {
-    ko: 'AI 맞춤 추천 코스', en: 'Your AI course', ja: 'AIおすすめコース', zh: 'AI定制推荐路线',
-    vi: 'Lộ trình AI dành cho bạn', th: 'เส้นทางแนะนำโดย AI', ru: 'Маршрут от ИИ', id: 'Rute rekomendasi AI',
-  } as L8,
-  /** 7519:75284's hashtag line — sheet row `Insa_Todo_result_tags` since 2026-09-30, authored until it is filled. */
-  tags: {
-    ko: '#취향 #맞춤 #내맘대로', en: '#taste #tailored #myway', ja: '#好み #カスタム #自分流',
-    zh: '#喜好 #定制 #随我心', vi: '#sởthích #riêngbạn #theoýbạn', th: '#สไตล์คุณ #จัดให้ #ตามใจ',
-    ru: '#вкус #подбор #посвоему', id: '#selera #custom #sesukaku',
-  } as L8,
-  totalTime: {
-    ko: '총 소요시간', en: 'Total time', ja: '総所要時間', zh: '总耗时',
-    vi: 'Tổng thời gian', th: 'เวลารวม', ru: 'Общее время', id: 'Total waktu',
-  } as L8,
-  distance: {
-    ko: '이동거리', en: 'Distance', ja: '移動距離', zh: '移动距离',
-    vi: 'Quãng đường', th: 'ระยะทาง', ru: 'Расстояние', id: 'Jarak',
-  } as L8,
-  visitors: {
-    ko: '방문 인원', en: 'Number of Visitors', ja: '訪問人数', zh: '访问人数',
-    vi: 'Số người', th: 'จำนวนผู้เยี่ยมชม', ru: 'Число гостей', id: 'Jumlah pengunjung',
-  } as L8,
-  schedule: {
-    ko: '일정', en: 'Schedule', ja: '日程', zh: '行程',
-    vi: 'Lịch trình', th: 'กำหนดการ', ru: 'Время', id: 'Jadwal',
-  } as L8,
-  /** 7764:9879 / 7764:9878 — the two course tabs over the list. */
-  realtime: {
-    ko: '실시간 코스', en: 'Real-time course', ja: 'リアルタイムコース', zh: '实时路线',
-    vi: 'Lộ trình theo giờ thực', th: 'เส้นทางเรียลไทม์', ru: 'Маршрут сейчас', id: 'Rute real-time',
-  } as L8,
-  general: {
-    ko: '일반 코스', en: 'Standard course', ja: '一般コース', zh: '普通路线',
-    vi: 'Lộ trình thường', th: 'เส้นทางทั่วไป', ru: 'Обычный маршрут', id: 'Rute umum',
-  } as L8,
-  /** The body when the picked categories and tab leave nothing to show (night, a
-   *  tab with no route, a failed call). Localization_Insa `NotAvailableTime` —
-   *  authored here only as the fallback for a kiosk that has not synced the row. */
-  notAvailable: {
-    ko: '지금은 너무 이르거나 늦은 시간입니다! 잠시 후 다시 이용해 주세요.',
-    en: 'It is currently too early or too late! Please try again in a moment.',
-    ja: '現在は時間が早すぎるか遅すぎます！しばらくしてからもう一度ご利用ください。',
-    zh: '现在时间太早或太晚！请稍后再试。',
-    vi: 'Hiện tại quá sớm hoặc quá muộn! Vui lòng thử lại sau giây lát.',
-    th: 'ตอนนี้ยังเช้าเกินไปหรือดึกเกินไป! กรุณาลองใหม่อีกครั้งในอีกสักครู่ค่ะ',
-    ru: 'Сейчас слишком рано или слишком поздно! Пожалуйста, попробуйте еще раз позже.',
-    id: 'Saat ini terlalu awal atau terlalu larut! Silakan coba lagi beberapa saat lagi.',
-  } as L8,
-  /** 7681:59356 — the origin plate reads "출발 지점 > {kiosk}". */
-  start: {
-    ko: '출발 지점', en: 'Start', ja: '出発地点', zh: '出发地点',
-    vi: 'Điểm xuất phát', th: 'จุดเริ่มต้น', ru: 'Старт', id: 'Titik awal',
-  } as L8,
-  /** Prefixes the rounded distance — "약 4.2Km". */
-  about: {
-    ko: '약', en: 'approx.', ja: '約', zh: '约',
-    vi: 'khoảng', th: 'ประมาณ', ru: 'ок.', id: 'sekitar',
-  } as L8,
-  dwell: {
-    ko: '머무는 시간', en: 'Time here', ja: '滞在時間', zh: '停留时间',
-    vi: 'Thời gian ở lại', th: 'เวลาที่แวะ', ru: 'Время на месте', id: 'Waktu di sini',
-  } as L8,
-};
-
 /** One scheduled stop. */
 interface Stop {
   shopId: number;
   order: number;
-  /** Walking INTO this stop from the previous one. */
+  /** The leg INTO this stop, as travelled: a bus or car leg has no walk of its own. */
   travelMinutes: number;
   travelKm: number;
   dwellMinutes: number;
@@ -158,8 +93,8 @@ const fromInsa = (course: InsaCourse): Day[] =>
           stops: course.spots.map((sp) => ({
             shopId: sp.shopId,
             order: sp.order,
-            travelMinutes: sp.walkMinutes,
-            travelKm: sp.walkMeters / 1000,
+            travelMinutes: sp.moveMinutes,
+            travelKm: sp.moveMeters / 1000,
             dwellMinutes: sp.stayMinutes,
             category: stripPrefix(sp.secondCategory),
             hoursMethod: sp.hoursMethod,
@@ -170,6 +105,19 @@ const fromInsa = (course: InsaCourse): Day[] =>
 
 /** One card and the gap under it: what ▲/▼ scroll by. */
 const CARD_PITCH = 466;
+
+const legsKm = (stops: readonly Stop[]): number => stops.reduce((km, s) => km + s.travelKm, 0);
+
+/** "4.2km"; legs inside a market are tens of metres, which km would round to "0.0km". */
+const legDistance = (km: number): string => {
+  if (km < 1) return `${Math.round(km * 1000)}m`;
+  return `${km < 10 ? km.toFixed(1) : Math.round(km)}km`;
+};
+
+/** One-colour line art, painted in the site's main colour. */
+function LineIcon({ src, className }: { src: string; className: string | undefined }): JSX.Element {
+  return <span className={`${styles.lineIcon} ${className}`} style={{ maskImage: `url("${src}")` }} />;
+}
 
 interface Props {
   controller: KioskController;
@@ -194,6 +142,25 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
   const interests = useAiStore((s) => s.interests);
   const visitors = useAiStore((s) => s.visitors);
   const stay = useAiStore((s) => s.stay);
+  const transport = transportOf(useAiStore((s) => s.transport));
+  const setInsaCourse = useAiStore((s) => s.setInsaCourse);
+  const isTheme = entry === 'theme';
+
+  /* 오산>코스 결과-02 (7812:110718): the same answers asked again, with the clock as it is now. */
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async (): Promise<void> => {
+    if (refreshing) return;
+    setRefreshing(true);
+    const res = await window.api.insaCourse.recommend({
+      interests,
+      duration: (stay as InsaDuration) || '2-4',
+      numberOfPeople: partySize(visitors),
+      startAt: localIso(new Date()),
+      ...(site.asksTransport ? { transport } : {}),
+    });
+    setInsaCourse(isOk(res) ? res.value : null);
+    setRefreshing(false);
+  };
 
   const shops = useShopStore((s) => s.shops);
   const setDetail = useDetailStore((s) => s.setItem);
@@ -244,6 +211,7 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
     }
     return labels;
   }, [interests, shops, stops, byId, lang]);
+  const showChips = chipLabels.length > 0 && !(site.themeRefresh && isTheme);
 
   /* The bar reports the day on screen, not the whole trip — it sits directly
      above the DAY tabs and changes with them. */
@@ -251,10 +219,52 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
   const dayDwell = stops.reduce((t, s) => t + s.dwellMinutes, 0);
   /* The API's own totals win over a re-sum of the legs. */
   const totalMinutes = route?.totalMinutes || dayTravel + dayDwell;
-  const dayKm = route ? route.totalWalkMeters / 1000 : stops.reduce((t, s) => t + s.travelKm, 0);
+  /* Every leg: the API's totalWalkMeters leaves out the ridden ones. */
+  const dayKm = legsKm(stops);
 
-  const openStop = (stop: Stop, shop: Shop): void => {
-    setDetail(site.stopDetail(shop, lang, stop.category));
+  /** "난이도 : 쉬움", from the shop's own `difficulty` (1–3); '' without one. */
+  const difficultyOf = (shop: Shop): string => {
+    const { difficulty } = shop as Shop & { difficulty?: number | null };
+    const grade = ([undefined, 'easy', 'normal', 'hard'] as const)[difficulty ?? 0];
+    return grade
+      ? `${line('Difficulty', DIFFICULTY.label)} : ${line(`Difficulty_${grade}`, DIFFICULTY[grade])}`
+      : '';
+  };
+
+  /** "맛집·감성 코스 - 실시간 코스". */
+  const courseLabel = (): string => {
+    const card = isTheme ? THEME_CARDS.find((c) => c.key === courseKey) : undefined;
+    const name = card ? themeTitle(card, lang).replace(/\s*\n\s*/g, ' ') : pick(CUSTOM_SECTION, lang);
+    return `${name} - ${line(tab === 'realtime' ? 'Insa_Todo_result_Realtime' : 'Insa_Todo_result_General', TEXT[tab])}`;
+  };
+
+  /** A stop's 상세, carrying the next stop's where the site chains them. */
+  const detailAt = (i: number): DetailItem | null => {
+    const stop = stops[i];
+    const shop = stop && byId.get(stop.shopId);
+    if (!shop) return null;
+    const item = site.stopDetail(shop, lang, stop.category);
+    if (!site.chainStops) return item;
+    const next = stops[i + 1];
+    const nextItem = detailAt(i + 1);
+    return {
+      ...item,
+      title: courseLabel(),
+      ...(next &&
+        nextItem && {
+          courseNext: {
+            dwell: `${line('TimeToAdjourn', TEXT.dwell)} : ${minutesLabel(next.dwellMinutes, lang)}`,
+            difficulty: difficultyOf(byId.get(next.shopId)!),
+            item: nextItem,
+          },
+        }),
+    };
+  };
+
+  const openStop = (i: number): void => {
+    const item = detailAt(i);
+    if (!item) return;
+    setDetail(item);
     navigate('ai_detail', 'AI 상세');
   };
 
@@ -300,18 +310,21 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
    * letter the API was asked for: 커스텀 is X, and 쇼핑·로컬 is D even though it
    * requests B — sending B made 제주's phone page call it 맛집·감성.
    */
+  /* The code follows the tab on screen, and takes the other's route when that one is empty: early or
+     late in the day there is no 실시간 코스, and the code vanished though 일반 had a whole course. */
+  const qrRoute = stops.length > 0 ? route : tab === 'general' ? realtimeRoute : generalRoute;
   const qrValue = useMemo(
     () =>
       buildAiCourseSaveUrlForQr({
         lang,
         kioskNum: Number(kioskId.match(/\d+/)?.[0] ?? 1),
         course: entry === 'custom' ? 'X' : courseKey === 'shop' ? 'D' : courseLetter(courseKey),
-        transport: 'WALK',
+        transport,
         party: partySize(visitors),
         nights: 0,
         interests,
         visitDate: todayIso(),
-        days: days.map((d) => ({
+        days: (qrRoute ? fromInsa(qrRoute) : []).map((d) => ({
           day: d.day,
           stops: d.stops.map((stop) => ({
             shopId: stop.shopId,
@@ -320,13 +333,13 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
             travelKm: stop.travelKm,
           })),
         })),
-        totalMinutes: route?.totalMinutes ?? null,
-        distanceKm: route ? route.totalWalkMeters / 1000 : null,
+        totalMinutes: qrRoute?.totalMinutes ?? null,
+        distanceKm: qrRoute ? qrRoute.spots.reduce((m, sp) => m + sp.moveMeters, 0) / 1000 : null,
         stay,
-        travelMinutes: route ? route.spots.reduce((n, sp) => n + sp.walkMinutes, 0) : null,
+        travelMinutes: qrRoute ? qrRoute.spots.reduce((n, sp) => n + sp.moveMinutes, 0) : null,
         difficulty: null,
       }),
-    [lang, kioskId, entry, courseKey, visitors, interests, days, route, stay],
+    [lang, kioskId, entry, courseKey, transport, visitors, interests, qrRoute, stay],
   );
 
   return (
@@ -336,6 +349,18 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
       strongSubtitle
       onBack={goBack}
     >
+      {site.themeRefresh && isTheme && (
+        <button
+          type="button"
+          className={styles.refreshBtn}
+          onClick={() => void refresh()}
+          disabled={refreshing}
+          aria-label={line('Course_Refresh', TEXT.refresh)}
+        >
+          <RefreshIcon />
+        </button>
+      )}
+
       <p className={styles.tags}>{line('Insa_Todo_result_tags', TEXT.tags)}</p>
 
       {qrValue && (
@@ -374,7 +399,7 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
         </div>
       </div>
 
-      {chipLabels.length > 0 && (
+      {showChips && (
         <div ref={catsRef} className={styles.cats}>
           {chipLabels.map((c) => (
             <span key={c} className={`${styles.cat} ${long ? styles.catLong : ''}`}>
@@ -384,7 +409,7 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
         </div>
       )}
 
-      <div className={`${styles.panel} ${thumb ? styles.panelFull : ''}`}>
+      <div className={`${styles.panel} ${showChips ? '' : styles.panelNoChips} ${thumb ? styles.panelFull : ''}`}>
         <div className={styles.tabs} role="tablist">
           {tabIds.map((id) => (
             <button
@@ -422,7 +447,7 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
                     <button
                       type="button"
                       className={styles.card}
-                      onClick={shop ? () => openStop(stop, shop) : undefined}
+                      onClick={shop ? () => openStop(i) : undefined}
                       aria-disabled={shop ? undefined : true}
                     >
                       <span className={styles.cardRow}>
@@ -444,12 +469,12 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
                           </span>
                           <span className={styles.desc}>{shop ? shopDescription(shop, lang) : ''}</span>
                           <span className={styles.metaRow}>
-                            <img className={styles.metaIcon} src={iconMarker} alt="" draggable={false} />
+                            <LineIcon className={styles.metaIcon} src={iconMarker} />
                             <span className={styles.metaText}>{shop ? shopAddress(shop, lang) : ''}</span>
                           </span>
                           <span className={styles.hoursRow}>
                             <span className={styles.hoursCell}>
-                              <img className={styles.hoursIcon} src={iconAlarm} alt="" draggable={false} />
+                              <LineIcon className={styles.hoursIcon} src={iconAlarm} />
                               <span className={styles.metaText}>
                                 {stop.hoursMethod === 'default' ? '-' : (shop?.openTime ?? '-')}
                               </span>
@@ -464,12 +489,10 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
                         </span>
                       </span>
                     </button>
-                    {next && (
+                    {next && next.travelMinutes > 0 && (
                       <span className={styles.travel}>
                         <span>{minutesLabel(next.travelMinutes, lang)}</span>
-                        <span>
-                          {next.travelKm < 10 ? next.travelKm.toFixed(1) : String(Math.round(next.travelKm))}km
-                        </span>
+                        {next.travelKm > 0 && <span>{legDistance(next.travelKm)}</span>}
                       </span>
                     )}
                   </div>

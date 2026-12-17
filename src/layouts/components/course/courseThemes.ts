@@ -1,4 +1,5 @@
-import type { L8 } from './courseCopy';
+import type { Lang } from '@renderer/lib/i18n';
+import { courseText, sheetLines, type L8 } from './courseCopy';
 
 export type ThemeKey = 'nature' | 'food' | 'shop' | 'family';
 
@@ -41,14 +42,14 @@ export const THEME_CARDS: ThemeCard[] = [
   {
     key: 'nature', icon: 'course-nature', no: 1,
     sub: {
-      ko: '자연과 유산을 따라 걷는', en: 'Walking nature & heritage', ja: '自然と遺産を巡る',
-      zh: '漫步自然与遗产', vi: 'Dạo bước cùng thiên nhiên & di sản', th: 'เดินชมธรรมชาติและมรดก',
-      ru: 'Прогулка по природе и наследию', id: 'Menyusuri alam & warisan',
+      ko: '유산을 따라 걷는', en: 'Walking the heritage trail', ja: '遺産をたどって歩く',
+      zh: '沿着遗产漫步', vi: 'Dạo bước theo dấu di sản', th: 'เดินตามรอยมรดก',
+      ru: 'Прогулка по наследию', id: 'Menyusuri jejak warisan',
     },
     title: {
-      ko: '자연·유산\n탐방 코스', en: 'Nature &\nHeritage Course', ja: '自然・遺産\n探訪コース',
-      zh: '自然·遗产\n探访路线', vi: 'Tuyến khám phá\nthiên nhiên & di sản', th: 'เส้นทางธรรมชาติ\nและมรดก',
-      ru: 'Природа и\nнаследие', id: 'Rute alam &\nwarisan',
+      ko: '유산\n탐방 코스', en: 'Heritage\nCourse', ja: '遺産\n探訪コース',
+      zh: '遗产\n探访路线', vi: 'Tuyến khám phá\ndi sản', th: 'เส้นทาง\nสำรวจมรดก',
+      ru: 'Маршрут\nнаследия', id: 'Rute jelajah\nwarisan',
     },
     x: 0, y: 1052,
     art: { x: 43.33, y: 137.49, w: 279.28, h: 207.129 },
@@ -103,3 +104,14 @@ export const THEME_CARDS: ThemeCard[] = [
     text: { x: 396, y: 121, w: 331 },
   },
 ];
+
+/**
+ * A 추천코스's title. The sheet carries no line breaks: where it says the same words as the frame,
+ * the frame's own break is kept; other wording wraps by itself.
+ */
+export const themeTitle = (card: ThemeCard, lang: Lang): string => {
+  const sheet = sheetLines(courseText(`Recommended_Course_${card.no}_title`, lang, card.title));
+  const drawn = card.title[lang] ?? '';
+  const words = (text: string): string => text.replace(/\s+/g, '');
+  return words(drawn) === words(sheet) ? drawn : sheet;
+};

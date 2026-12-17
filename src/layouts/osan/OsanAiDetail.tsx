@@ -9,7 +9,7 @@ import { OsanHeader } from './OsanHeader';
 import { OsanBanner } from './OsanBanner';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanPageBg } from './OsanPageBg';
-import { osanAiTitle } from './OsanAiCourse';
+import { osanAiTitle } from './osanCourse';
 import { OSAN_DETAIL_VARS } from './osanShopDetail';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { CourseSpotCard } from '@layouts/components/CourseSpotCard';
