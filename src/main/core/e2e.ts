@@ -27,6 +27,13 @@ export function applyE2EUserData(): string | null {
 export const e2eForcesDisplayWindow = (): boolean =>
   isE2E() && process.env['KIOSK_E2E_DISPLAY_WINDOW'] === '1';
 
+/**
+ * Keep the customer display closed for a test that does not use it. Without this a developer's
+ * second monitor lights up with the kiosk's videos on every launch.
+ */
+export const e2eBlocksDisplayWindow = (): boolean =>
+  isE2E() && process.env['KIOSK_E2E_DISPLAY_WINDOW'] === '0';
+
 /** Skip the real card-terminal agent; tests run a fake one on the loopback instead. */
 export const e2eSkipsPaymentAgent = (): boolean => isE2E();
 

@@ -12,7 +12,10 @@ vi.mock('@main/core/logger', () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }),
 }));
 vi.mock('@main/core/appIdentity', () => ({ isBetaBuild: () => false }));
-vi.mock('@main/core/e2e', () => ({ e2eForcesDisplayWindow: () => false }));
+vi.mock('@main/core/e2e', () => ({
+  e2eBlocksDisplayWindow: () => false,
+  e2eForcesDisplayWindow: () => false,
+}));
 
 const { ScreenStateMonitor } = await import('@main/core/ScreenStateMonitor');
 
