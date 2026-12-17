@@ -28,7 +28,8 @@
 | `FlowLanguagePicker` | 언어 선택 | ● | ● | ● | – | – | – |
 | `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | ● |
 | `BoxExchange` | 환율 | – | ● | ● | – | – | – |
-| `PillExchange` | 환율 | ● | – | – | ● | – | – |
+| `PillExchange` | 환율 | ● | – | – | ● | – | ● |
+| `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | – | – | – | – | ● |
 | `EventsPage` | 이벤트 | ○ | ● | ● | ○ | – | – |
 | `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | – |
 | `voice/` | 음성 안내 | – | – | – | ● | ● | – |
@@ -114,7 +115,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 
 ### 환율 (`components/exchange`)
 - `BoxExchange`(오색 · 화성)는 배경 · 헤더 · 배너를 props로 받는 화면 전체다.
-- `PillExchange`(인사동 · 제주)는 본문만 그린다. 헤더와 배너는 지점 화면이 그린다.
+- `PillExchange`(인사동 · 혜화 · 제주)는 본문만 그린다. 헤더와 배너는 지점 화면이 그린다. 인사동과 혜화는 스타일도 함께 쓰고, 제주만 자기 스타일을 `styles`로 넘긴다.
 - ⚠️ 탭 이름의 시트 키 순서가 지점마다 다르다. 제주는 `Exchange_tab_1`이 계산기이고, 다른 지점은 실시간 환율이다. `PillExchange`는 `tabKeys`로 받는다.
 
 ### 이벤트 (`components/events`)
@@ -141,6 +142,12 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | `PageBg` | 페이지 배경 그림 | 오색 · 화성 |
 | `RatingStar` | 별점의 별 하나 | 인사동 · 오색 · 화성 · 제주 |
 | `ZoomableImage` | 확대되는 그림 | 인사동 · 오색 · 화성 |
+
+### `TaxfreePanel` — TAX-FREE
+흰 카드와 탭 3개(환급 신청 · 소개 · 가맹점). 헤더와 배너는 지점 화면이 그린다.
+
+- ⚠️ `variant`는 가맹점 화면에 적힌 **연락처**를 고른다. `insadong`은 인사전통문화보존회, `wit`은 WIT GLOBAL이다.
+- `wit`에는 한국어 이미지가 아직 없어 한국어에서도 영어 이미지가 나온다 (`assets/photos/taxfree-wit/pages/tab3-ko.png`를 넣으면 바뀐다).
 
 ### `course/` — 뭐하지 (AI 코스 추천)
 코스 선택 · 질문 화면(`CourseBuilder`)과 추천 결과(`CourseResult`). 두 화면 모두 `POST /api/courses/recommend`를 키오스크의 지역으로 부른다.

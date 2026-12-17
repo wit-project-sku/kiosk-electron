@@ -35,8 +35,6 @@ export function InsadongExchange({ controller }: InsadongExchangeProps): JSX.Ele
         tab={tab}
         onTab={setTab}
         tabKeys={{ live: 'Exchange_tab_1', calc: 'Exchange_tab_2' }}
-        styles={styles}
-        swapIcon={iconUrl('exchange-swap')}
       />
 
       <InsadongLeftNav onHome={goHome} />

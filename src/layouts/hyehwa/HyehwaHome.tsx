@@ -22,6 +22,7 @@ import {
   HYEHWA_LISTS,
   HYEHWA_SIGHTS,
   hyehwaShopDetail,
+  isHyehwaList,
   type HyehwaListId,
 } from './hyehwaShops';
 import styles from './HyehwaHome.module.css';
@@ -48,7 +49,7 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
  * tiles that every site draws the same. The others are blank until the 혜화 icons are drawn.
  */
 const GRID_TILES: ReadonlyArray<
-  HomeItem & { opens?: HyehwaListId | 'about'; art?: string }
+  HomeItem & { opens?: HyehwaListId | 'about' | 'exchange' | 'taxfree'; art?: string }
 > = [
   { ...item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'), opens: 'eat' },
   // The sheets spell this one row with a capital T.
@@ -66,12 +67,14 @@ const GRID_TILES: ReadonlyArray<
   { ...item('MainButton_ToGallery', '혜화 미술관', '전시관·미술관 안내'), opens: 'museum' },
   {
     ...item('MainButton_Exchange', '환율', '환율 계산기'),
+    opens: 'exchange',
     art: 'common-exchange',
   },
   { ...item('MainButton_Map', '혜화 지도', '혜화 안내'), art: 'common-map' },
   { ...item('MainButton_Transport', '교통안내', '대중교통'), art: 'common-transport' },
   {
     ...item('MainButton_TaxFree', 'TAX-FREE', '면세 혜택'),
+    opens: 'taxfree',
     art: 'common-taxfree',
   },
 ];
@@ -243,7 +246,12 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         <div className={styles.grid} ref={gridRef}>
           {GRID_TILES.map((tile) => {
             const { opens } = tile;
-            const title = opens && (opens === 'about' ? HYEHWA_SIGHTS : HYEHWA_LISTS[opens]).title;
+            const title =
+              opens === 'about'
+                ? HYEHWA_SIGHTS.title
+                : opens && isHyehwaList(opens)
+                  ? HYEHWA_LISTS[opens].title
+                  : undefined;
             const content = (
               <>
                 <span className={styles.tileArt}>
@@ -262,7 +270,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
                 key={tile.key}
                 type="button"
                 className={styles.tile}
-                onClick={() => navigate(opens, title)}
+                onClick={() => navigate(opens, title ?? tile.label)}
                 data-testid="hyehwa-tile"
               >
                 {content}

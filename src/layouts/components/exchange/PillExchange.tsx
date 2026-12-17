@@ -42,6 +42,7 @@ import hkgFlag from '@renderer/assets/photos/insadong/exchange/hkg.svg';
 import thbFlag from '@renderer/assets/photos/insadong/exchange/thb.svg';
 import sarFlag from '@renderer/assets/photos/insadong/exchange/sar.svg';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
+import sharedStyles from './PillExchange.module.css';
 
 export type ExchangeTab = 'calc' | 'live';
 
@@ -284,22 +285,39 @@ interface PillExchangeProps {
   onTab: (tab: ExchangeTab) => void;
   /** Sheet row of each tab's label: 제주's sheet numbers the two the other way round. */
   tabKeys: Record<ExchangeTab, string>;
-  /** The site's stylesheet, under this component's class names. */
-  styles: Readonly<Record<string, string>>;
-  swapIcon: string | undefined;
+  /** A site's own stylesheet, under this component's class names (제주). */
+  styles?: Readonly<Record<string, string>>;
+  /** A site's own ⇅ picture; without it the disc is drawn in the main colour. */
+  swapIcon?: string;
   /** The '… 기준' stamp is drawn inside the base-rate pill (제주), not under it. */
   stampInPill?: boolean;
 }
 
+/** The ⇅ disc (7553:50530), in the site's main colour. */
+function SwapIcon({ className }: { className: string | undefined }): JSX.Element {
+  return (
+    <svg viewBox="0 0 162 162" className={className} fill="none" aria-hidden="true">
+      <circle cx="81" cy="81" r="81" fill="var(--kiosk-primary)" />
+      <path
+        d="M53 42V121M30.7 98.7L53 121L75.3 98.7M108.5 120.8V42M86.2 64.3L108.5 42L130.8 64.3"
+        stroke="#fff"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /**
- * 환율 of 인사동 and 제주, inside the site's own page: 실시간 환율 rows, and the calculator with
+ * 환율 of 인사동, 혜화 and 제주, inside the site's own page: 실시간 환율 rows, and the calculator with
  * the base rate in a pill. The tab is the page's, because its header and banner move with it.
  */
 export function PillExchange({
   tab,
   onTab,
   tabKeys,
-  styles,
+  styles = sharedStyles,
   swapIcon,
   stampInPill = false,
 }: PillExchangeProps): JSX.Element {
@@ -491,7 +509,11 @@ export function PillExchange({
           <p className={`${styles.caret} ${styles.caretAmount}`}>▼</p>
 
           <button type="button" className={styles.swap} onClick={swap} aria-label="통화 바꾸기">
-            {swapIcon && <img src={swapIcon} alt="" className={styles.swapImg} draggable={false} />}
+            {swapIcon ? (
+              <img src={swapIcon} alt="" className={styles.swapImg} draggable={false} />
+            ) : (
+              <SwapIcon className={styles.swapImg} />
+            )}
           </button>
 
           {/* ── 환전 ── */}
