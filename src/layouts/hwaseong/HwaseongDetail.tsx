@@ -70,7 +70,7 @@ export function HwaseongDetail({ controller }: Props): JSX.Element {
   const shopNameKr = item?.shopId != null ? shops.find((s) => s.id === item.shopId)?.shopNameKr : undefined;
   const route = shopNameKr ? ROUTES[shopNameKr.trim()] : undefined;
   /** A shop at this rest area (not a 전국시장 / 전국 휴게소 row). */
-  const onSite = item?.from !== 'market';
+  const onSite = item?.from !== 'market' && item?.from !== 'convenience';
 
   const icon = hwaseongIconUrl;
 

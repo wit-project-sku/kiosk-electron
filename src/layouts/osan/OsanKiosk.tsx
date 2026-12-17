@@ -13,12 +13,12 @@ import { OsanHome } from './OsanHome';
 import { OsanLanguage } from './OsanLanguage';
 import { OsanSearch } from './OsanSearch';
 import { OsanListScreen } from './OsanListScreen';
+import { isOsanList } from './osanLists';
 import { OsanDetail } from './OsanDetail';
 import { OsanAiCourse } from './OsanAiCourse';
 import { OsanAiCourseResult } from './OsanAiCourseResult';
 import { OsanAiDetail } from './OsanAiDetail';
 import { OsanExchange } from './OsanExchange';
-import { OsanHelp } from './OsanHelp';
 import { OsanHello } from './OsanHello';
 import { OsanKdrama } from './OsanKdrama';
 import { OsanTransport } from './OsanTransport';
@@ -104,20 +104,11 @@ export function OsanKiosk(): JSX.Element {
     <OsanAiCourseResult controller={controller} />
   ) : cur === 'ai_detail' ? (
     <OsanAiDetail controller={controller} />
-  ) : cur === 'eat' ? (
-    // key per screen → remount so the shared list resets its selected tab/data
-    // when switching between 뭐먹지 / 뭐사지(식품) / 뭐사지(물품).
-    <OsanListScreen key="eat" title="'정이' 뭐먹지" controller={controller} />
-  ) : cur === 'shop' ? (
-    <OsanListScreen key="shop" title="'정이' 뭐사지(식품)" controller={controller} />
-  ) : cur === 'lodging' ? (
-    <OsanListScreen key="lodging" title="'정이' 뭐사지(물품)" controller={controller} />
+  ) : isOsanList(cur) ? (
+    // key per screen: switching list starts on its own first tab.
+    <OsanListScreen key={cur} screen={cur} controller={controller} />
   ) : cur === 'exchange' ? (
     <OsanExchange controller={controller} />
-  ) : cur === 'help' ? (
-    <OsanHelp controller={controller} />
-  ) : cur === 'restroom' ? (
-    <OsanHelp controller={controller} initialTab="화장실" />
   ) : cur === 'hello' ? (
     <OsanHello controller={controller} />
   ) : cur === 'kdrama' ? (

@@ -20,7 +20,9 @@
 | `NoticePanel` | 홈 상단 배너 (공지 · 날씨) | ● | ● | ● | ● | ● | ● |
 | `NoticeBoard` | 상단 배너 안의 표 바탕과 더보기 | – | ● | ● | ● | ● | ● |
 | `ShopBoard` | 오늘의 상점 표 | – | ● | – | – | – | ● |
-| `ShopList` | 뭐먹지 · 뭐사지 · 숙박 · 미술관 · 도와줘 목록 (분류 탭 · 초성 · 카드) | ● | – | – | – | – | ● |
+| `useShopList` | 뭐먹지 · 뭐사지의 동작 (분류 탭 · 초성 · 정렬) | ● | ● | ○ | ● | ● | ● |
+| `ShopList` | 뭐먹지 · 뭐사지 · 숙박 · 미술관 · 도와줘 목록 | ● | ● | ○ | – | – | ● |
+| `PlaceList` | 목록 화면의 모양 (탭 · 초성 · 카드 · ▲▼) | ● | ● | ● | – | – | ● |
 | `SpotDetailCard` | 장소 상세 카드 | ● | – | – | – | – | ● |
 | `AttractionGrid` | 관광명소 지도와 카드 | ● | – | – | – | – | ● |
 | `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | – | – | – | – | ● |
@@ -90,7 +92,14 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - `AttractionGrid`는 여기는 OO의 관광명소다. 지도에 보이는 곳만 카드로 남고, 핀을 누르면 그 카드로 이동한다.
 - 오른쪽 위아래 버튼은 `ScrollButtons`다.
 - 데이터가 없어도 나와야 하는 탭은 `fixedTabs`로 준다. (예: 인사동 도와줘의 흡연장소) 지점별 설정은 `insadong/insadongLists.ts`, `hyehwa/hyehwaShops.ts`에 있다.
-- `ShopList.module.css`는 인사동 고궁안내도 가져다 쓴다. 고치면 그 화면도 확인한다.
+- 지점별 목록 설정은 `osan/osanLists.ts`, `hwaseong/hwaseongLists.ts`에도 있다.
+- 목록은 세 층이다. 필요한 만큼만 쓴다.
+  - `useShopList`: 매장 데이터에서 탭을 만들고 초성으로 거른다. 화면은 그리지 않는다. 카드 모양이 다른 제주 · 롯데는 이것만 쓴다.
+  - `PlaceList`: 받은 카드를 그린다. 매장이 아닌 목록(인사동 고궁안내, 화성 도와줘 · 전국시장 · 전국 휴게소)은 이것을 바로 쓴다.
+  - `ShopList`: 위의 둘을 합친 것. 매장 목록은 보통 이것을 쓴다.
+- 지점마다 다른 크기는 `--list-*` 변수로 준다.
+- 외국어에서는 이름을 자르지 않고, 주소와 설명은 두 줄까지 보여 준다. 카드가 그만큼 길어진다.
+- ▲▼ 버튼은 목록이 화면보다 길 때만 나온다.
 
 ### `HomeCard` — 홈 카드
 카드 구조는 `HomeCard.tsx`, 공통 크기 · 글자 · 배경색은 `homeCardBase.module.css`에 있다. 지점 CSS에서 `composes`로 가져온다.
@@ -275,7 +284,7 @@ const applyKey = (action: KeyAction): void => {
 | `jeju/JejuHanbokSelect` | `layouts/photo/RichHanbokSelect` |
 | `insadong/ZoomableImage` · `jeju/webviewCss` | `layouts/components/` |
 | `jeju/keypad` | `layouts/components/keypad` |
-| `insadong/SpotDetailCard` · `insadong/InsadongListScreen.module.css` | `layouts/components/shops/`의 `SpotDetailCard` · `ShopList.module.css` |
+| `insadong/SpotDetailCard` · `insadong/InsadongListScreen.module.css` | `layouts/components/shops/`의 `SpotDetailCard` · `PlaceList.module.css` |
 | `jeju/games/motion/HandTracker` · `FrameSource` | `layouts/components/handTracking` |
 
 ## 8. 일부러 합치지 않은 것

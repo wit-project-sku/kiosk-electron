@@ -5,10 +5,10 @@ import { useDetailStore } from '@renderer/store/detailStore';
 import type { Shop } from '@shared/types/shop';
 import { ShopList } from '@layouts/components/shops/ShopList';
 import { shopDetailItem } from '@layouts/components/shops/spotDetail';
-import styles from '@layouts/components/shops/ShopList.module.css';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import { INSADONG_LISTS, type InsadongListId } from './insadongLists';
+import styles from './InsadongAiDetail.module.css';
 
 interface InsadongListScreenProps {
   screen: InsadongListId;

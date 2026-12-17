@@ -1,39 +1,22 @@
 /**
- * 도와줘 '휴' — Figma 7956:75860 (list) and 7956:75640 (상세, drawn by
- * HwaseongDetail). The frames are the 오산 list frame (named 오산>정이 뭐먹지-01)
- * in 화성 main 1, so the page renders with HwaseongListScreen.module.css:
- *
- *   700   two rows of five 340×170 facility tabs, 35 apart
- *   1125  the list window — 1820×390 cards, 50 apart: name · category, 위치,
- *         phone, and one 382×213 photo on the right
- *
- * No ㄱ–ㅎ row and no banner. The facilities are the witteria shops under base
- * "휴 도와줘"; the API gives them no second category, so each is bucketed into
- * a tab by its Korean name.
+ * 도와줘 '휴' — Figma 7956:75860: the shared PlaceList with facility cards (name · category, 위치,
+ * phone, one photo) and no ㄱ–ㅎ row. The facilities are the witteria shops under base "휴 도와줘";
+ * the API gives them no second category, so each is bucketed into a tab by its Korean name.
  */
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { Shop } from '@shared/types/shop';
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
 import { useDetailStore } from '@renderer/store/detailStore';
-import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useShopStore } from '@renderer/store/shopStore';
 import { facilityLabel, useLang } from '@renderer/lib/i18n';
-import { useFitText } from '@layouts/components/fitText';
-import {
-  shopAddress,
-  shopDescription,
-  shopHashtag,
-  shopImages,
-  shopName,
-  shopsForBase,
-} from '@renderer/lib/shops';
+import { PlaceList } from '@layouts/components/shops/PlaceList';
+import { shopDetailItem } from '@layouts/components/shops/spotDetail';
+import { shopAddress, shopImages, shopName, shopsForBase } from '@renderer/lib/shops';
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
-import { ListScrollControls, useListScroll } from './HwaseongListParts';
-import styles from './HwaseongListScreen.module.css';
-import help from './HwaseongHelp.module.css';
+import { HWASEONG_LIST_VARS } from './hwaseongLists';
 
 /** witteria API base category for the 도와줘 '휴' facility finder (kioskId=5). */
 const BASE_CATEGORY = '휴 도와줘';
@@ -41,6 +24,14 @@ const BASE_CATEGORY = '휴 도와줘';
 /** The frame's facility tabs, two rows of five. 상인회 = "all". */
 const TABS = ['상인회', '편의점', '병원', '약국', '은행', '환전소', '종교', '화장실', '흡연실', '기타'];
 const ALL_TAB = '상인회';
+
+const TITLE = "도와줘 '휴'";
+
+/** ♿ (7956:77417): no ㄱ–ㅎ row under the tabs, so they sit higher (3213 → 3588). */
+const VARS = {
+  ...HWASEONG_LIST_VARS,
+  '--list-low-foot': 'calc(252px + var(--hwaseong-mode-push, 0px))',
+} as CSSProperties;
 
 /** Map a facility's Korean name to its tab. */
 function facilityCategory(nameKr: string): string {
@@ -67,14 +58,6 @@ export function HwaseongHelp({ controller, defaultTab }: Props): JSX.Element {
   const setDetail = useDetailStore((s) => s.setItem);
   const [activeTab, setActiveTab] = useState(defaultTab ?? ALL_TAB);
   const goHome = (): void => controller.navigate('home', 'Back');
-  /* ♿ (7956:77417): the list comes first (846 → 3036) and the two tab rows drop
-     to the foot (3213 → 3588); there is no ㄱ–ㅎ row under them. */
-  const low = useAccessibilityStore((st) => st.lowReach);
-
-  const wide = lang !== 'ko';
-  const tabsRef = useRef<HTMLDivElement>(null);
-  useFitText(tabsRef, styles.tab, wide, 0.72, TABS.map((c) => facilityLabel(c, lang)).join('|'));
-
   const baseShops = useMemo(() => shopsForBase(shops, BASE_CATEGORY), [shops]);
   const visible = useMemo(
     () =>
@@ -84,85 +67,39 @@ export function HwaseongHelp({ controller, defaultTab }: Props): JSX.Element {
     [baseShops, activeTab],
   );
 
-  const { listRef, thumb, scrollBy, toTop } = useListScroll(visible);
-  const pickTab = (cat: string): void => {
-    setActiveTab(cat);
-    toTop();
-  };
-
   const noImg = hwaseongIconUrl('noimage');
 
-  function openDetail(shop: Shop): void {
-    const imgs = shopImages(shop);
+  const openDetail = (shop: Shop): void => {
     setDetail({
-      from: controller.screen,
-      shopId: shop.id,
-      title: "도와줘 '휴'",
-      name: shopName(shop, lang),
+      ...shopDetailItem(shop, lang, controller.screen, TITLE, noImg),
       category: facilityLabel(facilityCategory(shop.shopNameKr), lang),
-      photos: imgs.length ? imgs : noImg ? [noImg] : [],
-      address: shopAddress(shop, lang),
-      hours: shop.openTime ?? '',
-      phone: shop.tel ?? '',
-      description: shopDescription(shop, lang),
-      tags: shopHashtag(shop, lang),
-      rating: shop.naverRating != null ? String(shop.naverRating) : '',
-      instagram: '',
-      blogReviews: shop.naverLink ?? '',
+      // 화성's 상세 draws no walking route.
+      route: null,
     });
-    controller.navigate('detail', `도와줘 '휴' 상세`);
-  }
+    controller.navigate('detail', `${TITLE} 상세`);
+  };
 
   return (
-    <div className={low ? `${styles.root} ${styles.lowList} ${styles.lowNoInitials}` : styles.root}>
+    <>
       <HwaseongPageBg />
-
-      <HwaseongHeader controller={controller} title="도와줘 '휴'" onHome={goHome} />
-
-      <div className={styles.results}>
-        <div ref={tabsRef} className={`${styles.tabs} ${styles.tabsTwoRows}`}>
-          {TABS.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              className={`${styles.tab} ${wide ? styles.tabLong : ''} ${cat === activeTab ? styles.tabSelected : ''}`}
-              onClick={() => pickTab(cat)}
-            >
-              {facilityLabel(cat, lang)}
-            </button>
-          ))}
-        </div>
-
-        <div ref={listRef} className={styles.list}>
-          <div className={`${styles.cards} ${help.cards}`}>
-            {visible.map((shop) => {
-              const photo = shopImages(shop)[0] ?? noImg;
-              return (
-                <button type="button" key={shop.id} className={styles.card} onClick={() => openDetail(shop)}>
-                  <div className={styles.info}>
-                    <div className={styles.nameRow}>
-                      <span className={styles.name}>{shopName(shop, lang)}</span>
-                      <span className={`${styles.cat} ${wide ? styles.catLong : ''}`}>
-                        <span className={styles.dot} />
-                        {facilityLabel(facilityCategory(shop.shopNameKr), lang)}
-                      </span>
-                    </div>
-                    <p className={styles.address}>{shopAddress(shop, lang)}</p>
-                    <p className={styles.address}>{shop.tel ?? ''}</p>
-                  </div>
-                  <div className={help.photo}>
-                    {photo && <img src={photo} alt="" draggable={false} loading="lazy" />}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <ListScrollControls thumb={thumb} scrollBy={scrollBy} />
-
+      <HwaseongHeader controller={controller} title={TITLE} onHome={goHome} />
+      <PlaceList
+        facility
+        tabs={TABS.map((id) => ({ id, label: facilityLabel(id, lang) }))}
+        tab={activeTab}
+        onTab={setActiveTab}
+        rows={visible.map((shop) => ({
+          key: shop.id,
+          name: shopName(shop, lang),
+          category: facilityLabel(facilityCategory(shop.shopNameKr), lang),
+          address: shopAddress(shop, lang),
+          line: shop.tel ?? '',
+          photos: [shopImages(shop)[0] ?? noImg],
+          onOpen: () => openDetail(shop),
+        }))}
+        vars={VARS}
+      />
       <HwaseongLeftNav onHome={goHome} />
-    </div>
+    </>
   );
 }
