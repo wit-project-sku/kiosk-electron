@@ -4,6 +4,7 @@ import { useLang } from '@renderer/lib/i18n';
 import { ui } from '@renderer/lib/uiText';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useFitText } from '../fitText';
+import { PlaceCard, type PlaceCardProps } from './PlaceCard';
 import { ScrollButtons } from './ScrollButtons';
 import styles from './PlaceList.module.css';
 
@@ -12,16 +13,8 @@ const CARD_PITCH = 450;
 /** Tabs in one row. */
 const TAB_COLUMNS = 5;
 
-/** One card. */
-export interface PlaceRow {
+export interface PlaceRow extends Omit<PlaceCardProps, 'facility'> {
   key: string | number;
-  name: string;
-  category: string;
-  address: string;
-  /** The third line: the description, or a facility's phone. */
-  line: string;
-  photos: readonly (string | undefined)[];
-  onOpen: () => void;
 }
 
 interface PlaceListProps {
@@ -36,7 +29,7 @@ interface PlaceListProps {
   initials?: { value: Chosung | ''; onPick: (initial: Chosung) => void; large?: boolean };
   /** 도와줘 '휴' (7956:75860): one 382×213 photo and a grey third line, cards 50 apart. */
   facility?: boolean;
-  /** `--list-*` values for PlaceList.module.css. */
+  /** `--list-*` and `--card-*` values for PlaceList and PlaceCard's styles. */
   vars?: CSSProperties;
 }
 
@@ -135,29 +128,8 @@ export function PlaceList({
 
         <div ref={listRef} className={styles.listScroll}>
           <div className={styles.list}>
-            {rows.map((row) => (
-              <button type="button" key={row.key} className={styles.card} onClick={row.onOpen}>
-                <div className={styles.info}>
-                  <div className={styles.nameRow}>
-                    <span className={styles.name}>{row.name}</span>
-                    {row.category && (
-                      <span className={styles.cat}>
-                        <span className={styles.dot} />
-                        {row.category}
-                      </span>
-                    )}
-                  </div>
-                  <p className={styles.address}>{row.address}</p>
-                  <p className={styles.line}>{row.line}</p>
-                </div>
-                <div className={styles.photos}>
-                  {row.photos.map((src, i) => (
-                    <div key={i} className={styles.thumb}>
-                      {src && <img src={src} alt="" draggable={false} loading="lazy" />}
-                    </div>
-                  ))}
-                </div>
-              </button>
+            {rows.map(({ key, ...row }) => (
+              <PlaceCard key={key} {...row} facility={facility} />
             ))}
             {rows.length === 0 && initial && (
               <p className={styles.empty}>{ui('noShopsForInitial', lang)}</p>

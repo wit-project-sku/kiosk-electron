@@ -40,8 +40,6 @@ const VARS = {
   '--search-field-font': 'var(--kiosk-font, sans-serif)',
   '--search-query': '#232323',
   '--search-icon-bleed': '0px',
-  '--search-line': '1',
-  '--search-line-gap': '40px',
 } as CSSProperties;
 
 /** 검색 (Figma 7574:71201) — see ListSearch. */

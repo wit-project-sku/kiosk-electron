@@ -41,7 +41,6 @@ export function HyehwaSearch({ controller }: { controller: KioskController }): J
         noImage={NO_IMAGE}
         onOpen={openDetail}
         keyboardTop={FIELD_FOOT}
-        wrapLong
         vars={VARS}
       />
     </HyehwaPageFrame>

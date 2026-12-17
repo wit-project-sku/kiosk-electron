@@ -26,17 +26,22 @@ export const OSAN_LISTS: Record<OsanListId, OsanList> = {
 
 export const isOsanList = (screen: KioskScreenId): screen is OsanListId => screen in OSAN_LISTS;
 
+/** The card of its lists and its 검색. */
+export const OSAN_CARD_VARS = {
+  '--card-font': "'Pretendard', var(--kiosk-font, sans-serif)",
+  '--card-photo-gap': '4px',
+} as CSSProperties;
+
 /**
  * 7838:115928's values. ♿ (7887:49244): OsanKiosk moves the page down by --osan-mode-push, so the
  * foot gives it back and ▲▼ stay where they are.
  */
 export const OSAN_LIST_VARS = {
+  ...OSAN_CARD_VARS,
   '--list-font': "'Pretendard', var(--kiosk-font, sans-serif)",
   '--list-foot': '4px',
   '--list-max': '2589px',
   '--list-initial': '60px',
-  '--list-photo-gap': '4px',
-  '--list-cat-long': '52px',
   '--list-low-foot': 'calc(130px + var(--osan-mode-push, 0px))',
   '--list-low-gap': '54px',
   '--list-low-rows-gap': '127px',

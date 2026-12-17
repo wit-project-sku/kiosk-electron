@@ -8,6 +8,7 @@ import { ListSearch } from '@layouts/components/search/ListSearch';
 import { OsanHeader } from './OsanHeader';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanPageBg } from './OsanPageBg';
+import { OSAN_CARD_VARS } from './osanLists';
 import { osanShopDetail } from './osanShopDetail';
 
 const PLACEHOLDER = {
@@ -52,7 +53,7 @@ export function OsanSearch({ controller }: { controller: KioskController }): JSX
         noImage={noImage}
         onOpen={openDetail}
         keyboardTop={FIELD_FOOT}
-        wrapLong
+        vars={OSAN_CARD_VARS}
       />
     </>
   );
