@@ -1,12 +1,14 @@
 /*
- * 안녕 로시 — 소개 card (Figma B-08 8723:6681). One white 1820×2160 card: the portrait circle and
- * the profile facts side by side, a hairline at y1080, the longer rows below, and the hashtag
- * pills with the SNS logos + QRs on the bottom line. Coordinates are the frame's, card-relative.
+ * 안녕 로시 — 소개 card (Figma B-08 8723:6681). One white 1820-wide card: the portrait circle and
+ * the profile facts side by side, a hairline at y1080, the longer rows and the photo grid below
+ * (♿: then the hashtag pills with the SNS logos + QRs). Coordinates are the frame's, card-relative.
+ *
+ * The whole card scrolls with the page (B-08 스크롤 하단 여백확인용 10165:54529): it is as tall as
+ * its content (2935 in the frame) and, scrolled to the end, stops 116 short of the visible foot.
  */
 .card {
   position: relative;
   flex: none;
-  height: 2160px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -15,9 +17,14 @@
   box-shadow: 0 21.45px 21.45px rgba(143, 147, 157, 0.1);
   color: #000;
 }
-/* Card top y972 = tabs (700 + 170) + 102; the body starts at 920. B-08 runs the card down under
-   the red band (y3641), so it stops there with square bottom corners. */
-.cardBelowTabs { height: 2669px; margin-top: 52px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+/* Card top y972 = tabs (700 + 170) + 102; the body starts at 920. */
+.cardBelowTabs { margin-top: 52px; }
+
+/* The scroller's foot: 116 under the card (10165:54529). The body runs to y3700, 59 under the
+   red band's top (y3641), so the standing page adds those 59 — the card then ends 116 above the
+   band. ♿'s body already ends above its tab row. */
+.scrollIntro { padding-bottom: 175px; }
+.scrollIntroLow { padding-bottom: 116px; }
 
 .top {
   flex: none;
@@ -58,22 +65,22 @@
 
 .divider { flex: none; display: block; width: 1731px; height: 2.145px; margin-left: 44px; }
 
-/* Everything under the hairline scrolls (B-08). Its red thumb is the page's LotteScrollbar,
-   which follows whichever element scrolls. */
+/* Under the hairline: the longer rows from y1146 and the photo grid, which ends 80 above the
+   card's foot (2855 → 2935). */
 .lower {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 74px 93px 60px 92px;
+  flex: none;
+  padding: 64px 93px 80px 92px;
 }
 
-/* The longer rows: x92 (1635 wide, centred), y1156. */
+/* The longer rows: x92 (1635 wide, centred), y1146. */
+/* 10165:54558: rows 30 apart at line-height 1.25, the block at 64% and 64 of air under it. */
 .details {
   display: flex;
   flex-direction: column;
   gap: 30px;
+  padding-bottom: 64px;
   font-size: 50px;
+  opacity: 0.64;
 }
 
 /* 3 × 2 grid of 530 squares, 44 under the rows (x gap 20, y gap 10 as drawn). */
@@ -86,8 +93,8 @@
 }
 .photo { width: 530px; height: 530px; background: #D9D9D9; }
 .detail { display: flex; align-items: flex-start; gap: 40px; }
-.detail > .key { line-height: 65px; }
-.detail > .val { flex: 1 1 0; line-height: 65px; }
+.detail > .key { line-height: 1.25; }
+.detail > .val { flex: 1 1 0; line-height: 1.25; }
 
 /* Hashtags + SNS: 1582 wide, centred (−2), bottom at y2074. */
 .foot {

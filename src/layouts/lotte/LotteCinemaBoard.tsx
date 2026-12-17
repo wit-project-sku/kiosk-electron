@@ -63,7 +63,7 @@ export function LotteCinemaBoard({ controller, lang, tall = false }: Props): JSX
 
   return (
     <>
-      <div ref={boardRef} className={`${styles.board} ${lowReach ? styles.boardLow : tall ? styles.boardTall : ''}`} role="button" aria-label="상영 시간표" onClick={open}>
+      <div ref={boardRef} className={`${styles.board} ${lowReach ? (tall ? `${styles.boardTall} ${styles.boardLowTall}` : styles.boardLow) : tall ? styles.boardTall : ''}`} role="button" aria-label="상영 시간표" onClick={open}>
         <p className={styles.title}>{lt('MainButton_Cinema_Subtext', lang, { ko: '상영 시간표', en: 'Showtimes' })}</p>
         <div className={styles.rule} />
         {COLUMNS.map((key) => (
@@ -76,7 +76,7 @@ export function LotteCinemaBoard({ controller, lang, tall = false }: Props): JSX
           </div>
         ))}
       </div>
-      <button type="button" className={`${styles.more} ${lowReach ? styles.moreLow : tall ? styles.moreTall : ''}`} onClick={open}>
+      <button type="button" className={`${styles.more} ${lowReach ? (tall ? styles.moreLowTall : styles.moreLow) : tall ? styles.moreTall : ''}`} onClick={open}>
         {lotteIconUrl('ico-more-tri') && (
           <img src={lotteIconUrl('ico-more-tri')} alt="" className={styles.chevron} draggable={false} />
         )}

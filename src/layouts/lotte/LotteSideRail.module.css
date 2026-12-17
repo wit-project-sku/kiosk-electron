@@ -35,6 +35,9 @@
 }
 
 .home { top: 0; }
+/* The art's 홈 disc sits under the Menu disc; clip it so only 뒤로 shows. */
+.navImgBack { clip-path: inset(120px 0 0 0); }
+.menuAt { position: absolute; left: 0; top: 0; }
 .back { top: 120px; }
 
 /* disabled — the rail half of the treatment LotteHeader gives 홈/뒤로. Dimmed and dead rather than

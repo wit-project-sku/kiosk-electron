@@ -60,10 +60,13 @@ const DETAILS: ReadonlyArray<readonly [string, string]> = [
 ];
 /** [name row, authored name]; the headline and body are `<row>_Desc_1` / `<row>_Desc_2`. */
 const STORIES: Record<Exclude<Tab, 'intro'>, ReadonlyArray<readonly [string, string]>> = {
+  // The 롯데 sheet numbers its hobbies (Greeting_Hobby_1..4, 2026-12) — the First/Second/Third
+  // rows are 제주's and other kiosks', which the shared table would otherwise fall back to.
   hobby: [
-    ['Greeting_Hobby_First', 'K-POP'],
-    ['Greeting_Hobby_Second', '골프'],
-    ['Greeting_Hobby_Third', '테니스'],
+    ['Greeting_Hobby_1', '한정판 시그니처 아트카드·포스터 수집'],
+    ['Greeting_Hobby_2', '심야 영화 혼영(혼자 영화 보기)'],
+    ['Greeting_Hobby_3', '영화관 꿀조합 간식 연구'],
+    ['Greeting_Hobby_4', '필름 카메라 출사'],
   ],
   health: [
     ['Greeting_Healthy_Habit_First', '목 · 어깨'],
@@ -127,7 +130,7 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
         onChange={setTab}
       />
       <div className={`${c.body} ${lowReach ? c.bodyAboveTabs : c.bodyBelowTabs}`}>
-        <div className={c.scroll}>
+        <div className={`${c.scroll} ${tab === 'intro' ? (lowReach ? h.scrollIntroLow : h.scrollIntro) : ''}`}>
           {tab === 'intro' ? (
             <div className={`${h.card} ${lowReach ? '' : h.cardBelowTabs}`}>
               <div className={h.top}>
@@ -158,8 +161,8 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
                 </div>
               </div>
               <img className={h.divider} src={lotteIconUrl('hello-divider')} alt="" draggable={false} />
-              {/* B-08: below the hairline scrolls — the longer rows, then a 3 × 2 photo grid
-                  (grey slots until the character team's pictures arrive); LotteScrollbar draws the thumb. */}
+              {/* B-08: the longer rows, then a 3 × 2 photo grid (grey slots until the character
+                  team's pictures arrive). The whole card scrolls; LotteScrollbar draws the thumb. */}
               <div className={h.lower}>
                 <div className={h.details}>
                   {DETAILS.map(([label, authored]) => (

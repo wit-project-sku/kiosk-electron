@@ -39,7 +39,7 @@ async function shot(main: Page, name: string): Promise<void> {
 
 const home = async (main: Page): Promise<void> => {
   await main.getByRole('button', { name: '홈' }).first().click();
-  await expect(main.getByText("'롯데' 뭐하지", { exact: true })).toBeVisible();
+  await expect(main.getByText("'롯데' 뭐하지", { exact: true }).first()).toBeVisible();
 };
 
 test('home draws the 화면정의서 rows and each destination opens', async () => {
@@ -70,10 +70,10 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     for (const label of ['(준비중)', '롯데 시설안내', '숙박안내', '제주큐랑']) {
       await expect(main.getByText(label, { exact: true })).toHaveCount(0);
     }
-    // Building_Btn_*@W012 rows of the 롯데 sheet — W012 draws them as tiles with a '건물 안내' line
-    // (홈-W011 8869:21862); the '›' pills are the department stores' and ♿'s.
+    // Building_Btn_*@W012 rows of the 롯데 sheet — W012 draws them as tap zones on the 잠실 night
+    // scene (홈-W011 10128:27168), each named by its building.
     for (const b of ['롯데월드', '롯데백화점 잠실점', '롯데월드타워', '롯데월드몰']) {
-      await expect(main.getByRole('button', { name: `${b} 건물 안내`, exact: true })).toBeVisible();
+      await expect(main.getByRole('button', { name: b, exact: true })).toBeVisible();
     }
     // The third row is three buttons of one width.
     const third = await Promise.all(
@@ -140,13 +140,13 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await home(main);
 
     // 잠실-W012 (2026-12-01): a building tile opens that building's 건물 상세.
-    await main.getByRole('button', { name: '롯데월드타워 건물 안내', exact: true }).click();
+    await main.getByRole('button', { name: '롯데월드타워', exact: true }).click();
     await expect(main.getByText('롯데 월드 타워', { exact: true })).toBeVisible();
     await expect(main.getByText('어떤 정보를 찾으시나요?', { exact: true })).toBeVisible();
     await expect(main.getByText('서울스카이 전망대', { exact: true })).toBeVisible();
     await shot(main, 'building-detail-tower');
     await home(main);
-    await main.getByRole('button', { name: '롯데월드몰 건물 안내', exact: true }).click();
+    await main.getByRole('button', { name: '롯데월드몰', exact: true }).click();
     await expect(main.getByText('롯데 월드 몰', { exact: true })).toBeVisible();
     await expect(main.getByText('롯데월드 아쿠아리움', { exact: true })).toBeVisible();
     await shot(main, 'building-detail-mall');
@@ -194,7 +194,7 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await main.getByRole('button', { name: '언어선택' }).click();
     await main.getByText('English', { exact: true }).click();
     await main.getByRole('button', { name: '홈' }).first().click();
-    await expect(main.getByText('LOTTE To Do', { exact: true })).toBeVisible();
+    await expect(main.getByText('LOTTE To Do', { exact: true }).first()).toBeVisible();
     await shot(main, 'home-en');
 
     // The FillMe nail camera is hardware this machine does not have; that error is the expected one.
@@ -210,7 +210,7 @@ test('a department store lists its own shops and its own facilities', async () =
   const kiosk = await launchKiosk({ site: 'W013', apiBase: api.url });
   try {
     const { main } = kiosk;
-    await expect(main.getByText('오늘의 사연', { exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(main.getByText('오늘의 사연', { exact: true }).first()).toBeVisible({ timeout: 30_000 });
     await shot(main, 'w012-home');
     // 261215 홈 (2026-12-16): the 4-column buttons end with 청량리점 / 백화점 안내
     // (Home_BuildingTile_*@W013); the panel's foot is kept for a 영화 예고편.
@@ -228,7 +228,7 @@ test('a department store lists its own shops and its own facilities', async () =
     await expect(main.getByText('청량리점 1F', { exact: true }).first()).toBeVisible();
     await expect(main.getByText('현위치', { exact: true })).toHaveCount(0);
     await home(main);
-    await main.getByText("'롯데' 뭐사지", { exact: true }).click();
+    await main.getByText("'롯데' 뭐사지", { exact: true }).first().click();
     // 청량리's own catalogue, not 월드몰's.
     await expect(
       main.getByRole('button', { name: anyOf(fixtureShopNames('LOTTE_CHEONGNYANGNI', '롯데 뭐사지')) }).first(),
