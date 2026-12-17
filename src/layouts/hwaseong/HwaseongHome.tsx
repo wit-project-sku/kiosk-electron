@@ -24,15 +24,14 @@ import { trackEvent } from '@renderer/lib/analytics';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useSearchStore } from '@renderer/store/searchStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { useWeatherStore } from '@renderer/store/weatherStore';
 import { useWeatherVideo } from '@renderer/hooks/useWeatherVideo';
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
-import { weatherIconName, weatherIconUrl } from '@renderer/assets/weather';
 import { useHasDonationTile } from '@renderer/lib/buttonLayout';
 import { buttonText, pick, type Lang } from '@renderer/lib/i18n';
 import { sheetText, t, tExact } from '@renderer/lib/loc';
 import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
 import { SearchIcon } from '@layouts/components/SearchIcon';
+import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
@@ -293,30 +292,6 @@ const SMART_TOUR: Text = {
   id: 'Pariwisata Cerdas',
 };
 
-/**
- * NoticeContent as bold/plain runs (`<b>…</b>`; a mistyped `<b>…<b>` still
- * closes). Line breaks become spaces: the rule beside the copy is drawn for
- * three 70px lines, and the text wraps to its 977px box.
- */
-type Run = { text: string; bold?: boolean };
-function parseNotice(text: string): Run[] {
-  const runs: Run[] = [];
-  let bold = false;
-  for (const tok of text.split(/(<\s*\/?\s*b\s*>|<\s*br\s*\/?\s*>|\n)/gi)) {
-    if (!tok) continue;
-    if (/^<\s*\/?\s*b\s*>$/i.test(tok)) {
-      bold = /^<\s*\//.test(tok) ? false : !bold;
-      continue;
-    }
-    if (tok === '\n' || /^<\s*br/i.test(tok)) {
-      runs.push({ text: ' ' });
-      continue;
-    }
-    runs.push({ text: tok, bold });
-  }
-  return runs;
-}
-
 // ── Date / time ────────────────────────────────────────────────────────
 
 /** 키보드 tray top — Figma 7956:82920 draws it at 1315, 3 over the search row
@@ -325,7 +300,6 @@ const KEYBOARD_TOP = 1315;
 
 export function HwaseongHome({ controller }: Props): JSX.Element {
   const { navigate, startPhoto, kioskId } = controller;
-  const weather = useWeatherStore((s) => s.weather);
   const playWeatherVideo = useWeatherVideo();
   const lang = useLanguageStore((s) => s.currentLanguage);
   const low = useAccessibilityStore((s) => s.lowReach);
@@ -408,12 +382,7 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
   // Korean writes the marker tight, as the frame does (문화재(준비중)).
   const pending = (base: string): string => (lang === 'ko' ? `${base}(준비중)` : withComingSoon(base, lang));
 
-  const noticeRuns = parseNotice(t('NoticeContent', lang));
-  const noticeBody = noticeRuns.map((run, i) =>
-    run.bold ? <b key={i}>{run.text}</b> : <span key={i}>{run.text}</span>,
-  );
-
-  const weatherIcon = weather ? weatherIconUrl(weatherIconName(weather.icon, weather.main)) : undefined;
+  const notice = t('NoticeContent', lang);
 
   const smartTourLabel =
     tExact('MainButton_SmartTour', lang) || (lang === 'ko' ? '스마트관광(준비중)' : pending(pick(SMART_TOUR, lang)));
@@ -424,16 +393,13 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
    * through the band each has and then scale down together (fitText).
    */
   const wide = lang !== 'ko';
-  const noticeRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const fitKey = [
     lang,
-    noticeRuns.map((r) => r.text).join(''),
     CARDS.map((c) => titleOf(c) + subOf(c)).join('|'),
     TILES.map((tile) => tileTitle(tile) + subOf(tile)).join('|'),
   ].join('§');
-  useFitText(noticeRef, styles.noticeLead, wide, 0.7, fitKey);
   useFitText(cardsRef, styles.cardText, wide, 0.75, fitKey);
   useFitText(gridRef, styles.tileText, wide, 0.7, fitKey);
 
@@ -454,28 +420,14 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
         <span className={styles.dateTime}>{clock}</span>
       </div>
 
-      {/* ── 공지 card + weather ── */}
-      <div className={styles.notice}>
-        {wide ? (
-          <div className={`${styles.noticeLead} ${styles.noticeLeadWide}`} ref={noticeRef}>
-            <div className={styles.noticeRow}>
-              <div className={styles.noticeRule} />
-              <p className={`${styles.noticeText} ${styles.noticeTextWide}`}>{noticeBody}</p>
-            </div>
-          </div>
-        ) : (
-          <div className={styles.noticeLead}>
-            <div className={styles.noticeRule} />
-            <p className={styles.noticeText}>{noticeBody}</p>
-          </div>
-        )}
-
-        {/* Tapping the weather plays today's condition clip on the customer display. */}
-        <button type="button" className={styles.weather} onClick={playWeatherVideo} aria-label="오늘 날씨 영상">
-          <span className={styles.weatherTemp}>{weather ? `${Math.round(weather.tempC)}˚` : '--˚'}</span>
-          {weatherIcon && <img src={weatherIcon} alt="" className={styles.weatherIcon} draggable={false} />}
-        </button>
-      </div>
+      {/* ── 공지 + weather. Tapping the weather plays today's clip on the customer display. ── */}
+      <NoticePanel
+        text={notice}
+        wide={wide}
+        low={low}
+        className={styles.noticeVars}
+        weather={{ label: '오늘 날씨 영상', onClick: playWeatherVideo }}
+      />
 
       {/* ── 도로교통상황 board + 교통정보 더보기 ── */}
       <HwaseongTrafficBoard controller={controller} lang={lang} low={low} />

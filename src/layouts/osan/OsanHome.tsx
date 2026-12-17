@@ -25,15 +25,14 @@ import { trackEvent } from '@renderer/lib/analytics';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useSearchStore } from '@renderer/store/searchStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { useWeatherStore } from '@renderer/store/weatherStore';
 import { useWeatherVideo } from '@renderer/hooks/useWeatherVideo';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
-import { weatherIconName, weatherIconUrl } from '@renderer/assets/weather';
 import { useHasDonationTile, useOrderedTiles, type TileKey } from '@renderer/lib/buttonLayout';
 import { pick, type Lang } from '@renderer/lib/i18n';
 import { sheetText, t, tExact } from '@renderer/lib/loc';
 import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
 import { SearchIcon } from '@layouts/components/SearchIcon';
+import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
@@ -257,31 +256,6 @@ function sheetOr(key: string | undefined, lang: Lang, fallback: string): string 
   return value && value !== key ? value : fallback;
 }
 
-/**
- * NoticeContent as bold/plain runs. The sheet marks bold with literal `<b>…</b>`
- * (an opening tag toggles, so a mistyped `<b>…<b>` still closes). Line breaks
- * become spaces: the rule beside the copy is drawn for three 70px lines, and the
- * browser wraps the text to the 977px box rather than to the cell's breaks.
- */
-type Run = { text: string; bold?: boolean };
-function parseNotice(text: string): Run[] {
-  const runs: Run[] = [];
-  let bold = false;
-  for (const tok of text.split(/(<\s*\/?\s*b\s*>|<\s*br\s*\/?\s*>|\n)/gi)) {
-    if (!tok) continue;
-    if (/^<\s*\/?\s*b\s*>$/i.test(tok)) {
-      bold = /^<\s*\//.test(tok) ? false : !bold;
-      continue;
-    }
-    if (tok === '\n' || /^<\s*br/i.test(tok)) {
-      runs.push({ text: ' ' });
-      continue;
-    }
-    runs.push({ text: tok, bold });
-  }
-  return runs;
-}
-
 // ── Date / time ────────────────────────────────────────────────────────
 
 /** Search row geometry (mirrors .searchRow) — the keyboard tray opens flush under it. */
@@ -290,7 +264,6 @@ const SEARCH_ROW_HEIGHT = 182;
 
 export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
   const { navigate, startPhoto, kioskId } = controller;
-  const weather = useWeatherStore((s) => s.weather);
   const playWeatherVideo = useWeatherVideo();
   const lang = useLanguageStore((s) => s.currentLanguage);
   const setSearchQuery = useSearchStore((s) => s.setQuery);
@@ -363,12 +336,7 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
     return tile.screen === 'donation' && donationPending ? withComingSoon(base, lang) : base;
   };
 
-  const noticeRuns = parseNotice(t('NoticeContent', lang));
-  const noticeBody = noticeRuns.map((run, i) =>
-    run.bold ? <b key={i}>{run.text}</b> : <span key={i}>{run.text}</span>,
-  );
-
-  const weatherIcon = weather ? weatherIconUrl(weatherIconName(weather.icon, weather.main)) : undefined;
+  const notice = t('NoticeContent', lang);
 
   /**
    * ── Other languages ─────────────────────────────────────────────────────
@@ -380,16 +348,13 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
    * one factor per block. Nothing is clamped. See fitText.ts.
    */
   const wide = lang !== 'ko';
-  const noticeRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const fitKey = [
     lang,
-    noticeRuns.map((r) => r.text).join(''),
     CARDS.map((c) => titleOf(c) + subOf(c)).join('|'),
     orderedTiles.map((tile) => tileTitle(tile) + subOf(tile)).join('|'),
   ].join('§');
-  useFitText(noticeRef, styles.noticeLead, wide, 0.7, fitKey);
   useFitText(cardsRef, styles.cardText, wide, 0.75, fitKey);
   useFitText(gridRef, styles.tileText, wide, 0.7, fitKey);
 
@@ -410,29 +375,13 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
         <span className={styles.dateTime}>{clock}</span>
       </div>
 
-      {/* ── 공지 card + weather ── */}
-      <div className={styles.notice}>
-        {wide ? (
-          <div className={`${styles.noticeLead} ${styles.noticeLeadWide}`} ref={noticeRef}>
-            <div className={styles.noticeRow}>
-              <div className={styles.noticeRule} />
-              <p className={`${styles.noticeText} ${styles.noticeTextWide}`}>{noticeBody}</p>
-            </div>
-          </div>
-        ) : (
-          <div className={styles.noticeLead}>
-            <div className={styles.noticeRule} />
-            <p className={styles.noticeText}>{noticeBody}</p>
-          </div>
-        )}
-
-        {/* Tapping the weather plays today's condition clip on the customer
-            display, as it always has on this kiosk. */}
-        <button type="button" className={styles.weather} onClick={playWeatherVideo} aria-label="오늘 날씨 영상">
-          <span className={styles.weatherTemp}>{weather ? `${Math.round(weather.tempC)}˚` : '--˚'}</span>
-          {weatherIcon && <img src={weatherIcon} alt="" className={styles.weatherIcon} draggable={false} />}
-        </button>
-      </div>
+      {/* ── 공지 + weather. Tapping the weather plays today's clip on the customer display. ── */}
+      <NoticePanel
+        text={notice}
+        wide={wide}
+        low={low}
+        weather={{ label: '오늘 날씨 영상', onClick: playWeatherVideo }}
+      />
 
       {/* ── 오늘의 상점 board + 상점 정보 더보기 ── */}
       <OsanShopBoard controller={controller} lang={lang} now={now} low={low} />

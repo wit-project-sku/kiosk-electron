@@ -13,6 +13,7 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useCinemaMovies } from './lotteLive';
 import { upcomingSessions } from './lotteSample';
 import { lt } from './lotteText';
+import { NoticeBoard } from '@layouts/components/notice/NoticeBoard';
 import styles from './LotteCinemaBoard.module.css';
 
 const COLUMNS = ['start', 'title', 'seats', 'screen'] as const;
@@ -62,26 +63,28 @@ export function LotteCinemaBoard({ controller, lang, tall = false }: Props): JSX
   };
 
   return (
-    <>
-      <div ref={boardRef} className={`${styles.board} ${lowReach ? styles.boardLow : tall ? styles.boardTall : ''}`} role="button" aria-label="상영 시간표" onClick={open}>
-        <p className={styles.title}>{lt('MainButton_Cinema_Subtext', lang, { ko: '상영 시간표', en: 'Showtimes' })}</p>
-        <div className={styles.rule} />
-        {COLUMNS.map((key) => (
-          <div key={key} className={`${styles.col} ${styles[COL_CLASS[key]]}`}>
-            <span className={styles.head}>
-              {/* 잔여석 is the sheet's Home_Cinema_Seats; the other three heads have no row yet. */}
-              {key === 'seats' ? lt('Home_Cinema_Seats', lang, HEADS.seats) : en ? HEADS[key].en : HEADS[key].ko}
-            </span>
-            <span className={styles.value}>{values[key]}</span>
-          </div>
-        ))}
-      </div>
-      <button type="button" className={`${styles.more} ${lowReach ? styles.moreLow : tall ? styles.moreTall : ''}`} onClick={open}>
-        {lotteIconUrl('ico-more-tri') && (
-          <img src={lotteIconUrl('ico-more-tri')} alt="" className={styles.chevron} draggable={false} />
-        )}
-        <span className={styles.moreText}>{lt('Home_Cinema_More', lang, { ko: '상영 정보 더보기', en: 'More showtimes' })}</span>
-      </button>
-    </>
+    <NoticeBoard
+      boardRef={boardRef}
+      label="상영 시간표"
+      onOpen={open}
+      moreText={lt('Home_Cinema_More', lang, { ko: '상영 정보 더보기', en: 'More showtimes' })}
+      moreIcon={
+        <img src={lotteIconUrl('ico-more-tri')} alt="" className={styles.moreIcon} draggable={false} />
+      }
+      className={lowReach ? styles.boardLow : tall ? styles.boardTall : ''}
+      moreClassName={`${styles.more} ${lowReach ? styles.moreLow : tall ? styles.moreTall : ''}`}
+    >
+      <p className={styles.title}>{lt('MainButton_Cinema_Subtext', lang, { ko: '상영 시간표', en: 'Showtimes' })}</p>
+      <div className={styles.rule} />
+      {COLUMNS.map((key) => (
+        <div key={key} className={`${styles.col} ${styles[COL_CLASS[key]]}`}>
+          <span className={styles.head}>
+            {/* 잔여석 is the sheet's Home_Cinema_Seats; the other three heads have no row yet. */}
+            {key === 'seats' ? lt('Home_Cinema_Seats', lang, HEADS.seats) : en ? HEADS[key].en : HEADS[key].ko}
+          </span>
+          <span className={styles.value}>{values[key]}</span>
+        </div>
+      ))}
+    </NoticeBoard>
   );
 }
