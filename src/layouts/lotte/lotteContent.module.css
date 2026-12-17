@@ -15,7 +15,7 @@
 .cta { align-self: center; width: 900px; height: 170px; border: 0; border-radius: 85px; background: #DA291C; color: #fff; font: inherit; font-size: 60px; font-weight: 700; cursor: pointer; }
 .ctaOff { background: #D9D2C9; color: #fff; }
 .ghost { align-self: center; width: 900px; height: 150px; border: 4px solid #DA291C; border-radius: 75px; background: #fff; color: #DA291C; font: inherit; font-size: 52px; font-weight: 700; cursor: pointer; }
-.card { display: flex; flex-direction: column; border: 0; padding: 0; overflow: hidden; border-radius: 45px; background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.card { display: flex; flex-direction: column; border: 0; padding: 0; overflow: hidden; border-radius: 45px; background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cardThumb { width: 100%; height: 460px; background: #F3EEE7; display: flex; align-items: center; justify-content: center; font-size: 42px; color: #A89E93; }
 .cardBody { width: 100%; box-sizing: border-box; padding: 40px 48px 48px; display: flex; flex-direction: column; gap: 16px; }
 .cardName { font-size: 54px; font-weight: 700; line-height: 1.25; }
@@ -53,7 +53,7 @@
 /* Both end at y3700; under ♿ the frame drops the body by --lotte-body-shift, so they give that back. */
 .bodyFull { height: calc(3000px - var(--lotte-body-shift, 0px)); }
 .catGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; flex: none; }
-.cat { height: 118px; padding: 0 8px; border: 0; border-radius: 34px; background: #fff; font: inherit; font-size: 40px; font-weight: 600; color: #2A2320; cursor: pointer; word-break: keep-all; line-height: 1.1; }
+.cat { height: 118px; padding: 0 8px; border: 0; border-radius: 34px; background: #fff; font: inherit; font-size: 40px; font-weight: 600; color: #2A2320; cursor: pointer; -webkit-tap-highlight-color: transparent; word-break: keep-all; line-height: 1.1; }
 .catOn { background: #DA291C; color: #fff; }
 .floorStrip { display: flex; gap: 14px; flex: none; overflow-x: auto; align-items: center; }
 .floorLabel { flex: none; font-size: 40px; font-weight: 700; color: #7A716B; margin-right: 10px; }
@@ -72,7 +72,7 @@
 .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 120px 40px; border-radius: 45px; background: #fff; text-align: center; font-size: 50px; font-weight: 600; }
 .empty small { font-size: 40px; font-weight: 400; color: #7A716B; line-height: 1.5; }
 .scrollBtns { position: absolute; left: 2030px; top: 1900px; display: flex; flex-direction: column; gap: 24px; }
-.scrollBtn { width: 96px; height: 96px; border: 0; border-radius: 50%; background: #DA291C; color: #fff; font-size: 44px; cursor: pointer; }
+.scrollBtn { width: 96px; height: 96px; border: 0; border-radius: 50%; background: #DA291C; color: #fff; font-size: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* 상세 */
 .detailHero { display: flex; gap: 56px; align-items: center; }
@@ -128,7 +128,7 @@
 .time { padding: 22px 26px; border-radius: 28px; background: #F7F3ED; display: flex; flex-direction: column; gap: 8px; }
 .timeSoon { background: #DA291C; color: #fff; }
 /* Each time is a button: tapping one makes it the red (chosen) card. */
-button.time { border: none; font: inherit; text-align: left; cursor: pointer; transition: background-color 0.15s ease, transform 0.12s ease; }
+button.time { border: none; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 0.15s ease, transform 0.12s ease; }
 button.time:active { transform: scale(0.97); }
 .timeStart { font-size: 58px; font-weight: 800; line-height: 1; }
 .timeInfo { font-size: 32px; color: #7A716B; }
@@ -164,7 +164,7 @@ button.time:active { transform: scale(0.97); }
 .scrollBtns { left: 2027px; top: 2103px; gap: 35px; }
 .scrollBtn { width: 85px; height: 85px; font-size: 38px; }
 .list1col { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 30px; padding-bottom: 30px; }
-.shopRow { flex: none; display: flex; align-items: center; gap: 40px; width: 100%; min-height: 360px; padding: 36px 60px; box-sizing: border-box; border: 0; border-radius: 40px; background: #fff; font: inherit; color: #2A2320; text-align: left; cursor: pointer; }
+.shopRow { flex: none; display: flex; align-items: center; gap: 40px; width: 100%; min-height: 360px; padding: 36px 60px; box-sizing: border-box; border: 0; border-radius: 40px; background: #fff; font: inherit; color: #2A2320; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .shopRowText { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
 .shopRowTop { display: flex; align-items: center; gap: 32px; }
 .shopRowName { font-size: 68px; font-weight: 600; line-height: 1.15; word-break: keep-all; }
