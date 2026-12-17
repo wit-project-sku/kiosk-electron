@@ -8,7 +8,7 @@ import { shopDetailItem } from '@layouts/components/shops/spotDetail';
 
 export type HyehwaListId = Extract<
   KioskScreenId,
-  'eat' | 'shop' | 'lodging' | 'theater' | 'museum'
+  'eat' | 'shop' | 'lodging' | 'theater' | 'museum' | 'help' | 'restroom'
 >;
 
 interface HyehwaList {
@@ -16,6 +16,10 @@ interface HyehwaList {
   baseCategory: string;
   /** Only this second category of them (Korean, without its number). */
   category?: string;
+  /** The tab to put first, where the server's first has too little to show. */
+  firstTab?: string;
+  /** The tab open on entry, left in its place. */
+  openTab?: string;
   /** Title id (lib/i18n TITLE_KEYS). */
   title: string;
   /** Draw the 초성 row. 숙박 goes without, as 인사동's. */
@@ -25,13 +29,30 @@ interface HyehwaList {
 /** The server files theatres, galleries and historic sites together; each has its own screen. */
 const VENUES = '혜화 극장';
 
+/** 도와줘 and the home's 화장실 button: one page, opened on a different tab. */
+const HELP = {
+  baseCategory: '혜화 도와줘',
+  // 안내소, the server's first, holds a single row.
+  firstTab: '편의점',
+  title: "도와줘 '혜화'",
+  initials: true,
+} as const;
+
 /** The list screens. */
 export const HYEHWA_LISTS: Record<HyehwaListId, HyehwaList> = {
   eat: { baseCategory: '혜화 뭐먹지', title: "'혜화' 뭐먹지", initials: true },
   shop: { baseCategory: '혜화 뭐사지', title: "'혜화' 뭐사지", initials: true },
-  lodging: { baseCategory: '혜화 숙박', title: '숙박안내', initials: false },
+  lodging: {
+    baseCategory: '혜화 숙박',
+    // 호텔, the server's first, holds a single row.
+    firstTab: '한옥숙소',
+    title: '숙박안내',
+    initials: false,
+  },
   theater: { baseCategory: VENUES, category: '연극 극장', title: '극장안내', initials: true },
   museum: { baseCategory: VENUES, category: '전시관/미술관', title: '혜화 미술관', initials: true },
+  help: HELP,
+  restroom: { ...HELP, openTab: '화장실' },
 };
 
 /** 여기는 혜화's 관광명소. */

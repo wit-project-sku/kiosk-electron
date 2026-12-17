@@ -40,7 +40,7 @@ import styles from './OsanAiCourseResult.module.css';
 /**
  * AI 맞춤 추천 코스 (오산) — Figma 오산>코스 결과-01 7812:110989.
  *
- * The 인사동 result page (InsadongAiCourseResult) in 오색시장 navy: summary bar of
+ * The 인사동 result page (course/CourseResult) in 오색시장 navy: summary bar of
  * 총 소요시간 · 이동거리 · 방문 인원 · 일정, the picked 즐길 거리, then 실시간 / 일반
  * 코스 tabs over a numbered walking timeline that starts at this kiosk, and the
  * QR that sends the course to a phone.
@@ -528,7 +528,9 @@ export function OsanAiCourseResult({ controller }: Props): JSX.Element {
         </div>
       )}
 
-      <div className={showCats ? styles.panel : `${styles.panel} ${styles.panelNoCats}`}>
+      <div
+        className={`${styles.panel} ${showCats ? '' : styles.panelNoCats} ${thumb ? styles.panelFull : ''}`}
+      >
         <div className={styles.tabs} role="tablist">
           {tabIds.map((id) => (
             <button

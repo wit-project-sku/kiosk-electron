@@ -25,7 +25,7 @@ import styles from './OsanAiCourse.module.css';
  *   · 7812:110430  오산>코스선택       landing — 커스텀 코스 card + four 추천코스 cards
  *   · 7812:110570  오산>코스카테고리-01 builder — 방문 인원 / 체류 기간 / 즐길 거리 + CTA
  *
- * Both frames are the 인사동 renewal's (InsadongAiCourse) in 오색시장 navy, so this
+ * Both frames are the 인사동 renewal's (course/CourseBuilder) in 오색시장 navy, so this
  * is the same screen: landing and builder are ONE screen with a step, a 추천코스
  * card opens the short builder (no 즐길 거리), and 뒤로 from the result resumes
  * the answers the visitor gave.

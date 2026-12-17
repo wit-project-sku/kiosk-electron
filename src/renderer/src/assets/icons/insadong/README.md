@@ -59,9 +59,9 @@ renewal export — add/patch the `renewal-` twin instead.
 Same illustrations as the bare names, squircle repainted in the lighter palette:
 `renewal-eat` #FFF3CB · `renewal-shop` #E5F2FC · `renewal-lodging` #E5E5E5 ·
 `renewal-palace` #F9E9D6 · `renewal-about` #EFEFEF · `renewal-hello` #FFE1E4 ·
-`renewal-help` #FFDFBF · `renewal-museum` #D2F1DA · `renewal-exchange` #FFEFD9 ·
-`renewal-map` #FFEDD3 · `renewal-donation` #E5F7F4 · `renewal-transport` #F1FBD5 ·
-`renewal-taxfree` #EFEFEF. Slot 10 is `renewal-map` OR `renewal-donation`
+`renewal-help` #FFDFBF · `renewal-museum` #D2F1DA · `renewal-donation` #E5F7F4.
+환율 · 지도 · 교통안내 · TAX-FREE are `common-*` in `../common`, shared by every site —
+never add a copy here. Slot 10 is `common-map` OR `renewal-donation`
 (`useHasDonationTile`), never both — the renewal restored them as alternatives.
 
 ### Quick cards — bare art, no squircle

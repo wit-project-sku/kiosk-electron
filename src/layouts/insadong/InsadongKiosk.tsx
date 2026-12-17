@@ -16,8 +16,9 @@ import { InsadongListScreen } from './InsadongListScreen';
 import { InsadongExchange } from './InsadongExchange';
 import { InsadongPalace } from './InsadongPalace';
 import { InsadongTransport } from './InsadongTransport';
-import { InsadongAiCourse } from './InsadongAiCourse';
-import { InsadongAiCourseResult } from './InsadongAiCourseResult';
+import { CourseBuilder } from '@layouts/components/course/CourseBuilder';
+import { CourseResult } from '@layouts/components/course/CourseResult';
+import { INSADONG_COURSE } from './insadongCourse';
 import { InsadongAiDetail } from './InsadongAiDetail';
 import { InsadongSearch } from './InsadongSearch';
 import { InsadongHello } from './InsadongHello';
@@ -114,10 +115,10 @@ export function InsadongKiosk(): JSX.Element {
   ) : cur === 'ai_search' ? (
     /* 인사동 리뉴얼 7519:74937 (landing) + 76902 / 74960 (커스텀 코스 builder).
        Replaces the pre-renewal questionnaire; one screen holds both steps. */
-    <InsadongAiCourse controller={controller} debug={debug} />
+    <CourseBuilder controller={controller} site={INSADONG_COURSE} />
   ) : cur === 'ai_result' ? (
     /* 인사동 리뉴얼 7519:75267 (76503 is a duplicate of the same frame). */
-    <InsadongAiCourseResult controller={controller} debug={debug} />
+    <CourseResult controller={controller} site={INSADONG_COURSE} />
   ) : cur === 'search' ? (
     <InsadongSearch controller={controller} debug={debug} />
   ) : cur === 'ai_detail' ? (

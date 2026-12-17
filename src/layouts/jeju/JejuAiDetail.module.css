@@ -221,8 +221,8 @@
 .dayTabsThemeLow { top: calc(975px + 113px); }
 
 /* ── The itinerary's sheet (7334:10355) ──
-   White from under the tabs to the foot of the artboard. Inert — nothing on the
-   plate itself is tappable, and the list above it must keep every tap.
+   White from under the tabs, as tall as the day: the start plate and the list are
+   inside it, and the list scrolls once the sheet reaches the foot of the artboard.
 
    ── The corner under the open tab ──────────────────────────────
    Both top corners are rounded here, and the one an EDGE tab sits on is squared
@@ -239,11 +239,18 @@
   left: 170px;
   top: 1259px;
   width: 1820px;
-  height: calc(3840px - 1259px);
-  border-top-left-radius: 40px;
-  border-top-right-radius: 40px;
+  max-height: calc(3840px - 1259px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: 40px;
   background: #fff;
-  pointer-events: none;
+}
+
+/* The day runs past the foot: the sheet meets the screen edge, so no corners there. */
+.sheetFull {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 /* Declared after .sheet so they win at equal specificity. A one-day course
@@ -258,18 +265,18 @@
 
 .sheetLow {
   top: calc(1259px + 113px);
-  height: calc(3840px - 1259px - 113px);
+  max-height: calc(3840px - 1259px - 113px);
 }
 
 /* 7334:9870 — the 추천코스's sheet, from under its own tab row. */
 .sheetTheme {
   top: 1095px;
-  height: calc(3840px - 1095px);
+  max-height: calc(3840px - 1095px);
 }
 
 .sheetThemeLow {
   top: calc(1095px + 113px);
-  height: calc(3840px - 1095px - 113px);
+  max-height: calc(3840px - 1095px - 113px);
 }
 
 /* ── Refresh (7229:100960, 추천코스 detail only) ──────────────────
@@ -401,22 +408,28 @@
    Inset to the sheet: rows start at x212 (disc) / x347 (card), and the box
    itself starts 40 further left with a 40px pad, because it scrolls and so clips
    at its own edge — the travel pills centred on the x266.5 rail reach left of
-   the discs. Only `top` / `max-height` vary, per route and per day; see the four
-   .listCustom* / .listTheme* rules at the foot. */
+   the discs. 94 under the sheet's top on a day without a start plate, 58 under the
+   plate on DAY 1. */
 .list {
-  position: absolute;
-  left: 172px;
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 94px 0 0 2px;
   width: 1780px;
   display: flex;
   flex-direction: column;
   gap: 50px;
   padding-left: 40px;
-  padding-bottom: 100px;
+  padding-bottom: 60px;
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+}
+
+.startPlate + .list {
+  margin-top: 58px;
 }
 
 .list::-webkit-scrollbar {
@@ -451,23 +464,15 @@
   overflow-wrap: anywhere;
 }
 
-/* ── Start-point plate (7334:10533) ──
-   The same card, lifted out of the list on the 커스텀 코스: a 1714-wide plate
-   centred on the sheet at y1353, with the frame's soft drop so it reads against
-   the white under it. It carries no disc — the day's first stop is disc 1. */
+/* ── Start-point plate (7334:10533 · 7334:9873) ──
+   The same card at the head of the sheet, over the list rather than in it: a 1714-wide
+   plate with the frame's soft drop so it reads against the white under it. It carries no
+   disc — the day's first stop is disc 1. */
 .startPlate {
-  position: absolute;
-  left: 223px;
-  top: 1353px;
+  margin: 94px 0 0 53px;
   width: 1714px;
   box-shadow: 5px 10px 5px rgba(0, 0, 0, 0.1);
 }
-
-.startPlateLow { top: calc(1353px + 113px); }
-
-/* 7334:9873 — the same plate on the 추천코스's sheet. */
-.startPlateTheme { top: 1189px; }
-.startPlateThemeLow { top: calc(1189px + 113px); }
 
 .stopRow > .listCard {
   padding-left: 63px;
@@ -477,11 +482,8 @@
 
 /* ── Empty state ── */
 .empty {
-  position: absolute;
-  left: 347px;
-  top: 1700px;
   width: 1588px;
-  margin: 0;
+  margin: 175px 0 175px 116px;
   font-size: 55px;
   font-weight: 500;
   line-height: 1.4;
@@ -563,56 +565,3 @@
 .tagsLow { top: calc(667px + 113px); }
 .summaryLow { top: calc(769px + 113px); }
 .picksLow { top: calc(959px + 113px); }
-
-
-/* ── 커스텀 코스 (7058:21462): under the start plate at 1583, or in its
-   place at 1353 on a day that has none (only DAY 1 sets off from the kiosk;
-   every later day starts from the previous day's last stop). ─────────── */
-.listCustom {
-  top: 1583px;
-  max-height: calc(3840px - 1583px);
-}
-
-.listCustomLow {
-  top: calc(1583px + 113px);
-  max-height: calc(3840px - 1583px - 113px);
-}
-
-.listCustomTop {
-  top: 1353px;
-  max-height: calc(3840px - 1353px);
-}
-
-.listCustomTopLow {
-  top: calc(1353px + 113px);
-  max-height: calc(3840px - 1353px - 113px);
-}
-
-/* ── 추천코스 (7058:22277) ─────────────────────────────────
-   The same sheet as the 커스텀 코스, 164 higher: nothing sits between this
-   frame's summary bar and its tabs. Declared last so these tops win over
-   .listCustom at equal specificity. */
-.listTheme {
-  top: 1419px;
-  max-height: calc(3840px - 1419px);
-}
-
-.listThemeLow {
-  top: calc(1419px + 113px);
-  max-height: calc(3840px - 1419px - 113px);
-}
-
-.listThemeTop {
-  top: 1189px;
-  max-height: calc(3840px - 1189px);
-}
-
-.listThemeTopLow {
-  top: calc(1189px + 113px);
-  max-height: calc(3840px - 1189px - 113px);
-}
-
-/* The empty line on the 추천코스's sheet. */
-.emptyTheme {
-  top: 1536px;
-}
