@@ -16,7 +16,7 @@ interface HyehwaListScreenProps {
 export function HyehwaListScreen({ screen, controller }: HyehwaListScreenProps): JSX.Element {
   const lang = useLang();
   const setDetail = useDetailStore((s) => s.setItem);
-  const { baseCategory, category, title, initials } = HYEHWA_LISTS[screen];
+  const { baseCategory, category, firstTab, title, initials } = HYEHWA_LISTS[screen];
 
   const openDetail = (shop: Shop): void => {
     setDetail(hyehwaShopDetail(shop, lang, screen));
@@ -34,6 +34,7 @@ export function HyehwaListScreen({ screen, controller }: HyehwaListScreenProps):
         screen={screen}
         baseCategory={baseCategory}
         category={category}
+        firstTab={firstTab}
         initials={initials}
         noImage={NO_IMAGE}
         onOpen={openDetail}

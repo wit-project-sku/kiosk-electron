@@ -16,6 +16,8 @@ interface HyehwaList {
   baseCategory: string;
   /** Only this second category of them (Korean, without its number). */
   category?: string;
+  /** The tab to put first, where the server's first has too little to show. */
+  firstTab?: string;
   /** Title id (lib/i18n TITLE_KEYS). */
   title: string;
   /** Draw the 초성 row. 숙박 goes without, as 인사동's. */
@@ -29,7 +31,13 @@ const VENUES = '혜화 극장';
 export const HYEHWA_LISTS: Record<HyehwaListId, HyehwaList> = {
   eat: { baseCategory: '혜화 뭐먹지', title: "'혜화' 뭐먹지", initials: true },
   shop: { baseCategory: '혜화 뭐사지', title: "'혜화' 뭐사지", initials: true },
-  lodging: { baseCategory: '혜화 숙박', title: '숙박안내', initials: false },
+  lodging: {
+    baseCategory: '혜화 숙박',
+    // 호텔, the server's first, holds a single row.
+    firstTab: '한옥숙소',
+    title: '숙박안내',
+    initials: false,
+  },
   theater: { baseCategory: VENUES, category: '연극 극장', title: '극장안내', initials: true },
   museum: { baseCategory: VENUES, category: '전시관/미술관', title: '혜화 미술관', initials: true },
 };

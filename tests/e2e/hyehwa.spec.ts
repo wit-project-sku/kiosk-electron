@@ -134,7 +134,10 @@ test('W015 숙박안내, 극장안내, 혜화 미술관 and 여기는 혜화 eac
 
     await main.getByRole('button', { name: /^숙박안내/ }).click();
     await expect(heading('숙박안내')).toBeVisible();
-    await expect(main.getByRole('button', { name: '한옥숙소', exact: true })).toBeVisible();
+    // The server puts 호텔 first, but it holds one row: 한옥숙소 comes before it and is open.
+    const tabs = main.getByRole('button', { name: /^(호텔|한옥숙소|게스트하우스)$/ });
+    await expect(tabs).toHaveText(['한옥숙소', '호텔', '게스트하우스']);
+    await expect(main.getByText('지후헌', { exact: true })).toBeVisible();
     await expect(initialRow).toHaveCount(0);
     await expect(main.getByText(/인사동/)).toHaveCount(0);
     await shot('lodging');
