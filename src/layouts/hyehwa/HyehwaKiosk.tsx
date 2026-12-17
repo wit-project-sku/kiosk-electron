@@ -12,6 +12,7 @@ import { HyehwaFillme } from './HyehwaFillme';
 import { HyehwaHome } from './HyehwaHome';
 import { HyehwaLanguage } from './HyehwaLanguage';
 import { HyehwaListScreen } from './HyehwaListScreen';
+import { HyehwaSearch } from './HyehwaSearch';
 import { HyehwaTaxfree } from './HyehwaTaxfree';
 import { HYEHWA_COURSE } from './hyehwaCourse';
 import { isHyehwaList } from './hyehwaShops';
@@ -27,7 +28,7 @@ const WAITING: CSSProperties = {
 
 /**
  * 혜화 (W015) screen router. The home, 언어선택, the lists (HYEHWA_LISTS), 여기는 혜화, 뭐하지,
- * 환율, TAX-FREE, their 상세 and FillMe exist until the 시안 arrives, so every other screen id draws the home — a kiosk must never dead-end on a screen it cannot draw.
+ * 검색, 환율, TAX-FREE, their 상세 and FillMe exist until the 시안 arrives, so every other screen id draws the home — a kiosk must never dead-end on a screen it cannot draw.
  */
 export function HyehwaKiosk(): JSX.Element {
   const controller = useKioskController();
@@ -47,6 +48,8 @@ export function HyehwaKiosk(): JSX.Element {
           screen={controller.screen}
           controller={controller}
         />
+      ) : controller.screen === 'search' ? (
+        <HyehwaSearch controller={controller} />
       ) : controller.screen === 'exchange' ? (
         <HyehwaExchange controller={controller} />
       ) : controller.screen === 'about' ? (
