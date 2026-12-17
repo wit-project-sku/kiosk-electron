@@ -52,7 +52,6 @@ import { useHandDiagEnabled } from '@layouts/fillme/HandGateDiag';
 import type { HandGateHint } from '@layouts/fillme/handGate';
 import { FIELD_ORDER, type ConsentKey, type FieldKey } from './copy';
 import { useLang } from '@renderer/lib/i18n';
-import { sheetText } from '@renderer/lib/loc';
 import { tx, tLines } from './text';
 import { createShare, type ShareState } from './share';
 import { renderResultImage } from './shareImage';
@@ -92,19 +91,12 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
 
 /**
  * 헤더 제목·설명. 지점의 다른 화면과 같은 자리(PageFrame 의 헤더)에 그려진다.
- *
- * 한국어 그대로인 이유는 파일 머리말과 같다 — 이 기능의 문구는 아직 시트에 없다.
- * 시트에 올릴 때는 다른 화면처럼 여기 제목이 `screenTitle` 의 키가 된다.
  */
 /*
  * 화면 머리말 — [기능 이름, 그 화면의 설명 한 줄]. 둘 다 시트 KEY 다.
  *
- * 설명 줄은 시트의 Fillme_subtitle1·2·3·5 가 다섯 화면에 하나씩 대응한다.
- * subtitle4 가 없는 것은 실수다: 시트가 Fillme_subtitle3 을 두 번 쓰는 바람에
- * (정보 입력 "정확한 분석을 위해…" 와 분석 중 "잠시만 기다려 주세요") 뒤엣것이
- * 앞엣것을 덮어 정보 입력 줄이 통째로 사라졌다. 그래서 정보 화면만 아직 없는
- * Fillme_subtitle4 를 읽고, 시트가 그 줄을 만들기 전까지는 authored 한국어로
- * 버틴다 — sheetText 가 키가 생기는 순간 저절로 시트를 따른다.
+ * 설명 줄은 시트의 Fillme_subtitle1~5 가 다섯 화면에 하나씩 대응한다. 순서가 화면
+ * 순서와 다르다: 3 이 분석 중, 4 가 정보 입력이다.
  */
 const TITLE_KEY = 'Fillme_title';
 const SUBTITLE_KEY: Record<Screen, string> = {
@@ -114,23 +106,6 @@ const SUBTITLE_KEY: Record<Screen, string> = {
   analyzing: 'Fillme_subtitle3',
   result: 'Fillme_subtitle5',
 };
-/** 시트에 Fillme_subtitle4 가 생기면 쓰이지 않는다. 그때까지 다른 일곱 언어도
- *  한국어 줄이 뜨지 않게 authored 번역을 둔다. */
-const INFO_SUB_FALLBACK = {
-  ko: '정확한 분석을 위해 기본 정보를 입력해 주세요',
-  en: 'Please enter your basic information for an accurate analysis',
-  ja: '正確な分析のため、基本情報を入力してください',
-  zh: '为了准确分析，请输入基本信息',
-  vi: 'Vui lòng nhập thông tin cơ bản để phân tích chính xác',
-  th: 'กรุณากรอกข้อมูลพื้นฐานเพื่อการวิเคราะห์ที่แม่นยำ',
-  ru: 'Введите основные данные для точного анализа',
-  id: 'Masukkan informasi dasar Anda untuk analisis yang akurat',
-};
-/* 아래 셋도 같다 — 시트에 아직 줄이 없는 모달 문구. 키 이름은 시트가 이어 쓰던
-   번호를 그대로 이었다(text055 다음). */
-const TIMEOUT_BODY = { ko: '분석 시간이 너무 오래 걸리고 있어요.\n잠시 후 다시 시도해 주세요.' };
-const NETWORK_BODY = { ko: '인터넷 연결이 원활하지 않아요.\n잠시 후 다시 시도해 주세요.' };
-const RETRY_LABEL = { ko: '다시 시도' };
 
 export function FillmeFlow({ controller, venue }: Props): JSX.Element {
   const { Frame, voiceIntros, share: shareBrand, vars } = venue;
@@ -501,10 +476,7 @@ export function FillmeFlow({ controller, venue }: Props): JSX.Element {
   };
 
   const title = tx(TITLE_KEY, lang);
-  const subtitle =
-    screen === 'info'
-      ? sheetText(SUBTITLE_KEY.info, lang, INFO_SUB_FALLBACK)
-      : tx(SUBTITLE_KEY[screen], lang);
+  const subtitle = tx(SUBTITLE_KEY[screen], lang);
   const shotUrls = { left: shots.left?.url ?? null, right: shots.right?.url ?? null };
 
   /* 모달의 막대: 이 화면이 처음으로 돌아가기까지 남은 시간 (모달이 떠 있으면 무입력
@@ -535,20 +507,18 @@ export function FillmeFlow({ controller, venue }: Props): JSX.Element {
   } else if (modal?.kind === 'error') {
     const e = modal.error;
     const transient = e.kind === 'network' || e.kind === 'timeout';
-    /* 시트가 주는 것은 일반 실패 한 줄(Fillme_text046)뿐이다. 시간 초과·네트워크
-       두 경우는 아직 줄이 없어 authored 한국어로 남는다 — 키가 생기면 sheetText 가
-       바로 시트를 따른다. */
+    /* 시간 초과 056 · 네트워크 057 · 그 밖의 실패 046. */
     const body =
       e.kind === 'timeout'
-        ? sheetText('Fillme_text056', lang, TIMEOUT_BODY)
+        ? tLines('Fillme_text056', lang).join('\n')
         : e.kind === 'network'
-          ? sheetText('Fillme_text057', lang, NETWORK_BODY)
+          ? tLines('Fillme_text057', lang).join('\n')
           : tLines('Fillme_text046', lang).join('\n');
     const actions: ModalAction[] = [
       { label: tx('Fillme_text049', lang), onClick: resetAll },
       transient
         ? {
-            label: sheetText('Fillme_text058', lang, RETRY_LABEL),
+            label: tx('Fillme_text058', lang),
             primary: true,
             onClick: () => void analyze(),
           }
