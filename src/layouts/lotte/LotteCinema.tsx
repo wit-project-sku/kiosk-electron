@@ -213,7 +213,7 @@ export function LotteCinema({ controller }: { controller: KioskController }): JS
                                 <span
                                   className={`${c.timeInfo} ${k.seats} ${!on && seatsLow(s.seatsLeft, s.seatsTotal) ? k.seatsLow : ''}`}
                                 >
-                                  {lt('Home_Cinema_Seats', lang, { ko: '남은 좌석', en: 'Seats' })} {s.seatsLeft}/
+                                  {lt('Home_Cinema_Seats', lang, { ko: '남은 좌석', en: 'Seats left' })} {s.seatsLeft}/
                                   {s.seatsTotal}
                                 </span>
                               )}

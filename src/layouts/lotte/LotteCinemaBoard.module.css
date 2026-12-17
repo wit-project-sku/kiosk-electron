@@ -74,7 +74,8 @@
 .boardTall .title:lang(ko) { top: 81px; }
 .boardTall .title:not(:lang(ko)) { top: 33px; }
 
-/* 더보기 (8746:1449): a smaller triangle, the text 2 higher, both in the frame's #DC3124. */
+/* 더보기 (9938:32875): the frame's own Polygon 17, pointing down, centred on the label's line; the
+   text 2 higher than the shared one, both in the frame's #DC3124. */
 .more {
   --more-left: 910px;
   --more-width: auto;
@@ -84,10 +85,10 @@
 
 .moreIcon {
   position: absolute;
-  left: 10.5px;
-  top: -8.5px;
-  width: 60px;
-  height: 60px;
+  left: 5.43px;
+  top: 8.875px;
+  width: 70.15px;
+  height: 38.25px;
 }
 
 /* ♿ — the board rides down with the 공지 panel (297 → 998), at the same place inside it. */
@@ -107,4 +108,14 @@
 
 .moreTall {
   --more-top: 996px;
+}
+
+/* ♿ with the 잠실 scene (10128:32606): the tall board in the 885 공지 panel. Set together with
+   .boardTall, so it has to stay after it. */
+.boardLowTall {
+  --board-top: 1497px;
+}
+
+.moreLowTall {
+  --more-top: 1762px;
 }

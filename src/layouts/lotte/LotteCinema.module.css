@@ -32,4 +32,6 @@ img.poster { padding: 0; object-fit: cover; }
 .hallTimes > button.time { min-height: 148px; padding: 22px 26px; }
 .hallTimes .seats { color: #2A2320; opacity: 1; }
 .hallTimes .seatsLow { color: var(--kiosk-primary, #DA291C); }
+/* The chosen (red) chip keeps its seats line white (시안 14:50 · 89/262). */
+.hallTimes > button[aria-pressed='true'] .seats { color: #fff; }
 

@@ -97,6 +97,10 @@ export const IpcChannels = {
   WeatherGet: 'weather:get',
   // Multi-day outlook behind the 제주 weather panel; same 30-min refresh tick.
   WeatherForecastGet: 'weather:getForecast',
+  // Google Map Tiles session for the slippy maps (null = no key → OpenStreetMap).
+  MapTilesSession: 'mapTiles:session',
+  // The data-attribution line Google requires under its tiles, for the visible area.
+  MapTilesCopyright: 'mapTiles:copyright',
 
   // 제주공항 운항 (cached; refreshed in main every 2 min)
   FlightsGet: 'flights:get',

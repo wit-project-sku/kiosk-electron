@@ -1,6 +1,6 @@
 /**
  * 상영 시간표 on the home screen — Figma A-01 (8746:1466): one row, the nearest session (상영시각 ·
- * 영화 제목 · 잔여석 · 상영관), and '상영 정보 더보기' under it, which opens 롯데시네마 (A-06).
+ * 영화 제목 · 남은 좌석 · 상영관), and '상영 정보 더보기' under it, which opens 롯데시네마 (A-06).
  * Rows come from GET /api/cinema/showtimes (lotteLive.ts; the sample timetable until the first
  * answer). The row is re-picked each minute so a session that has started drops off.
  */
@@ -21,7 +21,7 @@ const COL_CLASS = { start: 'colStart', title: 'colTitle', seats: 'colSeats', scr
 const HEADS: Record<(typeof COLUMNS)[number], { ko: string; en: string }> = {
   start: { ko: '상영시각', en: 'Time' },
   title: { ko: '영화 제목', en: 'Movie' },
-  seats: { ko: '잔여석', en: 'Seats' },
+  seats: { ko: '남은 좌석', en: 'Seats left' },
   screen: { ko: '상영관', en: 'Screen' },
 };
 
@@ -62,6 +62,15 @@ export function LotteCinemaBoard({ controller, lang, tall = false }: Props): JSX
     screen: row ? row.screen.replace(/관$/, '') : '-',
   };
 
+  const boardClass = lowReach
+    ? tall
+      ? `${styles.boardTall} ${styles.boardLowTall}`
+      : styles.boardLow
+    : tall
+      ? styles.boardTall
+      : '';
+  const moreClass = lowReach ? (tall ? styles.moreLowTall : styles.moreLow) : tall ? styles.moreTall : '';
+
   return (
     <NoticeBoard
       boardRef={boardRef}
@@ -71,15 +80,15 @@ export function LotteCinemaBoard({ controller, lang, tall = false }: Props): JSX
       moreIcon={
         <img src={lotteIconUrl('ico-more-tri')} alt="" className={styles.moreIcon} draggable={false} />
       }
-      className={lowReach ? styles.boardLow : tall ? styles.boardTall : ''}
-      moreClassName={`${styles.more} ${lowReach ? styles.moreLow : tall ? styles.moreTall : ''}`}
+      className={boardClass}
+      moreClassName={`${styles.more} ${moreClass}`}
     >
       <p className={styles.title}>{lt('MainButton_Cinema_Subtext', lang, { ko: '상영 시간표', en: 'Showtimes' })}</p>
       <div className={styles.rule} />
       {COLUMNS.map((key) => (
         <div key={key} className={`${styles.col} ${styles[COL_CLASS[key]]}`}>
           <span className={styles.head}>
-            {/* 잔여석 is the sheet's Home_Cinema_Seats; the other three heads have no row yet. */}
+            {/* 남은 좌석 is the sheet's Home_Cinema_Seats; the other three heads have no row yet. */}
             {key === 'seats' ? lt('Home_Cinema_Seats', lang, HEADS.seats) : en ? HEADS[key].en : HEADS[key].ko}
           </span>
           <span className={styles.value}>{values[key]}</span>

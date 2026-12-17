@@ -60,6 +60,7 @@ import type {
 } from '../types/jejuCourse';
 import type { InsaCourseQuery, InsaCourseSet } from '../types/insaCourse';
 import type { WeatherForecast, WeatherSnapshot } from '../types/weather';
+import type { MapTileSession, MapViewport } from '../types/mapTiles';
 import type { JejuFlightSnapshot } from '../types/jejuFlight';
 import type { JejuSailingSnapshot } from '../types/jejuSailing';
 import type { WeatherPlayKey } from '../config/weatherVideo';
@@ -259,6 +260,12 @@ export interface KioskBridge {
     get(): Promise<Result<WeatherSnapshot | null>>;
     /** Multi-day outlook drawn by the 제주 weather panel. */
     getForecast(): Promise<Result<WeatherForecast | null>>;
+  };
+  mapTiles: {
+    /** Google Map Tiles session for the map's label language; null → use OpenStreetMap. */
+    session(lang: SupportedLanguage): Promise<Result<MapTileSession | null>>;
+    /** Google's required data-attribution line for the visible area; null → none to show. */
+    copyright(lang: SupportedLanguage, view: MapViewport): Promise<Result<string | null>>;
   };
   flights: {
     get(): Promise<Result<JejuFlightSnapshot | null>>;

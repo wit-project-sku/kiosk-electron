@@ -9,8 +9,9 @@
  * every XHR it would make. `img-src` allows any https origin, which is why the
  * events screen already ships a hand-rolled slippy map over OSM raster tiles —
  * this is that engine, generalised from one marker to a whole catalogue.
- * Swapping tile providers is {@link TILE_URL} and nothing else; a provider whose
- * tiles need a key or a signature also needs its origin added to `img-src`.
+ * Tiles come from {@link useMapTileSource}: Google's Map Tiles API when the
+ * kiosk has GOOGLE_MAPS_API_KEY (the session is created in main, which the CSP
+ * allows), OpenStreetMap otherwise.
  *
  * A hand-rolled engine is also what keeps dragging glued to the finger. The
  * whole artboard is CSS-scaled (--kiosk-scale) and pointer deltas arrive in
@@ -31,6 +32,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { pick, type Lang } from '@renderer/lib/i18n';
+import { useMapCopyright, useMapTileSource, type MapTileSource } from '@renderer/hooks/useMapTileSource';
+import { MapAttribution } from '@renderer/components/map/MapAttribution';
 import styles from './SpotMap.module.css';
 
 /**
@@ -47,14 +50,6 @@ interface Box {
   w: number;
   h: number;
 }
-
-/**
- * Tile source. OSM's public server is the one raster provider that needs neither
- * a key nor a signed URL, so it is the only one that works under the CSP as it
- * stands — see the file header before swapping it.
- */
-const TILE_URL = (z: number, x: number, y: number): string =>
-  `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 
 /**
  * Base size a 256px tile is drawn at, at a whole zoom level: 512 artboard px,
@@ -198,7 +193,7 @@ interface MapTile {
  * within half a level of what is drawn, so the tiles are never scaled by more
  * than √2 in either direction and stay sharp.
  */
-function mapTiles(view: View, box: Box): MapTile[] {
+function mapTiles(view: View, box: Box, source: MapTileSource): MapTile[] {
   const tileZ = Math.max(0, Math.round(view.zoom));
   const size = TILE_PX * 2 ** (view.zoom - tileZ);
   const n = 2 ** tileZ;
@@ -215,7 +210,7 @@ function mapTiles(view: View, box: Box): MapTile[] {
       const wrappedX = ((tx % n) + n) % n; // longitude wraps
       tiles.push({
         key: `${tileZ}/${tx}/${ty}`,
-        url: TILE_URL(tileZ, wrappedX, ty),
+        url: source.url(tileZ, wrappedX, ty),
         left: tx * size - originX,
         top: ty * size - originY,
         // +1 closes the sub-pixel hairlines a fractional tile size leaves
@@ -375,6 +370,7 @@ export function SpotMap({
   fallbackZoom,
 }: Props): JSX.Element {
   const box = useMemo<Box>(() => ({ w: width, h: height }), [width, height]);
+  const { source: tileSource, onTileError } = useMapTileSource(lang);
   /** Pins are buttons only where tapping one means something. */
   const interactive = onSelect != null;
   const filtering = onViewportChange != null;
@@ -402,6 +398,17 @@ export function SpotMap({
   /** Has the visitor moved the map off the fitted view? Drives the filtering. */
   const [moved, setMoved] = useState(false);
   const [dragging, setDragging] = useState(false);
+
+  const viewC = project(view.center, view.zoom);
+  const nw = unproject(viewC.x - box.w / 2, viewC.y - box.h / 2, view.zoom);
+  const se = unproject(viewC.x + box.w / 2, viewC.y + box.h / 2, view.zoom);
+  const copyright = useMapCopyright(tileSource, lang, {
+    zoom: view.zoom,
+    north: nw.lat,
+    south: se.lat,
+    east: se.lng,
+    west: nw.lng,
+  });
 
   const mapRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -585,7 +592,7 @@ export function SpotMap({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
     >
-      {mapTiles(view, box).map((tile) => (
+      {tileSource && mapTiles(view, box, tileSource).map((tile) => (
         <img
           key={tile.key}
           src={tile.url}
@@ -593,6 +600,7 @@ export function SpotMap({
           className={styles.tile}
           style={{ left: tile.left, top: tile.top, width: tile.size, height: tile.size }}
           draggable={false}
+          onError={onTileError}
         />
       ))}
 
@@ -712,8 +720,8 @@ export function SpotMap({
         </button>
       </div>
 
-      {/* OSM's tile usage policy requires visible attribution. */}
-      <span className={styles.attribution}>© OpenStreetMap</span>
+      {/* Both OSM's and Google's terms require visible attribution. */}
+      {tileSource && <MapAttribution source={tileSource} copyright={copyright} className={styles.attribution} />}
     </div>
   );
 }

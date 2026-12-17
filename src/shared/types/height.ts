@@ -45,6 +45,32 @@ export interface HeightMeasurement {
   /** The sidecar's ALGORITHM_VERSION. Null from a sidecar that predates it —
    *  treat those numbers as untrustworthy (see migration 009). */
   version: number | null;
+  /**
+   * Front-to-back circumference estimates in cm (sidecar v6+). Null when not
+   * measured. Kept on this kiosk only — /shots/v2 has no field for them.
+   */
+  chestGirthCm: number | null;
+  waistGirthCm: number | null;
+  hipGirthCm: number | null;
+  /**
+   * Which estimator produced the height: "pose" (MediaPipe crown + ZED depth)
+   * or "cloud" (point-cloud fallback). Null from a sidecar that does not say.
+   * Local diagnostics only.
+   */
+  method: string | null;
+  /**
+   * How far the floor under the visitor's feet sat from the calibrated floor,
+   * in cm (median over the window). Drift beyond a few cm means the camera moved
+   * or calibration found a desk — the first thing to check when heights go wrong.
+   * Local diagnostics only.
+   */
+  floorAtFeetCm: number | null;
+  /**
+   * Comma-separated size fields ("chestWidthCm,hipGirthCm", …) that came only
+   * from frames with an arm against the torso — landmark guesses, not measured
+   * edges. Null when none were. Local diagnostics only.
+   */
+  armsTouching: string | null;
 }
 
 /** A stored row. Note what is absent: no session id, no photo reference. */

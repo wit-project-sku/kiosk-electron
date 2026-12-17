@@ -136,6 +136,14 @@
   --notice-top: 998px;
 }
 
+/* ♿ 2026-12 frames (10128:32606, 9935:31277): the search row is at 2024, so the panel is 885. */
+.noticeVarsSceneLow {
+  --notice-top: 998px;
+  --notice-height: 885px;
+  --notice-lead-top: 126px;
+  --notice-weather-top: 81px;
+}
+
 /* 홈-W011 (8869:21862): a 787 panel, and a blurred weather card because a picture is behind it. */
 .noticeVarsTall {
   --notice-height: 787px;
@@ -1167,6 +1175,15 @@
 .cardWide1 .cardTitle, .cardWide2 .cardTitle, .cardWide3 .cardTitle { top: 114px; }
 .cardWide1 .cardSub, .cardWide2 .cardSub, .cardWide3 .cardSub { top: 187px; }
 
+/* 홈-W011 (10128:27168) plate · card colours: 롯데시네마 red with the white logo, 영화 나눔 green;
+   여기는 롯데 white on a 1px grey ring, 안녕 violet, 오늘의 사연 mint. */
+.tilePlateCinema { background: #E30413; }
+.tilePlateCinema img { width: 257px; height: 100px; }
+.tilePlateShare { background: #F1FBD5; }
+.cardWide1 { background: #FFFFFF; box-shadow: inset 0 0 0 1px #CACACA; }
+.cardWide2 { background: #ECE7FA; }
+.cardWide3 { background: #DDF2E3; }
+
 /* 건물 단추 — white pill, 4px red ring, under the building art. */
 .buildingBtn {
   position: absolute;
@@ -1218,6 +1235,9 @@
 .railImg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .railZone { position: absolute; left: 0; width: 85px; height: 85px; padding: 0; border: none; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .railHome { top: 0; }
+/* The art's 홈 disc is under the Menu disc now; only its 뒤로 half shows. */
+.railImgBack { clip-path: inset(120px 0 0 0); }
+.railMenu { position: absolute; left: 0; top: 0; }
 .railBack { top: 120px; }
 .railBtn { position: absolute; left: 50px; width: 85px; height: 85px; padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .railBtn img { display: block; width: 85px; height: 85px; pointer-events: none; }
@@ -1300,9 +1320,18 @@
 .tilePlateLow.tilePlateCinema img { width: 186px; height: 74px; }
 .tilePlateLow.tilePlateShare { border-radius: 42px; }
 .tilePlateLow.tilePlateShare img { width: 133px; height: 133px; }
-/* The second card row's art, on the cards' own cream. */
-.tilePlateCard { background: #F5EFE9; display: flex; align-items: center; justify-content: center; }
-.tilePlateCard img { width: 140px; height: 140px; object-fit: contain; }
+/* The second card row's art on its card's colour (홈-W011 / 10128:32606) — the art is drawn on
+   that colour, so plate and picture meet without a seam. Sizes are the frame's art-to-plate. */
+.tilePlateAbout,
+.tilePlateHello,
+.tilePlateStory { display: flex; align-items: center; justify-content: center; }
+.tilePlateAbout { background: #FFFFFF; box-shadow: inset 0 0 0 1px #D5D5D5; }
+.tilePlateHello { background: #ECE7FA; }
+.tilePlateStory { background: #DDF2E3; }
+.tilePlateAbout img { width: 86%; height: 86%; object-fit: contain; }
+.tilePlateHello img { width: 71%; height: 69%; object-fit: contain; }
+.tilePlateStory img { width: 67%; height: 67%; object-fit: contain; }
+.tilePlateLow.tilePlateHello { border-radius: 42px; }
 /* One line under the plate, as on 제주 — a 260 column centred on the 210 plate. */
 /* 244 wide (not 260) so neighbouring labels keep an 18px gutter on the 261.67 step, and up to two
    lines (82 = 2 × 34 × 1.2) before useFitText shrinks the row — "今日のストーリー" and
@@ -1354,12 +1383,49 @@
 
 /* The frame has these five 23 lower (cards 1430); moved up together on 2026-12-16 so the cards
    start at 1407, as on every other site. */
-.tileHome .searchRow { left: 88px; top: 1146px; }
-.tileHome .cards { left: 116px; top: 1407px; }
-.tileHome .panel { left: 143px; top: 1790px; height: 1437px; }
+/* 홈-W011 (10128:27168, 2026-12-16) moves everything from the search row down by 23. */
+.tileHome .searchRow { left: 88px; top: 1169px; }
+.tileHome .cards { left: 116px; top: 1430px; }
+.tileHome .panel { left: 143px; top: 1813px; height: 1437px; }
 /* The panel's column: tiles 1852 (412) · 80 · cards 2344 (310) · 80 · buildings 2734 (420). */
-.tileHome .grid { left: 206.5px; top: 1852px; }
-.tileHome .cardsMid { left: 206.5px; top: 2344px; }
+.tileHome .grid { left: 210px; top: 1875px; }
+.tileHome .cardsMid { left: 210px; top: 2371px; }
+
+/* 잠실 롯데 단지_일러스트 (10128:27220): 1889 × 489 at the panel's foot (143 · 2761), its bottom
+   corners the panel's 50. The picture is the scene's export, which starts 18.83 below the frame's
+   top over the night sky (#1D2748). Names: 41.25 Medium white, centred, top 424. */
+.scene {
+  position: absolute;
+  left: 143px;
+  top: 2761px;
+  width: 1889px;
+  height: 489px;
+  overflow: hidden;
+  border-radius: 0 0 50px 50px;
+  background: #1D2748;
+}
+.sceneArt { position: absolute; left: 0; top: 18.83px; width: 1889px; height: 471px; pointer-events: none; }
+.sceneSpot {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sceneBuildings { position: absolute; pointer-events: none; }
+.sceneLabel {
+  position: absolute;
+  top: 424px;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 41.25px;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+  pointer-events: none;
+}
+.sceneLabelFit { font-size: calc(41.25px * var(--fit, 1)); }
 
 .tileHome .tilePlateShare { border-radius: 85.8px; }
 .tileHome .tilePlateShare img { width: 260px; height: 259px; }
@@ -1412,3 +1478,67 @@
 }
 /* ♿: the same box, at the low panel's foot (its labels end at 2680). */
 .trailerSlotLow { top: 2720px; }
+
+/* ── ♿ 잠실 — 롯데>홈(베리어프리모드) (Figma 10128:32606) ─────────────────────────────────────
+ * The night scene stays (scaled 1792 / 1889 into the low panel) instead of the building tiles, so
+ * the panel is shorter and everything above it moves down: 공지 885 tall, 검색 y2024, cards y2256,
+ * panel y2540 (806), icon row of 7 × 180 at y2574, the bottom row centred. 청량리 · 홍대 keep the
+ * standing ♿ layout above. */
+.sceneHomeLow .searchRowLow { top: 2024px; }
+.sceneHomeLow .searchFieldLow { left: 71px; width: 1536px; }
+.sceneHomeLow .langBtnLow { left: 1659px; }
+
+.sceneHomeLow .cardsLow { left: 168px; top: 2256px; }
+
+.sceneHomeLow .panelLow { top: 2540px; height: 806px; }
+
+.sceneHomeLow .gridLow { left: 204px; top: 2574px; width: 1747px; height: 250px; }
+.sceneHomeLow .tileLow { width: 180px; height: 250px; }
+.sceneHomeLow .tileArtLow,
+.sceneHomeLow .tilePlateLow { width: 180px; height: 180px; border-radius: 51.5px; }
+.sceneHomeLow .tilePlateLow.tilePlateShare,
+.sceneHomeLow .tilePlateLow.tilePlateHello { border-radius: 36px; }
+.sceneHomeLow .tilePlateLow.tilePlateCinema img { width: 154px; height: 60px; }
+.sceneHomeLow .tilePlateLow.tilePlateShare img { width: 139px; height: 139px; }
+/* One 31.4 line under the plate (the frame's 여기는 롯데 · 안녕 · 사연 labels; its first four carry
+   a 22.8 title and 14.4 subtitle — set like the other three here). 243 wide keeps an 18 gutter. */
+.sceneHomeLow .tileTextLow,
+.sceneHomeLow .tileTextLow.tilePlateShareText { left: -31.5px; top: 214px; width: 243px; }
+.sceneHomeLow .tileTextLow .tileTitle,
+.sceneHomeLow .tileTextLow.tilePlateShareText .tileTitle { font-size: calc(31.4px * var(--fit, 1)); font-weight: 400; }
+.sceneHomeLow .tileTextLow.tileTextFit { height: 76px; }
+
+/* The scene at 1792 × 463.9 (y2848.4), corners 30 all round. */
+.sceneLow {
+  left: 184px;
+  top: 2848.4px;
+  transform: scale(0.94865);
+  transform-origin: 0 0;
+  border-radius: 31.6px;
+}
+
+.sceneHomeLow .fillmeLow { left: 303px; top: 3476px; }
+.sceneHomeLow .cameraLow { left: 950px; top: 3417px; }
+.sceneHomeLow .restroomLow { left: 1632px; top: 3468px; }
+.sceneHomeLow .actionLabelLow { top: 3727px; }
+.sceneHomeLow .labelFillme.actionLabelLow { left: 294px; }
+.sceneHomeLow .labelRestroom.actionLabelLow { left: 1549px; }
+
+/* ── ♿ 청량리 · 홍대 — 롯데>홈_청량리,홍대(베리에프리모드) (Figma 9935:31277) ─────────────────────
+ * The page above the panel and the bottom row are the 잠실 ♿ frame's (.sceneHomeLow, set with
+ * this class). The panel (y2555, 810 tall) holds the two rows of four square buttons at 230 —
+ * lefts 272.4 + n × 464.67, rows at y2621 and y2995 — each with one 38 Regular line 260 under its
+ * top. The 영화 예고편 box is not in this frame. */
+.squareHomeLow .panelLow { top: 2555px; height: 810px; }
+.squareHomeLow .gridLow,
+.squareHomeLow .gridSquareRow2 { left: 272.4px; width: 1624px; height: 304px; }
+.squareHomeLow .gridLow { top: 2621.3px; }
+.squareHomeLow .gridSquareRow2 { top: 2995px; }
+.squareHomeLow .tile { width: 230px; height: 304px; }
+.squareHomeLow .tileArtSquare { width: 230px; height: 230px; border-radius: 65.78px; }
+.squareHomeLow .tileArtSquareSoft { border-radius: 46px; }
+.squareHomeLow .tileText,
+.squareHomeLow .tileTextLow { left: -100px; top: 260px; width: 430px; }
+.squareHomeLow .tileText .tileTitle { font-size: calc(38px * var(--fit, 1)); font-weight: 400; }
+.squareHomeLow .tileText .tileSub { display: none; }
+.squareHomeLow .tileText.tileTextFit { height: 84px; }

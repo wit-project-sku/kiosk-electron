@@ -224,8 +224,8 @@ export function LottePageFrame({
       {/* The Figma scroll bar for whatever this page scrolls (native bars are hidden below). */}
       <LotteScrollbar rootRef={rootRef} />
 
-      {/* 홈 · 뒤로 · ♿ · 음성 안내 — the home rail's four, on every page (LotteSideRail). */}
-      <LotteSideRail onHome={goHome} onBack={onBack ?? goHome} disabled={navDisabled} />
+      {/* Menu · 뒤로 · ♿ · 음성 안내 — the home rail's four, on every page (LotteSideRail). */}
+      <LotteSideRail controller={controller} onBack={onBack ?? goHome} disabled={navDisabled} />
 
       {drawBanner && (
         <div

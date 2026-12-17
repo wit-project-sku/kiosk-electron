@@ -329,7 +329,7 @@ function DetailPage({
           </div>
         </div>
       </div>
-      <LotteSideRail onHome={goHome} onBack={goHome} />
+      <LotteSideRail controller={controller} onBack={goHome} />
     </div>
   );
 }
@@ -491,7 +491,7 @@ function IntroPage({
           </div>
         </div>
       </div>
-      <LotteSideRail onHome={goHome} onBack={onBack} />
+      <LotteSideRail controller={controller} onBack={onBack} />
     </div>
   );
 }

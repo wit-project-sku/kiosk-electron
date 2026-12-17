@@ -9,7 +9,7 @@ import type { Shop } from '@shared/types/shop';
  *
  * ⚠ As of this writing every 인사동 row has them NULL (0 of 822 on kiosk 1),
  * while 제주 has 661 of 661 — VERIFIED against production, not inferred from the
- * type. The map is drawn either way: OpenStreetMap tiles are global, so it opens
+ * type. The map is drawn either way: the tiles (Google, or OSM) are global, so it opens
  * on this kiosk's own coordinates and pans and zooms like 제주's. Only the PINS
  * wait on the data, and they appear with no code change once it lands.
  */

@@ -19,6 +19,12 @@ interface HeightRow {
   samples: number;
   subjects: number;
   reason: string | null;
+  chest_girth_cm: number | null;
+  waist_girth_cm: number | null;
+  hip_girth_cm: number | null;
+  method: string | null;
+  floor_at_feet_cm: number | null;
+  arms_touching: string | null;
   created_at: string;
 }
 
@@ -39,6 +45,12 @@ function toDomain(row: HeightRow): HeightRecord {
     samples: row.samples,
     subjects: row.subjects,
     reason: row.reason,
+    chestGirthCm: row.chest_girth_cm,
+    waistGirthCm: row.waist_girth_cm,
+    hipGirthCm: row.hip_girth_cm,
+    method: row.method,
+    floorAtFeetCm: row.floor_at_feet_cm,
+    armsTouching: row.arms_touching,
   };
 }
 
@@ -61,10 +73,14 @@ export class HeightRepository extends BaseRepository {
         `INSERT INTO height_measurements
            (measurement_id, version, kiosk_id, measured_at, local_date, hour,
             height_cm, shoulder_width_cm, chest_width_cm, waist_width_cm, hip_width_cm,
-            confidence, samples, subjects, reason, created_at)
+            confidence, samples, subjects, reason,
+            chest_girth_cm, waist_girth_cm, hip_girth_cm, method, floor_at_feet_cm, arms_touching,
+            created_at)
          VALUES (@id, @version, @kioskId, @measuredAt, @localDate, @hour,
                  @heightCm, @shoulderWidthCm, @chestWidthCm, @waistWidthCm, @hipWidthCm,
-                 @confidence, @samples, @subjects, @reason, @createdAt)`,
+                 @confidence, @samples, @subjects, @reason,
+                 @chestGirthCm, @waistGirthCm, @hipGirthCm, @method, @floorAtFeetCm, @armsTouching,
+                 @createdAt)`,
       )
       .run({ ...record, createdAt: new Date().toISOString() });
   }
