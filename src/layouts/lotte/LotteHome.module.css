@@ -1366,6 +1366,9 @@
 .railImg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .railZone { position: absolute; left: 0; width: 85px; height: 85px; padding: 0; border: none; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .railHome { top: 0; }
+/* The art's 홈 disc is under the Menu disc now; only its 뒤로 half shows. */
+.railImgBack { clip-path: inset(120px 0 0 0); }
+.railMenu { position: absolute; left: 0; top: 0; }
 .railBack { top: 120px; }
 .railBtn { position: absolute; left: 50px; width: 85px; height: 85px; padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .railBtn img { display: block; width: 85px; height: 85px; pointer-events: none; }

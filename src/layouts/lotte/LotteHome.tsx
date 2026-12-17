@@ -34,8 +34,10 @@ import { LotteVoiceButton } from './LotteVoiceButton';
 import { LotteWeatherPanel } from './LotteWeatherPanel';
 import { guideIndexFor } from './lotteBuildingData';
 import { useLotteNav } from './lotteNav';
-import { useFloorGuideUi } from './lotteFloorGuideData';
 import { lt } from './lotteText';
+import { COPY, SHEET_KEYS, openLotteRestroom } from './lotteHomeCopy';
+import { LOTTE_MENU_RED, useLotteMenuItems } from './lotteMenu';
+import { NavMenu, NavMenuButton } from '@layouts/components/navMenu/NavMenu';
 import { parseNotice } from './lotteNotice';
 import { lotteSite } from './lotteSample';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
@@ -49,70 +51,13 @@ import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
 import { HomeCard } from '@layouts/components/HomeCard';
 
-type Copy = { ko: string; en: string; ja: string; zh: string };
+import type { Copy } from './lotteHomeCopy';
 
 const SEARCH_PLACEHOLDER: Copy = {
   ko: '롯데에 대해 검색해보세요!',
   en: 'Search about LOTTE!',
   ja: 'ロッテについて検索してみてください！',
   zh: '搜索关于乐天的信息！',
-};
-
-const COPY: Record<string, { title: Copy; sub: Copy }> = {
-  ai_search: {
-    title: { ko: "'롯데' 뭐하지", en: 'LOTTE To Do', ja: 'ロッテで何する', zh: '在乐天做什么' },
-    sub: { ko: '영화 전후 코스', en: 'Before & after the movie', ja: '映画の前後コース', zh: '观影前后路线' },
-  },
-  market: {
-    title: { ko: '위드마켓', en: 'With Market', ja: 'ウィズマーケット', zh: 'With Market' },
-    sub: { ko: '굿즈 만들기', en: 'Make goods', ja: 'グッズ作り', zh: '制作周边' },
-  },
-  events: {
-    title: { ko: '롯데 이벤트', en: 'LOTTE Events', ja: 'ロッテイベント', zh: '乐天活动' },
-    sub: { ko: '롯데 행사', en: 'Events & offers', ja: '催事・特典', zh: '活动与优惠' },
-  },
-  eat: {
-    title: { ko: "'롯데' 뭐먹지", en: 'LOTTE To Eat', ja: 'ロッテで何食べる', zh: '在乐天吃什么' },
-    sub: { ko: '맛집 추천', en: 'Restaurants', ja: 'グルメ', zh: '美食推荐' },
-  },
-  shop: {
-    title: { ko: "'롯데' 뭐사지", en: 'LOTTE To Buy', ja: 'ロッテで何買う', zh: '在乐天买什么' },
-    sub: { ko: '쇼핑 추천', en: 'Shopping', ja: 'ショッピング', zh: '购物推荐' },
-  },
-  cinema: {
-    title: { ko: '롯데시네마', en: 'LOTTE Cinema', ja: 'ロッテシネマ', zh: '乐天影城' },
-    sub: { ko: '상영 시간표', en: 'Showtimes', ja: '上映時間', zh: '放映时间' },
-  },
-  about: {
-    title: { ko: '여기는 롯데', en: 'This is LOTTE', ja: 'ここはロッテ', zh: '这里是乐天' },
-    sub: { ko: '시설 소개', en: 'About this place', ja: '施設紹介', zh: '设施介绍' },
-  },
-  hello: {
-    title: { ko: '안녕 롯데', en: 'Hello LOTTE', ja: 'こんにちはロッテ', zh: '你好乐天' },
-    sub: { ko: '캐릭터 소개', en: 'Meet the character', ja: 'キャラクター紹介', zh: '角色介绍' },
-  },
-  movie_share: {
-    title: { ko: '영화 나눔', en: 'Movie Sharing', ja: '映画シェア', zh: '电影分享' },
-    sub: { ko: '5편 보면 1편 나눔', en: 'Watch 5, share 1', ja: '5本観たら1本シェア', zh: '看5部分享1部' },
-  },
-  stories: {
-    title: { ko: '오늘의 사연', en: "Today's Stories", ja: '今日のストーリー', zh: '今日故事' },
-    sub: { ko: '사연 보기', en: 'View stories', ja: 'ストーリーを見る', zh: '查看故事' },
-  },
-};
-
-/** Localization_Lotte rows for each home entry: [title, subtitle]. COPY is the authored fallback. */
-const SHEET_KEYS: Record<string, readonly [string, string]> = {
-  ai_search: ['MainButton_AI', 'MainButton_AI_Subtext'],
-  market: ['MainButton_Goods', 'MainButton_Goods_Subtext'],
-  events: ['MainButton_Event', 'MainButton_Event_Subtext'],
-  eat: ['MainButton_ToEat', 'MainButton_ToEat_Subtext'],
-  shop: ['MainButton_ToBuy', 'MainButton_ToBuy_SubText'],
-  cinema: ['MainButton_Cinema', 'MainButton_Cinema_Subtext'],
-  about: ['MainButton_Here', 'MainButton_Here_Subtext'],
-  hello: ['MainButton_Greeting', 'MainButton_Greeting_Subtext'],
-  movie_share: ['MainButton_FilmShare', 'MainButton_FilmShare_Subtext'],
-  stories: ['MainButton_Story', 'MainButton_Story_Subtext'],
 };
 
 /** 건물 단추 rows, in site.buildings order. A one-building site's button is `Building_Btn@W013`. */
@@ -219,6 +164,8 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   const setStoreQuery = useSearchStore((s) => s.setQuery);
   const playWeatherVideo = useWeatherVideo();
   const site = lotteSite(controller.kioskId);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuItems = useLotteMenuItems(controller);
   const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const openBuilding = useLotteNav((s) => s.openBuilding);
@@ -596,14 +543,10 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
 
       <div className={styles.rail}>
         {lotteIconUrl('nav-left') && (
-          <img src={lotteIconUrl('nav-left')} alt="" className={styles.railImg} draggable={false} />
+          <img src={lotteIconUrl('nav-left')} alt="" className={`${styles.railImg} ${styles.railImgBack}`} draggable={false} />
         )}
-        <button
-          type="button"
-          className={`${styles.railZone} ${styles.railHome}`}
-          onClick={() => go('home', '홈')}
-          aria-label="홈"
-        />
+        {/* "Menu" opens the shared 네비게이션 메뉴 (LotteSideRail does the same on every page). */}
+        <NavMenuButton className={styles.railMenu} onClick={() => setMenuOpen(true)} />
         <button
           type="button"
           className={`${styles.railZone} ${styles.railBack}`}
@@ -658,17 +601,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
       <button
         type="button"
         className={low(styles.restroom, styles.restroomLow)}
-        onClick={() => {
-          // 화장실 is the 층별안내 on the kiosk's own building with 화장실 marked (LotteRestroomGuide),
-          // or 롯데 시설안내 — its 화장실 chip first — where the site has no plans (site.restroomList).
-          if (site.restroomList) {
-            useLotteNav.getState().enterList(null, '화장실');
-            go('help', '화장실');
-            return;
-          }
-          useFloorGuideUi.getState().open(null, 'RESTROOM');
-          go('restroom', '화장실');
-        }}
+        onClick={() => openLotteRestroom(controller)}
         aria-label="화장실"
       >
         <img
@@ -681,6 +614,8 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
       <span className={`${styles.actionLabel} ${styles.labelRestroom} ${lowReach ? styles.actionLabelLow : ''}`}>
         {lt('MainButton_WC', lang, RESTROOM_LABEL)}
       </span>
+
+      <NavMenu open={menuOpen} onClose={() => setMenuOpen(false)} items={menuItems} color={LOTTE_MENU_RED} />
 
       {weatherOpen && <LotteWeatherPanel lang={lang} onClose={() => setWeatherOpen(false)} />}
 
