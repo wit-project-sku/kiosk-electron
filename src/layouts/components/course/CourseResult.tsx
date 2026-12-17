@@ -384,7 +384,7 @@ export function CourseResult({ controller, site }: Props): JSX.Element {
         </div>
       )}
 
-      <div className={styles.panel}>
+      <div className={`${styles.panel} ${thumb ? styles.panelFull : ''}`}>
         <div className={styles.tabs} role="tablist">
           {tabIds.map((id) => (
             <button

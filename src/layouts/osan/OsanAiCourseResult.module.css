@@ -133,15 +133,16 @@
 .panel {
   position: absolute;
   left: 170px;
-  top: calc(1130px + var(--header-push, 0px));
+  --panel-top: calc(1130px + var(--header-push, 0px));
+  top: var(--panel-top);
   width: 1820px;
-  /* Runs to the foot of the artboard. In ♿ OsanKiosk moves this page down
-     146 (--osan-mode-push), so the bottom pulls up by the same amount and the
-     list ends at the frame's 3837, not off-screen (7878:45256). */
-  bottom: var(--osan-mode-push, 0px);
+  /* As tall as the route, down to the foot of the artboard at most; a longer one scrolls inside.
+     In ♿ OsanKiosk moves this page down 146 (--osan-mode-push), so the limit gives up the same
+     amount and the list ends at the frame's 3837, not off-screen (7878:45256). */
+  max-height: calc(100% - var(--panel-top) - var(--osan-mode-push, 0px));
   display: flex;
   flex-direction: column;
-  border-radius: 40px 40px 0 0;
+  border-radius: 40px;
   background: #ffffff;
   overflow: hidden;
 }
@@ -149,7 +150,12 @@
 /* A 추천코스 draws no category row, so the panel takes its place (959): the
    same distance under the summary bar the chips would have kept. */
 .panelNoCats {
-  top: calc(959px + var(--header-push, 0px));
+  --panel-top: calc(959px + var(--header-push, 0px));
+}
+
+/* The route runs past the foot: the panel meets the screen edge, so no corners there. */
+.panelFull {
+  border-radius: 40px 40px 0 0;
 }
 
 /* 7764:9875 / 7764:9876 — the course tabs, 134 tall. The strip is main 02
@@ -224,7 +230,7 @@
 .inner {
   position: relative;
   width: 1820px;
-  padding: 42px 0 120px;
+  padding: 42px 0 60px;
   box-sizing: border-box;
 }
 

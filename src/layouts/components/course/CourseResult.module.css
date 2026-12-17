@@ -132,14 +132,19 @@
   left: 170px;
   top: calc(1130px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
   width: 1820px;
-  /* Runs to the foot of the artboard from wherever the top lands, so the ♿
-     mode-bar shift cannot carry the end of the list off the screen. */
-  bottom: 0;
+  /* As tall as the route, down to the foot of the page at most; a longer one scrolls inside.
+     Percent, so the ♿ shift cannot carry the end of the list off the screen. */
+  max-height: calc(100% - 1130px - var(--header-push, 0px) - var(--insa-header-shift, 0px));
   display: flex;
   flex-direction: column;
-  border-radius: 40px 40px 0 0;
+  border-radius: 40px;
   background: #ffffff;
   overflow: hidden;
+}
+
+/* The route runs past the foot: the panel meets the screen edge, so no corners there. */
+.panelFull {
+  border-radius: 40px 40px 0 0;
 }
 
 /* 7764:9875 / 7764:9876 — the course tabs, 134 tall. The strip is main 02
@@ -214,7 +219,7 @@
 .inner {
   position: relative;
   width: 1820px;
-  padding: 42px 0 120px;
+  padding: 42px 0 60px;
   box-sizing: border-box;
 }
 

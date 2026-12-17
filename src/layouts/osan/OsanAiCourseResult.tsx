@@ -528,7 +528,9 @@ export function OsanAiCourseResult({ controller }: Props): JSX.Element {
         </div>
       )}
 
-      <div className={showCats ? styles.panel : `${styles.panel} ${styles.panelNoCats}`}>
+      <div
+        className={`${styles.panel} ${showCats ? '' : styles.panelNoCats} ${thumb ? styles.panelFull : ''}`}
+      >
         <div className={styles.tabs} role="tablist">
           {tabIds.map((id) => (
             <button
