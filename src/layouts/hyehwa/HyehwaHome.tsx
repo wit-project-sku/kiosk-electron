@@ -18,7 +18,12 @@ import { useFitText } from '@layouts/components/fitText';
 import { langCode } from '@layouts/components/langCode';
 import { SideRail } from '@layouts/components/SideRail';
 import { formatDateTime } from '@layouts/components/kioskDate';
-import { HYEHWA_LISTS, HYEHWA_SIGHTS, hyehwaShopDetail, type HyehwaListId } from './hyehwaShops';
+import {
+  HYEHWA_LISTS,
+  HYEHWA_SIGHTS,
+  hyehwaShopDetail,
+  type HyehwaListId,
+} from './hyehwaShops';
 import styles from './HyehwaHome.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
@@ -42,7 +47,9 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
  * The twelve grid tiles. `opens` is the tile's screen; `art` is the common picture of the four
  * tiles that every site draws the same. The others are blank until the 혜화 icons are drawn.
  */
-const GRID_TILES: ReadonlyArray<HomeItem & { opens?: HyehwaListId | 'about'; art?: string }> = [
+const GRID_TILES: ReadonlyArray<
+  HomeItem & { opens?: HyehwaListId | 'about'; art?: string }
+> = [
   { ...item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'), opens: 'eat' },
   // The sheets spell this one row with a capital T.
   {
@@ -54,13 +61,19 @@ const GRID_TILES: ReadonlyArray<HomeItem & { opens?: HyehwaListId | 'about'; art
   { ...item('MainButton_Theater', '극장안내', '혜화 공연장 모음'), opens: 'theater' },
   { ...item('MainButton_Here', '여기는 혜화', '관광지 추천'), opens: 'about' },
   item('MainButton_Greeting', "안녕 '혜화'", "'혜화' 소개"),
-  item('MainButton_ToHelp', "도와줘 '혜화'", '편의시설 안내'),
+  { ...item('MainButton_ToHelp', "도와줘 '혜화'", '편의시설 안내'), opens: 'help' },
   // 혜화 극장 until 2026-12-17.
   { ...item('MainButton_ToGallery', '혜화 미술관', '전시관·미술관 안내'), opens: 'museum' },
-  { ...item('MainButton_Exchange', '환율', '환율 계산기'), art: 'common-exchange' },
+  {
+    ...item('MainButton_Exchange', '환율', '환율 계산기'),
+    art: 'common-exchange',
+  },
   { ...item('MainButton_Map', '혜화 지도', '혜화 안내'), art: 'common-map' },
   { ...item('MainButton_Transport', '교통안내', '대중교통'), art: 'common-transport' },
-  { ...item('MainButton_TaxFree', 'TAX-FREE', '면세 혜택'), art: 'common-taxfree' },
+  {
+    ...item('MainButton_TaxFree', 'TAX-FREE', '면세 혜택'),
+    art: 'common-taxfree',
+  },
 ];
 
 /** The three quick cards — the same art 인사동's home uses. */
@@ -116,8 +129,8 @@ function Art({
  * 혜화 (W015) home, laid out as 오색시장's (OsanHome): the 공지 card holds the notice, the weather
  * and the 오늘의 상점 board, in 오색시장's style with the 혜화 green as accent (2026-12-17).
  *
- * Live: the side rail (홈 · 뒤로 · ♿), the language button, 오늘의 상점, the tiles and cards with `opens`
- * and FillMe. The rest are not buttons yet: the screens behind them do not exist. Give an item its handler when its screen is built.
+ * Live: the side rail (홈 · 뒤로 · ♿), the language button, 오늘의 상점, the tiles and cards with `opens`,
+ * FillMe and 화장실. The rest are not buttons yet: the screens behind them do not exist. Give an item its handler when its screen is built.
  */
 export function HyehwaHome({ controller }: { controller: KioskController }): JSX.Element {
   const { kioskId, navigate } = controller;
@@ -129,6 +142,8 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
 
   const text = (key: string, ko: string): string => sheetText(key, lang, { ko });
   const fillmeLabel = text('MainButton_SmartHealthCare', '스마트 헬스케어');
+
+  const restroomLabel = text('MainButton_WC', '화장실');
 
   const openShop = (shop: Shop): void => {
     const detail = hyehwaShopDetail(shop, lang, 'home');
@@ -274,13 +289,16 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       <div className={`${styles.navItem} ${styles.navCamera}`}>
         <Art src={hyehwaIconUrl('nav-camera')} />
       </div>
-      <div className={`${styles.navItem} ${styles.navRestroom}`}>
+      <button
+        type="button"
+        className={`${styles.navItem} ${styles.navRestroom}`}
+        onClick={() => navigate('restroom', '화장실')}
+        aria-label={restroomLabel}
+      >
         <Art src={restroomIcon} />
-      </div>
+      </button>
       <div className={`${styles.navLabel} ${styles.navLabelFillme}`}>{fillmeLabel}</div>
-      <div className={`${styles.navLabel} ${styles.navLabelRestroom}`}>
-        {text('MainButton_WC', '화장실')}
-      </div>
+      <div className={`${styles.navLabel} ${styles.navLabelRestroom}`}>{restroomLabel}</div>
 
       {/* As on 오색시장, only ♿ has room for the banner: under the mode bar. */}
       {lowReach && banner && (

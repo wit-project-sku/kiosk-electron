@@ -12,11 +12,11 @@ interface HyehwaListScreenProps {
   controller: KioskController;
 }
 
-/** 뭐먹지 / 뭐사지 / 숙박안내 / 극장안내 / 혜화 미술관 — 인사동's list in the 혜화 frame. */
+/** 뭐먹지 / 뭐사지 / 숙박안내 / 극장안내 / 혜화 미술관 / 도와줘 · 화장실 — 인사동's list in the 혜화 frame. */
 export function HyehwaListScreen({ screen, controller }: HyehwaListScreenProps): JSX.Element {
   const lang = useLang();
   const setDetail = useDetailStore((s) => s.setItem);
-  const { baseCategory, category, firstTab, title, initials } = HYEHWA_LISTS[screen];
+  const { baseCategory, category, firstTab, openTab, title, initials } = HYEHWA_LISTS[screen];
 
   const openDetail = (shop: Shop): void => {
     setDetail(hyehwaShopDetail(shop, lang, screen));
@@ -35,6 +35,7 @@ export function HyehwaListScreen({ screen, controller }: HyehwaListScreenProps):
         baseCategory={baseCategory}
         category={category}
         firstTab={firstTab}
+        openTab={openTab}
         initials={initials}
         noImage={NO_IMAGE}
         onOpen={openDetail}

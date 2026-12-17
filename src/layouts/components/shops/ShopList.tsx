@@ -28,6 +28,8 @@ interface ShopListProps {
   category?: string;
   /** The tab to put first, ahead of the server's order (Korean, without its number). */
   firstTab?: string;
+  /** The tab open on entry, in its place (Korean, without its number). Default: the first. */
+  openTab?: string;
   /** Draw the 초성 row (Korean only in any case). */
   initials?: boolean;
   /** Stands in for a missing photo. */
@@ -65,6 +67,7 @@ export function ShopList({
   baseCategory,
   category,
   firstTab,
+  openTab,
   initials = true,
   noImage,
   onOpen,
@@ -111,7 +114,8 @@ export function ShopList({
       .sort((a, b) => rank(a.kr) - rank(b.kr));
   }, [baseShops, lang, firstTab]);
 
-  const activeKr = selected || tabs[0]?.kr || '';
+  const entryTab = tabs.find((tab) => stripPrefix(tab.kr) === openTab) ?? tabs[0];
+  const activeKr = selected || entryTab?.kr || '';
 
   useEffect(() => {
     if (activeKr) void window.api.kiosk.setScreen(`${screen}_category`);

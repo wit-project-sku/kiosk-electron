@@ -242,3 +242,43 @@ test('W015 숙박안내, 극장안내, 혜화 미술관 and 여기는 혜화 eac
     await kiosk.close();
   }
 });
+
+test('W015 도와줘 and the 화장실 button open one page, each on its own tab', async () => {
+  const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
+  const { main } = kiosk;
+  const shot = (name: string) =>
+    main.screenshot({ path: test.info().outputPath(`hyehwa-${name}.png`) });
+  const back = () => main.getByRole('button', { name: '뒤로', exact: true }).first().click();
+  const heading = main.getByRole('heading', { name: "도와줘 '혜화'", exact: true });
+  const tabs = main.getByRole('button', { name: /^(편의점|병원|약국|은행|화장실)$/ });
+  try {
+    await main.getByRole('button', { name: /^도와줘/ }).click();
+    await expect(heading).toBeVisible();
+    await expect(tabs).toHaveText(['편의점', '병원', '약국', '은행', '화장실']);
+    await expect(main.getByText('GS25 명륜아남점')).toBeVisible();
+    await main.getByRole('button', { name: '약국', exact: true }).click();
+    await expect(main.getByText('인정온누리약국', { exact: true })).toBeVisible();
+    await shot('help');
+    await main.getByText('인정온누리약국', { exact: true }).click();
+    await expect(heading).toBeVisible();
+    await expect(tabs).toHaveCount(0);
+    await back();
+    await expect(heading).toBeVisible();
+    await back();
+
+    await main.getByRole('button', { name: '화장실', exact: true }).click();
+    await expect(heading).toBeVisible();
+    await expect(main.getByText(/개방화장실/).first()).toBeVisible();
+    await expect(main.getByText('GS25 명륜아남점')).toHaveCount(0);
+    await shot('restroom');
+    await main
+      .getByText(/개방화장실/)
+      .first()
+      .click();
+    await expect(tabs).toHaveCount(0);
+    await back();
+    await expect(main.getByText(/개방화장실/).first()).toBeVisible();
+  } finally {
+    await kiosk.close();
+  }
+});
