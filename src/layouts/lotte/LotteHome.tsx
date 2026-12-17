@@ -26,8 +26,7 @@ import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
-import { HangulComposer } from '@layouts/components/keyboard/hangul';
-import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
 import { LotteCinemaBoard } from './LotteCinemaBoard';
 import { LotteVoiceButton } from './LotteVoiceButton';
 import { LotteWeatherPanel } from './LotteWeatherPanel';
@@ -41,7 +40,6 @@ import { lotteSite } from './lotteSample';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import { langCode } from '@layouts/components/langCode';
-import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { modeBarVars } from './lowReach';
 import styles from './LotteHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
@@ -217,20 +215,10 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   }, []);
   const clock = useMemo(() => formatDateTime(now), [now]);
 
-  const composer = useRef(new HangulComposer());
-  const [query, setQuery] = useState('');
-  const [searching, setSearching] = useState(false);
-  const applyKey = (action: KeyAction): void => {
-    const c = composer.current;
-    if (action.type !== 'enter') {
-      typeKey(c, action);
-      setQuery(c.value);
-      return;
-    }
-    setStoreQuery(c.value.trim());
-    setSearching(false);
+  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping('', (entered) => {
+    setStoreQuery(entered);
     controller.navigate('search', '검색');
-  };
+  });
 
   const go = (screen: KioskScreenId, label: string): void => controller.navigate(screen, label);
   const wide = lang !== 'ko';
@@ -273,7 +261,6 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
       />
     );
   };
-
 
   return (
     /* --lotte-mode-bar sizes the ♿ bar and places the promo flush under it (lowReach.ts). */
@@ -345,12 +332,12 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
             />
           )}
         </button>
-        <div className={low(styles.searchField, styles.searchFieldLow)} onClick={() => setSearching(true)} role="button">
+        <div className={low(styles.searchField, styles.searchFieldLow)} onClick={openKeyboard} role="button">
           <span
             className={`${styles.searchText} ${query ? styles.searchValue : styles.searchPlaceholder}`}
           >
             {query || lt('Main_Search', lang, SEARCH_PLACEHOLDER)}
-            {searching && <span className={styles.searchCaret} />}
+            {typing && <span className={styles.searchCaret} />}
           </span>
           {lotteIconUrl('ico-search') && (
             <img
@@ -358,7 +345,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
               alt=""
               className={styles.searchIcon}
               draggable={false}
-              {...searchIconProps(query, applyKey, () => setSearching(true))}
+              {...searchIconProps(query, applyKey, openKeyboard)}
             />
           )}
         </div>
@@ -682,9 +669,9 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
       {weatherOpen && <LotteWeatherPanel lang={lang} onClose={() => setWeatherOpen(false)} />}
 
       <FloatingKeyboard
-        open={searching}
+        open={typing}
         onKey={applyKey}
-        onClose={() => setSearching(false)}
+        onClose={closeKeyboard}
         lang={lang}
         top={frameLow ? SEARCH_ROW_BOTTOM_SCENE_LOW : lowReach ? SEARCH_ROW_BOTTOM_LOW : tileHome ? SEARCH_ROW_BOTTOM_TILES : SEARCH_ROW_BOTTOM}
       />

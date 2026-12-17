@@ -4,7 +4,7 @@ import { getKioskTitle } from '@shared/config/kioskLocations';
 import { SearchIcon } from '@layouts/components/SearchIcon';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
-import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
+import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { commonIconUrl } from '@renderer/assets/icons/common';
 import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
@@ -12,9 +12,7 @@ import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { screenTitle, useLang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
-import { trackEvent } from '@renderer/lib/analytics';
 import { useDetailStore } from '@renderer/store/detailStore';
-import { useSearchStore } from '@renderer/store/searchStore';
 import type { Shop } from '@shared/types/shop';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
@@ -157,19 +155,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
 
   const restroomLabel = text('MainButton_WC', '화장실');
 
-  const setSearchQuery = useSearchStore((s) => s.setQuery);
-  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping(
-    '',
-    (entered) => {
-      if (!entered) return;
-      trackEvent({
-        name: 'button_clicked',
-        payload: { screen: 'search_submit', query: entered, kioskId },
-      });
-      setSearchQuery(entered);
-      navigate('search', '검색');
-    },
-  );
+  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useHomeSearch(controller);
 
   const openShop = (shop: Shop): void => {
     const detail = hyehwaShopDetail(shop, lang, 'home');

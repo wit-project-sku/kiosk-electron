@@ -21,9 +21,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { trackEvent } from '@renderer/lib/analytics';
 import { useLanguageStore } from '@renderer/store/languageStore';
-import { useSearchStore } from '@renderer/store/searchStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useWeatherVideo } from '@renderer/hooks/useWeatherVideo';
 import { commonIconUrl } from '@renderer/assets/icons/common';
@@ -37,11 +35,9 @@ import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
-import { HangulComposer } from '@layouts/components/keyboard/hangul';
-import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import { langCode } from '@layouts/components/langCode';
-import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanBanner } from './OsanBanner';
 import { OsanShopBoard } from './OsanShopBoard';
@@ -267,7 +263,6 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
   const { navigate, startPhoto, kioskId } = controller;
   const playWeatherVideo = useWeatherVideo();
   const lang = useLanguageStore((s) => s.currentLanguage);
-  const setSearchQuery = useSearchStore((s) => s.setQuery);
   const low = useAccessibilityStore((s) => s.lowReach);
 
   const [now, setNow] = useState(() => new Date());
@@ -278,29 +273,8 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
   const clock = useMemo(() => formatDateTime(now), [now]);
 
   // Inline search keyboard — the field never navigates on tap, only on Enter.
-  const composer = useRef(new HangulComposer());
-  const [query, setQuery] = useState('');
-  const [searching, setSearching] = useState(false);
 
-  const submitSearch = (): void => {
-    const q = composer.current.value.trim();
-    setSearching(false);
-    if (q) {
-      trackEvent({ name: 'button_clicked', payload: { screen: 'search_submit', query: q, kioskId } });
-      setSearchQuery(q);
-      navigate('search', '검색');
-    }
-  };
-
-  const applyKey = (action: KeyAction): void => {
-    const c = composer.current;
-    if (action.type !== 'enter') {
-      typeKey(c, action);
-      setQuery(c.value);
-      return;
-    }
-    submitSearch();
-  };
+  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useHomeSearch(controller);
 
   /**
    * 기부 is in the frame on every 오산 kiosk, but the flow only exists where the
@@ -395,12 +369,12 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
           )}
         </button>
 
-        <div className={styles.searchField} onClick={() => setSearching(true)} role="button">
+        <div className={styles.searchField} onClick={openKeyboard} role="button">
           <span className={`${styles.searchText} ${query ? styles.searchValue : styles.searchPlaceholder}`}>
             {query || pick(SEARCH_PLACEHOLDER, lang)}
-            {searching && <span className={styles.searchCaret} />}
+            {typing && <span className={styles.searchCaret} />}
           </span>
-          <span className={styles.searchIcon} {...searchIconProps(query, applyKey, () => setSearching(true))}>
+          <span className={styles.searchIcon} {...searchIconProps(query, applyKey, openKeyboard)}>
             <SearchIcon className={styles.searchIconSvg} />
           </span>
         </div>
@@ -495,9 +469,9 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
       <span className={`${styles.actionLabel} ${styles.labelRestroom}`}>{t('MainButton_WC', lang)}</span>
 
       <FloatingKeyboard
-        open={searching}
+        open={typing}
         onKey={applyKey}
-        onClose={() => setSearching(false)}
+        onClose={closeKeyboard}
         lang={lang}
         /* ♿ 오산>검색-01 7894:58134 draws the keyboard at 2133, 1 over the row. */
         top={low ? 2133 : SEARCH_ROW_TOP + SEARCH_ROW_HEIGHT}

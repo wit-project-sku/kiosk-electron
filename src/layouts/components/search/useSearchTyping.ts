@@ -3,7 +3,7 @@ import { HangulComposer } from '../keyboard/hangul';
 import { typeKey } from '../keyboard/typeKey';
 import type { KeyAction } from '../keyboard/VirtualKeyboard';
 
-interface SearchTyping {
+export interface SearchTyping {
   /** What the field shows, as it is being typed. */
   query: string;
   /** The on-screen keyboard is up. */

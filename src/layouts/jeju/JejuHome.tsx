@@ -45,14 +45,12 @@ import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
-import { HangulComposer } from '@layouts/components/keyboard/hangul';
-import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
 import styles from './JejuHome.module.css';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import { langCode } from '@layouts/components/langCode';
-import { typeKey } from '@layouts/components/keyboard/typeKey';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { HomeCard } from '@layouts/components/HomeCard';
@@ -758,21 +756,11 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
   const clock = useMemo(() => formatDateTime(now), [now]);
 
   // Inline search keyboard — the field never navigates on tap, only on Enter.
-  const composer = useRef(new HangulComposer());
-  const [query, setQuery] = useState('');
-  const [searching, setSearching] = useState(false);
 
-  function applyKey(action: KeyAction): void {
-    const c = composer.current;
-    if (action.type !== 'enter') {
-      typeKey(c, action);
-      setQuery(c.value);
-      return;
-    }
-    setStoreQuery(c.value.trim());
-    setSearching(false);
+  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping('', (entered) => {
+    setStoreQuery(entered);
     controller.navigate('search', '검색');
-  }
+  });
 
   /** Always navigate through the controller — that is what resolves the DB
    *  button id and fires the click/menu-touch analytics. Never trackEvent here. */
@@ -996,10 +984,10 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
           )}
         </button>
 
-        <div className={low(styles.searchField, styles.searchFieldLow)} onClick={() => setSearching(true)} role="button">
+        <div className={low(styles.searchField, styles.searchFieldLow)} onClick={openKeyboard} role="button">
           <span className={`${styles.searchText} ${query ? styles.searchValue : styles.searchPlaceholder}`}>
             {query || homeText('Main_Search', lang)}
-            {searching && <span className={styles.searchCaret} />}
+            {typing && <span className={styles.searchCaret} />}
           </span>
           {jejuIconUrl('ico-search') && (
             <img
@@ -1007,7 +995,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
               alt=""
               className={styles.searchIcon}
               draggable={false}
-              {...searchIconProps(query, applyKey, () => setSearching(true))}
+              {...searchIconProps(query, applyKey, openKeyboard)}
             />
           )}
         </div>
@@ -1228,9 +1216,9 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
           low-reach) so the tray opens flush UNDER it; the shared default of 900
           is Insadong's position and would put it above Jeju's search bar. */}
       <FloatingKeyboard
-        open={searching}
+        open={typing}
         onKey={applyKey}
-        onClose={() => setSearching(false)}
+        onClose={closeKeyboard}
         lang={lang}
         top={(lowReach ? SEARCH_ROW_TOP_LOW : SEARCH_ROW_TOP) + SEARCH_ROW_HEIGHT}
       />

@@ -37,7 +37,7 @@
 | `PillExchange` | 환율 | ● | – | – | ● | – | ● |
 | `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
 | `EventsPage` | 이벤트 | ○ | ● | ● | ○ | – | – |
-| `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | – |
+| `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | ● |
 | `voice/` | 음성 안내 | – | – | – | ● | ● | – |
 | `fillme/` | AI 손톱 건강 분석 | – | – | – | ● | ● | ● |
 | `photo/` | AR 한복 촬영 | ● | ● | ● | ● | ● | – |
@@ -179,6 +179,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - `ShopSearch`(`components/search`): 문구 · 아이콘 · 상세 링크는 `SearchSite`로 넘긴다. 예: `jeju/jejuSearch.ts`, `lotte/lotteSearch.ts`
 - `ListSearch`(`components/search`): 인사동 · 오색 · 화성 · 혜화의 검색. 본문만 그리고, 헤더와 배경은 지점 화면이 그린다. 지점마다 다른 값은 `--search-*` 변수로 준다.
 - `useSearchTyping`: 검색창의 글자와 화면 키보드를 함께 다룬다. 새 검색창을 만들 때 쓴다.
+- `useHomeSearch`: 홈 검색창. Enter를 누르면 통계를 남기고 검색 화면으로 넘어간다. 인사동 · 오색 · 화성 · 혜화가 쓴다.
 - 인사동 · 오색 · 화성의 웹 화면은 배치가 달라 따로 있다.
 
 ### `course/` — 뭐하지 (AI 코스 추천)
@@ -243,19 +244,15 @@ commonIconUrl('common-exchange')
 | `typeKey` | 누른 키 하나를 입력값에 반영 |
 | `searchIconProps` | 키보드가 열려 있어도 돋보기를 누를 수 있게 함 (`searchIcon.ts`) |
 
-Enter를 눌렀을 때의 동작은 화면마다 다르므로 각 화면에서 정한다.
+새 검색창은 `useSearchTyping`을 쓴다 (`components/search`). 글자 입력과 키보드 여닫기를 맡고, Enter를 눌렀을 때의 동작만 화면에서 정한다.
 
 ```tsx
-const applyKey = (action: KeyAction): void => {
-  const c = composer.current;
-  if (action.type !== 'enter') {
-    typeKey(c, action);
-    setQuery(c.value);
-    return;
-  }
+const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping('', (text) => {
   // 이 화면에서 Enter가 할 일
-};
+});
 ```
+
+- 제주 렌트카 · 항공편과 롯데 층별 안내는 아직 `HangulComposer`와 `typeKey`를 직접 쓴다.
 
 ## 5. 음성 안내 (`components/voice`)
 
