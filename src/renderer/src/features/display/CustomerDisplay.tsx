@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS } from '@shared/constants';
 import { assetUrl, generatedUrl } from '@renderer/lib/media';
 import { useKioskCamera } from '@renderer/hooks/useKioskCamera';
 import { useHandGesture } from '@renderer/hooks/useHandGesture';
+import { useStandPosition } from '@renderer/hooks/useStandPosition';
 import { usePhotoWorkflow } from '@renderer/hooks/usePhotoWorkflow';
 import { usePhotoStore } from '@renderer/store/photoStore';
 import { trackEvent } from '@renderer/lib/analytics';
@@ -336,6 +337,15 @@ export function CustomerDisplay(): JSX.Element {
     enabled: gated && cameraEnabled,
   });
 
+  // 제주 only: where is the visitor standing relative to the footprint arc?
+  // Drives the green/red corner brackets on the guide. Null (no brackets) until
+  // the pose model answers, and for good if it never does.
+  const standCheck = useStandPosition({
+    video: videoRef,
+    enabled: cameraEnabled && gestureScreen,
+    rotation: cameraRotation,
+  });
+
   // Only the open palm starts the count, and only while the gate is still
   // waiting. A palm that stays up after the count is running matches nothing,
   // so a held pose does not fire an IPC call on every stable frame.
@@ -431,6 +441,7 @@ export function CustomerDisplay(): JSX.Element {
           rotation={cameraRotation}
           gestureGate={gestureGate}
           detectionUnavailable={gestureStatus === 'unavailable'}
+          standCheck={standCheck}
           onHandClick={() => {
             // Same rule as the palm: only a gate still waiting starts the count,
             // so a click mid-count or while held never restarts it at 10.

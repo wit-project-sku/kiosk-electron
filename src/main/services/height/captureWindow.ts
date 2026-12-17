@@ -66,7 +66,20 @@ export function toMeasurement(event: Record<string, unknown>): HeightMeasurement
     subjects: finiteOr(event['subjects'], 0),
     reason: typeof event['reason'] === 'string' ? event['reason'] : null,
     version: finiteOrNull(event['version']),
+    chestGirthCm: finiteOrNull(event['chestGirthCm']),
+    waistGirthCm: finiteOrNull(event['waistGirthCm']),
+    hipGirthCm: finiteOrNull(event['hipGirthCm']),
+    method: typeof event['method'] === 'string' ? event['method'] : null,
+    floorAtFeetCm: finiteOrNull(event['floorAtFeetCm']),
+    armsTouching: fieldList(event['armsTouching']),
   };
+}
+
+/** `["chestWidthCm", …]` → `"chestWidthCm,…"`; anything else, or an empty list, → null. */
+function fieldList(value: unknown): string | null {
+  if (!Array.isArray(value)) return null;
+  const names = value.filter((v): v is string => typeof v === 'string' && v.length > 0);
+  return names.length > 0 ? names.join(',') : null;
 }
 
 export function finiteOrNull(value: unknown): number | null {

@@ -25,6 +25,7 @@
 import type { RefObject } from 'react';
 import { PHOTO_COUNTDOWN_SECONDS } from '@shared/constants/photoOptions';
 import type { PhotoGestureGate } from '@shared/types/photo';
+import type { StandCheck } from '@renderer/lib/standPosition';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { pick } from '@renderer/lib/i18n';
 import type { Lang } from '@renderer/lib/i18n';
@@ -48,6 +49,11 @@ interface Props {
    * landmarker cannot read). The countdown will start by itself.
    */
   detectionUnavailable: boolean;
+  /**
+   * Where the visitor stands relative to the footprint arc (useStandPosition).
+   * Null = the pose model has not answered (or cannot) — no brackets are drawn.
+   */
+  standCheck: StandCheck | null;
   /** A click on the 손 icon — start the countdown, as an open palm would. */
   onHandClick: () => void;
 }
@@ -75,6 +81,81 @@ const AUTO_START = {
   id: 'Pemotretan akan dimulai otomatis sebentar lagi.',
 };
 
+/** One line per problem, naming the single next move. Arrows match the mirror. */
+const STAND_HINT: Record<Exclude<StandCheck, 'ok'>, Partial<Record<Lang, string>>> = {
+  none: {
+    ko: '발자국 위에 서 주세요',
+    en: 'Please stand on the footprints',
+    ja: '足あとの上に立ってください',
+    zh: '请站在脚印上',
+    vi: 'Vui lòng đứng lên dấu chân',
+    th: 'กรุณายืนบนรอยเท้า',
+    ru: 'Встаньте на следы',
+    id: 'Silakan berdiri di atas jejak kaki',
+  },
+  tooClose: {
+    ko: '한 걸음 뒤로 물러나 주세요',
+    en: 'Please take a step back',
+    ja: '一歩下がってください',
+    zh: '请向后退一步',
+    vi: 'Vui lòng lùi lại một bước',
+    th: 'กรุณาถอยหลังหนึ่งก้าว',
+    ru: 'Сделайте шаг назад',
+    id: 'Silakan mundur satu langkah',
+  },
+  tooFar: {
+    ko: '한 걸음 앞으로 와 주세요',
+    en: 'Please step forward',
+    ja: '一歩前に出てください',
+    zh: '请向前走一步',
+    vi: 'Vui lòng tiến lên một bước',
+    th: 'กรุณาก้าวมาข้างหน้า',
+    ru: 'Сделайте шаг вперёд',
+    id: 'Silakan maju satu langkah',
+  },
+  moveRight: {
+    ko: '오른쪽으로 조금 이동해 주세요 →',
+    en: 'Move a little to the right →',
+    ja: '少し右へ移動してください →',
+    zh: '请稍微向右移动 →',
+    vi: 'Dịch sang phải một chút →',
+    th: 'ขยับไปทางขวาเล็กน้อย →',
+    ru: 'Немного вправо →',
+    id: 'Geser sedikit ke kanan →',
+  },
+  moveLeft: {
+    ko: '← 왼쪽으로 조금 이동해 주세요',
+    en: '← Move a little to the left',
+    ja: '← 少し左へ移動してください',
+    zh: '← 请稍微向左移动',
+    vi: '← Dịch sang trái một chút',
+    th: '← ขยับไปทางซ้ายเล็กน้อย',
+    ru: '← Немного влево',
+    id: '← Geser sedikit ke kiri',
+  },
+  faceAway: {
+    ko: '카메라를 바라봐 주세요',
+    en: 'Please look at the camera',
+    ja: 'カメラを見てください',
+    zh: '请看向摄像头',
+    vi: 'Vui lòng nhìn vào camera',
+    th: 'กรุณามองกล้อง',
+    ru: 'Посмотрите в камеру',
+    id: 'Silakan lihat ke kamera',
+  },
+};
+
+const STAND_OK = {
+  ko: '좋아요! 그 자리 그대로 있어 주세요',
+  en: 'Perfect! Stay right there',
+  ja: 'いいですね！そのままでいてください',
+  zh: '很好！请保持不动',
+  vi: 'Tuyệt! Hãy giữ nguyên vị trí',
+  th: 'เยี่ยม! อยู่ตรงนั้นเลย',
+  ru: 'Отлично! Оставайтесь на месте',
+  id: 'Bagus! Tetap di posisi itu',
+};
+
 export function JejuCameraGuide({
   videoRef,
   lang,
@@ -82,6 +163,7 @@ export function JejuCameraGuide({
   rotation,
   gestureGate,
   detectionUnavailable,
+  standCheck,
   onHandClick,
 }: Props): JSX.Element {
   // Before the count starts the design shows the full duration, not a blank.
@@ -112,6 +194,39 @@ export function JejuCameraGuide({
       {/* The entire guide, exactly as the designer shipped it. Never mirrored —
           it is guidance, not part of the picture. */}
       {overlay && <img src={overlay} alt="" className={styles.overlay} draggable={false} />}
+
+      {/* Footprint arc, warning state: a red copy of the overlay's own arc,
+          cut from the overlay PNG by its alpha (mask) and clipped to the arc
+          band, laid over the original. In place → it fades out and the arc is
+          back to its designed colour. */}
+      {overlay && (
+        <div
+          className={`${styles.arcWarn} ${standCheck && standCheck !== 'ok' ? styles.arcWarnOn : ''}`}
+          style={{ maskImage: `url("${overlay}")`, WebkitMaskImage: `url("${overlay}")` }}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Placement brackets — the two TOP corners only (the arc carries the
+          bottom). Green when the visitor is in place, red when not. */}
+      {standCheck && (
+        <div
+          className={`${styles.standFrame} ${standCheck === 'ok' ? styles.standOk : styles.standBad}`}
+          data-stand={standCheck}
+          aria-hidden="true"
+        >
+          <span className={`${styles.corner} ${styles.cornerTL}`} />
+          <span className={`${styles.corner} ${styles.cornerTR}`} />
+        </div>
+      )}
+
+      {/* The hint shares the badges' slot under the header, so it yields to
+          them: a pause or the auto-start notice is the more urgent message. */}
+      {standCheck && !held && !detectionUnavailable && (
+        <p className={`${styles.standHint} ${standCheck === 'ok' ? styles.standHintOk : ''}`}>
+          {standCheck === 'ok' ? pick(STAND_OK, lang) : pick(STAND_HINT[standCheck], lang)}
+        </p>
+      )}
 
       {/* Invisible hit area over the overlay's baked 손 icon. A click starts the
           10 seconds the way an open palm does — it never skips them. */}

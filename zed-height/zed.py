@@ -53,6 +53,10 @@ class ZedUnavailable(RuntimeError):
     """The SDK is missing, or no camera answered."""
 
 
+class RecordingEnded(ZedUnavailable):
+    """A replayed .svo2 file has no more frames."""
+
+
 @dataclass
 class Frame:
     """One grab: a point cloud, and the gravity vector that went with it."""
@@ -62,7 +66,11 @@ class Frame:
 
 
 class ZedCamera:
-    def __init__(self) -> None:
+    def __init__(self, svo_path: str | None = None) -> None:
+        # Replay a recording instead of opening the camera (main --measure --svo).
+        # An SVO holds the raw stereo pair and the IMU, so depth is recomputed on
+        # replay — the same recording can be measured under any DEPTH_MODE.
+        self._svo_path = svo_path
         self._sl = None
         self._cam = None
         self._runtime = None
@@ -81,6 +89,10 @@ class ZedCamera:
 
         init = sl.InitParameters()
         init.camera_resolution = sl.RESOLUTION.HD720
+        if self._svo_path:
+            init.set_from_svo_file(self._svo_path)
+            # Every frame, as fast as it can be measured — not the wall clock.
+            init.svo_real_time_mode = False
         init.depth_mode = _depth_mode(sl)
         init.coordinate_units = sl.UNIT.METER
         # IMAGE is the SDK default, set explicitly because the front corridor
@@ -113,7 +125,10 @@ class ZedCamera:
         if sl is None or cam is None:
             raise ZedUnavailable("grab() before open()")
 
-        if cam.grab(self._runtime) != sl.ERROR_CODE.SUCCESS:
+        status = cam.grab(self._runtime)
+        if status == getattr(sl.ERROR_CODE, "END_OF_SVOFILE_REACHED", None):
+            raise RecordingEnded("end of the recording")
+        if status != sl.ERROR_CODE.SUCCESS:
             return None
 
         cam.retrieve_measure(self._mat, sl.MEASURE.XYZ, sl.MEM.CPU, self._resolution)
@@ -158,6 +173,18 @@ class ZedCamera:
             return vector if np.isfinite(vector).all() else None
         except Exception:  # pragma: no cover — SDK/model variation, never fatal
             return None
+
+    def start_recording(self, path: str) -> None:
+        """Record the raw stereo stream (+ IMU) to an .svo2 file until close().
+
+        Manual test tool ONLY (main --measure --record). An SVO is video of
+        whoever stands in front of the camera; the service path never records.
+        """
+        sl = self._sl
+        params = sl.RecordingParameters(path, sl.SVO_COMPRESSION_MODE.H265)
+        status = self._cam.enable_recording(params)
+        if status != sl.ERROR_CODE.SUCCESS:
+            raise ZedUnavailable(f"could not start recording to {path}: {status}")
 
     def close(self) -> None:
         if self._cam is not None:

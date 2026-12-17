@@ -156,7 +156,7 @@ console.log('\ntoMeasurement — a result frame from a process we do not control
       subjects: 1,
       reason: null,
     }),
-    { heightCm: 171.4, shoulderWidthCm: null, chestWidthCm: null, waistWidthCm: null, hipWidthCm: null, confidence: 0.86, samples: 184, subjects: 1, reason: null, version: null },
+    { heightCm: 171.4, shoulderWidthCm: null, chestWidthCm: null, waistWidthCm: null, hipWidthCm: null, confidence: 0.86, samples: 184, subjects: 1, reason: null, version: null, chestGirthCm: null, waistGirthCm: null, hipGirthCm: null, method: null, floorAtFeetCm: null, armsTouching: null },
   );
 
   check(
@@ -180,13 +180,31 @@ console.log('\ntoMeasurement — a result frame from a process we do not control
       subjects: 2,
       reason: 'more than one visitor in frame',
       version: null,
+      chestGirthCm: null,
+      waistGirthCm: null,
+      hipGirthCm: null,
+      method: null,
+      floorAtFeetCm: null,
+      armsTouching: null,
     },
   );
 
   check(
     'body widths and the estimator version are carried through',
     toMeasurement({ heightCm: 171.4, shoulderWidthCm: 46, chestWidthCm: 32, waistWidthCm: null, hipWidthCm: 35.5, confidence: 0.9, samples: 60, subjects: 1, reason: null, version: 5 }),
-    { heightCm: 171.4, shoulderWidthCm: 46, chestWidthCm: 32, waistWidthCm: null, hipWidthCm: 35.5, confidence: 0.9, samples: 60, subjects: 1, reason: null, version: 5 },
+    { heightCm: 171.4, shoulderWidthCm: 46, chestWidthCm: 32, waistWidthCm: null, hipWidthCm: 35.5, confidence: 0.9, samples: 60, subjects: 1, reason: null, version: 5, chestGirthCm: null, waistGirthCm: null, hipGirthCm: null, method: null, floorAtFeetCm: null, armsTouching: null },
+  );
+
+  check(
+    'girths and the local diagnostics are carried through',
+    toMeasurement({ heightCm: 168.2, confidence: 0.8, samples: 40, subjects: 1, reason: null, version: 7, chestGirthCm: 92.5, waistGirthCm: 78, hipGirthCm: null, method: 'pose', floorAtFeetCm: -1.4, armsTouching: ['chestWidthCm', 'chestGirthCm'] }),
+    { heightCm: 168.2, shoulderWidthCm: null, chestWidthCm: null, waistWidthCm: null, hipWidthCm: null, confidence: 0.8, samples: 40, subjects: 1, reason: null, version: 7, chestGirthCm: 92.5, waistGirthCm: 78, hipGirthCm: null, method: 'pose', floorAtFeetCm: -1.4, armsTouching: 'chestWidthCm,chestGirthCm' },
+  );
+
+  check(
+    'an empty armsTouching list and a non-string method store as null',
+    toMeasurement({ method: 7, armsTouching: [], floorAtFeetCm: '2' }),
+    { heightCm: null, shoulderWidthCm: null, chestWidthCm: null, waistWidthCm: null, hipWidthCm: null, confidence: 0, samples: 0, subjects: 0, reason: null, version: null, chestGirthCm: null, waistGirthCm: null, hipGirthCm: null, method: null, floorAtFeetCm: null, armsTouching: null },
   );
 
   check('an empty frame does not throw', toMeasurement({}), {
@@ -200,6 +218,12 @@ console.log('\ntoMeasurement — a result frame from a process we do not control
     subjects: 0,
     reason: null,
     version: null,
+    chestGirthCm: null,
+    waistGirthCm: null,
+    hipGirthCm: null,
+    method: null,
+    floorAtFeetCm: null,
+    armsTouching: null,
   });
 
   // A height that arrived as a string would otherwise reach SQLite as one and
@@ -207,13 +231,13 @@ console.log('\ntoMeasurement — a result frame from a process we do not control
   check(
     'wrong types are refused, not coerced',
     toMeasurement({ heightCm: '171.4', confidence: 'high', samples: null, subjects: {} }),
-    { heightCm: null, shoulderWidthCm: null, chestWidthCm: null, waistWidthCm: null, hipWidthCm: null, confidence: 0, samples: 0, subjects: 0, reason: null, version: null },
+    { heightCm: null, shoulderWidthCm: null, chestWidthCm: null, waistWidthCm: null, hipWidthCm: null, confidence: 0, samples: 0, subjects: 0, reason: null, version: null, chestGirthCm: null, waistGirthCm: null, hipGirthCm: null, method: null, floorAtFeetCm: null, armsTouching: null },
   );
 
   check(
     'NaN and Infinity are not heights',
     toMeasurement({ heightCm: NaN, confidence: Infinity, samples: 3, subjects: 1 }),
-    { heightCm: null, shoulderWidthCm: null, chestWidthCm: null, waistWidthCm: null, hipWidthCm: null, confidence: 0, samples: 3, subjects: 1, reason: null, version: null },
+    { heightCm: null, shoulderWidthCm: null, chestWidthCm: null, waistWidthCm: null, hipWidthCm: null, confidence: 0, samples: 3, subjects: 1, reason: null, version: null, chestGirthCm: null, waistGirthCm: null, hipGirthCm: null, method: null, floorAtFeetCm: null, armsTouching: null },
   );
 }
 
