@@ -7,9 +7,8 @@
  * Colours: main 01 #1A4D7E (the theme's --kiosk-primary), 글씨-main #999.
  *
  * Frosted panels (.notice, .weather, .panel, the board) drop the backdrop blur
- * the frame specifies and keep only their translucent fill: the only thing
- * behind them is the flat #F3F8FB page, so the blur is a no-op that Chromium
- * still pays for — and darkens by ~2/255 (measured on the 제주 home, which this
+ * the frame specifies and keep only their translucent fill: the blur over
+ * the page-bg art is too costly for Chromium on the kiosk — and darkens by ~2/255 (measured on the 제주 home, which this
  * frame is built from; see JejuHome.module.css .notice).
  */
 .root {
@@ -18,7 +17,9 @@
   width: 2160px;
   height: 3840px;
   overflow: hidden;
-  background: #f3f8fb;
+  /* Transparent: the shared page-bg art drawn by OsanKiosk shows through,
+     the same background every other page has. */
+  background: transparent;
   font-family: 'Pretendard', var(--kiosk-font, 'Noto Sans KR', sans-serif);
 }
 
