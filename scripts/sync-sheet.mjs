@@ -27,7 +27,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const SHEET_ID = '1AVZoyepjrlWIUtwXamGRYU6TWkKKKgVb7fzwEtbRDaw';
+const SHEET_ID = '1QdAcj8RIcOI9WF9nBjcBd_xAnOQHAYK9pXmwZZ0RN1U';
 /** W004 오산 오색시장 content sheet (tabs suffixed _Osaek). */
 const OSAEK_SHEET_ID = '1_CkWFXfB7ud0sJw-cnIWGvFlTzF12UxDuNylp5HkOiw';
 /** W005 화성휴게소 content sheet (tabs suffixed _Hwaseong). */
