@@ -22,6 +22,7 @@
 | `ShopBoard` | 오늘의 상점 표 | – | ● | – | – | – | ● |
 | `ShopList` | 뭐먹지 · 뭐사지 목록 (분류 탭 · 초성 · 카드) | ● | – | – | – | – | ● |
 | `SpotDetailCard` | 장소 상세 카드 | ● | – | – | – | – | ● |
+| `AttractionGrid` | 관광명소 지도와 카드 | ● | – | – | – | – | ● |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
 | `FlowLanguagePicker` | 언어 선택 | ● | ● | ● | – | – | – |
 | `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | ● |
@@ -75,11 +76,14 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 인사동은 표가 없어 높이가 429다. 나머지 지점은 750이고 롯데월드몰만 787이다.
 - 공지의 `<b>` 처리는 `parseNotice`가 한다.
 
-### `ShopList` · `SpotDetailCard` — 매장 목록과 상세 (`components/shops`)
+### `ShopList` · `AttractionGrid` · `SpotDetailCard` — 장소 목록과 상세 (`components/shops`)
 본문만 그린다. 배경 · 헤더 · 왼쪽 버튼은 지점 화면이 그린다. 색은 테마의 `--kiosk-primary`를 따른다.
 
 - 매장을 상세로 넘길 때는 `spotDetail.ts`의 `shopDetailItem`, 상세 화면에서 읽을 때는 `spotDetailData`를 쓴다.
 - 사용 예: `InsadongListScreen` · `InsadongDetail`, `HyehwaListScreen` · `HyehwaDetail`
+- `ShopList`에 `category`를 주면 그 분류만 보여 주고 탭을 그리지 않는다. (예: 혜화 극장안내)
+- `AttractionGrid`는 여기는 OO의 관광명소다. 지도에 보이는 곳만 카드로 남고, 핀을 누르면 그 카드로 이동한다.
+- 오른쪽 위아래 버튼은 `ScrollButtons`다.
 - `ShopList.module.css`는 인사동 고궁안내 · 도와줘 · 미술관도 가져다 쓴다. 고치면 그 화면도 확인한다.
 
 ### `HomeCard` — 홈 카드

@@ -15,6 +15,7 @@ import { useShopStore } from '@renderer/store/shopStore';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { Shop } from '@shared/types/shop';
 import { useFitText } from '../fitText';
+import { ScrollButtons } from './ScrollButtons';
 import styles from './ShopList.module.css';
 
 interface ShopListProps {
@@ -22,6 +23,8 @@ interface ShopListProps {
   screen: KioskScreenId;
   /** witteria `baseCategoryKr` of the rows to list. */
   baseCategory: string;
+  /** List only this second category (Korean, without its number), and draw no tabs. */
+  category?: string;
   /** Draw the 초성 row (Korean only in any case). */
   initials?: boolean;
   /** Stands in for a missing photo. */
@@ -49,23 +52,6 @@ const INITIALS = [
 ] as const;
 const SCROLL_STEP = 450;
 
-/** The disc with a chevron (Figma Group 310), in the site's main colour. */
-function ScrollArrow(): JSX.Element {
-  return (
-    <svg viewBox="0 0 85 85" className={styles.scrollBtnImg} aria-hidden="true">
-      <circle cx="42.5" cy="42.5" r="42.5" fill="var(--kiosk-primary)" />
-      <path
-        d="M48.875 24.4375L30.8125 42.5L48.875 60.5625"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="6.43496"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 /**
  * Body of 인사동 and 혜화's 뭐먹지 / 뭐사지 (and 인사동's 숙박): category tabs, the 초성 row and the
  * scrolling cards, from y700 down. The page around it — header, background, rail — is the site's.
@@ -74,6 +60,7 @@ function ScrollArrow(): JSX.Element {
 export function ShopList({
   screen,
   baseCategory,
+  category,
   initials = true,
   noImage,
   onOpen,
@@ -98,7 +85,13 @@ export function ShopList({
 
   const listRef = useRef<HTMLDivElement>(null);
 
-  const baseShops = useMemo(() => shopsForBase(shops, baseCategory), [shops, baseCategory]);
+  const baseShops = useMemo(
+    () =>
+      shopsForBase(shops, baseCategory).filter(
+        (s) => !category || shopSecondCategory(s, 'ko') === category,
+      ),
+    [shops, baseCategory, category],
+  );
 
   // Tabs derived from the shops' second categories (localized labels).
   const tabs = useMemo(() => {
@@ -154,21 +147,23 @@ export function ShopList({
   return (
     <>
       <div className={lowReach ? `${styles.results} ${styles.resultsLow}` : styles.results}>
-        <div ref={tabsRef} className={fewTabs ? `${styles.tabs} ${styles.tabsRow}` : styles.tabs}>
-          {tabs.map((tab) => (
-            <button
-              key={tab.kr}
-              type="button"
-              className={`${styles.tab} ${wide ? styles.tabLong : ''} ${fewTabs ? styles.tabWide : ''} ${tab.kr === activeKr ? styles.tabSelected : ''}`}
-              onClick={() => {
-                setSelected(tab.kr);
-                setInitial('');
-              }}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        {!category && (
+          <div ref={tabsRef} className={fewTabs ? `${styles.tabs} ${styles.tabsRow}` : styles.tabs}>
+            {tabs.map((tab) => (
+              <button
+                key={tab.kr}
+                type="button"
+                className={`${styles.tab} ${wide ? styles.tabLong : ''} ${fewTabs ? styles.tabWide : ''} ${tab.kr === activeKr ? styles.tabSelected : ''}`}
+                onClick={() => {
+                  setSelected(tab.kr);
+                  setInitial('');
+                }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {showInitials && (
           <div className={styles.initials}>
@@ -221,26 +216,7 @@ export function ShopList({
         </div>
       </div>
 
-      {visible.length > 0 && (
-        <>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollUp}`}
-            onClick={() => listRef.current?.scrollBy({ top: -SCROLL_STEP, behavior: 'smooth' })}
-            aria-label="위로"
-          >
-            <ScrollArrow />
-          </button>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollDown}`}
-            onClick={() => listRef.current?.scrollBy({ top: SCROLL_STEP, behavior: 'smooth' })}
-            aria-label="아래로"
-          >
-            <ScrollArrow />
-          </button>
-        </>
-      )}
+      {visible.length > 0 && <ScrollButtons target={listRef} step={SCROLL_STEP} />}
     </>
   );
 }
