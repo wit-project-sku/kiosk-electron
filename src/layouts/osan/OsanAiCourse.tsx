@@ -118,8 +118,9 @@ const TRANSPORT_CHIPS: Chip[] = [
 ];
 /** 도보: the market is walked, and it is what the API assumes when none is sent. */
 const DEFAULT_TRANSPORT: CourseTransport = 'WALK';
-const isTransport = (v: string | undefined): v is CourseTransport =>
-  TRANSPORT_CHIPS.some((c) => c.ko === v);
+/** The stored answer as the API's code; 도보 when there is none. */
+export const transportOf = (answer: string | undefined): CourseTransport =>
+  (TRANSPORT_CHIPS.find((c) => c.ko === answer)?.ko as CourseTransport | undefined) ?? DEFAULT_TRANSPORT;
 
 /** What a chip's answer reads as — its sheet row, else the authored label. */
 const chipLabel = (c: Chip, lang: Lang): string => (c.key ? sheet(c.key, lang, c.label) : txt(lang, c.label));
@@ -428,7 +429,7 @@ export function OsanAiCourse({ controller }: Props): JSX.Element {
   );
   /* 즐길 거리 in tap order, as the API's `N-name` codes. */
   const [transport, setTransport] = useState<CourseTransport>(() =>
-    isTransport(resumed?.transport) ? resumed!.transport as CourseTransport : DEFAULT_TRANSPORT,
+    transportOf(resumed?.transport),
   );
   const [picks, setPicks] = useState<string[]>(() => resumed?.interests ?? []);
   const [busy, setBusy] = useState(false);

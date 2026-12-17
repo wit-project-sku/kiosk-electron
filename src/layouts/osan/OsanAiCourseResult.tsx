@@ -29,7 +29,7 @@ import {
   stripPrefix,
 } from '@renderer/lib/shops';
 import { useFitText } from '@layouts/components/fitText';
-import { localizeOsanAiPick, osanAiTitle, osanCourseName } from './OsanAiCourse';
+import { localizeOsanAiPick, osanAiTitle, osanCourseName, transportOf } from './OsanAiCourse';
 import { OsanHeader } from './OsanHeader';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanPageBg } from './OsanPageBg';
@@ -215,7 +215,7 @@ export function OsanAiCourseResult({ controller }: Props): JSX.Element {
   const interests = useAiStore((s) => s.interests);
   const visitors = useAiStore((s) => s.visitors);
   const stay = useAiStore((s) => s.stay);
-  const transportAnswer = useAiStore((s) => s.transport);
+  const transport = transportOf(useAiStore((s) => s.transport));
 
   const shops = useShopStore((s) => s.shops);
   const setDetail = useDetailStore((s) => s.setItem);
@@ -238,10 +238,7 @@ export function OsanAiCourseResult({ controller }: Props): JSX.Element {
       duration: (stay as InsaDuration) || '2-4',
       numberOfPeople: partySize(visitors),
       startAt: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`,
-      // The same 이동수단 the visitor picked (the builder stores the API code).
-      ...(transportAnswer === 'WALK' || transportAnswer === 'BIKE' || transportAnswer === 'TRANSIT' || transportAnswer === 'CAR'
-        ? { transport: transportAnswer }
-        : {}),
+      transport,
     });
     setInsaCourse(isOk(res) ? res.value : null);
     setRefreshing(false);
@@ -433,7 +430,7 @@ export function OsanAiCourseResult({ controller }: Props): JSX.Element {
         lang,
         kioskNum: Number(kioskId.match(/\d+/)?.[0] ?? 1),
         course: entry === 'custom' ? 'X' : courseKey === 'shop' ? 'D' : courseLetter(courseKey),
-        transport: 'WALK',
+        transport,
         party: partySize(visitors),
         nights: 0,
         interests,
@@ -448,12 +445,13 @@ export function OsanAiCourseResult({ controller }: Props): JSX.Element {
           })),
         })),
         totalMinutes: qrRoute?.totalMinutes ?? null,
-        distanceKm: qrRoute ? qrRoute.totalWalkMeters / 1000 : null,
+        // Every leg as travelled, like the bar above: totalWalkMeters leaves out the ridden ones.
+        distanceKm: qrRoute ? qrRoute.spots.reduce((m, sp) => m + sp.moveMeters, 0) / 1000 : null,
         stay,
         travelMinutes: qrRoute ? qrRoute.spots.reduce((n, sp) => n + sp.moveMinutes, 0) : null,
         difficulty: null,
       }),
-    [lang, kioskId, entry, courseKey, visitors, interests, qrDays, qrRoute, stay],
+    [lang, kioskId, entry, courseKey, transport, visitors, interests, qrDays, qrRoute, stay],
   );
 
   return (
