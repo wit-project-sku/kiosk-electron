@@ -1,6 +1,7 @@
 /**
  * 안녕 로시 — the 안녕 '하영' page: 소개 is the B-08 card (8723:6681 — LotteHello.module.css), 취미생활 and 건강습관 stack text and
- * photo in turn, and the hashtags close all three.
+ * photo in turn. 소개's hashtags and SNS QRs sit on B-08's red band at the foot (on the card's last
+ * line in ♿, where the tab row takes the foot); the story tabs close on small hashtags.
  *
  * Every line is the 롯데 sheet's `Greeting_*` row (Localization_Lotte, 2026-11-24 — the same keys
  * 제주's 안녕 page reads): the page intro, the three tab names, the profile (label row + its
@@ -71,6 +72,8 @@ const STORIES: Record<Exclude<Tab, 'intro'>, ReadonlyArray<readonly [string, str
   ],
 };
 const TAG_KEYS = ['Greeting_Tag1', 'Greeting_Tag2', 'Greeting_Tag3'] as const;
+/** B-08's photo grid: six slots, 3 across. */
+const PHOTO_SLOTS = [1, 2, 3, 4, 5, 6];
 const TAG_SLOT = ['#해시태그 자리', '#해시태그 자리'];
 
 /** 음성 안내 per tab (the 롯데 sheet's Text-to-speech_Script). */
@@ -89,6 +92,22 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
   /** A row's cell in this language, or the 준비 중 line while the sheet has none. */
   const value = (key: string): string => lt(key, lang, { ko: SLOT, [lang]: tc('Data_Soon', lang) });
   const lowReach = useAccessibilityStore((s) => s.lowReach);
+  /** The hashtag pills, then the TikTok · Instagram logos with their QRs. */
+  const footItems = (tagClass: string | undefined): JSX.Element => (
+    <>
+      {(tags.length > 0 ? tags : TAG_SLOT).map((t, i) => (
+        <span key={`${t}-${i}`} className={tagClass}>
+          {t}
+        </span>
+      ))}
+      <div className={h.sns}>
+        <img className={`${h.snsLogo} ${h.snsLogoRound}`} src={lotteIconUrl('sns-tiktok')} alt="TikTok" draggable={false} />
+        <LotteQr className={h.qr} value={LOTTE_LINKS.snsTiktok} />
+        <img className={h.snsLogo} src={lotteIconUrl('sns-instagram')} alt="Instagram" draggable={false} />
+        <LotteQr className={h.qr} value={LOTTE_LINKS.snsInstagram} />
+      </div>
+    </>
+  );
   return (
     <LottePageFrame
       controller={controller}
@@ -139,27 +158,25 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
                 </div>
               </div>
               <img className={h.divider} src={lotteIconUrl('hello-divider')} alt="" draggable={false} />
-              <div className={h.details}>
-                {DETAILS.map(([label, authored]) => (
-                  <div key={label} className={h.detail}>
-                    <span className={h.key}>{lt(label, lang, authored)}</span>
-                    <span className={h.val}>{value(`${label}Content`)}</span>
-                  </div>
-                ))}
-              </div>
-              <div className={h.foot}>
-                {(tags.length > 0 ? tags : TAG_SLOT).map((t, i) => (
-                  <span key={`${t}-${i}`} className={h.tag}>
-                    {t}
-                  </span>
-                ))}
-                <div className={h.sns}>
-                  <img className={`${h.snsLogo} ${h.snsLogoRound}`} src={lotteIconUrl('sns-tiktok')} alt="TikTok" draggable={false} />
-                  <LotteQr className={h.qr} value={LOTTE_LINKS.snsTiktok} />
-                  <img className={h.snsLogo} src={lotteIconUrl('sns-instagram')} alt="Instagram" draggable={false} />
-                  <LotteQr className={h.qr} value={LOTTE_LINKS.snsInstagram} />
+              {/* B-08: below the hairline scrolls — the longer rows, then a 3 × 2 photo grid
+                  (grey slots until the character team's pictures arrive); LotteScrollbar draws the thumb. */}
+              <div className={h.lower}>
+                <div className={h.details}>
+                  {DETAILS.map(([label, authored]) => (
+                    <div key={label} className={h.detail}>
+                      <span className={h.key}>{lt(label, lang, authored)}</span>
+                      <span className={h.val}>{value(`${label}Content`)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className={h.photos}>
+                  {PHOTO_SLOTS.map((n) => (
+                    <div key={n} className={h.photo} />
+                  ))}
                 </div>
               </div>
+              {/* ♿ keeps the hashtags + SNS on the card's last line: the tab row sits at the foot. */}
+              {lowReach && <div className={h.foot}>{footItems(h.tag)}</div>}
             </div>
           ) : (
             STORIES[tab].map(([key, authored], i) => {
@@ -189,6 +206,8 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
           )}
         </div>
       </div>
+      {/* B-08: the hashtags and SNS on a red band across the artboard's foot (y3641). */}
+      {tab === 'intro' && !lowReach && <div className={h.band}>{footItems(h.bandTag)}</div>}
     </LottePageFrame>
   );
 }

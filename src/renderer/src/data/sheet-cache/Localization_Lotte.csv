@@ -200,7 +200,7 @@ một <b>ngày thật vui</b>!","ยินดีต้อนรับสู่
 Semoga harimu
 <b>selalu bahagia</b>!","","메인A","","","","","","","","","","","","","","",""
 "Home_Cinema_Next","가장 가까운 상영","Next screening","次の上映","最近场次","Suất chiếu gần nhất","รอบถัดไป","Ближайший сеанс","Tayang berikutnya","홈 상영 시간표 한 줄","메인E","","","","","","","","","","","","","","",""
-"Home_Cinema_Seats","잔여석","Seats left","残席","剩余座位","Ghế trống","ที่นั่งว่าง","Свободно мест","Sisa kursi","","메인E","","","","","","","","","","","","","","",""
+"Home_Cinema_Seats","남은 좌석","Seats left","残席","剩余座位","Ghế trống","ที่นั่งว่าง","Свободно мест","Sisa kursi","","메인E","","","","","","","","","","","","","","",""
 "Home_Cinema_More","상영 정보 더보기","More showtimes","上映情報をもっと見る","查看更多场次","Xem thêm lịch chiếu","ดูรอบฉายเพิ่มเติม","Все сеансы","Lihat jadwal lainnya","누르면 A-06","메인E","","","","","","","","","","","","","","",""
 "MainButton_FilmShare","영화 나눔","Film Sharing","映画シェア","电影分享","Chia sẻ phim","แบ่งปันหนัง","Кино в дар","Berbagi Film","홈 타일(11/13)","아이콘14","","","","","","","","","","","","","","",""
 "MainButton_FilmShare_Subtext","5편 보면 1편 나눔","Watch 5, share 1","5本観て1本シェア","看5部 送1部","Xem 5, tặng 1","ดู 5 แบ่ง 1","5 фильмов — 1 в дар","Tonton 5, bagi 1","","","","","","","","","","","","","","","","",""
@@ -573,7 +573,7 @@ Semoga harimu
 "FloorGuide_Building_StarCity","건대스타시티점","KONKUK STAR CITY","建大スターシティ店","建大Star City店","KONKUK STAR CITY","สาขาคอนกุก สตาร์ซิตี้","КОНГУК СТАР СИТИ","KONKUK STAR CITY","층별안내 건물 탭·지도 배지","아이콘22","","","","","","","","","","","","","","",""
 "FloorGuide_Floor_Magic","매직","MAGIC","マジック","魔幻","MAGIC","เมจิก","MAGIC","MAGIC","롯데월드 층 단추(매직아일랜드 줄임)","아이콘22","","","","","","","","","","","","","","",""
 "FloorGuide_Floor_MagicIsland","매직아일랜드","MAGIC ISLAND","マジックアイランド","魔幻岛","MAGIC ISLAND","เมจิกไอส์แลนด์","MAGIC ISLAND","MAGIC ISLAND","롯데월드 층 이름(지도 배지·목록 제목)","아이콘22","","","","","","","","","","","","","","",""
-"Cinema_Tab_Showtimes","상영관 안내","Showtimes","上映館案内","影厅指南","Lịch chiếu & rạp","ข้อมูลโรงภาพยนตร์","Расписание","Jadwal tayang","롯데시네마 왼쪽 탭(상영시간표). 기존 Cinema_Tab_Schedule(""상영시간표"")과 다른 이름","아이콘09","","","","","","","","","","","","","","",""
+"Cinema_Tab_Showtimes","상영시간 안내","Showtimes","上映時間案内","放映时间指南","Lịch chiếu","รอบฉาย","Расписание","Jadwal tayang","롯데시네마 왼쪽 탭(상영시간표). 기존 Cinema_Tab_Schedule(""상영시간표"")과 다른 이름","아이콘09","","","","","","","","","","","","","","",""
 "Cinema_Tab_About","롯데시네마의 모든 것","All about LOTTE CINEMA","ロッテシネマのすべて","关于乐天影城的一切","Tất cả về LOTTE CINEMA","ทุกเรื่องเกี่ยวกับ LOTTE CINEMA","Всё о LOTTE CINEMA","Semua tentang LOTTE CINEMA","롯데시네마 오른쪽 탭","아이콘09","","","","","","","","","","","","","","",""
 "Cinema_About_Title","영화 그 이상의 즐거움","More than just movies","映画以上の楽しみ","超越电影的乐趣","Hơn cả những thước phim","ความสนุกที่มากกว่าการชมภาพยนตร์","Больше, чем просто кино","Lebih dari sekadar film","롯데시네마의 모든 것 — 첫 제목","아이콘09","","","","","","","","","","","","","","",""
 "Cinema_About_Lead","일상 속 즐거움부터 깊은 몰입까지,\n롯데시네마에서 만나보세요.","From everyday fun to deep immersion,\nexperience it at LOTTE CINEMA.","日常の楽しみから深い没入まで、\nロッテシネマで出会ってください。","从日常乐趣到深度沉浸，\n尽在乐天影城。","Từ niềm vui thường nhật đến trải nghiệm đắm chìm sâu sắc,\nhãy khám phá tại LOTTE CINEMA.","ตั้งแต่ความสนุกในทุกวันจนถึงความดื่มด่ำอย่างลึกซึ้ง\nพบได้ที่ LOTTE CINEMA","От повседневных радостей до полного погружения —\nоткройте это в LOTTE CINEMA.","Dari hiburan sehari-hari hingga pengalaman imersif mendalam,\ntemukan di LOTTE CINEMA.","롯데시네마의 모든 것 — 첫 제목 아래 두 줄(줄바꿈 유지) — 줄바꿈은 \n 으로 표시(번역에도 같은 자리에 \n)","아이콘09","","","","","","","","","","","","","","",""

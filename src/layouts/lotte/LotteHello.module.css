@@ -15,8 +15,9 @@
   box-shadow: 0 21.45px 21.45px rgba(143, 147, 157, 0.1);
   color: #000;
 }
-/* Card top y972 = tabs (700 + 170) + 102; the body starts at 920. */
-.cardBelowTabs { margin-top: 52px; }
+/* Card top y972 = tabs (700 + 170) + 102; the body starts at 920. B-08 runs the card down under
+   the red band (y3641), so it stops there with square bottom corners. */
+.cardBelowTabs { height: 2669px; margin-top: 52px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 
 .top {
   flex: none;
@@ -57,16 +58,33 @@
 
 .divider { flex: none; display: block; width: 1731px; height: 2.145px; margin-left: 44px; }
 
-/* The longer rows: x92 (1635 wide, centred), y1156. */
-.details {
+/* Everything under the hairline scrolls (B-08). Its red thumb is the page's LotteScrollbar,
+   which follows whichever element scrolls. */
+.lower {
   flex: 1 1 0;
   min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 74px 93px 60px 92px;
+}
+
+/* The longer rows: x92 (1635 wide, centred), y1156. */
+.details {
   display: flex;
   flex-direction: column;
   gap: 30px;
-  padding: 74px 93px 0 92px;
   font-size: 50px;
 }
+
+/* 3 × 2 grid of 530 squares, 44 under the rows (x gap 20, y gap 10 as drawn). */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(3, 530px);
+  column-gap: 20px;
+  row-gap: 10px;
+  margin-top: 44px;
+}
+.photo { width: 530px; height: 530px; background: #D9D9D9; }
 .detail { display: flex; align-items: flex-start; gap: 40px; }
 .detail > .key { line-height: 65px; }
 .detail > .val { flex: 1 1 0; line-height: 65px; }
@@ -101,6 +119,40 @@
 .sns { flex: none; margin-left: auto; display: flex; align-items: center; gap: 25px; }
 .snsLogo { flex: none; display: block; width: 100px; height: 100px; object-fit: cover; }
 .snsLogoRound { border-radius: 21.45px; }
+/* B-08 (8723:6681) red band: 2160 × 199 across the foot at y3641, top corners rounded 40, 110 in from each side — the
+   hashtags as white pills with red type, the SNS logos + QRs flush right. */
+.band {
+  position: absolute;
+  left: 0;
+  top: 3641px;
+  z-index: 2;
+  width: 2160px;
+  height: 199px;
+  box-sizing: border-box;
+  padding: 0 110px;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  border-radius: 40px 40px 0 0;
+  background: #DC3124;
+  box-shadow: 0 21.45px 42.9px rgba(143, 147, 157, 0.1);
+}
+.bandTag {
+  flex: none;
+  min-width: 322px;
+  height: 100px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 30px;
+  border-radius: 42.9px;
+  background: #fff;
+  color: #DC3124;
+  font-size: 50px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 /* LotteQr's red ring at the Figma 100px size: 5px ring, 21.45 corner, art at 66%. */
 .qr { width: 100px; height: 100px; border-width: 5px; border-radius: 21.45px; }
 .qr > img,
