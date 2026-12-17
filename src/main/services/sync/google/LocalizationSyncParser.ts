@@ -57,8 +57,7 @@ const NEW_LANG_COLS: Record<KioskLayoutId, Array<{ lang: SupportedLanguage; inde
   KADA: [],
   // 롯데 has no Localization tab yet (see CONTENT_SHEETS) — same reasoning as KADA.
   LOTTE: [],
-  // 혜화 has no Localization tab yet (see CONTENT_SHEETS).
-  HYEHWA: [],
+  HYEHWA: INSA_NEW,
 };
 
 /**

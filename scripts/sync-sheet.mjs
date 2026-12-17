@@ -54,6 +54,8 @@ const LOTTE_FACILITY_TABS = {
   W013: 'FacilityData_Cheongnyangni',
   W014: 'FacilityData_StarCity', // 홍대입구: 건대스타시티점's tab until it has its own (2026-12-07)
 };
+/** W015 혜화 content sheet (tabs suffixed _Hyehwa). */
+const HYEHWA_SHEET_ID = '1Jqq1MvzNCdKvEuWV3D6HyxeDxAjxmFl0wl4d9UN1NRk';
 const NATIONWIDE_MARKETS_SHEET_ID = '1EGeS48JvN3YNzFDLiBduKW-t8P5ilSDucNIMUNS2M-4';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = join(ROOT, 'src/renderer/src/data');
@@ -63,7 +65,8 @@ const OFFLINE = process.argv.includes('--offline');
  *  sheet (전국시장 / 전국휴게소), leaving every other venue's bundle untouched.
  *  `--only=voice` regenerates just the 제주 voice guidance script.
  *  `--only=jeju-localization` regenerates just the 제주 UI strings.
- *  `--only=lotte` regenerates just the 롯데 tabs (voice script included). */
+ *  `--only=lotte` regenerates just the 롯데 tabs (voice script included).
+ *  `--only=hyehwa` regenerates just the 혜화 UI strings. */
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) ?? '').slice('--only='.length);
 
 /**
@@ -453,6 +456,25 @@ async function genAiCategoriesOsaek() {
   const out = `${BANNER}import type { LangText } from './types';\n\n/** W004 '정이' 모하지(AI검색) 즐길거리 categories, prefix stripped. */\nexport const AI_CATEGORIES_OSAEK: LangText[] = [\n${body}\n];\n`;
   await writeFile(join(DATA_DIR, 'aiCategories-osaek.generated.ts'), out, 'utf8');
   return cats.length;
+}
+
+// ─── W015 혜화 (same column layout, separate sheet) ───────
+async function genLocalizationHyehwa() {
+  const rows = await loadTab('Localization_Hyehwa', HYEHWA_SHEET_ID, LOCALIZATION_HEADER);
+  const entries = {};
+  for (const r of rows) {
+    const key = clean(r[1]);
+    if (!key || key === 'Key') continue;
+    const cells = localizedRow(r, headerLangCols(rows, NEW_LANG_COLS_INSA));
+    if (!Object.values(cells).some(Boolean)) continue; // a key waiting for its copy (NoticeContent)
+    entries[key] = cells;
+  }
+  const body = Object.entries(entries)
+    .map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`)
+    .join('\n');
+  const out = `${BANNER}import type { LangText } from './types';\n\n/** W015 혜화 UI strings keyed by their sheet \`Key\` (Localization_Hyehwa). */\nexport const LOCALIZATION_HYEHWA_SHEET: Record<string, LangText> = {\n${body}\n};\n`;
+  await writeFile(join(DATA_DIR, 'localization-hyehwa.generated.ts'), out, 'utf8');
+  return Object.keys(entries).length;
 }
 
 // ─── W005 화성휴게소 (same column layout, _Hwaseong tabs, separate sheet) ───────
@@ -1078,6 +1100,10 @@ async function main() {
     console.log(`✓ [lotte] voice lines: ${await genVoiceLotte()}`);
     return;
   }
+  if (ONLY === 'hyehwa') {
+    console.log(`✓ [hyehwa] localization: ${await genLocalizationHyehwa()} keys`);
+    return;
+  }
   if (ONLY) throw new Error(`Unknown --only=${ONLY}`);
   const loc = await genLocalization();
   const palaces = await genPalaces();
@@ -1120,6 +1146,9 @@ async function main() {
   console.log(`✓ [lotte] localization: ${await genLocalizationLotte()} keys`);
   console.log(`✓ [lotte] facilities: ${await genFacilitiesLotte()}`);
   console.log(`✓ [lotte] voice lines: ${await genVoiceLotte()}`);
+
+  // W015 혜화 (separate sheet)
+  console.log(`✓ [hyehwa] localization: ${await genLocalizationHyehwa()} keys`);
 
   // 전국시장 (nationwide markets, single shared sheet)
   const markets = await genNationwideMarkets();

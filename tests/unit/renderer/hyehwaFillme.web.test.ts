@@ -10,6 +10,12 @@ describe('혜화 bundled text', () => {
     for (const key of fillmeKeys) expect(LOCALIZATION_HYEHWA[key]).toEqual(LOCALIZATION_JEJU[key]);
   });
 
+  it('shows no other venue: 인사동 or 제주 is in no row, and an empty notice stays empty', () => {
+    for (const [key, row] of Object.entries(LOCALIZATION_HYEHWA))
+      expect(row.ko, key).not.toMatch(/인사동|제주|오색|롯데/);
+    expect(LOCALIZATION_HYEHWA['NoticeContent']?.ko ?? '').not.toMatch(/마스코트/);
+  });
+
   it('has no FillMe row that names 제주', () => {
     for (const key of fillmeKeys)
       expect(Object.values(LOCALIZATION_HYEHWA[key] ?? {}).join(' '), key).not.toMatch(

@@ -22,7 +22,7 @@
 | `ShopBoard` | 오늘의 상점 표 | – | ● | – | – | – | ● |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
 | `FlowLanguagePicker` | 언어 선택 | ● | ● | ● | – | – | – |
-| `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | – |
+| `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | ● |
 | `BoxExchange` | 환율 | – | ● | ● | – | – | – |
 | `PillExchange` | 환율 | ● | – | – | ● | – | – |
 | `EventsPage` | 이벤트 | ○ | ● | ● | ○ | – | – |

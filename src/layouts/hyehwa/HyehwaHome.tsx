@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { getKioskTitle } from '@shared/config/kioskLocations';
 import { SearchIcon } from '@layouts/components/SearchIcon';
@@ -6,37 +6,69 @@ import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
+import { useLang } from '@renderer/lib/i18n';
+import { sheetText } from '@renderer/lib/loc';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { ShopBoard } from '@layouts/components/ShopBoard';
+import { useFitText } from '@layouts/components/fitText';
+import { langCode } from '@layouts/components/langCode';
 import { SideRail } from '@layouts/components/SideRail';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import styles from './HyehwaHome.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
 
+/** A button's two lines: sheet keys, and the Korean shown while the sheet has no such row. */
+interface HomeItem {
+  key: string;
+  label: string;
+  subKey: string;
+  sub: string;
+}
+
+const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`): HomeItem => ({
+  key,
+  label,
+  subKey,
+  sub,
+});
+
 /** The twelve grid tiles. Their art is blank until the 혜화 icons are drawn. */
-const GRID_TILES: ReadonlyArray<{ label: string; sub: string }> = [
-  { label: "'혜화' 뭐먹지", sub: '맛집 추천' },
-  { label: "'혜화' 뭐사지", sub: '쇼핑 추천' },
-  { label: '숙박안내', sub: '혜화 숙소 모음' },
-  { label: '고궁안내', sub: '한국의 전통 궁' },
-  { label: '여기는 혜화', sub: '관광지 추천' },
-  { label: "안녕 '혜화'", sub: "'혜화' 소개" },
-  { label: "도와줘 '혜화'", sub: '편의시설 안내' },
+const GRID_TILES: readonly HomeItem[] = [
+  item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'),
+  // The sheets spell this one row with a capital T.
+  item('MainButton_ToBuy', "'혜화' 뭐사지", '쇼핑 추천', 'MainButton_ToBuy_SubText'),
+  item('MainButton_ToStay', '숙박안내', '혜화 숙소 모음'),
+  item('MainButton_Palace', '고궁안내', '한국의 전통 궁'),
+  item('MainButton_Here', '여기는 혜화', '관광지 추천'),
+  item('MainButton_Greeting', "안녕 '혜화'", "'혜화' 소개"),
+  item('MainButton_ToHelp', "도와줘 '혜화'", '편의시설 안내'),
   // 인사동 미술관's slot: the server files 혜화's venues under `혜화 극장`.
-  { label: '혜화 극장', sub: '공연장 안내' },
-  { label: '환율', sub: '환율 계산기' },
-  { label: '혜화 지도', sub: '혜화 안내' },
-  { label: '교통안내', sub: '대중교통' },
-  { label: 'TAX-FREE', sub: '면세 혜택' },
+  item('MainButton_ToTheater', '혜화 극장', '공연장 안내'),
+  item('MainButton_Exchange', '환율', '환율 계산기'),
+  item('MainButton_Map', '혜화 지도', '혜화 안내'),
+  item('MainButton_Transport', '교통안내', '대중교통'),
+  item('MainButton_TaxFree', 'TAX-FREE', '면세 혜택'),
 ];
 
 /** The three quick cards — the same art 인사동's home uses. */
 const QUICK_CARDS = [
-  { art: 'card-ai', label: "'혜화' 뭐하지", sub: 'AI 검색하기', className: styles.quickAi },
-  { art: 'card-market', label: '위드마켓', sub: '마켓 구경하기', className: styles.quickMarket },
-  { art: 'card-events', label: '혜화 이벤트', sub: '혜화 행사', className: styles.quickEvents },
+  {
+    ...item('MainButton_AI', "'혜화' 뭐하지", 'AI 검색하기'),
+    art: 'card-ai',
+    className: styles.quickAi,
+  },
+  {
+    ...item('MainButton_WITH_Market', '위드마켓', '굿즈 만들기'),
+    art: 'card-market',
+    className: styles.quickMarket,
+  },
+  {
+    ...item('MainButton_Event', '혜화 이벤트', '혜화 행사'),
+    art: 'card-events',
+    className: styles.quickEvents,
+  },
 ] as const;
 
 /** 혜화 has no bundled promo: without server banners the illustration shows, never 인사동's ads. */
@@ -72,19 +104,34 @@ function Art({
  * 혜화 (W015) home, laid out as 오색시장's (OsanHome): the 공지 card holds the notice, the weather
  * and the 오늘의 상점 board, in 오색시장's style with the 혜화 green as accent (2026-12-17).
  *
- * Only the side rail (홈 · 뒤로 · ♿) and FillMe are live. The rest are not buttons yet: the
+ * Live: the side rail (홈 · 뒤로 · ♿), the language button and FillMe. The rest are not buttons yet: the
  * screens behind them do not exist. Give an item its handler when its screen is built.
  */
 export function HyehwaHome({ controller }: { controller: KioskController }): JSX.Element {
   const { kioskId, navigate } = controller;
   const lowReach = useAccessibilityStore((s) => s.lowReach);
+  const lang = useLang();
   const now = useNow();
   const banner = useRotatingBanner(NO_BUNDLED_BANNER);
 
+  const text = (key: string, ko: string): string => sheetText(key, lang, { ko });
+  const fillmeLabel = text('MainButton_SmartHealthCare', '스마트 헬스케어');
+
+  /* Longer than Korean: the text takes the whole band it has, then shrinks as a group (fitText.ts). */
+  const wide = lang !== 'ko';
+  const quickRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  useFitText(quickRef, styles.quickCopy, wide, 0.7, `${lang}|${lowReach}`);
+  useFitText(gridRef, styles.tileCaption, wide, 0.7, `${lang}|${lowReach}`);
+
+  const homeClass = [styles.home, lowReach && styles.homeLow, wide && styles.homeWide]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div className={lowReach ? `${styles.home} ${styles.homeLow}` : styles.home}>
+    <div className={homeClass}>
       <Art className={styles.bgImage} src={hyehwaIconUrl('bg')} />
-      {lowReach && <ModeBar title={barrierFreeTitle('ko')} />}
+      {lowReach && <ModeBar title={barrierFreeTitle(lang)} />}
       <header className={styles.header}>
         <div className={styles.brand}>
           <Art className={styles.pin} src={hyehwaIconUrl('location-pin')} />
@@ -93,28 +140,37 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         <span className={styles.date}>{formatDateTime(now)}</span>
       </header>
 
-      {/* 공지 — left empty on request (2026-12-16) until the venue's copy is written. */}
+      {/* 공지: NoticeContent is still empty in the sheet, so only the rule shows. */}
       <NoticePanel
-        text=""
+        text={text('NoticeContent', '')}
+        wide={wide}
         low={lowReach}
         className={styles.noticeVars}
         weather={{ label: '오늘 날씨' }}
       />
-      {/* No onOpen: 혜화 has no 상세 screen yet. */}
-      <ShopBoard baseCategories={BOARD_CATEGORIES} lang="ko" now={now} low={lowReach} />
+      <ShopBoard baseCategories={BOARD_CATEGORIES} lang={lang} now={now} low={lowReach} />
 
       <div className={styles.searchRow}>
         <div className={styles.homeBtn}>
           <Art src={hyehwaIconUrl('home-btn')} />
         </div>
         <div className={styles.searchInput}>
-          <span className={styles.inputPlaceholder}>혜화에 대해 검색해보세요!</span>
+          <span className={styles.inputPlaceholder}>
+            {text('Search_Placeholder', '혜화에 대해 검색해보세요!')}
+          </span>
           <SearchIcon className={styles.searchIcon} />
         </div>
-        <div className={styles.krBtn}>KR</div>
+        <button
+          type="button"
+          className={styles.krBtn}
+          onClick={() => navigate('language', '언어선택')}
+          aria-label="언어선택"
+        >
+          {langCode(lang)}
+        </button>
       </div>
 
-      <div className={styles.quickRow}>
+      <div className={styles.quickRow} ref={quickRef}>
         {QUICK_CARDS.map((card) => (
           <div
             key={card.art}
@@ -123,21 +179,21 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
           >
             <Art className={styles.quickArt} src={jejuIconUrl(card.art)} />
             <div className={styles.quickCopy}>
-              <span className={styles.quickTitle}>{card.label}</span>
-              <span className={styles.quickSub}>{card.sub}</span>
+              <span className={styles.quickTitle}>{text(card.key, card.label)}</span>
+              <span className={styles.quickSub}>{text(card.subKey, card.sub)}</span>
             </div>
           </div>
         ))}
       </div>
 
       <div className={styles.gridCard}>
-        <div className={styles.grid}>
+        <div className={styles.grid} ref={gridRef}>
           {GRID_TILES.map((tile) => (
-            <div key={tile.label} className={styles.tile} data-testid="hyehwa-tile">
+            <div key={tile.key} className={styles.tile} data-testid="hyehwa-tile">
               <span className={styles.tileArt} />
               <span className={styles.tileCaption}>
-                <span className={styles.tileLabel}>{tile.label}</span>
-                <span className={styles.tileSub}>{tile.sub}</span>
+                <span className={styles.tileLabel}>{text(tile.key, tile.label)}</span>
+                <span className={styles.tileSub}>{text(tile.subKey, tile.sub)}</span>
               </span>
             </div>
           ))}
@@ -149,7 +205,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         type="button"
         className={`${styles.navItem} ${styles.navFillme}`}
         onClick={() => navigate('fillme', '필미')}
-        aria-label="스마트 헬스케어"
+        aria-label={fillmeLabel}
         data-testid="hyehwa-fillme"
       >
         <Art src={jejuIconUrl('btn-fillme')} />
@@ -160,8 +216,10 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       <div className={`${styles.navItem} ${styles.navRestroom}`}>
         <Art src={restroomIcon} />
       </div>
-      <div className={`${styles.navLabel} ${styles.navLabelFillme}`}>스마트 헬스케어</div>
-      <div className={`${styles.navLabel} ${styles.navLabelRestroom}`}>화장실</div>
+      <div className={`${styles.navLabel} ${styles.navLabelFillme}`}>{fillmeLabel}</div>
+      <div className={`${styles.navLabel} ${styles.navLabelRestroom}`}>
+        {text('MainButton_WC', '화장실')}
+      </div>
 
       {/* As on 오색시장, only ♿ has room for the banner: under the mode bar. */}
       {lowReach && banner && (

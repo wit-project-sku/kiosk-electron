@@ -95,9 +95,11 @@
 .krBtn {
   left: 1820px;
   color: #ffffff;
+  font-family: inherit;
   font-weight: 700;
   font-size: 60.06px;
   line-height: 1;
+  cursor: pointer;
 }
 
 .homeBtn img {
@@ -129,7 +131,7 @@
   font-size: 60.06px;
   font-weight: 500;
   line-height: 1.1;
-  white-space: nowrap;
+  word-break: keep-all;
   color: #999999;
 }
 
@@ -370,7 +372,7 @@
   line-height: 1;
   color: #000000;
   text-align: center;
-  white-space: nowrap;
+  word-break: keep-all;
 }
 
 .navLabelFillme {
@@ -379,8 +381,8 @@
 }
 
 .navLabelRestroom {
-  left: 1678px;
-  width: 141.949px;
+  left: 1549px;
+  width: 400px;
 }
 
 /* ── ♿ 배너 — the server's 혜화 banners, under the mode bar ── */
@@ -529,4 +531,60 @@
 
 .homeLow .navLabel {
   top: 3725px;
+}
+
+/* ── Other languages (as 오색시장's home): each text wraps through the whole band it has, and only
+   copy that still outgrows it shrinks, by one --fit per group. ── */
+
+.homeWide .quickCopy {
+  top: 20px;
+  bottom: 20px;
+  justify-content: center;
+  gap: calc(29px * var(--fit, 1));
+}
+
+.homeWide .quickTitle {
+  font-size: calc(45px * var(--fit, 1));
+  line-height: 1.02;
+  word-break: normal;
+}
+
+.homeWide .quickSub {
+  font-size: calc(38px * var(--fit, 1));
+  line-height: 1.1;
+  word-break: normal;
+}
+
+.homeWide .quickAi .quickCopy {
+  width: 280px;
+}
+
+.homeWide .quickMarket .quickCopy {
+  width: 236px;
+}
+
+.homeWide .quickEvents .quickCopy {
+  width: 256px;
+}
+
+/* From under the plate to 10 above the next row's. */
+.homeWide .tileCaption {
+  height: 147px;
+  gap: calc(14px * var(--fit, 1));
+}
+
+.homeWide .tileLabel {
+  font-size: calc(38px * var(--fit, 1));
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.homeWide .tileSub {
+  font-size: calc(25px * var(--fit, 1));
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.homeLow.homeWide .tileCaption {
+  height: 104px;
 }

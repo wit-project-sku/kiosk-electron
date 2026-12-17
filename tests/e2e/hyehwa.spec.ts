@@ -38,10 +38,31 @@ test('W015 home draws the 오색시장 arrangement with blank notice and tile ar
     await main.screenshot({ path: test.info().outputPath('hyehwa-home.png') });
     const lowReach = main.getByRole('button', { name: '저상 화면' });
     await lowReach.click();
-    await expect(main.getByText('지금은 베리어프리 모드입니다.')).toBeVisible();
+    await expect(main.getByText('지금은 배리어프리 모드입니다.')).toBeVisible();
     await main.screenshot({ path: test.info().outputPath('hyehwa-home-low.png') });
     await lowReach.click();
-    await expect(main.getByText('지금은 베리어프리 모드입니다.')).toHaveCount(0);
+    await expect(main.getByText('지금은 배리어프리 모드입니다.')).toHaveCount(0);
+
+    // 언어선택 → English: the home reads the sheet's English, and none of the Korean is left.
+    await main.getByRole('button', { name: '언어선택' }).click();
+    await main.getByText('English', { exact: true }).click();
+    await main.screenshot({ path: test.info().outputPath('hyehwa-language.png') });
+    await main.getByRole('button', { name: '홈', exact: true }).click();
+    await expect(main.getByText('Hyehwa Map', { exact: true })).toBeVisible();
+    await expect(main.getByText('Search about Hyehwa!')).toBeVisible();
+    await expect(tiles.filter({ hasText: /[가-힣]/ })).toHaveCount(0);
+    await main.screenshot({ path: test.info().outputPath('hyehwa-home-en.png') });
+    for (const name of ['Русский', 'Tiếng Việt']) {
+      await main.getByRole('button', { name: '언어선택' }).click();
+      await main.getByText(name, { exact: true }).first().click();
+      await main.getByRole('button', { name: '홈', exact: true }).click();
+      await main.screenshot({
+        path: test.info().outputPath(`hyehwa-home-${name.slice(0, 2)}.png`),
+      });
+      await lowReach.click();
+      await main.screenshot({ path: test.info().outputPath(`hyehwa-low-${name.slice(0, 2)}.png`) });
+      await lowReach.click();
+    }
   } finally {
     await kiosk.close();
   }
