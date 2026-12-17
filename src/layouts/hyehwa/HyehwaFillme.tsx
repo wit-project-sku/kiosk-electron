@@ -8,20 +8,20 @@ const HYEHWA_VENUE: FillmeVenue = {
   Frame: HyehwaPageFrame,
   // 혜화 has no voice script yet.
   voiceIntros: null,
-  share: { name: 'HYEHWA', primary: '#2C8853', ground: '#F0FFF7', tint: '#DBFFEB' },
+  share: { name: 'HYEHWA', primary: '#00584E', ground: '#F0FFF7', tint: '#DBFFEB' },
   vars: {
     '--primary-tint': '#F0FFF7',
-    '--primary-line': '#A9D9BE',
+    '--primary-line': '#99BCB8',
     '--soft': '#DBFFEB',
     '--beige': '#DBFFEB',
     '--beige-2': '#E3F3EA',
     '--ink': '#2A2320',
     '--art-filter': 'hue-rotate(-28deg) saturate(1.2)',
-    '--shadow-rgb': '44, 136, 83',
-    '--glow-rgb': '44, 136, 83',
+    '--shadow-rgb': '0, 88, 78',
+    '--glow-rgb': '0, 88, 78',
     '--scan-from': '#FAFFFC',
     '--scan-to': '#DBFFEB',
-    '--spinner-track': '#BFE6CF',
+    '--spinner-track': '#CCDEDC',
   } as CSSProperties,
 };
 

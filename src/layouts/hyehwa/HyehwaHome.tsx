@@ -5,17 +5,17 @@ import { SearchIcon } from '@layouts/components/SearchIcon';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
-import { weatherIconName, weatherIconUrl } from '@renderer/assets/weather';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { useWeatherStore } from '@renderer/store/weatherStore';
+import { NoticePanel } from '@layouts/components/notice/NoticePanel';
+import { ShopBoard } from '@layouts/components/ShopBoard';
 import { SideRail } from '@layouts/components/SideRail';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import styles from './HyehwaHome.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
 
-/** The twelve grid tiles in 인사동's order. Their art is blank until the 혜화 icons are drawn. */
+/** The twelve grid tiles. Their art is blank until the 혜화 icons are drawn. */
 const GRID_TILES: ReadonlyArray<{ label: string; sub: string }> = [
   { label: "'혜화' 뭐먹지", sub: '맛집 추천' },
   { label: "'혜화' 뭐사지", sub: '쇼핑 추천' },
@@ -42,6 +42,9 @@ const QUICK_CARDS = [
 /** 혜화 has no bundled promo: without server banners the illustration shows, never 인사동's ads. */
 const NO_BUNDLED_BANNER: readonly string[] = [];
 
+/** 오늘의 상점 draws from these; 극장 · 숙박 · 도와줘 are not shops to feature. */
+const BOARD_CATEGORIES = ['혜화 뭐먹지', '혜화 뭐사지'];
+
 const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-arrow') };
 
 const CLOCK_TICK_MS = 30_000;
@@ -65,26 +68,9 @@ function Art({
   return src ? <img className={className} src={src} alt="" draggable={false} /> : null;
 }
 
-/** The kiosk's own weather — main asks for it at W015's coordinates (혜화역). */
-function WeatherCard(): JSX.Element {
-  const weather = useWeatherStore((s) => s.weather);
-  return (
-    <div className={styles.weather} data-testid="hyehwa-weather">
-      <div className={styles.weatherInner}>
-        <span className={styles.temp}>{weather ? `${weather.tempC}˚` : '—'}</span>
-        {weather && (
-          <Art
-            className={styles.weatherGlyph}
-            src={weatherIconUrl(weatherIconName(weather.icon, weather.main))}
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
 /**
- * 혜화 (W015) home, laid out as 인사동's (InsadongHomeRenewal).
+ * 혜화 (W015) home, laid out as 오색시장's (OsanHome): the 공지 card holds the notice, the weather
+ * and the 오늘의 상점 board, in 오색시장's style with the 혜화 green as accent (2026-12-17).
  *
  * Only the side rail (홈 · 뒤로 · ♿) and FillMe are live. The rest are not buttons yet: the
  * screens behind them do not exist. Give an item its handler when its screen is built.
@@ -107,12 +93,15 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         <span className={styles.date}>{formatDateTime(now)}</span>
       </header>
 
-      <div className={styles.infoCard}>
-        <span className={styles.noticeRule} />
-        {/* 공지 — left empty on request (2026-12-16) until the venue's copy is written. */}
-        <p className={styles.noticeText} data-testid="hyehwa-notice" />
-        <WeatherCard />
-      </div>
+      {/* 공지 — left empty on request (2026-12-16) until the venue's copy is written. */}
+      <NoticePanel
+        text=""
+        low={lowReach}
+        className={styles.noticeVars}
+        weather={{ label: '오늘 날씨' }}
+      />
+      {/* No onOpen: 혜화 has no 상세 screen yet. */}
+      <ShopBoard baseCategories={BOARD_CATEGORIES} lang="ko" now={now} low={lowReach} />
 
       <div className={styles.searchRow}>
         <div className={styles.homeBtn}>
@@ -174,7 +163,8 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       <div className={`${styles.navLabel} ${styles.navLabelFillme}`}>스마트 헬스케어</div>
       <div className={`${styles.navLabel} ${styles.navLabelRestroom}`}>화장실</div>
 
-      {banner && (
+      {/* As on 오색시장, only ♿ has room for the banner: under the mode bar. */}
+      {lowReach && banner && (
         <div className={styles.banner}>
           <Art className={styles.bannerImg} src={banner} />
         </div>

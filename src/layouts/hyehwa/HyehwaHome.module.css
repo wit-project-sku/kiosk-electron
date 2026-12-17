@@ -1,4 +1,4 @@
-/* 혜화 홈 — 인사동 홈 (insadong/InsadongHomeRenewal.module.css)'s geometry in the 혜화 colours,
+/* 혜화 홈 — 오색시장 홈 (osan/OsanHome.module.css)'s geometry, the 공지 card in its colours too,
    kept as its own copy because the 혜화 시안 will move it. 1 CSS px = 1 Figma px (2160×3840). */
 
 .home {
@@ -57,82 +57,9 @@
   white-space: pre;
 }
 
-.infoCard {
-  position: absolute;
-  left: 80px;
-  top: 297px;
-  width: 2000px;
-  height: 429px;
-  border-radius: 45px;
-  background: var(--kiosk-secondary);
-}
-
-.noticeRule {
-  position: absolute;
-  left: 91px;
-  top: 93px;
-  width: 6.435px;
-  height: 242.383px;
-  border-radius: 3.22px;
-  background: var(--kiosk-primary);
-}
-
-.noticeText {
-  position: absolute;
-  left: 140px;
-  top: 0;
-  width: 1080px;
-  height: 100%;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  font-size: 60px;
-  font-weight: 400;
-  line-height: 70px;
-  color: #000000;
-  word-break: keep-all;
-}
-
-.weather {
-  position: absolute;
-  left: 1260px;
-  top: 49px;
-  width: 665px;
-  height: 332px;
-  border-radius: 45px;
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.weatherInner {
-  position: absolute;
-  left: 38px;
-  top: 21px;
-  width: 589px;
-  height: 290px;
-}
-
-.temp {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 246.673px;
-  height: 145px;
-  display: flex;
-  align-items: flex-start;
-  font-size: 145px;
-  font-weight: 700;
-  line-height: 1;
-  color: #333333;
-  white-space: nowrap;
-}
-
-.weatherGlyph {
-  position: absolute;
-  left: 169.676px;
-  top: 0;
-  width: 418.889px;
-  height: 289.998px;
-  object-fit: contain;
+/* The illustration is behind the weather card, so it is blurred there, as on 롯데's picture home. */
+.noticeVars {
+  --notice-weather-filter: blur(21.45px);
 }
 
 /* ── 검색장 ── */
@@ -140,7 +67,7 @@
 .searchRow {
   position: absolute;
   left: 80px;
-  top: 778px;
+  top: 1136px;
   width: 2000px;
   height: 182px;
 }
@@ -218,7 +145,7 @@
 .quickRow {
   position: absolute;
   left: 120px;
-  top: 1012px;
+  top: 1407px;
   width: 1926px;
   height: 310px;
   display: flex;
@@ -321,9 +248,9 @@
 .gridCard {
   position: absolute;
   left: 135px;
-  top: 1374px;
+  top: 1772px;
   width: 1889px;
-  height: 1462px;
+  height: 1494px;
   border-radius: 50px;
   background: rgba(255, 255, 255, 0.7);
 }
@@ -333,12 +260,12 @@
   left: 68px;
   top: 49px;
   width: 1741px;
-  height: 1364px;
+  height: 1396px;
   display: grid;
   grid-template-columns: repeat(4, 300px);
   grid-auto-rows: 412px;
   column-gap: 180px;
-  row-gap: 64px;
+  row-gap: 80px;
 }
 
 .tile {
@@ -410,21 +337,21 @@
   background: none;
   cursor: pointer;
   left: 304px;
-  top: 2921px;
+  top: 3389px;
   width: 381px;
   height: 235px;
 }
 
 .navCamera {
   left: 950px;
-  top: 2871px;
+  top: 3338px;
   width: 353.382px;
   height: 354.799px;
 }
 
 .navRestroom {
   left: 1632px;
-  top: 2922px;
+  top: 3389px;
   width: 233.272px;
   height: 234.125px;
 }
@@ -436,7 +363,7 @@
 
 .navLabel {
   position: absolute;
-  top: 3181.233px;
+  top: 3648px;
   height: 50.828px;
   font-size: 38px;
   font-weight: 700;
@@ -456,12 +383,12 @@
   width: 141.949px;
 }
 
-/* ── 하단 배너 — the server's 혜화 banners; a blank plate while it has none ── */
+/* ── ♿ 배너 — the server's 혜화 banners, under the mode bar ── */
 
 .banner {
   position: absolute;
   left: 0;
-  top: 3267px;
+  top: 145.759px;
   width: 2160px;
   height: 573px;
   background: var(--kiosk-secondary);
@@ -475,19 +402,37 @@
   display: block;
 }
 
-/* ── ♿ — 인사동's low-reach arrangement: the mode bar, the banner under it, then the page ── */
+/* ── ♿ — 오색시장's low-reach home (OsanHome .homeLow): search at 1952 without the 홈 button,
+   the cards at 2208, the tiles 6 × 2 from 2598, the bottom row at 3466 ── */
 
-.homeLow .header,
-.homeLow .infoCard,
+.homeLow .header {
+  top: 817px;
+}
+
 .homeLow .searchRow {
-  transform: translateY(718.759px);
+  left: 125px;
+  top: 1952px;
+  width: 1910px;
+}
+
+.homeLow .homeBtn {
+  display: none;
+}
+
+.homeLow .searchInput {
+  left: 51px;
+  width: 1629px;
+}
+
+.homeLow .krBtn {
+  left: 1730px;
 }
 
 .homeLow .quickRow {
   left: 170px;
+  top: 2208px;
   width: 1860px;
   height: 250px;
-  transform: translateY(732.759px);
 }
 
 .homeLow .quickCard {
@@ -530,38 +475,58 @@
 }
 
 .homeLow .gridCard {
-  transform: translateY(686.759px);
-}
-
-.homeLow .navItem,
-.homeLow .navLabel {
-  transform: translateY(592.759px);
-}
-
-.homeLow .gridCard {
-  height: 1368px;
+  left: 150px;
+  top: 2532px;
+  width: 1860px;
+  height: 810px;
 }
 
 .homeLow .grid {
-  height: 1270px;
-  grid-auto-rows: 390px;
-  row-gap: 50px;
+  left: 38.43px;
+  top: 66px;
+  width: 1792.059px;
+  height: 678px;
+  grid-template-columns: repeat(6, 230px);
+  grid-auto-rows: 298px;
+  justify-content: space-between;
+  column-gap: 0;
+  row-gap: 76.27px;
 }
 
 .homeLow .tile {
-  height: 390px;
+  width: 230px;
+  height: 298px;
   gap: 30px;
 }
 
 .homeLow .tileArt {
   width: 230px;
   height: 230px;
+  border-radius: 45px;
 }
 
-.homeLow .tileArt {
-  border-radius: 65.78px;
+.homeLow .tileCaption {
+  width: 230px;
+  height: 38px;
 }
 
-.homeLow .banner {
-  top: 145.759px;
+.homeLow .tileLabel {
+  font-weight: 400;
+}
+
+.homeLow .tileSub {
+  display: none;
+}
+
+.homeLow .navFillme,
+.homeLow .navRestroom {
+  top: 3466px;
+}
+
+.homeLow .navCamera {
+  top: 3416px;
+}
+
+.homeLow .navLabel {
+  top: 3725px;
 }
