@@ -107,6 +107,20 @@
   color: var(--kiosk-primary);
 }
 
+.initialsLarge {
+  width: 1820px;
+  margin-left: 0;
+}
+
+.initialsLarge .initial {
+  padding: 0;
+  font-size: 60px;
+}
+
+.initialsLarge .initial:not(.initialOn) {
+  color: #000000;
+}
+
 /* ♿ — cards stay in the upper column; category tabs and the 초성 row pin
    to the foot, the same restack as the Jeju list. */
 .resultsLow .listScroll {

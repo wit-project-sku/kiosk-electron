@@ -432,15 +432,6 @@ export function prefetchShopThumbnails(shops: Shop[]): void {
   else setTimeout(run, 500);
 }
 
-/** Kiosk screen id → API baseCategoryKr. */
-export const SCREEN_BASE_CATEGORY: Record<string, string> = {
-  eat: '인사 뭐먹지',
-  shop: '인사 뭐사지',
-  museum: '인사동 미술관',
-  lodging: '인사동 숙박',
-  help: '인사 도와줘',
-};
-
 /**
  * The home boards' 오늘의 상점: from `pool`, the richest tier that has members —
  * readable hours AND photos, then hours, then anything — sorted by id so the

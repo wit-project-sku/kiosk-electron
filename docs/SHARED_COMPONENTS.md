@@ -20,7 +20,7 @@
 | `NoticePanel` | 홈 상단 배너 (공지 · 날씨) | ● | ● | ● | ● | ● | ● |
 | `NoticeBoard` | 상단 배너 안의 표 바탕과 더보기 | – | ● | ● | ● | ● | ● |
 | `ShopBoard` | 오늘의 상점 표 | – | ● | – | – | – | ● |
-| `ShopList` | 뭐먹지 · 뭐사지 목록 (분류 탭 · 초성 · 카드) | ● | – | – | – | – | ● |
+| `ShopList` | 뭐먹지 · 뭐사지 · 숙박 · 미술관 · 도와줘 목록 (분류 탭 · 초성 · 카드) | ● | – | – | – | – | ● |
 | `SpotDetailCard` | 장소 상세 카드 | ● | – | – | – | – | ● |
 | `AttractionGrid` | 관광명소 지도와 카드 | ● | – | – | – | – | ● |
 | `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | – | – | – | – | ● |
@@ -86,7 +86,8 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - `ShopList`에 `category`를 주면 그 분류만 보여 주고 탭을 그리지 않는다. (예: 혜화 극장안내)
 - `AttractionGrid`는 여기는 OO의 관광명소다. 지도에 보이는 곳만 카드로 남고, 핀을 누르면 그 카드로 이동한다.
 - 오른쪽 위아래 버튼은 `ScrollButtons`다.
-- `ShopList.module.css`는 인사동 고궁안내 · 도와줘 · 미술관도 가져다 쓴다. 고치면 그 화면도 확인한다.
+- 데이터가 없어도 나와야 하는 탭은 `fixedTabs`로 준다. (예: 인사동 도와줘의 흡연장소) 지점별 설정은 `insadong/insadongLists.ts`, `hyehwa/hyehwaShops.ts`에 있다.
+- `ShopList.module.css`는 인사동 고궁안내도 가져다 쓴다. 고치면 그 화면도 확인한다.
 
 ### `HomeCard` — 홈 카드
 카드 구조는 `HomeCard.tsx`, 공통 크기 · 글자 · 배경색은 `homeCardBase.module.css`에 있다. 지점 CSS에서 `composes`로 가져온다.
