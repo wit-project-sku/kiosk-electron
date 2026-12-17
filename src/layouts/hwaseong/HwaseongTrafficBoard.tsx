@@ -17,10 +17,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useExpresswayTraffic } from '@renderer/hooks/useExpresswayTraffic';
-import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
 import type { Lang } from '@renderer/lib/i18n';
 import { ui, type UiTextKey } from '@renderer/lib/uiText';
 import type { ExpresswayTrafficItem } from '@shared/types/traffic';
+import { NoticeBoard } from '@layouts/components/notice/NoticeBoard';
 import styles from './HwaseongTrafficBoard.module.css';
 
 interface Props {
@@ -81,48 +81,39 @@ export function HwaseongTrafficBoard({ controller, lang, low = false }: Props): 
   const openTraffic = (): void => controller.navigate('transport', '전국도로교통상황');
 
   const wide = lang !== 'ko';
-  const moreArt = hwaseongIconUrl('home-more');
 
   return (
-    <>
-      <div
-        className={`${styles.board} ${wide ? styles.boardWide : ''} ${low ? styles.boardLow : ''}`}
-        role="button"
-        aria-label={ui('trafficBoardTitle', lang)}
-        onClick={openTraffic}
-      >
-        <p className={styles.title}>{ui('trafficBoardTitle', lang)}</p>
-        <div className={styles.rule} />
+    <NoticeBoard
+      label={ui('trafficBoardTitle', lang)}
+      onOpen={openTraffic}
+      moreText={ui('trafficMore', lang)}
+      low={low}
+      className={`${wide ? styles.boardWide : ''} ${low ? styles.boardLow : ''}`}
+    >
+      <p className={styles.title}>{ui('trafficBoardTitle', lang)}</p>
+      <div className={styles.rule} />
 
-        <span className={`${styles.head} ${styles.colRoad}`}>{ui('trafficHeadRoad', lang)}</span>
-        <span className={`${styles.head} ${styles.colDirection}`}>{ui('trafficHeadDirection', lang)}</span>
-        <span className={`${styles.head} ${styles.colLocation}`}>{ui('trafficHeadLocation', lang)}</span>
-        <span className={`${styles.head} ${styles.colStatus}`}>{ui('trafficHeadStatus', lang)}</span>
+      <span className={`${styles.head} ${styles.colRoad}`}>{ui('trafficHeadRoad', lang)}</span>
+      <span className={`${styles.head} ${styles.colDirection}`}>{ui('trafficHeadDirection', lang)}</span>
+      <span className={`${styles.head} ${styles.colLocation}`}>{ui('trafficHeadLocation', lang)}</span>
+      <span className={`${styles.head} ${styles.colStatus}`}>{ui('trafficHeadStatus', lang)}</span>
 
-        {traffic && !item ? (
-          <span className={`${styles.value} ${styles.colAll} ${styles.status}`}>{ui('trafficNone', lang)}</span>
-        ) : (
-          <div key={item?.id ?? 'empty'} ref={rowRef} className={styles.row}>
-            <span className={`${styles.value} ${styles.colRoad}`}>{item?.road || '-'}</span>
-            <span className={`${styles.value} ${styles.colDirection}`}>{item?.direction || '-'}</span>
-            {item && !item.location && item.message ? (
-              <span className={`${styles.value} ${styles.colLocation} ${styles.message}`}>{item.message}</span>
-            ) : (
-              <span className={`${styles.value} ${styles.colLocation}`}>{item?.location || '-'}</span>
-            )}
-            <span className={`${styles.value} ${styles.colStatus} ${styles.status}`}>
-              {item ? typeLabel(item, lang) : '-'}
-            </span>
-          </div>
-        )}
-      </div>
-
-      <button type="button" className={`${styles.more} ${low ? styles.moreLow : ''}`} onClick={openTraffic}>
-        <span className={styles.moreArrow}>
-          {moreArt && <img src={moreArt} alt="" className={styles.moreArrowImg} draggable={false} />}
-        </span>
-        <span className={styles.moreText}>{ui('trafficMore', lang)}</span>
-      </button>
-    </>
+      {traffic && !item ? (
+        <span className={`${styles.value} ${styles.colAll} ${styles.status}`}>{ui('trafficNone', lang)}</span>
+      ) : (
+        <div key={item?.id ?? 'empty'} ref={rowRef} className={styles.row}>
+          <span className={`${styles.value} ${styles.colRoad}`}>{item?.road || '-'}</span>
+          <span className={`${styles.value} ${styles.colDirection}`}>{item?.direction || '-'}</span>
+          {item && !item.location && item.message ? (
+            <span className={`${styles.value} ${styles.colLocation} ${styles.message}`}>{item.message}</span>
+          ) : (
+            <span className={`${styles.value} ${styles.colLocation}`}>{item?.location || '-'}</span>
+          )}
+          <span className={`${styles.value} ${styles.colStatus} ${styles.status}`}>
+            {item ? typeLabel(item, lang) : '-'}
+          </span>
+        </div>
+      )}
+    </NoticeBoard>
   );
 }

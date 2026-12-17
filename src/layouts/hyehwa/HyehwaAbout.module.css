@@ -1,0 +1,25 @@
+/* 여기는 인사동's tab row (Figma 7567:60934): 580×170 plates at y700. */
+.tabs {
+  position: absolute;
+  left: 170px;
+  top: 700px;
+  width: 1820px;
+  height: 170px;
+}
+
+.tab {
+  width: 580px;
+  height: 170px;
+  box-sizing: border-box;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 42.9px;
+  background: var(--kiosk-primary);
+  color: #ffffff;
+  font-size: calc(50px * var(--fit, 1));
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}

@@ -8,7 +8,7 @@ import { buildBootstrapData } from '@main/bootstrap';
 import { createMainWindow } from './MainWindow';
 import { createDisplayWindow, pickDisplay } from './DisplayWindow';
 import { createSetupWindow } from './SetupWindow';
-import { e2eForcesDisplayWindow } from '../core/e2e';
+import { e2eBlocksDisplayWindow, e2eForcesDisplayWindow } from '../core/e2e';
 
 const log = createLogger('window-manager');
 
@@ -192,6 +192,7 @@ export class WindowManager {
 
   /** Open (or focus) the customer display window. Returns true if open. */
   openDisplayWindow(): boolean {
+    if (e2eBlocksDisplayWindow()) return false;
     if (this.displayWindow && !this.displayWindow.isDestroyed()) {
       this.displayWindow.focus();
       return true;
@@ -374,6 +375,7 @@ export class WindowManager {
   }
 
   private hasSecondaryDisplay(): boolean {
+    if (e2eBlocksDisplayWindow()) return false;
     return screen.getAllDisplays().length > 1 || e2eForcesDisplayWindow();
   }
 

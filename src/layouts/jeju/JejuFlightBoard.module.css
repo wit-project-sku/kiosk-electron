@@ -1,48 +1,16 @@
-/*
- * 제주공항 (W008) 운항 정보 board — Figma 제주>홈 6439:71583 inside the redesigned
- * home node 6439:71456 (the three 현황 conditions were 6212:48936 / 6217:96955 /
- * 6217:97433 and are unchanged apart from type sizes).
- *
- * Positioned in JejuHome's frame coordinates: inside KioskArtboard 1 CSS px =
- * 1 Figma px on the 2160×3840 artboard, so every number here is the exact value
- * read out of the design.
- *
- * The board is a SIBLING of .notice in the DOM even though 운항 정보 더보기 sits
- * inside the 공지 frame in Figma — .notice has `overflow: hidden`, and the board
- * (top 732, height 206) has to paint over it. Keeping both at frame level and
- * ordering the board after .notice reproduces the Figma stacking without
- * fighting that clip.
- *
- * No backdrop-filter: see the long note above .notice in JejuHome.module.css —
- * the only thing behind these panels is a flat #FBF8F3, so the blur is a
- * measurable no-op that darkens the composite.
- *
- * 2026-08-24 redesign: the board rides 53px higher (785 → 732) and every type
- * size drops one step — 운항 정보 60→55, headers 40→38, values 48→45, 더보기
- * 35→38 — with 항공사/편명 now one size instead of two.
- */
-.board {
-  position: absolute;
-  left: 155px;
-  top: 732px;
-  width: 1850px;
-  height: 206px;
-  border-radius: 45px;
-  background: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+/* ♿ (Figma 6442:105429). */
+.boardLow {
+  --board-top: 1502px;
 }
 
-/*
- * LOW-REACH (♿) — Figma 6442:105429 at (155, 1502), re-read 2026-09-10.
- *
- * The card moved up 68 with the rest of the upper block when the mode bar came
- * down from 191 to 145.759 — see the table in JejuHome.module.css.
- * Board lives inside the taller 공지 panel (y1066 h885); chrome is otherwise
- * unchanged (1850×206, title 55, heads 38, values 45).
- */
-.boardLow {
-  top: 1502px;
+/* Starts at 910 and grows to the right, where the panel is empty, in a longer language. */
+.more {
+  --more-left: 910px;
+  --more-width: auto;
+}
+
+.moreLow {
+  --more-top: 1762px;
 }
 
 .title {
@@ -169,73 +137,6 @@
 }
 
 /* ── 운항 정보 더보기 ────────────────────────────────────────────────── */
-/*
- * Figma places this inside 공지 (text at 911,677 · triangle box at 830,666),
- * i.e. frame 991,974 and 910,963. The hit area is padded out around both — the
- * drawn control is only 38px tall, far under a comfortable touch target.
- */
-.more {
-  position: absolute;
-  left: 895.03px;
-  top: 955px;
-  width: 476px;
-  height: 78px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/*
- * Figma 6442:105429: 더보기 triangle box at y1762; hit area keeps the same 8px
- * lead over it as standing (955 vs 963). Cross-checks on the label — .moreText
- * sits +19 inside the hit area, and 1754 + 19 = 1773, which is exactly where the
- * frame draws "운항 정보 더보기".
- */
-.moreLow {
-  top: 1754px;
-}
-
-/*
- * A plain filled triangle, drawn rather than shipped as an asset — the same
- * call as .noticeRule in JejuHome.module.css.
- *
- * Figma: an 81×51 box rotated 180°, holding a 70.148×38.25 triangle inset
- * 6.7% left/right and 1/4 from the bottom. After the rotation the visible
- * triangle lands at frame 915.43,975.75 pointing down.
- */
-.chevron {
-  position: absolute;
-  left: 20.4px; /* 915.43 − 895.03 */
-  top: 20.75px; /* 975.75 − 955 */
-  width: 0;
-  height: 0;
-  border-left: 35.074px solid transparent;
-  border-right: 35.074px solid transparent;
-  border-top: 38.25px solid var(--kiosk-primary, #ff7f0f);
-}
-
-/* Sized to its text rather than a fixed 360: the English / Indonesian 더보기
-   run ~450–800, and the 공지 panel is empty to the right of the control, so
-   they stay on one line there. Past 1000 — the panel's inner edge — it wraps
-   rather than running out of the panel. */
-.moreText {
-  position: absolute;
-  left: 96px; /* 991 − 895.03 */
-  top: 19px; /* 974 − 955 */
-  width: max-content;
-  max-width: 1000px;
-  font-size: 38px;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--kiosk-primary, #ff7f0f);
-  text-align: left;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
 /*
  * Other languages (Figma 7058:22669, the annotated 제주>홈) — "font 45 / 단
  * 내리기": the title drops to 45px and wraps inside the note's 242×96 box at

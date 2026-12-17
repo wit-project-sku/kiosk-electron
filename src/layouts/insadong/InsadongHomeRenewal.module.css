@@ -81,109 +81,17 @@
   white-space: pre;
 }
 
-/* ── 공지 / 날씨 카드 (7507:52074) — x80 y297 2000×429 ───────────────────── */
-.infoCard {
-  position: absolute;
-  left: 80px;
-  top: 297px;
-  width: 2000px;
-  height: 429px;
-  border-radius: 45px;
-  background: rgba(108, 90, 70, 0.1);
+/* ── 공지 / 날씨 (7507:52074) — 429 tall: this home has no board in the panel ── */
+.noticeVars {
+  --notice-height: 429px;
+  --notice-lead-top: 93px;
+  --notice-weather-top: 49px;
+  --notice-text-width: 1080px;
 }
 
-/* Frame 1287 (7507:52077) — the renewal replaces the vertical 공지 lettering with
-   a plain rule: x171 y390 within the artboard → 91 / 93 inside the card. */
-.noticeRule {
-  position: absolute;
-  left: 91px;
-  top: 93px;
-  width: 6.435px;
-  height: 242.383px;
-  border-radius: 3.22px;
-  background: var(--kiosk-primary);
-}
-
-/* 7507:52090 — 60px / line-height 70, three wrapped lines, regular weight.
-   Width runs out toward the weather card (starts at 1260) so the copy sits
-   beside it instead of stopping short and wrapping to a fourth line.
-   Only a `<b>` run from the sheet takes `.noticeBold`. */
-.noticeText {
-  position: absolute;
-  left: 140px;
-  top: 0;
-  width: 1080px;
-  height: 100%;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  font-size: 60px;
-  font-weight: 400;
-  line-height: 70px;
-  color: #000000;
-  word-break: keep-all;
-}
-
-.noticeBody {
-  min-width: 0;
-  font-weight: 400;
-}
-
-.noticeBold {
-  font-weight: 700;
-}
-
-/* 7507:52079 — x1340 y346 665×332 inside the artboard → 1260 / 49 inside the card. */
-.weather {
-  position: absolute;
-  left: 1260px;
-  top: 49px;
-  width: 665px;
-  height: 332px;
-  border-radius: 45px;
-  /* White at 50% over the notice tint. That composite is the Figma plate,
-     about #F6F4F0 — the same fill the 제주 home weather card uses. */
-  background: rgba(255, 255, 255, 0.5);
-  border: none;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Frame 27 (7507:52080) — +38/+21, 589×290. */
-.weatherInner {
-  position: absolute;
-  left: 38px;
-  top: 21px;
-  width: 589px;
-  height: 290px;
-}
-
-.temp {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 246.673px;
-  height: 145px;
-  display: flex;
-  align-items: flex-start;
-  font-size: 145px;
-  font-weight: 700;
-  line-height: 1;
-  color: #333333;
-  white-space: nowrap;
-}
-
-/* Group 119 (7507:52083) — x169.676, 418.889×289.998. */
-.weatherGlyph {
-  position: absolute;
-  left: 169.676px;
-  top: 0;
-  width: 418.889px;
-  height: 289.998px;
-  object-fit: contain;
+/* 718.759 down, with the header and the search row. */
+.noticeVarsLow {
+  --notice-top: 1015.759px;
 }
 
 /* ── 검색장 (7507:51969) — x80 y778 2000×182 ─────────────────────────────── */
@@ -750,7 +658,6 @@
  * 제주 parks its own action row at 3417…3727 — in ♿ the reachable part of the
  * screen is the bottom, so the slack belongs above them, not below. */
 .homeLow .header,
-.homeLow .infoCard,
 .homeLow .searchRow {
   transform: translateY(718.759px);
 }

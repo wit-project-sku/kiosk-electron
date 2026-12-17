@@ -22,7 +22,7 @@ import { promisify } from 'node:util';
 import { app, screen, type BrowserWindow } from 'electron';
 import { createLogger } from './logger';
 import { isBetaBuild } from './appIdentity';
-import { e2eForcesDisplayWindow } from './e2e';
+import { e2eBlocksDisplayWindow, e2eForcesDisplayWindow } from './e2e';
 import { maintenancePaused } from '../windows/maintenance';
 import {
   PROBLEM_CONFIRM_MS,
@@ -148,7 +148,9 @@ export class ScreenStateMonitor {
   instant(now = Date.now()): ScreenSnapshot {
     const displays = screen.getAllDisplays().length;
     if (displays >= 2) this.rememberDual(now);
-    const dual = expectsDualDisplay(displays, this.lastDualAt, now) || e2eForcesDisplayWindow();
+    const dual =
+      !e2eBlocksDisplayWindow() &&
+      (expectsDualDisplay(displays, this.lastDualAt, now) || e2eForcesDisplayWindow());
     const alive = (w: BrowserWindow | null | undefined): boolean =>
       !!w && !w.isDestroyed() && !w.webContents.isDestroyed() && !w.webContents.isCrashed();
     const windowsOpen =

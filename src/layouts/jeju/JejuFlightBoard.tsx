@@ -38,6 +38,7 @@ import { flightAirlineLabel } from '@renderer/lib/jejuAirlines';
 import { flightPlaceLabel } from '@renderer/lib/jejuAirportPlaces';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useFlightStore } from '@renderer/store/flightStore';
+import { NoticeBoard } from '@layouts/components/notice/NoticeBoard';
 import styles from './JejuFlightBoard.module.css';
 
 interface Props {
@@ -227,44 +228,29 @@ export function JejuFlightBoard({ controller, lang }: Props): JSX.Element {
   const openFlights = (): void => controller.navigate('flights', FLIGHTS_TITLE);
 
   return (
-    <>
-      {/* The whole panel is the tap target, not just 더보기 below it — a visitor
-          reaching for the row they are reading gets the same 운항정보 page. It
-          stays a div with role=button because the title is a <p>, which a real
-          <button> may not contain (same call as JejuSailingBoard). */}
-      <div
-        className={`${styles.board} ${lowReach ? styles.boardLow : ''}`}
-        role="button"
-        aria-label={title}
-        onClick={openFlights}
-      >
-        <p className={lang === 'ko' ? styles.title : `${styles.title} ${styles.titleWrap}`}>{title}</p>
-        <div className={styles.rule} />
+    <NoticeBoard
+      label={title}
+      onOpen={openFlights}
+      moreText={opText('Schedule_More_Flight', boardLang, MORE)}
+      className={lowReach ? styles.boardLow : ''}
+      moreClassName={`${styles.more} ${lowReach ? styles.moreLow : ''}`}
+    >
+      <p className={lang === 'ko' ? styles.title : `${styles.title} ${styles.titleWrap}`}>{title}</p>
+      <div className={styles.rule} />
 
-        {(Object.keys(COLUMNS) as (keyof typeof COLUMNS)[]).map((key) => (
-          <span key={key} className={styles.head} style={{ left: COLUMNS[key], maxWidth: HEAD_MAX[key] }}>
-            {opText(HEAD_KEYS[key], boardLang, HEADS[key])}
-          </span>
-        ))}
+      {(Object.keys(COLUMNS) as (keyof typeof COLUMNS)[]).map((key) => (
+        <span key={key} className={styles.head} style={{ left: COLUMNS[key], maxWidth: HEAD_MAX[key] }}>
+          {opText(HEAD_KEYS[key], boardLang, HEADS[key])}
+        </span>
+      ))}
 
-        {lead ? (
-          <FlightCells departure={lead} lang={boardLang} />
-        ) : (
-          <span className={styles.empty}>
-            {emptyMessage}
-          </span>
-        )}
-      </div>
-
-      {/* Opens 제주>운항정보 (JejuFlights) — the full 출발/도착 board. */}
-      <button
-        type="button"
-        className={`${styles.more} ${lowReach ? styles.moreLow : ''}`}
-        onClick={openFlights}
-      >
-        <span className={styles.chevron} />
-        <span className={styles.moreText}>{opText('Schedule_More_Flight', boardLang, MORE)}</span>
-      </button>
-    </>
+      {lead ? (
+        <FlightCells departure={lead} lang={boardLang} />
+      ) : (
+        <span className={styles.empty}>
+          {emptyMessage}
+        </span>
+      )}
+    </NoticeBoard>
   );
 }

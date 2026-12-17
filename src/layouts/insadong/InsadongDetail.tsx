@@ -3,14 +3,13 @@ import type { KioskController } from '@renderer/hooks/useKioskController';
 import { iconUrl } from '@renderer/assets/icons/insadong';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { screenSubtitle, screenTitle, useLang } from '@renderer/lib/i18n';
-import { kioskPlaceName } from '@renderer/lib/kioskName';
 import { t } from '@renderer/lib/loc';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useDetailStore } from '@renderer/store/detailStore';
-import { buildDetailCardSaveUrlForQr } from '@renderer/lib/detailCardSave';
 import { DETAIL_LOW_REACH_STYLE } from './barrierFree';
 import { InsadongHeader } from './InsadongHeader';
-import { SpotDetailCard, type SpotDetailData } from './SpotDetailCard';
+import { SpotDetailCard } from '@layouts/components/shops/SpotDetailCard';
+import { spotDetailData } from '@layouts/components/shops/spotDetail';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongDetail.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
@@ -47,33 +46,7 @@ export function InsadongDetail({ controller }: InsadongDetailProps): JSX.Element
     );
   }
 
-  const data: SpotDetailData = {
-    name: item.name,
-    category: item.category,
-    photos: item.photos,
-    address: item.address,
-    hours: [
-      ...item.hours.split(/\n+/).map((h) => h.trim()).filter(Boolean),
-      ...(item.breaktime ? [`(${item.breaktime})`] : []),
-    ],
-    phone: item.phone,
-    description: item.description,
-    tags: item.tags,
-    rating: item.rating,
-    instagram: item.instagram,
-    blog: item.blogReviews,
-    /* 7516:74320 reads "남인사마당에서 1.6 km" — the origin is THIS kiosk, so it
-       comes from the location table rather than being hardcoded per frame. */
-    originName: kioskPlaceName(controller.kioskId, lang),
-    distanceKm: item.route?.distanceKm ?? null,
-    walkMin: item.route?.walkMin ?? null,
-    /* 7537:81399 — the code on the 도보 pill. Built here because it needs the
-       current language; null for a row with no shopId, which hides it. */
-    saveQrUrl:
-      item.shopId != null
-        ? buildDetailCardSaveUrlForQr({ lang, from: item.from, shopId: item.shopId })
-        : null,
-  };
+  const data = spotDetailData(item, lang, controller.kioskId);
 
   return (
     <div className={lowReach ? styles.lowRoot : undefined} style={lowReach ? DETAIL_LOW_REACH_STYLE : undefined}>
