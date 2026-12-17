@@ -59,7 +59,7 @@
   background: transparent;
 }
 
-/* ── Search field (JejuSearch searchRow / searchField) ── */
+/* ── Search field (ShopSearch searchRow / searchField) ── */
 .searchRow {
   flex: none;
   width: 1820px;
@@ -197,7 +197,7 @@
 }
 
 /* ── ▲▼ scroll controls ──────────────────────────────────────────────
-   The same pair, at the same coordinates, as JejuListScreen and JejuSearch —
+   The same pair, at the same coordinates, as JejuListScreen and ShopSearch —
    right margin (x2027), vertically centred on the scrolling region. */
 .scrollBtn {
   position: absolute;

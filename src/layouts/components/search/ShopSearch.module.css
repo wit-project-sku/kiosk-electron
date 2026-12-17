@@ -1,5 +1,5 @@
 /*
- * 제주 검색 결과 — Figma node 6050:140667 (제주>유산=검색-01).
+ * 검색 of 제주 and 롯데 — Figma node 6050:140667 (제주>유산=검색-01).
  *
  * The search row and the result list scroll together in one column starting at
  * y700, exactly as the Figma stacks them inside 검색결과 (gap 100). Layout:
@@ -19,9 +19,10 @@
   gap: 100px;
   overflow-x: hidden;
   overflow-y: auto;
-  /* No native bar (LotteScrollbar draws the Figma one over the right gutter at x2125.68),
-     so both gutters are 170 and the column is exactly 1820. */
-  padding: 0 170px 80px 170px;
+  /* The 28px scrollbar is carved out of the RIGHT margin (Figma puts it at
+     x2128, inside the 170px gutter) so the content column stays exactly 1820:
+     2160 − 170 − 136 − 34.32 = 1819.7. A site that hides the native bar gives 170. */
+  padding: 0 var(--search-gutter, 136px) 80px 170px;
 }
 
 /*
@@ -32,8 +33,18 @@
   top: 813px;
 }
 
+.scroll::-webkit-scrollbar {
+  width: 28px;
+}
 
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--kiosk-primary);
+  border-radius: 14px;
+}
 
+.scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
 
 /* ── Search re-entry field ── */
 .searchRow {
@@ -54,7 +65,7 @@
      wraps to a second (or third) inside the drawn 182 rather than ellipsising.
      The height stays fixed — the keyboard opens at y882, flush under it. */
   padding: 0 75px;
-  border: 4.29px solid var(--kiosk-primary, #DA291C);
+  border: 4.29px solid var(--kiosk-primary);
   border-radius: 120px;
   background: #fff;
   display: flex;
@@ -79,7 +90,9 @@
   color: #999;
 }
 
-.searchValue { color: #2A2320; }
+.searchValue {
+  color: var(--search-text, #232323);
+}
 
 .caret {
   display: inline-block;
@@ -87,12 +100,14 @@
   height: 62px;
   margin-left: 6px;
   vertical-align: middle;
-  background: var(--kiosk-primary, #DA291C);
-  animation: jejuCaret 1s step-end infinite;
+  background: var(--kiosk-primary);
+  animation: searchCaret 1s step-end infinite;
 }
 
-@keyframes jejuCaret {
-  50% { opacity: 0; }
+@keyframes searchCaret {
+  50% {
+    opacity: 0;
+  }
 }
 
 .searchIcon {
@@ -111,13 +126,13 @@
   gap: 60px;
 }
 
-/* The card itself is ShopCard, as on 제주's search: one full-width card per result, 2×2
-   photos, the search word in the brand colour. 롯데 used to put its 목록 row in a two-column grid
-   with fixed 232px rows, which drew the photos over the shop names. */
+/* The card itself is ShopCard (Figma 4030:74958) — shared with the
+   뜼먹지 category list, which draws the identical component. */
 
-/* The matched letters are bold brand-red text only, as on 인사동 · 오산 · 화성 — not the browser's
-   yellow <mark> background ShopCard leaves in place. */
-.list mark { background: none; }
+/* The matched letters: the browser's yellow, unless the site marks them by colour alone. */
+.list mark {
+  background: var(--search-mark, yellow);
+}
 
 /* ── Empty / prompt state ── */
 .empty {
@@ -145,12 +160,20 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.scrollUp   { top: 2103px; }
-.scrollDown { top: 2223px; }
+.scrollUp {
+  top: 2103px;
+}
+.scrollDown {
+  top: 2223px;
+}
 
 /* Barrier-free: Figma 6442:105429 right-hand ▲▼ (same tops as the home frame). */
-.scrollUpLow   { top: 2223px; }
-.scrollDownLow { top: 2428px; }
+.scrollUpLow {
+  top: 2223px;
+}
+.scrollDownLow {
+  top: 2428px;
+}
 
 .scrollBtnImg {
   width: 100%;
@@ -159,5 +182,9 @@
   pointer-events: none;
 }
 
-.scrollUp .scrollBtnImg   { transform: rotate(90deg); }
-.scrollDown .scrollBtnImg { transform: rotate(-90deg); }
+.scrollUp .scrollBtnImg {
+  transform: rotate(90deg);
+}
+.scrollDown .scrollBtnImg {
+  transform: rotate(-90deg);
+}

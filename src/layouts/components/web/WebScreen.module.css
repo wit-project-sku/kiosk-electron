@@ -26,7 +26,7 @@
  * composition.
  *
  * 973 + 2291 + the QR row = 3592, past the y3267 a page banner would occupy,
- * which is why this screen passes showBanner={false} — see LotteWebScreen.
+ * which is why this screen passes showBanner={false} — see WebScreen.
  */
 .bodyTamnao {
   top: 973px;
@@ -56,7 +56,7 @@
 /* ── Tab row — 6493:118322 ──
    탐나오 leads; 제주큐랑 is second. The frame puts the 1360-wide row at x429,
    29px right of centre; drawn CENTRED (x400) on purpose, exactly as
-   LotteLocalpay normalises the same 29px drift its own tab frames carry — the
+   JejuLocalpay normalises the same 29px drift its own tab frames carry — the
    two pages draw the identical component and must not disagree. */
 .tabs {
   position: absolute;
@@ -77,15 +77,16 @@
 }
 
 .tab {
-  composes: pill from '../components/pill.module.css';
+  composes: pill from '../pill.module.css';
   width: 580px;
 }
 
 /* Picked: the solid brand plate with white Bold type (6493:118325) — the same
-   treatment LotteLocalpay's tabs take, NOT pill's pale pillActive. */
-.tabActive {
+   treatment JejuLocalpay's tabs take, NOT pill's pale pillActive. Both classes, so it wins over the composed
+   pill whichever stylesheet loads last. */
+.tab.tabActive {
   border: none;
-  background: var(--kiosk-primary, #DA291C);
+  background: var(--kiosk-primary);
   font-weight: 700;
   color: #fff;
 }
@@ -95,7 +96,7 @@
  * <webview> whose src changes has to boot, fetch and paint from scratch and the
  * visitor watches it happen. The inactive pane collapses to 0×0 rather than
  * `visibility: hidden`: Electron's webview paints at the OS compositor level
- * and BLEEDS THROUGH CSS visibility on its parent. Same reason LotteKiosk hides
+ * and BLEEDS THROUGH CSS visibility on its parent. Same reason JejuKiosk hides
  * whole screens this way.
  */
 .pane {
@@ -155,7 +156,7 @@
   font-weight: 700;
   line-height: normal;
   letter-spacing: 0.4px;
-  color: var(--kiosk-primary, #DA291C);
+  color: var(--kiosk-primary);
   text-align: right;
   white-space: pre-line;
 }
@@ -167,7 +168,7 @@
   width: 187px;
   height: 187px;
   box-sizing: border-box;
-  border: 4.29px solid var(--kiosk-primary, #DA291C);
+  border: 4.29px solid var(--kiosk-primary);
   border-radius: 25px;
   background: #fff;
   overflow: hidden;
