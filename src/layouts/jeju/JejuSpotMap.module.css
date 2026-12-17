@@ -268,7 +268,7 @@
   cursor: default;
 }
 
-/* OSM's tile usage policy requires visible attribution. */
+/* OSM's and Google's terms require visible attribution. */
 .attribution {
   position: absolute;
   left: 16px;

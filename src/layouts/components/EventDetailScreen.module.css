@@ -242,7 +242,7 @@
   height: 56px;
 }
 
-/* OSM tile usage policy requires visible attribution. */
+/* OSM's and Google's terms require visible attribution. */
 .mapAttribution {
   position: absolute;
   left: 16px;

@@ -189,6 +189,10 @@ const api: KioskBridge = {
     get: () => invoke(IpcChannels.WeatherGet),
     getForecast: () => invoke(IpcChannels.WeatherForecastGet),
   },
+  mapTiles: {
+    session: (lang) => invoke(IpcChannels.MapTilesSession, { lang }),
+    copyright: (lang, view) => invoke(IpcChannels.MapTilesCopyright, { lang, view }),
+  },
   flights: {
     get: () => invoke(IpcChannels.FlightsGet),
   },

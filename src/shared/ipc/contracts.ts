@@ -41,6 +41,7 @@ import type {
 } from '../types/photo';
 import type { SupportedLanguage } from '../types/kiosk';
 import type { WeatherForecast, WeatherSnapshot } from '../types/weather';
+import type { MapTileSession, MapViewport } from '../types/mapTiles';
 import type { JejuFlightSnapshot } from '../types/jejuFlight';
 import type { JejuSailingSnapshot } from '../types/jejuSailing';
 import type { WeatherPlayKey } from '../config/weatherVideo';
@@ -399,6 +400,14 @@ export interface IpcContract {
   [IpcChannels.WeatherForecastGet]: {
     request: void;
     response: Result<WeatherForecast | null>;
+  };
+  [IpcChannels.MapTilesSession]: {
+    request: { lang: SupportedLanguage };
+    response: Result<MapTileSession | null>;
+  };
+  [IpcChannels.MapTilesCopyright]: {
+    request: { lang: SupportedLanguage; view: MapViewport };
+    response: Result<string | null>;
   };
   [IpcChannels.FlightsGet]: {
     request: void;
