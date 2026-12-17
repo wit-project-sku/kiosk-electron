@@ -402,23 +402,30 @@ export function padImages(urls: string[], noImage: string | undefined, count = 4
   return out;
 }
 
+/** Thumbnails fetched at a time. All at once, 혜화's 1,200 held up the photos on screen for seconds. */
+const PREFETCH_PARALLEL = 4;
+
 /**
  * Warm the browser/disk cache with shop card thumbnails (the first image of each
  * shop) in the background so list pages render instantly after the first launch.
- * Runs deferred and at idle priority.
+ * Runs deferred, a few at a time, so a list the visitor opens meanwhile gets its photos first.
  */
 export function prefetchShopThumbnails(shops: Shop[]): void {
-  const urls: string[] = [];
-  for (const s of shops) {
-    const first = shopImages(s)[0];
-    if (first) urls.push(first);
-  }
+  const urls = shops.map((s) => shopImages(s)[0]).filter((url) => url !== undefined);
+  const queue = urls.values();
+  const next = (): void => {
+    const { value: url, done } = queue.next();
+    if (done) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.fetchPriority = 'low';
+    // A photo that fails is simply not cached; the card loads it again itself.
+    img.onload = next;
+    img.onerror = next;
+    img.src = url;
+  };
   const run = (): void => {
-    for (const url of urls) {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
-    }
+    for (let i = 0; i < PREFETCH_PARALLEL; i += 1) next();
   };
   const ric = (globalThis as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
   if (ric) ric(run);

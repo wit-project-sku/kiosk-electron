@@ -73,90 +73,10 @@
   white-space: pre;
 }
 
-/* ── 공지 card (notice + weather) — rect 7904:104689 ──────────────────── */
-.notice {
-  position: absolute;
-  left: 80px;
-  top: 297px;
-  width: 2000px;
-  height: 750px;
-  border-radius: 45px;
-  background: rgba(108, 90, 70, 0.1);
-  overflow: hidden;
-}
-
-/* Rule (Frame 1287 at x171 y411, 6.435×242.383) and the copy share one band:
-   the text box (x220) is 42.565 right of the rule and centred on its height. */
-.noticeLead {
-  position: absolute;
-  left: 91px;
-  top: 114px;
-  height: 242.383px;
-  display: flex;
-  align-items: center;
-  gap: 42.565px;
-}
-
-.noticeRule {
-  flex: none;
-  width: 6.435px;
-  height: 100%;
-  background: #005ab4;
-}
-
-.noticeText {
-  width: 977px;
-  margin: 0;
-  font-size: 60px;
-  line-height: 70px;
-  font-weight: 400;
-  color: #000;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.noticeText b {
-  font-weight: 700;
-}
-
-/* Weather card 7904:104695 at (1340, 366) → (1260, 69) in the card. */
-.weather {
-  position: absolute;
-  left: 1260px;
-  top: 69px;
-  width: 665px;
-  height: 332px;
-  padding: 0;
-  border: none;
-  border-radius: 45px;
-  background: rgba(255, 255, 255, 0.5);
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Content frame 589×290, centred → origin (38, 21). */
-.weatherTemp {
-  position: absolute;
-  left: 38px;
-  top: 21px;
-  font-size: 145px;
-  font-weight: 700;
-  line-height: 1;
-  color: #333;
-  white-space: nowrap;
-}
-
-/* The frame's sun-and-cloud (Group 119, 418.889×289.998 at x169.68) is the slot
-   for the live condition icon. */
-.weatherIcon {
-  position: absolute;
-  left: 207.676px;
-  top: 21px;
-  width: 418.889px;
-  height: 289.998px;
-  object-fit: contain;
-  pointer-events: none;
+/* Thai stacks tone marks above the line box and Vietnamese stacks diacritics, which a 70 line
+   clipped at the panel's top. */
+.noticeVars {
+  --notice-wide-line-height: 78px;
 }
 
 /* The board and its 더보기 live in HwaseongTrafficBoard.module.css. */
@@ -662,30 +582,6 @@
 
 /* 1. Notice — the band the panel really has (40 under its top to 60 above the
  *    board), with the rule following the text's height; scales down (≥ 0.7). */
-.noticeLeadWide {
-  top: 40px;
-  height: 335px;
-}
-
-.noticeRow {
-  display: flex;
-  align-items: stretch;
-  gap: 42.565px;
-}
-
-.noticeRow .noticeRule {
-  height: auto;
-}
-
-.noticeTextWide {
-  width: 1060px;
-  font-size: calc(60px * var(--fit, 1));
-  /* 1.3, not the frame's 70/60: Thai stacks tone marks above the line box and
-     Vietnamese stacks diacritics, which a 70 line clipped at the card's top. */
-  line-height: calc(78px * var(--fit, 1));
-  word-break: normal;
-}
-
 /* 2. Feature cards — title + subtitle as one column bounded by the art. */
 .cardText {
   composes: text from '../components/homeCardBase.module.css';
@@ -727,30 +623,6 @@
  * nothing here is shifted: every value is the frame's absolute y. */
 .homeLow .topBar {
   top: 817px;
-}
-
-.homeLow .notice {
-  top: 998px;
-  height: 885px;
-}
-
-.homeLow .weather {
-  top: 81px;
-}
-
-/* The rule sits at 1124 and the text 16px below its top (7904:105083 / 105096). */
-.homeLow .noticeLead {
-  top: 126px;
-  justify-content: flex-start;
-  align-items: flex-start;
-}
-
-.homeLow .noticeRow {
-  align-items: flex-start;
-}
-
-.homeLow .noticeText {
-  margin-top: 16px;
 }
 
 /* 검색장 7904:104977 — 1910 wide at (125, 1952); no home button. */

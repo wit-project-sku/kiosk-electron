@@ -24,7 +24,7 @@ function contrast(a: string, b: string): number {
 
 describe('혜화 theme', () => {
   it('uses the chosen main, light and page colours', () => {
-    expect(theme.colors.primary.toUpperCase()).toBe('#2C8853');
+    expect(theme.colors.primary.toUpperCase()).toBe('#00584E');
     expect(theme.colors.secondary.toUpperCase()).toBe('#DBFFEB');
     expect(theme.colors.background.toUpperCase()).toBe('#F0FFF7');
   });

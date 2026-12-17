@@ -6,15 +6,14 @@ import { trackEvent } from '@renderer/lib/analytics';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useSearchStore } from '@renderer/store/searchStore';
-import { useWeatherStore } from '@renderer/store/weatherStore';
 import { useWeatherVideo } from '@renderer/hooks/useWeatherVideo';
 import { iconUrl } from '@renderer/assets/icons/insadong';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
-import { weatherIconName, weatherIconUrl } from '@renderer/assets/weather';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { useHasDonationTile } from '@renderer/lib/buttonLayout';
 import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
 import { t, tExact } from '@renderer/lib/loc';
+import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
@@ -182,30 +181,9 @@ const QUICK_ART = {
 };
 
 type Lang = SupportedLanguage;
-type Run = { t: string; b?: boolean };
 
 function pick<T>(map: Partial<Record<Lang, T>>, lang: Lang): T {
   return (map[lang] ?? map.ko ?? (Object.values(map)[0] as T)) as T;
-}
-
-/**
- * Parse the sheet-driven `NoticeContent` string into inline runs.
- * `<b>…</b>` is the only thing that turns bold — the rest stays regular, so a
- * sheet row can emphasise a phrase without the whole notice going bold.
- * Newlines are spaces: the card wraps the copy itself (Figma is three lines),
- * rather than honouring a fourth hard break from the sheet.
- */
-function parseNotice(text: string): Run[] {
-  const runs: Run[] = [];
-  let bold = false;
-  const normalized = text.replace(/\r\n/g, '\n').replace(/\n+/g, ' ');
-  for (const tok of normalized.split(/(<\/?b>)/gi)) {
-    if (tok === '') continue;
-    if (/^<b>$/i.test(tok)) bold = true;
-    else if (/^<\/b>$/i.test(tok)) bold = false;
-    else runs.push({ t: tok, b: bold });
-  }
-  return runs;
 }
 
 /** Search field placeholder per language. */
@@ -269,7 +247,6 @@ const LOW_REACH_SHIFT = 718.759;
 
 export function InsadongHomeRenewal({ controller }: InsadongHomeRenewalProps): JSX.Element {
   const { navigate, startPhoto, kioskId } = controller;
-  const weather = useWeatherStore((s) => s.weather);
   const playWeatherVideo = useWeatherVideo();
   const lang = useLanguageStore((s) => s.currentLanguage);
   const lowReach = useAccessibilityStore((s) => s.lowReach);
@@ -289,7 +266,6 @@ export function InsadongHomeRenewal({ controller }: InsadongHomeRenewalProps): J
   const restroomRef = useRef<HTMLDivElement>(null);
 
   // Sheet-driven (Localization_Insa): NoticeContent = the 공지 body.
-  const noticeLines = parseNotice(t('NoticeContent', lang));
   const placeholder = pick(SEARCH_PLACEHOLDER, lang);
 
   /* 지도 ⇄ 기부 — restored as alternatives by the renewal (the pre-renewal 4×4
@@ -373,7 +349,6 @@ const stripParenthetical = (label: string): string =>
     return tExact(key, lang) || tExact(key.replace(/_Subtext$/, '_SubText'), lang) || fallback;
   };
 
-  const weatherSrc = weather ? weatherIconUrl(weatherIconName(weather.icon, weather.main)) : undefined;
 
   /* One shrink factor per group, never per box — see fitText's "One factor per
      group". The grid's twelve captions are one group; the three quick cards are
@@ -404,29 +379,11 @@ const stripParenthetical = (label: string): string =>
         </header>
 
         {/* ── 공지 / 날씨 ── */}
-        <div className={styles.infoCard}>
-          <span className={styles.noticeRule} />
-          <p className={styles.noticeText}>
-            <span className={styles.noticeBody}>
-              {noticeLines.map((run, i) => (
-                <span key={i} className={run.b ? styles.noticeBold : undefined}>
-                  {run.t}
-                </span>
-              ))}
-            </span>
-          </p>
-          <button
-            type="button"
-            className={styles.weather}
-            onClick={playWeatherVideo}
-            aria-label="오늘 날씨 영상"
-          >
-            <span className={styles.weatherInner}>
-              <span className={styles.temp}>{weather ? `${weather.tempC}˚` : '—'}</span>
-              {weatherSrc && <img className={styles.weatherGlyph} src={weatherSrc} alt="" draggable={false} />}
-            </span>
-          </button>
-        </div>
+        <NoticePanel
+          text={t('NoticeContent', lang)}
+          className={`${styles.noticeVars} ${lowReach ? styles.noticeVarsLow : ''}`}
+          weather={{ label: '오늘 날씨 영상', onClick: playWeatherVideo }}
+        />
 
         {/* ── 검색장 ── */}
         <div className={styles.searchRow}>

@@ -1,0 +1,232 @@
+/* 관광명소 of 여기는 인사동 (Figma 7567:60794) and 여기는 혜화. 1 CSS px = 1 Figma px (2160×3840). */
+.hidden {
+  display: none;
+}
+
+/* ── Body (7567:60796) — x170 y1052 w1812, scrolls under the fixed chrome ─ */
+.body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(1052px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+  bottom: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* The frame's own track (7567:60957) is 34.32 wide at x2126 — the ARTBOARD's
+     right edge, not this box's. So the box runs the full width and spends its
+     padding on the gutter: 170 + 1812 content + 144 + 34 track = 2160. It used
+     to be 1812 wide with the bar hidden, which is why a grid of hundreds of
+     cards scrolled with nothing on screen to say so. */
+  padding: 0 144px 0 170px;
+}
+
+.body::-webkit-scrollbar {
+  width: 34.32px;
+}
+
+.body::-webkit-scrollbar-thumb {
+  background: var(--kiosk-primary);
+  border-radius: 21.45px;
+}
+
+.body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ── 초성 row (7567:60958) — x208 y920, 1686 wide, 14 cells ─────────────── */
+.initials {
+  position: absolute;
+  left: 208px;
+  top: calc(920px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+  width: 1686px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.initial {
+  flex: none;
+  width: 104px;
+  height: 72px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: var(--kiosk-font, sans-serif);
+  font-size: 55px;
+  font-weight: 500;
+  line-height: 1;
+  color: #333333;
+}
+
+.initialOn {
+  color: var(--kiosk-primary);
+  font-weight: 700;
+}
+
+/* 7567:60800 — the map plate, 1812×767. */
+.map {
+  width: 1812px;
+  height: 767px;
+  border-radius: 42.9px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Rows of three 580-wide cards on a 616 pitch; rows 827 → 1617 → 2407 (790). */
+.grid {
+  margin-top: 60px;
+  display: grid;
+  grid-template-columns: repeat(3, 580px);
+  column-gap: 36px;
+  row-gap: 60px;
+  padding-bottom: 120px;
+}
+
+/* 7567:60802 — white plate, r42.905, pt43 pr23 pb47 pl36. */
+.card {
+  width: 580px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  padding: 43px 23px 47px 36px;
+  border: none;
+  border-radius: 42.905px;
+  background: #ffffff;
+  cursor: pointer;
+  font-family: var(--kiosk-font, sans-serif);
+  text-align: left;
+}
+
+.copy {
+  width: 521px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.photo {
+  width: 509px;
+  height: 297px;
+  border-radius: 20px;
+  object-fit: cover;
+  display: block;
+}
+
+.copyText {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+}
+
+/* 7567:60806 — 50px Medium #333, line-height 1.3. */
+.name {
+  margin: 0;
+  width: 100%;
+  font-size: 50px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #333333;
+  word-break: keep-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.metaCol {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+/* 주소 (7567:60808) gap 12 · 영업시간 (7567:60811) gap 15 — both 40px #333. */
+.meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.metaHours {
+  gap: 15px;
+  width: 100%;
+}
+
+.marker {
+  flex: none;
+  width: 45px;
+  height: 45px;
+  background: var(--kiosk-primary);
+  mask: center / contain no-repeat;
+}
+
+.alarm {
+  flex: none;
+  width: 41px;
+  height: 60px;
+  background: var(--kiosk-primary);
+  mask: center / contain no-repeat;
+}
+
+.addr,
+.hours {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #333333;
+  word-break: keep-all;
+}
+
+/* Two lines in the frame; a longer address is clamped rather than pushing the
+   card past the row it shares with two others. */
+.addr {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hours {
+  line-height: 1;
+}
+
+/* The empty grid + its way back out of a narrowed map. */
+.emptyWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 50px;
+}
+
+/* 전체 보기 — releases the viewport narrowing without touching the 초성. */
+.resetView {
+  padding: 0 60px;
+  height: 120px;
+  border: 4.29px solid var(--kiosk-primary);
+  border-radius: 60px;
+  background: #ffffff;
+  color: var(--kiosk-primary);
+  font-family: var(--kiosk-font, sans-serif);
+  font-size: 45px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 200px 0 0;
+  font-size: 55px;
+  font-weight: 500;
+  color: #999999;
+  text-align: center;
+}
+
+.nameLong {
+  font-size: calc(50px * var(--fit, 1));
+}

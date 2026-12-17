@@ -140,14 +140,14 @@ const FALLBACK_COLORS: Record<KioskLayoutId, KioskTheme['colors']> = {
     accent: '#B8935A',
   },
   HYEHWA: {
-    primary: '#2C8853',
-    primaryHover: '#236D42',
+    primary: '#00584E',
+    primaryHover: '#003F38',
     secondary: '#DBFFEB',
     background: '#F0FFF7',
     surface: '#FFFFFF',
     text: '#232323',
     textMuted: '#6B6B6B',
-    accent: '#2C8853',
+    accent: '#00584E',
   },
 };
 

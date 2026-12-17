@@ -23,6 +23,10 @@
   --page-shift: 573px;
 }
 
+.rootLowBar {
+  --page-shift: 145.759px;
+}
+
 /* Above the body, whose root covers the whole artboard; only the buttons take taps. */
 .header {
   position: absolute;
@@ -124,11 +128,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 20px;
   color: #909090;
   font-size: 60px;
   line-height: 1.1;
   text-align: center;
   word-break: keep-all;
+}
+
+.star {
+  flex: none;
+  color: var(--kiosk-primary);
+  font-size: 36px;
 }
 
 .body {

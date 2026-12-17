@@ -40,6 +40,7 @@ import { JejuSailingBoard } from './JejuSailingBoard';
 import { JejuWeatherPanel } from './JejuWeatherPanel';
 import { modeBarVars } from './lowReach';
 import { JEJU_QURANG_LABEL, TAMNAO_LABEL, trimJoinDot } from './jejuEmbedLabels';
+import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
@@ -295,79 +296,6 @@ function CyclingTileTitle({ label }: { label: string }): ReactElement {
       {shown}
     </span>
   );
-}
-
-/** A `<b>`-and-newline run, as the sheet's NoticeContent stores it. */
-interface Run {
-  text: string;
-  bold?: boolean;
-}
-
-/**
- * The bold and break markers the sheet's own authors type.
- *
- * Deliberately FORGIVING about how the tag is written, because these are typed
- * into a spreadsheet cell by hand and not by anything that validates them: case
- * is ignored (`<B>` reads the same as `<b>`), inner padding is allowed
- * (`< / b >`), and `<strong>` is accepted as a synonym. Every form that misses
- * this pattern renders as literal angle brackets on the home screen, which is
- * the failure this is guarding against.
- */
-const BOLD_TAG = /<\s*\/?\s*(?:b|strong)\s*>/i;
-const CLOSING_TAG = /<\s*\//;
-const BREAK_TAG = /^<\s*br\s*\/?\s*>$/i;
-const NOTICE_TOKENS = /(<\s*\/?\s*(?:b|strong)\s*>|<\s*br\s*\/?\s*>|\n)/gi;
-
-/**
- * Split the notice into bold/plain runs. The sheet authors it with literal
- * `<b>…</b>` markers, which would otherwise render as visible tag text.
- * `.noticeText b` already carries the 700 weight, so the markup maps straight
- * onto the design.
- *
- * ── An opening tag TOGGLES, it does not just switch on ──────────────────────
- * `<b>제주<b> 여행` — a second opening tag where a closing one was meant — is a
- * normal thing to find in a hand-typed cell, and taking it literally would set
- * bold once and never clear it, running the weight to the end of the notice.
- * So `<b>` flips the state rather than setting it, which reads the mistyped form
- * the way it was obviously meant AND leaves every well-formed one unchanged:
- * `<b>A</b> B <b>C</b>` toggles on/off/on/off exactly as before.
- *
- * ── What is NOT markup stays text ───────────────────────────────────────────
- * Only these tags are consumed. Anything else between angle brackets is left
- * alone as ordinary text, which is load-bearing rather than lazy: the sheets
- * carry `<AR 한복체험>` and `<Примерка ханбока AR>` as literal copy, and a
- * generic tag-stripper (or `dangerouslySetInnerHTML`) would silently eat them.
- * `<color=#FE6C50>` appears in other keys too and would likewise pass through as
- * text if it ever landed here — see the summary if that needs supporting.
- *
- * The sheet's `\n` / `<br/>` breaks become plain spaces rather than <br>: the
- * Korean cell hard-wraps at FOUR lines, but this card's slot is THREE — the
- * orange rule is 242px tall (3 × 70px line-height). The fourth authored row
- * hung below the rule.
- *
- * Re-flowing is safe because the copy is far narrower than four lines: measured
- * in Noto Sans KR at 51px the whole Korean notice is 2438px of text — 2.4 lines
- * against the 1033px box — so the browser wraps it to the three the design
- * draws (ko 3, ja 3, zh 2). English is the one outlier at 3035px and still
- * takes four rows; the line count now follows the copy and the box instead of
- * whatever breaks the sheet happens to carry.
- */
-function parseNotice(text: string): Run[] {
-  const runs: Run[] = [];
-  let bold = false;
-  for (const tok of text.split(NOTICE_TOKENS)) {
-    if (!tok) continue;
-    if (BOLD_TAG.test(tok)) {
-      // A close always clears; an open flips. See the note above.
-      bold = CLOSING_TAG.test(tok) ? false : !bold;
-      continue;
-    }
-    // A break is a word boundary, not a nbsp — HTML collapses the run of
-    // whitespace this leaves next to the sheet's own trailing spaces.
-    if (tok === '\n' || BREAK_TAG.test(tok)) { runs.push({ text: ' ' }); continue; }
-    runs.push(bold ? { text: tok, bold: true } : { text: tok });
-  }
-  return runs;
 }
 
 // ── Date / time ────────────────────────────────────────────────────────
@@ -904,10 +832,6 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
   /* FillMe's caption: the sheet's MainButton_SmartHealthCare (스마트 헬스케어),
      else the brand name it used to print. */
   const fillmeLabel = sheetText('MainButton_SmartHealthCare', lang, FILLME_LABEL_FALLBACK);
-  const noticeRuns = parseNotice(noticeText(lang));
-  const noticeBody = noticeRuns.map((run, i) =>
-    run.bold ? <b key={i}>{run.text}</b> : <span key={i}>{run.text}</span>,
-  );
 
   /**
    * Grid order from the buttons CMS (`/api/kiosks/{6,7}/buttons`), falling back to
@@ -981,7 +905,6 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
    * text size as a set. Nothing is clamped. See fitText.ts.
    */
   const wide = lang !== 'ko';
-  const noticeRef = useRef<HTMLDivElement>(null);
   /* Both card rows (W008 draws its middle grid row as cards) fit as ONE group,
      so the six keep one text size — the wrapper is display:contents. */
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -990,11 +913,9 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
   const fitKey = [
     lang,
     lowReach,
-    noticeRuns.map((r) => r.text).join(''),
     cards.map((c) => cardLabel(c) + subFor(c.screen, c.sub)).join('|'),
     orderedTiles.map((tile) => tileLabel(tile) + (tile.comingSoon ? '' : tileSub(tile))).join('|'),
   ].join('§');
-  useFitText(noticeRef, styles.noticeLead, wide, 0.7, fitKey);
   useFitText(cardsRef, styles.cardText, wide, 0.75, fitKey);
   useFitText(gridRef, styles.tileText, wide, 0.7, fitKey);
 
@@ -1035,49 +956,23 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
           6516:74628. While the 날씨 popup is up the frame blurs exactly this
           group (and nothing else on the home screen): see .noticeGroupBehind. */}
       <div className={weatherOpen ? `${styles.noticeGroup} ${styles.noticeGroupBehind}` : styles.noticeGroup}>
-        {/* ── 공지 card + weather ── */}
-        <div className={low(styles.notice, styles.noticeLow)}>
-          {wide ? (
-            /* Non-Korean: the frame's 1060 width (Figma 7058:22669) in the taller
-               band the panel really has, ending 60 above the board; the rule
-               follows the text's own height; type scales down only for copy that
-               still outgrows the band. Never clamped — see .noticeLeadWide. */
-            <div className={`${styles.noticeLead} ${styles.noticeLeadWide}`} ref={noticeRef}>
-              <div className={styles.noticeRow}>
-                <div className={styles.noticeRule} />
-                <p className={`${styles.noticeText} ${styles.noticeTextWide}`}>{noticeBody}</p>
-              </div>
-            </div>
-          ) : (
-            <div className={styles.noticeLead}>
-              <div className={styles.noticeRule} />
-              <p className={styles.noticeText}>{noticeBody}</p>
-            </div>
-          )}
-
-          {/* Tapping the weather opens the 날씨 panel (Figma 6516:74521) on this
-              screen AND plays today's condition clip on the customer display
-              (Weather_Rain/Cold/Sunny) — the clip is the behaviour the other
-              kiosks have always had, and it runs on the second monitor, so the
-              panel does not displace it. */}
-          <div
-            className={styles.weather}
-            role="button"
-            aria-label="제주 날씨"
-            aria-expanded={weatherOpen}
-            onClick={() => {
+        {/* Tapping the weather opens the 날씨 panel (Figma 6516:74521) on this screen AND plays
+            today's condition clip on the customer display, as on the other kiosks. */}
+        <NoticePanel
+          text={noticeText(lang)}
+          wide={wide}
+          low={lowReach}
+          className={styles.noticeVars}
+          weather={{
+            label: '제주 날씨',
+            expanded: weatherOpen,
+            fallbackIcon: jejuIconUrl('weather-sun'),
+            onClick: () => {
               playWeatherVideo();
               setWeatherOpen((open) => !open);
-            }}
-          >
-            <span className={styles.weatherTemp}>
-              {weather ? `${Math.round(weather.tempC)}˚` : '--˚'}
-            </span>
-            {weatherIcon && (
-              <img src={weatherIcon} alt="" className={styles.weatherIcon} draggable={false} />
-            )}
-          </div>
-        </div>
+            },
+          }}
+        />
 
         {/* ── 운항 정보 board — W008 flights, W009 ferry sailings ── */}
         {controller.kioskId === 'W009' ? (

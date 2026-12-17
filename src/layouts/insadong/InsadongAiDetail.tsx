@@ -5,7 +5,7 @@ import { useDetailStore } from '@renderer/store/detailStore';
 import { useLang } from '@renderer/lib/i18n';
 import { kioskPlaceName } from '@renderer/lib/kioskName';
 import { InsadongHeader } from './InsadongHeader';
-import { SpotDetailCard, type SpotDetailData } from './SpotDetailCard';
+import { SpotDetailCard, type SpotDetailData } from '@layouts/components/shops/SpotDetailCard';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongAiDetail.module.css';
 

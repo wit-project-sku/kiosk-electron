@@ -18,12 +18,11 @@ import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
-import { weatherIconName, weatherIconUrl } from '@renderer/assets/weather';
 import { useWeatherVideo } from '@renderer/hooks/useWeatherVideo';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useSearchStore } from '@renderer/store/searchStore';
-import { useWeatherStore } from '@renderer/store/weatherStore';
+import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
@@ -38,7 +37,6 @@ import { lt } from './lotteText';
 import { COPY, SHEET_KEYS, openLotteRestroom } from './lotteHomeCopy';
 import { LOTTE_MENU_RED, useLotteMenuItems } from './lotteMenu';
 import { NavMenu, NavMenuButton } from '@layouts/components/navMenu/NavMenu';
-import { parseNotice } from './lotteNotice';
 import { lotteSite } from './lotteSample';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { formatDateTime } from '@layouts/components/kioskDate';
@@ -173,7 +171,6 @@ const VOICE_WEATHER = ['lotte.weather'] as const;
 
 export function LotteHome({ controller }: { controller: KioskController }): JSX.Element {
   const lang = useLanguageStore((s) => s.currentLanguage);
-  const weather = useWeatherStore((s) => s.weather);
   const setStoreQuery = useSearchStore((s) => s.setQuery);
   const playWeatherVideo = useWeatherVideo();
   const site = lotteSite(controller.kioskId);
@@ -202,6 +199,13 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   /** 261215 홈: two rows of four square buttons (site.squareTiles) instead of tiles + wide cards. */
   const squareTiles = lowReach && !squareLow ? undefined : site.squareTiles;
   const colStep = squareLow ? COL_STEP_SQUARE_LOW : sceneLow ? COL_STEP_SCENE_LOW : lowReach ? COL_STEP_LOW : COL_STEP;
+  const noticeVars = frameLow
+    ? styles.noticeVarsSceneLow
+    : lowReach
+      ? styles.noticeVarsLow
+      : tileHome
+        ? styles.noticeVarsTall
+        : '';
   const homeBg = site.homeBg ? lotteIconUrl(site.homeBg) : undefined;
 
   const [weatherOpen, setWeatherOpen] = useState(false);
@@ -270,9 +274,6 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
     );
   };
 
-  const weatherIcon = weather
-    ? weatherIconUrl(weatherIconName(weather.icon, weather.main))
-    : lotteIconUrl('weather-sun');
 
   return (
     /* --lotte-mode-bar sizes the ♿ bar and places the promo flush under it (lowReach.ts). */
@@ -311,33 +312,20 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           weatherOpen ? `${styles.noticeGroup} ${styles.noticeGroupBehind}` : styles.noticeGroup
         }
       >
-        <div className={low(styles.notice, styles.noticeLow)}>
-          <div className={styles.noticeLead}>
-            <div className={styles.noticeRule} />
-            <p className={styles.noticeText}>
-              {parseNotice(lt('Home_Notice', lang, site.notice, kioskId)).map((run, i) =>
-                run.bold ? <b key={i}>{run.text}</b> : <span key={i}>{run.text}</span>,
-              )}
-            </p>
-          </div>
-          <div
-            className={styles.weather}
-            role="button"
-            aria-label={lt('Weather_Title', lang, '날씨')}
-            aria-expanded={weatherOpen}
-            onClick={() => {
+        {/* The notice keeps one size in every language: at 48px the translations fit as they are. */}
+        <NoticePanel
+          text={lt('Home_Notice', lang, site.notice, kioskId)}
+          className={`${styles.noticeVars} ${noticeVars}`}
+          weather={{
+            label: lt('Weather_Title', lang, '날씨'),
+            expanded: weatherOpen,
+            fallbackIcon: lotteIconUrl('weather-sun'),
+            onClick: () => {
               playWeatherVideo();
               setWeatherOpen((open) => !open);
-            }}
-          >
-            <span className={styles.weatherTemp}>
-              {weather ? `${Math.round(weather.tempC)}˚` : '--˚'}
-            </span>
-            {weatherIcon && (
-              <img src={weatherIcon} alt="" className={styles.weatherIcon} draggable={false} />
-            )}
-          </div>
-        </div>
+            },
+          }}
+        />
         <LotteCinemaBoard controller={controller} lang={lang} tall={tileHome || frameLow} />
       </div>
 

@@ -1,18 +1,17 @@
 /**
- * The home notice (시트 `Home_Notice@<site>`) as bold/plain runs — the 제주 home's
- * parseNotice (JejuHome.tsx), which the 인사동 home reads the same way.
+ * A home notice (시트 `NoticeContent`, 롯데 `Home_Notice@<site>`) as bold/plain runs.
  *
  * The sheet authors the notice with literal `<b>…</b>` markers and hard newlines,
  * e.g. `<b>롯데백화점 청량리점</b>에 오신 것을…`. Without this they render as
- * visible tag text. `.noticeText b` in LotteHome.module.css carries the 700.
+ * visible tag text.
  *
  * - Tags are matched forgivingly (case, inner spaces, `<strong>`), since they are
  *   typed into a cell by hand.
  * - An opening tag TOGGLES: `<b>A<b> B` — an open typed where a close was meant —
  *   would otherwise run the weight to the end of the notice.
  * - Anything else in angle brackets stays text.
- * - `\n` / `<br>` become spaces: the notice re-flows to the 977px box and the
- *   three rows the red rule is drawn for, not to the sheet's hand breaks.
+ * - `\n` / `<br>` become spaces: the notice re-flows to its box and the
+ *   three rows the rule is drawn for, not to the sheet's hand breaks.
  */
 export interface NoticeRun {
   text: string;

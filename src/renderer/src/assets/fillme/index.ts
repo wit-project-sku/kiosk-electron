@@ -18,7 +18,7 @@ const art = import.meta.glob('./*.{png,svg}', {
   import: 'default',
 }) as Record<string, string>;
 
-/** The orange drawings again in the 혜화 colours (#2C8853 · #DBFFEB), same file names. */
+/** The orange drawings again in the 혜화 colours (#00584E · #DBFFEB), same file names. */
 const hyehwaArt = import.meta.glob('./hyehwa/*.svg', {
   eager: true,
   query: '?url',

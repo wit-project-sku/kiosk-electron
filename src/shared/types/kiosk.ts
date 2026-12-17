@@ -153,7 +153,8 @@ export type KioskScreenId =
   | 'events' // 인사동 이벤트
   | 'eat' // 인사 뭐먹지
   | 'shop' // 인사 뭐사지
-  | 'museum' // 인사동미술관
+  | 'museum' // 인사동미술관 · 혜화 미술관
+  | 'theater' // 극장안내 (혜화)
   | 'taxfree' // TAX-FREE
   | 'about' // 여기는 인사동
   | 'hello' // 안녕 인사

@@ -41,6 +41,7 @@ const INSADONG_SHEET_ID = '1QdAcj8RIcOI9WF9nBjcBd_xAnOQHAYK9pXmwZZ0RN1U';
 const OSAEK_SHEET_ID = '1_CkWFXfB7ud0sJw-cnIWGvFlTzF12UxDuNylp5HkOiw';
 const HWASEONG_SHEET_ID = '14aWRWrJXPC_J-W4GpZqa_g-3fDjjUsy6BpAhDg8OvVU';
 const JEJU_SHEET_ID = '1A90MnKneWksKeL2zEcCUn75JKbnMFj7-OBmQsTkI72I';
+const HYEHWA_SHEET_ID = '1Jqq1MvzNCdKvEuWV3D6HyxeDxAjxmFl0wl4d9UN1NRk';
 
 interface ContentSheet {
   sheetId: string;
@@ -118,8 +119,11 @@ const CONTENT_SHEETS: Record<KioskLayoutId, ContentSheet> = {
     voiceRange: JEJU_VOICE_RANGE,
     borrowedRows: FILLME_ROWS,
   },
-  // 혜화 W015 has no content sheet yet: only the FillMe rows are read.
-  HYEHWA: { sheetId: '', localizationRange: '', borrowedRows: FILLME_ROWS },
+  HYEHWA: {
+    sheetId: HYEHWA_SHEET_ID,
+    localizationRange: 'Localization_Hyehwa!A:L',
+    borrowedRows: FILLME_ROWS,
+  },
 };
 
 /**
@@ -262,10 +266,6 @@ export class GoogleSheetsSyncTransport implements SyncTransport {
     // another location's sheet — that is exactly the cross-kiosk contamination
     // this per-layout mapping exists to prevent. Skip and keep the bundled table.
     if (!sheetId) {
-      if (borrowedRows) {
-        this.replaceTranslations(await this.downloadBorrowed(config, borrowedRows), borrowedRows.range);
-        return;
-      }
       log.warn('No content sheet configured for this layout; skipping translation sync', { layout });
       return;
     }

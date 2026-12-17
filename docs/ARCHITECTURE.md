@@ -158,7 +158,7 @@ KADA(`layouts/kada`, 옛 W202) 화면 코드는 남아 있지만 표에 그 지�
 | `npm run dev` | 개발 모드로 앱 실행(창 2개, DevTools) |
 | `footfall:selftest` · `camera:selftest` · `height:selftest` · `height:test` | 기존 점검 스크립트(유동인구·카메라 선택·키 측정) |
 
-e2e 는 `src/main/core/e2e.ts` 의 시험용 스위치를 쓴다(포장되지 않은 빌드 + `KIOSK_E2E=1` 일 때만 작동 — 실행마다 새 데이터 폴더, 모니터 하나여도 2번 모니터 창, 실제 결제 에이전트 대신 건너뜀). 서버 API 가 바뀌어 앱이 새 경로를 부르면 '녹화에 없는 요청'으로 실패한다 — 그때 `test:e2e:record` 로 다시 녹화한다.
+e2e 는 `src/main/core/e2e.ts` 의 시험용 스위치를 쓴다(포장되지 않은 빌드 + `KIOSK_E2E=1` 일 때만 작동 — 실행마다 새 데이터 폴더, 2번 모니터 창은 `displayWindow: true` 를 준 시험에서만(모니터가 둘이어도 나머지는 띄우지 않는다), 실제 결제 에이전트 대신 건너뜀). 서버 API 가 바뀌어 앱이 새 경로를 부르면 '녹화에 없는 요청'으로 실패한다 — 그때 `test:e2e:record` 로 다시 녹화한다.
 
 단위 테스트를 쓸 때 main 쪽 모듈이 `@main/core/logger`(Electron 의존)를 불러오면 `vi.mock` 으로 바꿔 끼운다 — `tests/unit/main/normalizeShop.test.ts` 참고.
 
