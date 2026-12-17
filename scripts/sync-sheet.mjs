@@ -29,7 +29,7 @@ import { dirname, join } from 'node:path';
 
 const SHEET_ID = '1QdAcj8RIcOI9WF9nBjcBd_xAnOQHAYK9pXmwZZ0RN1U';
 /** W004 오산 오색시장 content sheet (tabs suffixed _Osaek). */
-const OSAEK_SHEET_ID = '1_CkWFXfB7ud0sJw-cnIWGvFlTzF12UxDuNylp5HkOiw';
+const OSAEK_SHEET_ID = '1w5JBggWkaZv5sqkZ6HE0fVRueIx_hSY36IogiIQd51M';
 /** W005 화성휴게소 content sheet (tabs suffixed _Hwaseong). */
 const HWASEONG_SHEET_ID = '14aWRWrJXPC_J-W4GpZqa_g-3fDjjUsy6BpAhDg8OvVU';
 /** W008 제주공항 content sheet (tabs suffixed _Jeju).
