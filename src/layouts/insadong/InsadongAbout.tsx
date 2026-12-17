@@ -36,7 +36,7 @@ import { useFitText } from '@layouts/components/fitText';
 import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
-import { SpotDetailCard, type SpotDetailData } from './SpotDetailCard';
+import { SpotDetailCard, type SpotDetailData } from '@layouts/components/shops/SpotDetailCard';
 import styles from './InsadongAbout.module.css';
 import { leadingChosung } from '@renderer/lib/chosung';
 import { spotCoords } from '@layouts/components/spotCoords';

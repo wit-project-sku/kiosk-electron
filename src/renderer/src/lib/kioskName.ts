@@ -48,6 +48,10 @@ const KIOSK_NAMES: Record<string, Record<LocalizedLang, string>> = {
     ko: '롯데시네마 홍대입구', en: 'LOTTE CINEMA Hongdae', ja: 'ロッテシネマ 弘大入口', zh: '乐天影城 弘大入口',
     vi: 'LOTTE CINEMA Hongdae', th: 'ล็อตเต้ซีนีมา ฮงแด', ru: 'LOTTE CINEMA Hongdae', id: 'LOTTE CINEMA Hongdae',
   },
+  W015: {
+    ko: '혜화', en: 'Hyehwa', ja: '恵化', zh: '惠化',
+    vi: 'Hyehwa', th: 'ฮเยฮวา', ru: 'Хехва', id: 'Hyehwa',
+  },
 };
 
 /** This kiosk's place name in `lang`; the Korean location name for a kiosk not listed. */

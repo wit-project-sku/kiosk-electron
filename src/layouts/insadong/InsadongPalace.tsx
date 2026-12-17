@@ -12,7 +12,7 @@ import { PALACE_PHOTOS } from '@renderer/assets/photos/insadong/palace/halls';
 import { padImages } from '@renderer/lib/shops';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
-import styles from './InsadongListScreen.module.css';
+import styles from '@layouts/components/shops/ShopList.module.css';
 
 interface InsadongPalaceProps {
   controller: KioskController;

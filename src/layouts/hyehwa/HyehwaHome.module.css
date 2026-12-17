@@ -270,6 +270,13 @@
   row-gap: 80px;
 }
 
+button.tile {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
 .tile {
   width: 300px;
   height: 412px;

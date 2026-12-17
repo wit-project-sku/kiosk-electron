@@ -19,7 +19,7 @@ import {
 } from '@renderer/lib/shops';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
-import list from './InsadongListScreen.module.css';
+import list from '@layouts/components/shops/ShopList.module.css';
 import styles from './InsadongHelp.module.css';
 import { leadingChosung } from '@renderer/lib/chosung';
 

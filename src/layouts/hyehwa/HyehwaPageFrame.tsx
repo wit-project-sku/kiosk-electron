@@ -21,7 +21,8 @@ const NO_BUNDLED_BANNER: readonly string[] = [];
 /**
  * Chrome of a 혜화 sub-page: header, side rail and bottom banner, on the same coordinates as
  * 제주 and 롯데's page frames (header 700 tall, banner at y3267), so a body drawn for those fits.
- * ♿ moves the banner to the top and everything else down by its 573.
+ * ♿ moves the banner to the top and everything else down by its 573; a page without the banner
+ * drops by the mode bar alone.
  */
 export function HyehwaPageFrame({
   controller,
@@ -40,7 +41,9 @@ export function HyehwaPageFrame({
   const goBack = onBack ?? goHome;
 
   return (
-    <div className={lowReach ? `${styles.root} ${styles.rootLow}` : styles.root}>
+    <div
+      className={`${styles.root} ${lowReach ? (showBanner ? styles.rootLow : styles.rootLowBar) : ''}`}
+    >
       <img className={styles.bgImage} src={hyehwaIconUrl('bg')} alt="" draggable={false} />
       {lowReach && <ModeBar title={barrierFreeTitle(lang)} layer={3} />}
 
@@ -78,7 +81,12 @@ export function HyehwaPageFrame({
             <img src={BACK_ICON} alt="" draggable={false} />
           </button>
         </div>
-        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+        {subtitle && (
+          <p className={styles.subtitle}>
+            <span className={styles.star}>★</span>
+            {subtitle}
+          </p>
+        )}
       </header>
 
       <div className={styles.body}>{children}</div>

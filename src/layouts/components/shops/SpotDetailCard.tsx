@@ -9,7 +9,7 @@ import { iconUrl } from '@renderer/assets/icons/insadong';
 import { padImages } from '@renderer/lib/shops';
 import { useLang } from '@renderer/lib/i18n';
 import { ui } from '@renderer/lib/uiText';
-import { ImageLightbox } from '../components/ImageLightbox';
+import { ImageLightbox } from '../ImageLightbox';
 import styles from './SpotDetailCard.module.css';
 import { RatingStar } from '@layouts/components/RatingStar';
 
@@ -45,7 +45,11 @@ export interface SpotDetailData {
   saveQrUrl?: string | null;
 }
 
-/** Real QR for the shop's Naver place link (falls back to the static art). */
+/** One-colour line art, painted in the site's main colour. */
+function InfoIcon({ src }: { src: string }): JSX.Element {
+  return <span className={styles.infoIcon} style={{ maskImage: `url("${src}")` }} />;
+}
+
 /**
  * Shared place-detail card (gallery + info + QR + reviews) using the AI 검색상세
  * design and icons. Driven by props so every 상세 page looks identical.
@@ -79,7 +83,8 @@ export function SpotDetailCard({
   const filledStars = Math.round(ratingValue);
   /* 7516:74320 — only drawn when the route actually carries a distance. */
   const km = typeof data.distanceKm === 'number' && data.distanceKm > 0 ? data.distanceKm : null;
-  const walkMin = typeof data.walkMin === 'number' && data.walkMin > 0 ? Math.round(data.walkMin) : null;
+  const walkMin =
+    typeof data.walkMin === 'number' && data.walkMin > 0 ? Math.round(data.walkMin) : null;
   /* 7516:74354 adds Instagram and blog counts beside 네이버. Insadong rows carry
      neither today (the shops API has naverRating/naverLink and nothing else), so
      each is gated on its own field rather than printing the frame's dummy
@@ -124,13 +129,13 @@ export function SpotDetailCard({
           <div className={styles.infoCol}>
             {str(data.address).trim() && (
               <div className={styles.infoRow}>
-                <img className={styles.infoIcon} src={iconMarker} alt="" draggable={false} />
+                <InfoIcon src={iconMarker} />
                 <span className={styles.infoText}>{data.address}</span>
               </div>
             )}
             {hours.length > 0 && (
               <div className={styles.infoRow}>
-                <img className={styles.infoIcon} src={iconAlarm} alt="" draggable={false} />
+                <InfoIcon src={iconAlarm} />
                 <div className={styles.infoTextCol}>
                   {hours.map((h) => (
                     <span key={h} className={styles.infoText}>
@@ -142,7 +147,7 @@ export function SpotDetailCard({
             )}
             {str(data.phone).trim() && (
               <div className={styles.infoRow}>
-                <img className={styles.infoIcon} src={iconPhone} alt="" draggable={false} />
+                <InfoIcon src={iconPhone} />
                 <span className={styles.infoText}>{data.phone}</span>
               </div>
             )}
@@ -170,7 +175,9 @@ export function SpotDetailCard({
               {/* In the visitor's language — the Korean "{place}에서" was printed
                   in every language. */}
               {data.originName
-                ? ui('distanceFrom', lang).replace('{place}', data.originName).replace('{km}', km.toFixed(1))
+                ? ui('distanceFrom', lang)
+                    .replace('{place}', data.originName)
+                    .replace('{km}', km.toFixed(1))
                 : `${km.toFixed(1)} km`}
             </p>
             {walkMin !== null && (
@@ -179,7 +186,9 @@ export function SpotDetailCard({
                   🚶
                 </span>
                 <span className={styles.walkMode}>{ui('walkMode', lang)}</span>
-                <span className={styles.walkTime}>{ui('walkAbout', lang).replace('{n}', String(walkMin))}</span>
+                <span className={styles.walkTime}>
+                  {ui('walkAbout', lang).replace('{n}', String(walkMin))}
+                </span>
                 {data.saveQrUrl && (
                   <span className={styles.walkQr}>
                     <QRCodeSVG

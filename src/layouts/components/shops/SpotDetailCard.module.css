@@ -195,7 +195,8 @@
   flex: none;
   width: 85px;
   height: 85px;
-  object-fit: contain;
+  background: var(--kiosk-primary);
+  mask: center / contain no-repeat;
 }
 
 .infoText {
@@ -325,7 +326,7 @@
   gap: 36px;
   padding: 0 34px;
   border-radius: 80px;
-  background: rgba(255, 230, 230, 0.8);
+  background: var(--walk-pill, rgba(255, 230, 230, 0.8));
 }
 
 .walkGlyph {

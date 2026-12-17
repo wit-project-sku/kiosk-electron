@@ -20,6 +20,8 @@
 | `NoticePanel` | 홈 상단 배너 (공지 · 날씨) | ● | ● | ● | ● | ● | ● |
 | `NoticeBoard` | 상단 배너 안의 표 바탕과 더보기 | – | ● | ● | ● | ● | ● |
 | `ShopBoard` | 오늘의 상점 표 | – | ● | – | – | – | ● |
+| `ShopList` | 뭐먹지 · 뭐사지 목록 (분류 탭 · 초성 · 카드) | ● | – | – | – | – | ● |
+| `SpotDetailCard` | 장소 상세 카드 | ● | – | – | – | – | ● |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
 | `FlowLanguagePicker` | 언어 선택 | ● | ● | ● | – | – | – |
 | `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | ● |
@@ -72,6 +74,13 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 시안이 다른 값은 지점 CSS에서 `--notice-*` · `--board-*` · `--more-*` 변수로만 바꾼다. `top`이나 `height`를 직접 덮어쓰면 스타일을 불러오는 순서에 따라 결과가 달라진다.
 - 인사동은 표가 없어 높이가 429다. 나머지 지점은 750이고 롯데월드몰만 787이다.
 - 공지의 `<b>` 처리는 `parseNotice`가 한다.
+
+### `ShopList` · `SpotDetailCard` — 매장 목록과 상세 (`components/shops`)
+본문만 그린다. 배경 · 헤더 · 왼쪽 버튼은 지점 화면이 그린다. 색은 테마의 `--kiosk-primary`를 따른다.
+
+- 매장을 상세로 넘길 때는 `spotDetail.ts`의 `shopDetailItem`, 상세 화면에서 읽을 때는 `spotDetailData`를 쓴다.
+- 사용 예: `InsadongListScreen` · `InsadongDetail`, `HyehwaListScreen` · `HyehwaDetail`
+- `ShopList.module.css`는 인사동 고궁안내 · 도와줘 · 미술관도 가져다 쓴다. 고치면 그 화면도 확인한다.
 
 ### `HomeCard` — 홈 카드
 카드 구조는 `HomeCard.tsx`, 공통 크기 · 글자 · 배경색은 `homeCardBase.module.css`에 있다. 지점 CSS에서 `composes`로 가져온다.
@@ -209,6 +218,7 @@ const applyKey = (action: KeyAction): void => {
 | `jeju/JejuHanbokSelect` | `layouts/photo/RichHanbokSelect` |
 | `insadong/ZoomableImage` · `jeju/webviewCss` | `layouts/components/` |
 | `jeju/keypad` | `layouts/components/keypad` |
+| `insadong/SpotDetailCard` · `insadong/InsadongListScreen.module.css` | `layouts/components/shops/`의 `SpotDetailCard` · `ShopList.module.css` |
 | `jeju/games/motion/HandTracker` · `FrameSource` | `layouts/components/handTracking` |
 
 ## 8. 일부러 합치지 않은 것

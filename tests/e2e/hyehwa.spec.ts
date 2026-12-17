@@ -67,3 +67,51 @@ test('W015 home draws the 오색시장 arrangement with blank notice and tile ar
     await kiosk.close();
   }
 });
+
+test('W015 뭐사지 and 오늘의 상점 open the 상세, in both modes and in English', async () => {
+  const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
+  const { main } = kiosk;
+  const shot = (name: string) =>
+    main.screenshot({ path: test.info().outputPath(`hyehwa-${name}.png`) });
+  const back = () => main.getByRole('button', { name: '뒤로', exact: true }).first().click();
+  const lowReach = main.getByRole('button', { name: '저상 화면' });
+  try {
+    await main.getByRole('button', { name: /뭐사지/ }).click();
+    await expect(main.getByRole('heading', { name: /뭐사지/ })).toBeVisible();
+    // Tabs are the second categories, in their own number order; the first one is open.
+    await expect(main.getByRole('button', { name: '공방/공예', exact: true })).toBeVisible();
+    await expect(main.getByText('끄적끄적작업실')).toBeVisible();
+    await main.getByRole('button', { name: '놀거리', exact: true }).click();
+    await expect(main.getByText('끄적끄적작업실')).toHaveCount(0);
+    await shot('shop');
+    // 초성: 지르고코인노래연습장 is the only ㅈ.
+    await main.getByRole('button', { name: 'ㅈ', exact: true }).click();
+    await expect(main.getByText(/^홈즈앤루팡24/)).toHaveCount(0);
+    await lowReach.click();
+    await shot('shop-low');
+
+    await main.getByText(/^지르고코인노래연습장/).click();
+    await shot('detail-low');
+    await lowReach.click();
+    await shot('detail');
+    await back();
+    await expect(main.getByRole('heading', { name: /뭐사지/ })).toBeVisible();
+    await back();
+
+    // 오늘의 상점 returns to the home, not to a list.
+    await main.getByText('상점 정보 더보기').click();
+    await expect(main.getByTestId('notice-board')).toHaveCount(0);
+    await back();
+    await expect(main.getByTestId('notice-board')).toBeVisible();
+
+    await main.getByRole('button', { name: '언어선택' }).click();
+    await main.getByText('English', { exact: true }).click();
+    await main.getByRole('button', { name: '홈', exact: true }).click();
+    await main.getByRole('button', { name: /^To eat/ }).click();
+    await expect(main.getByRole('heading', { name: 'To eat' })).toBeVisible();
+    await expect(main.getByRole('button', { name: 'ㄱ', exact: true })).toHaveCount(0);
+    await shot('eat-en');
+  } finally {
+    await kiosk.close();
+  }
+});

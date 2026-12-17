@@ -8,6 +8,8 @@ import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { useLang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
+import { useDetailStore } from '@renderer/store/detailStore';
+import type { Shop } from '@shared/types/shop';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { ShopBoard } from '@layouts/components/ShopBoard';
@@ -15,6 +17,7 @@ import { useFitText } from '@layouts/components/fitText';
 import { langCode } from '@layouts/components/langCode';
 import { SideRail } from '@layouts/components/SideRail';
 import { formatDateTime } from '@layouts/components/kioskDate';
+import { HYEHWA_LISTS, hyehwaShopDetail, type HyehwaListId } from './hyehwaShops';
 import styles from './HyehwaHome.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
@@ -34,11 +37,14 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
   sub,
 });
 
-/** The twelve grid tiles. Their art is blank until the 혜화 icons are drawn. */
-const GRID_TILES: readonly HomeItem[] = [
-  item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'),
+/** The twelve grid tiles; `list` opens its screen. Their art is blank until the 혜화 icons are drawn. */
+const GRID_TILES: ReadonlyArray<HomeItem & { list?: HyehwaListId }> = [
+  { ...item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'), list: 'eat' },
   // The sheets spell this one row with a capital T.
-  item('MainButton_ToBuy', "'혜화' 뭐사지", '쇼핑 추천', 'MainButton_ToBuy_SubText'),
+  {
+    ...item('MainButton_ToBuy', "'혜화' 뭐사지", '쇼핑 추천', 'MainButton_ToBuy_SubText'),
+    list: 'shop',
+  },
   item('MainButton_ToStay', '숙박안내', '혜화 숙소 모음'),
   item('MainButton_Palace', '고궁안내', '한국의 전통 궁'),
   item('MainButton_Here', '여기는 혜화', '관광지 추천'),
@@ -75,7 +81,7 @@ const QUICK_CARDS = [
 const NO_BUNDLED_BANNER: readonly string[] = [];
 
 /** 오늘의 상점 draws from these; 극장 · 숙박 · 도와줘 are not shops to feature. */
-const BOARD_CATEGORIES = ['혜화 뭐먹지', '혜화 뭐사지'];
+const BOARD_CATEGORIES = Object.values(HYEHWA_LISTS).map((list) => list.baseCategory);
 
 const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-arrow') };
 
@@ -104,7 +110,7 @@ function Art({
  * 혜화 (W015) home, laid out as 오색시장's (OsanHome): the 공지 card holds the notice, the weather
  * and the 오늘의 상점 board, in 오색시장's style with the 혜화 green as accent (2026-12-17).
  *
- * Live: the side rail (홈 · 뒤로 · ♿), the language button and FillMe. The rest are not buttons yet: the
+ * Live: the side rail (홈 · 뒤로 · ♿), the language button, 오늘의 상점, 뭐먹지 / 뭐사지 and FillMe. The rest are not buttons yet: the
  * screens behind them do not exist. Give an item its handler when its screen is built.
  */
 export function HyehwaHome({ controller }: { controller: KioskController }): JSX.Element {
@@ -112,10 +118,17 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const lang = useLang();
   const now = useNow();
+  const setDetail = useDetailStore((s) => s.setItem);
   const banner = useRotatingBanner(NO_BUNDLED_BANNER);
 
   const text = (key: string, ko: string): string => sheetText(key, lang, { ko });
   const fillmeLabel = text('MainButton_SmartHealthCare', '스마트 헬스케어');
+
+  const openShop = (shop: Shop): void => {
+    const detail = hyehwaShopDetail(shop, lang, 'home');
+    setDetail(detail);
+    navigate('detail', `${detail.title} 상세`);
+  };
 
   /* Longer than Korean: the text takes the whole band it has, then shrinks as a group (fitText.ts). */
   const wide = lang !== 'ko';
@@ -148,7 +161,13 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         className={styles.noticeVars}
         weather={{ label: '오늘 날씨' }}
       />
-      <ShopBoard baseCategories={BOARD_CATEGORIES} lang={lang} now={now} low={lowReach} />
+      <ShopBoard
+        baseCategories={BOARD_CATEGORIES}
+        lang={lang}
+        now={now}
+        low={lowReach}
+        onOpen={openShop}
+      />
 
       <div className={styles.searchRow}>
         <div className={styles.homeBtn}>
@@ -188,15 +207,33 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
 
       <div className={styles.gridCard}>
         <div className={styles.grid} ref={gridRef}>
-          {GRID_TILES.map((tile) => (
-            <div key={tile.key} className={styles.tile} data-testid="hyehwa-tile">
-              <span className={styles.tileArt} />
-              <span className={styles.tileCaption}>
-                <span className={styles.tileLabel}>{text(tile.key, tile.label)}</span>
-                <span className={styles.tileSub}>{text(tile.subKey, tile.sub)}</span>
-              </span>
-            </div>
-          ))}
+          {GRID_TILES.map((tile) => {
+            const { list } = tile;
+            const content = (
+              <>
+                <span className={styles.tileArt} />
+                <span className={styles.tileCaption}>
+                  <span className={styles.tileLabel}>{text(tile.key, tile.label)}</span>
+                  <span className={styles.tileSub}>{text(tile.subKey, tile.sub)}</span>
+                </span>
+              </>
+            );
+            return list ? (
+              <button
+                key={tile.key}
+                type="button"
+                className={styles.tile}
+                onClick={() => navigate(list, HYEHWA_LISTS[list].title)}
+                data-testid="hyehwa-tile"
+              >
+                {content}
+              </button>
+            ) : (
+              <div key={tile.key} className={styles.tile} data-testid="hyehwa-tile">
+                {content}
+              </div>
+            );
+          })}
         </div>
       </div>
 
