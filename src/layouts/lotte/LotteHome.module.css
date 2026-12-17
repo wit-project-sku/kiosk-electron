@@ -1693,3 +1693,22 @@
 .sceneHomeLow .actionLabelLow { top: 3727px; }
 .sceneHomeLow .labelFillme.actionLabelLow { left: 294px; }
 .sceneHomeLow .labelRestroom.actionLabelLow { left: 1549px; }
+
+/* ── ♿ 청량리 · 홍대 — 롯데>홈_청량리,홍대(베리에프리모드) (Figma 9935:31277) ─────────────────────
+ * The page above the panel and the bottom row are the 잠실 ♿ frame's (.sceneHomeLow, set with
+ * this class). The panel (y2555, 810 tall) holds the two rows of four square buttons at 230 —
+ * lefts 272.4 + n × 464.67, rows at y2621 and y2995 — each with one 38 Regular line 260 under its
+ * top. The 영화 예고편 box is not in this frame. */
+.squareHomeLow .panelLow { top: 2555px; height: 810px; }
+.squareHomeLow .gridLow,
+.squareHomeLow .gridSquareRow2 { left: 272.4px; width: 1624px; height: 304px; }
+.squareHomeLow .gridLow { top: 2621.3px; }
+.squareHomeLow .gridSquareRow2 { top: 2995px; }
+.squareHomeLow .tile { width: 230px; height: 304px; }
+.squareHomeLow .tileArtSquare { width: 230px; height: 230px; border-radius: 65.78px; }
+.squareHomeLow .tileArtSquareSoft { border-radius: 46px; }
+.squareHomeLow .tileText,
+.squareHomeLow .tileTextLow { left: -100px; top: 260px; width: 430px; }
+.squareHomeLow .tileText .tileTitle { font-size: calc(38px * var(--fit, 1)); font-weight: 400; }
+.squareHomeLow .tileText .tileSub { display: none; }
+.squareHomeLow .tileText.tileTextFit { height: 84px; }

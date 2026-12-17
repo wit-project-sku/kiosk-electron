@@ -89,6 +89,8 @@ const COL_STEP = 480;
 const COL_STEP_LOW = 261.67;
 /** ♿ with the 잠실 scene (10128:32606): 7 icons of 180, centres 294 … 1861 — (1861 − 294) / 6. */
 const COL_STEP_SCENE_LOW = 261.2;
+/** ♿ with the square buttons (롯데>홈_청량리,홍대(베리에프리모드) 9935:31277): 230 buttons, lefts 272.4 … 1666.4. */
+const COL_STEP_SQUARE_LOW = 464.67;
 /**
  * `plate` tiles draw their plate in CSS with the art centred on it (the A-01 frame's own build);
  * the others are the bundled 300×300 plate exports.
@@ -183,7 +185,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   /** `base` always, plus `alt` while ♿ is on. */
   const low = (base?: string, alt?: string): string => `${base ?? ''} ${lowReach ? alt ?? '' : ''}`;
   const promo = useRotatingBanner(lotteIconUrl('banner-page'));
-  const tiles = lowReach ? TILES_LOW : TILES;
+  const tiles = lowReach && !site.squareTiles ? TILES_LOW : TILES;
   /** 홈-W011 (8869:21862): buildings as a third tile row instead of the art. */
   const tileHome = !lowReach && !!site.buildingTiles;
   /** ♿ on such a site: the same building tiles, in the low panel under its icon row (no frame —
@@ -192,8 +194,14 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   /** ♿ on a site with the night scene (롯데>홈(베리어프리모드) 10128:32606): the scene stays, scaled
    *  into the low panel, and the page above it is re-laid to that frame (.sceneHomeLow). */
   const sceneLow = lowReach && !!site.buildingScene;
+  /** ♿ on a square-button site (9935:31277): the same two rows of four, smaller, in the low panel;
+   *  the 영화 예고편 box drops out and the page above is laid like the scene's (.sceneHomeLow). */
+  const squareLow = lowReach && !!site.squareTiles;
+  /** Either ♿ frame of 2026-12 — they share the page above the panel and the bottom row. */
+  const frameLow = sceneLow || squareLow;
   /** 261215 홈: two rows of four square buttons (site.squareTiles) instead of tiles + wide cards. */
-  const squareTiles = lowReach ? undefined : site.squareTiles;
+  const squareTiles = lowReach && !squareLow ? undefined : site.squareTiles;
+  const colStep = squareLow ? COL_STEP_SQUARE_LOW : sceneLow ? COL_STEP_SCENE_LOW : lowReach ? COL_STEP_LOW : COL_STEP;
   const homeBg = site.homeBg ? lotteIconUrl(site.homeBg) : undefined;
 
   const [weatherOpen, setWeatherOpen] = useState(false);
@@ -269,7 +277,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   return (
     /* --lotte-mode-bar sizes the ♿ bar and places the promo flush under it (lowReach.ts). */
     <div
-      className={`${styles.root} ${homeBg ? styles.rootPhoto : ''} ${tileHome ? styles.tileHome : ''} ${sceneLow ? styles.sceneHomeLow : ''}`}
+      className={`${styles.root} ${homeBg ? styles.rootPhoto : ''} ${tileHome ? styles.tileHome : ''} ${frameLow ? styles.sceneHomeLow : ''} ${squareLow ? styles.squareHomeLow : ''}`}
       style={modeBarVars}
       lang={lang}
     >
@@ -330,7 +338,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
             )}
           </div>
         </div>
-        <LotteCinemaBoard controller={controller} lang={lang} tall={tileHome || sceneLow} />
+        <LotteCinemaBoard controller={controller} lang={lang} tall={tileHome || frameLow} />
       </div>
 
       <div className={low(styles.searchRow, styles.searchRowLow)}>
@@ -389,7 +397,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
             key={tile.screen}
             type="button"
             className={low(styles.tile, styles.tileLow)}
-            style={{ left: i * (sceneLow ? COL_STEP_SCENE_LOW : lowReach ? COL_STEP_LOW : COL_STEP), top: 0 }}
+            style={{ left: i * colStep, top: 0 }}
             onClick={() => go(tile.screen, tile.label)}
           >
             {squareTiles && SQUARE_ART[tile.screen] ? (
@@ -434,7 +442,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
               key={c.screen}
               type="button"
               className={styles.tile}
-              style={{ left: i * COL_STEP, top: 0 }}
+              style={{ left: i * colStep, top: 0 }}
               onClick={() => go(c.screen, c.label)}
             >
               <img
@@ -453,7 +461,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
             <button
               type="button"
               className={styles.tile}
-              style={{ left: 3 * COL_STEP, top: 0 }}
+              style={{ left: 3 * colStep, top: 0 }}
               onClick={() => {
                 openBuilding(guideIndexFor(controller.kioskId, site.buildings[0]!));
                 go('building', `건물 안내-${site.buildings[0]!}`);
@@ -482,9 +490,11 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
 
       {/* 청량리 · 홍대: the foot waits for its 영화 예고편 — a placeholder until the video comes. */}
       {site.trailerFoot ? (
+        squareLow ? null : (
         <div className={low(styles.trailerSlot, styles.trailerSlotLow)} aria-hidden="true">
           영화 예고편 자리
         </div>
+        )
       ) : site.buildingScene ? (
         /* 홈-W011 (10128:27168): the 잠실 night scene across the panel's foot, one tap zone per
            building; the names are live text so they follow the language. */
@@ -688,7 +698,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         onKey={applyKey}
         onClose={() => setSearching(false)}
         lang={lang}
-        top={sceneLow ? SEARCH_ROW_BOTTOM_SCENE_LOW : lowReach ? SEARCH_ROW_BOTTOM_LOW : tileHome ? SEARCH_ROW_BOTTOM_TILES : SEARCH_ROW_BOTTOM}
+        top={frameLow ? SEARCH_ROW_BOTTOM_SCENE_LOW : lowReach ? SEARCH_ROW_BOTTOM_LOW : tileHome ? SEARCH_ROW_BOTTOM_TILES : SEARCH_ROW_BOTTOM}
       />
     </div>
   );
