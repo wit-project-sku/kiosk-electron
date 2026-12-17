@@ -7,6 +7,7 @@ import { useLanguageStore } from '@renderer/store/languageStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useSearchStore } from '@renderer/store/searchStore';
 import { useWeatherVideo } from '@renderer/hooks/useWeatherVideo';
+import { commonIconUrl } from '@renderer/assets/icons/common';
 import { iconUrl } from '@renderer/assets/icons/insadong';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
@@ -63,7 +64,8 @@ interface HomeTile {
  * Icons are the `renewal-*` set, NOT the bare names. The renewal repaints every
  * squircle in a lighter pastel and re-exports 여기는 인사동 / 기부, but the bare
  * names stay in this folder for the older home component, so the renewal uses
- * its own `renewal-*` copies rather than overwriting them.
+ * its own `renewal-*` copies rather than overwriting them. The `common-*` ones are
+ * shared by every site (icons/common).
  */
 const GRID_TILES: readonly HomeTile[] = [
   { screen: 'eat', label: "'인사' 뭐먹지", sub: '맛집 추천', icon: 'renewal-eat' },
@@ -74,10 +76,10 @@ const GRID_TILES: readonly HomeTile[] = [
   { screen: 'hello', label: "안녕 '인사'", sub: "'인사' 소개", icon: 'renewal-hello' },
   { screen: 'help', label: "도와줘 '인사'", sub: '편의시설 안내', icon: 'renewal-help' },
   { screen: 'museum', label: '인사동 미술관', sub: '전시 안내', icon: 'renewal-museum' },
-  { screen: 'exchange', label: '환율', sub: '환율 계산기', icon: 'renewal-exchange' },
+  { screen: 'exchange', label: '환율', sub: '환율 계산기', icon: 'common-exchange' },
   // ── slot 10: 지도 ⇄ 기부 ──
-  { screen: 'transport', label: '교통안내', sub: '대중교통', icon: 'renewal-transport' },
-  { screen: 'taxfree', label: 'TAX-FREE', sub: '면세혜택', icon: 'renewal-taxfree' },
+  { screen: 'transport', label: '교통안내', sub: '대중교통', icon: 'common-transport' },
+  { screen: 'taxfree', label: 'TAX-FREE', sub: '면세혜택', icon: 'common-taxfree' },
 ];
 
 /**
@@ -93,7 +95,7 @@ const GRID_TILES: readonly HomeTile[] = [
 const KDRAMA_COMING_SOON = true;
 
 /** Grid slot 10, chosen per kiosk by {@link useHasDonationTile}. */
-const MAP_TILE: HomeTile = { screen: 'map', label: '인사동 지도', sub: '탐나는전', icon: 'renewal-map' };
+const MAP_TILE: HomeTile = { screen: 'map', label: '인사동 지도', sub: '탐나는전', icon: 'common-map' };
 const DONATION_TILE: HomeTile = { screen: 'donation', label: '기부', sub: '교복 기부', icon: 'renewal-donation' };
 
 /** Where slot 10 sits in {@link GRID_TILES} (after 환율, before 교통안내). */
@@ -215,7 +217,7 @@ function Tile({
   /** lang !== 'ko' — the caption band grows and joins the shared shrink. */
   longLang: boolean;
 }): JSX.Element {
-  const url = iconUrl(tile.icon);
+  const url = commonIconUrl(tile.icon) ?? iconUrl(tile.icon);
   return (
     <button
       type="button"

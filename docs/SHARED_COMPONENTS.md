@@ -141,6 +141,23 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | `RatingStar` | 별점의 별 하나 | 인사동 · 오색 · 화성 · 제주 |
 | `ZoomableImage` | 확대되는 그림 | 인사동 · 오색 · 화성 |
 
+### 공용 아이콘 (`assets/icons/common`)
+모든 지점이 같은 그림을 쓰는 홈 버튼이다. **지점 폴더에 복사본을 만들지 않는다.** 파일 하나를 바꾸면 모든 지점이 함께 바뀐다.
+
+| 파일 | 버튼 | 쓰는 곳 |
+|---|---|---|
+| `common-exchange` | 환율 | 인사동 · 오색 · 화성 · 제주 · 혜화 |
+| `common-map` | 지도 | 인사동 · 오색 · 혜화 |
+| `common-transport` | 교통안내 | 인사동 · 오색 · 혜화 |
+| `common-taxfree` | TAX-FREE | 인사동 · 오색 · 화성 · 제주 · 혜화 |
+| `restroom` | 화장실 | 전체 |
+
+```tsx
+commonIconUrl('common-exchange')
+```
+
+- 화성의 전국도로교통상황은 대중교통이 아닌 도로 정보라 자동차 그림을 그대로 쓴다.
+
 ## 3. 함수
 
 | 이름 | 파일 | 하는 일 |

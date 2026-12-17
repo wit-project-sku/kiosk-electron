@@ -3,6 +3,7 @@ import type { KioskController } from '@renderer/hooks/useKioskController';
 import { getKioskTitle } from '@shared/config/kioskLocations';
 import { SearchIcon } from '@layouts/components/SearchIcon';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
+import { commonIconUrl } from '@renderer/assets/icons/common';
 import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
@@ -37,8 +38,11 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
   sub,
 });
 
-/** The twelve grid tiles; `opens` is the tile's screen. Their art is blank until the 혜화 icons are drawn. */
-const GRID_TILES: ReadonlyArray<HomeItem & { opens?: HyehwaListId | 'about' }> = [
+/**
+ * The twelve grid tiles. `opens` is the tile's screen; `art` is the common picture of the four
+ * tiles that every site draws the same. The others are blank until the 혜화 icons are drawn.
+ */
+const GRID_TILES: ReadonlyArray<HomeItem & { opens?: HyehwaListId | 'about'; art?: string }> = [
   { ...item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'), opens: 'eat' },
   // The sheets spell this one row with a capital T.
   {
@@ -53,10 +57,10 @@ const GRID_TILES: ReadonlyArray<HomeItem & { opens?: HyehwaListId | 'about' }> =
   item('MainButton_ToHelp', "도와줘 '혜화'", '편의시설 안내'),
   // 혜화 극장 until 2026-12-17.
   { ...item('MainButton_ToGallery', '혜화 미술관', '전시관·미술관 안내'), opens: 'museum' },
-  item('MainButton_Exchange', '환율', '환율 계산기'),
-  item('MainButton_Map', '혜화 지도', '혜화 안내'),
-  item('MainButton_Transport', '교통안내', '대중교통'),
-  item('MainButton_TaxFree', 'TAX-FREE', '면세 혜택'),
+  { ...item('MainButton_Exchange', '환율', '환율 계산기'), art: 'common-exchange' },
+  { ...item('MainButton_Map', '혜화 지도', '혜화 안내'), art: 'common-map' },
+  { ...item('MainButton_Transport', '교통안내', '대중교통'), art: 'common-transport' },
+  { ...item('MainButton_TaxFree', 'TAX-FREE', '면세 혜택'), art: 'common-taxfree' },
 ];
 
 /** The three quick cards — the same art 인사동's home uses. */
@@ -212,7 +216,9 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
             const title = opens && (opens === 'about' ? HYEHWA_SIGHTS : HYEHWA_LISTS[opens]).title;
             const content = (
               <>
-                <span className={styles.tileArt} />
+                <span className={styles.tileArt}>
+                  <Art src={tile.art && commonIconUrl(tile.art)} />
+                </span>
                 <span className={styles.tileCaption}>
                   <span className={styles.tileLabel}>
                     {title ? screenTitle(title, lang) : text(tile.key, tile.label)}

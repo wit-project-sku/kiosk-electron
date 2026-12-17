@@ -23,6 +23,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactElem
 import { IDLE_TIMEOUT_MS, type KioskController } from '@renderer/hooks/useKioskController';
 import { useInactivityReset } from '@renderer/hooks/useInactivityReset';
 import type { KioskScreenId } from '@shared/types/kiosk';
+import { commonIconUrl } from '@renderer/assets/icons/common';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useOrderedTiles, useResolveButton, type TileKey } from '@renderer/lib/buttonLayout';
 import { localIso, recordMenuTouch, trackEvent } from '@renderer/lib/analytics';
@@ -307,7 +308,7 @@ interface Tile {
   label: string;
   /** Second line under the label. */
   sub: string;
-  /** jejuIconUrl key — the exported 200×200 Figma plate. */
+  /** jejuIconUrl key — the exported 200×200 Figma plate — or a `common-*` one. */
   icon: string;
   /**
    * Plate colour painted BEHIND the art, at the grid's own 45px radius.
@@ -412,12 +413,12 @@ const tilesWith = (venue: Tile, m: TileMascot = HAYOUNG_LABELS): Tile[] => [
   { screen: 'eat',      label: "'제주'뭐먹지", sub: '맛집 추천',      icon: 'tile-eat'      },
   { screen: 'shop',     label: "'제주'뭐사지", sub: '쇼핑 추천',      icon: 'tile-shop'     },
   { screen: 'lodging',  label: '숙박안내',     sub: '제주 숙소 모음', icon: 'tile-lodging'  },
-  { screen: 'taxfree',  label: 'TAX-FREE',    sub: '면세혜택',       icon: 'tile-taxfree'  },
+  { screen: 'taxfree',  label: 'TAX-FREE',    sub: '면세혜택',       icon: 'common-taxfree' },
   { screen: 'about',    label: '여기는 제주도', sub: '관광지 추천',    icon: 'tile-about'    },
   { screen: 'hello',    label: m.hello,        sub: m.helloSub,       icon: 'tile-hello'    },
   { screen: 'help',     label: m.help,          sub: '편의시설 안내',  icon: 'tile-help'     },
   venue,
-  { screen: 'exchange', label: '환율',         sub: '환율계산기',     icon: 'tile-exchange' },
+  { screen: 'exchange', label: '환율',         sub: '환율계산기',     icon: 'common-exchange' },
   { screen: 'donation', label: '기부',         sub: '교복 기부',      icon: 'tile-donation' },
   TAMNAO_TILE,
   { screen: 'localpay', label: '지역화폐',     sub: '탐나는전',       icon: 'tile-localpay' },
@@ -567,12 +568,12 @@ const TILES_HERITAGE: Tile[] = [
   { screen: 'eat',      label: "'제주'뭐먹지",   sub: '맛집 추천',        icon: 'tile-eat'      },
   { screen: 'shop',     label: "'제주'뭐사지",   sub: '쇼핑 추천',        icon: 'tile-shop'     },
   { screen: 'heritage', label: '제주세계유산',    sub: '유네스코 세계유산', icon: 'tile-heritage' },
-  { screen: 'taxfree',  label: 'TAX-FREE',      sub: '면세혜택',         icon: 'tile-taxfree'  },
+  { screen: 'taxfree',  label: 'TAX-FREE',      sub: '면세혜택',         icon: 'common-taxfree' },
   { screen: 'about',    label: '여기는 제주도',   sub: '관광지 추천',      icon: 'tile-about'    },
   { screen: 'hello',    label: YUSAN_LABELS.hello, sub: YUSAN_LABELS.helloSub, icon: 'tile-hello' },
   { screen: 'help',     label: YUSAN_LABELS.help, sub: '편의시설 안내',    icon: 'tile-help'     },
   { screen: 'geomun',   label: '거문오름 예약',   sub: '탐방 예약',        icon: 'tile-geomun'   },
-  { screen: 'exchange', label: '환율',           sub: '환율계산기',       icon: 'tile-exchange' },
+  { screen: 'exchange', label: '환율',           sub: '환율계산기',       icon: 'common-exchange' },
   { screen: 'donation', label: '기부',           sub: '교복 기부',        icon: 'tile-donation' },
   { screen: 'heritage_center', label: '제주세계유산센터', sub: '센터 안내', icon: 'tile-heritage-center' },
   TAMNAO_TILE,
@@ -1060,7 +1061,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
       <div className={`${low(styles.grid, styles.gridLow)} ${rowsLayout && lowReach ? styles.gridLow3 : ''}`} ref={gridRef}>
         {orderedTiles.map((tile, i) => {
           if (tile.wide) return null; // drawn in the card row above
-          const art = tile.comingSoon || !tile.icon ? undefined : jejuIconUrl(tile.icon);
+          const art = tile.comingSoon || !tile.icon ? undefined : commonIconUrl(tile.icon) ?? jejuIconUrl(tile.icon);
           const disabled = tile.comingSoon || (tile.screen === 'donation' && donationPending);
           const onTap = disabled
             ? undefined
