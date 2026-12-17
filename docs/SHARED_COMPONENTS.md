@@ -29,7 +29,7 @@
 | `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | ● |
 | `BoxExchange` | 환율 | – | ● | ● | – | – | – |
 | `PillExchange` | 환율 | ● | – | – | ● | – | ● |
-| `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | – | – | – | – | ● |
+| `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
 | `EventsPage` | 이벤트 | ○ | ● | ● | ○ | – | – |
 | `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | – |
 | `voice/` | 음성 안내 | – | – | – | ● | ● | – |
@@ -147,6 +147,9 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 ### `TaxfreePanel` — TAX-FREE
 흰 카드와 탭 3개(환급 신청 · 소개 · 가맹점). 헤더와 배너는 지점 화면이 그린다.
 
+- 탭의 위치 · 글자 크기 · 테두리는 `--taxfree-*` 변수로 바꾼다.
+- `tabClips`는 탭마다 고객용 화면 영상이 있는 지점(인사동)에서만 켠다. 영상이 없는 지점에서 켜면 기본 영상으로 바뀐다.
+- 제주는 음성 안내가 있어 따로 둔다.
 - ⚠️ `variant`는 가맹점 화면에 적힌 **연락처**를 고른다. `insadong`은 인사전통문화보존회, `wit`은 WIT GLOBAL이다.
 - `wit`에는 한국어 이미지가 아직 없어 한국어에서도 영어 이미지가 나온다 (`assets/photos/taxfree-wit/pages/tab3-ko.png`를 넣으면 바뀐다).
 

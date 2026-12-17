@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { screenTitle, useLang } from '@renderer/lib/i18n';
-import { t } from '@renderer/lib/loc';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import {
   TaxfreePanel,
-  taxfreeSubtitleKey,
+  taxfreeSubtitle,
   type TaxfreeTab,
 } from '@layouts/components/taxfree/TaxfreePanel';
 import { MODE_BAR_HEIGHT } from '@layouts/components/barrierFree';
@@ -37,7 +36,7 @@ export function HyehwaTaxfree({ controller, active }: HyehwaTaxfreeProps): JSX.E
     <HyehwaPageFrame
       controller={controller}
       title={screenTitle('TAX-FREE', lang)}
-      subtitle={t(taxfreeSubtitleKey(tab), lang)}
+      subtitle={taxfreeSubtitle(tab, lang)}
       showBanner={!lowReach}
     >
       <TaxfreePanel
