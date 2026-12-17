@@ -47,6 +47,13 @@
       ],
       "port": 3100,
       "autoPort": false
+    },
+    {
+      "name": "lotte-harness",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--config", ".tmp/lotte/vite.config.mjs"],
+      "port": 5193,
+      "autoPort": false
     }
   ]
 }

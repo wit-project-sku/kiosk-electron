@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kiosk App — Built-in Payment Module</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1a1a1a; }
+  h1 { font-size: 20pt; margin: 0 0 2px; }
+  .sub { color: #666; margin-bottom: 14px; }
+  h2 { font-size: 13pt; border-bottom: 2px solid #1a1a1a; padding-bottom: 2px; margin: 18px 0 8px; page-break-after: avoid; }
+  h3 { font-size: 11pt; margin: 12px 0 4px; page-break-after: avoid; }
+  p, ul, ol { margin: 4px 0 8px; }
+  li { margin: 2px 0; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f1f1f1; padding: 0 3px; border-radius: 2px; }
+  pre { font-family: Consolas, "Malgun Gothic", monospace; font-size: 9pt; background: #f6f6f6; border: 1px solid #ddd; padding: 8px 10px; line-height: 1.35; white-space: pre; page-break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 4px 0 10px; font-size: 9.5pt; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  .note { background: #fff6dd; border: 1px solid #e0a800; border-radius: 4px; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .warn { background: #fdecea; border: 1px solid #c62828; border-radius: 4px; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .keep { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>Built-in Payment Module (TL-3800)</h1>
+<div class="sub">Kiosk App · repo <code>wit-project-sku/kiosk-electron</code> · production 5.0.57 · updated 2026-12-16</div>
+
+<h2>1. What it is</h2>
+<p>Card payments (위드마켓 store and 기부) go to a small <b>payment agent</b> that talks to the TL-3800 card terminal.
+Until now every kiosk ran that agent separately with <b>pm2</b> (<code>node-payment-agent</code>). The Kiosk App now
+<b>ships the same agent inside itself</b> and starts it as a child process, so no pm2, no git pull and no separate install per kiosk.</p>
+<pre>Store webview ─────┐  HTTP 127.0.0.1:8080
+Donation screens ──┴──────────────────────▶ payment agent (child process of the Kiosk App)
+                                              │                         │
+                                serial COM, 115200 baud            HTTPS (PAYMENT_CENTRAL_BASE_URL)
+                                              ▼                         ▼
+                                     TL-3800 card terminal     central payment server
+</pre>
+<p style="margin-top:-4px;color:#555;font-size:9.5pt">Store = 위드마켓 (webview). Donation = 기부 (native screens).</p>
+<ul>
+  <li><b>Same address as pm2:</b> the agent listens on <code>127.0.0.1:8080</code>, so the store and 기부 need no change.</li>
+  <li><b>Code:</b> <code>src/main/core/PaymentAgentManager.ts</code> (start/stop), <code>paymentTerminals.ts</code> (terminal IDs),
+      agent build in <code>payment-agent/dist/</code> (re-vendor with <code>node scripts/vendor-payment-agent.mjs</code>).</li>
+  <li><b>기부</b> is now drawn by the app itself (native screens). Its card payments go from the app's main process to the agent,
+      so CORS does not apply to it. The 위드마켓 store is still a webview, so its origin must be in the CORS list (§5).</li>
+</ul>
+
+<h2>2. When the agent starts</h2>
+<p>At app start the agent runs only if <b>all</b> of these are true. Otherwise it stays off and the log says why.</p>
+<table>
+  <tr><th>#</th><th>Condition</th><th>If not met</th></tr>
+  <tr><td>1</td><td>The PC's site has a card terminal (<code>hasCardTerminal</code>). An office PC (W006·W007·W010·W201) counts only with
+      <b>지점 설정 → 카드 결제 단말기 사용</b> ticked (dev mode only).</td><td>Agent not started (office PC: a warning in the log).</td></tr>
+  <tr><td>2</td><td>A terminal ID is known for this PC (§3).</td><td><code>Payment agent NOT started: no card-terminal ID</code> — re-checked every 60 s.</td></tr>
+  <tr><td>3</td><td>Port 8080 is free.</td><td>Taken (usually by pm2) → the agent <b>stands by</b> and re-checks every 60 s; it takes over within a minute after pm2 is removed. No app restart.</td></tr>
+</table>
+<p class="keep"><b>While running:</b> if the agent crashes it restarts by itself (2 s, doubling up to 30 s). On app quit it is stopped
+gracefully. While a customer is paying, the auto-updater does not restart the app (for up to 5 minutes).</p>
+
+<h2>3. Terminal IDs</h2>
+<p>Every TL-3800 has its own <b>단말기 ID</b>; a wrong ID would bill another site. The app picks the ID in this order:</p>
+<table class="keep">
+  <tr><th>Build</th><th>Where the ID comes from (first match wins)</th></tr>
+  <tr><td><b>Production</b></td><td>1. <code>paymentTerminalId</code> in this PC's <code>kiosk-config.json</code> (set by <code>provision-payment.ps1</code>)<br>
+      2. The site's entry in <code>PAYMENT_TERMINAL_IDS</code> (<code>src/main/core/paymentTerminals.ts</code>)<br>
+      The <code>.env</code> terminal ID is <b>ignored</b> by installed builds.</td></tr>
+  <tr><td><b>Beta</b> (dev branch)</td><td>1. <b>지점 설정 → 결제 단말기 ID</b>: one of the two office test terminals (saved as <code>betaTerminalId</code>)<br>
+      2. <code>paymentTerminalId</code> in <code>kiosk-config.json</code><br>
+      3. Default <code>7804097003</code></td></tr>
+</table>
+<div class="keep">
+<h3>Production table (5.0.57)</h3>
+<table>
+  <tr><th>Site</th><th>Terminal ID</th><th>Payments go through</th></tr>
+  <tr><td>W008 제주국제공항</td><td><code>7804097006</code></td><td>Built-in agent (remove pm2)</td></tr>
+  <tr><td>W009 제주국제여객터미널</td><td><code>7804097009</code></td><td>Built-in agent (remove pm2)</td></tr>
+  <tr><td>W003 남인사광장 · W004 오색시장 · W005 화성휴게소 · W011 유산본부 · W012 롯데월드몰 · W013 청량리 · W014 홍대입구</td><td>— (empty)</td><td>pm2 agent, as before. The built-in agent stays off.</td></tr>
+</table>
+<h3>Beta: office test terminals</h3>
+<table>
+  <tr><th>Terminal</th><th>ID</th></tr>
+  <tr><td>Test terminal 1 (default)</td><td><code>7804097003</code></td></tr>
+  <tr><td>Test terminal 2</td><td><code>7804097004</code></td></tr>
+</table>
+</div>
+
+<h2>4. How-to</h2>
+<h3>A. Move a site from pm2 to the built-in agent (permanent)</h3>
+<ol>
+  <li>Put the site's ID in <code>PAYMENT_TERMINAL_IDS</code>, merge to dev → main, release.</li>
+  <li><b>On the same day</b>, remove pm2 on that kiosk: <code>pm2 delete &lt;app&gt;</code> then <code>pm2 save</code>.</li>
+  <li>Check the log for <code>Payment agent starting { terminalId: '…' }</code> and make one test payment.</li>
+</ol>
+<div class="keep">
+<h3>B. One machine, no release (uses the pm2 agent's own settings)</h3>
+<p>The app installs <code>provision-payment.ps1</code> in its <code>resources</code> folder. On a kiosk still running pm2:</p>
+<pre style="white-space:pre-wrap">powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\witworldwide\resources\provision-payment.ps1" -RemovePm2</pre>
+<p>It copies the terminal ID / COM port from pm2's <code>.env</code> into <code>kiosk-config.json</code>, then removes pm2. The built-in
+agent takes over within a minute. Other forms: <code>-TerminalId 1234567890</code> (by hand), <code>-Port COM3</code>, <code>-Beta</code> (beta install).</p>
+</div>
+<h3>C. Beta office kiosk</h3>
+<ol>
+  <li>Open <b>지점 설정</b> from the desktop shortcut ("WITH 키오스크 앱").</li>
+  <li>Choose the site. If it is an office PC (e.g. 006), tick <b>카드 결제 단말기 사용</b>.</li>
+  <li>Under <b>결제 단말기 ID</b>, pick the terminal plugged into this PC (7804097003 or 7804097004) → <b>저장하고 실행</b>.</li>
+</ol>
+
+<div class="warn"><b>Never</b> give a kiosk a terminal ID while its pm2 agent keeps running. After a reboot whichever agent gets port 8080
+first wins; the other crash-loops and both fight over the COM port. Set the ID and remove pm2 together.</div>
+
+<h2>5. Settings (.env)</h2>
+<p>Installed builds get their <code>.env</code> from the GitHub Environment secret <b>KIOSK_ENV</b> (<code>production</code> / <code>beta</code>).
+Changing it takes effect with the next build of that channel.</p>
+<table>
+  <tr><th>Key</th><th>Meaning</th></tr>
+  <tr><td><code>PAYMENT_CORS_ORIGINS</code></td><td>Web pages allowed to call the agent, comma-separated, used <b>exactly as given</b>
+      (built-in defaults only when unset). Production must include <code>https://witmarket.net</code> and <code>https://www.witmarket.net</code>;
+      beta also <code>https://dev.witmarket.net</code>.</td></tr>
+  <tr><td><code>PAYMENT_CENTRAL_BASE_URL</code> / <code>PAYMENT_CENTRAL_AUTH_TOKEN</code></td><td>Central payment server (secret).</td></tr>
+  <tr><td><code>PAYMENT_HTTP_HOST</code> / <code>PAYMENT_HTTP_PORT</code></td><td>Agent address, default <code>127.0.0.1:8080</code>.</td></tr>
+  <tr><td><code>PAYMENT_TL3800_BAUD_RATE</code></td><td>Serial speed, default <b>115200</b>. Do not change unless the terminal really uses another speed.</td></tr>
+  <tr><td><code>PAYMENT_LOG_LEVEL</code>, other <code>PAYMENT_TL3800_*</code></td><td>Optional; passed to the agent only when set.</td></tr>
+</table>
+<p>Per machine (<code>kiosk-config.json</code>): <code>paymentTerminalId</code>, <code>paymentPort</code>, <code>paymentBaudRate</code>,
+<code>testRigPayment</code> (office PC), <code>betaTerminalId</code> (beta). They win over the <code>.env</code>.</p>
+
+<h2>6. Troubleshooting</h2>
+<p>Log: <code>%APPDATA%\kiosk-app\logs\main.log</code> (beta: <code>%APPDATA%\kiosk-app-beta\logs\main.log</code>). Quick check:</p>
+<pre style="white-space:pre-wrap">Select-String -Path "$env:APPDATA\kiosk-app\logs\main.log" -Pattern "payment-agent","CORS origins","blocked by CORS" | Select-Object -Last 30 | ForEach-Object { $_.Line }</pre>
+<table>
+  <tr><th>Log line / symptom</th><th>Cause → fix</th></tr>
+  <tr><td><code>Payment agent starting { terminalId }</code> + <code>HTTP server listening on …8080</code></td><td>Running normally.</td></tr>
+  <tr><td><code>NOT started: no card-terminal ID</code></td><td>No ID for this PC → §4 A or B.</td></tr>
+  <tr><td><code>Port 8080 is already taken … standing by</code></td><td>pm2 still running → <code>pm2 delete &lt;app&gt; &amp;&amp; pm2 save</code>.</td></tr>
+  <tr><td><code>Payment agent not started: office PC without its card terminal</code></td><td>Office PC → 지점 설정 → tick 카드 결제 단말기 사용.</td></tr>
+  <tr><td>No payment-agent lines at all since some date</td><td>Site was changed in 지점 설정 to one without a terminal (e.g. an office PC) → check <code>kiosk-config.json</code>.</td></tr>
+  <tr><td><code>blocked by CORS policy</code> from an origin</td><td>Add that exact origin (scheme + host, no slash) to <code>PAYMENT_CORS_ORIGINS</code>.</td></tr>
+  <tr><td>Terminal never answers / timeouts (<code>TL3800_5001</code>)</td><td>Terminal stuck in its <b>boot menu</b> → power-cycle the TL-3800. Check the COM port and that baud is 115200.</td></tr>
+  <tr><td>A payment abandoned without a card, next one fails</td><td>Never add baud-rate probing/fallback; restart the app if the terminal is stuck.</td></tr>
+</table>
+
+<h2>7. Open items</h2>
+<ul>
+  <li><b>Swagger UI is on</b> (<code>ENABLE_SWAGGER: 'true'</code> in <code>PaymentAgentManager.ts</code>, loopback only, for beta test payments).
+      Remove before more sites move to the built-in agent.</li>
+  <li><b>Native 기부 against pm2:</b> on pm2 sites (W003·W004·W005) the native 기부 screens pay through the pm2 agent. Make one test donation there.</li>
+  <li><b>Remaining terminal IDs:</b> W003, W004, W005, W011 and the 롯데 sites still use pm2 until their IDs are added.</li>
+</ul>
+
+</body>
+</html>
