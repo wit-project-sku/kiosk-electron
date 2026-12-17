@@ -305,7 +305,7 @@ def measure_person(lm, mask, frame: UprightFrame, floor: FloorFrame, forward, zo
     crown = _crown(lm, mask, body, frame, floor, shoulder_row)
     if crown is None:
         return None, Why("nohead", "no head above the shoulders", round(distance, 2))
-    height, head_px, head_in_view = crown
+    height, head_px, head_in_view, crown_slope, head_z = crown
     ground = _local_floor(lm, mask, body, frame, floor, float(np.median(zs)))
     if ground is not None:
         height -= ground
@@ -376,6 +376,9 @@ def measure_person(lm, mask, frame: UprightFrame, floor: FloorFrame, forward, zo
         "waistDraped": draped,
         # The floor at the feet by the calibrated plane, in cm; None = feet not seen.
         "floorCm": round(ground * 100, 1) if ground is not None else None,
+        # Height error per metre of head-depth error, + when looking up (_crown).
+        "crownSlope": round(crown_slope, 3),
+        "headZ": round(head_z, 3),
         "head": list(map(_r4, frame.to_raw(*head_px))),
         "headInView": head_in_view,
         "lines": lines,
@@ -429,7 +432,13 @@ def _waist_draped(bands: dict, widths: dict) -> bool | None:
 
 
 def _crown(lm, mask, body, frame: UprightFrame, floor: FloorFrame, shoulder_row: float):
-    """(height above floor, crown pixel, head fully in view) or None.
+    """(height above floor, crown pixel, head fully in view, crown slope, head depth) or None.
+
+    Crown slope is how steeply the camera looks up (+) or down (−) at the
+    crown: rise over horizontal run. It is the factor that turns any error in
+    the head's depth into an error in height (Δh ≈ Δz · slope), so a camera
+    below the head reads a too-far head as TALLER and one above reads it as
+    SHORTER. Reported per frame so that bias can be measured (main --measure).
 
     The mask's top edge over the head is where the outline ends — far more
     exact than stereo points, which thin out and smear at hair. That pixel's
@@ -464,7 +473,11 @@ def _crown(lm, mask, body, frame: UprightFrame, floor: FloorFrame, shoulder_row:
     point = frame.ray(top_col, top) * head_z
     height = float(floor.heights(point[None, :])[0])
     in_view = bool(top > HEAD_EDGE_PX and lm[NOSE, 2] >= MIN_VISIBILITY)
-    return height, (top_col, float(top)), in_view
+    # The camera sits at the origin, so its height is the plane's offset and the
+    # crown's horizontal run is its floor-plane projection's length.
+    run = float(np.linalg.norm(floor.floor_xy(point[None, :])[0]))
+    slope = (height - floor.offset) / run if run > 1e-6 else 0.0
+    return height, (top_col, float(top)), in_view, slope, head_z
 
 
 def _local_floor(lm, mask, body, frame: UprightFrame, floor: FloorFrame, body_z: float) -> float | None:

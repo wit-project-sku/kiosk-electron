@@ -28,6 +28,8 @@ const READS = new Set([
   'language:get',
   'weather:get',
   'weather:getForecast',
+  'mapTiles:session',
+  'mapTiles:copyright',
   'flights:get',
   'sailings:get',
   'exchange:get',
