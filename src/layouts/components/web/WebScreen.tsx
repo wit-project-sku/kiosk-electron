@@ -1,5 +1,5 @@
 /**
- * Embeds an existing website in the 제주 body region — Figma node 6050:149556
+ * Embeds an existing website in the body of a 제주 or 롯데 page — Figma node 6050:149556
  * (위드마켓_01_상품 목록, "WIT Store") and 6493:118287 (탐나오&제주큐랑).
  *
  * The Figma renders each site as a static mockup; at runtime it is a live
@@ -9,23 +9,21 @@
  * Two shapes, one component: one site filling the panel (WIT Store), or several
  * behind a tab row (탐나오 / 제주큐랑). See `tabs`.
  *
- * Reusable for every 제주 webview screen, mirroring OsanWebScreen /
- * HwaseongWebScreen.
+ * 제주 draws WIT Store, 탐나오 and 제주큐랑 with it, 롯데 위드마켓. The page around it is the
+ * site's (`Frame`).
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { pick, type Lang } from '@renderer/lib/i18n';
-import { lt } from './lotteText';
 import { sheetText } from '@renderer/lib/loc';
 import { ui, type UiTextKey } from '@renderer/lib/uiText';
 import { trackEvent } from '@renderer/lib/analytics';
-import { LottePageFrame } from './LottePageFrame';
-import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
-import { removeInsertedCssSafely } from '@layouts/components/webviewCss';
-import styles from './LotteWebScreen.module.css';
+import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from '../barrierFree';
+import { removeInsertedCssSafely } from '../webviewCss';
+import styles from './WebScreen.module.css';
 
 /** The slice of Electron's WebviewTag this screen drives. */
 type WebviewEl = HTMLElement & {
@@ -50,16 +48,16 @@ type WebviewEl = HTMLElement & {
  * scrollbar thickness, so zoomed panes inject a smaller CSS width that lands
  * near the intended on-screen size after zoom.
  */
-const SCROLLBAR_CSS = (widthPx: number): string =>
+const scrollbarCss = (widthPx: number, color: string): string =>
   [
     `::-webkit-scrollbar{width:${widthPx}px !important;height:${widthPx}px !important}`,
     '::-webkit-scrollbar-track{background:transparent !important}',
-    `::-webkit-scrollbar-thumb{background:#DA291C !important;border-radius:${Math.round(widthPx / 2)}px !important}`,
+    `::-webkit-scrollbar-thumb{background:${color} !important;border-radius:${Math.round(widthPx / 2)}px !important}`,
     '::-webkit-scrollbar-corner{background:transparent !important}',
   ].join('');
 
 /** WIT Store — house track (no page zoom). */
-const EMBED_CHROME_CSS = SCROLLBAR_CSS(26);
+const SCROLLBAR_PX = 26;
 
 /** 탐나오&제주큐랑 page zoom. */
 const TAMNAO_ZOOM = 2.3;
@@ -67,13 +65,16 @@ const TAMNAO_ZOOM = 2.3;
 const TAMNAO_SCROLLBAR_SCREEN_PX = 18;
 const TAMNAO_SCROLLBAR_CSS_PX = Math.max(6, Math.round(TAMNAO_SCROLLBAR_SCREEN_PX / TAMNAO_ZOOM));
 
-const EMBED_CHROME_CSS_ZOOMED = `html{zoom:${TAMNAO_ZOOM} !important}${SCROLLBAR_CSS(TAMNAO_SCROLLBAR_CSS_PX)}`;
+const embedCss = (color: string, zoomed: boolean): string =>
+  zoomed
+    ? `html{zoom:${TAMNAO_ZOOM} !important}${scrollbarCss(TAMNAO_SCROLLBAR_CSS_PX, color)}`
+    : scrollbarCss(SCROLLBAR_PX, color);
 
 /** One embedded site. A screen draws a tab per entry once it has more than one. */
 export interface EmbedTab {
   id: string;
   /**
-   * Localization_Jeju key for the tab label (Tamnao_Tab / LotteQurang_Tab). The
+   * Localization_Jeju key for the tab label (Tamnao_Tab / JejuQurang_Tab). The
    * sheet names both sites in all eight languages — "Tamnao", "タムナオ" — and
    * wins wherever its cell is filled; see {@link tabLabel}.
    */
@@ -96,9 +97,29 @@ const tabLabel = (tab: EmbedTab, lang: Lang): string =>
     '',
   );
 
+/** What this screen needs from a site's page frame. */
+export interface WebFrameProps {
+  controller: KioskController;
+  title: string;
+  subtitle?: string;
+  subtitleColor?: string;
+  subtitleStar?: boolean;
+  onBack?: () => void;
+  showBanner?: boolean;
+  bannerFallback?: string;
+  lowReachModeBar?: boolean;
+  lowReachBarBanner?: boolean;
+  lowReachShift?: number;
+  lowReachBodyShift?: number;
+  children?: ReactNode;
+}
+
 interface Props {
   controller: KioskController;
-  /** Header title (Korean id — localized by LotteHeader). */
+  Frame: ComponentType<WebFrameProps>;
+  /** Scrollbar colour inside the embedded site, where the kiosk's CSS does not reach. */
+  scrollbarColor: string;
+  /** Header title (Korean id — localized by the header). */
   title: string;
   /**
    * Header subtitle, from uiText (all eight languages) — for a screen whose
@@ -148,12 +169,6 @@ const MOBILE_QR = {
   id: ' Pindai QR ←\nBuka di ponsel',
 };
 
-/** The QR row's two lines; the second is the sheet's Check_on_mobile when it has one. */
-const mobileQrText = (lang: Lang): string => {
-  const [lead = '', second = ''] = pick(MOBILE_QR, lang).split('\n');
-  return `${lead}\n${lt('Check_on_mobile', lang, { [lang]: second })}`;
-};
-
 const NO_URL = {
   ko: '웹사이트 주소가 설정되지 않았습니다',
   en: 'No website address is configured',
@@ -167,21 +182,23 @@ const NO_URL = {
 
 /**
  * One site's <webview>, with the chrome injection that has to be re-applied per
- * document. Split out of LotteWebScreen so each tab owns its own element and its
+ * document. Split out of WebScreen so each tab owns its own element and its
  * own effect — the alternative, swapping `src` on a single webview, makes the
  * guest boot, fetch and repaint on every tab press while the visitor watches.
  */
 function EmbedPane({
   url,
   active,
+  scrollbarColor,
   zoomed = false,
 }: {
   url: string;
   active: boolean;
+  scrollbarColor: string;
   zoomed?: boolean;
 }): JSX.Element {
   const webviewRef = useRef<WebviewEl | null>(null);
-  const css = zoomed ? EMBED_CHROME_CSS_ZOOMED : EMBED_CHROME_CSS;
+  const css = embedCss(scrollbarColor, zoomed);
 
   // Re-applied per document: insertCSS lives only for the document that was
   // loaded when it ran. `did-navigate-in-page` covers the in-app routes these
@@ -239,8 +256,10 @@ function EmbedPane({
   );
 }
 
-export function LotteWebScreen({
+export function WebScreen({
   controller,
+  Frame,
+  scrollbarColor,
   title,
   subtitleKey,
   url,
@@ -284,7 +303,7 @@ export function LotteWebScreen({
   };
 
   return (
-    <LottePageFrame
+    <Frame
       controller={controller}
       title={title}
       subtitle={subtitleKey ? ui(subtitleKey, lang) : undefined}
@@ -338,6 +357,7 @@ export function LotteWebScreen({
               key={t.id}
               url={t.url}
               active={t.id === active}
+              scrollbarColor={scrollbarColor}
               /* 탐나오&제주큐랑 패널만 1.5× 확대 — WIT Store는 원 배율 유지. */
               zoomed={showMobileQr}
             />
@@ -353,7 +373,7 @@ export function LotteWebScreen({
       {showMobileQr && activeUrl && (
         <div className={`${styles.qrRow} ${lowTamnao ? styles.qrRowLow : ''}`}>
           <div className={styles.qrDivider} />
-          <p className={styles.qrText}>{mobileQrText(lang)}</p>
+          <p className={styles.qrText}>{pick(MOBILE_QR, lang)}</p>
           <div className={styles.qrBox}>
             {/* Generated per tab rather than a fixed export: the row sits under
                 whichever site is showing, so 탐나오 hands over tamnao.com and
@@ -371,6 +391,6 @@ export function LotteWebScreen({
           </div>
         </div>
       )}
-    </LottePageFrame>
+    </Frame>
   );
 }

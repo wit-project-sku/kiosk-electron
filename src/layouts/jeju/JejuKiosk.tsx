@@ -30,7 +30,8 @@ import { JejuAiDetail } from './JejuAiDetail';
 import { JejuHome } from './JejuHome';
 import { JejuLanguage } from './JejuLanguage';
 import { JejuScreen } from './JejuScreen';
-import { JejuSearch } from './JejuSearch';
+import { ShopSearch } from '@layouts/components/search/ShopSearch';
+import { JEJU_SEARCH } from './jejuSearch';
 import { JejuDetail } from './JejuDetail';
 import { JejuListScreen } from './JejuListScreen';
 import { JejuTaxFree } from './JejuTaxFree';
@@ -40,7 +41,8 @@ import { JejuGeomun } from './JejuGeomun';
 import { JejuHello } from './JejuHello';
 import { JejuHelp } from './JejuHelp';
 import { JejuLocalpay } from './JejuLocalpay';
-import { JejuWebScreen, type EmbedTab } from './JejuWebScreen';
+import { WebScreen, type EmbedTab } from '@layouts/components/web/WebScreen';
+import { JejuPageFrame } from './JejuPageFrame';
 import { JEJU_QURANG_LABEL, TAMNAO_LABEL } from './jejuEmbedLabels';
 import { JejuEvents } from './JejuEvents';
 import { JejuFlights } from './JejuFlights';
@@ -94,25 +96,25 @@ const PHOTO_THEME = {
  * two are the tabs of one screen, and both stay mounted so switching tabs does
  * not restart a guest), all idle after load.
  */
-interface WebScreen {
+interface JejuWeb {
   screen: Extract<KioskScreenId, 'market' | 'tamnao' | 'jejuqrang'>;
   url: string;
   /** Header title id — JejuHeader localizes it (see i18n TITLE_KEYS). */
   title: string;
   /** Omit to let the sheet supply it, or hide the row when it has none. */
-  /** Description from uiText, in all eight languages — see JejuWebScreen. */
+  /** Description from uiText, in all eight languages — see WebScreen. */
   subtitleKey?: UiTextKey;
   subtitleColor?: string;
   subtitleStar?: boolean;
   /** 탐나오&제주큐랑 only — the QR row + that frame's panel metrics. */
   showMobileQr?: boolean;
-  /** Several sites behind a tab row — see JejuWebScreen's `tabs`. */
+  /** Several sites behind a tab row — see WebScreen's `tabs`. */
   tabs?: readonly EmbedTab[];
   /** Off for a frame whose content runs past the banner at y3267. */
   showBanner?: boolean;
 }
 
-const WEB_SCREENS: readonly WebScreen[] = [
+const WEB_SCREENS: readonly JejuWeb[] = [
   {
     screen: 'market',
     url: WEB_EMBED_URLS.market,
@@ -153,10 +155,10 @@ const WEB_SCREENS: readonly WebScreen[] = [
  * 제주공항 W008 (2026-10-29) and 여객터미널 W009: 탐나오 and 제주큐랑 are two home
  * buttons now, so each opens its OWN page — the site alone, no tab row. Same
  * chrome as the two-tab page (the QR row hands over whichever site is showing);
- * the panel takes the tab row's band (see JejuWebScreen's single-site metrics).
+ * the panel takes the tab row's band (see WebScreen's single-site metrics).
  * W011 keeps the two-tab page above.
  */
-const WEB_SCREENS_SPLIT: readonly WebScreen[] = WEB_SCREENS.flatMap((web): WebScreen[] =>
+const WEB_SCREENS_SPLIT: readonly JejuWeb[] = WEB_SCREENS.flatMap((web): JejuWeb[] =>
   web.screen === 'tamnao'
     ? [
         { ...web, title: '탐나오', tabs: undefined },
@@ -176,10 +178,10 @@ const WEB_SCREENS_SPLIT: readonly WebScreen[] = WEB_SCREENS.flatMap((web): WebSc
  *  airport layout is the default (a test rig previewing 제주 gets it too), and
  *  only W011 — whose home still draws the 탐나오·제주큐랑 tile — keeps the
  *  two-tab page. */
-const webScreensFor = (kioskId: string): readonly WebScreen[] =>
+const webScreensFor = (kioskId: string): readonly JejuWeb[] =>
   kioskId === 'W011' ? WEB_SCREENS : WEB_SCREENS_SPLIT;
 
-type WebScreenKey = WebScreen['screen'];
+type WebScreenKey = JejuWeb['screen'];
 
 function isWebScreen(s: string): s is WebScreenKey {
   return s === 'market' || s === 'tamnao' || s === 'jejuqrang';
@@ -246,7 +248,7 @@ export function JejuKiosk(): JSX.Element {
   ) : cur === 'ai_detail' ? (
     <JejuAiDetail controller={controller} />
   ) : cur === 'search' ? (
-    <JejuSearch controller={controller} />
+    <ShopSearch controller={controller} site={JEJU_SEARCH} />
   ) : cur === 'detail' ? (
     <JejuDetail controller={controller} />
   ) : cur === 'eat' || cur === 'shop' || cur === 'lodging' ? (
@@ -338,8 +340,10 @@ export function JejuKiosk(): JSX.Element {
                   }
             }
           >
-            <JejuWebScreen
+            <WebScreen
               controller={controller}
+              Frame={JejuPageFrame}
+              scrollbarColor="#ff7f0f"
               title={web.title}
               subtitleKey={web.subtitleKey}
               subtitleColor={web.subtitleColor}

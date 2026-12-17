@@ -2,13 +2,12 @@ import { useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { t } from '@renderer/lib/loc';
 import { iconUrl } from '@renderer/assets/icons/insadong';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { useTaxfreeBodyLayout } from '@renderer/hooks/useTaxfreeBodyLayout';
 import {
   TaxfreePanel,
-  taxfreeSubtitleKey,
+  taxfreeSubtitle,
   type TaxfreeTab,
 } from '@layouts/components/taxfree/TaxfreePanel';
 import { InsadongHeader } from './InsadongHeader';
@@ -44,8 +43,7 @@ export function InsadongTaxfree({ controller }: InsadongTaxfreeProps): JSX.Eleme
 
       <InsadongHeader
         title="TAX-FREE"
-        /* SubHeader_TaxFree left the sheet; each tab now has its own line. */
-        subtitle={t(taxfreeSubtitleKey(tab), lang)}
+        subtitle={taxfreeSubtitle(tab, lang)}
         onHome={goHome}
         subtitleClassName={`${headerStyles.subtitleBelowGap} ${headerStyles.subtitleWide}`}
         subtitleRef={subtitleRef}
@@ -58,6 +56,7 @@ export function InsadongTaxfree({ controller }: InsadongTaxfreeProps): JSX.Eleme
         top={bodyTop}
         height={bodyHeight}
         variant="insadong"
+        tabClips
       />
 
       <InsadongLeftNav onHome={goHome} />

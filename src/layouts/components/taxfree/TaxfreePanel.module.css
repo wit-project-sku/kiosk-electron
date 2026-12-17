@@ -1,4 +1,7 @@
-/* TAX-FREE of 인사동 and 혜화: the white card and its three tabs. Artboard 2160×3840 px. */
+/*
+ * TAX-FREE: the white card and its three tabs. Artboard 2160×3840 px. A site moves or sizes the
+ * tabs through the `--taxfree-*` variables, never by restating the property.
+ */
 
 /* ======================================================
    BODY — shared white card; top/height set inline from subtitle measure.
@@ -17,6 +20,15 @@
   width: 100%;
   height: 100%;
   border: none;
+}
+
+/* The refund site at its own 1820×2250, scaled down where a long description has shortened the
+   card (--embed-scale, set inline) rather than cut. */
+.embedNative {
+  width: 1820px;
+  height: 2250px;
+  transform: scale(var(--embed-scale, 1));
+  transform-origin: top center;
 }
 
 /* ======================================================
@@ -109,9 +121,8 @@
    ====================================================== */
 .tabs {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: calc(2999px + var(--insa-header-shift, 0px));
+  left: var(--taxfree-tabs-left, 173px);
+  top: calc(var(--taxfree-tabs-top, 2999px) + var(--insa-header-shift, 0px));
   width: 1814px;
   display: flex;
   align-items: center;
@@ -122,7 +133,8 @@
 /* ♿ — foot of the artboard, same y as the Jeju tax-free tab row. A page frame that has
    already moved its body down (혜화's --page-shift) takes that back out. */
 .tabs.tabsLow {
-  top: calc(3435px - var(--page-shift, 0px));
+  left: 173px;
+  top: var(--taxfree-tabs-top-low, calc(3435px - var(--page-shift, 0px)));
 }
 
 .tab {
@@ -138,12 +150,17 @@
   box-shadow: 0 21.453px 42.905px rgba(143, 147, 157, 0.1);
   font-family: var(--kiosk-font, sans-serif);
   font-weight: 500;
-  font-size: 52px;
+  font-size: var(--taxfree-tab-size, 52px);
   color: var(--kiosk-primary);
   cursor: pointer;
   text-align: center;
   padding: 0 18px;
   line-height: 1.2;
+}
+
+/* 세금 환급 신청 keeps a ring while it is not selected, on the sites whose frame has one. */
+.tabRefund {
+  border: var(--taxfree-refund-ring, none);
 }
 
 .tab.tabSelected {
@@ -168,6 +185,6 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
   padding: 0 20px;
-  font-size: calc(52px * var(--fit, 1));
+  font-size: calc(var(--taxfree-tab-size, 52px) * var(--fit, 1));
   line-height: 1.12;
 }

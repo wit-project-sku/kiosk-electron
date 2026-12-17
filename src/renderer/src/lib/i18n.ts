@@ -497,7 +497,7 @@ const EXTRA_SUBTITLE_KEYS: Record<string, UiTextKey> = {
   // by header id and consulted by EVERY layout's header, while 검색 is a page
   // Insadong, 오산 and 화성 all draw too — those three render no description row
   // at all today, and an entry here would silently give all three one. 제주's
-  // 검색 passes the copy as a `subtitle` prop instead (see JejuSearch), which
+  // 검색 passes the copy as a `subtitle` prop instead (see ShopSearch), which
   // reaches exactly the page it was written for.
 };
 

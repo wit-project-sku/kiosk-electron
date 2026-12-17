@@ -560,7 +560,7 @@ const INSADONG_SCREEN_TO_VIDEO_KEY: Record<string, string> = {
 const JEJU_SCREEN_TO_VIDEO_KEY: Record<string, string> = {
   home:             'Default',
   search:           'Search',
-  // 결과 목록이 뜼 상태 — the sheet's own 재생조건 for this row. JejuSearch
+  // 결과 목록이 뜼 상태 — the sheet's own 재생조건 for this row. ShopSearch
   // reports it from the keyboard's Enter, and drops back to `search` when the
   // query is cleared, so both clips stay reachable.
   search_enter:     'Search_Enter',

@@ -4,7 +4,7 @@
  *
  * The 제주공항 facility finder: pick a terminal, a floor and a category, and the
  * matching airport map is shown with a result-card list under it. Unlike the
- * other layouts' 도와줘 screens (InsadongHelp/OsanHelp/HwaseongHelp), which list
+ * other layouts' 도와줘 screens (인사동's ShopList, OsanHelp, HwaseongHelp), which list
  * shops from the witteria API, this one is a map + sheet browser.
  *
  * Every chip shares one screen and one floor plan; only the DATA differs. The

@@ -1,17 +1,21 @@
 /*
- * 오산 검색 results — Figma 7812:107004 (오산>검색-02). Artboard 2160×3840,
- * 1 CSS px = 1 Figma px.
+ * ListSearch — Figma 7812:107004 (오색) · 7909:106538 (화성) · 7574:71201 (인사동). Artboard
+ * 2160×3840, 1 CSS px = 1 Figma px: the field row (182) from y700, gap 100, then cards of 390, 60
+ * apart. Only the list scrolls, and there is no banner.
  *
- * 검색결과 7812:107007 at y700: the field row (182), gap 100, then the list
- * 7812:107019 — 2640 tall (982 … 3622) and clipped, cards 390 + 60 gap. Only
- * the list scrolls. No bottom banner in this frame.
+ * The defaults are 오색 and 화성's frames. A site changes a value through a `--search-*` variable,
+ * never by restating the property.
  */
+.vars {
+  display: contents;
+}
+
 .results {
   position: absolute;
-  top: calc(700px + var(--header-push, 0px));
+  top: calc(700px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
   left: 0;
   right: 0;
-  bottom: 218px; /* 3840 − 3622: the list ends where the frame clips it */
+  bottom: var(--search-foot, 218px); /* 3840 − 3622: the list ends where the frame clips it */
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -21,7 +25,7 @@
   padding: 0 0 0 170px;
 }
 
-/* ── Search field (검색장 7812:107008 → field 7812:107012) ──
+/* ── Search field (검색장 7812:107008 → field 7812:107012 · 7574:71211) ──
    1350×182 centred in the 1820 row; white, 4.29 main-01 stroke, radius 120.
    Figma's 75px side padding is measured from the frame edge — its auto layout
    ignores the stroke, a CSS border does not — so 75 − 4.29. */
@@ -40,9 +44,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 55px 70.71px;
+  padding: 55px var(--search-field-pad, 70.71px);
   background: #fff;
-  border: 4.29px solid #1a4d7e;
+  border: 4.29px solid var(--kiosk-primary);
   border-radius: 120px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -57,11 +61,10 @@
   overflow: hidden;
 }
 
-/* The query is drawn in the frame's grey (Noto Sans SemiBold 60.06 #999), the
-   same as the placeholder it replaces. */
+/* Noto Sans SemiBold 60.06 #999. 오색 and 화성 draw the query in the placeholder's grey. */
 .inputText {
   min-width: 0;
-  font-family: 'Noto Sans KR', var(--kiosk-font, sans-serif);
+  font-family: var(--search-field-font, 'Noto Sans KR', var(--kiosk-font, sans-serif));
   font-size: 60.06px;
   font-weight: 600;
   line-height: 1;
@@ -71,19 +74,25 @@
   text-align: left;
 }
 
+.inputQuery {
+  color: var(--search-query, #999);
+}
+
 .caret {
   flex: none;
   width: 6px;
   height: 68px;
-  background: #1a4d7e;
-  animation: osanSearchCaret 1s step-end infinite;
+  background: var(--kiosk-primary);
+  animation: listSearchCaret 1s step-end infinite;
 }
 
-@keyframes osanSearchCaret {
-  50% { opacity: 0; }
+@keyframes listSearchCaret {
+  50% {
+    opacity: 0;
+  }
 }
 
-/* Icon box 71×68; the stroke overflows it, so the 80×77 glyph sits at −4.5. */
+/* Icon box 71×68; the stroke overflows it on 오색 and 화성, so the 80×77 glyph sits at −4.5. */
 .searchIcon {
   position: relative;
   flex: none;
@@ -93,11 +102,12 @@
 
 .searchIconSvg {
   position: absolute;
-  left: -4.5px;
-  top: -4.5px;
-  width: 80px;
-  height: 77px;
-  color: #1a4d7e;
+  --bleed: var(--search-icon-bleed, 4.5px);
+  left: calc(-1 * var(--bleed));
+  top: calc(-1 * var(--bleed));
+  width: calc(71px + 2 * var(--bleed));
+  height: calc(68px + 2 * var(--bleed));
+  color: var(--kiosk-primary);
 }
 
 /* ── Result list ──
@@ -115,27 +125,31 @@
   gap: 60px;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 0 136px 0 0;
+  padding: 0 136px var(--search-list-pad, 0px) 0;
 }
 
-.list::-webkit-scrollbar { width: 34.32px; }
+.list::-webkit-scrollbar {
+  width: 34.32px;
+}
 .list::-webkit-scrollbar-thumb {
-  background: #1a4d7e;
+  background: var(--kiosk-primary);
   border-radius: 17.16px;
 }
-.list::-webkit-scrollbar-track { background: transparent; }
+.list::-webkit-scrollbar-track {
+  background: transparent;
+}
 
-/* Card R>리스트-사진4개: 1820×390, px45 py40, radius 42.9, plain white. Inner
-   row is 299 tall: info (1120) ↔ photos (606), justify-between → 4 apart.
-   `flex: none` is required — as a flex item in the list the card would
-   otherwise shrink to fit and crush its rows (see InsadongSearch.module.css). */
+/* Card R>리스트-사진4개: 1820×390, px45 py40, radius 42.9, plain white: info (1120) ↔
+   photos (606), justify-between → 4 apart. `flex: none` is required — as a flex item in the list
+   the card would otherwise shrink: a common syllable finds dozens of rows, and each was once
+   squashed to a 58px strip showing only its address. */
 .card {
   flex: none;
   width: 1820px;
   height: 390px;
   box-sizing: border-box;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 4px; /* 1730 − 1120 − 606 */
   padding: 40px 45px;
   border: none;
@@ -151,11 +165,10 @@
 .info {
   flex: 1;
   min-width: 0;
-  height: 299px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 24px; /* Figma 40 at line-height 1; the lines now carry 1.25 so glyphs are not clipped */
+  /* Figma 40 at line-height 1; the lines carry 1.25 here so glyphs are not clipped. */
+  gap: var(--search-line-gap, 24px);
   overflow: hidden;
 }
 
@@ -172,7 +185,7 @@
   min-width: 0;
   font-weight: 600;
   font-size: 68px;
-  line-height: 1.25;
+  line-height: var(--search-line, 1.25);
   color: #2b2b2b;
   white-space: nowrap;
   overflow: hidden;
@@ -186,7 +199,7 @@
   gap: 21.45px;
   font-weight: 400;
   font-size: 52px;
-  line-height: 1.25;
+  line-height: var(--search-line, 1.25);
   color: #999;
   white-space: nowrap;
 }
@@ -195,7 +208,7 @@
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  background: #1a4d7e;
+  background: var(--kiosk-primary);
 }
 
 /* Address Medium 48 #999; description Medium 48 #2B2B2B, one line. */
@@ -204,29 +217,31 @@
   margin: 0;
   font-weight: 500;
   font-size: 48px;
-  line-height: 1.25;
+  line-height: var(--search-line, 1.25);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.address { color: #999; }
-.desc    { color: #2b2b2b; }
+.address {
+  color: #999;
+}
+.desc {
+  color: #2b2b2b;
+}
 
 /* Matched query text — highlightMatch renders a <mark>, whose default yellow
    box the frame does not have. */
 .hl {
   background: transparent;
-  color: #1a4d7e;
+  color: var(--kiosk-primary);
   font-weight: 700;
 }
 
-/* Two 288×160 photos, 30 apart, centred on the 299 row (the frame's 150-tall
-   strip lets them overhang 5px each way). */
+/* Two 288×160 photos, 30 apart. */
 .photos {
   flex: none;
   width: 606px;
-  height: 299px;
   display: flex;
   align-items: center;
   gap: 30px;
@@ -249,44 +264,23 @@
 /* Centred on the 1820 card column. */
 .empty {
   width: 1820px;
-  margin: auto 0;
+  margin: var(--search-empty, auto 0);
   font-family: 'Pretendard', var(--kiosk-font, sans-serif);
   font-size: 60px;
   color: #999;
   text-align: center;
 }
 
-/* ── Right-hand scroll buttons (7812:107107 / 107108 — x2027, y2103 / y2223) ──
-   One 85×85 export (main-01 disc, white chevron) turned into ▲ and ▼. */
-.scrollBtn {
-  position: absolute;
-  left: 2027px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  z-index: 20;
-  -webkit-tap-highlight-color: transparent;
+/* ▲▼ keep their place on the artboard (y2103 / y2223) wherever the page has moved. */
+.scroll {
+  display: contents;
+  --header-push: 0px;
+  --insa-header-shift: var(--search-scroll-shift, 0px);
 }
-
-.scrollUp   { top: 2103px; }
-.scrollDown { top: 2223px; }
-
-.scrollBtnImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.scrollUp .scrollBtnImg   { transform: rotate(90deg); }
-.scrollDown .scrollBtnImg { transform: rotate(-90deg); }
 
 /* ── Other languages ──────────────────────────────────────────────────────
  * Reached only through `.long` (lang !== 'ko'); the Korean cards are untouched.
- * Same rule as the 뭐먹지/뭐사지 cards (OsanListScreen): a translated name and
+ * Same rule as 오색's 뭐먹지/뭐사지 cards (OsanListScreen): a translated name and
  * its category were cut off with "…". The name wraps, the category drops under
  * it when there is no room beside it, the address and description get two
  * lines instead of one, and the card grows to hold them. */
@@ -296,8 +290,6 @@
 }
 
 .long .info {
-  height: auto;
-  min-height: 299px;
   gap: 30px;
 }
 

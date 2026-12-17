@@ -20,16 +20,19 @@
 | `NoticePanel` | 홈 상단 배너 (공지 · 날씨) | ● | ● | ● | ● | ● | ● |
 | `NoticeBoard` | 상단 배너 안의 표 바탕과 더보기 | – | ● | ● | ● | ● | ● |
 | `ShopBoard` | 오늘의 상점 표 | – | ● | – | – | – | ● |
-| `ShopList` | 뭐먹지 · 뭐사지 목록 (분류 탭 · 초성 · 카드) | ● | – | – | – | – | ● |
+| `ShopList` | 뭐먹지 · 뭐사지 · 숙박 · 미술관 · 도와줘 목록 (분류 탭 · 초성 · 카드) | ● | – | – | – | – | ● |
 | `SpotDetailCard` | 장소 상세 카드 | ● | – | – | – | – | ● |
 | `AttractionGrid` | 관광명소 지도와 카드 | ● | – | – | – | – | ● |
 | `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | – | – | – | – | ● |
+| `WebScreen` | 외부 사이트를 띄우는 화면 (위드마켓 · 탐나오 · 제주큐랑) | – | – | – | ● | ● | – |
+| `ShopSearch` | 검색 화면 (사진 4장 카드) | – | – | – | ● | ● | – |
+| `ListSearch` | 검색 화면 (한 줄 카드) | ● | ● | ● | – | – | ● |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
 | `FlowLanguagePicker` | 언어 선택 | ● | ● | ● | – | – | – |
 | `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | ● |
 | `BoxExchange` | 환율 | – | ● | ● | – | – | – |
 | `PillExchange` | 환율 | ● | – | – | ● | – | ● |
-| `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | – | – | – | – | ● |
+| `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
 | `EventsPage` | 이벤트 | ○ | ● | ● | ○ | – | – |
 | `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | – |
 | `voice/` | 음성 안내 | – | – | – | ● | ● | – |
@@ -86,7 +89,8 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - `ShopList`에 `category`를 주면 그 분류만 보여 주고 탭을 그리지 않는다. (예: 혜화 극장안내)
 - `AttractionGrid`는 여기는 OO의 관광명소다. 지도에 보이는 곳만 카드로 남고, 핀을 누르면 그 카드로 이동한다.
 - 오른쪽 위아래 버튼은 `ScrollButtons`다.
-- `ShopList.module.css`는 인사동 고궁안내 · 도와줘 · 미술관도 가져다 쓴다. 고치면 그 화면도 확인한다.
+- 데이터가 없어도 나와야 하는 탭은 `fixedTabs`로 준다. (예: 인사동 도와줘의 흡연장소) 지점별 설정은 `insadong/insadongLists.ts`, `hyehwa/hyehwaShops.ts`에 있다.
+- `ShopList.module.css`는 인사동 고궁안내도 가져다 쓴다. 고치면 그 화면도 확인한다.
 
 ### `HomeCard` — 홈 카드
 카드 구조는 `HomeCard.tsx`, 공통 크기 · 글자 · 배경색은 `homeCardBase.module.css`에 있다. 지점 CSS에서 `composes`로 가져온다.
@@ -146,8 +150,20 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 ### `TaxfreePanel` — TAX-FREE
 흰 카드와 탭 3개(환급 신청 · 소개 · 가맹점). 헤더와 배너는 지점 화면이 그린다.
 
+- 탭의 위치 · 글자 크기 · 테두리는 `--taxfree-*` 변수로 바꾼다.
+- `tabClips`는 탭마다 고객용 화면 영상이 있는 지점(인사동)에서만 켠다. 영상이 없는 지점에서 켜면 기본 영상으로 바뀐다.
+- 제주는 음성 안내가 있어 따로 둔다.
 - ⚠️ `variant`는 가맹점 화면에 적힌 **연락처**를 고른다. `insadong`은 인사전통문화보존회, `wit`은 WIT GLOBAL이다.
 - `wit`에는 한국어 이미지가 아직 없어 한국어에서도 영어 이미지가 나온다 (`assets/photos/taxfree-wit/pages/tab3-ko.png`를 넣으면 바뀐다).
+
+### `WebScreen` · `ShopSearch` · `ListSearch` — 웹 화면과 검색
+`WebScreen`과 `ShopSearch`에는 화면 틀(`JejuPageFrame` · `LottePageFrame`)을 `Frame`으로 넘긴다.
+
+- `WebScreen`(`components/web`): 사이트 하나, 또는 탭으로 나뉜 여러 사이트. 사이트 안의 스크롤바 색은 `scrollbarColor`로 준다.
+- `ShopSearch`(`components/search`): 문구 · 아이콘 · 상세 링크는 `SearchSite`로 넘긴다. 예: `jeju/jejuSearch.ts`, `lotte/lotteSearch.ts`
+- `ListSearch`(`components/search`): 인사동 · 오색 · 화성 · 혜화의 검색. 본문만 그리고, 헤더와 배경은 지점 화면이 그린다. 지점마다 다른 값은 `--search-*` 변수로 준다.
+- `useSearchTyping`: 검색창의 글자와 화면 키보드를 함께 다룬다. 새 검색창을 만들 때 쓴다.
+- 인사동 · 오색 · 화성의 웹 화면은 배치가 달라 따로 있다.
 
 ### `course/` — 뭐하지 (AI 코스 추천)
 코스 선택 · 질문 화면(`CourseBuilder`)과 추천 결과(`CourseResult`). 두 화면 모두 `POST /api/courses/recommend`를 키오스크의 지역으로 부른다.

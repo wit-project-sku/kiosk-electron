@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { leadingChosung } from '@renderer/lib/chosung';
-import { useLang } from '@renderer/lib/i18n';
+import { useLang, type Lang } from '@renderer/lib/i18n';
 import {
   padImages,
   shopAddress,
@@ -19,19 +19,36 @@ import { useFitText } from '../fitText';
 import { ScrollButtons } from './ScrollButtons';
 import styles from './ShopList.module.css';
 
-interface ShopListProps {
-  /** The screen showing the list — names the customer display's clip. */
-  screen: KioskScreenId;
-  /** witteria `baseCategoryKr` of the rows to list. */
-  baseCategory: string;
-  /** List only this second category (Korean, without its number), and draw no tabs. */
-  category?: string;
+/** A tab drawn whether or not it has rows, matched by how their second category begins. */
+interface FixedTab {
+  id: string;
+  /** Its name until a row brings the catalogue's own. */
+  label: (lang: Lang) => string;
+}
+
+/** What a site chooses about a list, apart from its rows and what a card opens. */
+export interface ShopListOptions {
   /** The tab to put first, ahead of the server's order (Korean, without its number). */
   firstTab?: string;
   /** The tab open on entry, in its place (Korean, without its number). Default: the first. */
   openTab?: string;
   /** Draw the 초성 row (Korean only in any case). */
   initials?: boolean;
+  /** 도와줘 and 미술관 draw the 초성 at 60px across the whole row (7567:63286, 7550:5689). */
+  largeInitials?: boolean;
+  /** Tabs drawn in this order even without rows; any other category follows them. Pass a constant. */
+  fixedTabs?: readonly FixedTab[];
+  /** Deal the cards in random order, so no shop is always first. Default: yes. */
+  shuffle?: boolean;
+}
+
+interface ShopListProps extends ShopListOptions {
+  /** The screen showing the list — names the customer display's clip. */
+  screen: KioskScreenId;
+  /** witteria `baseCategoryKr` of the rows to list. */
+  baseCategory: string;
+  /** List only this second category (Korean, without its number), and draw no tabs. */
+  category?: string;
   /** Stands in for a missing photo. */
   noImage: string | undefined;
   onOpen: (shop: Shop) => void;
@@ -57,8 +74,14 @@ const INITIALS = [
 ] as const;
 const SCROLL_STEP = 450;
 
+/** The tab a second category belongs to: a fixed one's id, else the category itself. */
+const tabOf = (category: string | null | undefined, fixedTabs?: readonly FixedTab[]): string => {
+  const name = stripPrefix(category ?? '');
+  return fixedTabs?.find((tab) => name.startsWith(tab.id))?.id ?? category ?? '';
+};
+
 /**
- * Body of 인사동 and 혜화's 뭐먹지 / 뭐사지 (and 인사동's 숙박): category tabs, the 초성 row and the
+ * Body of 인사동 and 혜화's list screens (뭐먹지, 뭐사지, 숙박, 미술관, 도와줘): category tabs, the 초성 row and the
  * scrolling cards, from y700 down. The page around it — header, background, rail — is the site's.
  * Rows come from the witteria shops API (cached), by base category and the chosen second category.
  */
@@ -68,7 +91,10 @@ export function ShopList({
   category,
   firstTab,
   openTab,
+  fixedTabs,
   initials = true,
+  largeInitials = false,
+  shuffle = true,
   noImage,
   onOpen,
 }: ShopListProps): JSX.Element {
@@ -104,15 +130,21 @@ export function ShopList({
   const tabs = useMemo(() => {
     const map = new Map<string, string>();
     for (const s of baseShops) {
-      const kr = s.secondCategoryKr;
+      const kr = tabOf(s.secondCategoryKr, fixedTabs);
       if (kr && !map.has(kr)) map.set(kr, shopSecondCategory(s, lang));
     }
+    const fixed = (fixedTabs ?? []).map(({ id, label }) => ({
+      kr: id,
+      label: map.get(id) || label(lang),
+    }));
     const rank = (kr: string): number =>
       stripPrefix(kr) === firstTab ? 0 : parseInt(kr, 10) || 999;
-    return [...map.entries()]
+    const others = [...map.entries()]
+      .filter(([kr]) => !fixed.some((tab) => tab.kr === kr))
       .map(([kr, label]) => ({ kr, label }))
       .sort((a, b) => rank(a.kr) - rank(b.kr));
-  }, [baseShops, lang, firstTab]);
+    return [...fixed, ...others];
+  }, [baseShops, lang, firstTab, fixedTabs]);
 
   const entryTab = tabs.find((tab) => stripPrefix(tab.kr) === openTab) ?? tabs[0];
   const activeKr = selected || entryTab?.kr || '';
@@ -123,22 +155,22 @@ export function ShopList({
 
   const visible = useMemo(() => {
     const filtered = baseShops.filter((s) => {
-      if (s.secondCategoryKr !== activeKr) return false;
+      if (tabOf(s.secondCategoryKr, fixedTabs) !== activeKr) return false;
       if (initial && leadingChosung(s.shopNameKr ?? '') !== initial) return false;
       return true;
     });
-    // Show in random order, but float shops that HAVE photos to the top.
+    // Random order (or the catalogue's), but float shops that HAVE photos to the top.
     // Fisher–Yates shuffle, then a stable sort by "has images" keeps the
-    // random order within both the with-images and no-image groups.
+    // order within both the with-images and no-image groups.
     const shuffled = [...filtered];
-    for (let i = shuffled.length - 1; i > 0; i--) {
+    for (let i = shuffled.length - 1; shuffle && i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
     }
     return shuffled.sort(
       (a, b) => (shopImages(b).length > 0 ? 1 : 0) - (shopImages(a).length > 0 ? 1 : 0),
     );
-  }, [baseShops, activeKr, initial]);
+  }, [baseShops, fixedTabs, activeKr, initial, shuffle]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: 0 });
@@ -176,7 +208,7 @@ export function ShopList({
         )}
 
         {showInitials && (
-          <div className={styles.initials}>
+          <div className={`${styles.initials} ${largeInitials ? styles.initialsLarge : ''}`}>
             {INITIALS.map((letter) => (
               <button
                 key={letter}

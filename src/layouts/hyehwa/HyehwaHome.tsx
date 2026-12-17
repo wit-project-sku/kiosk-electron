@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { getKioskTitle } from '@shared/config/kioskLocations';
 import { SearchIcon } from '@layouts/components/SearchIcon';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { commonIconUrl } from '@renderer/assets/icons/common';
 import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
@@ -9,7 +12,9 @@ import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { screenTitle, useLang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
+import { trackEvent } from '@renderer/lib/analytics';
 import { useDetailStore } from '@renderer/store/detailStore';
+import { useSearchStore } from '@renderer/store/searchStore';
 import type { Shop } from '@shared/types/shop';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
@@ -107,6 +112,10 @@ const BOARD_CATEGORIES = [HYEHWA_LISTS.eat.baseCategory, HYEHWA_LISTS.shop.baseC
 
 const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-arrow') };
 
+/** The search field's foot (`.searchRow` + 182), where the keyboard opens. */
+const SEARCH_FOOT = 1318;
+const SEARCH_FOOT_LOW = 2134;
+
 const CLOCK_TICK_MS = 30_000;
 
 function useNow(): Date {
@@ -132,7 +141,7 @@ function Art({
  * 혜화 (W015) home, laid out as 오색시장's (OsanHome): the 공지 card holds the notice, the weather
  * and the 오늘의 상점 board, in 오색시장's style with the 혜화 green as accent (2026-12-17).
  *
- * Live: the side rail (홈 · 뒤로 · ♿), the language button, 오늘의 상점, the tiles and cards with `opens`,
+ * Live: the side rail (홈 · 뒤로 · ♿), the language button, the search field, 오늘의 상점, the tiles and cards with `opens`,
  * FillMe and 화장실. The rest are not buttons yet: the screens behind them do not exist. Give an item its handler when its screen is built.
  */
 export function HyehwaHome({ controller }: { controller: KioskController }): JSX.Element {
@@ -147,6 +156,20 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
   const fillmeLabel = text('MainButton_SmartHealthCare', '스마트 헬스케어');
 
   const restroomLabel = text('MainButton_WC', '화장실');
+
+  const setSearchQuery = useSearchStore((s) => s.setQuery);
+  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping(
+    '',
+    (entered) => {
+      if (!entered) return;
+      trackEvent({
+        name: 'button_clicked',
+        payload: { screen: 'search_submit', query: entered, kioskId },
+      });
+      setSearchQuery(entered);
+      navigate('search', '검색');
+    },
+  );
 
   const openShop = (shop: Shop): void => {
     const detail = hyehwaShopDetail(shop, lang, 'home');
@@ -196,12 +219,22 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         <div className={styles.homeBtn}>
           <Art src={hyehwaIconUrl('home-btn')} />
         </div>
-        <div className={styles.searchInput}>
-          <span className={styles.inputPlaceholder}>
-            {text('Search_Placeholder', '혜화에 대해 검색해보세요!')}
+        <button type="button" className={styles.searchInput} onClick={openKeyboard}>
+          <span className={styles.inputText}>
+            {query ? (
+              <span className={styles.inputQuery}>{query}</span>
+            ) : (
+              <span className={styles.inputPlaceholder}>
+                {text('Search_Placeholder', '혜화에 대해 검색해보세요!')}
+              </span>
+            )}
+            {typing && <span className={styles.caret} />}
           </span>
-          <SearchIcon className={styles.searchIcon} />
-        </div>
+          <SearchIcon
+            className={styles.searchIcon}
+            {...searchIconProps(query, applyKey, openKeyboard)}
+          />
+        </button>
         <button
           type="button"
           className={styles.krBtn}
@@ -319,6 +352,14 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         icons={RAIL_ICONS}
         onHome={() => navigate('home', 'Home')}
         onBack={() => navigate('home', 'Back')}
+      />
+
+      <FloatingKeyboard
+        open={typing}
+        onKey={applyKey}
+        onClose={closeKeyboard}
+        lang={lang}
+        top={lowReach ? SEARCH_FOOT_LOW : SEARCH_FOOT}
       />
     </div>
   );

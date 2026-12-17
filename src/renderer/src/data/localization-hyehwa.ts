@@ -10,7 +10,7 @@ const SHARED_ROWS = Object.fromEntries(
   Object.entries(LOCALIZATION_JEJU).filter(([key]) => /^(Fillme|Language)_/.test(key)),
 ) as typeof LOCALIZATION_JEJU;
 
-const SCREEN_KEYS = /^(SubHeader_(ToEat|ToBuy|ToHelp|Detail)|Here_Attraction|Search_NoContent)$/;
+const SCREEN_KEYS = /^(SubHeader_(ToEat|ToBuy|ToHelp|Detail)|Here_Attraction|Search_NoContent|Search_Result_\w+)$/;
 /** 뭐하지 (components/course). `Insa_Todo_Title` stays out: it names 인사동. */
 const COURSE_KEYS =
   /^(Insa_Todo_(Subtitle1|result_\w+)|(My|Recommended)_Course_\w+|Visitor_\w+|StayTime_\w+|SubmitButton|TotalStayTime|TimeToAdjourn|NotAvailableTime)$/;

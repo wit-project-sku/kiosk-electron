@@ -127,6 +127,38 @@
   font-family: var(--kiosk-font, sans-serif);
 }
 
+.inputText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-align: left;
+}
+
+.inputQuery {
+  font-size: 60.06px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--kiosk-text);
+}
+
+.caret {
+  flex: none;
+  width: 6px;
+  height: 68px;
+  background: var(--kiosk-primary);
+  animation: searchCaret 1s step-end infinite;
+}
+
+@keyframes searchCaret {
+  50% {
+    opacity: 0;
+  }
+}
+
 .inputPlaceholder {
   font-size: 60.06px;
   font-weight: 500;

@@ -426,7 +426,7 @@ const UI_TEXT = {
   // placeholder 페이지 설명문.
 
   /**
-   * 제주 검색 — passed by JejuSearch as a `subtitle` prop rather than mapped in
+   * 제주 검색 — passed by ShopSearch as a `subtitle` prop rather than mapped in
    * i18n, because 검색 is also Insadong's, 오산's and 화성's header id and those
    * pages draw no description row (see EXTRA_SUBTITLE_KEYS).
    *
