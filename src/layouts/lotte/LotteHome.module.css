@@ -1315,6 +1315,15 @@
 .cardWide1 .cardTitle, .cardWide2 .cardTitle, .cardWide3 .cardTitle { top: 114px; }
 .cardWide1 .cardSub, .cardWide2 .cardSub, .cardWide3 .cardSub { top: 187px; }
 
+/* 홈-W011 (10128:27168) plate · card colours: 롯데시네마 red with the white logo, 영화 나눔 green;
+   여기는 롯데 white on a 1px grey ring, 안녕 violet, 오늘의 사연 mint. */
+.tilePlateCinema { background: #E30413; }
+.tilePlateCinema img { width: 257px; height: 100px; }
+.tilePlateShare { background: #F1FBD5; }
+.cardWide1 { background: #FFFFFF; box-shadow: inset 0 0 0 1px #CACACA; }
+.cardWide2 { background: #ECE7FA; }
+.cardWide3 { background: #DDF2E3; }
+
 /* 건물 단추 — white pill, 4px red ring, under the building art. */
 .buildingBtn {
   position: absolute;
@@ -1464,9 +1473,18 @@
 .tilePlateLow.tilePlateCinema img { width: 186px; height: 74px; }
 .tilePlateLow.tilePlateShare { border-radius: 42px; }
 .tilePlateLow.tilePlateShare img { width: 133px; height: 133px; }
-/* The second card row's art, on the cards' own cream. */
-.tilePlateCard { background: #F5EFE9; display: flex; align-items: center; justify-content: center; }
-.tilePlateCard img { width: 140px; height: 140px; object-fit: contain; }
+/* The second card row's art on its card's colour (홈-W011 / 10128:32606) — the art is drawn on
+   that colour, so plate and picture meet without a seam. Sizes are the frame's art-to-plate. */
+.tilePlateAbout,
+.tilePlateHello,
+.tilePlateStory { display: flex; align-items: center; justify-content: center; }
+.tilePlateAbout { background: #FFFFFF; box-shadow: inset 0 0 0 1px #D5D5D5; }
+.tilePlateHello { background: #ECE7FA; }
+.tilePlateStory { background: #DDF2E3; }
+.tilePlateAbout img { width: 86%; height: 86%; object-fit: contain; }
+.tilePlateHello img { width: 71%; height: 69%; object-fit: contain; }
+.tilePlateStory img { width: 67%; height: 67%; object-fit: contain; }
+.tilePlateLow.tilePlateHello { border-radius: 42px; }
 /* One line under the plate, as on 제주 — a 260 column centred on the 210 plate. */
 /* 244 wide (not 260) so neighbouring labels keep an 18px gutter on the 261.67 step, and up to two
    lines (82 = 2 × 34 × 1.2) before useFitText shrinks the row — "今日のストーリー" and
@@ -1626,3 +1644,52 @@
 }
 /* ♿: the same box, at the low panel's foot (its labels end at 2680). */
 .trailerSlotLow { top: 2720px; }
+
+/* ── ♿ 잠실 — 롯데>홈(베리어프리모드) (Figma 10128:32606) ─────────────────────────────────────
+ * The night scene stays (scaled 1792 / 1889 into the low panel) instead of the building tiles, so
+ * the panel is shorter and everything above it moves down: 공지 885 tall, 검색 y2024, cards y2256,
+ * panel y2540 (806), icon row of 7 × 180 at y2574, the bottom row centred. 청량리 · 홍대 keep the
+ * standing ♿ layout above. */
+.sceneHomeLow .noticeLow { height: 885px; }
+.sceneHomeLow .noticeLow .noticeLead { top: 126px; }
+.sceneHomeLow .noticeLow .weather { top: 81px; }
+
+.sceneHomeLow .searchRowLow { top: 2024px; }
+.sceneHomeLow .searchFieldLow { left: 71px; width: 1536px; }
+.sceneHomeLow .langBtnLow { left: 1659px; }
+
+.sceneHomeLow .cardsLow { left: 168px; top: 2256px; }
+
+.sceneHomeLow .panelLow { top: 2540px; height: 806px; }
+
+.sceneHomeLow .gridLow { left: 204px; top: 2574px; width: 1747px; height: 250px; }
+.sceneHomeLow .tileLow { width: 180px; height: 250px; }
+.sceneHomeLow .tileArtLow,
+.sceneHomeLow .tilePlateLow { width: 180px; height: 180px; border-radius: 51.5px; }
+.sceneHomeLow .tilePlateLow.tilePlateShare,
+.sceneHomeLow .tilePlateLow.tilePlateHello { border-radius: 36px; }
+.sceneHomeLow .tilePlateLow.tilePlateCinema img { width: 154px; height: 60px; }
+.sceneHomeLow .tilePlateLow.tilePlateShare img { width: 139px; height: 139px; }
+/* One 31.4 line under the plate (the frame's 여기는 롯데 · 안녕 · 사연 labels; its first four carry
+   a 22.8 title and 14.4 subtitle — set like the other three here). 243 wide keeps an 18 gutter. */
+.sceneHomeLow .tileTextLow,
+.sceneHomeLow .tileTextLow.tilePlateShareText { left: -31.5px; top: 214px; width: 243px; }
+.sceneHomeLow .tileTextLow .tileTitle,
+.sceneHomeLow .tileTextLow.tilePlateShareText .tileTitle { font-size: calc(31.4px * var(--fit, 1)); font-weight: 400; }
+.sceneHomeLow .tileTextLow.tileTextFit { height: 76px; }
+
+/* The scene at 1792 × 463.9 (y2848.4), corners 30 all round. */
+.sceneLow {
+  left: 184px;
+  top: 2848.4px;
+  transform: scale(0.94865);
+  transform-origin: 0 0;
+  border-radius: 31.6px;
+}
+
+.sceneHomeLow .fillmeLow { left: 303px; top: 3476px; }
+.sceneHomeLow .cameraLow { left: 950px; top: 3417px; }
+.sceneHomeLow .restroomLow { left: 1632px; top: 3468px; }
+.sceneHomeLow .actionLabelLow { top: 3727px; }
+.sceneHomeLow .labelFillme.actionLabelLow { left: 294px; }
+.sceneHomeLow .labelRestroom.actionLabelLow { left: 1549px; }
