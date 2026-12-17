@@ -194,7 +194,7 @@
 }
 
 /* ── 초성 index (6212:55191) ──
-   The control itself lives in JejuChosungRow; this only places it in the
+   The control itself lives in ChosungRow; this only places it in the
    column and pins the row to Figma's 72px text box — the shared component's
    cells are 82 tall for the touch target, and letting that set the row height
    pushed every card 10px below the design's 1247. The cells overflow the row

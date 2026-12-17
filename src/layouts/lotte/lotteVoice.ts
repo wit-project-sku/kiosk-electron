@@ -32,7 +32,7 @@ export const LOTTE_SCREEN_INTROS: Partial<Record<KioskScreenId, string>> = {
 };
 
 /**
- * 제주 keys used by the flows both layouts share (PhotoWorkflow, JejuHanbokSelect,
+ * 제주 keys used by the flows both layouts share (PhotoWorkflow, RichHanbokSelect,
  * the photo voice in useJejuVoice) → the 롯데 sheet's line for the same moment.
  * 한복 배경 테마 has no 롯데 row: the 의상 선택 line covers it.
  */

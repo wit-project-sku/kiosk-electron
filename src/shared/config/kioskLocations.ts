@@ -77,7 +77,7 @@ export interface KioskLocation {
    * The 2nd home-grid tile (the only home difference between locations).
    *
    * Optional because not every venue HAS a home grid (the 제주 and 롯데 homes
-   * are their own screens). Only InsadongHome consumes it.
+   * are their own screens). Nothing draws it since the old 인사동 home left (2026-12-17).
    */
   secondTile?: KioskLocationTile;
   /** Has a physical card-payment terminal (남인사마당 W003, 오색시장 W004). */
@@ -236,7 +236,7 @@ const MARKET_TILE: KioskLocationTile = { screen: 'market', label: '위드마켓'
 // 인사동 지도 side by side (they used to share one slot). The `buttons` CMS has not
 // caught up — it still carries a 기부 row only for kiosks 3/4/5 (line 6 position 2),
 // with 지도 dropped there and the reverse on 1/2 — so on Insadong this flag, not the
-// CMS, is what puts the tile on screen (see InsadongHome).
+// CMS, is what puts the tile on screen (see InsadongHomeRenewal).
 //
 // CAUTION for W001/W002: hasCardTerminal is still false there. The donation webview
 // loads and the tile works, but card payment posts to the embedded loopback agent

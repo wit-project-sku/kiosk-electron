@@ -51,8 +51,8 @@ All sixteen are 300×300 squares — since `인사>홈-01/02` no tile spans two 
 ## 인사동 리뉴얼 홈 (W001 · W002 only)
 
 `InsadongHomeRenewal` draws Figma page `인사동 리뉴얼` (7516:63421 / 7574:68827) and
-uses its OWN copies of the tile art, because W003 still runs the pre-renewal
-`InsadongHome` out of this same folder. Never overwrite a bare name with a
+uses its OWN copies of the tile art, because the pre-renewal home (removed 2026-12-17) drew the bare names,
+and other screens still do. Never overwrite a bare name with a
 renewal export — add/patch the `renewal-` twin instead.
 
 ### Grid tiles — `renewal-*` (300×300, rx 85.7994)

@@ -15,7 +15,7 @@
  *   2126  the viewport's own 28px scrollbar (Rectangle 4227)
  */
 
-/* The tab row (6212:59067) lives in JejuTabRow — 안녕 '하영' draws the same one. */
+/* The tab row (6212:59067) lives in TabRow — 안녕 '하영' draws the same one. */
 
 /* ── Panel (legacy — 관광명소 상세 등에서만 쓰이면 유지; 역사는 historyPanel) ── */
 .panel {
@@ -631,7 +631,7 @@
  * The frame is told `lowReachSelfLayout`, so the body stays at 0 — every y
  * below is absolute artboard, as in the standard layout.
  * ──────────────────────────────────────────────────────────────────────────── */
-/* Doubled class on purpose. `.tabs` (top: 700px) lives in JejuTabRow's own
+/* Doubled class on purpose. `.tabs` (top: 700px) lives in TabRow's own
    module, so this override has equal specificity in a DIFFERENT file and which
    one wins would come down to the bundler's stylesheet order. `.tabsLow.tabsLow`
    raises it to 0-2-0 and settles it regardless of order. */

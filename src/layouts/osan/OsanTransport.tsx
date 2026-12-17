@@ -17,7 +17,7 @@ import transitDot from '@renderer/assets/photos/osan/transport/transit-dot.svg';
 import transitMarker from '@renderer/assets/photos/osan/transport/transit-marker.svg';
 import { OsanHeader } from './OsanHeader';
 import { OsanBanner } from './OsanBanner';
-import { ZoomableImage } from '../insadong/ZoomableImage';
+import { ZoomableImage } from '@layouts/components/ZoomableImage';
 import { OsanLeftNav } from './OsanLeftNav';
 import styles from './OsanTransport.module.css';
 import { useFitText } from '@layouts/components/fitText';

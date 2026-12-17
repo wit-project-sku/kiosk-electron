@@ -77,12 +77,12 @@
 }
 
 .tab {
-  composes: pill from './JejuPill.module.css';
+  composes: pill from '../components/pill.module.css';
   width: 580px;
 }
 
 /* Picked: the solid brand plate with white Bold type (6493:118325) — the same
-   treatment JejuLocalpay's tabs take, NOT JejuPill's pale pillActive. */
+   treatment JejuLocalpay's tabs take, NOT pill's pale pillActive. */
 .tabActive {
   border: none;
   background: var(--kiosk-primary, #ff7f0f);

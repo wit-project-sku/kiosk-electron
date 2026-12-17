@@ -21,6 +21,7 @@ import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import list from './InsadongListScreen.module.css';
 import styles from './InsadongHelp.module.css';
+import { leadingChosung } from '@renderer/lib/chosung';
 
 const BASE_CATEGORY = '인사 도와줘';
 const HEADER_TITLE = "도와줘 '인사'";
@@ -40,16 +41,7 @@ const TAB_LABEL_KO: Partial<Record<(typeof CATEGORY_IDS)[number], string>> = {
 };
 
 const INITIALS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'] as const;
-const CHOSEONG = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
-const CHOSEONG_FOLD: Record<string, string> = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
 const SCROLL_STEP = 450;
-
-function shopInitial(name: string): string {
-  const code = name.trim().charCodeAt(0);
-  if (code < 0xac00 || code > 0xd7a3) return '';
-  const cho = CHOSEONG[Math.floor((code - 0xac00) / 588)] ?? '';
-  return CHOSEONG_FOLD[cho] ?? cho;
-}
 
 function tabIdOf(secondKr: string): string {
   const bare = stripPrefix(secondKr);
@@ -91,7 +83,6 @@ export function InsadongHelp({ controller, initialTab }: InsadongHelpProps): JSX
     if (!showInitials && initial !== '') setInitial('');
   }, [showInitials, initial]);
 
-
   const baseShops = useMemo(() => shopsForBase(shops, BASE_CATEGORY), [shops]);
 
   const catLabels = useMemo(() => {
@@ -109,7 +100,7 @@ export function InsadongHelp({ controller, initialTab }: InsadongHelpProps): JSX
   const visible = useMemo(() => {
     const filtered = baseShops.filter((s) => {
       if (tabIdOf(s.secondCategoryKr ?? '') !== active) return false;
-      if (initial && shopInitial(s.shopNameKr ?? '') !== initial) return false;
+      if (initial && leadingChosung(s.shopNameKr ?? '') !== initial) return false;
       return true;
     });
     return [...filtered].sort(

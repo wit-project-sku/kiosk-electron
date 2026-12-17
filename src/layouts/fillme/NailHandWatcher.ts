@@ -15,7 +15,7 @@
  *
  * 이미지는 남기지 않는다: 캔버스는 다음 프레임이 덮어쓰고, 밖으로 나가는 것은 숫자뿐이다.
  */
-import { HandTracker } from '@layouts/jeju/games/motion/HandTracker';
+import { HandTracker } from '@layouts/components/handTracking/HandTracker';
 import type { HandObservation } from './handGate';
 
 /** 모델에 넘길 프레임 폭(px). 높이는 영상 비율대로. */

@@ -44,7 +44,7 @@
 }
 
 /* ── ③ 잠시만 기다려주세요! ─────────────────────────────────────────────
-   Same badge+title pair as JejuHanbokSelect's ① and ②, so the three steps of
+   Same badge+title pair as RichHanbokSelect's ① and ②, so the three steps of
    the AR flow read as one series. The frame puts this one at 180, not the 170
    its siblings use. */
 .step {
@@ -615,7 +615,7 @@
  * the top, and low-reach exists to put controls where a seated visitor can
  * reach them — so the row goes LOW in it rather than tucking under the board.
  * 3557 is the one y the fleet has already agreed on for a primary action row in
- * this mode (JejuHanbokSelect's ♿ capture row, 6327:85598), so it is borrowed
+ * this mode (RichHanbokSelect's ♿ capture row, 6327:85598), so it is borrowed
  * rather than invented: 3557…3707, clear of the board by 345 and of the foot
  * by 133. Replace with the real thing if a frame for this state lands.
  */

@@ -36,7 +36,7 @@ const log = createLogger('security');
  * for why it is a separate scheme from `media:` rather than a reuse of it.
  *
  * The two `https://` origins in `connect-src` are 제주's AI 손톱 건강분석
- * (`layouts/jeju/fillme`) — the ONE screen whose renderer talks to the network
+ * (`layouts/fillme`) — the ONE screen whose renderer talks to the network
  * directly instead of going through main over IPC:
  *   · `admin-v2.fillme.co.kr` — FillMe's own analysis API. A third party's
  *     server, not ours, with no stage twin, so it is a constant on both sides

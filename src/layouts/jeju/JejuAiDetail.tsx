@@ -123,7 +123,7 @@ import {
 import { localizeJejuAiPick } from '@renderer/lib/jejuAiPicksLabel';
 import { buildAiCourseSaveUrlForQr } from '@renderer/lib/aiCourseSave';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuCourseSpotCard } from './JejuCourseSpotCard';
+import { CourseSpotCard } from '@layouts/components/CourseSpotCard';
 import styles from './JejuAiDetail.module.css';
 import { belowModeBar } from './lowReach';
 
@@ -1385,7 +1385,7 @@ export function JejuAiDetail({ controller }: Props): JSX.Element {
                 {/* The stop's own place in the DAY — the plate above carries no
                     disc, so the day's first stop is disc 1. */}
                 <span className={styles.stop}>{stop.number}</span>
-                <JejuCourseSpotCard
+                <CourseSpotCard
                   /* The sheet's card (7334:10358 · 7334:10178). */
                   width={1588}
                   variant={picked || open ? 'full' : 'compact'}

@@ -63,7 +63,7 @@ interface Tab {
  * about 한복, so its carousel shows the 한복 categories whatever tab it was
  * opened from.
  *
- * Matched by SHAPE, like JejuHanbokSelect's `isHanbokCategory`: this used to be
+ * Matched by SHAPE, like RichHanbokSelect's `isHanbokCategory`: this used to be
  * the fixed pair `['w=hannbok', 'm=hanbok']`, and the current catalogue merged
  * them into a single `hanbok` (22 outfits for OSAEK on stage, 2026-10-13), so
  * the strip came up EMPTY on the kiosk. The pattern covers every spelling either
@@ -166,7 +166,7 @@ interface HanbokSelectProps {
    * Fired when a 사진촬영 button is pressed → starts the camera flow.
    *
    * The third argument is the 배경 테마 choice. This screen has no background
-   * plates — only 제주 does (see JejuHanbokSelect) — so it never passes one, and
+   * plates — only 제주 does (see RichHanbokSelect) — so it never passes one, and
    * the AR request skips the change-background template set.
    */
   onCapture: (mode: CaptureMode, category: string, backgroundId?: number | null) => void;

@@ -15,7 +15,7 @@ import { ui } from '@renderer/lib/uiText';
 import { localIso, recordMenuTouch, trackEvent } from '@renderer/lib/analytics';
 import { photoModeTouch, resolveButton } from '@renderer/lib/buttonCatalog';
 import { HanbokSelect, type CaptureMode } from './HanbokSelect';
-import { JejuHanbokSelect } from '../jeju/JejuHanbokSelect';
+import { RichHanbokSelect } from './RichHanbokSelect';
 import { JejuWaitingGames } from '../jeju/games/JejuWaitingGames';
 import { usePhotoChrome } from './photoChrome';
 import { OsanLeftNav } from '@layouts/osan/OsanLeftNav';
@@ -210,7 +210,7 @@ export function PhotoWorkflow(): JSX.Element {
 
   /**
    * `backgroundId` — the 배경 테마 plate the visitor tapped. Only 제주 offers the
-   * choice (JejuHanbokSelect step ②); every other layout passes nothing, which
+   * choice (RichHanbokSelect step ②); every other layout passes nothing, which
    * makes the AR request skip the change-background template set entirely.
    */
   const handleCapture = async (
@@ -290,7 +290,7 @@ export function PhotoWorkflow(): JSX.Element {
     // The rich picker redraws this step entirely (API-driven taxonomy,
     // background-theme row, its own layout) — same contract, different screen.
     if (chrome.richOutfit) {
-      return <JejuHanbokSelect onHome={handleReset} onCapture={handleCapture} countdownActive={capturing} />;
+      return <RichHanbokSelect onHome={handleReset} onCapture={handleCapture} countdownActive={capturing} />;
     }
     return <HanbokSelect onHome={handleReset} onCapture={handleCapture} countdownActive={capturing} />;
   }
@@ -321,7 +321,7 @@ export function PhotoWorkflow(): JSX.Element {
             `.marketSubtitle` are both absolute at top 559 — so without it the
             two descriptions render on the same line, on top of each other. The
             한복 picker already passes it for the same reason
-            (JejuHanbokSelect). A no-op on the other locations' headers. */}
+            (RichHanbokSelect). A no-op on the other locations' headers. */}
         <Header title={photoTitle} onHome={handleReset} subtitleHidden />
 
         {/* 제주 only for now: the 남인사마당 / 오색시장 result pages are on hold. */}

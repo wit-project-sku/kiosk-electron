@@ -111,12 +111,12 @@
   gap: 60px;
 }
 
-/* The card itself is JejuShopCard, as on 제주's search: one full-width card per result, 2×2
+/* The card itself is ShopCard, as on 제주's search: one full-width card per result, 2×2
    photos, the search word in the brand colour. 롯데 used to put its 목록 row in a two-column grid
    with fixed 232px rows, which drew the photos over the shop names. */
 
 /* The matched letters are bold brand-red text only, as on 인사동 · 오산 · 화성 — not the browser's
-   yellow <mark> background JejuShopCard leaves in place. */
+   yellow <mark> background ShopCard leaves in place. */
 .list mark { background: none; }
 
 /* ── Empty / prompt state ── */

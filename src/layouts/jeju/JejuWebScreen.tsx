@@ -23,7 +23,7 @@ import { ui, type UiTextKey } from '@renderer/lib/uiText';
 import { trackEvent } from '@renderer/lib/analytics';
 import { JejuPageFrame } from './JejuPageFrame';
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
-import { removeInsertedCssSafely } from './webviewCss';
+import { removeInsertedCssSafely } from '@layouts/components/webviewCss';
 import styles from './JejuWebScreen.module.css';
 
 /** The slice of Electron's WebviewTag this screen drives. */

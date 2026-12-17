@@ -10,11 +10,11 @@
  * carved out of the right gutter.
  */
 .pill {
-  composes: pill from './JejuPill.module.css';
+  composes: pill from '../components/pill.module.css';
 }
 
 .pillActive {
-  composes: pillActive from './JejuPill.module.css';
+  composes: pillActive from '../components/pill.module.css';
 }
 
 /*
@@ -135,7 +135,7 @@
   gap: 30px;
 }
 
-/* `height: auto` + `overflow: visible` undo the composed JejuPill's fixed 170
+/* `height: auto` + `overflow: visible` undo the composed pill's fixed 170
    and clip, so a long label grows its plate instead of being cut. */
 .cats .pill {
   display: flex;

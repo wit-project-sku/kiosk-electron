@@ -7,7 +7,7 @@
  * (`GENERATING_MIN_MS`) so the customer display's countdown can run out. Until
  * now the touch screen spent that whole minute showing a static camera-direction
  * popup. This fills it with something to do. The frame draws it as step ③ of
- * the AR flow, after ① 의상 선택 and ② 배경 테마 in JejuHanbokSelect.
+ * the AR flow, after ① 의상 선택 and ② 배경 테마 in RichHanbokSelect.
  *
  * ── The one rule that shapes everything here ──────────────────────────
  * The game OUTLIVES the AI wait when it needs to. The 60s hold is a MINIMUM,
@@ -731,7 +731,7 @@ export function JejuSpotDiffGame({
       {/* `bg-page` is the illustrated 제주 plate 6258:78631 draws; `bg` is the
           BLANK #faf7f2 one the home screen uses. Both resolve and both are
           2160×3840, so asking for the wrong one loses the artwork silently —
-          same slip as JejuHanbokSelect had. `bg` stays as the fallback. */}
+          same slip as RichHanbokSelect had. `bg` stays as the fallback. */}
       {pageBg && <img className={styles.bg} src={pageBg} alt="" draggable={false} />}
       {/* 제주's moving pieces are cut from 제주's bg-page; 롯데 has its own (still) bg-page. */}
       {icon('bg-page') && !isLotte && <JejuBgMotion />}
