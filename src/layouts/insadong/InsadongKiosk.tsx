@@ -113,7 +113,7 @@ export function InsadongKiosk(): JSX.Element {
     /* 인사동 리뉴얼 7519:75267 (76503 is a duplicate of the same frame). */
     <CourseResult controller={controller} site={INSADONG_COURSE} />
   ) : cur === 'search' ? (
-    <InsadongSearch controller={controller} debug={debug} />
+    <InsadongSearch controller={controller} />
   ) : cur === 'ai_detail' ? (
     <InsadongAiDetail controller={controller} debug={debug} />
   ) : cur === 'hello' ? (

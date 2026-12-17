@@ -25,7 +25,8 @@
 | `AttractionGrid` | 관광명소 지도와 카드 | ● | – | – | – | – | ● |
 | `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | – | – | – | – | ● |
 | `WebScreen` | 외부 사이트를 띄우는 화면 (위드마켓 · 탐나오 · 제주큐랑) | – | – | – | ● | ● | – |
-| `ShopSearch` | 검색 화면 | – | – | – | ● | ● | – |
+| `ShopSearch` | 검색 화면 (사진 4장 카드) | – | – | – | ● | ● | – |
+| `ListSearch` | 검색 화면 (한 줄 카드) | ● | ● | ● | – | – | ● |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
 | `FlowLanguagePicker` | 언어 선택 | ● | ● | ● | – | – | – |
 | `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | ● |
@@ -155,12 +156,14 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - ⚠️ `variant`는 가맹점 화면에 적힌 **연락처**를 고른다. `insadong`은 인사전통문화보존회, `wit`은 WIT GLOBAL이다.
 - `wit`에는 한국어 이미지가 아직 없어 한국어에서도 영어 이미지가 나온다 (`assets/photos/taxfree-wit/pages/tab3-ko.png`를 넣으면 바뀐다).
 
-### `WebScreen` · `ShopSearch` — 제주 · 롯데의 웹 화면과 검색
-화면 틀(`JejuPageFrame` · `LottePageFrame`)을 `Frame`으로 넘긴다.
+### `WebScreen` · `ShopSearch` · `ListSearch` — 웹 화면과 검색
+`WebScreen`과 `ShopSearch`에는 화면 틀(`JejuPageFrame` · `LottePageFrame`)을 `Frame`으로 넘긴다.
 
 - `WebScreen`(`components/web`): 사이트 하나, 또는 탭으로 나뉜 여러 사이트. 사이트 안의 스크롤바 색은 `scrollbarColor`로 준다.
 - `ShopSearch`(`components/search`): 문구 · 아이콘 · 상세 링크는 `SearchSite`로 넘긴다. 예: `jeju/jejuSearch.ts`, `lotte/lotteSearch.ts`
-- 인사동 · 오색 · 화성의 웹 화면과 검색은 배치가 달라 따로 있다.
+- `ListSearch`(`components/search`): 인사동 · 오색 · 화성 · 혜화의 검색. 본문만 그리고, 헤더와 배경은 지점 화면이 그린다. 지점마다 다른 값은 `--search-*` 변수로 준다.
+- `useSearchTyping`: 검색창의 글자와 화면 키보드를 함께 다룬다. 새 검색창을 만들 때 쓴다.
+- 인사동 · 오색 · 화성의 웹 화면은 배치가 달라 따로 있다.
 
 ### `course/` — 뭐하지 (AI 코스 추천)
 코스 선택 · 질문 화면(`CourseBuilder`)과 추천 결과(`CourseResult`). 두 화면 모두 `POST /api/courses/recommend`를 키오스크의 지역으로 부른다.
