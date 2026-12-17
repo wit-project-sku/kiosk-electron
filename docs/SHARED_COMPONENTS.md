@@ -20,10 +20,13 @@
 | `NoticePanel` | 홈 상단 배너 (공지 · 날씨) | ● | ● | ● | ● | ● | ● |
 | `NoticeBoard` | 상단 배너 안의 표 바탕과 더보기 | – | ● | ● | ● | ● | ● |
 | `ShopBoard` | 오늘의 상점 표 | – | ● | – | – | – | ● |
-| `ShopList` | 뭐먹지 · 뭐사지 · 숙박 · 미술관 · 도와줘 목록 (분류 탭 · 초성 · 카드) | ● | – | – | – | – | ● |
-| `SpotDetailCard` | 장소 상세 카드 | ● | – | – | – | – | ● |
+| `useShopList` | 뭐먹지 · 뭐사지의 동작 (분류 탭 · 초성 · 정렬) | ● | ● | ○ | ● | ● | ● |
+| `ShopList` | 뭐먹지 · 뭐사지 · 숙박 · 미술관 · 도와줘 목록 | ● | ● | ○ | – | – | ● |
+| `PlaceList` | 목록 화면의 모양 (탭 · 초성 · 카드 · ▲▼) | ● | ● | ● | – | – | ● |
+| `PlaceCard` | 목록과 검색의 한 줄 카드 | ● | ● | ● | – | – | ● |
+| `SpotDetailCard` | 장소 상세 카드 | ● | ● | – | – | – | ● |
 | `AttractionGrid` | 관광명소 지도와 카드 | ● | – | – | – | – | ● |
-| `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | – | – | – | – | ● |
+| `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | ● | – | – | – | ● |
 | `WebScreen` | 외부 사이트를 띄우는 화면 (위드마켓 · 탐나오 · 제주큐랑) | – | – | – | ● | ● | – |
 | `ShopSearch` | 검색 화면 (사진 4장 카드) | – | – | – | ● | ● | – |
 | `ListSearch` | 검색 화면 (한 줄 카드) | ● | ● | ● | – | – | ● |
@@ -34,7 +37,7 @@
 | `PillExchange` | 환율 | ● | – | – | ● | – | ● |
 | `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
 | `EventsPage` | 이벤트 | ○ | ● | ● | ○ | – | – |
-| `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | – |
+| `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | ● |
 | `voice/` | 음성 안내 | – | – | – | ● | ● | – |
 | `fillme/` | AI 손톱 건강 분석 | – | – | – | ● | ● | ● |
 | `photo/` | AR 한복 촬영 | ● | ● | ● | ● | ● | – |
@@ -86,11 +89,24 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 
 - 매장을 상세로 넘길 때는 `spotDetail.ts`의 `shopDetailItem`, 상세 화면에서 읽을 때는 `spotDetailData`를 쓴다.
 - 사용 예: `InsadongListScreen` · `InsadongDetail`, `HyehwaListScreen` · `HyehwaDetail`
+- `SpotDetailCard`는 내용만큼 길어지고, 넘치면 헤더와 하단 배너 사이에서 스크롤된다.
+  - `map`은 이름 위의 지도, `directions`는 이동수단별 길 안내, `after`는 카드 아래에 이어지는 내용(다음 장소)이다.
+  - 불러오지 못한 사진은 빈 이미지로 바뀐다.
+  - 지점마다 다른 값은 `--detail-*` 변수로 준다. 예: `osan/osanShopDetail.ts`
+  - 화성(휴게소 층별 지도)과 제주는 구성이 달라 따로 둔다.
 - `ShopList`에 `category`를 주면 그 분류만 보여 주고 탭을 그리지 않는다. (예: 혜화 극장안내)
 - `AttractionGrid`는 여기는 OO의 관광명소다. 지도에 보이는 곳만 카드로 남고, 핀을 누르면 그 카드로 이동한다.
 - 오른쪽 위아래 버튼은 `ScrollButtons`다.
 - 데이터가 없어도 나와야 하는 탭은 `fixedTabs`로 준다. (예: 인사동 도와줘의 흡연장소) 지점별 설정은 `insadong/insadongLists.ts`, `hyehwa/hyehwaShops.ts`에 있다.
-- `ShopList.module.css`는 인사동 고궁안내도 가져다 쓴다. 고치면 그 화면도 확인한다.
+- 지점별 목록 설정은 `osan/osanLists.ts`, `hwaseong/hwaseongLists.ts`에도 있다.
+- 목록은 세 층이다. 필요한 만큼만 쓴다.
+  - `useShopList`: 매장 데이터에서 탭을 만들고 초성으로 거른다. 화면은 그리지 않는다. 카드 모양이 다른 제주 · 롯데는 이것만 쓴다.
+  - `PlaceList`: 받은 카드를 그린다. 매장이 아닌 목록(인사동 고궁안내, 화성 도와줘 · 전국시장 · 전국 휴게소)은 이것을 바로 쓴다.
+  - `ShopList`: 위의 둘을 합친 것. 매장 목록은 보통 이것을 쓴다.
+- 카드는 `PlaceCard`다. `ListSearch`도 같은 카드를 쓰므로, 고치면 목록과 검색이 함께 바뀐다.
+- 지점마다 다른 크기는 `--list-*`, 카드는 `--card-*` 변수로 준다.
+- 외국어에서는 이름을 자르지 않고, 주소와 설명은 두 줄까지 보여 준다. 카드가 그만큼 길어진다.
+- ▲▼ 버튼은 목록이 화면보다 길 때만 나온다.
 
 ### `HomeCard` — 홈 카드
 카드 구조는 `HomeCard.tsx`, 공통 크기 · 글자 · 배경색은 `homeCardBase.module.css`에 있다. 지점 CSS에서 `composes`로 가져온다.
@@ -163,6 +179,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - `ShopSearch`(`components/search`): 문구 · 아이콘 · 상세 링크는 `SearchSite`로 넘긴다. 예: `jeju/jejuSearch.ts`, `lotte/lotteSearch.ts`
 - `ListSearch`(`components/search`): 인사동 · 오색 · 화성 · 혜화의 검색. 본문만 그리고, 헤더와 배경은 지점 화면이 그린다. 지점마다 다른 값은 `--search-*` 변수로 준다.
 - `useSearchTyping`: 검색창의 글자와 화면 키보드를 함께 다룬다. 새 검색창을 만들 때 쓴다.
+- `useHomeSearch`: 홈 검색창. Enter를 누르면 통계를 남기고 검색 화면으로 넘어간다. 인사동 · 오색 · 화성 · 혜화가 쓴다.
 - 인사동 · 오색 · 화성의 웹 화면은 배치가 달라 따로 있다.
 
 ### `course/` — 뭐하지 (AI 코스 추천)
@@ -173,9 +190,19 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 ```
 
 - 지점마다 다른 것은 `CourseSite` 하나로 넘긴다: 화면 틀, 즐길 거리 분류, 추천코스별 기본 분류, 상세 정보.
-- 예: `insadong/insadongCourse.tsx`, `hyehwa/hyehwaCourse.tsx`
+- 예: `insadong/insadongCourse.tsx`, `hyehwa/hyehwaCourse.tsx`, `osan/osanCourse.tsx`
 - 연한 배경색은 `--course-tabs` · `--course-rail`로 바꾼다.
-- 오색시장은 이동수단을 묻는 질문이 더 있어 따로 둔다.
+- 오색시장이 쓰는 기능은 `CourseSite`의 선택 항목이다. 다른 지점도 켜면 쓸 수 있다.
+
+| 항목 | 내용 |
+|---|---|
+| `asksTransport` | 이동수단을 묻고 API와 QR에 보낸다 |
+| `bareParty` | 방문 인원 버튼에 숫자만 적는다 |
+| `lowTwoPages` | ♿에서 질문과 즐길 거리를 두 페이지로 나눈다 |
+| `themeRefresh` | 추천코스 결과에 새로고침 버튼을 둔다 |
+| `chainStops` | 장소 상세에서 다음 장소로 이어진다 |
+
+- 제주와 롯데의 뭐하지는 API와 질문이 달라 따로 둔다.
 
 ### 공용 아이콘 (`assets/icons/common`)
 모든 지점이 같은 그림을 쓰는 홈 버튼이다. **지점 폴더에 복사본을 만들지 않는다.** 파일 하나를 바꾸면 모든 지점이 함께 바뀐다.
@@ -217,19 +244,15 @@ commonIconUrl('common-exchange')
 | `typeKey` | 누른 키 하나를 입력값에 반영 |
 | `searchIconProps` | 키보드가 열려 있어도 돋보기를 누를 수 있게 함 (`searchIcon.ts`) |
 
-Enter를 눌렀을 때의 동작은 화면마다 다르므로 각 화면에서 정한다.
+새 검색창은 `useSearchTyping`을 쓴다 (`components/search`). 글자 입력과 키보드 여닫기를 맡고, Enter를 눌렀을 때의 동작만 화면에서 정한다.
 
 ```tsx
-const applyKey = (action: KeyAction): void => {
-  const c = composer.current;
-  if (action.type !== 'enter') {
-    typeKey(c, action);
-    setQuery(c.value);
-    return;
-  }
+const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping('', (text) => {
   // 이 화면에서 Enter가 할 일
-};
+});
 ```
+
+- 제주 렌트카 · 항공편과 롯데 층별 안내는 아직 `HangulComposer`와 `typeKey`를 직접 쓴다.
 
 ## 5. 음성 안내 (`components/voice`)
 
@@ -275,7 +298,7 @@ const applyKey = (action: KeyAction): void => {
 | `jeju/JejuHanbokSelect` | `layouts/photo/RichHanbokSelect` |
 | `insadong/ZoomableImage` · `jeju/webviewCss` | `layouts/components/` |
 | `jeju/keypad` | `layouts/components/keypad` |
-| `insadong/SpotDetailCard` · `insadong/InsadongListScreen.module.css` | `layouts/components/shops/`의 `SpotDetailCard` · `ShopList.module.css` |
+| `insadong/SpotDetailCard` · `insadong/InsadongListScreen.module.css` | `layouts/components/shops/`의 `SpotDetailCard` · `PlaceList.module.css` |
 | `jeju/games/motion/HandTracker` · `FrameSource` | `layouts/components/handTracking` |
 
 ## 8. 일부러 합치지 않은 것

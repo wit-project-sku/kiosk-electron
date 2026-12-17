@@ -1,5 +1,6 @@
 import type { Lang } from '@renderer/lib/i18n';
 import { tExact } from '@renderer/lib/loc';
+import type { CourseTransport } from '@shared/types/insaCourse';
 
 /*
  * ── Copy ──────────────────────────────────────────────────────────────────
@@ -81,11 +82,17 @@ export const DURATION_CHIPS: Chip[] = [
   { ko: '6+', key: 'StayTime_66', label: { ko: '6시간 ~', en: '6 hours ~', ja: '6時間〜', zh: '6小时以上', vi: 'Từ 6 giờ', th: '6 ชั่วโมงขึ้นไป', ru: 'От 6 часов', id: '6 jam ke atas' } },
 ];
 
-/** The only way the route goes. Shown in the result's summary bar, never asked. */
-const WALK_CHIP: Chip = {
-  ko: '도보', key: 'Transportation_1',
-  label: { ko: '도보', en: 'Walking', ja: '徒歩', zh: '步行', vi: 'Đi bộ', th: 'เดิน', ru: 'Пешком', id: 'Jalan kaki' },
-};
+/** 이동수단 chips — `ko` holds the API code. Legs within 1 km are walked whatever is picked. */
+export const TRANSPORT_CHIPS: Chip[] = [
+  { ko: 'WALK', key: 'Transportation_1', label: { ko: '도보', en: 'Walking', ja: '徒歩', zh: '步行', vi: 'Đi bộ', th: 'เดิน', ru: 'Пешком', id: 'Jalan kaki' } },
+  { ko: 'BIKE', key: 'Transportation_2', label: { ko: '자전거', en: 'Bicycle', ja: '自転車', zh: '自行车', vi: 'Xe đạp', th: 'จักรยาน', ru: 'Велосипед', id: 'Sepeda' } },
+  { ko: 'TRANSIT', key: 'Transportation_3', label: { ko: '대중교통', en: 'Public transport', ja: '公共交通', zh: '公共交通', vi: 'Phương tiện công cộng', th: 'ขนส่งสาธารณะ', ru: 'Общественный транспорт', id: 'Transportasi umum' } },
+  { ko: 'CAR', key: 'Transportation_4', label: { ko: '자동차', en: 'Car', ja: '車', zh: '汽车', vi: 'Ô tô', th: 'รถยนต์', ru: 'Автомобиль', id: 'Mobil' } },
+];
+
+/** The stored 이동수단 as the API's code; 도보 when there is none. */
+export const transportOf = (answer: string | undefined): CourseTransport =>
+  (TRANSPORT_CHIPS.find((c) => c.ko === answer)?.ko as CourseTransport | undefined) ?? 'WALK';
 
 /** Section headings (7519:75120 · 75132 · 75145 · 75160). */
 export const SECTION = {
@@ -100,6 +107,10 @@ export const SECTION = {
   interests: {
     key: 'Things_to_enjoy', also: [],
     label: { ko: '즐길 거리', en: 'What to enjoy', ja: '楽しみ方', zh: '体验项目', vi: 'Hoạt động yêu thích', th: 'กิจกรรมที่สนใจ', ru: 'Что интересно', id: 'Aktivitas' } as L8,
+  },
+  transport: {
+    key: 'Transportation', also: [],
+    label: { ko: '이동수단', en: 'Getting around', ja: '移動手段', zh: '交通方式', vi: 'Phương tiện di chuyển', th: 'การเดินทาง', ru: 'Транспорт', id: 'Transportasi' } as L8,
   },
 };
 
@@ -178,7 +189,7 @@ export const SUBMIT_LABEL: L8 = {
  * through the chip tables above rather than through a second copy of them.
  */
 export const localizeCoursePick = (ko: string, lang: Lang): string => {
-  const chip = [...PARTY_CHIPS, ...DURATION_CHIPS, WALK_CHIP].find((c) => c.ko === ko);
+  const chip = [...PARTY_CHIPS, ...DURATION_CHIPS].find((c) => c.ko === ko);
   return chip ? courseText(chip.key, lang, chip.label) : ko;
 };
 
@@ -186,4 +197,28 @@ export const localizeCoursePick = (ko: string, lang: Lang): string => {
 export const RESET_LABEL: L8 = {
   ko: '선택 초기화', en: 'Clear picks', ja: '選択をリセット', zh: '重置选择',
   vi: 'Chọn lại từ đầu', th: 'ล้างการเลือก', ru: 'Сбросить выбор', id: 'Atur ulang pilihan',
+};
+
+/** After the 방문 인원 label where the chips show numbers alone. */
+export const VISITORS_UNIT: L8 = {
+  ko: ' (명)', en: ' (person/people)', ja: '（人）', zh: '（人）',
+  vi: ' (người)', th: ' (คน)', ru: ' (чел.)', id: ' (orang)',
+};
+
+/** "5 ~ 9명" → "5 ~ 9". */
+export const bareParty = (ko: string): string => ko.replace('명', '');
+
+/** ♿, two pages: from the questions to the 즐길 거리. */
+export const NEXT_LABEL: L8 = {
+  ko: '다음으로', en: 'Next', ja: '次へ', zh: '下一步',
+  vi: 'Tiếp theo', th: 'ถัดไป', ru: 'Далее', id: 'Berikutnya',
+};
+
+/** "Женщины/Лекарственные травы" has no break point until the space: let a line end after "/". */
+export const breakAfterSlash = (text: string): string => text.replace(/\/(?!\s)/g, '/\u200B');
+
+/** `YYYY-MM-DDTHH:mm:ss` in the kiosk's own clock — the API's `startAt`. */
+export const localIso = (d: Date): string => {
+  const p = (n: number): string => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 };

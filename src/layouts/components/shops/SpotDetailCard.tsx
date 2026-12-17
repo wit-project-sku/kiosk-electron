@@ -2,7 +2,7 @@ import iconMarker from '@renderer/assets/photos/insadong/ai/icon-marker.png';
 import iconAlarm from '@renderer/assets/photos/insadong/ai/icon-alarm.png';
 import iconPhone from '@renderer/assets/photos/insadong/ai/icon-phone.png';
 import iconNaver from '@renderer/assets/photos/insadong/ai/icon-naver.png';
-import { useState } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import qrImg from '@renderer/assets/photos/insadong/ai/detail-qr.png';
 import { iconUrl } from '@renderer/assets/icons/insadong';
@@ -50,23 +50,43 @@ function InfoIcon({ src }: { src: string }): JSX.Element {
   return <span className={styles.infoIcon} style={{ maskImage: `url("${src}")` }} />;
 }
 
+interface SpotDetailCardProps {
+  data: SpotDetailData;
+  /** Extra class on the positioned shell, so a page can shift the card. */
+  className?: string;
+  /** Drawn above the name, 631 tall (오산>여기는오색시장-01-2 7862:44961). */
+  map?: ReactNode;
+  /** The ways to get there under the description, in place of the 거리 + 도보 pair. */
+  directions?: ReactNode;
+  /** Under the card, scrolling with it (the course's 다음 장소). */
+  after?: ReactNode;
+  /** Stands in for a missing photo. Default: 인사동's. */
+  noImage?: string;
+  /** `--detail-*` values for SpotDetailCard.module.css. */
+  vars?: CSSProperties;
+}
+
 /**
- * Shared place-detail card (gallery + info + QR + reviews) using the AI 검색상세
- * design and icons. Driven by props so every 상세 page looks identical.
+ * The 상세 of 인사동, 혜화 and 오색시장: photos, address · hours · phone with the QR, description and
+ * reviews. The card is as tall as what it holds, and scrolls between the header and the promo.
  */
 export function SpotDetailCard({
   data,
   className,
-}: {
-  data: SpotDetailData;
-  /** Extra class on the positioned shell, so a page can shift the card. */
-  className?: string;
-}): JSX.Element {
+  map,
+  directions,
+  after,
+  noImage = iconUrl('noimage'),
+  vars,
+}: SpotDetailCardProps): JSX.Element {
   const lang = useLang();
   // Real photos drive the lightbox; the grid is padded to 4 with the no-image
   // icon like the cards so the 2×2 layout always holds its shape.
-  const realPhotos = (data.photos ?? []).filter(Boolean);
-  const photos = padImages(realPhotos, iconUrl('noimage'), 4);
+  /* A URL the API lists can still 404. One that fails to load is dropped, so its cell takes the
+     no-image plate and the lightbox never opens on a broken file. */
+  const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
+  const realPhotos = (data.photos ?? []).filter((src) => src && !broken.has(src));
+  const photos = padImages(realPhotos, noImage, 4);
   // `str` guards every field this card calls a string method on. detailStore is
   // written from a dozen screens and its fields are typed `string`, but shop
   // rows can carry a null address (see main/services/normalizeShop.ts) — before
@@ -93,16 +113,20 @@ export function SpotDetailCard({
   const blogText = /^https?:\/\//i.test(str(data.blog)) ? '' : str(data.blog).trim();
 
   return (
-    <div className={className ? `${styles.content} ${className}` : styles.content}>
+    <div className={className ? `${styles.content} ${className}` : styles.content} style={vars}>
       <div className={styles.card}>
+        {map && <div className={styles.map}>{map}</div>}
+
         {/* Title + gallery */}
         <div className={styles.head}>
           <div className={styles.titleRow}>
             <h2 className={styles.title}>{data.name}</h2>
-            <span className={styles.cat}>
-              <span className={styles.dot} />
-              {data.category}
-            </span>
+            {str(data.category).trim() && (
+              <span className={styles.cat}>
+                <span className={styles.dot} />
+                {data.category}
+              </span>
+            )}
           </div>
           <div className={styles.gallery}>
             {photos.map((src, i) => {
@@ -114,7 +138,13 @@ export function SpotDetailCard({
                   data-clickable={isReal ? 'true' : undefined}
                   onClick={isReal ? () => setLightboxIndex(i) : undefined}
                 >
-                  <img className={styles.galleryImg} src={src} alt="" draggable={false} />
+                  <img
+                    className={styles.galleryImg}
+                    src={src}
+                    alt=""
+                    draggable={false}
+                    onError={isReal ? () => setBroken((prev) => new Set(prev).add(src)) : undefined}
+                  />
                 </div>
               );
             })}
@@ -168,41 +198,48 @@ export function SpotDetailCard({
         <p className={styles.descTags}>{data.tags}</p>
 
         {/* 거리 + 도보 — the renewal's new pair, both route-driven. */}
-        {km !== null && (
+        {directions ? (
           <>
             <div className={styles.divider} />
-            <p className={styles.distance}>
-              {/* In the visitor's language — the Korean "{place}에서" was printed
-                  in every language. */}
-              {data.originName
-                ? ui('distanceFrom', lang)
-                    .replace('{place}', data.originName)
-                    .replace('{km}', km.toFixed(1))
-                : `${km.toFixed(1)} km`}
-            </p>
-            {walkMin !== null && (
-              <div className={styles.walkPill}>
-                <span className={styles.walkGlyph} aria-hidden="true">
-                  🚶
-                </span>
-                <span className={styles.walkMode}>{ui('walkMode', lang)}</span>
-                <span className={styles.walkTime}>
-                  {ui('walkAbout', lang).replace('{n}', String(walkMin))}
-                </span>
-                {data.saveQrUrl && (
-                  <span className={styles.walkQr}>
-                    <QRCodeSVG
-                      value={data.saveQrUrl}
-                      level="L"
-                      bgColor="#ffffff"
-                      fgColor="#000000"
-                      style={{ width: '100%', height: '100%', display: 'block' }}
-                    />
-                  </span>
-                )}
-              </div>
-            )}
+            {directions}
           </>
+        ) : (
+          km !== null && (
+            <>
+              <div className={styles.divider} />
+              <p className={styles.distance}>
+                {/* In the visitor's language — the Korean "{place}에서" was printed
+                  in every language. */}
+                {data.originName
+                  ? ui('distanceFrom', lang)
+                      .replace('{place}', data.originName)
+                      .replace('{km}', km.toFixed(1))
+                  : `${km.toFixed(1)} km`}
+              </p>
+              {walkMin !== null && (
+                <div className={styles.walkPill}>
+                  <span className={styles.walkGlyph} aria-hidden="true">
+                    🚶
+                  </span>
+                  <span className={styles.walkMode}>{ui('walkMode', lang)}</span>
+                  <span className={styles.walkTime}>
+                    {ui('walkAbout', lang).replace('{n}', String(walkMin))}
+                  </span>
+                  {data.saveQrUrl && (
+                    <span className={styles.walkQr}>
+                      <QRCodeSVG
+                        value={data.saveQrUrl}
+                        level="L"
+                        bgColor="#ffffff"
+                        fgColor="#000000"
+                        style={{ width: '100%', height: '100%', display: 'block' }}
+                      />
+                    </span>
+                  )}
+                </div>
+              )}
+            </>
+          )
         )}
 
         {/* 네이버 · 인스타그램 · 블로그 — each shown only where the row has data.
@@ -244,6 +281,8 @@ export function SpotDetailCard({
           </>
         )}
       </div>
+
+      {after && <div className={styles.after}>{after}</div>}
 
       {lightboxIndex !== null && (
         <ImageLightbox

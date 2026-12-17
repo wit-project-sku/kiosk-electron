@@ -5,10 +5,10 @@ import {
   padImages,
   searchShops,
   shopAddress,
+  shopCategoryLabel,
   shopDescription,
   shopImages,
   shopName,
-  shopSecondCategory,
 } from '@renderer/lib/shops';
 import { useSearchStore } from '@renderer/store/searchStore';
 import { useShopStore } from '@renderer/store/shopStore';
@@ -16,6 +16,7 @@ import type { Shop } from '@shared/types/shop';
 import { SearchIcon } from '../SearchIcon';
 import { FloatingKeyboard } from '../keyboard/FloatingKeyboard';
 import { searchIconProps } from '../keyboard/searchIcon';
+import { PlaceCard } from '../shops/PlaceCard';
 import { ScrollButtons } from '../shops/ScrollButtons';
 import { NO_RESULT, SEARCH_PROMPT } from './searchCopy';
 import { useSearchTyping } from './useSearchTyping';
@@ -37,11 +38,9 @@ interface ListSearchProps {
   lightBackspace?: boolean;
   /** Cards per tap of ▲/▼. */
   scrollCards?: number;
-  /** Languages longer than Korean wrap, and the card grows; else they end in "…". */
-  wrapLong?: boolean;
   /** The customer display has a clip for the result list (Search_Enter). */
   resultClip?: boolean;
-  /** `--search-*` values for ListSearch.module.css. */
+  /** `--search-*` and `--card-*` values for ListSearch and PlaceCard's styles. */
   vars?: CSSProperties;
 }
 
@@ -58,7 +57,6 @@ export function ListSearch({
   keyboardTop,
   lightBackspace,
   scrollCards = 1,
-  wrapLong = false,
   resultClip = false,
   vars,
 }: ListSearchProps): JSX.Element {
@@ -84,7 +82,7 @@ export function ListSearch({
 
   return (
     <div className={styles.vars} style={vars}>
-      <div className={`${styles.results} ${wrapLong && lang !== 'ko' ? styles.long : ''}`}>
+      <div className={styles.results}>
         <div className={styles.searchRow}>
           <button type="button" className={styles.searchInput} onClick={openKeyboard}>
             <span className={styles.inputTextWrap}>
@@ -101,38 +99,17 @@ export function ListSearch({
 
         {results.length > 0 ? (
           <div ref={listRef} className={styles.list}>
-            {results.map((shop) => {
-              const category = shopSecondCategory(shop, lang);
-              return (
-                <button
-                  type="button"
-                  key={shop.id}
-                  className={styles.card}
-                  onClick={() => onOpen(shop)}
-                >
-                  <div className={styles.info}>
-                    <div className={styles.nameRow}>
-                      <span className={styles.name}>{mark(shopName(shop, lang))}</span>
-                      {category && (
-                        <span className={styles.cat}>
-                          <span className={styles.dot} />
-                          {category}
-                        </span>
-                      )}
-                    </div>
-                    <p className={styles.address}>{mark(shopAddress(shop, lang))}</p>
-                    <p className={styles.desc}>{mark(shopDescription(shop, lang))}</p>
-                  </div>
-                  <div className={styles.photos}>
-                    {padImages(shopImages(shop), noImage, 2).map((src, i) => (
-                      <div key={i} className={styles.thumb}>
-                        <img src={src} alt="" draggable={false} loading="lazy" />
-                      </div>
-                    ))}
-                  </div>
-                </button>
-              );
-            })}
+            {results.map((shop) => (
+              <PlaceCard
+                key={shop.id}
+                name={mark(shopName(shop, lang))}
+                category={shopCategoryLabel(shop, lang)}
+                address={mark(shopAddress(shop, lang))}
+                line={mark(shopDescription(shop, lang))}
+                photos={padImages(shopImages(shop), noImage, 2)}
+                onOpen={() => onOpen(shop)}
+              />
+            ))}
           </div>
         ) : (
           <p className={styles.empty}>

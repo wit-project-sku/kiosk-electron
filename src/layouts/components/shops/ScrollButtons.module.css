@@ -13,11 +13,11 @@
 }
 
 .up {
-  top: calc(2103px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+  top: calc(2103px + var(--header-push, 0px) + var(--insa-header-shift, 0px) + var(--scroll-shift, 0px));
 }
 
 .down {
-  top: calc(2223px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+  top: calc(2223px + var(--header-push, 0px) + var(--insa-header-shift, 0px) + var(--scroll-shift, 0px));
 }
 
 .image {

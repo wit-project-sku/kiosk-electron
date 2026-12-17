@@ -6,8 +6,10 @@
  * The defaults are 오색 and 화성's frames. A site changes a value through a `--search-*` variable,
  * never by restating the property.
  */
+/* The frames leave 4 between a card's text and its photos (1730 − 1120 − 606). */
 .vars {
   display: contents;
+  --card-photo-gap: 4px;
 }
 
 .results {
@@ -139,126 +141,12 @@
   background: transparent;
 }
 
-/* Card R>리스트-사진4개: 1820×390, px45 py40, radius 42.9, plain white: info (1120) ↔
-   photos (606), justify-between → 4 apart. `flex: none` is required — as a flex item in the list
-   the card would otherwise shrink: a common syllable finds dozens of rows, and each was once
-   squashed to a 58px strip showing only its address. */
-.card {
-  flex: none;
-  width: 1820px;
-  height: 390px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 4px; /* 1730 − 1120 − 606 */
-  padding: 40px 45px;
-  border: none;
-  border-radius: 42.9px;
-  background: #fff;
-  font-family: 'Pretendard', var(--kiosk-font, sans-serif);
-  text-align: left;
-  cursor: pointer;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  /* Figma 40 at line-height 1; the lines carry 1.25 here so glyphs are not clipped. */
-  gap: var(--search-line-gap, 24px);
-  overflow: hidden;
-}
-
-.nameRow {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  min-width: 0;
-}
-
-/* Name SemiBold 68 #2B2B2B · dot Ø17 main 01 · category Regular 52 #999. */
-.name {
-  flex: 0 1 auto;
-  min-width: 0;
-  font-weight: 600;
-  font-size: 68px;
-  line-height: var(--search-line, 1.25);
-  color: #2b2b2b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cat {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 21.45px;
-  font-weight: 400;
-  font-size: 52px;
-  line-height: var(--search-line, 1.25);
-  color: #999;
-  white-space: nowrap;
-}
-
-.dot {
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: var(--kiosk-primary);
-}
-
-/* Address Medium 48 #999; description Medium 48 #2B2B2B, one line. */
-.address,
-.desc {
-  margin: 0;
-  font-weight: 500;
-  font-size: 48px;
-  line-height: var(--search-line, 1.25);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.address {
-  color: #999;
-}
-.desc {
-  color: #2b2b2b;
-}
-
 /* Matched query text — highlightMatch renders a <mark>, whose default yellow
    box the frame does not have. */
 .hl {
   background: transparent;
   color: var(--kiosk-primary);
   font-weight: 700;
-}
-
-/* Two 288×160 photos, 30 apart. */
-.photos {
-  flex: none;
-  width: 606px;
-  display: flex;
-  align-items: center;
-  gap: 30px;
-}
-
-.thumb {
-  flex: none;
-  width: 288px;
-  height: 160px;
-  border-radius: 21.45px;
-  overflow: hidden;
-}
-
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 /* Centred on the 1820 card column. */
@@ -276,46 +164,4 @@
   display: contents;
   --header-push: 0px;
   --insa-header-shift: var(--search-scroll-shift, 0px);
-}
-
-/* ── Other languages ──────────────────────────────────────────────────────
- * Reached only through `.long` (lang !== 'ko'); the Korean cards are untouched.
- * Same rule as 오색's 뭐먹지/뭐사지 cards (OsanListScreen): a translated name and
- * its category were cut off with "…". The name wraps, the category drops under
- * it when there is no room beside it, the address and description get two
- * lines instead of one, and the card grows to hold them. */
-.long .card {
-  height: auto;
-  min-height: 390px;
-}
-
-.long .info {
-  gap: 30px;
-}
-
-.long .nameRow {
-  flex-wrap: wrap;
-  row-gap: 16px;
-}
-
-.long .name {
-  white-space: normal;
-  word-break: keep-all;
-  overflow: visible;
-  line-height: 1.15;
-}
-
-.long .cat {
-  max-width: 100%;
-  white-space: normal;
-}
-
-.long .address,
-.long .desc {
-  white-space: normal;
-  word-break: keep-all;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-height: 1.2;
 }

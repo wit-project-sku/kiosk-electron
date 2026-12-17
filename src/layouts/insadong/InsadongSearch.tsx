@@ -8,7 +8,7 @@ import { useDetailStore } from '@renderer/store/detailStore';
 import type { Shop } from '@shared/types/shop';
 import { ListSearch } from '@layouts/components/search/ListSearch';
 import { shopDetailItem } from '@layouts/components/shops/spotDetail';
-import listStyles from '@layouts/components/shops/ShopList.module.css';
+import pageStyles from './InsadongAiDetail.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { MODE_BAR_HEIGHT, barrierFreeTitle } from '@layouts/components/barrierFree';
 import bf from './barrierFree.module.css';
@@ -40,8 +40,6 @@ const VARS = {
   '--search-field-font': 'var(--kiosk-font, sans-serif)',
   '--search-query': '#232323',
   '--search-icon-bleed': '0px',
-  '--search-line': '1',
-  '--search-line-gap': '40px',
 } as CSSProperties;
 
 /** 검색 (Figma 7574:71201) — see ListSearch. */
@@ -66,7 +64,7 @@ export function InsadongSearch({ controller }: { controller: KioskController }):
     >
       {lowReach && <ModeBar title={barrierFreeTitle(lang)} />}
       {iconUrl('bg') && (
-        <img className={listStyles.bg} src={iconUrl('bg')} alt="" draggable={false} />
+        <img className={pageStyles.bg} src={iconUrl('bg')} alt="" draggable={false} />
       )}
 
       <InsadongHeader title="검색" onHome={goHome} />

@@ -10,7 +10,7 @@
   width: 485px;
   height: 61px;
   margin: 0;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--course-font, var(--kiosk-font, sans-serif));
   font-size: 45px;
   font-weight: 700;
   line-height: 1.3;
@@ -46,7 +46,7 @@
   align-items: center;
   border-radius: 75px;
   background: var(--kiosk-primary);
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--course-font, var(--kiosk-font, sans-serif));
   color: #ffffff;
 }
 
@@ -117,7 +117,7 @@
   justify-content: center;
   border-radius: 45px;
   background: #ffffff;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--course-font, var(--kiosk-font, sans-serif));
   font-size: 45px;
   font-weight: 700;
   line-height: 1;
@@ -130,16 +130,23 @@
 .panel {
   position: absolute;
   left: 170px;
-  top: calc(1130px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+  --panel-top: calc(1130px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+  top: var(--panel-top);
   width: 1820px;
   /* As tall as the route, down to the foot of the page at most; a longer one scrolls inside.
-     Percent, so the ♿ shift cannot carry the end of the list off the screen. */
-  max-height: calc(100% - 1130px - var(--header-push, 0px) - var(--insa-header-shift, 0px));
+     Percent, so the ♿ shift cannot carry the end of the list off the screen. `--course-foot` is
+     what a page moved down as a whole has lost there. */
+  max-height: calc(100% - var(--panel-top) - var(--course-foot, 0px));
   display: flex;
   flex-direction: column;
   border-radius: 40px;
   background: #ffffff;
   overflow: hidden;
+}
+
+/* No chip row: the panel takes its place. */
+.panelNoChips {
+  --panel-top: calc(959px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
 }
 
 /* The route runs past the foot: the panel meets the screen edge, so no corners there. */
@@ -169,7 +176,7 @@
   border-radius: 40px 40px 0 0;
   background: none;
   cursor: pointer;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--course-font, var(--kiosk-font, sans-serif));
   font-size: 45px;
   font-weight: 700;
   line-height: 1;
@@ -238,7 +245,7 @@
      card into its own layer under the artboard scale and soften every
      glyph on it. Same look, no rasterisation. */
   box-shadow: 5px 10px 10px rgba(0, 0, 0, 0.1);
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--course-font, var(--kiosk-font, sans-serif));
   font-size: 50px;
   font-weight: 700;
   line-height: 1;
@@ -291,7 +298,7 @@
   border-radius: 50%;
   background: var(--kiosk-primary);
   color: #ffffff;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--course-font, var(--kiosk-font, sans-serif));
   font-size: 65px;
   font-weight: 700;
   line-height: 1;
@@ -316,7 +323,7 @@
   border-radius: 30px;
   background: #ffffff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--course-font, var(--kiosk-font, sans-serif));
   font-size: 25px;
   font-weight: 500;
   line-height: 1.2;
@@ -345,7 +352,7 @@
      glyph on it. Same look, no rasterisation. */
   box-shadow: 5px 10px 10px rgba(0, 0, 0, 0.1);
   cursor: pointer;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--course-font, var(--kiosk-font, sans-serif));
   text-align: left;
 }
 
@@ -516,4 +523,36 @@
   font-size: calc(68px * var(--fit, 1));
   white-space: normal;
   line-height: 1.1;
+}
+
+.lineIcon {
+  background: var(--kiosk-primary);
+  mask: center / contain no-repeat;
+}
+
+/* 오산>코스 결과-02 (7812:110718) — ask again, under the home button. */
+.refreshBtn {
+  position: absolute;
+  left: 170px;
+  top: calc(593px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 45px;
+  background: #ffffff;
+  cursor: pointer;
+  z-index: 6;
+  -webkit-tap-highlight-color: transparent;
+}
+.refreshBtn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.refreshBtn svg {
+  width: 96px;
+  height: 96px;
 }

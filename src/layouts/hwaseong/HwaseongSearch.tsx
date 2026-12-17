@@ -10,6 +10,7 @@ import { shopDetailItem } from '@layouts/components/shops/spotDetail';
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
+import { HWASEONG_CARD_VARS } from './hwaseongLists';
 
 const PLACEHOLDER = {
   ko: '화성휴게소에 대해 검색해보세요!',
@@ -26,6 +27,7 @@ const PLACEHOLDER = {
 const KEYBOARD_TOP = 900;
 
 const VARS = {
+  ...HWASEONG_CARD_VARS,
   '--search-empty': '200px 0 auto',
   // HwaseongKiosk moves the whole page down in ♿; ▲▼ stay put.
   '--search-scroll-shift': 'calc(-1 * var(--hwaseong-mode-push, 0px))',

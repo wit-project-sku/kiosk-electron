@@ -2,10 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KioskScreenId, SupportedLanguage } from '@shared/types/kiosk';
 import { SearchIcon } from '@layouts/components/SearchIcon';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { trackEvent } from '@renderer/lib/analytics';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { useSearchStore } from '@renderer/store/searchStore';
 import { useWeatherVideo } from '@renderer/hooks/useWeatherVideo';
 import { commonIconUrl } from '@renderer/assets/icons/common';
 import { iconUrl } from '@renderer/assets/icons/insadong';
@@ -18,11 +16,9 @@ import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
-import { HangulComposer } from '@layouts/components/keyboard/hangul';
-import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import { langCode } from '@layouts/components/langCode';
-import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongHomeRenewal.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
@@ -286,10 +282,6 @@ export function InsadongHomeRenewal({ controller }: InsadongHomeRenewalProps): J
     return out;
   }, [hasDonation]);
 
-  const setSearchQuery = useSearchStore((s) => s.setQuery);
-  const composer = useRef(new HangulComposer());
-  const [query, setQuery] = useState('');
-  const [focused, setFocused] = useState(false);
   const [now, setNow] = useState(() => new Date());
   // Bottom promo banner rotates every 30 minutes, synced across all screens.
   const banner = useRotatingBanner();
@@ -300,25 +292,7 @@ export function InsadongHomeRenewal({ controller }: InsadongHomeRenewalProps): J
     return () => clearInterval(id);
   }, []);
 
-  const submitSearch = (): void => {
-    const q = composer.current.value.trim();
-    setFocused(false);
-    if (q) {
-      trackEvent({ name: 'button_clicked', payload: { screen: 'search_submit', query: q, kioskId } });
-      setSearchQuery(q);
-      navigate('search', '검색');
-    }
-  };
-
-  const applyKey = (action: KeyAction): void => {
-    const c = composer.current;
-    if (action.type !== 'enter') {
-      typeKey(c, action);
-      setQuery(c.value);
-      return;
-    }
-    submitSearch();
-  };
+  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useHomeSearch(controller);
 
 /**
  * Quick-card titles drop a trailing parenthetical.
@@ -350,7 +324,6 @@ const stripParenthetical = (label: string): string =>
     if (!key) return fallback;
     return tExact(key, lang) || tExact(key.replace(/_Subtext$/, '_SubText'), lang) || fallback;
   };
-
 
   /* One shrink factor per group, never per box — see fitText's "One factor per
      group". The grid's twelve captions are one group; the three quick cards are
@@ -392,16 +365,16 @@ const stripParenthetical = (label: string): string =>
           <button type="button" className={styles.homeBtn} aria-label="홈">
             {iconUrl('home-btn') && <img src={iconUrl('home-btn')} alt="" draggable={false} />}
           </button>
-          <button type="button" className={styles.searchInput} onClick={() => setFocused(true)}>
+          <button type="button" className={styles.searchInput} onClick={openKeyboard}>
             <span className={styles.inputTextWrap}>
               {query ? (
                 <span className={styles.inputText}>{query}</span>
               ) : (
                 <span className={styles.inputPlaceholder}>{placeholder}</span>
               )}
-              {focused && <span className={styles.caret} />}
+              {typing && <span className={styles.caret} />}
             </span>
-            <SearchIcon className={styles.searchIcon} {...searchIconProps(query, applyKey, () => setFocused(true))} />
+            <SearchIcon className={styles.searchIcon} {...searchIconProps(query, applyKey, openKeyboard)} />
           </button>
           <button type="button" className={styles.krBtn} onClick={() => navigate('language', '언어선택')}>
             {langCode(lang)}
@@ -554,9 +527,9 @@ const stripParenthetical = (label: string): string =>
           renewal's runs 778..960 — so the keyboard covered its bottom 59px.
           ♿ carries the bar down with the rest of the upper block. */}
       <FloatingKeyboard
-        open={focused}
+        open={typing}
         onKey={applyKey}
-        onClose={() => setFocused(false)}
+        onClose={closeKeyboard}
         lang={lang}
         top={SEARCH_ROW_TOP + SEARCH_ROW_HEIGHT + (lowReach ? LOW_REACH_SHIFT : 0)}
       />
