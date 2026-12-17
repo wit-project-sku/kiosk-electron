@@ -40,7 +40,7 @@ export const JEJU_SUBTITLE_TABS: Partial<Record<KioskLayoutId, string>> = {
  * not a fallback: the CMS still carries the pre-refresh file names, which match
  * none of the clips now on the kiosks. See {@link INSA_PARSE}.
  */
-export const INSA_SUBTITLE_TAB = 'VideoSubtitle_Insa_v2';
+export const INSA_SUBTITLE_TAB = 'VideoSubtitle_Insa';
 export const INSA_SUBTITLE_LAYOUTS: ReadonlySet<KioskLayoutId> = new Set<KioskLayoutId>(['INSADONG', 'NAM_INSADONG']);
 
 /**

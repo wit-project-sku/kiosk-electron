@@ -37,9 +37,9 @@ function mergeInto(target: LocalizationByLang, extra: LocalizationByLang): void 
  * NOT a single GOOGLE_SHEETS_ID env — so a W005 machine can never read W004's
  * data. Mirrors the build-time sheet IDs in scripts/sync-sheet.mjs; keep in sync.
  */
-const INSADONG_SHEET_ID = '1AVZoyepjrlWIUtwXamGRYU6TWkKKKgVb7fzwEtbRDaw';
-const OSAEK_SHEET_ID = '1_CkWFXfB7ud0sJw-cnIWGvFlTzF12UxDuNylp5HkOiw';
-const HWASEONG_SHEET_ID = '14aWRWrJXPC_J-W4GpZqa_g-3fDjjUsy6BpAhDg8OvVU';
+const INSADONG_SHEET_ID = '1QdAcj8RIcOI9WF9nBjcBd_xAnOQHAYK9pXmwZZ0RN1U';
+const OSAEK_SHEET_ID = '1w5JBggWkaZv5sqkZ6HE0fVRueIx_hSY36IogiIQd51M';
+const HWASEONG_SHEET_ID = '1btS3I0ACO63D2HXXr50FTaRrpnpoVGpP7zNM8HdtaEY';
 const JEJU_SHEET_ID = '1A90MnKneWksKeL2zEcCUn75JKbnMFj7-OBmQsTkI72I';
 const HYEHWA_SHEET_ID = '1Jqq1MvzNCdKvEuWV3D6HyxeDxAjxmFl0wl4d9UN1NRk';
 
