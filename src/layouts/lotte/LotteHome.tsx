@@ -213,6 +213,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   /* The 건물 단추 share one --fit: four labels at four sizes would read as broken. */
   const buildingsRef = useRef<HTMLDivElement>(null);
   const buildingGridRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
   const squareRowRef = useRef<HTMLDivElement>(null);
   useFitText(cardsRef, styles.cardText, wide, 0.75, lang);
   /* lowReach is in the key: ♿ swaps the 4-tile grid for the 7-icon row, a different column. */
@@ -221,6 +222,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
      wider than its button reads as overflow and the group shrinks. */
   useFitText(buildingsRef, styles.buildingLabel, wide, 0.7, `${lang}|${lowReach}`);
   useFitText(buildingGridRef, styles.tileText, wide, 0.7, `${lang}|${lowReach}`);
+  useFitText(sceneRef, styles.sceneLabel, wide, 0.6, `${lang}|${lowReach}`);
   useFitText(squareRowRef, styles.tileText, wide, 0.7, `${lang}|${lowReach}`);
 
   const kioskId = controller.kioskId;
@@ -468,6 +470,54 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
       {site.trailerFoot ? (
         <div className={low(styles.trailerSlot, styles.trailerSlotLow)} aria-hidden="true">
           영화 예고편 자리
+        </div>
+      ) : site.buildingScene && !lowReach ? (
+        /* 홈-W011 (10128:27168): the 잠실 night scene across the panel's foot, one tap zone per
+           building; the names are live text so they follow the language. */
+        <div className={styles.scene} ref={sceneRef}>
+          {lotteIconUrl(site.buildingScene.art) && (
+            <img src={lotteIconUrl(site.buildingScene.art)} alt="" className={styles.sceneArt} draggable={false} />
+          )}
+          {lotteIconUrl(site.buildingScene.buildings.art) && (
+            <img
+              src={lotteIconUrl(site.buildingScene.buildings.art)}
+              alt=""
+              className={styles.sceneBuildings}
+              style={{
+                left: site.buildingScene.buildings.x,
+                top: site.buildingScene.buildings.y,
+                width: site.buildingScene.buildings.w,
+                height: site.buildingScene.buildings.h,
+              }}
+              draggable={false}
+            />
+          )}
+          {site.buildingScene.spots.map((s) => {
+            const i = site.buildings.indexOf(s.building);
+            const label = buildingLabel(s.building, i);
+            return (
+              <button
+                key={s.building}
+                type="button"
+                className={styles.sceneSpot}
+                style={{ left: s.x, top: s.y, width: s.w, height: s.h }}
+                aria-label={label}
+                onClick={() => {
+                  openBuilding(guideIndexFor(controller.kioskId, s.building));
+                  go('building', `건물 안내-${s.building}`);
+                }}
+              />
+            );
+          })}
+          {site.buildingScene.spots.map((s) => (
+            <span
+              key={s.building}
+              className={`${styles.sceneLabel} ${wide ? styles.sceneLabelFit : ''}`}
+              style={{ left: s.labelX - (s.w - 24) / 2, width: s.w - 24 }}
+            >
+              {buildingLabel(s.building, site.buildings.indexOf(s.building))}
+            </span>
+          ))}
         </div>
       ) : buildingTiles ? (
         <div className={low(styles.buildingGrid, styles.buildingGridLow)} ref={buildingGridRef}>

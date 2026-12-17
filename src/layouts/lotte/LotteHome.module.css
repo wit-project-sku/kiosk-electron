@@ -1531,12 +1531,49 @@
 
 /* The frame has these five 23 lower (cards 1430); moved up together on 2026-12-16 so the cards
    start at 1407, as on every other site. */
-.tileHome .searchRow { left: 88px; top: 1146px; }
-.tileHome .cards { left: 116px; top: 1407px; }
-.tileHome .panel { left: 143px; top: 1790px; height: 1437px; }
+/* 홈-W011 (10128:27168, 2026-12-16) moves everything from the search row down by 23. */
+.tileHome .searchRow { left: 88px; top: 1169px; }
+.tileHome .cards { left: 116px; top: 1430px; }
+.tileHome .panel { left: 143px; top: 1813px; height: 1437px; }
 /* The panel's column: tiles 1852 (412) · 80 · cards 2344 (310) · 80 · buildings 2734 (420). */
-.tileHome .grid { left: 206.5px; top: 1852px; }
-.tileHome .cardsMid { left: 206.5px; top: 2344px; }
+.tileHome .grid { left: 210px; top: 1875px; }
+.tileHome .cardsMid { left: 210px; top: 2371px; }
+
+/* 잠실 롯데 단지_일러스트 (10128:27220): 1889 × 489 at the panel's foot (143 · 2761), its bottom
+   corners the panel's 50. The picture is the scene's export, which starts 18.83 below the frame's
+   top over the night sky (#1D2748). Names: 41.25 Medium white, centred, top 424. */
+.scene {
+  position: absolute;
+  left: 143px;
+  top: 2761px;
+  width: 1889px;
+  height: 489px;
+  overflow: hidden;
+  border-radius: 0 0 50px 50px;
+  background: #1D2748;
+}
+.sceneArt { position: absolute; left: 0; top: 18.83px; width: 1889px; height: 471px; pointer-events: none; }
+.sceneSpot {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sceneBuildings { position: absolute; pointer-events: none; }
+.sceneLabel {
+  position: absolute;
+  top: 424px;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 41.25px;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+  pointer-events: none;
+}
+.sceneLabelFit { font-size: calc(41.25px * var(--fit, 1)); }
 
 .tileHome .tilePlateShare { border-radius: 85.8px; }
 .tileHome .tilePlateShare img { width: 260px; height: 259px; }
