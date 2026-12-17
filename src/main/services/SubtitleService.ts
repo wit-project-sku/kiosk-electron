@@ -51,7 +51,7 @@ type SubtitleSource = 'api' | 'sheet';
  * ── 인사동: the sheet is the source ─────────────────────────────────────────
  * The reverse order. The CMS still names the pre-refresh footage
  * (`M=hanbok01=7.2-02=…`), none of which is on the kiosks now, so its rows would
- * resolve no clip at all. VideoSubtitle_Insa_v2 is the ONLY source for now: its
+ * resolve no clip at all. VideoSubtitle_Insa is the ONLY source for now: its
  * `파일명 (개발)` names (already `…=FIN`) are what the files on disk are called
  * (see INSA_PARSE). If the sheet cannot be read the last sheet data is kept —
  * the API is never consulted, so a network blip cannot swap working rows for
