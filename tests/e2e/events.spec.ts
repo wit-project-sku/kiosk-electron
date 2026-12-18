@@ -1,5 +1,5 @@
 // 이벤트: the site's list by category, the 상세 in its place, and the MBTI 추천.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { requestKey, startFakeApi, type FakeApi } from './support/fake-api';
 import { launchKiosk, type LaunchedKiosk, type Site } from './support/launch';
 
@@ -169,3 +169,37 @@ for (const site of ['W004', 'W005'] as const) {
     }
   });
 }
+
+test('W001 ♿ 이벤트 keeps the list and the 상세 between its tabs and its QR row', async () => {
+  const kiosk = await launchKiosk({ site: 'W001', apiBase: api.url });
+  const { main } = kiosk;
+  const { button, openEvents, card } = parts(kiosk);
+  // TAX-FREE and 위드마켓 wait behind it in shells of their own.
+  const shell = main
+    .locator('[class*="_lowRoot_"]')
+    .filter({ has: main.locator('[class*="_qrFooter_"]') });
+  const edges = (target: Locator) =>
+    target
+      .evaluate((el) => el.getBoundingClientRect())
+      .then(({ top, bottom }) => ({ top, bottom }));
+  try {
+    await openEvents();
+    await expect(card('행사 9')).toHaveCount(1);
+    await button(/베리어프리|저상 화면/).click();
+    await expect(shell.getByText('지금은 베리어프리 모드입니다.')).toBeVisible();
+    const list = await edges(shell.locator('[class*="_list_"]'));
+    const footer = await edges(shell.locator('[class*="_qrFooter_"]'));
+    const page = await edges(shell);
+    expect(footer.top).toBeGreaterThanOrEqual(list.bottom);
+    expect(footer.bottom).toBeLessThanOrEqual(page.bottom);
+
+    await card('행사 1').click();
+    await expect(shell.getByText('2026-12-01 ~ 2026-12-31')).toBeVisible();
+    const detail = await edges(shell.locator('[class*="_detailSlot_"] [class*="_card_"]'));
+    const categories = await edges(shell.locator('[class*="_categoryRow_"]'));
+    expect(detail.top).toBeGreaterThanOrEqual(categories.bottom);
+    expect(detail.bottom).toBeLessThanOrEqual(footer.top);
+  } finally {
+    await kiosk.close();
+  }
+});

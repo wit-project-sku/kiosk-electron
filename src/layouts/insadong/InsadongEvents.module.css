@@ -95,7 +95,8 @@
   left: 224px;
   top: calc(1088px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
   width: 1936px;
-  height: 1782px;
+  /* ♿ a description on two lines pushes it down: it gives up that much, not the QR row. */
+  height: min(1782px, calc(2501px - var(--header-push, 0px) - var(--insa-header-shift, 0px)));
   box-sizing: border-box;
   padding-right: 190px;
   overflow-x: hidden;
@@ -210,7 +211,9 @@
 .qrFooter {
   position: absolute;
   left: 172px;
-  top: calc(2993px + var(--header-push, 0px) + min(var(--insa-header-shift, 0px), 180px));
+  /* ♿ it drops with the list, as far as the artboard's foot allows: the whole 719 would cut the
+     QR off. .list stops above 3603. */
+  top: min(3603px, calc(2993px + var(--header-push, 0px) + var(--insa-header-shift, 0px)));
   width: 1820px;
   height: 219px;
 }
@@ -584,9 +587,14 @@
   text-align: center;
 }
 
+/* ♿ the 상세 drops under the tabs, ending above the QR row (3603). Where a two-line description
+   has pushed the tabs down, it drops a little more and gives up some of the card's empty foot. */
 .detailSlot {
+  --detail-drop: min(var(--insa-header-shift, 0px), calc(675px + var(--header-push, 0px)));
+  --event-card-height: min(1825px, calc(2500px - var(--detail-drop)));
   position: absolute;
   inset: 0;
+  transform: translateY(var(--detail-drop));
   pointer-events: none;
 }
 
