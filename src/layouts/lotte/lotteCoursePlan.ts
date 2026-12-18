@@ -13,7 +13,7 @@
 import type { Shop } from '@shared/types/shop';
 import type { KioskId } from '@shared/types/kiosk';
 import type { CinemaMovie, CinemaSession } from './lotteSample';
-import type { LotteCoursePlan } from '@shared/types/lotte';
+import type { LotteCourseInterest, LotteCoursePlan } from '@shared/types/lotte';
 import {
   LOTTE_EAT,
   LOTTE_FACILITY,
@@ -543,4 +543,28 @@ export function courseFromServer(plan: LotteCoursePlan, shops: readonly Shop[], 
     emptyAfter: false,
     skipped: plan.unmetInterests.filter((i): i is Interest => (INTERESTS as readonly string[]).includes(i)),
   };
+}
+
+/** The custom screen's 즐길 거리 tiles: every interest but 영화 (that is the 영화 볼래요 question). */
+const TILE_INTERESTS: readonly Interest[] = INTERESTS.filter((i) => i !== MOVIE_INTEREST);
+
+/**
+ * The 즐길 거리 tiles as the server lists them — a name this build does not know is left out (it
+ * has no label or plan), and one the server leaves out stays on at the end. No answer: all on.
+ */
+export function courseTiles(
+  server: readonly LotteCourseInterest[] | null,
+): Array<{ interest: Interest; off: boolean }> {
+  if (!server) return TILE_INTERESTS.map((interest) => ({ interest, off: false }));
+  const known = (x: string): x is Interest => (TILE_INTERESTS as readonly string[]).includes(x);
+  const out: Array<{ interest: Interest; off: boolean }> = [];
+  for (const row of server) {
+    if (known(row.interest) && !out.some((t) => t.interest === row.interest)) {
+      out.push({ interest: row.interest, off: !row.enabled });
+    }
+  }
+  for (const interest of TILE_INTERESTS) {
+    if (!out.some((t) => t.interest === interest)) out.push({ interest, off: false });
+  }
+  return out;
 }

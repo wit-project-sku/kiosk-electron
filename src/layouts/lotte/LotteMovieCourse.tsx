@@ -5,12 +5,13 @@
  * session, before / after / both, and party size, then get places on nearby floors that are open
  * at that time (lotteCoursePlan.ts). There is deliberately no "browse without a movie" path.
  */
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isOk } from '@shared/types/result';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useShopStore } from '@renderer/store/shopStore';
 import { useDetailStore } from '@renderer/store/detailStore';
 import type { Shop } from '@shared/types/shop';
+import type { LotteCourseInterest } from '@shared/types/lotte';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteQr } from './LotteQr';
 import { LOTTE_LINKS } from './lotteLinks';
@@ -25,6 +26,7 @@ import {
   hasInterest,
   planCourse,
   planStay,
+  courseTiles,
   courseFromServer,
   toHm,
   type CourseStop,
@@ -758,9 +760,6 @@ function RecommendedQuestions({
   );
 }
 
-/** 즐길 거리 on the 커스텀 page: the course's own list less 영화, which is its own question now. */
-const CUSTOM_INTERESTS = INTERESTS.filter((i) => i !== MOVIE_INTEREST);
-
 /**
  * ② 커스텀 조건 — Figma 10273:176171 (영화도 볼래요) and 10273:176288 (영화는 안 봐요).
  * 방문 인원 · 영화도 보실 건가요? · then 둘러볼 때 (with a film) or 머무를 시간 (without) in the same
@@ -796,7 +795,6 @@ function CustomQuestions({
   /** 영화는 안 봐요 → 코스 추천받기. */
   onAsk: () => void;
 }): JSX.Element {
-  const shops = useShopStore((st) => st.shops);
   const { party, movie, when, stay, picks } = value;
   const set =
     <K extends keyof CustomAnswers>(key: K) =>
@@ -807,7 +805,21 @@ function CustomQuestions({
   const setWhen = set('when');
   const setStay = set('stay');
   const setPicks = set('picks');
-  const none = useMemo(() => new Set(CUSTOM_INTERESTS.filter((i) => !hasInterest(shops, i))), [shops]);
+  /* 즐길 거리 tiles from GET /api/lotte/courses/interests, asked once each time this screen opens
+     (a pick does not change the others). In the server's order; enabled=false (no shop, or all
+     closed now) is dimmed and cannot be picked. Until it answers, or when it fails, every tile is on. */
+  const [server, setServer] = useState<readonly LotteCourseInterest[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void window.api.lotte.getCourseInterests().then((res) => {
+      if (live && isOk(res)) setServer(res.value);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const tiles = useMemo(() => courseTiles(server), [server]);
+  const none = useMemo(() => new Set(tiles.filter((t) => t.off).map((t) => t.interest)), [tiles]);
   const active = picks.filter((i) => !none.has(i));
   const toggle = (i: Interest): void => {
     if (none.has(i)) return;
@@ -893,9 +905,8 @@ function CustomQuestions({
             </span>,
           )}
           <div className={s.customTiles}>
-            {CUSTOM_INTERESTS.map((i) => {
+            {tiles.map(({ interest: i, off }) => {
               const order = active.indexOf(i);
-              const off = none.has(i);
               return (
                 <button
                   key={i}

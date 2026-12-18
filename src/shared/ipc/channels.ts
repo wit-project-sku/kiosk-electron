@@ -172,6 +172,7 @@ export const IpcChannels = {
   LotteEventsGet: 'lotte:events', // GET /api/lotte/events
   LotteEventDetailGet: 'lotte:event-detail', // GET /api/lotte/events/{id}
   LotteCourseRecommend: 'lotte:course-recommend', // POST /api/lotte/courses/recommend
+  LotteCourseInterestsGet: 'lotte:course-interests', // GET /api/lotte/courses/interests
 
   // 기부 (in-app donation screens) — admin-be donation API through main (DonationService)
   DonationsGet: 'donations:get', // GET, path held to DonationService's allow list

@@ -468,3 +468,37 @@ describe('뭐하지 코스 (POST /api/lotte/courses/recommend)', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('뭐하지 즐길 거리 (GET /api/lotte/courses/interests)', () => {
+  it('asks for this kiosk and keeps the tiles in order; only an explicit false turns one off', async () => {
+    const fetch = vi.fn().mockResolvedValue(
+      ok({
+        kioskId: 13,
+        at: '09:00',
+        interests: [
+          { interest: '맛집', status: 'OK', enabled: true },
+          { interest: '장보기', status: 'CLOSED', enabled: false },
+          { interest: '뷰티', status: 'OK' },
+          { status: 'OK', enabled: true },
+        ],
+      }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    expect(await new LotteService(kiosk(13)).getCourseInterests()).toEqual([
+      { interest: '맛집', enabled: true },
+      { interest: '장보기', enabled: false },
+      { interest: '뷰티', enabled: true },
+    ]);
+    expect(String(fetch.mock.calls[0]![0])).toMatch(/\/api\/lotte\/courses\/interests\?kioskId=13$/);
+  });
+
+  it('gives null when unreachable, empty, or from another venue (every tile stays on)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    expect(await new LotteService(kiosk(12)).getCourseInterests()).toBeNull();
+    const fetch = vi.fn().mockResolvedValue(ok({ interests: [] }));
+    vi.stubGlobal('fetch', fetch);
+    expect(await new LotteService(kiosk(12)).getCourseInterests()).toBeNull();
+    expect(await new LotteService(kiosk(4)).getCourseInterests()).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});

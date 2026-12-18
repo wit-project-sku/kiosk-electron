@@ -127,6 +127,9 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await main.getByRole('button', { name: /나만의 코스/ }).click();
     await expect(main.getByRole('button', { name: '영화도 볼래요', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(main.getByText('0 / 3 · 최대 3개', { exact: true })).toBeVisible();
+    // The tiles ask GET /api/lotte/courses/interests once; replay has no answer, so all stay on.
+    await expect.poll(() => api.requests.filter((r) => r.key === 'GET /api/lotte/courses/interests?kioskId=12').length).toBe(1);
+    await expect(main.locator('button[disabled]', { hasText: /^(맛집|카페·디저트|뷰티)$/ })).toHaveCount(0);
     const tile = main
       .getByRole('button', { name: /^(맛집|카페·디저트|장보기|여성패션|남성패션|패션잡화|뷰티|스포츠|키즈|리빙|문화)$/ })
       .and(main.locator(':not([disabled])'))

@@ -3,6 +3,7 @@ import type { Shop } from '../../../src/shared/types/shop';
 import {
   ENTER_BEFORE_MIN,
   courseFromServer,
+  courseTiles,
   hasInterest,
   interestOf,
   planCourse,
@@ -216,5 +217,28 @@ describe('courseFromServer', () => {
     expect(course.stops[2]!.shop).toBeUndefined();
     expect(course.skipped).toEqual(['키즈']);
     expect(course.emptyBefore).toBe(false);
+  });
+});
+
+describe('courseTiles', () => {
+  it('keeps every tile but 영화 on while there is no answer', () => {
+    const tiles = courseTiles(null);
+    expect(tiles).toHaveLength(11);
+    expect(tiles.some((t) => t.interest === '영화' || t.off)).toBe(false);
+  });
+
+  it("follows the server's order and flags, skips names it does not know, keeps the rest on at the end", () => {
+    const tiles = courseTiles([
+      { interest: '뷰티', enabled: false },
+      { interest: '맛집', enabled: true },
+      { interest: '새 분류', enabled: true },
+      { interest: '영화', enabled: true },
+    ]);
+    expect(tiles.slice(0, 2)).toEqual([
+      { interest: '뷰티', off: true },
+      { interest: '맛집', off: false },
+    ]);
+    expect(tiles).toHaveLength(11);
+    expect(tiles.filter((t) => t.off).map((t) => t.interest)).toEqual(['뷰티']);
   });
 });

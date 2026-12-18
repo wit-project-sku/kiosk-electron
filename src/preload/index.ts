@@ -273,6 +273,7 @@ const api: KioskBridge = {
     getEvents: (category) => invoke(IpcChannels.LotteEventsGet, { category }),
     getEventDetail: (eventId) => invoke(IpcChannels.LotteEventDetailGet, { eventId }),
     recommendCourse: (request) => invoke(IpcChannels.LotteCourseRecommend, request),
+    getCourseInterests: () => invoke(IpcChannels.LotteCourseInterestsGet),
   },
   donations: {
     get: (request) => invoke(IpcChannels.DonationsGet, request),

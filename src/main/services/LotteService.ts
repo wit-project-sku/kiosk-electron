@@ -3,6 +3,7 @@ import { createLogger } from '@main/core/logger';
 import { witteriaApiBase } from '@main/core/apiBase';
 import type {
   LotteBuildingHotspots,
+  LotteCourseInterest,
   LotteCoursePlan,
   LotteCourseRequest,
   LotteCourseStop,
@@ -554,6 +555,27 @@ export class LotteService {
       ...(request.mode === 'CUSTOM' ? { interests: (request.interests ?? []).slice(0, 3) } : {}),
     };
     return normalizeCoursePlan(await this.send('/api/lotte/courses/recommend', body));
+  }
+
+  /**
+   * 뭐하지 즐길 거리 — which tiles have a shop open now near this kiosk, in the server's order. Asked
+   * each time the custom screen opens (no cache: it follows the hour). null on a non-롯데 kiosk or
+   * any failure, and the screen then keeps every tile on.
+   */
+  async getCourseInterests(): Promise<LotteCourseInterest[] | null> {
+    const n = this.lotteNum();
+    if (n === null) return null;
+    const data = rec(await this.get(`/api/lotte/courses/interests?kioskId=${n}`));
+    if (!data || !Array.isArray(data['interests'])) return null;
+    const rows = data['interests']
+      .map((raw): LotteCourseInterest | null => {
+        const r = rec(raw);
+        const interest = r ? str(r['interest']).trim() : '';
+        // Only an explicit false turns a tile off: a missing flag keeps it on.
+        return interest ? { interest, enabled: r!['enabled'] !== false } : null;
+      })
+      .filter((x): x is LotteCourseInterest => x !== null);
+    return rows.length > 0 ? rows : null;
   }
 
   /** GET the envelope's `data`, or undefined on any failure (logged). */

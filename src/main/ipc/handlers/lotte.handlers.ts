@@ -12,4 +12,5 @@ export function registerLotteHandlers(container: AppContainer): void {
   handle(IpcChannels.LotteEventsGet, ({ category }) => container.lotte.getEvents(category));
   handle(IpcChannels.LotteEventDetailGet, ({ eventId }) => container.lotte.getEventDetail(eventId));
   handle(IpcChannels.LotteCourseRecommend, (request) => container.lotte.recommendCourse(request));
+  handle(IpcChannels.LotteCourseInterestsGet, () => container.lotte.getCourseInterests());
 }

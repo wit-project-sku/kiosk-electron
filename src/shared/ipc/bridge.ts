@@ -100,6 +100,7 @@ import type {
   LotteShowtimes,
   LotteCourseRequest,
   LotteCoursePlan,
+  LotteCourseInterest,
   LotteStory,
 } from '../types/lotte';
 
@@ -407,6 +408,8 @@ export interface KioskBridge {
     getEventDetail(eventId: number): Promise<Result<LotteEventDetail | null>>;
     /** 뭐하지 코스 (추천 · 나만의 코스, no film); null when unreachable. */
     recommendCourse(request: LotteCourseRequest): Promise<Result<LotteCoursePlan | null>>;
+    /** 뭐하지 즐길 거리 tiles open now, in order; null when unreachable. */
+    getCourseInterests(): Promise<Result<LotteCourseInterest[] | null>>;
   };
   /** 기부 — the admin-be donation API, called from main (the screens never fetch). */
   donations: {

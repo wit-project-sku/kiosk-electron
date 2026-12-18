@@ -74,6 +74,16 @@ export interface LotteCoursePlan {
   stops: LotteCourseStop[];
 }
 
+/**
+ * One 즐길 거리 tile's state — `GET /api/lotte/courses/interests` (stage Swagger 2026-12-18): whether
+ * this kiosk has a shop for it open now. `interest` is the 롯데 sheet's name, sent back as is.
+ */
+export interface LotteCourseInterest {
+  interest: string;
+  /** false: no shop, or every one closed now — the tile is dimmed and cannot be picked. */
+  enabled: boolean;
+}
+
 export interface LotteShowtimes {
   cinemaName: string;
   /** Business date, KST. */
