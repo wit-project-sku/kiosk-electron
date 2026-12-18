@@ -11,7 +11,11 @@ import type { CourseWhen, Interest } from './lotteCoursePlan';
  * screen's own state is gone once LotteDetail replaces it). LotteKiosk drops it on any other screen.
  */
 export interface CourseKeep {
-  choice: { title: string; start: string };
+  /** The film course's session (none on a 추천 코스). screen: set when it came from ③ 영화 상영
+   *  시간, which lists every hall. */
+  choice?: { title: string; start: string; screen?: string };
+  /** 롯데 추천 코스: the 머무를 시간 (STAY_OPTIONS index) — set only on that course. */
+  stay?: number;
   when: CourseWhen;
   party: number;
   picks: Interest[];

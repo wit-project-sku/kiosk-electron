@@ -5,6 +5,7 @@ import {
   hasInterest,
   interestOf,
   planCourse,
+  planStay,
   shopHours,
   toMin,
 } from '../../../src/layouts/lotte/lotteCoursePlan';
@@ -162,5 +163,30 @@ describe('즐길 거리 (interests)', () => {
     expect(movieOnly.stops).toEqual(plain.stops);
     expect(plain.stops.every((s) => s.interest === undefined)).toBe(true);
     expect(movieOnly.skipped).toEqual([]);
+  });
+});
+
+describe('planStay', () => {
+  const places = (c: ReturnType<typeof planStay>) => c.stops.filter((x) => x.kind === 'place');
+
+  it('starts at the kiosk and keeps every place inside the 머무를 시간', () => {
+    const c = planStay({ shops: SHOPS, kioskId: 'W012', stay: 1, party: 2, now: at('15:00') });
+    expect(c.stops[0]?.kind).toBe('here');
+    expect(c.stops.some((x) => x.kind === 'movie' || x.kind === 'enter')).toBe(false);
+    const last = places(c).at(-1)!;
+    expect(last.at + (last.stay ?? 0)).toBeLessThanOrEqual(toMin('15:00') + 120);
+  });
+
+  it('opens with a coffee off mealtimes and with a meal at lunch', () => {
+    const afternoon = planStay({ shops: SHOPS, kioskId: 'W012', stay: 3, party: 2, now: at('15:00') });
+    expect(places(afternoon)[0]?.name).toBe('예시 카페');
+    const lunch = planStay({ shops: SHOPS, kioskId: 'W012', stay: 3, party: 2, now: at('12:00') });
+    expect(places(lunch)[0]?.name).toBe('예시 식당');
+  });
+
+  it('puts the picks first, in their order, and caps the places per 머무를 시간', () => {
+    const c = planStay({ shops: SHOPS, kioskId: 'W012', stay: 0, party: 1, now: at('15:00'), interests: ['맛집', '카페·디저트'] });
+    expect(places(c).map((x) => x.interest)).toEqual(['맛집']);
+    expect(places(c).length).toBeLessThanOrEqual(2);
   });
 });

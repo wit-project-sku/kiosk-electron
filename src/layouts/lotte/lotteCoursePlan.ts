@@ -250,30 +250,12 @@ export interface Course {
 }
 
 
-export function planCourse(args: {
-  shops: readonly Shop[];
-  kioskId: KioskId;
-  movie: Pick<CinemaMovie, 'title' | 'runtimeMin'>;
-  session: CinemaSession;
-  when: CourseWhen;
-  party: number;
-  now: Date;
-  /**
-   * 즐길 거리 in the order picked (영화 ignored). Each goes in once, into the first half it fits;
-   * a half that none of them fit gets the default stops. Empty or omitted = the default course.
-   */
-  interests?: readonly Interest[];
-  /** Wording; Korean when omitted. */
-  words?: CourseWords;
-}): Course {
-  const { shops, kioskId, movie, session, when, party, now } = args;
-  const w = args.words ?? COURSE_KO;
-  const floors = siteFloors(kioskId);
-  const start = toMin(session.start);
-  const end = start + movie.runtimeMin;
-  const enterAt = start - ENTER_BEFORE_MIN;
-  const nowMin = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5;
-  const cinemaFloor = floors.cinema ?? floors.kiosk;
+/**
+ * The nearest-open-shop picker both planners share: `pick` finds the nearest open shop of a kind
+ * that fits [arrive, arrive + stay] and passes `leaveBy`; `place` writes it as a row; `used` keeps
+ * a shop from coming up twice.
+ */
+function placePicker(shops: readonly Shop[], kioskId: KioskId, party: number, w: CourseWords) {
   const used = new Set<Shop['id']>();
   const pool = (k: Kind): Shop[] =>
     shops.filter((s) => k.matches(s) && !isDutyFree(s) && !used.has(s.id)).sort(compareShops);
@@ -319,6 +301,35 @@ export function planCourse(args: {
       shop: p.shop,
     };
   };
+
+  return { used, pick, place };
+}
+
+export function planCourse(args: {
+  shops: readonly Shop[];
+  kioskId: KioskId;
+  movie: Pick<CinemaMovie, 'title' | 'runtimeMin'>;
+  session: CinemaSession;
+  when: CourseWhen;
+  party: number;
+  now: Date;
+  /**
+   * 즐길 거리 in the order picked (영화 ignored). Each goes in once, into the first half it fits;
+   * a half that none of them fit gets the default stops. Empty or omitted = the default course.
+   */
+  interests?: readonly Interest[];
+  /** Wording; Korean when omitted. */
+  words?: CourseWords;
+}): Course {
+  const { shops, kioskId, movie, session, when, party, now } = args;
+  const w = args.words ?? COURSE_KO;
+  const floors = siteFloors(kioskId);
+  const start = toMin(session.start);
+  const end = start + movie.runtimeMin;
+  const enterAt = start - ENTER_BEFORE_MIN;
+  const nowMin = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5;
+  const cinemaFloor = floors.cinema ?? floors.kiosk;
+  const { used, pick, place } = placePicker(shops, kioskId, party, w);
 
   const stops: CourseStop[] = [
     { kind: 'here', at: nowMin, floor: floors.kiosk, name: w.here, detail: `${w.kiosk} · ${floors.kiosk}` },
@@ -410,3 +421,79 @@ export function planCourse(args: {
 /** '1시간 20분' / '50분' */
 export const spanLabel = (min: number): string =>
   min >= 60 ? `${Math.floor(min / 60)}시간${min % 60 ? ` ${min % 60}분` : ''}` : `${min}분`;
+
+/** 머무를 시간 (STAY_OPTIONS order): minutes from 출발 to leaving the last place, and how many places. */
+const STAY_PLAN: readonly { budget: number; max: number }[] = [
+  { budget: 60, max: 2 },
+  { budget: 120, max: 3 },
+  { budget: 180, max: 3 },
+  { budget: 240, max: 4 },
+];
+/** No picks: at mealtimes (11~14 · 17~20) a meal first, otherwise a coffee first. */
+const MEAL_FIRST: readonly (keyof typeof KINDS)[] = ['meal', 'cafe', 'shop', 'shop'];
+const CAFE_FIRST: readonly (keyof typeof KINDS)[] = ['cafe', 'shop', 'meal', 'shop'];
+
+/**
+ * A course without a film — 롯데 추천 코스, and 나만의 코스 with 영화는 안 봐요. The rules of
+ * `POST /api/lotte/courses/recommend` (RECOMMENDED · CUSTOM): from now, the nearest open places
+ * that all fit in the 머무를 시간 (60 · 120 · 180 · 240 minutes, up to 2 · 3 · 3 · 4 places). The
+ * picks go in their order, once each, then round again while there is room (맛집 never twice); with
+ * no picks, or none that fit, the default order.
+ */
+export function planStay(args: {
+  shops: readonly Shop[];
+  kioskId: KioskId;
+  /** STAY_OPTIONS index: 0 1시간 이내 · 1 1 ~ 2시간 · 2 2 ~ 3시간 · 3 3시간 이상. */
+  stay: number;
+  party: number;
+  now: Date;
+  interests?: readonly Interest[];
+  words?: CourseWords;
+}): Course {
+  const { shops, kioskId, party, now } = args;
+  const w = args.words ?? COURSE_KO;
+  const plan = STAY_PLAN[args.stay] ?? STAY_PLAN[1]!;
+  const floors = siteFloors(kioskId);
+  const nowMin = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5;
+  const endBy = nowMin + plan.budget;
+  const { used, pick, place } = placePicker(shops, kioskId, party, w);
+  const stops: CourseStop[] = [
+    { kind: 'here', at: nowMin, floor: floors.kiosk, name: w.here, detail: `${w.kiosk} · ${floors.kiosk}` },
+  ];
+  let cur = { t: nowMin, at: floors.kiosk };
+  const places = (): number => stops.length - 1;
+  const add = (k: Kind, interest: CourseStop['interest']): boolean => {
+    const p = pick(k, cur.at, (_s, arrive, minutes) => arrive + minutes <= endBy, cur.t);
+    if (!p) return false;
+    used.add(p.shop.id);
+    stops.push({ ...place(p, k, false), ...(interest ? { interest } : {}) });
+    cur = { t: p.arrive + p.minutes, at: shopFloor(p.shop) };
+    return true;
+  };
+
+  const picks = [...new Set(args.interests ?? [])].filter((i) => i !== MOVIE_INTEREST);
+  const placed = new Set<Interest>();
+  for (let round = 0; round < 2 && places() < plan.max; round += 1) {
+    for (const i of picks) {
+      if (places() >= plan.max) break;
+      if (round > 0 && (i === '맛집' || !placed.has(i))) continue;
+      if (add(interestKind(i), i)) placed.add(i);
+    }
+  }
+  if (placed.size === 0) {
+    const hour = Math.floor(nowMin / 60);
+    const meal = (hour >= 11 && hour < 14) || (hour >= 17 && hour < 20);
+    for (const id of meal ? MEAL_FIRST : CAFE_FIRST) {
+      if (places() >= plan.max) break;
+      add(KINDS[id], picks.length > 0 ? 'default' : undefined);
+    }
+  }
+  return {
+    stops,
+    beforeMinutes: cur.t - nowMin,
+    afterMinutes: 0,
+    emptyBefore: places() === 0,
+    emptyAfter: false,
+    skipped: picks.filter((i) => !placed.has(i)),
+  };
+}

@@ -1,0 +1,122 @@
+/*
+ * '롯데' 뭐하지 결과 (Figma 10273:180313) — artboard coordinates (the frame's body starts at x0 · y0).
+ * Head: 다시 짜기 (170, 593) · 제목 y590 · 태그 y667 · QR (1814, 554) · 요약 띠 y769 · 즐길 거리 y959.
+ * Sheet: white, top-rounded, from y1139 to the foot; 출발 지점 at 1233, the cards from 1469.
+ */
+.refresh {
+  position: absolute; left: 170px; top: 593px; width: 120px; height: 120px;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 45px; background: #fff;
+  filter: drop-shadow(0 21.45px 21.45px rgba(143, 147, 157, 0.1));
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.refreshIcon { width: 96px; height: 96px; }
+
+.heading {
+  position: absolute; left: 1080px; top: 590px; transform: translateX(-50%); margin: 0;
+  font-size: 60px; font-weight: 600; line-height: 60px; color: #333; white-space: nowrap;
+}
+.star { color: #7A716B; }
+.tags {
+  position: absolute; left: 1080px; top: 667px; transform: translateX(-50%); margin: 0;
+  font-size: 45px; font-weight: 700; line-height: 58.5px; color: var(--kiosk-primary, #DA291C); white-space: nowrap;
+}
+.qr {
+  position: absolute; left: 1814px; top: 554px; width: 174px; height: 174px; box-sizing: border-box;
+  padding: 14px; border: 5px solid var(--kiosk-primary, #DA291C); border-radius: 22px; background: #fff;
+}
+
+/* 총 소요시간 · 이동거리 · 방문 인원 · 일정 — 1820 × 150, r75, four equal cells split by 3 × 110 rules. */
+.summary {
+  position: absolute; left: 170px; top: 769px; width: 1820px; height: 150px;
+  display: flex; align-items: center; border-radius: 75px; background: var(--kiosk-primary, #DA291C); color: #fff;
+}
+.cellWrap { flex: 1 1 0; min-width: 0; display: flex; align-items: center; }
+.rule { flex: none; width: 3px; height: 110px; background: #fff; }
+.cell { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.cellLabel { font-size: 25px; font-weight: 700; line-height: 32.5px; }
+.cellValue { font-size: 45px; font-weight: 600; line-height: 58.5px; white-space: nowrap; }
+
+/* 고른 즐길 거리 — 268 × 120 white chips, gap 32. */
+.chips { position: absolute; left: 170px; top: 959px; display: flex; gap: 32px; }
+.chip {
+  width: 268px; height: 120px; display: flex; align-items: center; justify-content: center;
+  border-radius: 45px; background: #fff; filter: drop-shadow(0 21.45px 21.45px rgba(143, 147, 157, 0.1));
+  font-size: 45px; font-weight: 700; color: var(--kiosk-primary, #DA291C); white-space: nowrap;
+}
+
+.sheet {
+  position: absolute; left: 170px; top: 1139px; width: 1820px; bottom: 0;
+  box-sizing: border-box; padding: 94px 0 120px; overflow-y: auto;
+  border-radius: 40px 40px 0 0; background: #fff;
+}
+.origin {
+  margin: 0 53px; min-height: 172px; box-sizing: border-box; padding: 30px 60px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 40px; background: #fff; filter: drop-shadow(5px 10px 2.5px rgba(0, 0, 0, 0.1));
+  font-size: 50px; font-weight: 700; color: #000;
+}
+
+/* Cards from y1469 (64 under the bar): marker 105 at x212, card from x347, 50 apart. */
+.timeline { position: relative; margin-top: 64px; padding: 0 38px 0 42px; display: flex; flex-direction: column; gap: 50px; }
+/* The dashed red rail through the markers' centres (x264.5), first to last. */
+.rail {
+  position: absolute; left: 92px; top: 208px; bottom: 208px; width: 0;
+  border-left: 5px dashed var(--kiosk-primary, #DA291C);
+}
+.row { position: relative; display: flex; align-items: center; gap: 30px; }
+.marker {
+  position: relative; z-index: 1; flex: none; width: 105px; height: 105px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--kiosk-primary, #DA291C); color: #fff; font-size: 65px; font-weight: 700;
+}
+.markerMovie { background: #2A2320; font-size: 46px; }
+
+.card {
+  flex: 1 1 0; min-width: 0; min-height: 416px; box-sizing: border-box; padding: 48px 44px;
+  display: flex; align-items: center; gap: 51px;
+  border: 0; border-radius: 40px; background: #fff; filter: drop-shadow(5px 10px 2.5px rgba(0, 0, 0, 0.1));
+  font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.card[aria-disabled='true'] { cursor: default; }
+.photo { flex: none; width: 410px; height: 263px; border-radius: 42.9px; background: #F2EDE6; object-fit: cover; }
+.poster {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 16px;
+  background: #2A2320; color: #FFF4F3; font-size: 40px; font-weight: 700; text-align: center; word-break: keep-all;
+}
+.body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.titleRow { display: flex; align-items: center; gap: 30px; min-height: 86px; }
+.name {
+  min-width: 0; padding-right: 8px; font-size: 68px; font-weight: 700; line-height: 68px; color: #000;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.category { margin-left: auto; flex: none; font-size: 38px; color: #999; white-space: nowrap; }
+.desc {
+  height: 39px; font-size: 30px; font-weight: 500; line-height: 39px; color: #999;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.metaRow { display: flex; align-items: center; gap: 20px; }
+.hoursRow { display: flex; align-items: center; gap: 43px; }
+.hoursCell { width: 408px; display: flex; align-items: center; gap: 20px; }
+.dwellCell { display: flex; align-items: center; gap: 20px; }
+.lineIcon {
+  flex: none; display: inline-block; background: var(--kiosk-primary, #DA291C);
+  mask-size: contain; mask-repeat: no-repeat; mask-position: center;
+}
+.metaIcon { width: 51px; height: 51px; }
+.hoursIcon { flex: none; width: 58px; height: 58px; }
+.metaText { font-size: 38px; font-weight: 700; color: #333; white-space: nowrap; }
+.time { font-size: 38px; font-weight: 700; color: var(--kiosk-primary, #DA291C); white-space: nowrap; }
+
+/* The walk to the next card, on the rail halfway between the two markers. */
+.travel {
+  position: absolute; z-index: 1; left: 52.5px; top: calc(100% + 25px); transform: translate(-50%, -50%);
+  padding: 10px 22px; border-radius: 30px; background: #fff; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
+  font-size: 32px; font-weight: 500; line-height: 38.4px; color: var(--kiosk-primary, #DA291C); white-space: nowrap;
+}
+
+.skipped { margin: 40px 80px 0; font-size: 38px; color: #7A716B; }
+/* 추천 코스 (10273:181096): no 즐길 거리 row, so the sheet starts right under the summary (975). */
+.sheet.sheetNoChips { top: 975px; }
+.qrPlaceholder { display: block; width: 100%; height: 100%; object-fit: contain; }
+.empty { margin: 120px 80px 0; font-size: 48px; font-weight: 700; color: #7A716B; text-align: center; }

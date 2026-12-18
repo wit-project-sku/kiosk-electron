@@ -591,3 +591,20 @@ img.poster { width: 402px; padding: 0; object-fit: cover; }
 }
 
 .pickRoot[data-lang]:not([data-lang='ko']) .customTile { font-size: 38px; }
+
+/* ── ③ 영화 상영 시간 (Figma 10273:176405) — 상영시간 안내's list from 690 to the button at 3029 ── */
+div.showBody { top: 690px; height: 2339px; gap: 40px; }
+/* The last card scrolls clear of the fade and the button. */
+.showScroll { padding-bottom: 140px; }
+/* 120 fade into the page just above the button (2912). */
+.showFade {
+  position: absolute;
+  left: 170px;
+  top: 2912px;
+  width: 1820px;
+  height: 120px;
+  background: linear-gradient(to bottom, rgba(255, 246, 240, 0), rgba(255, 246, 240, 0.96));
+  pointer-events: none;
+}
+button.showCta { left: 171.59px; top: 3029px; }
+button.showCta:disabled { background: #D9D2C9; cursor: default; }

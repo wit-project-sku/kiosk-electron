@@ -23,6 +23,7 @@ import {
   MOVIE_INTEREST,
   hasInterest,
   planCourse,
+  planStay,
   toHm,
   type CourseStop,
   type CourseWhen,
@@ -33,7 +34,7 @@ import { hallName, interestLabel, minutes, spanText, tc, tcRow } from './lotteCo
 import { shopName, shopSecondCategory } from '@renderer/lib/shops';
 import type { Lang } from '@renderer/lib/i18n';
 import { useCinemaMovies } from './lotteLive';
-import type { CinemaMovie } from './lotteSample';
+import { lotteSite, type CinemaMovie } from './lotteSample';
 import { lt } from './lotteText';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
@@ -41,6 +42,16 @@ import ui from './lotteUi.module.css';
 import s from './LotteMovieCourse.module.css';
 import { useReportScreen } from './lotteScreenReport';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
+import { kioskPlaceName } from '@renderer/lib/kioskName';
+import { LotteCourseResult } from './LotteCourseResult';
+import c from './lotteContent.module.css';
+import { withSampleHalls, type CinemaFilter } from './lotteCinemaData';
+import {
+  ShowtimeCards,
+  ShowtimeFilters,
+  useShowtimes,
+  type ShowtimePick,
+} from './LotteShowtimeList';
 import { courseCard, shopDetail } from './lotteDetailItem';
 import { useLotteNav } from './lotteNav';
 
@@ -56,10 +67,18 @@ const SHORTEST_BEFORE_MIN = 30;
 interface Choice {
   title: string;
   start: string;
+  /** From ③ 영화 상영 시간, which lists every hall: the session is the one in this hall. */
+  screen?: string;
 }
 
 const nowHm = (d: Date): string =>
   `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+const KIND_KEY: Record<CourseWhen, { key: string; ko: string }> = {
+  both: { key: 'Course_Result_When_Both', ko: '영화 앞뒤' },
+  before: { key: 'Course_Result_When_Before', ko: '영화 보기 전' },
+  after: { key: 'Course_Result_When_After', ko: '영화 본 후' },
+};
 
 const VOICE_INPUT = ['lotte.course.input'] as const;
 const VOICE_RESULT = ['lotte.course.result'] as const;
@@ -96,7 +115,7 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
           },
     [lang],
   );
-  const { movies: feed } = useCinemaMovies();
+  const { movies: feed, cinemaName } = useCinemaMovies();
   /* Today's films with the sessions still to start — the course is planned around one of them. */
   const movies = useMemo<CinemaMovie[]>(
     () =>
@@ -107,6 +126,14 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
         }))
         .filter((m) => m.sessions.length > 0)
         .slice(0, MOVIES_SHOWN),
+    [feed, now],
+  );
+  /* ③ lists every session in every hall (상영시간 안내's list), not just the first few. */
+  const allMovies = useMemo<CinemaMovie[]>(
+    () =>
+      withSampleHalls(feed)
+        .map((m) => ({ ...m, sessions: m.sessions.filter((x) => x.start > nowHm(now)) }))
+        .filter((m) => m.sessions.length > 0),
     [feed, now],
   );
   const [choice, setChoice] = useState<Choice | null>(kept?.choice ?? null);
@@ -120,14 +147,47 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
    * 커스텀 조건 (10273:176171), 롯데 추천 코스 → its own two questions (10273:176109). The older
    * movie-first questions ('questions') stay for the way back from a 상세 until ③ is built.
    */
-  const [stage, setStage] = useState<'pick' | 'questions' | 'custom' | 'recommend'>(
-    kept != null ? 'questions' : 'pick',
+  const [stage, setStage] = useState<'pick' | 'questions' | 'custom' | 'showtime' | 'recommend'>(
+    kept == null ? 'pick' : kept.stay != null ? 'recommend' : kept.choice?.screen ? 'showtime' : 'questions',
   );
-  useVoiceIntro(result ? VOICE_RESULT : VOICE_INPUT);
-  useReportScreen(result ? 'ai_result' : 'ai_search');
+  /* ② 커스텀 조건 and ③ 상영 시간 — kept here so 뒤로 from ③ finds ② as it was left (and, back
+     from a 상세, the result's 뒤로 finds ③ with what built it). */
+  const [custom, setCustom] = useState<CustomAnswers>(() =>
+    kept?.choice?.screen
+      ? { ...CUSTOM_DEFAULTS, party: kept.party, when: kept.when, picks: kept.picks }
+      : CUSTOM_DEFAULTS,
+  );
+  const [show, setShow] = useState<{ filter: CinemaFilter; picked: ShowtimePick | null }>(() => ({
+    filter: 'all',
+    picked:
+      kept?.choice?.screen != null
+        ? { title: kept.choice.title, start: kept.choice.start, screen: kept.choice.screen }
+        : null,
+  }));
+  /* 롯데 추천 코스 (10273:176109) and its result (10273:181096) — kept here so 뒤로 from the result
+     finds the two answers as they were left. */
+  const [rec, setRec] = useState(() => ({ party: kept?.stay != null ? kept.party : 1, stay: kept?.stay ?? 1 }));
+  const [recResult, setRecResult] = useState(kept?.stay != null);
+  const recCourse = useMemo(
+    () =>
+      recResult
+        ? planStay({ shops, kioskId: controller.kioskId, stay: rec.stay, party: rec.party, now, words })
+        : null,
+    [recResult, shops, controller.kioskId, rec, now, words],
+  );
+  const showingResult = result || recResult;
+  useVoiceIntro(showingResult ? VOICE_RESULT : VOICE_INPUT);
+  useReportScreen(showingResult ? 'ai_result' : 'ai_search');
 
-  const movie = choice ? movies.find((m) => m.title === choice.title) : undefined;
-  const session = movie && choice ? movie.sessions.find((x) => x.start === choice.start) : undefined;
+  const movie = choice
+    ? (choice.screen ? allMovies : movies).find((m) => m.title === choice.title)
+    : undefined;
+  const session =
+    movie && choice
+      ? movie.sessions.find(
+          (x) => x.start === choice.start && (!choice.screen || x.screen === choice.screen),
+        )
+      : undefined;
   /**
    * Why a 즐길 거리 tile is greyed: no place of it at this site, or (once a session is picked) none
    * that fits the chosen time — the planner, asked for that one alone, cannot place it.
@@ -187,6 +247,33 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
       setDetail(shopDetail(shop, 'ai_search', TITLE, lang));
       controller.navigate('detail', '코스 상세');
     };
+    /* From ③ 영화 상영 시간: the new result (10273:180313); the movie-first input keeps the old one. */
+    if (choice?.screen) {
+      return (
+        <LotteCourseResult
+          controller={controller}
+          lang={lang}
+          title={TITLE}
+          movie={movie}
+          session={session}
+          course={course}
+          heading={`${lt('Course_Result_Title', lang, '나만의 코스')} · ${lt(KIND_KEY[when].key, lang, KIND_KEY[when].ko)}`}
+          tags={[MOVIE_INTEREST, ...active].map((i) => `#${interestLabel(i, lang)}`)}
+          schedule={lt(KIND_KEY[when].key, lang, KIND_KEY[when].ko)}
+          partyLabel={lt(`Visitor_${party + 1}`, lang, VISITOR_OPTIONS[party]!)}
+          picks={active}
+          cinemaName={lt('Cinema_Name', lang, { ko: `롯데시네마 ${cinemaName ?? lotteSite(controller.kioskId).cinema}`, en: 'LOTTE CINEMA' }, controller.kioskId)}
+          originName={`${kioskPlaceName(controller.kioskId, lang)} ${tc('Course_Kiosk', lang)}`}
+          qr={qr}
+          onBack={() => setResult(false)}
+          onRefresh={() => {
+            setResult(false);
+            setStage('custom');
+          }}
+          onOpenShop={openShop}
+        />
+      );
+    }
     return (
       <LottePageFrame
         controller={controller}
@@ -269,10 +356,78 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
     return <CoursePicker controller={controller} lang={lang} onPick={setStage} />;
   }
   if (stage === 'custom') {
-    return <CustomQuestions controller={controller} lang={lang} onBack={() => setStage('pick')} />;
+    return (
+      <CustomQuestions
+        controller={controller}
+        lang={lang}
+        value={custom}
+        onChange={setCustom}
+        onBack={() => {
+          setCustom(CUSTOM_DEFAULTS);
+          setStage('pick');
+        }}
+        onNext={() => setStage('showtime')}
+      />
+    );
+  }
+  if (stage === 'showtime') {
+    return (
+      <ShowtimeQuestion
+        controller={controller}
+        lang={lang}
+        value={show}
+        onChange={setShow}
+        onBack={() => setStage('custom')}
+        onNext={(picked) => {
+          // ② and ③ feed the course result as it is (결과 화면 unchanged).
+          setChoice(picked);
+          setParty(custom.party);
+          setWhen(custom.when);
+          setPicks(custom.picks);
+          setResult(true);
+        }}
+      />
+    );
+  }
+  if (stage === 'recommend' && recResult && recCourse) {
+    return (
+      <LotteCourseResult
+        controller={controller}
+        lang={lang}
+        title={TITLE}
+        heading={lt('Course_Pick_Recommended_Title', lang, '롯데 추천 코스')}
+        tags={[lt('Course_Result_Tag_Popular', lang, '#많이찾는곳'), lt('Course_Result_Tag_Open', lang, '#지금영업')]}
+        schedule={lt(`StayTime_${rec.stay + 1}`, lang, STAY_OPTIONS[rec.stay]!)}
+        course={recCourse}
+        partyLabel={lt(`Visitor_${rec.party + 1}`, lang, VISITOR_OPTIONS[rec.party]!)}
+        picks={[]}
+        cinemaName=""
+        originName={`${kioskPlaceName(controller.kioskId, lang)} ${tc('Course_Kiosk', lang)}`}
+        qr={null}
+        onBack={() => setRecResult(false)}
+        onRefresh={() => setRecResult(false)}
+        onOpenShop={(shop) => {
+          keepCourse({ when: 'both', party: rec.party, picks: [], now: now.getTime(), stay: rec.stay });
+          setDetail(shopDetail(shop, 'ai_search', TITLE, lang));
+          controller.navigate('detail', '코스 상세');
+        }}
+      />
+    );
   }
   if (stage === 'recommend') {
-    return <RecommendedQuestions controller={controller} lang={lang} onBack={() => setStage('pick')} />;
+    return (
+      <RecommendedQuestions
+        controller={controller}
+        lang={lang}
+        value={rec}
+        onChange={setRec}
+        onBack={() => {
+          setRec({ party: 1, stay: 1 });
+          setStage('pick');
+        }}
+        onNext={() => setRecResult(true)}
+      />
+    );
   }
 
   return (
@@ -486,14 +641,21 @@ const VISITOR_OPTIONS = ['혼자', '2명', '3 ~ 4명', '5명 이상'] as const;
 function RecommendedQuestions({
   controller,
   lang,
+  value,
+  onChange,
   onBack,
+  onNext,
 }: {
   controller: KioskController;
   lang: Lang;
+  value: { party: number; stay: number };
+  onChange: (v: { party: number; stay: number }) => void;
   onBack: () => void;
+  onNext: () => void;
 }): JSX.Element {
-  const [party, setParty] = useState(1);
-  const [stay, setStay] = useState(1);
+  const { party, stay } = value;
+  const setParty = (p: number): void => onChange({ ...value, party: p });
+  const setStay = (st: number): void => onChange({ ...value, stay: st });
   const row = (
     kind: 'party' | 'stay',
     head: string,
@@ -531,7 +693,7 @@ function RecommendedQuestions({
       <div className={s.pickRoot} data-lang={lang}>
         {row('party', lt('Visitor_Title', lang, '방문 인원'), VISITOR_OPTIONS, party, setParty)}
         {row('stay', lt('StayTime_Title', lang, '머무를 시간'), STAY_OPTIONS, stay, setStay)}
-        <button type="button" className={s.recCta}>
+        <button type="button" className={s.recCta} onClick={onNext}>
           {lt('Course_Recommend_Cta', lang, '코스 추천받기')}
         </button>
       </div>
@@ -548,23 +710,43 @@ const CUSTOM_INTERESTS = INTERESTS.filter((i) => i !== MOVIE_INTEREST);
  * row, and 즐길 거리 (up to three, in tap order). Every question has a default, so the button is
  * always on: "다음 · 상영 시간 고르기" with a film, "코스 추천받기" without.
  *
- * Neither button goes anywhere yet — ③ 영화 상영 시간 and the result are still to be built.
+ * 다음 opens ③ 영화 상영 시간; 코스 추천받기 (no film) goes nowhere yet — the result is still to be built.
  */
+interface CustomAnswers {
+  party: number;
+  movie: boolean;
+  when: CourseWhen;
+  stay: number;
+  picks: Interest[];
+}
+const CUSTOM_DEFAULTS: CustomAnswers = { party: 1, movie: true, when: 'both', stay: 1, picks: [] };
+
 function CustomQuestions({
   controller,
   lang,
+  value,
+  onChange,
   onBack,
+  onNext,
 }: {
   controller: KioskController;
   lang: Lang;
+  value: CustomAnswers;
+  onChange: (v: CustomAnswers) => void;
   onBack: () => void;
+  onNext: () => void;
 }): JSX.Element {
   const shops = useShopStore((st) => st.shops);
-  const [party, setParty] = useState(1);
-  const [movie, setMovie] = useState(true);
-  const [when, setWhen] = useState<CourseWhen>('both');
-  const [stay, setStay] = useState(1);
-  const [picks, setPicks] = useState<Interest[]>([]);
+  const { party, movie, when, stay, picks } = value;
+  const set =
+    <K extends keyof CustomAnswers>(key: K) =>
+    (v: CustomAnswers[K]): void =>
+      onChange({ ...value, [key]: v });
+  const setParty = set('party');
+  const setMovie = set('movie');
+  const setWhen = set('when');
+  const setStay = set('stay');
+  const setPicks = set('picks');
   const none = useMemo(() => new Set(CUSTOM_INTERESTS.filter((i) => !hasInterest(shops, i))), [shops]);
   const active = picks.filter((i) => !none.has(i));
   const toggle = (i: Interest): void => {
@@ -670,7 +852,11 @@ function CustomQuestions({
             })}
           </div>
         </div>
-        <button type="button" className={`${s.recCta} ${s.customCta}`}>
+        <button
+          type="button"
+          className={`${s.recCta} ${s.customCta}`}
+          onClick={movie ? onNext : undefined}
+        >
           {movie ? (
             <>
               {lt('Course_Custom_Next', lang, '다음')}
@@ -681,6 +867,80 @@ function CustomQuestions({
           )}
         </button>
       </div>
+    </LottePageFrame>
+  );
+}
+
+/**
+ * ③ 영화 상영 시간 — Figma 10273:176405: 상영시간 안내's chips, movie cards and hall rows
+ * (LotteShowtimeList), the top movie's first session already chosen. The button names what the
+ * course is built around — "코스 추천받기 · 예시 영화 A 14:50 · 5관". 뒤로 → ② as it was left.
+ *
+ * 코스 추천받기 opens the course result for that session with ②'s 인원 · 둘러볼 때 · 즐길 거리.
+ */
+function ShowtimeQuestion({
+  controller,
+  lang,
+  value,
+  onChange,
+  onBack,
+  onNext,
+}: {
+  controller: KioskController;
+  lang: Lang;
+  value: { filter: CinemaFilter; picked: ShowtimePick | null };
+  onChange: (v: { filter: CinemaFilter; picked: ShowtimePick | null }) => void;
+  onBack: () => void;
+  onNext: (picked: ShowtimePick) => void;
+}): JSX.Element {
+  const { movies, cinemaName, chosen } = useShowtimes(value.filter, value.picked);
+  const site = lotteSite(controller.kioskId);
+  return (
+    <LottePageFrame
+      controller={controller}
+      title={TITLE}
+      subtitle={lt('Course_Showtime_Subtitle', lang, '보실 영화와 상영 시간을 골라 주세요')}
+      onBack={onBack}
+    >
+      <div className={`${c.body} ${s.showBody}`}>
+        <div className={c.cinemaHead}>
+          <span className={c.cinemaName}>
+            {lt(
+              'Cinema_Name',
+              lang,
+              { ko: `롯데시네마 ${cinemaName ?? site.cinema}`, en: 'LOTTE CINEMA' },
+              controller.kioskId,
+            )}
+          </span>
+        </div>
+        <ShowtimeFilters
+          lang={lang}
+          value={value.filter}
+          onChange={(filter) => onChange({ ...value, filter })}
+        />
+        <div className={`${c.scroll} ${s.showScroll}`}>
+          <ShowtimeCards
+            lang={lang}
+            movies={movies}
+            chosen={chosen}
+            onPick={(picked) => onChange({ ...value, picked })}
+          />
+        </div>
+      </div>
+      <div className={s.showFade} />
+      <button
+        type="button"
+        className={`${s.recCta} ${s.customCta} ${s.showCta}`}
+        disabled={!chosen}
+        onClick={() => chosen && onNext(chosen)}
+      >
+        {lt('Course_Recommend_Cta', lang, '코스 추천받기')}
+        {chosen && (
+          <span className={s.customCtaSub}>
+            {chosen.title} {chosen.start} · {hallName(chosen.screen, lang)}
+          </span>
+        )}
+      </button>
     </LottePageFrame>
   );
 }
