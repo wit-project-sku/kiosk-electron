@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { Shop } from '../../../src/shared/types/shop';
 import {
   ENTER_BEFORE_MIN,
+  courseFromServer,
+  courseTiles,
   hasInterest,
   interestOf,
   planCourse,
+  planStay,
   shopHours,
   toMin,
 } from '../../../src/layouts/lotte/lotteCoursePlan';
@@ -162,5 +165,80 @@ describe('즐길 거리 (interests)', () => {
     expect(movieOnly.stops).toEqual(plain.stops);
     expect(plain.stops.every((s) => s.interest === undefined)).toBe(true);
     expect(movieOnly.skipped).toEqual([]);
+  });
+});
+
+describe('planStay', () => {
+  const places = (c: ReturnType<typeof planStay>) => c.stops.filter((x) => x.kind === 'place');
+
+  it('starts at the kiosk and keeps every place inside the 머무를 시간', () => {
+    const c = planStay({ shops: SHOPS, kioskId: 'W012', stay: 1, party: 2, now: at('15:00') });
+    expect(c.stops[0]?.kind).toBe('here');
+    expect(c.stops.some((x) => x.kind === 'movie' || x.kind === 'enter')).toBe(false);
+    const last = places(c).at(-1)!;
+    expect(last.at + (last.stay ?? 0)).toBeLessThanOrEqual(toMin('15:00') + 120);
+  });
+
+  it('opens with a coffee off mealtimes and with a meal at lunch', () => {
+    const afternoon = planStay({ shops: SHOPS, kioskId: 'W012', stay: 3, party: 2, now: at('15:00') });
+    expect(places(afternoon)[0]?.name).toBe('예시 카페');
+    const lunch = planStay({ shops: SHOPS, kioskId: 'W012', stay: 3, party: 2, now: at('12:00') });
+    expect(places(lunch)[0]?.name).toBe('예시 식당');
+  });
+
+  it('puts the picks first, in their order, and caps the places per 머무를 시간', () => {
+    const c = planStay({ shops: SHOPS, kioskId: 'W012', stay: 0, party: 1, now: at('15:00'), interests: ['맛집', '카페·디저트'] });
+    expect(places(c).map((x) => x.interest)).toEqual(['맛집']);
+    expect(places(c).length).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('courseFromServer', () => {
+  it('turns the server plan into place rows on this site\'s shops, keeping its walks', () => {
+    const course = courseFromServer(
+      {
+        available: true,
+        reason: null,
+        totalMinutes: 94,
+        totalMeters: 100,
+        unmetInterests: ['키즈'],
+        stops: [
+          { kind: 'HERE', shopId: null, name: '', secondCategory: null, floor: '5F', interest: null, arriveAt: '13:00', leaveAt: '13:00', stayMinutes: 0, moveMinutes: 0, moveMeters: 0 },
+          { kind: 'PLACE', shopId: 3, name: '서버 이름', secondCategory: '1-한식', floor: '6F', interest: '맛집', arriveAt: '13:02', leaveAt: '13:52', stayMinutes: 50, moveMinutes: 2, moveMeters: 50 },
+          { kind: 'PLACE', shopId: 999, name: '없는 매장', secondCategory: '7-카페·베이커리', floor: 'B1', interest: null, arriveAt: '13:54', leaveAt: '14:34', stayMinutes: 40, moveMinutes: 2, moveMeters: 50 },
+        ],
+      },
+      SHOPS,
+    );
+    expect(course.stops.map((s) => s.kind)).toEqual(['here', 'place', 'place']);
+    expect(course.stops[1]).toMatchObject({ name: '예시 식당', at: toMin('13:02'), stay: 50, walk: 2, walkMeters: 50, interest: '맛집' });
+    expect(course.stops[1]!.shop?.id).toBe(3);
+    expect(course.stops[2]).toMatchObject({ name: '없는 매장', detail: '카페·베이커리 · 40분' });
+    expect(course.stops[2]!.shop).toBeUndefined();
+    expect(course.skipped).toEqual(['키즈']);
+    expect(course.emptyBefore).toBe(false);
+  });
+});
+
+describe('courseTiles', () => {
+  it('keeps every tile but 영화 on while there is no answer', () => {
+    const tiles = courseTiles(null);
+    expect(tiles).toHaveLength(11);
+    expect(tiles.some((t) => t.interest === '영화' || t.off)).toBe(false);
+  });
+
+  it("follows the server's order and flags, skips names it does not know, keeps the rest on at the end", () => {
+    const tiles = courseTiles([
+      { interest: '뷰티', enabled: false },
+      { interest: '맛집', enabled: true },
+      { interest: '새 분류', enabled: true },
+      { interest: '영화', enabled: true },
+    ]);
+    expect(tiles.slice(0, 2)).toEqual([
+      { interest: '뷰티', off: true },
+      { interest: '맛집', off: false },
+    ]);
+    expect(tiles).toHaveLength(11);
+    expect(tiles.filter((t) => t.off).map((t) => t.interest)).toEqual(['뷰티']);
   });
 });

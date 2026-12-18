@@ -53,6 +53,8 @@ const READS = new Set([
   'lotte:buildings',
   'lotte:events',
   'lotte:event-detail',
+  'lotte:course-recommend',
+  'lotte:course-interests',
   'donations:get',
   'jejuCourse:recommend',
   'jejuCourse:picker',

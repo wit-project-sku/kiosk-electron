@@ -104,28 +104,74 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await home(main);
 
     // C-01 → C-02: 영화 전후 코스.
-    await open("'롯데' 뭐하지", "'롯데' 뭐하지", 'course');
-    await expect(main.getByRole('button', { name: '코스 추천받기' })).toBeDisabled();
-    // 즐길 거리: 12 tiles, 영화 already in, up to three picks counted in the heading.
-    await expect(main.getByRole('heading', { name: /^무엇을 하고 싶나요\?/ })).toBeVisible();
-    await expect(main.getByRole('button', { name: '영화 코스에 포함', exact: true })).toBeDisabled();
+    await open("'롯데' 뭐하지", "'롯데' 뭐하지", 'course-pick');
+    // ① 코스 유형 (10273:176017): 나만의 코스 · 롯데 추천 코스, then the questions.
+    // 롯데 추천 코스 → 추천 코스 조건 (10273:176109): two questions, defaults 2명 · 1 ~ 2시간.
+    await main.getByRole('button', { name: /롯데 추천 코스/ }).click();
+    await expect(main.getByRole('button', { name: '2명', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(main.getByRole('button', { name: '1 ~ 2시간', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(main.getByRole('button', { name: '코스 추천받기' })).toBeEnabled();
+    await shot(main, 'course-recommend');
+    // 코스 추천받기 → 결과 · 추천 코스 (10273:181096); 뒤로 → the two answers as left.
+    await main.getByRole('button', { name: '3시간 이상', exact: true }).click();
+    await main.getByRole('button', { name: '코스 추천받기' }).click();
+    await expect(main.getByText(/^출발 지점 >/)).toBeVisible();
+    await expect(main.getByText('3시간 이상', { exact: true })).toBeVisible();
+    await expect(main.locator('button[data-stop="movie"]')).toHaveCount(0);
+    await shot(main, 'course-recommend-result');
+    await main.getByRole('button', { name: '뒤로' }).first().click();
+    await expect(main.getByRole('button', { name: '3시간 이상', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await main.getByRole('button', { name: '뒤로' }).first().click();
+    // 나만의 코스 → ② 커스텀 조건 (10273:176171): defaults 2명 · 영화도 볼래요 · 둘 다, 즐길 거리
+    // up to three in tap order; 영화는 안 봐요 swaps 둘러볼 때 for 머무를 시간 and the button's label.
+    await main.getByRole('button', { name: /나만의 코스/ }).click();
+    await expect(main.getByRole('button', { name: '영화도 볼래요', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(main.getByText('0 / 3 · 최대 3개', { exact: true })).toBeVisible();
+    // The tiles ask GET /api/lotte/courses/interests once; replay has no answer, so all stay on.
+    await expect.poll(() => api.requests.filter((r) => r.key === 'GET /api/lotte/courses/interests?kioskId=12').length).toBe(1);
+    await expect(main.locator('button[disabled]', { hasText: /^(맛집|카페·디저트|뷰티)$/ })).toHaveCount(0);
     const tile = main
       .getByRole('button', { name: /^(맛집|카페·디저트|장보기|여성패션|남성패션|패션잡화|뷰티|스포츠|키즈|리빙|문화)$/ })
       .and(main.locator(':not([disabled])'))
       .first();
     await tile.click();
     await expect(main.getByText('1 / 3 · 최대 3개', { exact: true })).toBeVisible();
-    await shot(main, 'course-input');
-    await main.getByRole('button', { name: /^\d\d:\d\d$/ }).first().click();
-    await main.getByRole('button', { name: '2명', exact: true }).click();
-    await main.getByRole('button', { name: '코스 추천받기' }).click();
-    await expect(main.getByText('지금 여기', { exact: true })).toBeVisible();
-    await expect(main.getByText('상영관 입장', { exact: true })).toBeVisible();
+    await expect(main.getByRole('button', { name: /^다음/ })).toBeEnabled();
+    await shot(main, 'course-custom');
+    // 다음 → ③ 영화 상영 시간 (10273:176405): 상영시간 안내's list, one session already chosen and
+    // named on the button; 뒤로 → ② as it was left.
+    await main.getByRole('button', { name: /^다음/ }).click();
+    await expect(main.getByRole('button', { name: /^코스 추천받기\s*\S.* \d\d:\d\d · / })).toBeVisible();
+    await expect(main.locator('button[aria-pressed="true"]', { hasText: /^\d\d:\d\d/ })).toHaveCount(1);
+    await shot(main, 'course-showtime');
+    // 코스 추천받기 → the course result for that session; 뒤로 → ③, then ②.
+    await main.getByRole('button', { name: /^코스 추천받기/ }).click();
+    // 결과 (10273:180313): 출발 지점, then the cards — the film as a ▶ card.
+    await expect(main.getByText(/^출발 지점 >/)).toBeVisible();
+    await expect(main.locator('button[data-stop="movie"]')).toHaveCount(1);
     await shot(main, 'course-result');
-    await main.getByRole('button', { name: '다시 고르기' }).click();
-    // Course_PickMovie — the 롯데 sheet copy (2026-11-29 sync).
-    await expect(main.getByText('영화 · 회차 선택', { exact: true })).toBeVisible();
+    await main.getByRole('button', { name: '뒤로' }).first().click();
+    await expect(main.getByRole('button', { name: /^코스 추천받기\s*\S/ })).toBeVisible();
+    await main.getByRole('button', { name: '뒤로' }).first().click();
+    await expect(main.getByText('1 / 3 · 최대 3개', { exact: true })).toBeVisible();
+    await main.getByRole('button', { name: '영화는 안 봐요', exact: true }).click();
+    await expect(main.getByRole('button', { name: '1 ~ 2시간', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(main.getByRole('button', { name: '코스 추천받기' })).toBeEnabled();
+    // 코스 추천받기 (no film) → 결과 · 커스텀, 영화 없음: asks the server with the answers (replay has
+    // no answer, so the screen plans it itself); 뒤로 → ② as left.
+    await main.getByRole('button', { name: '코스 추천받기' }).click();
+    await expect(main.getByText(/^출발 지점 >/)).toBeVisible();
+    await expect(main.locator('button[data-stop="movie"]')).toHaveCount(0);
+    const asked = api.requests
+      .filter((r) => r.key === 'POST /api/lotte/courses/recommend')
+      .map((r) => r.body as { mode: string; interests?: string[] });
+    expect(asked.map((b) => b.mode)).toEqual(['RECOMMENDED', 'CUSTOM']);
+    expect(asked[1]).toMatchObject({ kioskId: 12, numberOfPeople: 2, duration: '1-2' });
+    expect(asked[1]!.interests).toHaveLength(1);
+    await shot(main, 'course-custom-stay-result');
+    await main.getByRole('button', { name: '뒤로' }).first().click();
+    await expect(main.getByRole('button', { name: '영화는 안 봐요', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(main.getByText('1 / 3 · 최대 3개', { exact: true })).toBeVisible();
     await home(main);
 
     await open('영화 나눔', '영화 나눔', 'movie-share');
@@ -251,9 +297,11 @@ test('a course place opens its 상세, and 뒤로 brings the same result back', 
     noon.setHours(13, 0, 0, 0);
     await main.clock.setFixedTime(noon);
     await main.getByText("'롯데' 뭐하지", { exact: true }).first().click();
-    await main.getByRole('button', { name: /^\d\d:\d\d$/ }).first().click();
-    await main.getByRole('button', { name: '코스 추천받기' }).click();
-    await expect(main.getByText('지금 여기', { exact: true })).toBeVisible();
+    // ① 나만의 코스 → ② 다음 → ③ (a session already chosen) → 코스 추천받기.
+    await main.getByRole('button', { name: /나만의 코스/ }).click();
+    await main.getByRole('button', { name: /^다음/ }).click();
+    await main.getByRole('button', { name: /^코스 추천받기/ }).click();
+    await expect(main.getByText(/^출발 지점 >/)).toBeVisible();
     const places = main.locator('button[data-stop="place"]');
     await expect(places.first()).toBeVisible();
     const count = await places.count();
@@ -265,14 +313,17 @@ test('a course place opens its 상세, and 뒤로 brings the same result back', 
     await shot(main, 'course-place-detail');
     await main.getByRole('button', { name: '뒤로' }).first().click();
     // The same course, not the input.
-    await expect(main.getByText('지금 여기', { exact: true })).toBeVisible();
+    await expect(main.getByText(/^출발 지점 >/)).toBeVisible();
     await expect(places).toHaveCount(count);
     expect(await places.evaluateAll((els) => els.map((e) => e.getAttribute('data-name')))).toEqual(names);
+    // …and its 뒤로 is ③ again, not the old input.
+    await main.getByRole('button', { name: '뒤로' }).first().click();
+    await expect(main.getByRole('button', { name: /^코스 추천받기\s*\S/ })).toBeVisible();
 
-    // Home drops it: the course opens on the input again.
+    // Home drops it: the course opens on ① 코스 유형 again.
     await home(main);
     await main.getByText("'롯데' 뭐하지", { exact: true }).first().click();
-    await expect(main.getByRole('button', { name: '코스 추천받기' })).toBeDisabled();
+    await expect(main.getByRole('button', { name: /나만의 코스/ })).toBeVisible();
     expect(appWindowErrors(kiosk.errors).filter((e) => !e.includes('hand-camera-missing'))).toEqual([]);
   } finally {
     await kiosk.close();
