@@ -164,3 +164,40 @@
 .qr { width: 100px; height: 100px; border-width: 5px; border-radius: 21.45px; }
 .qr > img,
 .qr > svg { width: 66px; height: 66px; }
+
+/* H-02 취미생활 (10292:182970): the list starts at y950 (30 under the tab row's body top) and its
+   last panel can scroll clear of the red band (y3644). Panels 1820 wide, 36 apart. */
+.storyList { gap: 36px; padding-top: 30px; }
+.storyListBand { padding-bottom: 68px; }
+.story {
+  flex: none; display: flex; align-items: center; gap: 48px;
+  padding: 56px 64px; border-radius: 45px; background: #fff; box-sizing: border-box;
+}
+.storyRev { flex-direction: row-reverse; }
+.storyPhoto { flex: none; width: 400px; height: 531.65px; border-radius: 45.57px; background: #F3EEE7; }
+.storyText { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 44px; }
+.storyTitle { display: flex; flex-direction: column; gap: 18px; }
+.storyName { font-size: 52px; font-weight: 700; line-height: normal; color: #2A2320; }
+.storyHead { font-size: 44px; font-weight: 700; line-height: normal; color: #DA291C; }
+.storyBody { margin: 0; font-size: 42px; font-weight: 400; line-height: 61px; color: #5D544E; }
+
+/* H-02 건강습관's 헬스케어 연결 배너 (10292:183443): 1820 × 560 after the three panels → 필미. */
+.care {
+  flex: none; display: flex; align-items: center; gap: 60px; height: 560px; padding: 64px 80px;
+  border-radius: 45px; background: #F7F9FF; box-shadow: 0 2px 24px rgba(0, 0, 0, 0.06); box-sizing: border-box;
+}
+.careText { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.careBrand { display: flex; align-items: center; gap: 18px; height: 48px; font-size: 40px; font-weight: 700; line-height: 48px; color: #2444DA; }
+.careBadge {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 64.85px; height: 40px;
+  border-radius: 8.51px; background: #2444DA;
+}
+.careBadge > img { display: block; width: 43.74px; height: 21.28px; }
+.careTitle { font-size: 60px; font-weight: 700; line-height: normal; color: #2A2320; }
+.careBody { margin: 0; font-size: 42px; line-height: 61px; color: #5D544E; }
+.careCta {
+  margin-top: 36px; padding: 26px 56px; border: 0; border-radius: 43px; background: #2444DA;
+  font: inherit; font-size: 46px; font-weight: 700; line-height: 55px; color: #fff; white-space: pre; cursor: pointer;
+}
+/* The art is 352 square: the 320 circle plus its shadow, so it sits 16 · 14 out of the 320 slot. */
+.careIcon { flex: none; display: block; width: 352px; height: 352px; margin: -14px -16px -18px; }
