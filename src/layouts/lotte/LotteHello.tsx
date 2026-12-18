@@ -75,6 +75,15 @@ const STORIES: Record<Exclude<Tab, 'intro'>, ReadonlyArray<readonly [string, str
     ['Greeting_Healthy_Habit_Third', '기분전환'],
   ],
 };
+/**
+ * Story photos by row, each placed as H-02 crops it in the 400 × 532 slot: [art, left, top, width,
+ * height] in px (10292:183136 · 183149 · 183152). A row without one keeps the empty slot.
+ */
+const STORY_PHOTOS: Partial<Record<string, readonly [string, number, number, number, number]>> = {
+  Greeting_Healthy_Habit_First: ['hello-health-1', -12.4, -0.25, 425.8, 532.25],
+  Greeting_Healthy_Habit_Second: ['hello-health-2', -26.6, -16.75, 452.6, 565.75],
+  Greeting_Healthy_Habit_Third: ['hello-health-3', -65.2, -66.25, 531.4, 664.25],
+};
 const TAG_KEYS = ['Greeting_Tag1', 'Greeting_Tag2', 'Greeting_Tag3'] as const;
 /** B-08's photo grid: six slots, 3 across. */
 const PHOTO_SLOTS = [1, 2, 3, 4, 5, 6];
@@ -192,14 +201,24 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
             </div>
           ) : (
             /* H-02 취미생활 (10292:182970) · 건강습관 (10292:183076): white panels, a 400 × 532
-               portrait photo and the text in turn left · right. The photos are slots (#F3EEE7)
-               until the material arrives. 건강습관 closes on the 스마트 헬스케어 banner → 필미. */
+               portrait photo and the text in turn left · right. 건강습관's photos are in
+               (STORY_PHOTOS); 취미생활's stay slots (#F3EEE7) until the material arrives. 건강습관 closes on the 스마트 헬스케어 banner → 필미. */
             <>
               {STORIES[tab].map(([key, authored], i) => {
                 const head = lt(`${key}_Desc_1`, lang, '');
+                const photo = STORY_PHOTOS[key];
                 return (
                   <div key={key} className={`${h.story} ${i % 2 ? h.storyRev : ''}`} data-story={key}>
-                    <div className={h.storyPhoto} />
+                    <div className={h.storyPhoto}>
+                      {photo && (
+                        <img
+                          src={lotteIconUrl(photo[0])}
+                          alt=""
+                          draggable={false}
+                          style={{ left: photo[1], top: photo[2], width: photo[3], height: photo[4] }}
+                        />
+                      )}
+                    </div>
                     <div className={h.storyText}>
                       <div className={h.storyTitle}>
                         <b className={h.storyName}>{lt(key, lang, authored)}</b>

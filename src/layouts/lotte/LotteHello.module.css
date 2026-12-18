@@ -174,7 +174,11 @@
   padding: 56px 64px; border-radius: 45px; background: #fff; box-sizing: border-box;
 }
 .storyRev { flex-direction: row-reverse; }
-.storyPhoto { flex: none; width: 400px; height: 531.65px; border-radius: 45.57px; background: #F3EEE7; }
+.storyPhoto {
+  flex: none; position: relative; width: 400px; height: 531.65px; overflow: hidden;
+  border-radius: 45.57px; background: #F3EEE7;
+}
+.storyPhoto > img { position: absolute; display: block; max-width: none; object-fit: cover; pointer-events: none; }
 .storyText { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 44px; }
 .storyTitle { display: flex; flex-direction: column; gap: 18px; }
 .storyName { font-size: 52px; font-weight: 700; line-height: normal; color: #2A2320; }
