@@ -10,7 +10,7 @@
   width: 1850px;
   height: var(--board-height, 206px);
   border-radius: 45px;
-  background: rgba(255, 255, 255, 0.5);
+  background: #fff;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }

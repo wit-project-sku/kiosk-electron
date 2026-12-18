@@ -1,4 +1,5 @@
-// The homes' three feature cards end where the white tile panel under them does, standing and in ♿.
+// The homes' three feature cards end where the white tile panel under them does, standing and in ♿,
+// and are one size on every site.
 import { expect, test } from '@playwright/test';
 import { startFakeApi, type FakeApi } from './support/fake-api';
 import { launchKiosk, type Site } from './support/launch';
@@ -22,6 +23,12 @@ const SITES_WITH_PANEL: readonly Site[] = [
   'W015',
 ];
 
+/** homeCardBase.module.css --home-card-height. */
+const CARD_HEIGHT = 310;
+/** 뭐하지 · 마켓 · 이벤트. ♿'s row is shorter, and the first card gives it up. */
+const CARD_WIDTHS = [750, 540, 540];
+const CARD_WIDTHS_LOW = [706, 540, 540];
+
 for (const site of SITES_WITH_PANEL) {
   test(`${site} home: the card row is as wide as the tile panel`, async () => {
     const kiosk = await launchKiosk({ site, apiBase: api.url });
@@ -35,7 +42,7 @@ for (const site of SITES_WITH_PANEL) {
         );
         return sheet?.getBoundingClientRect().toJSON();
       });
-    const check = async (): Promise<void> => {
+    const check = async (widths: readonly number[]): Promise<void> => {
       await expect(cards).toHaveCount(3);
       const [first, last, plate] = await Promise.all([
         cards.first().boundingBox(),
@@ -46,15 +53,32 @@ for (const site of SITES_WITH_PANEL) {
       expect(Math.abs(first.x - plate.x)).toBeLessThan(1);
       expect(Math.abs(last.x + last.width - plate.x - plate.width)).toBeLessThan(1);
       expect(first.y + first.height).toBeLessThan(plate.y);
+      const search = await main.locator('[class*="_searchRow_"]').first().boundingBox();
+      const notice = await main
+        .locator('[class*="_panel_"], [class*="_notice"]')
+        .filter({ has: main.getByTestId('home-notice') })
+        .last()
+        .boundingBox();
+      if (!search || !notice) throw new Error('not drawn');
+      expect(notice.y + notice.height).toBeLessThan(search.y);
+      expect(search.y + search.height).toBeLessThan(first.y);
+      const heights = await cards.evaluateAll((all) =>
+        all.map((card) => (card as HTMLElement).offsetHeight),
+      );
+      expect(heights).toEqual([CARD_HEIGHT, CARD_HEIGHT, CARD_HEIGHT]);
+      const drawn = await cards.evaluateAll((all) =>
+        all.map((card) => (card as HTMLElement).offsetWidth),
+      );
+      expect(drawn).toEqual(widths);
     };
     try {
-      await check();
+      await check(CARD_WIDTHS);
       await main
         .getByRole('button', { name: /저상 화면|낮은 화면|베리어프리|배리어프리/ })
         .locator('visible=true')
         .first()
         .click();
-      await check();
+      await check(CARD_WIDTHS_LOW);
     } finally {
       await kiosk.close();
     }

@@ -261,50 +261,43 @@
 }
 
 .cardArt {
-  position: absolute;
-  object-fit: contain;
-  pointer-events: none;
+  composes: art from '../components/homeCardBase.module.css';
 }
 
 /* Card 1 — '제주' 뭐하지 (AI). NORMALISED: Figma puts the title at x426 and the
    subtitle at x436; both are visually left-aligned, so both use 426. */
 .cardAi {
-  composes: first from '../components/homeCardBase.module.css';
-  width: 670px;
+  composes: first wide from '../components/homeCardBase.module.css';
 }
-.cardAi .cardTitle { left: 356px; top: 104px; }
-.cardAi .cardSub   { left: 356px; top: 178px; }
-.cardAi .cardArt   { left: 53px;  top: 48px; width: 249px; height: 214px; }
+.cardAi .cardTitle { left: 426px; top: 104px; }
+.cardAi .cardSub   { left: 426px; top: 178px; }
+.cardAi .cardArt   { left: 62px; }
 
 /* Card 2 — 위드마켓 */
 .cardMarket {
-  composes: second from '../components/homeCardBase.module.css';
-  width: 570px;
+  composes: second narrow from '../components/homeCardBase.module.css';
 }
 .cardMarket .cardTitle { left: 57px; top: 108px; }
 .cardMarket .cardSub   { left: 57px; top: 182px; }
-.cardMarket .cardArt   { left: 362px; top: 47px; width: 140px; height: 216px; }
+.cardMarket .cardArt   { left: 292px; }
 
 /* Card 2 on 제주공항 — 탐나오·제주큐랑 in 위드마켓's slot and colour. The art is
-   the 탐나오 app icon (a red squircle), so it gets a square box, not the
-   위드마켓 figure's tall one. */
+   the 탐나오 app icon (a red squircle): it fills the square. */
 .cardTamnao {
-  composes: second from '../components/homeCardBase.module.css';
-  width: 570px;
+  composes: second narrow from '../components/homeCardBase.module.css';
 }
 .cardTamnao .cardTitle { left: 57px; top: 108px; }
 .cardTamnao .cardSub   { left: 57px; top: 182px; }
-.cardTamnao .cardArt   { left: 352px; top: 65px; width: 180px; height: 180px; border-radius: 45px; }
+.cardTamnao .cardArt   { left: 315px; border-radius: 50px; }
 
 /* Card 3 — 제주도 이벤트. NORMALISED: Figma has title x40 / subtitle x50.8;
    both render left-aligned in the design, so both use 40. */
 .cardEvents {
-  composes: third from '../components/homeCardBase.module.css';
-  width: 590px;
+  composes: third narrow from '../components/homeCardBase.module.css';
 }
-.cardEvents .cardTitle { left: 50px; top: 108px; }
-.cardEvents .cardSub   { left: 50px; top: 182px; }
-.cardEvents .cardArt   { left: 365px; top: 88px; width: 177px; height: 177px; }
+.cardEvents .cardTitle { left: 40px; top: 108px; }
+.cardEvents .cardSub   { left: 40px; top: 182px; }
+.cardEvents .cardArt   { left: 314px; }
 
 /* ── Menu grid on its white panel ───────────────────────────────────── */
 /* No backdrop-filter here either — see the note above .notice. */
@@ -619,8 +612,8 @@
  *   공지 panel         297  h750      998    h885
  *   운항 정보 board     732             1502   ┐ JejuFlightBoard / JejuSailingBoard
  *   운항 정보 더보기    955             1754   ┘
- *   검색장             1136            2024   (1910 wide at x125; no home icon)
- *   feature cards     1407  h310      2253   h250 (x170 / w1860)
+ *   검색장             1136            1936   (1910 wide at x125; no home icon)
+ *   feature cards     1407  h310      2165   h310 (x150 / w1860)
  *   tile panel        1772  h1494     2555   h810
  *   tile grid         1821  h1396     2621   h678 (x188, w1792, 6 cols)
  *   tile art          300×300         230×230, label at 260
@@ -657,13 +650,13 @@
  * search row rather than absorbing the 45px in one gap. Top bar 879 → 817,
  * 공지 panel 1066 → 998, and the flight board follows in
  * JejuFlightBoard.module.css (1570 → 1502, 더보기 1822 → 1754). Nothing at or
- * below the search row (2024) moved.
+ * below the search row (1936) moved.
  */
 .topBarLow { top: 817px; }
 
 .searchRowLow {
   left: 125px;
-  top: 2024px;
+  top: 1936px;
   width: 1910px;
 }
 
@@ -680,46 +673,23 @@
 /* `.cards.` so that they win over the shared .row, whichever file loads first. */
 .cards.cardsLow {
   left: 150px;
-  top: 2253px;
+  top: 2165px;
   width: 1860px;
-  height: 250px;
 }
-
-.cardsLow .card { height: 250px; }
 
 .cardsLow .cardAi {
   width: 706px;
 }
-.cardsLow .cardAi .cardTitle { left: 401px; top: 74px; }
-.cardsLow .cardAi .cardSub   { left: 410px; top: 148px; }
-.cardsLow .cardAi .cardArt   { left: 56px; top: 31px; width: 222px; height: 191px; }
+.cardsLow .cardAi .cardTitle { left: 401px; }
+.cardsLow .cardAi .cardSub   { left: 410px; }
+.cardsLow .cardAi .cardArt   { left: 57px; }
 
-.cardsLow .cardMarket {
-  width: 540px;
-}
-.cardsLow .cardMarket .cardTitle { top: 78px; }
-.cardsLow .cardMarket .cardSub   { top: 152px; }
-.cardsLow .cardMarket .cardArt   { left: 337px; top: 45px; width: 109px; height: 169px; }
-
-.cardsLow .cardTamnao {
-  width: 540px;
-}
-.cardsLow .cardTamnao .cardTitle { top: 78px; }
-.cardsLow .cardTamnao .cardSub   { top: 152px; }
-.cardsLow .cardTamnao .cardArt   { left: 340px; top: 50px; width: 150px; height: 150px; border-radius: 38px; }
-
-.cardsLow .cardEvents {
-  width: 540px;
-}
-.cardsLow .cardEvents .cardTitle { top: 78px; }
-.cardsLow .cardEvents .cardSub   { top: 152px; }
-.cardsLow .cardEvents .cardArt   { left: 354px; top: 60px; width: 143px; height: 143px; }
 
 .panelLow {
   left: 150px;
-  top: 2555px;
+  top: 2527px;
   width: 1860px;
-  height: 810px;
+  height: 838px;
 }
 
 /* NORMALISED: Figma draws row 1 as a 1792.059 frame and row 2 as 1820 — the
@@ -727,7 +697,7 @@
    step it implies: (1792 − 230) / 5 = 312.4. */
 .gridLow {
   left: 188px;
-  top: 2621px;
+  top: 2607px;
   width: 1792px;
   height: 678px;
 }
@@ -821,15 +791,12 @@
 
 /* Column x is the Korean title's; the width stops 44 short of 뭐하지's edge and
    35+ short of the art on the other two. */
-.cardAi .cardText     { left: 356px; width: 270px; }
-.cardMarket .cardText { left: 57px;  width: 260px; }
-.cardTamnao .cardText { left: 57px;  width: 270px; }
-.cardEvents .cardText { left: 50px;  width: 280px; }
+.cardAi .cardText     { left: 426px; width: 280px; }
+.cardMarket .cardText { left: 57px;  width: 250px; }
+.cardTamnao .cardText { left: 57px;  width: 240px; }
+.cardEvents .cardText { left: 40px;  width: 255px; }
 
-.cardsLow .cardAi .cardText     { left: 401px; width: 265px; }
-.cardsLow .cardMarket .cardText { width: 250px; }
-.cardsLow .cardTamnao .cardText { width: 260px; }
-.cardsLow .cardEvents .cardText { width: 270px; }
+.cardsLow .cardAi .cardText { left: 401px; width: 265px; }
 
 /*
  * 4. Tiles — no note in the frame, but a long language needs one: "Что мне
@@ -869,8 +836,8 @@
    cards: the same .cards / .cardsLow box and the same three slots
    (.cardAi / .cardTamnao / .cardEvents), only moved down into the grid's
    middle band. Standard: centred in the 412 band of row 2 —
-   1821 + 492 + (412 − 310) / 2 = 2364. Low-reach: 48 under the first tile row
-   (2595 + 192 + 48). */
+   1821 + 492 + (412 − 310) / 2 = 2364. Low-reach: 36 under the first tile row
+   (2563 + 192 + 36). */
 
 /* Both card rows share one fit root (cardsRef) — a wrapper that draws nothing. */
 .cardRows {
@@ -886,47 +853,52 @@
   z-index: 1;
 }
 
-/* This row is inside the panel: 40 in from its ends (♿ on the tiles' own), so its cards are a
-   little narrower than the row above. */
-.cardsMid .cardAi { width: 640px; }
+/* This row is inside the panel: 40 in from its ends (♿ on the tiles' own), and 여객터미널 안내
+   is a long title: the last card takes the room the first one has in the row above. */
+.cardsMid .cardAi { width: 605px; }
+.cardsMid .cardAi .cardArt { left: 50px; }
+.cardsMid .cardAi .cardTitle,
+.cardsMid .cardAi .cardSub,
+.cardsMid .cardAi .cardText { left: 320px; }
+.cardsMid .cardAi .cardText { width: 270px; }
 .cardsMid .cardTamnao { width: 545px; }
-.cardsMid .cardEvents { width: 564px; }
+.cardsMid .cardTamnao .cardArt { left: 320px; }
+.cardsMid .cardTamnao .cardText { width: 245px; }
+.cardsMid .cardEvents { width: 599px; }
+.cardsMid .cardEvents .cardArt { left: 375px; }
+.cardsMid .cardEvents .cardText { width: 290px; }
 
 .cards.cardsMidLow {
   left: 188px;
-  top: 2835px;
+  top: 2791px;
   width: 1792px;
 }
 
-.cardsMidLow .cardAi { width: 680px; }
-.cardsMidLow .cardTamnao,
-.cardsMidLow .cardEvents { width: 520px; }
+.cardsMidLow .cardAi { width: 605px; }
+.cardsMidLow .cardAi .cardArt { left: 40px; }
+.cardsMidLow .cardAi .cardTitle,
+.cardsMidLow .cardAi .cardSub,
+.cardsMidLow .cardAi .cardText { left: 310px; }
+.cardsMidLow .cardTamnao .cardArt { left: 314px; }
+.cardsMidLow .cardTamnao .cardText { width: 240px; }
+.cardsMidLow .cardEvents { width: 572px; }
+.cardsMidLow .cardEvents .cardArt { left: 345px; }
+.cardsMidLow .cardEvents .cardText { width: 285px; }
 
-/* The slots were drawn for the cards' own art; a tile's square plate goes in
-   their box squared up, clipped to its rounded corners (the exports carry
-   opaque corners — see .tileArt). */
-.cardsMid .cardAi .cardArt {
-  left: 70px;
-  width: 214px;
-  height: 214px;
-  border-radius: 60px;
-}
-.cardsMid .cardEvents .cardArt {
-  border-radius: 45px;
-}
+/* A tile's square plate, clipped to its rounded corners (the exports carry opaque corners — see
+   .tileArt). */
+.cardsMid .cardAi .cardArt,
 .cardsMidLow .cardAi .cardArt {
-  left: 72px;
-  width: 191px;
-  height: 191px;
-  border-radius: 52px;
+  border-radius: 62px;
 }
+.cardsMid .cardEvents .cardArt,
 .cardsMidLow .cardEvents .cardArt {
-  border-radius: 38px;
+  border-radius: 50px;
 }
 
-/* ♿: the first tile row starts 40 under the panel top (2555). */
+/* ♿: the first tile row starts 36 under the panel top (2527). */
 .gridLow3 {
-  top: 2595px;
+  top: 2563px;
 }
 
 /* A tile with no art yet — an empty plate. */

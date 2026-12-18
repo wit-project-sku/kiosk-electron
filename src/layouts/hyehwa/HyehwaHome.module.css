@@ -57,11 +57,6 @@
   white-space: pre;
 }
 
-/* The illustration is behind the weather card, so it is blurred there, as on 롯데's picture home. */
-.noticeVars {
-  --notice-weather-filter: blur(21.45px);
-}
-
 /* ── 검색장 ── */
 
 .searchRow {
@@ -183,7 +178,7 @@
 
 .quickCard {
   position: relative;
-  height: 310px;
+  height: var(--home-card-height);
   border-radius: 30px;
   overflow: hidden;
   font-family: var(--kiosk-font, sans-serif);
@@ -197,44 +192,33 @@ button.quickCard {
 }
 
 .quickAi {
-  composes: first from '../components/homeCardBase.module.css';
-  width: 750px;
+  composes: wide from '../components/homeCardBase.module.css';
+  /* Its own (2026-12-18), not the shared beige: the robot's face is nearly that colour. */
+  background: rgba(157, 227, 218, 0.2);
 }
 
 .quickMarket {
-  composes: second from '../components/homeCardBase.module.css';
-  width: 540px;
+  composes: second narrow from '../components/homeCardBase.module.css';
 }
 
 .quickEvents {
-  composes: third from '../components/homeCardBase.module.css';
-  width: 540px;
+  composes: third narrow from '../components/homeCardBase.module.css';
 }
 
 .quickArt {
-  position: absolute;
-  object-fit: contain;
+  composes: art from '../components/homeCardBase.module.css';
 }
 
 .quickAi .quickArt {
-  left: 53px;
-  top: 57px;
-  width: 238px;
-  height: 205px;
+  left: 62px;
 }
 
 .quickMarket .quickArt {
-  left: 328.32px;
-  top: 57px;
-  width: 126.911px;
-  height: 196px;
+  left: 292px;
 }
 
 .quickEvents .quickArt {
-  left: 331px;
-  top: 68px;
-  width: 173.527px;
-  height: 173.527px;
+  left: 314px;
 }
 
 .quickCopy {
@@ -275,7 +259,7 @@ button.quickCard {
 .quickEvents .quickCopy {
   left: 40px;
   top: 108px;
-  width: 286px;
+  width: 258px;
 }
 
 /* ── 메인 그리드 — 3 rows of 4 ── */
@@ -462,9 +446,10 @@ button.navItem {
   top: 817px;
 }
 
+/* ♿: banner, search row, cards and panel 52 apart, so that the 310 cards fit. */
 .homeLow .searchRow {
   left: 125px;
-  top: 1952px;
+  top: 1935px;
   width: 1910px;
 }
 
@@ -483,13 +468,8 @@ button.navItem {
 
 .homeLow .quickRow {
   left: 150px;
-  top: 2208px;
+  top: 2169px;
   width: 1860px;
-  height: 250px;
-}
-
-.homeLow .quickCard {
-  height: 250px;
 }
 
 .homeLow .quickAi {
@@ -497,34 +477,11 @@ button.navItem {
 }
 
 .homeLow .quickAi .quickArt {
-  left: 55.82px;
-  top: 31.49px;
-  width: 222.357px;
-  height: 191.421px;
-}
-
-.homeLow .quickMarket .quickArt {
-  left: 337.06px;
-  top: 45px;
-  width: 109.428px;
-  height: 169px;
-}
-
-.homeLow .quickEvents .quickArt {
-  left: 354px;
-  top: 60px;
-  width: 143.331px;
-  height: 143.331px;
+  left: 57px;
 }
 
 .homeLow .quickAi .quickCopy {
   left: 401px;
-  top: 74px;
-}
-
-.homeLow .quickMarket .quickCopy,
-.homeLow .quickEvents .quickCopy {
-  top: 78px;
 }
 
 .homeLow .gridCard {
