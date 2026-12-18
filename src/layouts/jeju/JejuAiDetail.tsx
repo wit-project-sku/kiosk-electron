@@ -901,11 +901,17 @@ export function JejuAiDetail({ controller }: Props): JSX.Element {
    * stop count has not been measured yet) the drawn heights stand in.
    */
   const [rowHeights, setRowHeights] = useState<number[]>([]);
+  /** The day is longer than the page, so its list scrolls. */
+  const [overflows, setOverflows] = useState(false);
   useLayoutEffect(() => {
     const list = listRef.current;
-    if (loading || !list) return undefined;
+    if (loading || !list) {
+      setOverflows(false);
+      return undefined;
+    }
     const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-stop-row]'));
     const measure = (): void => {
+      setOverflows(list.scrollHeight > list.clientHeight + 1);
       const next = rows.map((row) => row.offsetHeight);
       setRowHeights((prev) =>
         prev.length === next.length && prev.every((h, i) => h === next[i]) ? prev : next,
@@ -1233,8 +1239,7 @@ export function JejuAiDetail({ controller }: Props): JSX.Element {
       )}
 
       {/* ── The sheet the itinerary sits on (7334:10355 · 7334:9870) ──
-          White from under the DAY tabs to the foot of the artboard. Drawn before
-          the list so it paints under it, and inert so it swallows no taps.
+          White from under the DAY tabs, as tall as the day it holds.
 
           Its top corners follow the OPEN TAB: the tab already carries a 40px
           corner on its own side, so the sheet gives that side up and the two
@@ -1247,6 +1252,7 @@ export function JejuAiDetail({ controller }: Props): JSX.Element {
           styles.sheet,
           themed ? styles.sheetTheme : '',
           lowReach ? (themed ? styles.sheetThemeLow : styles.sheetLow) : '',
+          overflows ? styles.sheetFull : '',
           /* No tabs drawn yet (a course still loading) — the sheet keeps both
              its own corners rather than giving one up to a tab that is not
              there. */
@@ -1255,7 +1261,91 @@ export function JejuAiDetail({ controller }: Props): JSX.Element {
         ]
           .filter(Boolean)
           .join(' ')}
-      />
+      >
+
+        {/* The start-point plate (7334:10533 · 7334:9873): where DAY 1 sets off,
+            fixed at the head of the sheet rather than scrolling with the list. */}
+        {!loading && startPlate && (
+          <div className={`${styles.startCard} ${styles.startPlate}`}>
+            {startLabel}
+          </div>
+        )}
+
+        {loading ? null : visibleStops.length === 0 ? (
+          /* A day with no stops at all is the "we found nothing" case; a day whose
+             stops were all filtered out is a different sentence, and saying the
+             first there would send the visitor back to redo a search that worked. */
+          <p className={styles.empty} data-voice-state="empty">
+            {pick(T.empty, lang)}
+          </p>
+        ) : (
+          <div ref={listRef} className={styles.list}>
+            {rowCount > 1 && (
+              <div className={styles.rail} style={{ top: listRail.top, height: listRail.height }} />
+            )}
+            {legs.map(
+              (leg, i) =>
+                leg && (
+                  <span
+                    key={`leg-${i}`}
+                    className={leg.km ? `${styles.leg} ${styles.legKm}` : styles.leg}
+                    style={{ top: leg.top }}
+                  >
+                    {leg.km ? (
+                      <>
+                        <span className={styles.legLine}>{leg.label}</span>
+                        <span className={styles.legLine}>{leg.km}</span>
+                      </>
+                    ) : (
+                      leg.label
+                    )}
+                  </span>
+                ),
+            )}
+            {visibleStops.map((stop, i) => {
+              const picked = isPicked(stop);
+              const open = !picked && expanded.has(stop.shop.id);
+              return (
+                <div key={`${i}-${stop.shop.id}`} className={styles.stopRow} data-stop-row>
+                  {/* Picked stops draw the full plate; the recommender's fill-ins the
+                      compact "추천 코스" card with 펼치기, which opens it into the full
+                      plate — pill beside the name, 접기 in the stats row
+                      (7128:72710). See isPicked. */}
+                  {/* The stop's own place in the DAY — the plate above carries no
+                      disc, so the day's first stop is disc 1. */}
+                  <span className={styles.stop}>{stop.number}</span>
+                  <CourseSpotCard
+                    /* The sheet's card (7334:10358 · 7334:10178). */
+                    width={1588}
+                    variant={picked || open ? 'full' : 'compact'}
+                    /* The full plate is 7229:100396's 453 itinerary plate. */
+                    slim
+                    badge={picked ? undefined : pick(T.recommended, lang)}
+                    toggle={
+                      picked
+                        ? undefined
+                        : {
+                            label: pick(open ? T.collapse : T.expand, lang),
+                            onToggle: () => toggleExpanded(stop.shop.id),
+                          }
+                    }
+                    photo={photoOf(stop)}
+                    name={shopName(stop.shop, lang)}
+                    category={shopSecondCategory(stop.shop, lang)}
+                    address={shopAddress(stop.shop, lang)}
+                    description={shopDescription(stop.shop, lang)}
+                    hours={hoursOf(stop)}
+                    dwell={dwellOf(stop)}
+                    difficulty={hardnessOf(stop)}
+                    /* The 다음 장소 chain follows what is ON SCREEN. */
+                    onClick={() => openSpot(visibleStops, stop)}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {/* 7229:100960 — the 추천코스 page's refresh: ask /recommend for a different
           combination than the one on screen. It moved up beside the hashtags when
@@ -1305,115 +1395,6 @@ export function JejuAiDetail({ controller }: Props): JSX.Element {
               DAY {d.day}
             </button>
           ))}
-        </div>
-      )}
-
-      {/* The start-point plate (7334:10533 · 7334:9873): where DAY 1 sets off,
-          fixed at the head of the sheet rather than scrolling with the list. */}
-      {!loading && startPlate && (
-        <div
-          className={
-            themed
-              ? low(`${styles.startCard} ${styles.startPlate} ${styles.startPlateTheme}`, styles.startPlateThemeLow)
-              : low(`${styles.startCard} ${styles.startPlate}`, styles.startPlateLow)
-          }
-        >
-          {startLabel}
-        </div>
-      )}
-
-      {loading ? null : visibleStops.length === 0 ? (
-        /* A day with no stops at all is the "we found nothing" case; a day whose
-           stops were all filtered out is a different sentence, and saying the
-           first there would send the visitor back to redo a search that worked. */
-        <p className={themed ? `${styles.empty} ${styles.emptyTheme}` : styles.empty} data-voice-state="empty">
-          {pick(T.empty, lang)}
-        </p>
-      ) : (
-        <div
-          ref={listRef}
-          /* Inset to the sheet, under the start plate — 1583 on the 커스텀 코스,
-             1419 on the 추천코스 — or in its place on a day that has none
-             (1353 / 1189: only DAY 1 sets off from the kiosk). */
-          className={
-            themed
-              ? low(
-                  startPlate
-                    ? `${styles.list} ${styles.listTheme}`
-                    : `${styles.list} ${styles.listTheme} ${styles.listThemeTop}`,
-                  startPlate ? styles.listThemeLow : styles.listThemeTopLow,
-                )
-              : low(
-                  startPlate
-                    ? `${styles.list} ${styles.listCustom}`
-                    : `${styles.list} ${styles.listCustom} ${styles.listCustomTop}`,
-                  startPlate ? styles.listCustomLow : styles.listCustomTopLow,
-                )
-          }
-        >
-          {rowCount > 1 && (
-            <div className={styles.rail} style={{ top: listRail.top, height: listRail.height }} />
-          )}
-          {legs.map(
-            (leg, i) =>
-              leg && (
-                <span
-                  key={`leg-${i}`}
-                  className={leg.km ? `${styles.leg} ${styles.legKm}` : styles.leg}
-                  style={{ top: leg.top }}
-                >
-                  {leg.km ? (
-                    <>
-                      <span className={styles.legLine}>{leg.label}</span>
-                      <span className={styles.legLine}>{leg.km}</span>
-                    </>
-                  ) : (
-                    leg.label
-                  )}
-                </span>
-              ),
-          )}
-          {visibleStops.map((stop, i) => {
-            const picked = isPicked(stop);
-            const open = !picked && expanded.has(stop.shop.id);
-            return (
-              <div key={`${i}-${stop.shop.id}`} className={styles.stopRow} data-stop-row>
-                {/* Picked stops draw the full plate; the recommender's fill-ins the
-                    compact "추천 코스" card with 펼치기, which opens it into the full
-                    plate — pill beside the name, 접기 in the stats row
-                    (7128:72710). See isPicked. */}
-                {/* The stop's own place in the DAY — the plate above carries no
-                    disc, so the day's first stop is disc 1. */}
-                <span className={styles.stop}>{stop.number}</span>
-                <CourseSpotCard
-                  /* The sheet's card (7334:10358 · 7334:10178). */
-                  width={1588}
-                  variant={picked || open ? 'full' : 'compact'}
-                  /* The full plate is 7229:100396's 453 itinerary plate. */
-                  slim
-                  badge={picked ? undefined : pick(T.recommended, lang)}
-                  toggle={
-                    picked
-                      ? undefined
-                      : {
-                          label: pick(open ? T.collapse : T.expand, lang),
-                          onToggle: () => toggleExpanded(stop.shop.id),
-                        }
-                  }
-                  photo={photoOf(stop)}
-                  name={shopName(stop.shop, lang)}
-                  category={shopSecondCategory(stop.shop, lang)}
-                  address={shopAddress(stop.shop, lang)}
-                  description={shopDescription(stop.shop, lang)}
-                  hours={hoursOf(stop)}
-                  dwell={dwellOf(stop)}
-                  difficulty={hardnessOf(stop)}
-                  /* The 다음 장소 chain follows what is ON SCREEN. */
-                  onClick={() => openSpot(visibleStops, stop)}
-                />
-              </div>
-            );
-          })}
         </div>
       )}
     </JejuPageFrame>

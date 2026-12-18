@@ -30,9 +30,11 @@ import { LotteListScreen } from './LotteListScreen';
 import { LotteMovieCourse } from './LotteMovieCourse';
 import { useLotteNav } from './lotteNav';
 import { LotteMovieShare } from './LotteMovieShare';
-import { LotteSearch } from './LotteSearch';
+import { ShopSearch } from '@layouts/components/search/ShopSearch';
+import { LOTTE_SEARCH } from './lotteSearch';
 import { LotteStories } from './LotteStories';
-import { LotteWebScreen } from './LotteWebScreen';
+import { LottePageFrame } from './LottePageFrame';
+import { WebScreen } from '@layouts/components/web/WebScreen';
 import { withLotteFallback } from './lotteFacilities';
 
 const PHOTO_THEME = {
@@ -78,7 +80,7 @@ export function LotteKiosk(): JSX.Element {
   ) : cur === 'ai_search' ? (
     <LotteMovieCourse controller={controller} />
   ) : cur === 'search' ? (
-    <LotteSearch controller={controller} />
+    <ShopSearch controller={controller} site={LOTTE_SEARCH} />
   ) : cur === 'detail' ? (
     <LotteDetail controller={controller} />
   ) : cur === 'eat' || cur === 'shop' || cur === 'help' ? (
@@ -103,8 +105,10 @@ export function LotteKiosk(): JSX.Element {
   ) : cur === 'restroom' ? (
     <LotteRestroomGuide controller={controller} />
   ) : cur === 'market' ? (
-    <LotteWebScreen
+    <WebScreen
       controller={controller}
+      Frame={LottePageFrame}
+      scrollbarColor="#DA291C"
       title="위드마켓"
       subtitleKey="withMarketSubtitle"
       url={WEB_EMBED_URLS.market}

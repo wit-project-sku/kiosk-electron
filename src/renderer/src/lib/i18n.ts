@@ -276,8 +276,10 @@ const TITLE_KEYS: Record<string, TitleKeySpec> = {
   '오산시 이벤트': { title: ['Event_Title', 'MainButton_Event'], sub: ['SubHeader_Event', 'Event_SubTitle'] },
   // ── W004 오산 오색시장 header titles + page descriptions (Localization_Osaek) ──
   "도와줘 '정이'": { title: 'MainButton_ToHelp', sub: 'SubHeader_ToHelp' },
+  "'혜화' 뭐하지": { title: 'MainButton_AI' },
   "'혜화' 뭐먹지": { title: 'MainButton_ToEat', sub: 'SubHeader_ToEat' },
   "'혜화' 뭐사지": { title: 'MainButton_ToBuy', sub: 'SubHeader_ToBuy' },
+  "도와줘 '혜화'": { title: 'MainButton_ToHelp', sub: 'SubHeader_ToHelp' },
   극장안내: { title: 'MainButton_Theater', sub: 'SubHeader_Theater' },
   '혜화 미술관': { title: 'MainButton_ToGallery', sub: 'SubHeader_ToGallery' },
   '여기는 혜화': { title: 'MainButton_Here', sub: 'Here_IsHyehwa_Subtitle' },
@@ -495,7 +497,7 @@ const EXTRA_SUBTITLE_KEYS: Record<string, UiTextKey> = {
   // by header id and consulted by EVERY layout's header, while 검색 is a page
   // Insadong, 오산 and 화성 all draw too — those three render no description row
   // at all today, and an entry here would silently give all three one. 제주's
-  // 검색 passes the copy as a `subtitle` prop instead (see JejuSearch), which
+  // 검색 passes the copy as a `subtitle` prop instead (see ShopSearch), which
   // reaches exactly the page it was written for.
 };
 

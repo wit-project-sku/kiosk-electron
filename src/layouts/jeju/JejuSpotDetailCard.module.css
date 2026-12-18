@@ -5,7 +5,7 @@
  *   · 뭐먹지/뭐사지 > 상세     Figma 6212:55208 / 6212:55257 (card at y864)
  * Diffing Figma's two renders below the header shows them pixel-identical
  * (976 of 4.75M pixels differ, all antialiasing), so they are one component
- * with two headers — mirroring OsanSpotDetailCard.
+ * with two headers — as the shared SpotDetailCard.
  */
 .card {
   position: absolute;

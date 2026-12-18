@@ -1,4 +1,4 @@
-// 혜화 (W015) home: 오색시장's arrangement, with the twelve tile images left blank.
+// 혜화 (W015) home: 오색시장's arrangement, with 인사동's pictures on 환율 · 지도 · 교통안내 · TAX-FREE and the other tiles blank.
 import { expect, test } from '@playwright/test';
 import { startFakeApi, type FakeApi } from './support/fake-api';
 import { launchKiosk } from './support/launch';
@@ -9,11 +9,12 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => api.close());
 
-test('W015 home draws the 오색시장 arrangement with its own notice and blank tile art', async () => {
+test('W015 home draws the 오색시장 arrangement with its own notice and tiles', async () => {
   const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
   try {
     const { main } = kiosk;
-    await expect(main.getByText('HYEHWA', { exact: true })).toBeVisible();
+    // .first(): TAX-FREE waits behind the home with the same brand and ♿ bar.
+    await expect(main.getByText('HYEHWA', { exact: true }).first()).toBeVisible();
     await expect(main.getByTestId('home-notice')).toContainText('혜화에 오신 것을 환영합니다!');
 
     // 오색시장's 오늘의 상점 board, filled from the 혜화 catalogue.
@@ -24,7 +25,10 @@ test('W015 home draws the 오색시장 arrangement with its own notice and blank
 
     const tiles = main.getByTestId('hyehwa-tile');
     await expect(tiles).toHaveCount(12);
-    await expect(tiles.locator('img')).toHaveCount(0);
+    // 인사동's pictures on the four tiles every site shares; the rest wait for the 혜화 icons.
+    await expect(tiles.locator('img')).toHaveCount(4);
+    for (const label of ['환율', '혜화 지도', '교통안내', 'TAX-FREE'])
+      await expect(tiles.filter({ hasText: label }).locator('img')).toBeVisible();
 
     await expect(main.getByTestId('hyehwa-quick').locator('img')).toHaveCount(3);
     await expect(main.getByText('인사', { exact: false })).toHaveCount(0);
@@ -38,7 +42,7 @@ test('W015 home draws the 오색시장 arrangement with its own notice and blank
     await main.screenshot({ path: test.info().outputPath('hyehwa-home.png') });
     const lowReach = main.getByRole('button', { name: '저상 화면' });
     await lowReach.click();
-    await expect(main.getByText('지금은 배리어프리 모드입니다.')).toBeVisible();
+    await expect(main.getByText('지금은 배리어프리 모드입니다.').first()).toBeVisible();
     await main.screenshot({ path: test.info().outputPath('hyehwa-home-low.png') });
     await lowReach.click();
     await expect(main.getByText('지금은 배리어프리 모드입니다.')).toHaveCount(0);
@@ -117,6 +121,58 @@ test('W015 뭐사지 and 오늘의 상점 open the 상세, in both modes and in 
   }
 });
 
+test('W015 뭐하지 asks the course API for 혜화 and opens a stop of the route', async () => {
+  const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
+  const { main } = kiosk;
+  const shot = (name: string) =>
+    main.screenshot({ path: test.info().outputPath(`hyehwa-${name}.png`) });
+  const heading = main.getByRole('heading', { name: "'혜화' 뭐하지", exact: true });
+  const back = () => main.getByRole('button', { name: '뒤로', exact: true }).first().click();
+  const submit = main.getByRole('button', { name: '코스 추천받기' });
+  const lastAsked = () =>
+    api.requests.filter((r) => r.key === 'POST /api/courses/recommend').at(-1)?.body;
+  try {
+    await main.getByRole('button', { name: /뭐하지/ }).click();
+    await expect(heading).toBeVisible();
+    await shot('course');
+
+    // 커스텀 코스: the tiles are the 혜화 catalogue's, without 숙박 and 도와줘.
+    await main.getByRole('button', { name: /나만의 코스/ }).click();
+    await expect(main.getByRole('button', { name: '한옥숙소' })).toHaveCount(0);
+    await expect(main.getByRole('button', { name: '편의점' })).toHaveCount(0);
+    await main.getByRole('button', { name: '카페/디저트' }).click();
+    await main.getByRole('button', { name: '연극 극장' }).click();
+    await shot('course-custom');
+    await submit.click();
+    await expect(main.getByRole('tab', { name: '실시간 코스' })).toBeVisible();
+    expect(lastAsked()).toMatchObject({
+      region: 'HYEHWA',
+      interests: ['8-카페/디저트', '1-연극 극장'],
+      duration: '2-4',
+      numberOfPeople: 2,
+    });
+    await shot('course-result');
+
+    await main.getByRole('button', { name: /아트포레스트/ }).click();
+    await expect(heading).toBeVisible();
+    await expect(main.getByRole('tab')).toHaveCount(0);
+    await shot('course-detail');
+    await back();
+    await expect(main.getByRole('tab', { name: '실시간 코스' })).toBeVisible();
+
+    // 뒤로 returns to the answers, then to the cards; a card sends its own presets.
+    await back();
+    await expect(submit).toBeVisible();
+    await back();
+    await main.getByRole('button', { name: /가족·체험/ }).click();
+    await submit.click();
+    await expect(main.getByRole('tab', { name: '실시간 코스' })).toBeVisible();
+    expect(lastAsked()).toMatchObject({ interests: ['1-연극 극장', '8-놀거리'] });
+  } finally {
+    await kiosk.close();
+  }
+});
+
 test('W015 숙박안내, 극장안내, 혜화 미술관 and 여기는 혜화 each show their own venues', async () => {
   const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
   const { main } = kiosk;
@@ -131,7 +187,10 @@ test('W015 숙박안내, 극장안내, 혜화 미술관 and 여기는 혜화 eac
 
     await main.getByRole('button', { name: /^숙박안내/ }).click();
     await expect(heading('숙박안내')).toBeVisible();
-    await expect(main.getByRole('button', { name: '한옥숙소', exact: true })).toBeVisible();
+    // The server puts 호텔 first, but it holds one row: 한옥숙소 comes before it and is open.
+    const tabs = main.getByRole('button', { name: /^(호텔|한옥숙소|게스트하우스)$/ });
+    await expect(tabs).toHaveText(['한옥숙소', '호텔', '게스트하우스']);
+    await expect(main.getByText('지후헌', { exact: true })).toBeVisible();
     await expect(initialRow).toHaveCount(0);
     await expect(main.getByText(/인사동/)).toHaveCount(0);
     await shot('lodging');
@@ -180,6 +239,81 @@ test('W015 숙박안내, 극장안내, 혜화 미술관 and 여기는 혜화 eac
     await shot('about-detail');
     await back();
     await expect(cards).toHaveCount(2);
+  } finally {
+    await kiosk.close();
+  }
+});
+
+test('W015 도와줘 and the 화장실 button open one page, each on its own tab', async () => {
+  const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
+  const { main } = kiosk;
+  const shot = (name: string) =>
+    main.screenshot({ path: test.info().outputPath(`hyehwa-${name}.png`) });
+  const back = () => main.getByRole('button', { name: '뒤로', exact: true }).first().click();
+  const heading = main.getByRole('heading', { name: "도와줘 '혜화'", exact: true });
+  const tabs = main.getByRole('button', { name: /^(편의점|병원|약국|은행|화장실)$/ });
+  try {
+    await main.getByRole('button', { name: /^도와줘/ }).click();
+    await expect(heading).toBeVisible();
+    await expect(tabs).toHaveText(['편의점', '병원', '약국', '은행', '화장실']);
+    await expect(main.getByText('GS25 명륜아남점')).toBeVisible();
+    await main.getByRole('button', { name: '약국', exact: true }).click();
+    await expect(main.getByText('인정온누리약국', { exact: true })).toBeVisible();
+    await shot('help');
+    await main.getByText('인정온누리약국', { exact: true }).click();
+    await expect(heading).toBeVisible();
+    await expect(tabs).toHaveCount(0);
+    await back();
+    await expect(heading).toBeVisible();
+    await back();
+
+    await main.getByRole('button', { name: '화장실', exact: true }).click();
+    await expect(heading).toBeVisible();
+    await expect(main.getByText(/개방화장실/).first()).toBeVisible();
+    await expect(main.getByText('GS25 명륜아남점')).toHaveCount(0);
+    await shot('restroom');
+    await main
+      .getByText(/개방화장실/)
+      .first()
+      .click();
+    await expect(tabs).toHaveCount(0);
+    await back();
+    await expect(main.getByText(/개방화장실/).first()).toBeVisible();
+  } finally {
+    await kiosk.close();
+  }
+});
+
+test("W015 TAX-FREE names WIT GLOBAL as the contact, never 인사동's", async () => {
+  const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
+  const { main } = kiosk;
+  const shot = (name: string) =>
+    main.screenshot({ path: test.info().outputPath(`hyehwa-${name}.png`) });
+  const heading = main.getByRole('heading', { name: 'TAX-FREE', exact: true });
+  const merchant = main.getByRole('button', { name: '텍스프리 가맹점 신청' });
+  try {
+    // It waits behind the home, out of reach.
+    await expect(main.getByTestId('notice-board')).toBeVisible();
+    await expect(heading).toHaveCount(0);
+
+    await main.getByRole('button', { name: /^TAX-FREE/ }).click();
+    await expect(heading).toBeVisible();
+    await expect(main.locator('webview[src*="linktaxfree"]')).toBeVisible();
+    await main.getByRole('button', { name: '텍스프리 소개' }).click();
+    await expect(main.getByRole('button', { name: 'Next page' })).toBeVisible();
+    await shot('taxfree-intro');
+
+    await merchant.click();
+    const page = main.locator('[class*="merchant"] img');
+    await expect(page).toBeVisible();
+    // No Korean WIT GLOBAL page exists yet: the English one, not 인사동's Korean one.
+    await expect(page).toHaveAttribute('src', /tab3-en/);
+    await shot('taxfree-merchant');
+
+    await main.getByRole('button', { name: '뒤로', exact: true }).first().click();
+    await expect(main.getByTestId('notice-board')).toBeVisible();
+    await main.getByRole('button', { name: /^TAX-FREE/ }).click();
+    await expect(page).toHaveCount(0);
   } finally {
     await kiosk.close();
   }

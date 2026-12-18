@@ -20,11 +20,10 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { trackEvent } from '@renderer/lib/analytics';
 import { useLanguageStore } from '@renderer/store/languageStore';
-import { useSearchStore } from '@renderer/store/searchStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useWeatherVideo } from '@renderer/hooks/useWeatherVideo';
+import { commonIconUrl } from '@renderer/assets/icons/common';
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
 import { useHasDonationTile } from '@renderer/lib/buttonLayout';
 import { buttonText, pick, type Lang } from '@renderer/lib/i18n';
@@ -35,11 +34,9 @@ import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
-import { HangulComposer } from '@layouts/components/keyboard/hangul';
-import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import { langCode } from '@layouts/components/langCode';
-import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { HwaseongBanner } from './HwaseongBanner';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongTrafficBoard } from './HwaseongTrafficBoard';
@@ -62,6 +59,9 @@ interface Art {
   width: number;
   height: number;
 }
+
+/** The common icons (icons/common) bring their own plate, so they fill the tile's. */
+const WHOLE_PLATE = { left: 0, top: 0, width: 300, height: 300 } as const;
 
 interface Tile {
   screen: KioskScreenId;
@@ -118,7 +118,7 @@ const TILES: Tile[] = [
   },
   {
     screen: 'taxfree', label: 'TAX-FREE', title: 'TAX-FREE', titleKey: 'MainButton_TaxFree', subKey: 'MainButton_TaxFree_Subtext', plate: '#efefef',
-    art: { icon: 'home-tile-taxfree', left: 47.5, top: 47.5, width: 205, height: 205 },
+    art: { icon: 'common-taxfree', ...WHOLE_PLATE },
     sub: { ko: '면세혜택', en: 'Tax refund', ja: '免税特典', zh: '免税优惠', vi: 'Ưu đãi miễn thuế', th: 'สิทธิ์ปลอดภาษี', ru: 'Возврат налога', id: 'Bebas pajak' },
   },
   {
@@ -137,9 +137,8 @@ const TILES: Tile[] = [
     sub: { ko: '편의시설 안내', en: 'Amenities', ja: '便利施設のご案内', zh: '便利设施指南', vi: 'Tiện ích', th: 'สิ่งอำนวยความสะดวก', ru: 'Удобства', id: 'Fasilitas' },
   },
   {
-    // The frame's plate has no justify-center: the art sits at its 64.35 padding.
     screen: 'exchange', label: '환율', title: '환율', titleKey: 'MainButton_Exchange', subKey: 'MainButton_Exchange_Subtext', plate: '#ffefd9',
-    art: { icon: 'home-tile-exchange', left: 64.35, top: 56.5, width: 165, height: 187 },
+    art: { icon: 'common-exchange', ...WHOLE_PLATE },
     sub: { ko: '환율 계산기', en: 'Currency calculator', ja: '為替計算', zh: '汇率计算器', vi: 'Tính tỷ giá', th: 'คำนวณอัตราแลกเปลี่ยน', ru: 'Калькулятор валют', id: 'Kalkulator kurs' },
   },
   {
@@ -303,7 +302,6 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
   const playWeatherVideo = useWeatherVideo();
   const lang = useLanguageStore((s) => s.currentLanguage);
   const low = useAccessibilityStore((s) => s.lowReach);
-  const setSearchQuery = useSearchStore((s) => s.setQuery);
 
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -313,29 +311,8 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
   const clock = useMemo(() => formatDateTime(now), [now]);
 
   // Inline search keyboard — the field never navigates on tap, only on Enter.
-  const composer = useRef(new HangulComposer());
-  const [query, setQuery] = useState('');
-  const [searching, setSearching] = useState(false);
 
-  const submitSearch = (): void => {
-    const q = composer.current.value.trim();
-    setSearching(false);
-    if (q) {
-      trackEvent({ name: 'button_clicked', payload: { screen: 'search_submit', query: q, kioskId } });
-      setSearchQuery(q);
-      navigate('search', '검색');
-    }
-  };
-
-  const applyKey = (action: KeyAction): void => {
-    const c = composer.current;
-    if (action.type !== 'enter') {
-      typeKey(c, action);
-      setQuery(c.value);
-      return;
-    }
-    submitSearch();
-  };
+  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useHomeSearch(controller);
 
   /**
    * 기부 is in the frame, but the flow only exists where the donation app runs
@@ -440,12 +417,12 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
           )}
         </button>
 
-        <div className={styles.searchField} onClick={() => setSearching(true)} role="button">
+        <div className={styles.searchField} onClick={openKeyboard} role="button">
           <span className={`${styles.searchText} ${query ? styles.searchValue : styles.searchPlaceholder}`}>
             {query || pick(SEARCH_PLACEHOLDER, lang)}
-            {searching && <span className={styles.searchCaret} />}
+            {typing && <span className={styles.searchCaret} />}
           </span>
-          <span className={styles.searchIcon} {...searchIconProps(query, applyKey, () => setSearching(true))}>
+          <span className={styles.searchIcon} {...searchIconProps(query, applyKey, openKeyboard)}>
             <SearchIcon className={styles.searchIconSvg} />
           </span>
         </div>
@@ -477,7 +454,7 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
         {TILES.map((tile, i) => {
           const inert = isInert(tile);
           const art = tile.art;
-          const src = art ? icon(art.icon) : undefined;
+          const src = art ? commonIconUrl(art.icon) ?? icon(art.icon) : undefined;
           return (
             <button
               key={tile.label}
@@ -536,9 +513,9 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
       <span className={`${styles.actionLabel} ${styles.labelRestroom}`}>{t('MainButton_WC', lang)}</span>
 
       <FloatingKeyboard
-        open={searching}
+        open={typing}
         onKey={applyKey}
-        onClose={() => setSearching(false)}
+        onClose={closeKeyboard}
         lang={lang}
         lightBackspace
         top={low ? LOW_KEYBOARD_TOP : KEYBOARD_TOP}

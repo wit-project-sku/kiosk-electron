@@ -1,0 +1,207 @@
+/*
+ * PlaceList — Figma 7525:77709 (인사동) · 7838:115928 (오색) · 7918:123478 (화성). Artboard 2160×3840,
+ * 1 CSS px = 1 Figma px: category tabs from y700, the 초성 row, then cards of 390, 60 apart. The
+ * tabs and the 초성 stay put; only the cards scroll.
+ *
+ * The defaults are 인사동's frame. A site changes a value through a `--list-*` variable, never by
+ * restating the property.
+ */
+.vars {
+  display: contents;
+}
+
+.results {
+  position: absolute;
+  top: calc(700px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 50px;
+  overflow: hidden;
+  padding: 0 0 var(--list-foot, 40px) 170px;
+  font-family: var(--list-font, var(--kiosk-font, sans-serif));
+}
+
+/* ── Category tabs: 340×170, r42.9. Five of them and four 30px gaps are the 1820 row; a shorter
+   second row fills from the left. ── */
+.tabs {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 35px 30px;
+  width: 1820px;
+}
+
+.tab {
+  box-sizing: border-box;
+  width: 340px;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: #ffffff;
+  border: none;
+  border-radius: 42.9px;
+  box-shadow: 0 21.45px 42.9px rgba(143, 147, 157, 0.1);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 50px;
+  color: #999999;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabsStretch {
+  flex-wrap: nowrap;
+  gap: 40px;
+}
+.tabsStretch .tab {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.tabSelected {
+  background: var(--kiosk-primary);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.tabLabel {
+  width: 100%;
+  min-width: 0;
+  padding-block: 6px;
+}
+
+/* ── 초성 index. The letters sit at the same centres whatever their size. ── */
+.initials {
+  flex: none;
+  width: 1686px;
+  height: 72px;
+  margin-left: 67px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.initial {
+  position: relative;
+  border: none;
+  background: none;
+  padding: 0 4px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: var(--list-initial, 48px);
+  line-height: 1;
+  color: #1a1a1a;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The gaps around a letter belong to its button. */
+.initial::before {
+  content: '';
+  position: absolute;
+  inset: -30px;
+}
+
+.initialsLarge {
+  width: 1820px;
+  margin-left: 0;
+}
+.initialsLarge .initial {
+  padding: 0;
+  font-size: 60px;
+}
+
+/* After .initial, and as specific as the size rule above. */
+.initials .initialOn {
+  color: var(--kiosk-primary);
+}
+
+/* ── The cards' window. It runs to the artboard's edge, so the scrollbar is the 34px pill the
+   frames draw at x2126 (7681:59372, 7838:116027). ── */
+.listScroll {
+  flex: 1;
+  min-height: 0;
+  max-height: var(--list-max, none);
+  width: 1990px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.listScroll::-webkit-scrollbar {
+  width: 34px;
+}
+.listScroll::-webkit-scrollbar-thumb {
+  background: var(--kiosk-primary);
+  border-radius: 17px;
+}
+.listScroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.list {
+  width: 1820px;
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+
+.empty {
+  margin: 200px 0 0;
+  font-size: 60px;
+  color: #999999;
+  text-align: center;
+}
+
+/* ── ♿: the cards come first; the tabs and the 초성 drop to the foot, within reach. ── */
+.resultsLow {
+  padding-bottom: var(--list-low-foot, 40px);
+}
+.resultsLow .listScroll {
+  order: -1;
+  max-height: var(--list-low-max, none);
+}
+.resultsLow .tabs {
+  margin-top: var(--list-low-gap, 0px);
+}
+.resultsLow .tabsRows {
+  margin-top: var(--list-low-rows-gap, 0px);
+}
+
+/* 도와줘 '휴' 7956:75860. */
+.facility .list {
+  gap: 50px;
+}
+
+/* ── Other languages (every one is longer than Korean): a tab's name wraps, and the tab may grow. ── */
+.long {
+  --word-break: keep-all;
+}
+/* Written without spaces: a line may end between any two characters. */
+.cjk {
+  --word-break: normal;
+}
+
+.long .tab {
+  height: auto;
+  min-height: 170px;
+  padding: 14px 8px;
+  white-space: normal;
+  word-break: var(--word-break);
+  line-height: 1.12;
+}
+/* Bold would break the lines elsewhere, and the tab would change height when picked. */
+.long .tabSelected {
+  font-weight: 500;
+}
+.long .tabLabel {
+  font-size: calc(50px * var(--fit, 1));
+}

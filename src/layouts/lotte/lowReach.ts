@@ -25,22 +25,10 @@
 import type { CSSProperties } from 'react';
 import { MODE_BAR_HEIGHT } from '@layouts/components/barrierFree';
 
-/** The 573px promo banner some low-reach pages keep, flush under the bar. */
-export const LOW_REACH_BANNER_HEIGHT = 573;
+export { LOW_REACH_BANNER_HEIGHT, belowModeBar } from '@layouts/components/barrierFree';
 
 /** The 959px 제주모하지 hero, flush under the bar on the AI-search shape. */
 export const LOW_REACH_HERO_HEIGHT = 959;
-
-/**
- * A y coordinate `gap` px below the bottom edge of the mode bar.
- *
- * Every low-reach `lowReachShift` / `lowReachBodyShift` that sits ON the bar
- * goes through here, so the offsets stay welded to the bar's height instead of
- * being independently-measured numbers that agree by luck. The `gap` is what
- * the page's own frame draws between the two — usually 0 (flush), and the
- * banner/hero heights for the pages that keep one.
- */
-export const belowModeBar = (gap = 0): number => MODE_BAR_HEIGHT + gap;
 
 /**
  * `--lotte-mode-bar` for a low-reach root, so the CSS modules can size the bar

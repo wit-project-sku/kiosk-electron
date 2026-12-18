@@ -136,6 +136,11 @@
   word-break: keep-all;
 }
 
+.subtitleStrong {
+  color: #616161;
+  font-weight: 700;
+}
+
 .star {
   flex: none;
   color: var(--kiosk-primary);

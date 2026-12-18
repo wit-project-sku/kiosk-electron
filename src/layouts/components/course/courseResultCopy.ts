@@ -1,0 +1,190 @@
+import type { L8 } from './courseCopy';
+
+/** The page's own copy — keys are the renewal vocabulary Localization_Jeju uses
+ *  for the identical frame, so the 인사 tab can be filled the same way. */
+export const TEXT = {
+  /** The header description, followed by " - 1일차". */
+  result: {
+    ko: 'AI 맞춤 추천 코스',
+    en: 'Your AI course',
+    ja: 'AIおすすめコース',
+    zh: 'AI定制推荐路线',
+    vi: 'Lộ trình AI dành cho bạn',
+    th: 'เส้นทางแนะนำโดย AI',
+    ru: 'Маршрут от ИИ',
+    id: 'Rute rekomendasi AI',
+  } as L8,
+  /** 7519:75284's hashtag line — sheet row `Insa_Todo_result_tags` since 2026-09-30, authored until it is filled. */
+  tags: {
+    ko: '#취향 #맞춤 #내맘대로',
+    en: '#taste #tailored #myway',
+    ja: '#好み #カスタム #自分流',
+    zh: '#喜好 #定制 #随我心',
+    vi: '#sởthích #riêngbạn #theoýbạn',
+    th: '#สไตล์คุณ #จัดให้ #ตามใจ',
+    ru: '#вкус #подбор #посвоему',
+    id: '#selera #custom #sesukaku',
+  } as L8,
+  totalTime: {
+    ko: '총 소요시간',
+    en: 'Total time',
+    ja: '総所要時間',
+    zh: '总耗时',
+    vi: 'Tổng thời gian',
+    th: 'เวลารวม',
+    ru: 'Общее время',
+    id: 'Total waktu',
+  } as L8,
+  distance: {
+    ko: '이동거리',
+    en: 'Distance',
+    ja: '移動距離',
+    zh: '移动距离',
+    vi: 'Quãng đường',
+    th: 'ระยะทาง',
+    ru: 'Расстояние',
+    id: 'Jarak',
+  } as L8,
+  visitors: {
+    ko: '방문 인원',
+    en: 'Number of Visitors',
+    ja: '訪問人数',
+    zh: '访问人数',
+    vi: 'Số người',
+    th: 'จำนวนผู้เยี่ยมชม',
+    ru: 'Число гостей',
+    id: 'Jumlah pengunjung',
+  } as L8,
+  schedule: {
+    ko: '일정',
+    en: 'Schedule',
+    ja: '日程',
+    zh: '行程',
+    vi: 'Lịch trình',
+    th: 'กำหนดการ',
+    ru: 'Время',
+    id: 'Jadwal',
+  } as L8,
+  /** 7764:9879 / 7764:9878 — the two course tabs over the list. */
+  realtime: {
+    ko: '실시간 코스',
+    en: 'Real-time course',
+    ja: 'リアルタイムコース',
+    zh: '实时路线',
+    vi: 'Lộ trình theo giờ thực',
+    th: 'เส้นทางเรียลไทม์',
+    ru: 'Маршрут сейчас',
+    id: 'Rute real-time',
+  } as L8,
+  general: {
+    ko: '일반 코스',
+    en: 'Standard course',
+    ja: '一般コース',
+    zh: '普通路线',
+    vi: 'Lộ trình thường',
+    th: 'เส้นทางทั่วไป',
+    ru: 'Обычный маршрут',
+    id: 'Rute umum',
+  } as L8,
+  /** The body when the picked categories and tab leave nothing to show (night, a
+   *  tab with no route, a failed call). Localization_Insa `NotAvailableTime` —
+   *  authored here only as the fallback for a kiosk that has not synced the row. */
+  notAvailable: {
+    ko: '지금은 너무 이르거나 늦은 시간입니다! 잠시 후 다시 이용해 주세요.',
+    en: 'It is currently too early or too late! Please try again in a moment.',
+    ja: '現在は時間が早すぎるか遅すぎます！しばらくしてからもう一度ご利用ください。',
+    zh: '现在时间太早或太晚！请稍后再试。',
+    vi: 'Hiện tại quá sớm hoặc quá muộn! Vui lòng thử lại sau giây lát.',
+    th: 'ตอนนี้ยังเช้าเกินไปหรือดึกเกินไป! กรุณาลองใหม่อีกครั้งในอีกสักครู่ค่ะ',
+    ru: 'Сейчас слишком рано или слишком поздно! Пожалуйста, попробуйте еще раз позже.',
+    id: 'Saat ini terlalu awal atau terlalu larut! Silakan coba lagi beberapa saat lagi.',
+  } as L8,
+  /** 7681:59356 — the origin plate reads "출발 지점 > {kiosk}". */
+  start: {
+    ko: '출발 지점',
+    en: 'Start',
+    ja: '出発地点',
+    zh: '出发地点',
+    vi: 'Điểm xuất phát',
+    th: 'จุดเริ่มต้น',
+    ru: 'Старт',
+    id: 'Titik awal',
+  } as L8,
+  /** Prefixes the rounded distance — "약 4.2Km". */
+  about: {
+    ko: '약',
+    en: 'approx.',
+    ja: '約',
+    zh: '约',
+    vi: 'khoảng',
+    th: 'ประมาณ',
+    ru: 'ок.',
+    id: 'sekitar',
+  } as L8,
+  dwell: {
+    ko: '머무는 시간',
+    en: 'Time here',
+    ja: '滞在時間',
+    zh: '停留时间',
+    vi: 'Thời gian ở lại',
+    th: 'เวลาที่แวะ',
+    ru: 'Время на месте',
+    id: 'Waktu di sini',
+  } as L8,
+  /** Names the 추천코스 refresh button (it draws only a glyph). */
+  refresh: {
+    ko: '코스 다시 추천받기',
+    en: 'Recommend again',
+    ja: 'もう一度おすすめ',
+    zh: '重新推荐',
+    vi: 'Gợi ý lại',
+    th: 'แนะนำใหม่',
+    ru: 'Подобрать заново',
+    id: 'Rekomendasikan lagi',
+  } as L8,
+};
+
+/** 난이도 words for the 다음 장소 card — the sheet's Difficulty / Difficulty_*
+ *  first; these cover an empty cell. */
+export const DIFFICULTY: Record<'label' | 'easy' | 'normal' | 'hard', L8> = {
+  label: {
+    ko: '난이도',
+    en: 'Difficulty',
+    ja: '難易度',
+    zh: '难度',
+    vi: 'Độ khó',
+    th: 'ความยาก',
+    ru: 'Сложность',
+    id: 'Tingkat kesulitan',
+  },
+  easy: {
+    ko: '쉬움',
+    en: 'Easy',
+    ja: 'やさしい',
+    zh: '简单',
+    vi: 'Dễ',
+    th: 'ง่าย',
+    ru: 'Лёгкий',
+    id: 'Mudah',
+  },
+  normal: {
+    ko: '중간',
+    en: 'Medium',
+    ja: 'ふつう',
+    zh: '中等',
+    vi: 'Trung bình',
+    th: 'ปานกลาง',
+    ru: 'Средний',
+    id: 'Sedang',
+  },
+  hard: {
+    ko: '어려움',
+    en: 'Hard',
+    ja: 'むずかしい',
+    zh: '困难',
+    vi: 'Khó',
+    th: 'ยาก',
+    ru: 'Сложный',
+    id: 'Sulit',
+  },
+};

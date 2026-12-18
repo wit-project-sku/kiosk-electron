@@ -31,7 +31,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  /* Scrollbar sits in the right gutter (JejuSearch .scroll). */
+  /* Scrollbar sits in the right gutter (ShopSearch .scroll). */
   padding: 0 136px 80px 170px;
 }
 

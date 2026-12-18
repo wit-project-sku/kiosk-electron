@@ -56,8 +56,6 @@ const ITS_HIDE_CHROME_CSS = `
   }
 `;
 
-const FOOD_TABS = ['한식', '한정식', '바베큐', '분식', '사찰음식'];
-
 /**
  * Screens with their own barrier-free layout (7904:104975 home, 7904:105977
  * 언어선택, 7956:60794 상세, 7918:122434 / 122135 / 122215 화성시 이벤트;
@@ -108,10 +106,8 @@ export function HwaseongKiosk(): JSX.Element {
     ) : cur === 'transport' ? (
       <HwaseongWebScreen controller={controller} title="전국도로교통상황" url="https://www.its.go.kr/" injectCss={ITS_HIDE_CHROME_CSS} bodyHeight={2030} />
     ) : cur === 'food_court' ? (
-      <HwaseongListScreen controller={controller} title="'휴' 뭐먹지" baseCategory="휴 뭐먹지" defaultTabs={FOOD_TABS} />
+      <HwaseongListScreen controller={controller} title="'휴' 뭐먹지" baseCategory="휴 뭐먹지" />
     ) : cur === 'shop' ? (
-      // Figma 7918:123976 draws category tabs here too; the 뭐사지 rows carry no
-      // second category yet, so the row stays empty until the data has them.
       <HwaseongListScreen controller={controller} title="'휴' 뭐사지" baseCategory="휴 뭐사지" />
     ) : cur === 'market' ? (
       <HwaseongMarketScreen controller={controller} />

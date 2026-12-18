@@ -24,9 +24,9 @@
 
 /*
  * Heads (SemiBold 38 #C8BDA9 at y38) and values (Regular 45 #333 at y118) are
- * centred on one axis per column — in the frame each pair agrees to within 1px:
- * 상점명 532, 카테고리 778, 위치 1241, 현황 1697. The widths are the room
- * between neighbouring columns, so a long name or address ellipsises instead of
+ * centred on one axis per column: 상점명 563, 카테고리 858, 위치 1306, 현황 1697. The
+ * frame has 532, 778 and 1241; moved right and widened on request (2026-12-17). The widths
+ * are the room between neighbouring columns, so a long name or address ellipsises instead of
  * running into the next cell.
  */
 .head,
@@ -54,9 +54,9 @@
   color: #333;
 }
 
-.colName     { left: 532px;  width: 220px; }
-.colCategory { left: 778px;  width: 200px; }
-.colLocation { left: 1241px; width: 702px; }
+.colName     { left: 563px;  width: 282px; }
+.colCategory { left: 858px;  width: 288px; }
+.colLocation { left: 1306px; width: 578px; }
 .colStatus   { left: 1697px; width: 200px; }
 
 /* 영업중 — SemiBold 45, main 01. Closed reads in the 글씨-main grey. */
@@ -118,11 +118,11 @@
   top: 97px;
 }
 
-.boardLow .colName     { left: 454px;  width: 240px; }
-.boardLow .colCategory { left: 712px;  width: 200px; }
-.boardLow .colLocation { left: 1180px; width: 680px; }
+.boardLow .colName     { left: 486px;  width: 304px; }
+.boardLow .colCategory { left: 792px;  width: 288px; }
+.boardLow .colLocation { left: 1245px; width: 582px; }
 .boardLow .colStatus   { left: 1638px; width: 200px; }
 
 /* The frame centres 위치 on 946 (606–1286), across 카테고리 (612–812), and an ordinary Korean
-   address already ran into it. 1180 is the free band between 카테고리 and 현황 (840–1520). */
+   address already ran into it. 1245 keeps it clear of both 카테고리 and 현황 (954–1536). */
 

@@ -21,11 +21,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { trackEvent } from '@renderer/lib/analytics';
 import { useLanguageStore } from '@renderer/store/languageStore';
-import { useSearchStore } from '@renderer/store/searchStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useWeatherVideo } from '@renderer/hooks/useWeatherVideo';
+import { commonIconUrl } from '@renderer/assets/icons/common';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { useHasDonationTile, useOrderedTiles, type TileKey } from '@renderer/lib/buttonLayout';
 import { pick, type Lang } from '@renderer/lib/i18n';
@@ -36,11 +35,9 @@ import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
-import { HangulComposer } from '@layouts/components/keyboard/hangul';
-import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import { langCode } from '@layouts/components/langCode';
-import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanBanner } from './OsanBanner';
 import { OsanShopBoard } from './OsanShopBoard';
@@ -67,7 +64,7 @@ interface Tile {
   titleText?: Text;
   /** Second line under the title. */
   sub: Text;
-  /** osanIconUrl key — the 300×300 plate exported from the tile's own node. */
+  /** osanIconUrl key, or a `common-*` one — the 300×300 plate exported from the tile's own node. */
   icon: string;
   /** Title letter-spacing the frame sets on this one tile (여기는 오색시장). */
   tracking?: string;
@@ -126,7 +123,7 @@ const TILES: Tile[] = [
     sub: { ko: '물품 추천', en: 'Goods picks', ja: 'おすすめ雑貨', zh: '商品推荐', vi: 'Gợi ý hàng hóa', th: 'แนะนำสินค้า', ru: 'Товары', id: 'Rekomendasi barang' },
   },
   {
-    screen: 'taxfree', label: 'TAX-FREE', title: 'TAX-FREE', icon: 'home-tile-taxfree',
+    screen: 'taxfree', label: 'TAX-FREE', title: 'TAX-FREE', icon: 'common-taxfree',
     sub: { ko: '면세혜택', en: 'Tax refund', ja: '免税特典', zh: '免税优惠', vi: 'Ưu đãi miễn thuế', th: 'สิทธิ์ปลอดภาษี', ru: 'Возврат налога', id: 'Bebas pajak' },
   },
   {
@@ -142,11 +139,11 @@ const TILES: Tile[] = [
     sub: { ko: '편의시설 안내', en: 'Amenities', ja: '便利施設のご案内', zh: '便利设施指南', vi: 'Tiện ích', th: 'สิ่งอำนวยความสะดวก', ru: 'Удобства', id: 'Fasilitas' },
   },
   {
-    screen: 'map', label: '오색시장 지도', title: '오색시장 지도', titleKey: 'MainButton_Map', icon: 'home-tile-map',
+    screen: 'map', label: '오색시장 지도', title: '오색시장 지도', titleKey: 'MainButton_Map', icon: 'common-map',
     sub: { ko: '지도', en: 'Map', ja: '地図', zh: '地图', vi: 'Bản đồ', th: 'แผนที่', ru: 'Карта', id: 'Peta' },
   },
   {
-    screen: 'exchange', label: '환율', title: '환율', titleKey: 'MainButton_Exchange', icon: 'home-tile-exchange',
+    screen: 'exchange', label: '환율', title: '환율', titleKey: 'MainButton_Exchange', icon: 'common-exchange',
     sub: { ko: '환율 계산기', en: 'Currency calculator', ja: '為替計算', zh: '汇率计算器', vi: 'Tính tỷ giá', th: 'คำนวณอัตราแลกเปลี่ยน', ru: 'Калькулятор валют', id: 'Kalkulator kurs' },
   },
   {
@@ -154,7 +151,7 @@ const TILES: Tile[] = [
     sub: { ko: '교복 기부', en: 'Uniform donation', ja: '制服の寄付', zh: '校服捐赠', vi: 'Quyên góp đồng phục', th: 'บริจาคชุดนักเรียน', ru: 'Пожертвование формы', id: 'Donasi seragam' },
   },
   {
-    screen: 'transport', label: '교통안내', title: '교통안내', titleKey: 'MainButton_Transport', icon: 'home-tile-transport',
+    screen: 'transport', label: '교통안내', title: '교통안내', titleKey: 'MainButton_Transport', icon: 'common-transport',
     sub: { ko: '대중교통 안내', en: 'Public transit', ja: '公共交通のご案内', zh: '公共交通指南', vi: 'Giao thông công cộng', th: 'ขนส่งสาธารณะ', ru: 'Общественный транспорт', id: 'Transportasi umum' },
   },
   {
@@ -266,7 +263,6 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
   const { navigate, startPhoto, kioskId } = controller;
   const playWeatherVideo = useWeatherVideo();
   const lang = useLanguageStore((s) => s.currentLanguage);
-  const setSearchQuery = useSearchStore((s) => s.setQuery);
   const low = useAccessibilityStore((s) => s.lowReach);
 
   const [now, setNow] = useState(() => new Date());
@@ -277,29 +273,8 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
   const clock = useMemo(() => formatDateTime(now), [now]);
 
   // Inline search keyboard — the field never navigates on tap, only on Enter.
-  const composer = useRef(new HangulComposer());
-  const [query, setQuery] = useState('');
-  const [searching, setSearching] = useState(false);
 
-  const submitSearch = (): void => {
-    const q = composer.current.value.trim();
-    setSearching(false);
-    if (q) {
-      trackEvent({ name: 'button_clicked', payload: { screen: 'search_submit', query: q, kioskId } });
-      setSearchQuery(q);
-      navigate('search', '검색');
-    }
-  };
-
-  const applyKey = (action: KeyAction): void => {
-    const c = composer.current;
-    if (action.type !== 'enter') {
-      typeKey(c, action);
-      setQuery(c.value);
-      return;
-    }
-    submitSearch();
-  };
+  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useHomeSearch(controller);
 
   /**
    * 기부 is in the frame on every 오산 kiosk, but the flow only exists where the
@@ -394,12 +369,12 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
           )}
         </button>
 
-        <div className={styles.searchField} onClick={() => setSearching(true)} role="button">
+        <div className={styles.searchField} onClick={openKeyboard} role="button">
           <span className={`${styles.searchText} ${query ? styles.searchValue : styles.searchPlaceholder}`}>
             {query || pick(SEARCH_PLACEHOLDER, lang)}
-            {searching && <span className={styles.searchCaret} />}
+            {typing && <span className={styles.searchCaret} />}
           </span>
-          <span className={styles.searchIcon} {...searchIconProps(query, applyKey, () => setSearching(true))}>
+          <span className={styles.searchIcon} {...searchIconProps(query, applyKey, openKeyboard)}>
             <SearchIcon className={styles.searchIconSvg} />
           </span>
         </div>
@@ -440,7 +415,7 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
       <div className={styles.panel} />
       <div className={styles.grid} ref={gridRef}>
         {orderedTiles.map((tile, i) => {
-          const art = icon(tile.icon);
+          const art = commonIconUrl(tile.icon) ?? icon(tile.icon);
           const inert = tile.screen === 'donation' && donationPending;
           return (
             <button
@@ -494,9 +469,9 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
       <span className={`${styles.actionLabel} ${styles.labelRestroom}`}>{t('MainButton_WC', lang)}</span>
 
       <FloatingKeyboard
-        open={searching}
+        open={typing}
         onKey={applyKey}
-        onClose={() => setSearching(false)}
+        onClose={closeKeyboard}
         lang={lang}
         /* ♿ 오산>검색-01 7894:58134 draws the keyboard at 2133, 1 over the row. */
         top={low ? 2133 : SEARCH_ROW_TOP + SEARCH_ROW_HEIGHT}

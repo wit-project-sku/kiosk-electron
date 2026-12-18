@@ -4,11 +4,13 @@ import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { screenSubtitle, screenTitle, useLang } from '@renderer/lib/i18n';
 import { t } from '@renderer/lib/loc';
 import { useDetailStore } from '@renderer/store/detailStore';
-import { OsanSpotDetailCard, type SpotDetailData } from './OsanSpotDetailCard';
+import { SpotDetailCard } from '@layouts/components/shops/SpotDetailCard';
+import { spotDetailData } from '@layouts/components/shops/spotDetail';
 import { OsanHeader } from './OsanHeader';
 import { OsanBanner } from './OsanBanner';
 import { OsanLeftNav } from './OsanLeftNav';
-import styles from './OsanDetail.module.css';
+import { isOsanList } from './osanLists';
+import { OSAN_DETAIL_VARS, OSAN_LIST_DETAIL_VARS } from './osanShopDetail';
 
 interface OsanDetailProps {
   controller: KioskController;
@@ -25,37 +27,11 @@ export function OsanDetail({ controller }: OsanDetailProps): JSX.Element {
     if (from) void window.api.kiosk.setScreen(`${from}_detail`);
   }, [from]);
 
-  if (!item) {
-    return (
-      <>
-        {osanIconUrl('page-bg') && (
-          <img className={styles.bg} src={osanIconUrl('page-bg')} alt="" draggable={false} />
-        )}
-        <OsanHeader title="상세" onHome={goHome} />
-      </>
-    );
-  }
+  if (!item) return <OsanHeader title="상세" onHome={goHome} />;
 
-  const data: SpotDetailData = {
-    name: item.name,
-    category: item.category,
-    photos: item.photos,
-    address: item.address,
-    hours: [item.hours, ...(item.breaktime ? [`(${item.breaktime})`] : [])],
-    phone: item.phone,
-    description: item.description,
-    tags: item.tags,
-    rating: item.rating,
-    instagram: item.instagram,
-    blog: item.blogReviews,
-  };
-
+  // OsanKiosk draws the background, outside the ♿ shift.
   return (
     <>
-      {osanIconUrl('page-bg') && (
-        <img className={styles.bg} src={osanIconUrl('page-bg')} alt="" draggable={false} />
-      )}
-
       <OsanHeader
         title={`${screenTitle(item.title, lang)} > ${screenTitle('상세', lang)}`}
         subtitle={screenSubtitle(item.title, lang) ?? t('SubHeader_Detail', lang)}
@@ -63,9 +39,10 @@ export function OsanDetail({ controller }: OsanDetailProps): JSX.Element {
         onBack={goBack}
       />
 
-      <OsanSpotDetailCard
-        data={data}
-        lowered={['eat', 'shop', 'lodging', 'help', 'restroom'].includes(item.from ?? '')}
+      <SpotDetailCard
+        data={spotDetailData(item, lang, controller.kioskId)}
+        noImage={osanIconUrl('noimage')}
+        vars={isOsanList(item.from) ? OSAN_LIST_DETAIL_VARS : OSAN_DETAIL_VARS}
       />
 
       <OsanLeftNav onHome={goHome} onBack={goBack} />

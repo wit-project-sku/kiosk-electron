@@ -13,12 +13,13 @@ import { OsanHome } from './OsanHome';
 import { OsanLanguage } from './OsanLanguage';
 import { OsanSearch } from './OsanSearch';
 import { OsanListScreen } from './OsanListScreen';
+import { isOsanList } from './osanLists';
 import { OsanDetail } from './OsanDetail';
-import { OsanAiCourse } from './OsanAiCourse';
-import { OsanAiCourseResult } from './OsanAiCourseResult';
+import { CourseBuilder } from '@layouts/components/course/CourseBuilder';
+import { CourseResult } from '@layouts/components/course/CourseResult';
+import { OSAN_COURSE } from './osanCourse';
 import { OsanAiDetail } from './OsanAiDetail';
 import { OsanExchange } from './OsanExchange';
-import { OsanHelp } from './OsanHelp';
 import { OsanHello } from './OsanHello';
 import { OsanKdrama } from './OsanKdrama';
 import { OsanTransport } from './OsanTransport';
@@ -98,26 +99,17 @@ export function OsanKiosk(): JSX.Element {
   ) : cur === 'ai_search' ? (
     /* 오산>코스선택 7812:110430 (landing) + 오산>코스카테고리-01 7812:110570
        (builder) — one screen with a step, on the 인사동 course API. */
-    <OsanAiCourse controller={controller} />
+    <CourseBuilder controller={controller} site={OSAN_COURSE} />
   ) : cur === 'ai_result' ? (
     /* 오산>코스 결과-01 7812:110989. */
-    <OsanAiCourseResult controller={controller} />
+    <CourseResult controller={controller} site={OSAN_COURSE} />
   ) : cur === 'ai_detail' ? (
     <OsanAiDetail controller={controller} />
-  ) : cur === 'eat' ? (
-    // key per screen → remount so the shared list resets its selected tab/data
-    // when switching between 뭐먹지 / 뭐사지(식품) / 뭐사지(물품).
-    <OsanListScreen key="eat" title="'정이' 뭐먹지" controller={controller} />
-  ) : cur === 'shop' ? (
-    <OsanListScreen key="shop" title="'정이' 뭐사지(식품)" controller={controller} />
-  ) : cur === 'lodging' ? (
-    <OsanListScreen key="lodging" title="'정이' 뭐사지(물품)" controller={controller} />
+  ) : isOsanList(cur) ? (
+    // key per screen: switching list starts on its own first tab.
+    <OsanListScreen key={cur} screen={cur} controller={controller} />
   ) : cur === 'exchange' ? (
     <OsanExchange controller={controller} />
-  ) : cur === 'help' ? (
-    <OsanHelp controller={controller} />
-  ) : cur === 'restroom' ? (
-    <OsanHelp controller={controller} initialTab="화장실" />
   ) : cur === 'hello' ? (
     <OsanHello controller={controller} />
   ) : cur === 'kdrama' ? (

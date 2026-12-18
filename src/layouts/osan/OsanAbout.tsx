@@ -1,4 +1,12 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import historyHero from '@renderer/assets/photos/osan/about/history-hero.jpg';
@@ -33,7 +41,8 @@ import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
 import { OsanHeader } from './OsanHeader';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanPageBg } from './OsanPageBg';
-import { OsanSpotDetailCard, type SpotDetailData } from './OsanSpotDetailCard';
+import { SpotDetailCard, type SpotDetailData } from '@layouts/components/shops/SpotDetailCard';
+import { OSAN_DETAIL_VARS } from './osanShopDetail';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import styles from './OsanAbout.module.css';
 import { leadingChosung } from '@renderer/lib/chosung';
@@ -390,6 +399,15 @@ interface SpotCardProps {
   onOpen: (shop: Shop) => void;
 }
 
+/** 상세 (7862:44966): the card under the tabs. */
+const SIGHT_VARS = { ...OSAN_DETAIL_VARS, '--detail-top': '979px' } as CSSProperties;
+/** ♿: from y998 to 40 above the tabs, which sit at the foot (y3435). */
+const SIGHT_VARS_LOW = {
+  ...OSAN_DETAIL_VARS,
+  '--detail-top': 'calc(998px - var(--osan-mode-push, 0px))',
+  '--insa-banner-reserve': 'calc(445px + var(--osan-mode-push, 0px))',
+} as CSSProperties;
+
 /** One 관광명소 card (7862:44795). Memoised: the map reports its viewport on every pan. */
 const SpotCard = memo(function SpotCard({ shop, lang, noImg, onOpen }: SpotCardProps): JSX.Element {
   const photo = shopImages(shop)[0] || noImg;
@@ -659,9 +677,10 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
       )}
 
       {detail ? (
-        <OsanSpotDetailCard
+        <SpotDetailCard
           data={detail}
-          className={styles.detailEmbed}
+          noImage={osanIconUrl('noimage')}
+          vars={low ? SIGHT_VARS_LOW : SIGHT_VARS}
           map={
             <SpotMap
               className={styles.detailMap}
