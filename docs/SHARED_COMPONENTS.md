@@ -36,7 +36,7 @@
 | `BoxExchange` | 환율 | – | ● | ● | – | – | – |
 | `PillExchange` | 환율 | ● | – | – | ● | – | ● |
 | `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
-| `EventsPage` | 이벤트 | ○ | ● | ● | ○ | – | – |
+| `EventsPage` | 이벤트 | ● | ● | ● | ○ | – | – |
 | `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | ● |
 | `voice/` | 음성 안내 | – | – | – | ● | ● | – |
 | `fillme/` | AI 손톱 건강 분석 | – | – | – | ● | ● | ● |
@@ -141,9 +141,14 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - ⚠️ 탭 이름의 시트 키 순서가 지점마다 다르다. 제주는 `Exchange_tab_1`이 계산기이고, 다른 지점은 실시간 환율이다. `PillExchange`는 `tabKeys`로 받는다.
 
 ### 이벤트 (`components/events`)
-- `EventsPage`(오색 · 화성)는 화면 전체다. 지점마다 다른 값과 MBTI 결과 창은 `site`로 넘긴다.
-- 인사동은 화면을 따로 그리고 `useEventsScreen`(목록 · 상세 · 탭), `useMbtiPicker`(MBTI), `QrZoom`을 함께 쓴다.
-- 제주는 분류 탭 목록(`eventTabs.ts`의 `CATEGORY_TABS`)만 함께 쓴다.
+- `EventsPage`(인사동 · 오색 · 화성)는 화면 전체다. 지점마다 다른 값과 MBTI 결과 창은 `site`로 넘긴다.
+  - `promo`를 주면 상점 검색 배너 대신 그린다. (인사동: 한복 촬영 배너)
+  - `zoomsQr`를 켜면 목록의 QR을 눌러 확대할 수 있다. (인사동)
+  - 지점 CSS에 `.track`이 없으면 브라우저 스크롤바를 쓴다. `.lowEvents`가 없으면 ♿ 배치를 지점의 화면 틀에 맡긴다. (둘 다 인사동)
+  - ▲▼ 버튼은 목록이 화면보다 길 때만 나온다.
+- 제주는 화면 틀 · 음성 안내 · ♿ 배치가 달라 화면을 따로 그린다. 동작은 `useEventsScreen`(목록 · 상세 · 탭)과 `useMbtiPicker`(MBTI), 문구는 `eventSheetText`를 함께 쓴다.
+- 카테고리를 고를 때 고객용 화면 영상을 바꾸는 것은 제주만 한다. 공통 코드에 넣으면 영상이 없는 화성은 기본 영상으로 바뀐다.
+- 고친 뒤에는 `tests/e2e/events.spec.ts`로 네 지점을 확인한다.
 
 ### 그 밖의 화면 부품
 

@@ -1,0 +1,171 @@
+// 이벤트: the site's list by category, the 상세 in its place, and the MBTI 추천.
+import { expect, test } from '@playwright/test';
+import { requestKey, startFakeApi, type FakeApi } from './support/fake-api';
+import { launchKiosk, type LaunchedKiosk, type Site } from './support/launch';
+
+const event = (eventId: number, title: string) => ({
+  eventId,
+  title,
+  location: `${title} 장소`,
+  startDate: '2026-12-01',
+  endDate: '2026-12-31',
+  eventCategory: 'SHOW',
+  mainImage: '{{BASE}}/img/event.png',
+});
+/** Three rows of three: one more than the list shows at once. */
+const ALL = Array.from({ length: 9 }, (_, i) => event(i + 1, `행사 ${i + 1}`));
+const SHOWS = [event(21, '공연 하나')];
+const PICKS = [event(31, '추천 하나'), event(32, '추천 둘')];
+const DETAIL = {
+  ...event(1, '행사 1'),
+  eventTime: null,
+  orgName: null,
+  recruitTarget: '누구나',
+  price: null,
+  inquiry: null,
+  description: null,
+  orgLink: null,
+  latitude: null,
+  longitude: null,
+  isFree: true,
+};
+
+const listKey = (region: string, category: string): string =>
+  requestKey(
+    'GET',
+    `/api/events?eventRegion=${region}&eventCategory=${category}&pageNum=1&pageSize=30`,
+  );
+const picksKey = (region: string, mbti: string): string =>
+  requestKey('GET', `/api/events/recommend?region=${region}&mbti=${mbti}`);
+
+const CASES: readonly { site: Site; region: string }[] = [
+  { site: 'W001', region: 'INSA' },
+  { site: 'W004', region: 'OSAN' },
+  { site: 'W005', region: 'HWASEONG' },
+  { site: 'W009', region: 'JEJU' },
+];
+
+let api: FakeApi;
+test.beforeAll(async () => {
+  const perRegion = CASES.flatMap(({ region }) => [
+    [listKey(region, 'ALL'), ALL],
+    [listKey(region, 'SHOW'), SHOWS],
+    [listKey(region, 'EXHIBITION'), []],
+    [picksKey(region, 'IN'), PICKS],
+    [picksKey(region, 'N'), []],
+  ]);
+  api = await startFakeApi({
+    answers: { ...Object.fromEntries(perRegion), 'GET /api/events/1': DETAIL },
+  });
+});
+test.afterAll(async () => api.close());
+
+const parts = ({ main }: LaunchedKiosk) => {
+  const button = (name: string | RegExp, exact = true) =>
+    main.getByRole('button', { name, exact }).locator('visible=true').first();
+  return {
+    button,
+    openEvents: () => button(/이벤트/).click(),
+    card: (title: string) => main.getByRole('button', { name: title }).locator('visible=true'),
+    letter: (axis: string) => button(new RegExp(`^${axis}`)),
+  };
+};
+
+for (const { site, region } of CASES) {
+  test(`${site} 이벤트 filters by category and returns from a 상세 to the list, then home`, async () => {
+    const kiosk = await launchKiosk({ site, apiBase: api.url });
+    const { main } = kiosk;
+    const { button, openEvents, card } = parts(kiosk);
+    try {
+      await openEvents();
+      await expect(card('행사 9')).toHaveCount(1);
+      await button('공연').click();
+      await expect(card('공연 하나')).toBeVisible();
+      await expect(card('행사 1')).toHaveCount(0);
+      await button('전시').click();
+      await expect(main.getByText('등록된 이벤트가 없습니다.')).toBeVisible();
+      await button('전체').click();
+
+      await card('행사 1').click();
+      await expect(main.getByText('2026-12-01 ~ 2026-12-31')).toBeVisible();
+      await expect(card('행사 2')).toHaveCount(0);
+      await button('뒤로').click();
+      await expect(card('행사 2')).toBeVisible();
+
+      // A category closes the 상세 too.
+      await card('행사 1').click();
+      await button('공연').click();
+      await expect(card('공연 하나')).toBeVisible();
+      await button('뒤로').click();
+      await expect(button('MBTI')).toHaveCount(0);
+      await expect(button(/이벤트/)).toBeVisible();
+    } finally {
+      await kiosk.close();
+    }
+  });
+
+  test(`${site} MBTI takes one letter an axis and shows what it recommends`, async () => {
+    const kiosk = await launchKiosk({ site, apiBase: api.url });
+    const { main } = kiosk;
+    const { button, openEvents, letter } = parts(kiosk);
+    const submit = button(/결과 보기$/);
+    const close = async (): Promise<void> => {
+      // 화성's popup has no ✕: a tap beside it closes it.
+      if (site === 'W005')
+        await main.locator('[class*="modalOverlay"]').click({ position: { x: 5, y: 5 } });
+      else await button('닫기').click();
+    };
+    const asked = () => api.requests.filter((r) => r.key.startsWith('GET /api/events/recommend'));
+    try {
+      await openEvents();
+      await button('MBTI').click();
+      for (const axis of ['E', 'N', 'I']) await letter(axis).click();
+      await submit.click();
+      await expect(main.getByText('추천 하나')).toBeVisible();
+      await expect(main.getByText('추천 둘')).toBeVisible();
+      expect(asked().at(-1)?.key).toBe(picksKey(region, 'IN'));
+      await close();
+      await expect(main.getByText('추천 하나')).toHaveCount(0);
+
+      await letter('I').click();
+      await submit.click();
+      await expect(main.getByText('추천 결과가 없습니다')).toBeVisible();
+      expect(asked().at(-1)?.key).toBe(picksKey(region, 'N'));
+    } finally {
+      await kiosk.close();
+    }
+  });
+}
+
+test('W001 이벤트 enlarges its QR and its promo starts the AR 한복 photo', async () => {
+  const kiosk = await launchKiosk({ site: 'W001', apiBase: api.url });
+  const { main } = kiosk;
+  const { button, openEvents } = parts(kiosk);
+  try {
+    await openEvents();
+    await button('QR').click();
+    await expect(main.locator('[class*="qrZoomBox"]')).toBeVisible();
+    await button('닫기').click();
+    await expect(main.locator('[class*="qrZoomBox"]')).toHaveCount(0);
+    await button('가상 한복 체험').click();
+    await expect(button('MBTI')).toHaveCount(0);
+  } finally {
+    await kiosk.close();
+  }
+});
+
+for (const site of ['W004', 'W005'] as const) {
+  test(`${site} 이벤트's promo opens 검색`, async () => {
+    const kiosk = await launchKiosk({ site, apiBase: api.url });
+    const { main } = kiosk;
+    const { button, openEvents } = parts(kiosk);
+    try {
+      await openEvents();
+      await main.locator('[class*="searchBanner"]').first().click();
+      await expect(main.getByText('검색', { exact: true }).first()).toBeVisible();
+      await expect(button('MBTI')).toHaveCount(0);
+    } finally {
+      await kiosk.close();
+    }
+  });
+}

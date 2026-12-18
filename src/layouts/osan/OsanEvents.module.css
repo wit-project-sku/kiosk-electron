@@ -739,6 +739,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  --event-card-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
 }
 
 /* ── ♿ (제주>제주도이벤트-01-2 7878:48020, -02-1 7878:47622) ─────────────────────

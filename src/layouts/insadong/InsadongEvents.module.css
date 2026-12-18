@@ -2,6 +2,11 @@
    7525:77309 (results), 7525:77412 (list), 7525:77551 (detail).
    Accent [인사동] main01 var(--kiosk-primary) #FE6C50. */
 
+/* The shell's ♿ variables and --header-push reach the parts through it. */
+.root {
+  display: contents;
+}
+
 .bg {
   position: absolute;
   inset: 0;
@@ -47,48 +52,45 @@
 
 /* ── Category row — "전체 ㅣ 공연 ㅣ 전시 ㅣ 기타" at 60px (7525:77542).
    The picked label is Black / primary; the rest are SemiBold / #1a1a1a. ── */
-.categoryTabs {
+.categoryRow {
   position: absolute;
   top: calc(919px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
   left: 0;
   width: 2160px;
   height: 82px;
+  margin: 0;
+  /* The separators are text between the labels: each is an item of its own here. */
   display: flex;
   align-items: flex-start;
   justify-content: center;
   gap: 126px;
-}
-
-.categoryTab,
-.categorySep {
-  padding: 0;
-  border: none;
-  background: none;
   font-family: var(--kiosk-font, sans-serif);
   font-size: 60px;
   font-weight: 600;
   line-height: normal;
   color: #1a1a1a;
   white-space: nowrap;
+  user-select: none;
 }
 
 .categoryTab {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.categorySep {
-  pointer-events: none;
-  user-select: none;
-}
-
-.categoryTab.categoryTabSelected {
+.categoryTabSelected {
   font-weight: 900;
   color: var(--kiosk-primary);
 }
 
 /* ── Event card grid — scrolls; two rows visible, scrollbar on the right ── */
-.listScroll {
+.list {
   position: absolute;
   left: 224px;
   top: calc(1088px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
@@ -100,16 +102,16 @@
   overflow-y: auto;
 }
 
-.listScroll::-webkit-scrollbar {
+.list::-webkit-scrollbar {
   width: 28px;
 }
 
-.listScroll::-webkit-scrollbar-thumb {
+.list::-webkit-scrollbar-thumb {
   background: var(--kiosk-primary);
   border-radius: 14px;
 }
 
-.listScroll::-webkit-scrollbar-track {
+.list::-webkit-scrollbar-track {
   background: transparent;
 }
 
@@ -183,8 +185,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.scrollUp { top: calc(2103px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
-.scrollDown { top: calc(2223px + var(--header-push, 0px) + var(--insa-header-shift, 0px)); }
+.scrollUp {
+  top: calc(2103px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+}
+.scrollDown {
+  top: calc(2223px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+}
 
 .scrollBtnImg {
   width: 100%;
@@ -193,8 +199,12 @@
   pointer-events: none;
 }
 
-.scrollUp .scrollBtnImg { transform: rotate(90deg); }
-.scrollDown .scrollBtnImg { transform: rotate(-90deg); }
+.scrollUp .scrollBtnImg {
+  transform: rotate(90deg);
+}
+.scrollDown .scrollBtnImg {
+  transform: rotate(-90deg);
+}
 
 /* ── QR footer — divider, source line, orange-framed code (7525:77543) ── */
 .qrFooter {
@@ -386,7 +396,9 @@
   top: calc(2201px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
   left: 50%;
   transform: translateX(-50%);
-  width: 992px;
+  /* The frame's 992 fits the Korean. The other languages' sheet lines are longer, and wrapped
+     in it they ran down to the promo. */
+  width: 1700px;
   margin: 0;
   text-align: center;
   font-family: var(--kiosk-font, sans-serif);
@@ -460,15 +472,6 @@
   font-size: 39.865px;
   line-height: 1.2;
   color: #000000;
-}
-
-.resultVenue {
-  margin: 12px 0 0;
-  font-family: var(--kiosk-font, sans-serif);
-  font-weight: 500;
-  font-size: 24px;
-  line-height: 1;
-  color: #999999;
 }
 
 .modalClose {
@@ -570,11 +573,21 @@
 
 /* Empty / error state shown in place of the event grid. */
 .emptyState {
-  margin: 300px 0 0;
+  position: absolute;
+  left: 224px;
+  top: calc(1388px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+  width: 1746px;
+  margin: 0;
   font-size: 52px;
   font-weight: 500;
   color: #999;
   text-align: center;
+}
+
+.detailSlot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 /* MBTI recommendation result thumbnail + empty state. */

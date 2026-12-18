@@ -1,6 +1,6 @@
 /**
- * The 이벤트 page's MBTI copy from the venue's Localization tab (화성
- * Localization_Hwaseong, 오산 Localization_Osaek), with lib/uiText as the
+ * The 이벤트 page's MBTI copy from the venue's Localization tab (Localization_Insa,
+ * _Osaek, _Hwaseong, _Jeju), with lib/uiText as the
  * per-language fallback for an empty cell.
  *
  *   Event_MBTI_types    the eight axis labels in ONE cell, "[외향적, 경험적, …]",
