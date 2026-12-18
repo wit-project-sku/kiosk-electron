@@ -87,6 +87,8 @@ import type {
   LotteFloorGuide,
   LotteMovieShareSummary,
   LotteShowtimes,
+  LotteCourseRequest,
+  LotteCoursePlan,
   LotteStory,
 } from '../types/lotte';
 import type { UpdateStatus } from '../types/update';
@@ -543,6 +545,11 @@ export interface IpcContract {
   [IpcChannels.LotteEventDetailGet]: {
     request: { eventId: number };
     response: Result<LotteEventDetail | null>;
+  };
+  /** 롯데 뭐하지 코스 — null on a non-롯데 kiosk or when the server could not be reached. */
+  [IpcChannels.LotteCourseRecommend]: {
+    request: LotteCourseRequest;
+    response: Result<LotteCoursePlan | null>;
   };
   /** 기부 — a read from the donation API; `data` of the server envelope. */
   [IpcChannels.DonationsGet]: {

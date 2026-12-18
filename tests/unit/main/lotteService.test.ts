@@ -421,3 +421,50 @@ describe('롯데 이벤트 (GET /api/lotte/events)', () => {
     expect(await svc.getEventDetail(99)).toBeNull();
   });
 });
+
+describe('뭐하지 코스 (POST /api/lotte/courses/recommend)', () => {
+  /** Trimmed from stage RECOMMENDED · 2명 · 1-2 at 13:00 (2026-12-18). */
+  const PLAN = {
+    mode: 'RECOMMENDED',
+    available: true,
+    reason: null,
+    totalMinutes: 94,
+    totalMeters: 100,
+    unmetInterests: [],
+    stops: [
+      { order: 1, kind: 'HERE', shopId: null, name: null, floor: '5F', arriveAt: '13:00', leaveAt: '13:00', stayMinutes: 0, moveMinutes: 0, moveMeters: 0 },
+      { order: 2, kind: 'PLACE', shopId: 5445, name: '갓덴스시', secondCategory: '3-일식', floor: '5F', interest: '맛집', arriveAt: '13:02', leaveAt: '13:52', stayMinutes: 50, moveMinutes: 2, moveMeters: 50 },
+      { order: 3, kind: 'PLACE', shopId: null, name: '아이디 없음', floor: '5F', arriveAt: '13:54', leaveAt: '14:34', stayMinutes: 40, moveMinutes: 2, moveMeters: 50 },
+    ],
+  };
+
+  it('posts this kiosk with the answers (interests only on CUSTOM) and keeps place rows with a shop', async () => {
+    const fetch = vi.fn().mockResolvedValue(ok(PLAN));
+    vi.stubGlobal('fetch', fetch);
+    const svc = new LotteService(kiosk(12));
+    const plan = await svc.recommendCourse({ mode: 'RECOMMENDED', numberOfPeople: 2, duration: '1-2', interests: ['맛집'] });
+    const [url, init] = fetch.mock.calls[0]! as [string, RequestInit];
+    expect(url).toMatch(/\/api\/lotte\/courses\/recommend$/);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(String(init.body))).toEqual({ kioskId: 12, mode: 'RECOMMENDED', numberOfPeople: 2, duration: '1-2' });
+    expect(plan?.totalMeters).toBe(100);
+    expect(plan?.stops.map((s) => s.kind)).toEqual(['HERE', 'PLACE']);
+    expect(plan?.stops[1]).toMatchObject({ shopId: 5445, interest: '맛집', stayMinutes: 50, moveMeters: 50 });
+
+    await svc.recommendCourse({ mode: 'CUSTOM', numberOfPeople: 1, duration: '3+', interests: ['맛집', '카페·디저트', '키즈', '뷰티'] });
+    expect(JSON.parse(String((fetch.mock.calls[1]! as [string, RequestInit])[1].body))).toMatchObject({
+      mode: 'CUSTOM',
+      interests: ['맛집', '카페·디저트', '키즈'],
+    });
+  });
+
+  it('gives null when unreachable, not a course, or from another venue (the screen plans it itself)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    expect(await new LotteService(kiosk(12)).recommendCourse({ mode: 'RECOMMENDED', numberOfPeople: 1, duration: '0-1' })).toBeNull();
+    const fetch = vi.fn().mockResolvedValue(ok({ stops: [] }));
+    vi.stubGlobal('fetch', fetch);
+    expect(await new LotteService(kiosk(12)).recommendCourse({ mode: 'RECOMMENDED', numberOfPeople: 1, duration: '0-1' })).toBeNull();
+    expect(await new LotteService(kiosk(4)).recommendCourse({ mode: 'RECOMMENDED', numberOfPeople: 1, duration: '0-1' })).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});

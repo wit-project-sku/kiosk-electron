@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Shop } from '../../../src/shared/types/shop';
 import {
   ENTER_BEFORE_MIN,
+  courseFromServer,
   hasInterest,
   interestOf,
   planCourse,
@@ -188,5 +189,32 @@ describe('planStay', () => {
     const c = planStay({ shops: SHOPS, kioskId: 'W012', stay: 0, party: 1, now: at('15:00'), interests: ['맛집', '카페·디저트'] });
     expect(places(c).map((x) => x.interest)).toEqual(['맛집']);
     expect(places(c).length).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('courseFromServer', () => {
+  it('turns the server plan into place rows on this site\'s shops, keeping its walks', () => {
+    const course = courseFromServer(
+      {
+        available: true,
+        reason: null,
+        totalMinutes: 94,
+        totalMeters: 100,
+        unmetInterests: ['키즈'],
+        stops: [
+          { kind: 'HERE', shopId: null, name: '', secondCategory: null, floor: '5F', interest: null, arriveAt: '13:00', leaveAt: '13:00', stayMinutes: 0, moveMinutes: 0, moveMeters: 0 },
+          { kind: 'PLACE', shopId: 3, name: '서버 이름', secondCategory: '1-한식', floor: '6F', interest: '맛집', arriveAt: '13:02', leaveAt: '13:52', stayMinutes: 50, moveMinutes: 2, moveMeters: 50 },
+          { kind: 'PLACE', shopId: 999, name: '없는 매장', secondCategory: '7-카페·베이커리', floor: 'B1', interest: null, arriveAt: '13:54', leaveAt: '14:34', stayMinutes: 40, moveMinutes: 2, moveMeters: 50 },
+        ],
+      },
+      SHOPS,
+    );
+    expect(course.stops.map((s) => s.kind)).toEqual(['here', 'place', 'place']);
+    expect(course.stops[1]).toMatchObject({ name: '예시 식당', at: toMin('13:02'), stay: 50, walk: 2, walkMeters: 50, interest: '맛집' });
+    expect(course.stops[1]!.shop?.id).toBe(3);
+    expect(course.stops[2]).toMatchObject({ name: '없는 매장', detail: '카페·베이커리 · 40분' });
+    expect(course.stops[2]!.shop).toBeUndefined();
+    expect(course.skipped).toEqual(['키즈']);
+    expect(course.emptyBefore).toBe(false);
   });
 });

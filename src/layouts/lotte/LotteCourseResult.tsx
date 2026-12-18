@@ -43,6 +43,8 @@ interface Props {
   movie?: CinemaMovie;
   session?: CinemaSession;
   course: Course;
+  /** 이동거리 in metres when the server planned it; else the walk in minutes is shown. */
+  meters?: number | null;
   /** 방문 인원, already in the visitor's language. */
   partyLabel: string;
   picks: readonly Interest[];
@@ -58,8 +60,11 @@ interface Props {
 
 /** One card on the sheet: a place, or the film (with the 상영관 입장 row folded in). */
 type Card =
-  | { kind: 'place'; stop: CourseStop; walk: number | undefined }
-  | { kind: 'movie'; enter: CourseStop | undefined; walk: number | undefined };
+  | { kind: 'place'; stop: CourseStop; walk: number | undefined; walkMeters?: number }
+  | { kind: 'movie'; enter: CourseStop | undefined; walk: number | undefined; walkMeters?: number };
+
+/** '0.05km' — the legs inside one building are tens of metres (as 시안 '0.05km'). */
+const legKm = (m: number): string => `${Number((m / 1000).toFixed(m < 100 ? 2 : 1))}km`;
 
 /** One-colour line art in the brand colour (as CourseResult's LineIcon). */
 function LineIcon({ src, className }: { src: string; className: string | undefined }): JSX.Element {
@@ -76,6 +81,7 @@ export function LotteCourseResult({
   movie,
   session,
   course,
+  meters,
   partyLabel,
   picks,
   cinemaName,
@@ -88,7 +94,8 @@ export function LotteCourseResult({
   const cards: Card[] = [];
   let enter: CourseStop | undefined;
   for (const stop of course.stops) {
-    if (stop.kind === 'place') cards.push({ kind: 'place', stop, walk: stop.walk });
+    if (stop.kind === 'place')
+      cards.push({ kind: 'place', stop, walk: stop.walk, ...(stop.walkMeters != null ? { walkMeters: stop.walkMeters } : {}) });
     else if (stop.kind === 'enter') enter = stop;
     else if (stop.kind === 'movie') cards.push({ kind: 'movie', enter, walk: enter?.walk });
   }
@@ -129,7 +136,12 @@ export function LotteCourseResult({
       <div className={s.summary}>
         {[
           [lt('Course_Result_Total', lang, '총 소요시간'), aboutMinutesLabel(total, lang)],
-          [lt('Course_Result_Walk', lang, '이동거리'), lt('Course_Result_WalkValue', lang, '도보') + ' ' + minutes(walked, lang)],
+          [
+            lt('Course_Result_Walk', lang, '이동거리'),
+            meters != null
+              ? `${lt('Course_Result_About', lang, '약')} ${(meters / 1000).toFixed(1)}Km`
+              : `${lt('Course_Result_WalkValue', lang, '도보')} ${minutes(walked, lang)}`,
+          ],
           [lt('Visitor_Title', lang, '방문 인원'), partyLabel],
           [lt('Course_Result_Schedule', lang, '일정'), schedule],
         ].map(([label, value], i) => (
@@ -244,7 +256,12 @@ export function LotteCourseResult({
                   </span>
                 </button>
                 {next?.walk != null && next.walk > 0 && (
-                  <span className={s.travel}>{minutes(next.walk, lang)}</span>
+                  <span className={s.travel}>
+                    <span>{minutes(next.walk, lang)}</span>
+                    {next.walkMeters != null && next.walkMeters > 0 && (
+                      <span className={s.travelKm}>{legKm(next.walkMeters)}</span>
+                    )}
+                  </span>
                 )}
               </div>
             );

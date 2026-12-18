@@ -113,7 +113,9 @@
   position: absolute; z-index: 1; left: 52.5px; top: calc(100% + 25px); transform: translate(-50%, -50%);
   padding: 10px 22px; border-radius: 30px; background: #fff; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
   font-size: 32px; font-weight: 500; line-height: 38.4px; color: var(--kiosk-primary, #DA291C); white-space: nowrap;
+  display: flex; flex-direction: column; align-items: center;
 }
+.travelKm { font-size: 25px; line-height: 30px; }
 
 .skipped { margin: 40px 80px 0; font-size: 38px; color: #7A716B; }
 /* 추천 코스 (10273:181096): no 즐길 거리 row, so the sheet starts right under the summary (975). */

@@ -13,6 +13,7 @@
 import type { Shop } from '@shared/types/shop';
 import type { KioskId } from '@shared/types/kiosk';
 import type { CinemaMovie, CinemaSession } from './lotteSample';
+import type { LotteCoursePlan } from '@shared/types/lotte';
 import {
   LOTTE_EAT,
   LOTTE_FACILITY,
@@ -190,6 +191,8 @@ export interface CourseStop {
   open?: string;
   /** Walk from the previous row. */
   walk?: number;
+  /** That walk in metres — only on a course the server planned (its floor-based estimate). */
+  walkMeters?: number;
   /** A place's planned stay, minutes. */
   stay?: number;
   shop?: Shop;
@@ -495,5 +498,49 @@ export function planStay(args: {
     emptyBefore: places() === 0,
     emptyAfter: false,
     skipped: picks.filter((i) => !placed.has(i)),
+  };
+}
+
+/**
+ * A course `POST /api/lotte/courses/recommend` planned, in the planner's own shape — HERE becomes
+ * 지금 여기, each PLACE a place row carrying this site's shop (for its 8-language name, photo and
+ * 상세) by `shopId`. A place whose shop the catalogue does not hold keeps the server's Korean name.
+ */
+export function courseFromServer(plan: LotteCoursePlan, shops: readonly Shop[], words?: CourseWords): Course {
+  const w = words ?? COURSE_KO;
+  const byId = new Map(shops.map((s) => [s.id, s]));
+  const stops: CourseStop[] = [];
+  for (const x of plan.stops) {
+    const at = toMin(x.arriveAt);
+    if (x.kind === 'HERE') {
+      const floor = x.floor ?? '';
+      stops.push({ kind: 'here', at, floor: x.floor, name: w.here, detail: `${w.kiosk} · ${floor}` });
+    } else if (x.kind === 'PLACE') {
+      const shop = x.shopId != null ? byId.get(x.shopId) : undefined;
+      const interest = (INTERESTS as readonly string[]).includes(x.interest ?? '')
+        ? (x.interest as Interest)
+        : undefined;
+      const category = shop ? w.category(shop) : (x.secondCategory ?? '').replace(/^\d+-/, '');
+      stops.push({
+        kind: 'place',
+        at,
+        floor: x.floor,
+        name: shop ? w.shopName(shop) : x.name,
+        detail: `${category} · ${w.minutes(x.stayMinutes)}`,
+        walk: x.moveMinutes,
+        walkMeters: x.moveMeters,
+        stay: x.stayMinutes,
+        ...(shop ? { shop } : {}),
+        ...(interest ? { interest } : {}),
+      });
+    }
+  }
+  return {
+    stops,
+    beforeMinutes: plan.totalMinutes,
+    afterMinutes: 0,
+    emptyBefore: !stops.some((x) => x.kind === 'place'),
+    emptyAfter: false,
+    skipped: plan.unmetInterests.filter((i): i is Interest => (INTERESTS as readonly string[]).includes(i)),
   };
 }

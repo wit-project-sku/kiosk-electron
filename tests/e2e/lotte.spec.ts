@@ -154,6 +154,21 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await main.getByRole('button', { name: '영화는 안 봐요', exact: true }).click();
     await expect(main.getByRole('button', { name: '1 ~ 2시간', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(main.getByRole('button', { name: '코스 추천받기' })).toBeEnabled();
+    // 코스 추천받기 (no film) → 결과 · 커스텀, 영화 없음: asks the server with the answers (replay has
+    // no answer, so the screen plans it itself); 뒤로 → ② as left.
+    await main.getByRole('button', { name: '코스 추천받기' }).click();
+    await expect(main.getByText(/^출발 지점 >/)).toBeVisible();
+    await expect(main.locator('button[data-stop="movie"]')).toHaveCount(0);
+    const asked = api.requests
+      .filter((r) => r.key === 'POST /api/lotte/courses/recommend')
+      .map((r) => r.body as { mode: string; interests?: string[] });
+    expect(asked.map((b) => b.mode)).toEqual(['RECOMMENDED', 'CUSTOM']);
+    expect(asked[1]).toMatchObject({ kioskId: 12, numberOfPeople: 2, duration: '1-2' });
+    expect(asked[1]!.interests).toHaveLength(1);
+    await shot(main, 'course-custom-stay-result');
+    await main.getByRole('button', { name: '뒤로' }).first().click();
+    await expect(main.getByRole('button', { name: '영화는 안 봐요', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(main.getByText('1 / 3 · 최대 3개', { exact: true })).toBeVisible();
     await home(main);
 
     await open('영화 나눔', '영화 나눔', 'movie-share');

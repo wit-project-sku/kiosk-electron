@@ -32,6 +32,48 @@ export interface LotteMovie {
   showings: LotteShowing[];
 }
 
+/**
+ * 롯데 '뭐하지' 코스 추천 — `POST /api/lotte/courses/recommend` (stage Swagger 2026-12-18). Only the
+ * modes without a film for now: MOVIE (영화도 볼래요) is not live on the server yet.
+ */
+export type LotteCourseMode = 'RECOMMENDED' | 'CUSTOM';
+export type LotteCourseDuration = '0-1' | '1-2' | '2-3' | '3+';
+
+export interface LotteCourseRequest {
+  mode: LotteCourseMode;
+  numberOfPeople: number;
+  duration: LotteCourseDuration;
+  /** 즐길 거리 in the order picked (CUSTOM), the 롯데 sheet's names. */
+  interests?: string[];
+}
+
+export interface LotteCourseStop {
+  kind: 'HERE' | 'PLACE' | 'ENTER' | 'MOVIE';
+  /** PLACE only. */
+  shopId: number | null;
+  /** Korean, PLACE only — the screen puts the shop's own 8-language name on it by `shopId`. */
+  name: string;
+  secondCategory: string | null;
+  floor: string | null;
+  interest: string | null;
+  /** HH:mm */
+  arriveAt: string;
+  leaveAt: string;
+  stayMinutes: number;
+  moveMinutes: number;
+  moveMeters: number;
+}
+
+export interface LotteCoursePlan {
+  available: boolean;
+  reason: string | null;
+  totalMinutes: number;
+  totalMeters: number;
+  unmetInterests: string[];
+  /** First row is always HERE. */
+  stops: LotteCourseStop[];
+}
+
 export interface LotteShowtimes {
   cinemaName: string;
   /** Business date, KST. */

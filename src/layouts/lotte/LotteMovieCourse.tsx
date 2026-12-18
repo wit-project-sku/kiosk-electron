@@ -5,7 +5,8 @@
  * session, before / after / both, and party size, then get places on nearby floors that are open
  * at that time (lotteCoursePlan.ts). There is deliberately no "browse without a movie" path.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { isOk } from '@shared/types/result';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useShopStore } from '@renderer/store/shopStore';
 import { useDetailStore } from '@renderer/store/detailStore';
@@ -24,6 +25,7 @@ import {
   hasInterest,
   planCourse,
   planStay,
+  courseFromServer,
   toHm,
   type CourseStop,
   type CourseWhen,
@@ -53,7 +55,7 @@ import {
   type ShowtimePick,
 } from './LotteShowtimeList';
 import { courseCard, shopDetail } from './lotteDetailItem';
-import { useLotteNav } from './lotteNav';
+import { useLotteNav, type CourseKeep } from './lotteNav';
 
 const TITLE = "'롯데' 뭐하지";
 /** Sessions per poster — two chips fit the 402 column. */
@@ -148,14 +150,24 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
    * movie-first questions ('questions') stay for the way back from a 상세 until ③ is built.
    */
   const [stage, setStage] = useState<'pick' | 'questions' | 'custom' | 'showtime' | 'recommend'>(
-    kept == null ? 'pick' : kept.stay != null ? 'recommend' : kept.choice?.screen ? 'showtime' : 'questions',
+    kept == null
+      ? 'pick'
+      : kept.stayCourse
+        ? kept.stayCourse.mode === 'CUSTOM'
+          ? 'custom'
+          : 'recommend'
+        : kept.choice?.screen
+          ? 'showtime'
+          : 'questions',
   );
   /* ② 커스텀 조건 and ③ 상영 시간 — kept here so 뒤로 from ③ finds ② as it was left (and, back
      from a 상세, the result's 뒤로 finds ③ with what built it). */
   const [custom, setCustom] = useState<CustomAnswers>(() =>
     kept?.choice?.screen
       ? { ...CUSTOM_DEFAULTS, party: kept.party, when: kept.when, picks: kept.picks }
-      : CUSTOM_DEFAULTS,
+      : kept?.stayCourse?.mode === 'CUSTOM'
+        ? { ...CUSTOM_DEFAULTS, party: kept.party, movie: false, stay: kept.stay ?? 1, picks: kept.picks }
+        : CUSTOM_DEFAULTS,
   );
   const [show, setShow] = useState<{ filter: CinemaFilter; picked: ShowtimePick | null }>(() => ({
     filter: 'all',
@@ -166,16 +178,42 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   }));
   /* 롯데 추천 코스 (10273:176109) and its result (10273:181096) — kept here so 뒤로 from the result
      finds the two answers as they were left. */
-  const [rec, setRec] = useState(() => ({ party: kept?.stay != null ? kept.party : 1, stay: kept?.stay ?? 1 }));
-  const [recResult, setRecResult] = useState(kept?.stay != null);
-  const recCourse = useMemo(
-    () =>
-      recResult
-        ? planStay({ shops, kioskId: controller.kioskId, stay: rec.stay, party: rec.party, now, words })
-        : null,
-    [recResult, shops, controller.kioskId, rec, now, words],
+  const [rec, setRec] = useState(() =>
+    kept?.stayCourse?.mode === 'RECOMMENDED' ? { party: kept.party, stay: kept.stay ?? 1 } : { party: 1, stay: 1 },
   );
-  const showingResult = result || recResult;
+  /**
+   * The course without a film — 롯데 추천 코스, or 나만의 코스 with 영화는 안 봐요: the server's
+   * (POST /api/lotte/courses/recommend), or the screen's own (planStay) when it cannot be reached.
+   */
+  const [stayCourse, setStayCourse] = useState<CourseKeep['stayCourse'] | null>(kept?.stayCourse ?? null);
+  const asking = useRef(false);
+  const askStayCourse = (mode: 'RECOMMENDED' | 'CUSTOM', party: number, stay: number, interests: Interest[]): void => {
+    if (asking.current) return;
+    asking.current = true;
+    void window.api.lotte
+      .recommendCourse({
+        mode,
+        numberOfPeople: PEOPLE[party] ?? 2,
+        duration: DURATIONS[stay] ?? '1-2',
+        ...(mode === 'CUSTOM' ? { interests } : {}),
+      })
+      .then((res) => {
+        const plan = isOk(res) ? res.value : null;
+        setStayCourse(
+          plan
+            ? { mode, course: courseFromServer(plan, shops, words), meters: plan.totalMeters }
+            : {
+                mode,
+                course: planStay({ shops, kioskId: controller.kioskId, stay, party, now: new Date(), interests, words }),
+                meters: null,
+              },
+        );
+      })
+      .finally(() => {
+        asking.current = false;
+      });
+  };
+  const showingResult = result || stayCourse != null;
   useVoiceIntro(showingResult ? VOICE_RESULT : VOICE_INPUT);
   useReportScreen(showingResult ? 'ai_result' : 'ai_search');
 
@@ -355,6 +393,45 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   if (stage === 'pick') {
     return <CoursePicker controller={controller} lang={lang} onPick={setStage} />;
   }
+  /* 결과 · 추천 코스 (10273:181096) and 결과 · 커스텀, 영화 없음 (10273:180733). */
+  if (stayCourse && (stage === 'recommend' || stage === 'custom')) {
+    const isCustom = stayCourse.mode === 'CUSTOM';
+    const party = isCustom ? custom.party : rec.party;
+    const stay = isCustom ? custom.stay : rec.stay;
+    const chosen = isCustom ? custom.picks : [];
+    return (
+      <LotteCourseResult
+        controller={controller}
+        lang={lang}
+        title={TITLE}
+        heading={
+          isCustom
+            ? lt('Course_Result_Title', lang, '나만의 코스')
+            : lt('Course_Pick_Recommended_Title', lang, '롯데 추천 코스')
+        }
+        tags={
+          isCustom
+            ? chosen.map((i) => `#${interestLabel(i, lang)}`)
+            : [lt('Course_Result_Tag_Popular', lang, '#많이찾는곳'), lt('Course_Result_Tag_Open', lang, '#지금영업')]
+        }
+        schedule={lt(`StayTime_${stay + 1}`, lang, STAY_OPTIONS[stay]!)}
+        course={stayCourse.course}
+        meters={stayCourse.meters}
+        partyLabel={lt(`Visitor_${party + 1}`, lang, VISITOR_OPTIONS[party]!)}
+        picks={chosen}
+        cinemaName=""
+        originName={`${kioskPlaceName(controller.kioskId, lang)} ${tc('Course_Kiosk', lang)}`}
+        qr={null}
+        onBack={() => setStayCourse(null)}
+        onRefresh={() => setStayCourse(null)}
+        onOpenShop={(shop) => {
+          keepCourse({ when: 'both', party, picks: chosen, now: now.getTime(), stay, stayCourse });
+          setDetail(shopDetail(shop, 'ai_search', TITLE, lang));
+          controller.navigate('detail', '코스 상세');
+        }}
+      />
+    );
+  }
   if (stage === 'custom') {
     return (
       <CustomQuestions
@@ -367,6 +444,7 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
           setStage('pick');
         }}
         onNext={() => setStage('showtime')}
+        onAsk={() => askStayCourse('CUSTOM', custom.party, custom.stay, custom.picks)}
       />
     );
   }
@@ -389,31 +467,6 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
       />
     );
   }
-  if (stage === 'recommend' && recResult && recCourse) {
-    return (
-      <LotteCourseResult
-        controller={controller}
-        lang={lang}
-        title={TITLE}
-        heading={lt('Course_Pick_Recommended_Title', lang, '롯데 추천 코스')}
-        tags={[lt('Course_Result_Tag_Popular', lang, '#많이찾는곳'), lt('Course_Result_Tag_Open', lang, '#지금영업')]}
-        schedule={lt(`StayTime_${rec.stay + 1}`, lang, STAY_OPTIONS[rec.stay]!)}
-        course={recCourse}
-        partyLabel={lt(`Visitor_${rec.party + 1}`, lang, VISITOR_OPTIONS[rec.party]!)}
-        picks={[]}
-        cinemaName=""
-        originName={`${kioskPlaceName(controller.kioskId, lang)} ${tc('Course_Kiosk', lang)}`}
-        qr={null}
-        onBack={() => setRecResult(false)}
-        onRefresh={() => setRecResult(false)}
-        onOpenShop={(shop) => {
-          keepCourse({ when: 'both', party: rec.party, picks: [], now: now.getTime(), stay: rec.stay });
-          setDetail(shopDetail(shop, 'ai_search', TITLE, lang));
-          controller.navigate('detail', '코스 상세');
-        }}
-      />
-    );
-  }
   if (stage === 'recommend') {
     return (
       <RecommendedQuestions
@@ -425,7 +478,7 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
           setRec({ party: 1, stay: 1 });
           setStage('pick');
         }}
-        onNext={() => setRecResult(true)}
+        onNext={() => askStayCourse('RECOMMENDED', rec.party, rec.stay, [])}
       />
     );
   }
@@ -630,6 +683,10 @@ function CoursePicker({
 const STAY_OPTIONS = ['1시간 이내', '1 ~ 2시간', '2 ~ 3시간', '3시간 이상'] as const;
 /** 방문 인원 as the frame draws it — Visitor_1..4 in the sheet. */
 const VISITOR_OPTIONS = ['혼자', '2명', '3 ~ 4명', '5명 이상'] as const;
+/** What each 방문 인원 chip sends as numberOfPeople (3명부터 끼니 자리가 10분 길다). */
+const PEOPLE = [1, 2, 3, 5] as const;
+/** What each 머무를 시간 chip sends as duration. */
+const DURATIONS = ['0-1', '1-2', '2-3', '3+'] as const;
 
 /**
  * 추천 코스 조건 — Figma 10273:176109: 방문 인원 · 머무를 시간 only (no 즐길 거리, no film), each
@@ -710,7 +767,7 @@ const CUSTOM_INTERESTS = INTERESTS.filter((i) => i !== MOVIE_INTEREST);
  * row, and 즐길 거리 (up to three, in tap order). Every question has a default, so the button is
  * always on: "다음 · 상영 시간 고르기" with a film, "코스 추천받기" without.
  *
- * 다음 opens ③ 영화 상영 시간; 코스 추천받기 (no film) goes nowhere yet — the result is still to be built.
+ * 다음 opens ③ 영화 상영 시간; 코스 추천받기 (no film) asks the server for the course (10273:180733).
  */
 interface CustomAnswers {
   party: number;
@@ -728,6 +785,7 @@ function CustomQuestions({
   onChange,
   onBack,
   onNext,
+  onAsk,
 }: {
   controller: KioskController;
   lang: Lang;
@@ -735,6 +793,8 @@ function CustomQuestions({
   onChange: (v: CustomAnswers) => void;
   onBack: () => void;
   onNext: () => void;
+  /** 영화는 안 봐요 → 코스 추천받기. */
+  onAsk: () => void;
 }): JSX.Element {
   const shops = useShopStore((st) => st.shops);
   const { party, movie, when, stay, picks } = value;
@@ -855,7 +915,7 @@ function CustomQuestions({
         <button
           type="button"
           className={`${s.recCta} ${s.customCta}`}
-          onClick={movie ? onNext : undefined}
+          onClick={movie ? onNext : onAsk}
         >
           {movie ? (
             <>
