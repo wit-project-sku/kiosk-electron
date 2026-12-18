@@ -1,13 +1,12 @@
 import type { CSSProperties } from 'react';
 import { useKioskController } from '@renderer/hooks/useKioskController';
-import { useExchangeSync } from '@renderer/hooks/useExchangeSync';
 import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { KioskArtboard } from '../components/KioskScreenImage';
 import { CourseBuilder } from '../components/course/CourseBuilder';
 import { CourseResult } from '../components/course/CourseResult';
+import { DonationView } from '../components/DonationView';
 import { HyehwaAbout } from './HyehwaAbout';
 import { HyehwaDetail } from './HyehwaDetail';
-import { HyehwaExchange } from './HyehwaExchange';
 import { HyehwaFillme } from './HyehwaFillme';
 import { HyehwaHome } from './HyehwaHome';
 import { HyehwaLanguage } from './HyehwaLanguage';
@@ -28,12 +27,12 @@ const WAITING: CSSProperties = {
 
 /**
  * 혜화 (W015) screen router. The home, 언어선택, the lists (HYEHWA_LISTS), 여기는 혜화, 뭐하지,
- * 검색, 환율, TAX-FREE, their 상세 and FillMe exist until the 시안 arrives, so every other screen id draws the home — a kiosk must never dead-end on a screen it cannot draw.
+ * 검색, 기부, TAX-FREE, their 상세 and FillMe exist until the 시안 arrives, so every other screen id
+ * draws the home — a kiosk must never dead-end on a screen it cannot draw.
  */
 export function HyehwaKiosk(): JSX.Element {
   const controller = useKioskController();
   useWeatherSync();
-  useExchangeSync();
   const taxfree = controller.screen === 'taxfree';
 
   return (
@@ -50,8 +49,8 @@ export function HyehwaKiosk(): JSX.Element {
         />
       ) : controller.screen === 'search' ? (
         <HyehwaSearch controller={controller} />
-      ) : controller.screen === 'exchange' ? (
-        <HyehwaExchange controller={controller} />
+      ) : controller.screen === 'donation' ? (
+        <DonationView controller={controller} />
       ) : controller.screen === 'about' ? (
         <HyehwaAbout controller={controller} />
       ) : controller.screen === 'ai_search' ? (

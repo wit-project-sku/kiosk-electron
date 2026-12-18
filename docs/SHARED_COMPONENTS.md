@@ -32,7 +32,7 @@
 | `ListSearch` | 검색 화면 (한 줄 카드) | ● | ● | ● | – | – | ● |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
 | `LanguagePicker` | 언어 선택 | ● | ● | ● | ● | ● | ● |
-| `ExchangePanel` | 환율 | ● | ● | ● | ● | – | ● |
+| `ExchangePanel` | 환율 | ● | ● | ● | ● | – | – |
 | `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
 | `EventsPage` | 이벤트 | ● | ● | ● | ○ | – | – |
 | `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | ● |
@@ -153,7 +153,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 글꼴과 위치는 `--exchange-*` 변수로 바꾼다. 예: `ExchangePage.module.css`
 - 금액은 9자리까지 입력되고, 원화 결과는 소수점 없이 보여 준다.
 - ⚠️ 탭 이름의 시트 키 순서가 지점마다 다르다. 제주는 `Exchange_tab_1`이 계산기이고, 다른 지점은 실시간 환율이다. `tabKeys`로 받는다.
-- 고친 뒤에는 `tests/e2e/exchange.spec.ts`로 다섯 지점을 확인한다.
+- 고친 뒤에는 `tests/e2e/exchange.spec.ts`로 네 지점을 확인한다.
 
 ### 이벤트 (`components/events`)
 - `EventsPage`(인사동 · 오색 · 화성)는 화면 전체다. 지점마다 다른 값과 MBTI 결과 창은 `site`로 넘긴다.
@@ -172,7 +172,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | `KioskScreenImage`의 `KioskArtboard` | 2160×3840 화면 틀 | 모든 지점 |
 | `EventDetailScreen` | 이벤트 상세 | 인사동 · 오색 · 화성 · 제주 · 롯데 |
 | `ImageLightbox` | 사진 크게 보기 | 인사동 · 오색 · 화성 · 제주 · 롯데 · 혜화 |
-| `DonationView` | 기부 화면 | 인사동 · 오색 · 화성 · 제주 |
+| `DonationView` | 기부 화면 | 인사동 · 오색 · 화성 · 제주 · 혜화 |
 | `SearchIcon` | 검색창 돋보기 | 인사동 · 오색 · 화성 · 혜화 |
 | `SpotMap` | 관광지 지도 | 인사동 · 오색 · 제주 · 롯데 · 혜화 |
 | `AirportDirections` | 길안내 | 오색 · 제주 (롯데는 스타일만) |
@@ -233,7 +233,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 
 | 파일 | 버튼 | 쓰는 곳 |
 |---|---|---|
-| `common-exchange` | 환율 | 인사동 · 오색 · 화성 · 제주 · 혜화 |
+| `common-exchange` | 환율 | 인사동 · 오색 · 화성 · 제주 |
 | `common-map` | 지도 | 인사동 · 오색 · 혜화 |
 | `common-transport` | 교통안내 | 인사동 · 오색 · 혜화 |
 | `common-taxfree` | TAX-FREE | 인사동 · 오색 · 화성 · 제주 · 혜화 |

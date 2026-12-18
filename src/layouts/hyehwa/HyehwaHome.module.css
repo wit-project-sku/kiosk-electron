@@ -179,10 +179,6 @@
 .quickRow {
   composes: row from '../components/homeCardBase.module.css';
   top: 1407px;
-  width: 1926px;
-  height: 310px;
-  display: flex;
-  justify-content: space-between;
 }
 
 .quickCard {
@@ -332,15 +328,12 @@ button.tile {
   overflow: hidden;
 }
 
-/* A blank plate until the tile has its picture. Under one it would show as a thin green edge. */
-.tileArt:empty {
-  background: var(--kiosk-secondary);
-}
-
 .tileArt img {
   display: block;
   width: 100%;
   height: 100%;
+  /* 85.8 of 300, the plate's own corner at either size: 롯데's exports are grey outside it. */
+  border-radius: 28.6%;
   object-fit: contain;
 }
 

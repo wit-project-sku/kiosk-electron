@@ -1,4 +1,4 @@
-// 혜화 (W015) home: 오색시장's arrangement, with 인사동's pictures on 환율 · 지도 · 교통안내 · TAX-FREE and the other tiles blank.
+// 혜화 (W015) home: 오색시장's arrangement, with a picture on every tile.
 import { expect, test } from '@playwright/test';
 import { startFakeApi, type FakeApi } from './support/fake-api';
 import { launchKiosk } from './support/launch';
@@ -25,10 +25,7 @@ test('W015 home draws the 오색시장 arrangement with its own notice and tiles
 
     const tiles = main.getByTestId('hyehwa-tile');
     await expect(tiles).toHaveCount(12);
-    // 인사동's pictures on the four tiles every site shares; the rest wait for the 혜화 icons.
-    await expect(tiles.locator('img')).toHaveCount(4);
-    for (const label of ['환율', '혜화 지도', '교통안내', 'TAX-FREE'])
-      await expect(tiles.filter({ hasText: label }).locator('img')).toBeVisible();
+    for (const tile of await tiles.all()) await expect(tile.locator('img')).toBeVisible();
 
     await expect(main.getByTestId('hyehwa-quick').locator('img')).toHaveCount(3);
     await expect(main.getByText('인사', { exact: false })).toHaveCount(0);

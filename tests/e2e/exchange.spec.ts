@@ -12,7 +12,7 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => api.close());
 
-const SITES_WITH_EXCHANGE: readonly Site[] = ['W001', 'W004', 'W005', 'W009', 'W015'];
+const SITES_WITH_EXCHANGE: readonly Site[] = ['W001', 'W004', 'W005', 'W009'];
 
 for (const site of SITES_WITH_EXCHANGE) {
   test(`${site} 환율: the calculator opens from the tab that says calculator`, async () => {
