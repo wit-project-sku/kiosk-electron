@@ -17,8 +17,8 @@
   box-shadow: 0 21.45px 21.45px rgba(143, 147, 157, 0.1);
   color: #000;
 }
-/* Card top y972 = tabs (700 + 170) + 102; the body starts at 920. */
-.cardBelowTabs { margin-top: 52px; }
+/* Card top y950 = tabs (700 + 170) + 80, as 취미생활 · 건강습관 (H-02); the body starts at 920. */
+.cardBelowTabs { margin-top: 30px; }
 
 /* The scroller's foot: 116 under the card (10165:54529). The body runs to y3700, 59 under the
    red band's top (y3641), so the standing page adds those 59 — the card then ends 116 above the
@@ -165,10 +165,11 @@
 .qr > img,
 .qr > svg { width: 66px; height: 66px; }
 
-/* H-02 취미생활 (10292:182970): the list starts at y950 (30 under the tab row's body top) and its
-   last panel can scroll clear of the red band (y3644). Panels 1820 wide, 36 apart. */
+/* H-02 취미생활 (10292:182970) · 건강습관: the list starts at y950 (30 under the tab row's body top).
+   Scrolled to the end, the last panel stops 92 above the red band (y3641) — where 건강습관's banner
+   ends (y3549, its list fits): 151 below it reaches the body's foot (y3700). Panels 36 apart. */
 .storyList { gap: 36px; padding-top: 30px; }
-.storyListBand { padding-bottom: 68px; }
+.storyListBand { padding-bottom: 151px; }
 .story {
   flex: none; display: flex; align-items: center; gap: 48px;
   padding: 56px 64px; border-radius: 45px; background: #fff; box-sizing: border-box;
