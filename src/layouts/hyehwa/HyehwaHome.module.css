@@ -177,8 +177,7 @@
 /* ── 퀵 카드 3종 — 오색시장's card spec (OsanHome .cards: 310 tall, 750 / 540 / 540) ── */
 
 .quickRow {
-  position: absolute;
-  left: 120px;
+  composes: row from '../components/homeCardBase.module.css';
   top: 1407px;
   width: 1926px;
   height: 310px;
@@ -490,7 +489,7 @@ button.navItem {
 }
 
 .homeLow .quickRow {
-  left: 170px;
+  left: 150px;
   top: 2208px;
   width: 1860px;
   height: 250px;

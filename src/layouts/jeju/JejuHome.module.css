@@ -244,11 +244,8 @@
 /* 1926 wide, `justify-between` over 750 + 540 + 540 → two 48px gaps, i.e. the
    card lefts below are 0 / 798 / 1386. */
 .cards {
-  position: absolute;
-  left: 120px;
+  composes: row from '../components/homeCardBase.module.css';
   top: 1407px;
-  width: 1926px;
-  height: 310px;
 }
 
 .card {
@@ -273,7 +270,6 @@
    subtitle at x436; both are visually left-aligned, so both use 426. */
 .cardAi {
   composes: first from '../components/homeCardBase.module.css';
-  left: 0;
   width: 670px;
 }
 .cardAi .cardTitle { left: 356px; top: 104px; }
@@ -283,7 +279,6 @@
 /* Card 2 — 위드마켓 */
 .cardMarket {
   composes: second from '../components/homeCardBase.module.css';
-  left: 718px;
   width: 570px;
 }
 .cardMarket .cardTitle { left: 57px; top: 108px; }
@@ -295,7 +290,6 @@
    위드마켓 figure's tall one. */
 .cardTamnao {
   composes: second from '../components/homeCardBase.module.css';
-  left: 718px;
   width: 570px;
 }
 .cardTamnao .cardTitle { left: 57px; top: 108px; }
@@ -306,7 +300,6 @@
    both render left-aligned in the design, so both use 40. */
 .cardEvents {
   composes: third from '../components/homeCardBase.module.css';
-  left: 1336px;
   width: 590px;
 }
 .cardEvents .cardTitle { left: 50px; top: 108px; }
@@ -684,8 +677,9 @@
 
 .langBtnLow { left: 1730px; }
 
-.cardsLow {
-  left: 170px;
+/* `.cards.` so that they win over the shared .row, whichever file loads first. */
+.cards.cardsLow {
+  left: 150px;
   top: 2253px;
   width: 1860px;
   height: 250px;
@@ -701,7 +695,6 @@
 .cardsLow .cardAi .cardArt   { left: 56px; top: 31px; width: 222px; height: 191px; }
 
 .cardsLow .cardMarket {
-  left: 743px;
   width: 540px;
 }
 .cardsLow .cardMarket .cardTitle { top: 78px; }
@@ -709,7 +702,6 @@
 .cardsLow .cardMarket .cardArt   { left: 337px; top: 45px; width: 109px; height: 169px; }
 
 .cardsLow .cardTamnao {
-  left: 743px;
   width: 540px;
 }
 .cardsLow .cardTamnao .cardTitle { top: 78px; }
@@ -717,7 +709,6 @@
 .cardsLow .cardTamnao .cardArt   { left: 340px; top: 50px; width: 150px; height: 150px; border-radius: 38px; }
 
 .cardsLow .cardEvents {
-  left: 1320px;
   width: 540px;
 }
 .cardsLow .cardEvents .cardTitle { top: 78px; }
@@ -888,14 +879,28 @@
 
 /* z-index: the grid's white panel is drawn after the card rows and sits over
    this band — without it the 70% white would wash the cards out. */
-.cardsMid {
+.cards.cardsMid {
+  left: 175px;
   top: 2364px;
+  width: 1809px;
   z-index: 1;
 }
 
-.cardsMidLow {
+/* This row is inside the panel: 40 in from its ends (♿ on the tiles' own), so its cards are a
+   little narrower than the row above. */
+.cardsMid .cardAi { width: 640px; }
+.cardsMid .cardTamnao { width: 545px; }
+.cardsMid .cardEvents { width: 564px; }
+
+.cards.cardsMidLow {
+  left: 188px;
   top: 2835px;
+  width: 1792px;
 }
+
+.cardsMidLow .cardAi { width: 680px; }
+.cardsMidLow .cardTamnao,
+.cardsMidLow .cardEvents { width: 520px; }
 
 /* The slots were drawn for the cards' own art; a tile's square plate goes in
    their box squared up, clipped to its rounded corners (the exports carry
@@ -917,17 +922,6 @@
 }
 .cardsMidLow .cardEvents .cardArt {
   border-radius: 38px;
-}
-
-/* The panel widens to take the cards (120…2046; ♿ 170…2030) with a margin,
-   where the 4-across grid alone sat inside 135…2024. */
-.panelCards {
-  left: 100px;
-  width: 1966px;
-}
-.panelCardsLow {
-  left: 150px;
-  width: 1900px;
 }
 
 /* ♿: the first tile row starts 40 under the panel top (2555). */

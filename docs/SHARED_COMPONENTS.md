@@ -118,7 +118,6 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 ```css
 .cardAi {
   composes: first from '../components/homeCardBase.module.css';
-  left: 0;
   width: 750px;
 }
 ```
@@ -129,7 +128,11 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | 두 번째 | `second` | `#f3eae3` |
 | 세 번째 | `third` | `#f5efe9` |
 
-- 인사동 · 혜화는 카드 안 배치가 달라 **배경색만** 가져온다.
+- 카드 줄의 위치는 `row` 클래스에 있다. **줄의 양 끝은 아래 흰색 버튼 뷰의 양 끝(135 ~ 2024)과 맞춘다.** 인사동 · 오색 · 화성 · 제주 · 혜화가 함께 쓰고, ♿에서는 지점 CSS가 흰색 뷰에 맞춰 옮긴다.
+- 제주공항 · 여객터미널은 카드가 두 줄이다. 위 줄은 흰색 뷰의 끝에 맞추고, 흰색 뷰 안의 둘째 줄은 안쪽으로 여백을 둔다 (`.cardsMid`).
+- 롯데는 `row`를 쓰지 않지만 양 끝은 똑같이 맞춘다 (`LotteHome.module.css`의 `.cards`).
+- 고친 뒤에는 `tests/e2e/homeCards.spec.ts`로 확인한다.
+- 인사동 · 혜화는 카드 안 배치가 달라 **배경색과 줄 위치만** 가져온다.
 - 롯데는 **구조(`HomeCard`)만** 쓴다. 카드 색상은 롯데 시안(261215)을 따르므로 맞추지 않는다.
 
 ### 언어 선택 (`components/language`)

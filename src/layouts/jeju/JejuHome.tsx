@@ -1045,7 +1045,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
       </div>
 
       {/* ── Menu grid ── */}
-      <div className={`${low(styles.panel, styles.panelLow)} ${rowsLayout ? low(styles.panelCards, styles.panelCardsLow) : ''}`} />
+      <div className={low(styles.panel, styles.panelLow)} />
       <div className={`${low(styles.grid, styles.gridLow)} ${rowsLayout && lowReach ? styles.gridLow3 : ''}`} ref={gridRef}>
         {orderedTiles.map((tile, i) => {
           if (tile.wide) return null; // drawn in the card row above

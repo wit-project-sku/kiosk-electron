@@ -1116,16 +1116,17 @@
    (1136 · 1407), not at the frame's 1095 · 1325; the panel keeps its foot (3281) and gives up
    the room inside. */
 .searchRow { top: 1136px; }
-.cards { top: 1407px; }
+/* The row ends where the white panel under it does (2026-12-18), as on the other sites' homes; ♿ too. */
+.cards { left: 135px; top: 1407px; width: 1889px; }
 .card { background: #F5EFE9; }
 .card .cardTitle { color: #000; }
 .card .cardSub { color: #999; }
 .cardAi { left: 0; width: 750px; background: #F5EFE9; }
 .cardAi .cardTitle, .cardAi .cardSub { left: 426px; }
 .cardAi .cardArt { left: 103px; top: 55px; width: 235px; height: 203px; }
-.cardMarket { left: 798px; width: 540px; background: #F5EFE9; }
+.cardMarket { left: 780px; width: 540px; background: #F5EFE9; }
 .cardMarket .cardArt { left: 328px; top: 57px; width: 127px; height: 196px; }
-.cardEvents { left: 1386px; width: 540px; background: #F5EFE9; }
+.cardEvents { left: 1349px; width: 540px; background: #F5EFE9; }
 .cardEvents .cardArt { left: 267px; top: 30px; width: 250px; height: 250px; }
 .cardsMid { left: 198px; top: 2314px; width: 1740px; }
 .cardWide1, .cardWide2, .cardWide3 { width: 548px; background: #F5EFE9; }
@@ -1291,7 +1292,7 @@
 .langBtnLow { left: 1730px; }
 
 /* Top cards: 뭐하지 706 · 위드마켓 540 · 이벤트 540 (the 제주 low widths). */
-.cardsLow { left: 170px; top: 2026px; width: 1860px; height: 250px; }
+.cardsLow { left: 150px; top: 2026px; width: 1860px; height: 250px; }
 .cardsLow .card { height: 250px; }
 .cardsLow .card .cardTitle { top: 78px; }
 .cardsLow .card .cardSub { top: 152px; }
@@ -1385,7 +1386,7 @@
    start at 1407, as on every other site. */
 /* 홈-W011 (10128:27168, 2026-12-16) moves everything from the search row down by 23. */
 .tileHome .searchRow { left: 88px; top: 1169px; }
-.tileHome .cards { left: 116px; top: 1430px; }
+.tileHome .cards { left: 143px; top: 1430px; }
 .tileHome .panel { left: 143px; top: 1813px; height: 1437px; }
 /* The panel's column: tiles 1852 (412) · 80 · cards 2344 (310) · 80 · buildings 2734 (420). */
 .tileHome .grid { left: 210px; top: 1875px; }
@@ -1488,7 +1489,7 @@
 .sceneHomeLow .searchFieldLow { left: 71px; width: 1536px; }
 .sceneHomeLow .langBtnLow { left: 1659px; }
 
-.sceneHomeLow .cardsLow { left: 168px; top: 2256px; }
+.sceneHomeLow .cardsLow { left: 150px; top: 2256px; }
 
 .sceneHomeLow .panelLow { top: 2540px; height: 806px; }
 

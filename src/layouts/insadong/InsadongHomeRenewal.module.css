@@ -217,13 +217,8 @@
    spec (OsanHome .cards), 310 tall instead of the frame's 278, in both modes; the grid below
    gives up the 32px from its row gaps, so the bottom row stays where it was. */
 .quickRow {
-  position: absolute;
-  left: 120px;
+  composes: row from '../components/homeCardBase.module.css';
   top: 1012px;
-  width: 1926px;
-  height: 310px;
-  display: flex;
-  justify-content: space-between;
 }
 
 .quickCard {
@@ -662,11 +657,9 @@
   transform: translateY(718.759px);
 }
 
-/* ♿ cards — 오색시장's (OsanHome .homeLow .cards): 1860 wide at x170, 250 tall, 706 / 540 / 540.
+/* ♿ cards — 오색시장's (OsanHome .homeLow .cards): 250 tall, 706 / 540 / 540, as wide as the panel here.
    The row sits midway between the search bar's foot and the tile card. */
 .homeLow .quickRow {
-  left: 170px;
-  width: 1860px;
   height: 250px;
   transform: translateY(732.759px);
 }
