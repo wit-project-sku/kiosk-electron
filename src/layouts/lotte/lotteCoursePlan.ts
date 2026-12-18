@@ -27,7 +27,7 @@ import {
 export const WHEN_OPTIONS = [
   { id: 'before', label: '영화 보기 전' },
   { id: 'after', label: '영화 본 후' },
-  { id: 'both', label: '둘 다' },
+  { id: 'both', label: '앞뒤 모두' },
 ] as const;
 export type CourseWhen = (typeof WHEN_OPTIONS)[number]['id'];
 

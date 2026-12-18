@@ -122,7 +122,7 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await main.getByRole('button', { name: '뒤로' }).first().click();
     await expect(main.getByRole('button', { name: '3시간 이상', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await main.getByRole('button', { name: '뒤로' }).first().click();
-    // 나만의 코스 → ② 커스텀 조건 (10273:176171): defaults 2명 · 영화도 볼래요 · 둘 다, 즐길 거리
+    // 나만의 코스 → ② 커스텀 조건 (10273:176171): defaults 2명 · 영화도 볼래요 · 앞뒤 모두, 즐길 거리
     // up to three in tap order; 영화는 안 봐요 swaps 둘러볼 때 for 머무를 시간 and the button's label.
     await main.getByRole('button', { name: /나만의 코스/ }).click();
     await expect(main.getByRole('button', { name: '영화도 볼래요', exact: true })).toHaveAttribute('aria-pressed', 'true');
