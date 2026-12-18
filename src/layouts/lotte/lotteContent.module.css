@@ -50,8 +50,10 @@
 
 /* ── 2026-11-09 기능 화면 고도화 ─────────────────────────────── */
 .body { position: absolute; left: 150px; top: 700px; width: 1860px; height: 2520px; display: flex; flex-direction: column; gap: 32px; font-family: var(--kiosk-font, 'Noto Sans KR', sans-serif); color: #2A2320; }
-/* Both end at y3700; under ♿ the frame drops the body by --lotte-body-shift, so they give that back. */
-.bodyFull { height: calc(3000px - var(--lotte-body-shift, 0px)); }
+/* The list runs to the screen's foot (Figma A-02 뭐먹지-목록: rows clip at y3836, under the art) —
+   stopping at y3700 left a hard cut with 140 of empty background below. Under ♿ the frame drops
+   the body by --lotte-body-shift, so it gives that back. */
+.bodyFull { height: calc(3140px - var(--lotte-body-shift, 0px)); }
 .catGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; flex: none; }
 .cat { height: 118px; padding: 0 8px; border: 0; border-radius: 34px; background: #fff; font: inherit; font-size: 40px; font-weight: 600; color: #2A2320; cursor: pointer; -webkit-tap-highlight-color: transparent; word-break: keep-all; line-height: 1.1; }
 .catOn { background: #DA291C; color: #fff; }
