@@ -6,8 +6,6 @@ interface NoticeBoardProps {
   /** The board and 더보기 open the same page. Without it both are drawn but inert. */
   onOpen?: () => void;
   moreText: string;
-  /** Replaces the wide triangle before 더보기. */
-  moreIcon?: ReactNode;
   /** ♿ place inside the taller panel (오산 7894:57182). */
   low?: boolean;
   /** The board's own layout class; may also set the `--board-*` variables. */
@@ -28,7 +26,6 @@ export function NoticeBoard({
   label,
   onOpen,
   moreText,
-  moreIcon,
   low = false,
   className = '',
   moreClassName = '',
@@ -57,11 +54,9 @@ export function NoticeBoard({
       >
         <span className={styles.moreHit}>
           <span className={styles.moreArrow}>
-            {moreIcon ?? (
-              <svg viewBox="0 0 70.1481 38.25" className={styles.triangle} aria-hidden="true">
-                <path d="M35.074 0L70.1481 38.25H0L35.074 0Z" />
-              </svg>
-            )}
+            <svg viewBox="0 0 42 34" className={styles.triangle} aria-hidden="true">
+              <path d="M20.7847 33.75L0 0H41.5693L20.7847 33.75Z" />
+            </svg>
           </span>
           <span className={styles.moreText}>{moreText}</span>
         </span>

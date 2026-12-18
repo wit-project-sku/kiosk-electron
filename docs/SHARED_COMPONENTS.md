@@ -77,7 +77,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - **지점 이름과 날짜 줄은 모든 지점에서 홈과 같은 자리(왼쪽 84, 위 125, 너비 2000)에 둔다.** 화면을 옮겨도 움직이지 않아야 한다. 헤더를 새로 만들 때도 지킨다.
 
 ### `NoticePanel` · `NoticeBoard` — 홈 상단 배너 (`components/notice`)
-`NoticePanel`은 공지와 날씨 카드, `NoticeBoard`는 그 안의 표 바탕과 '더보기'를 그린다. 표 내용은 지점마다 다르므로 지점에서 넣는다. 강조색은 테마의 `--kiosk-primary`를 따른다.
+`NoticePanel`은 공지와 날씨 카드, `NoticeBoard`는 그 안의 표 바탕과 '더보기'를 그린다. 표 내용은 지점마다 다르므로 지점에서 넣는다. 강조색은 테마의 `--kiosk-primary`를 따른다. '더보기' 앞 삼각형도 모든 지점이 같은 그림을 쓰고 색만 바뀐다.
 
 ```tsx
 <NoticePanel text={notice} wide={lang !== 'ko'} low={lowReach} weather={{ label, onClick }} />
