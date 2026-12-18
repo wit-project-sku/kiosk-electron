@@ -5,7 +5,7 @@
  * uses the kiosks' common icon (icons/common/restroom.png). bg is the page illustration of every
  * 혜화 screen, reduced to the artboard's 2160×3840 (the 6474×11508 original is 45 MB).
  * tile-* are pictures of the home's tiles, at twice their drawn 300;
- * card-ai is its 뭐하지 robot, drawn 238 wide.
+ * card-ai is its 뭐하지 robot, drawn 238 wide. location-pin-light is the pin on the dark 사연 page.
  */
 const modules = import.meta.glob('./*.{png,svg,webp}', {
   eager: true,

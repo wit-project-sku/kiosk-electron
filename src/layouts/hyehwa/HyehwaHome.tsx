@@ -51,11 +51,14 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
 
 /**
  * The twelve grid tiles. `opens` is the tile's screen; without it the tile is drawn but inert. `art`
- * is its picture: 롯데's for 뭐먹지 and 뭐사지, 인사동's for 숙박안내 and 기부, the common ones for
- * 지도, 교통안내 and TAX-FREE, 혜화's own for the rest (2026-12-18).
+ * is its picture: 롯데's for 뭐먹지, 뭐사지 and 오늘의 사연, 인사동's for 숙박안내 and 기부, the
+ * common ones for 교통안내 and TAX-FREE, 혜화's own for the rest (2026-12-18).
  */
 const GRID_TILES: ReadonlyArray<
-  HomeItem & { opens?: HyehwaListId | 'about' | 'donation' | 'taxfree'; art?: string | undefined }
+  HomeItem & {
+    opens?: HyehwaListId | 'about' | 'donation' | 'stories' | 'taxfree';
+    art?: string | undefined;
+  }
 > = [
   {
     ...item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'),
@@ -105,7 +108,12 @@ const GRID_TILES: ReadonlyArray<
     opens: 'donation',
     art: insadongIconUrl('renewal-donation'),
   },
-  { ...item('MainButton_Map', '혜화 지도', '혜화 안내'), art: commonIconUrl('common-map') },
+  {
+    // 혜화 지도 until 2026-12-18.
+    ...item('MainButton_Story', '오늘의 사연', '여러분의 이야기'),
+    opens: 'stories',
+    art: lotteIconUrl('home-btn-stories'),
+  },
   {
     ...item('MainButton_Transport', '교통안내', '대중교통'),
     art: commonIconUrl('common-transport'),
@@ -147,7 +155,7 @@ const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-
 
 /** The search field's foot (`.searchRow` + 182), where the keyboard opens. */
 const SEARCH_FOOT = 1318;
-const SEARCH_FOOT_LOW = 2134;
+const SEARCH_FOOT_LOW = 2117;
 
 const CLOCK_TICK_MS = 30_000;
 
@@ -225,7 +233,6 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         text={text('NoticeContent', '')}
         wide={wide}
         low={lowReach}
-        className={styles.noticeVars}
         weather={{ label: '오늘 날씨' }}
       />
       <ShopBoard

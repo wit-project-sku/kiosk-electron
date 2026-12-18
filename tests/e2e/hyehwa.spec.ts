@@ -50,7 +50,7 @@ test('W015 home draws the 오색시장 arrangement with its own notice and tiles
     await expect(main.getByText('Change Language', { exact: true })).toBeVisible();
     await main.screenshot({ path: test.info().outputPath('hyehwa-language.png') });
     await main.getByRole('button', { name: '홈', exact: true }).click();
-    await expect(main.getByText('Hyehwa Map', { exact: true })).toBeVisible();
+    await expect(main.getByText("Today's Stories", { exact: true })).toBeVisible();
     await expect(main.getByText('Search about Hyehwa!')).toBeVisible();
     await expect(tiles.filter({ hasText: /[가-힣]/ })).toHaveCount(0);
     await main.screenshot({ path: test.info().outputPath('hyehwa-home-en.png') });
@@ -190,6 +190,7 @@ test('W015 숙박안내, 극장안내, 혜화 미술관 and 여기는 혜화 eac
     await expect(main.getByText('지후헌', { exact: true })).toBeVisible();
     await expect(initialRow).toHaveCount(0);
     await expect(main.getByText(/인사동/)).toHaveCount(0);
+    await expect(main.getByText('혜화의 다양한 숙소를 만나보세요.')).toBeVisible();
     await shot('lodging');
     await back();
 
@@ -201,12 +202,14 @@ test('W015 숙박안내, 극장안내, 혜화 미술관 and 여기는 혜화 eac
     for (const other of ['딩딩딩', '서재', '신삼문'])
       await expect(main.getByText(other, { exact: true })).toHaveCount(0);
     await expect(main.getByRole('button', { name: '연극 극장', exact: true })).toHaveCount(0);
+    await expect(main.getByText('대학로의 공연장을 찾아보세요.')).toBeVisible();
     await shot('theater');
     await back();
 
     await main.getByRole('button', { name: /^혜화 미술관/ }).click();
     await expect(heading('혜화 미술관')).toBeVisible();
     await expect(main.getByText('아트포레스트', { exact: true })).toHaveCount(0);
+    await expect(main.getByText('혜화의 전시관과 미술관을 둘러보세요.')).toBeVisible();
     await shot('museum');
     await main.getByText('딩딩딩', { exact: true }).click();
     await expect(heading('혜화 미술관')).toBeVisible();
