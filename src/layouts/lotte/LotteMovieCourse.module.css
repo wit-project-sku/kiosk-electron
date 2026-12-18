@@ -297,3 +297,297 @@ img.poster { width: 402px; padding: 0; object-fit: cover; }
   line-height: 1.5;
   color: #7A5A3A;
 }
+
+/* ── ① 코스 유형 (Figma 10273:176017) — 제주 picker's plates (JejuAiSearch.module.css), two cards ──
+   Root at the column's x170; the frame's group sits at x256 = 170 + 86, from y700. */
+.pickRoot {
+  position: absolute;
+  left: 170px;
+  top: 0;
+  width: 1820px;
+  height: 100%;
+}
+
+/* Bold 60 red, centred on the group (256 + 839 → 925 in the root). */
+.pickNote {
+  position: absolute;
+  left: 925px;
+  top: 700px;
+  transform: translateX(-50%);
+  width: 1760px;
+  margin: 0;
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1;
+  color: #DA291C;
+  text-align: center;
+}
+
+/* I 커스텀 코스 · I 추천 코스 — the 10.7 × 72.9 black bar, 30 gap, SemiBold 76. */
+.pickHead {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin: 0;
+  font-size: 76px;
+  font-weight: 600;
+  line-height: 1;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+
+.pickHeadCustom { left: 90px; top: 897px; }
+.pickHeadRecommended { left: 86px; top: 1616px; }
+
+.pickBar {
+  flex: none;
+  width: 10.72px;
+  height: 72.92px;
+  border-radius: 21.45px;
+  background: #000;
+}
+
+/* Plate: white, r80, the frame's soft drop; art · 86 · 900 text column, arrow at the right. */
+.pickCard {
+  position: absolute;
+  left: 86px;
+  width: 1678px;
+  height: 482px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 86px;
+  padding: 0 102px 0 120px;
+  border: none;
+  border-radius: 80px;
+  background: #fff;
+  box-shadow: 0 21.45px 24.6px rgba(143, 147, 157, 0.1);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 커스텀 코스: the 5px red rule drawn inside the plate (Figma border-5), so the art starts at 125. */
+.pickCardCustom {
+  top: 1033px;
+  padding-left: 125px;
+  box-shadow:
+    inset 0 0 0 5px #DA291C,
+    0 21.45px 24.6px rgba(143, 147, 157, 0.1);
+}
+
+.pickCardRecommended { top: 1752px; }
+
+.pickArt {
+  flex: none;
+  width: 282px;
+  height: 329px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.pickText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.pickSub,
+.pickDesc {
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1;
+  color: #999;
+}
+
+.pickTitle {
+  font-size: 70px;
+  font-weight: 700;
+  line-height: 1;
+  color: #333;
+  word-break: keep-all;
+}
+
+.pickDesc {
+  line-height: 1.3;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+/* The left-pointing course arrow turned 180°, as on 제주. */
+.pickArrow {
+  flex: none;
+  width: 90px;
+  height: 90px;
+  transform: rotate(180deg);
+  pointer-events: none;
+}
+
+/* Other languages: centre the text column and let long lines wrap. */
+.pickRoot[data-lang]:not([data-lang='ko']) .pickTitle { font-size: 60px; line-height: 1.1; }
+.pickRoot[data-lang]:not([data-lang='ko']) .pickText { gap: 24px; }
+
+/* ── 추천 코스 조건 (Figma 10273:176109) — 방문 인원 at y700, 머무를 시간 at y1129, CTA 100 under ── */
+.recGroup {
+  position: absolute;
+  left: 0;
+  width: 1820px;
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+
+.recGroupParty { top: 700px; }
+.recGroupStay { top: 1129px; }
+
+/* The picker's I heading, in the flow instead of absolutely placed. */
+.pickHeadInline {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin: 0;
+  font-size: 76px;
+  font-weight: 600;
+  line-height: 1;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+
+.recChips {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* 425 × 193 r45, white with the frame's soft drop; Medium 60 #999 → red / Bold white when on. */
+.recChip {
+  width: 425px;
+  height: 193px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 45px;
+  background: #fff;
+  filter: drop-shadow(0 21.45px 21.45px rgba(143, 147, 157, 0.1));
+  font-family: inherit;
+  font-size: 60px;
+  font-weight: 500;
+  line-height: 1;
+  color: #999;
+  word-break: keep-all;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.recChipOn {
+  background: #DA291C;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* 코스 추천받기 — x171.6 (1.6 in the root), y1558, 1816.8 × 178, r42.9. */
+.recCta {
+  position: absolute;
+  left: 1.59px;
+  top: 1558px;
+  width: 1816.8px;
+  height: 178px;
+  border: none;
+  border-radius: 42.9px;
+  background: #DA291C;
+  font-family: inherit;
+  font-size: 60px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pickRoot[data-lang]:not([data-lang='ko']) .recChip { font-size: 46px; line-height: 1.15; }
+
+/* ── ② 커스텀 조건 (Figma 10273:176171) — note y700, rows at 822 · 1198 · 1574 · 1950, CTA 2645 ── */
+.customNote { left: 910px; width: 1820px; }
+
+.customRow1 { top: 822px; }
+.customRow2 { top: 1198px; }
+.customRow3 { top: 1574px; }
+.customRow4 { top: 1950px; }
+
+/* Chip widths per row: four 425 · three 580 · two 890, spread across the 1820 column. */
+.chip_four { width: 425px; }
+.chip_three { width: 580px; }
+.chip_two { width: 890px; }
+
+/* "2 / 3 · 최대 3개" — Bold 43 #5E5E5E at the heading's right end. */
+.customCount {
+  margin-left: auto;
+  font-size: 43px;
+  font-weight: 700;
+  color: #5E5E5E;
+}
+
+/* 즐길 거리: 6 × 268, gaps 42.4 / 29. */
+.customTiles {
+  display: grid;
+  grid-template-columns: repeat(6, 268px);
+  grid-auto-rows: 215px;
+  column-gap: 42.4px;
+  row-gap: 29px;
+}
+
+.customTile {
+  position: relative;
+  padding: 0 12px;
+  border: none;
+  border-radius: 45px;
+  background: #fff;
+  filter: drop-shadow(0 21.45px 21.45px rgba(143, 147, 157, 0.1));
+  font-family: inherit;
+  font-size: 47px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #F59993;
+  word-break: keep-all;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.customTileOn { background: #DA291C; color: #fff; }
+
+/* No place of it at this site. */
+.customTileOff { opacity: 0.4; cursor: default; }
+
+/* The pick order — white 57 disc, red Bold 50, at the tile's top-left (17, 13). */
+.customOrder {
+  position: absolute;
+  left: 17px;
+  top: 13px;
+  width: 57px;
+  height: 57px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 50px;
+  font-weight: 700;
+  color: #DA291C;
+}
+
+.customCta {
+  top: 2645px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.customCtaSub {
+  font-size: 44px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.pickRoot[data-lang]:not([data-lang='ko']) .customTile { font-size: 38px; }

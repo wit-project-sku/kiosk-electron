@@ -40,6 +40,7 @@ import { useVoiceIntro } from '@layouts/components/voice/intro';
 import ui from './lotteUi.module.css';
 import s from './LotteMovieCourse.module.css';
 import { useReportScreen } from './lotteScreenReport';
+import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { courseCard, shopDetail } from './lotteDetailItem';
 import { useLotteNav } from './lotteNav';
 
@@ -114,6 +115,14 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   /** 즐길 거리 in the order tapped — at most MAX_INTERESTS, 영화 never in it. */
   const [picks, setPicks] = useState<Interest[]>(kept?.picks ?? []);
   const [result, setResult] = useState(kept != null);
+  /**
+   * ① 코스 유형 (10273:176017) in front of the questions; back from a 상세 skips it. 나만의 코스 →
+   * 커스텀 조건 (10273:176171), 롯데 추천 코스 → its own two questions (10273:176109). The older
+   * movie-first questions ('questions') stay for the way back from a 상세 until ③ is built.
+   */
+  const [stage, setStage] = useState<'pick' | 'questions' | 'custom' | 'recommend'>(
+    kept != null ? 'questions' : 'pick',
+  );
   useVoiceIntro(result ? VOICE_RESULT : VOICE_INPUT);
   useReportScreen(result ? 'ai_result' : 'ai_search');
 
@@ -256,12 +265,23 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
     );
   }
 
+  if (stage === 'pick') {
+    return <CoursePicker controller={controller} lang={lang} onPick={setStage} />;
+  }
+  if (stage === 'custom') {
+    return <CustomQuestions controller={controller} lang={lang} onBack={() => setStage('pick')} />;
+  }
+  if (stage === 'recommend') {
+    return <RecommendedQuestions controller={controller} lang={lang} onBack={() => setStage('pick')} />;
+  }
+
   return (
     <LottePageFrame
       controller={controller}
       title={TITLE}
       subtitle={tcRow('Course_Title', 'Course_Subtitle_Pick', lang)}
       showBanner={false}
+      onBack={() => setStage('pick')}
     >
       <div className={ui.column}>
         <p className={ui.note}>
@@ -378,6 +398,296 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
     </LottePageFrame>
   );
 }
+
+/**
+ * ① 코스 유형 — Figma 10273:176017, "인사동·제주 뭐하지 첫 화면과 같은 구성 · 카드 두 장".
+ * Copied from 제주's picker stage (JejuAiSearch `stage === 'pick'`): the same note, I headings and
+ * 1678×482 r80 cards at the same artboard coordinates.
+ *
+ * 나만의 코스 opens CustomQuestions; 롯데 추천 코스 opens RecommendedQuestions.
+ */
+function CoursePicker({
+  controller,
+  lang,
+  onPick,
+}: {
+  controller: KioskController;
+  lang: Lang;
+  onPick: (stage: 'custom' | 'recommend') => void;
+}): JSX.Element {
+  const arrow = lotteIconUrl('arrow-course-90');
+  const card = (key: 'Custom' | 'Recommended', art: string, sub: string, title: string, desc: string): JSX.Element => {
+    const src = lotteIconUrl(art);
+    const name = lt(`Course_Pick_${key}_Title`, lang, title);
+    return (
+      <button
+        type="button"
+        className={key === 'Custom' ? `${s.pickCard} ${s.pickCardCustom}` : `${s.pickCard} ${s.pickCardRecommended}`}
+        onClick={() => onPick(key === 'Custom' ? 'custom' : 'recommend')}
+        data-voice-label={name}
+      >
+        {src && <img src={src} alt="" className={s.pickArt} draggable={false} />}
+        <span className={s.pickText}>
+          <span className={s.pickSub}>{lt(`Course_Pick_${key}_Sub`, lang, sub)}</span>
+          <span className={s.pickTitle}>{name}</span>
+          <span className={s.pickDesc}>{lt(`Course_Pick_${key}_Desc`, lang, desc).replace(/\\n/g, '\n')}</span>
+        </span>
+        {arrow && <img src={arrow} alt="" className={s.pickArrow} draggable={false} />}
+      </button>
+    );
+  };
+  return (
+    <LottePageFrame
+      controller={controller}
+      title={TITLE}
+      subtitle={lt('Course_Pick_Subtitle', lang, '코스를 선택해 주세요')}
+    >
+      <div className={s.pickRoot} data-lang={lang}>
+        <p className={s.pickNote}>{lt('Course_Pick_Note', lang, '*모든 코스는 롯데월드몰 키오스크 위치에서 출발합니다.', controller.kioskId)}</p>
+        <p className={`${s.pickHead} ${s.pickHeadCustom}`}>
+          <span className={s.pickBar} />
+          {lt('Course_Pick_Custom_Head', lang, '커스텀 코스')}
+        </p>
+        {card(
+          'Custom',
+          'course-custom',
+          '원하는 대로 골라 만드는',
+          '나만의 코스',
+          '인원·즐길 거리를 고르고, 보실 영화가 있으면\n상영 시간에 맞춰 앞뒤 코스를 추천해 드려요',
+        )}
+        <p className={`${s.pickHead} ${s.pickHeadRecommended}`}>
+          <span className={s.pickBar} />
+          {lt('Course_Pick_Recommended_Head', lang, '추천 코스')}
+        </p>
+        {card(
+          'Recommended',
+          'course-recommended',
+          '인원과 시간만 고르면 되는',
+          '롯데 추천 코스',
+          '지금 문을 연 곳으로\n한 바퀴 코스를 추천해 드려요',
+        )}
+      </div>
+    </LottePageFrame>
+  );
+}
+
+/** 머무를 시간 — the sheet's StayTime_1..4 (Korean as the frame draws them). */
+const STAY_OPTIONS = ['1시간 이내', '1 ~ 2시간', '2 ~ 3시간', '3시간 이상'] as const;
+/** 방문 인원 as the frame draws it — Visitor_1..4 in the sheet. */
+const VISITOR_OPTIONS = ['혼자', '2명', '3 ~ 4명', '5명 이상'] as const;
+
+/**
+ * 추천 코스 조건 — Figma 10273:176109: 방문 인원 · 머무를 시간 only (no 즐길 거리, no film), each
+ * with a default (2명 · 1 ~ 2시간) so 코스 추천받기 is always on.
+ *
+ * The result it leads to ("인사동·제주와 같음") has no Lotte frame yet, so 코스 추천받기 does not
+ * go anywhere for now.
+ */
+function RecommendedQuestions({
+  controller,
+  lang,
+  onBack,
+}: {
+  controller: KioskController;
+  lang: Lang;
+  onBack: () => void;
+}): JSX.Element {
+  const [party, setParty] = useState(1);
+  const [stay, setStay] = useState(1);
+  const row = (
+    kind: 'party' | 'stay',
+    head: string,
+    labels: readonly string[],
+    value: number,
+    set: (i: number) => void,
+  ): JSX.Element => (
+    <div className={kind === 'party' ? `${s.recGroup} ${s.recGroupParty}` : `${s.recGroup} ${s.recGroupStay}`}>
+      <p className={s.pickHeadInline}>
+        <span className={s.pickBar} />
+        {head}
+      </p>
+      <div className={s.recChips}>
+        {labels.map((label, i) => (
+          <button
+            key={label}
+            type="button"
+            className={i === value ? `${s.recChip} ${s.recChipOn}` : s.recChip}
+            aria-pressed={i === value}
+            onClick={() => set(i)}
+          >
+            {lt(`${kind === 'party' ? 'Visitor' : 'StayTime'}_${i + 1}`, lang, label)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+  return (
+    <LottePageFrame
+      controller={controller}
+      title={TITLE}
+      subtitle={lt('Course_Recommend_Subtitle', lang, '각 카테고리를 선택해 주세요')}
+      onBack={onBack}
+    >
+      <div className={s.pickRoot} data-lang={lang}>
+        {row('party', lt('Visitor_Title', lang, '방문 인원'), VISITOR_OPTIONS, party, setParty)}
+        {row('stay', lt('StayTime_Title', lang, '머무를 시간'), STAY_OPTIONS, stay, setStay)}
+        <button type="button" className={s.recCta}>
+          {lt('Course_Recommend_Cta', lang, '코스 추천받기')}
+        </button>
+      </div>
+    </LottePageFrame>
+  );
+}
+
+/** 즐길 거리 on the 커스텀 page: the course's own list less 영화, which is its own question now. */
+const CUSTOM_INTERESTS = INTERESTS.filter((i) => i !== MOVIE_INTEREST);
+
+/**
+ * ② 커스텀 조건 — Figma 10273:176171 (영화도 볼래요) and 10273:176288 (영화는 안 봐요).
+ * 방문 인원 · 영화도 보실 건가요? · then 둘러볼 때 (with a film) or 머무를 시간 (without) in the same
+ * row, and 즐길 거리 (up to three, in tap order). Every question has a default, so the button is
+ * always on: "다음 · 상영 시간 고르기" with a film, "코스 추천받기" without.
+ *
+ * Neither button goes anywhere yet — ③ 영화 상영 시간 and the result are still to be built.
+ */
+function CustomQuestions({
+  controller,
+  lang,
+  onBack,
+}: {
+  controller: KioskController;
+  lang: Lang;
+  onBack: () => void;
+}): JSX.Element {
+  const shops = useShopStore((st) => st.shops);
+  const [party, setParty] = useState(1);
+  const [movie, setMovie] = useState(true);
+  const [when, setWhen] = useState<CourseWhen>('both');
+  const [stay, setStay] = useState(1);
+  const [picks, setPicks] = useState<Interest[]>([]);
+  const none = useMemo(() => new Set(CUSTOM_INTERESTS.filter((i) => !hasInterest(shops, i))), [shops]);
+  const active = picks.filter((i) => !none.has(i));
+  const toggle = (i: Interest): void => {
+    if (none.has(i)) return;
+    if (active.includes(i)) setPicks(active.filter((x) => x !== i));
+    else if (active.length < MAX_INTERESTS) setPicks([...active, i]);
+  };
+  const head = (text: string, extra?: JSX.Element): JSX.Element => (
+    <p className={s.pickHeadInline}>
+      <span className={s.pickBar} />
+      {text}
+      {extra}
+    </p>
+  );
+  const chips = (
+    labels: readonly string[],
+    value: number,
+    set: (i: number) => void,
+    width: 'four' | 'three' | 'two',
+  ): JSX.Element => (
+    <div className={s.recChips}>
+      {labels.map((label, i) => (
+        <button
+          key={label}
+          type="button"
+          className={`${s.recChip} ${s[`chip_${width}`]} ${i === value ? s.recChipOn : ''}`}
+          aria-pressed={i === value}
+          onClick={() => set(i)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+  const visitors = VISITOR_OPTIONS.map((o, i) => lt(`Visitor_${i + 1}`, lang, o));
+  const stays = STAY_OPTIONS.map((o, i) => lt(`StayTime_${i + 1}`, lang, o));
+  const whens = WHEN_OPTIONS.map((o) =>
+    lt(`Course_When_${o.id === 'both' ? 'Both' : o.id === 'before' ? 'Before' : 'After'}`, lang, o.label),
+  );
+  return (
+    <LottePageFrame
+      controller={controller}
+      title={TITLE}
+      subtitle={lt('Course_Recommend_Subtitle', lang, '각 카테고리를 선택해 주세요')}
+      onBack={onBack}
+    >
+      <div className={s.pickRoot} data-lang={lang}>
+        <p className={`${s.pickNote} ${s.customNote}`}>
+          {movie
+            ? lt('Course_Custom_Note_Movie', lang, '*영화를 보시면 상영 시간에 맞춰 앞뒤 코스를 추천해 드려요.')
+            : lt('Course_Custom_Note_NoMovie', lang, '*지금 문을 연 곳으로 코스를 추천해 드려요.')}
+        </p>
+        <div className={`${s.recGroup} ${s.customRow1}`}>
+          {head(lt('Visitor_Title', lang, '방문 인원'))}
+          {chips(visitors, party, setParty, 'four')}
+        </div>
+        <div className={`${s.recGroup} ${s.customRow2}`}>
+          {head(lt('Course_Custom_Movie', lang, '영화도 보실 건가요?'))}
+          {chips(
+            [lt('Course_Custom_Movie_Yes', lang, '영화도 볼래요'), lt('Course_Custom_Movie_No', lang, '영화는 안 봐요')],
+            movie ? 0 : 1,
+            (i) => setMovie(i === 0),
+            'two',
+          )}
+        </div>
+        <div className={`${s.recGroup} ${s.customRow3}`}>
+          {movie ? (
+            <>
+              {head(lt('Course_Custom_When', lang, '둘러볼 때'))}
+              {chips(whens, WHEN_OPTIONS.findIndex((o) => o.id === when), (i) => setWhen(WHEN_OPTIONS[i]!.id), 'three')}
+            </>
+          ) : (
+            <>
+              {head(lt('StayTime_Title', lang, '머무를 시간'))}
+              {chips(stays, stay, setStay, 'four')}
+            </>
+          )}
+        </div>
+        <div className={`${s.recGroup} ${s.customRow4}`}>
+          {head(
+            interestHead(lang),
+            <span className={s.customCount}>
+              {tc('Course_Interest_Count', lang, { n: active.length, max: MAX_INTERESTS })}
+            </span>,
+          )}
+          <div className={s.customTiles}>
+            {CUSTOM_INTERESTS.map((i) => {
+              const order = active.indexOf(i);
+              const off = none.has(i);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={`${s.customTile} ${order >= 0 ? s.customTileOn : ''} ${off ? s.customTileOff : ''}`}
+                  aria-pressed={order >= 0}
+                  disabled={off}
+                  onClick={() => toggle(i)}
+                >
+                  {order >= 0 && <span className={s.customOrder}>{order + 1}</span>}
+                  {interestLabel(i, lang)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <button type="button" className={`${s.recCta} ${s.customCta}`}>
+          {movie ? (
+            <>
+              {lt('Course_Custom_Next', lang, '다음')}
+              <span className={s.customCtaSub}>{lt('Course_Custom_Next_Sub', lang, '상영 시간 고르기')}</span>
+            </>
+          ) : (
+            lt('Course_Recommend_Cta', lang, '코스 추천받기')
+          )}
+        </button>
+      </div>
+    </LottePageFrame>
+  );
+}
+
+/** 즐길 거리 — the frame's heading; other languages keep the course's own row. */
+const interestHead = (lang: Lang): string =>
+  lang === 'ko' ? '즐길 거리' : lt('Course_Custom_Interest', lang, tc('Course_Interest', lang));
 
 function Row({
   stop,
