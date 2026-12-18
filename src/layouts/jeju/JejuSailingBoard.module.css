@@ -88,8 +88,11 @@
 /* 선박명 · 항로 · 장소 · 현황 are text, so they wrap inside the column's
    VALUE_MAX (TSX) rather than running into the next column. Two lines (90)
    fill 118…208 against the 206 board — the glyphs' own leading keeps the ink
-   inside it. The time and the duration keep the shared nowrap. */
+   inside it. The time and the duration keep the shared nowrap.
+   max-content: these hang from their centre, so the browser would otherwise wrap them in the room
+   right of it — 현황 is the last column, and "정상운항" broke in two. */
 .valueWrap {
+  width: max-content;
   text-align: center;
   white-space: normal;
   word-break: keep-all;
@@ -130,6 +133,7 @@
 /* Why the lead sailing is 결항, under 현황. Wraps at the status column's
    width (VALUE_MAX in the TSX) rather than running off along the board. */
 .note {
+  width: max-content;
   position: absolute;
   top: 168px;
   font-size: 28px;
