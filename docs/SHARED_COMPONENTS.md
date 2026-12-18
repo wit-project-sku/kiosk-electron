@@ -15,8 +15,8 @@
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|
 | `SideRail` | 왼쪽 버튼 (홈 · 뒤로 · ♿) | ● | ● | ● | – | – | ● |
 | `ModeBar` | ♿ 모드 안내줄 | ● | ● | ● | ● | ● | ● |
-| `FlowHeader` | 하위 화면 헤더 | ● | ● | – | – | – | – |
-| `FixedHeader` | 하위 화면 헤더 | – | – | – | ● | ● | – |
+| `FlowHeader` | 하위 화면 헤더 (설명이 길면 본문을 내림) | ● | ● | ● | – | – | – |
+| `FixedHeader` | 하위 화면 헤더 (본문은 그대로) | – | – | – | ● | ● | ● |
 | `NoticePanel` | 홈 상단 배너 (공지 · 날씨) | ● | ● | ● | ● | ● | ● |
 | `NoticeBoard` | 상단 배너 안의 표 바탕과 더보기 | – | ● | ● | ● | ● | ● |
 | `ShopBoard` | 오늘의 상점 표 | – | ● | – | – | – | ● |
@@ -67,9 +67,13 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 높이를 계산에 쓸 때는 숫자를 적지 말고 `MODE_BAR_HEIGHT`를 쓴다.
 
 ### `FlowHeader` · `FixedHeader` — 하위 화면 헤더
-화면에서는 직접 쓰지 않고 `InsadongHeader` · `OsanHeader` · `JejuHeader` · `LotteHeader`를 쓴다.
+화면에서는 직접 쓰지 않고 `InsadongHeader` · `OsanHeader` · `HwaseongHeader` · `JejuHeader` · `LotteHeader`를 쓴다. 혜화는 `HyehwaPageFrame`이 그려 준다.
 
-- 화성(`HwaseongHeader`)과 혜화(`HyehwaPageFrame`)는 구조가 달라 따로 그린다.
+- 위치와 글자 크기는 같고, **설명이 두 줄이 될 때의 동작**이 다르다.
+  - `FlowHeader`(인사동 · 오색 · 화성): 아래로 늘어나고, 늘어난 만큼을 `--header-push`로 알려 본문을 내린다. 긴 제목은 글자를 줄인다.
+  - `FixedHeader`(제주 · 롯데 · 혜화): 정해진 자리 안에서 위아래로 펼쳐지고 본문은 움직이지 않는다.
+- 본문 CSS가 이 동작에 맞춰져 있어 둘을 하나로 합치지 않는다. 제주 · 롯데 · 혜화의 본문은 `--header-push`를 쓰지 않는다.
+- KADA는 디자인이 달라 `KadaHeader`를 따로 쓴다.
 - **지점 이름과 날짜 줄은 모든 지점에서 홈과 같은 자리(왼쪽 84, 위 125, 너비 2000)에 둔다.** 화면을 옮겨도 움직이지 않아야 한다. 헤더를 새로 만들 때도 지킨다.
 
 ### `NoticePanel` · `NoticeBoard` — 홈 상단 배너 (`components/notice`)

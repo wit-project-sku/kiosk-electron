@@ -20,7 +20,7 @@
 .root {
   position: absolute;
   left: 0;
-  top: var(--jeju-shift, var(--lotte-shift, 0px));
+  top: var(--jeju-shift, var(--lotte-shift, var(--page-shift, 0px)));
   width: 2160px;
   height: 700px;
   z-index: 2;
@@ -168,6 +168,13 @@
    The row stays 60 tall and centres the text, so a second line overhangs it
    ~36px each way — clear of the title row above (ends 494) and the page body
    below (700). One line is unmoved; 1.1 leading splits evenly around it. */
+.subtitleStarText {
+  flex: none;
+  color: var(--kiosk-primary);
+  font-size: 36px;
+  line-height: 1.1;
+}
+
 .subtitleText {
   flex: 0 1 auto;
   min-width: 0;
