@@ -4,14 +4,20 @@
  */
 import { create } from 'zustand';
 import type { KioskScreenId } from '@shared/types/kiosk';
-import type { CourseWhen, Interest } from './lotteCoursePlan';
+import type { CourseWhen, Interest, Course } from './lotteCoursePlan';
 
 /**
  * A 뭐하지 course result, kept while its row's 상세 is open so 뒤로 lands on the same result (the
  * screen's own state is gone once LotteDetail replaces it). LotteKiosk drops it on any other screen.
  */
 export interface CourseKeep {
-  choice: { title: string; start: string };
+  /** The film course's session (none on a 추천 코스). screen: set when it came from ③ 영화 상영
+   *  시간, which lists every hall. */
+  choice?: { title: string; start: string; screen?: string };
+  /** 롯데 추천 코스 · 나만의 코스 without a film: the 머무를 시간 (STAY_OPTIONS index) and the
+   *  course as planned (the server's, or the screen's own when it was out of reach). */
+  stay?: number;
+  stayCourse?: { mode: 'RECOMMENDED' | 'CUSTOM'; course: Course; meters: number | null };
   when: CourseWhen;
   party: number;
   picks: Interest[];

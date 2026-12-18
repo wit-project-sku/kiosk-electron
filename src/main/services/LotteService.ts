@@ -4,6 +4,10 @@ import { witteriaApiBase } from '@main/core/apiBase';
 import { STORY_KIOSK_NUMS } from '@shared/config/stories';
 import type {
   LotteBuildingHotspots,
+  LotteCourseInterest,
+  LotteCoursePlan,
+  LotteCourseRequest,
+  LotteCourseStop,
   LotteEvent,
   LotteEventCategory,
   LotteEventDetail,
@@ -91,6 +95,49 @@ function normalizeMovie(raw: unknown): LotteMovie | null {
     runtimeMin: numOrNull(r['runningMinutes']),
     posterUrl: strOrNull(r['posterUrl']),
     showings,
+  };
+}
+
+const STOP_KINDS: readonly LotteCourseStop['kind'][] = ['HERE', 'PLACE', 'ENTER', 'MOVIE'];
+const HM = /^\d{2}:\d{2}$/;
+
+function normalizeCourseStop(raw: unknown): LotteCourseStop | null {
+  const r = rec(raw);
+  const kind = r ? STOP_KINDS.find((k) => k === r['kind']) : undefined;
+  if (!r || !kind || !HM.test(str(r['arriveAt']))) return null;
+  const shopId = numOrNull(r['shopId']);
+  if (kind === 'PLACE' && shopId === null) return null;
+  const arriveAt = str(r['arriveAt']);
+  return {
+    kind,
+    shopId,
+    name: str(r['name']),
+    secondCategory: strOrNull(r['secondCategory']),
+    floor: strOrNull(r['floor']),
+    interest: strOrNull(r['interest']),
+    arriveAt,
+    leaveAt: HM.test(str(r['leaveAt'])) ? str(r['leaveAt']) : arriveAt,
+    stayMinutes: numOrNull(r['stayMinutes']) ?? 0,
+    moveMinutes: numOrNull(r['moveMinutes']) ?? 0,
+    moveMeters: numOrNull(r['moveMeters']) ?? 0,
+  };
+}
+
+/** The course answer, or null when it is not one (the screen then plans it itself). */
+export function normalizeCoursePlan(raw: unknown): LotteCoursePlan | null {
+  const r = rec(raw);
+  if (!r || !Array.isArray(r['stops'])) return null;
+  const stops = r['stops'].map(normalizeCourseStop).filter((s): s is LotteCourseStop => s !== null);
+  if (stops[0]?.kind !== 'HERE') return null;
+  return {
+    available: r['available'] !== false,
+    reason: strOrNull(r['reason']),
+    totalMinutes: numOrNull(r['totalMinutes']) ?? 0,
+    totalMeters: numOrNull(r['totalMeters']) ?? 0,
+    unmetInterests: Array.isArray(r['unmetInterests'])
+      ? r['unmetInterests'].filter((v): v is string => typeof v === 'string')
+      : [],
+    stops,
   };
 }
 
@@ -494,13 +541,67 @@ export class LotteService {
     return normalizeLotteEventDetail(await this.get(`/api/lotte/events/${eventId}?kioskId=${n}`));
   }
 
+  /**
+   * 뭐하지 코스 — POST /api/lotte/courses/recommend for this kiosk, from the server's own clock
+   * (KST). null on a non-롯데 kiosk or any failure; the screen then plans it itself.
+   */
+  async recommendCourse(request: LotteCourseRequest): Promise<LotteCoursePlan | null> {
+    const n = this.lotteNum();
+    if (n === null) return null;
+    const body = {
+      kioskId: n,
+      mode: request.mode,
+      numberOfPeople: request.numberOfPeople,
+      duration: request.duration,
+      ...(request.mode === 'CUSTOM' ? { interests: (request.interests ?? []).slice(0, 3) } : {}),
+    };
+    return normalizeCoursePlan(await this.send('/api/lotte/courses/recommend', body));
+  }
+
+  /**
+   * 뭐하지 즐길 거리 — which tiles have a shop open now near this kiosk, in the server's order. Asked
+   * each time the custom screen opens (no cache: it follows the hour). null on a non-롯데 kiosk or
+   * any failure, and the screen then keeps every tile on.
+   */
+  async getCourseInterests(): Promise<LotteCourseInterest[] | null> {
+    const n = this.lotteNum();
+    if (n === null) return null;
+    const data = rec(await this.get(`/api/lotte/courses/interests?kioskId=${n}`));
+    if (!data || !Array.isArray(data['interests'])) return null;
+    const rows = data['interests']
+      .map((raw): LotteCourseInterest | null => {
+        const r = rec(raw);
+        const interest = r ? str(r['interest']).trim() : '';
+        // Only an explicit false turns a tile off: a missing flag keeps it on.
+        return interest ? { interest, enabled: r!['enabled'] !== false } : null;
+      })
+      .filter((x): x is LotteCourseInterest => x !== null);
+    return rows.length > 0 ? rows : null;
+  }
+
   /** GET the envelope's `data`, or undefined on any failure (logged). */
   private async get(path: string): Promise<unknown> {
+    return this.send(path);
+  }
+
+  /** GET, or POST `body` as JSON; the envelope's `data`, or undefined on any failure (logged). */
+  private async send(path: string, body?: unknown): Promise<unknown> {
     const url = `${witteriaApiBase()}${path}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
-      const res = await fetch(url, { signal: controller.signal });
+      const res = await fetch(
+        url,
+        body === undefined
+          ? { signal: controller.signal }
+          : {
+              method: 'POST',
+              // charset spelled out: the 즐길 거리 are Korean and travel in the body.
+              headers: { 'Content-Type': 'application/json; charset=utf-8' },
+              body: JSON.stringify(body),
+              signal: controller.signal,
+            },
+      );
       const json = (await res.json().catch(() => null)) as ApiEnvelope | null;
       if (!res.ok || !json?.success) {
         log.warn('롯데 API returned no data', { url, status: res.status, code: json?.code });

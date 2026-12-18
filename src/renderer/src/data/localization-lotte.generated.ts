@@ -130,7 +130,7 @@ export const LOCALIZATION_LOTTE_SHEET: Record<string, LangText> = {
   "Course_When": {"ko":"언제 둘러볼까요?","en":"When would you like to look around?","ja":"いつ回りますか？","zh":"什么时候逛？","vi":"Bạn muốn dạo lúc nào?","th":"อยากเดินเล่นตอนไหน?","ru":"Когда гулять?","id":"Kapan mau jalan-jalan?"},
   "Course_When_Before": {"ko":"영화 보기 전","en":"Before the movie","ja":"映画の前","zh":"观影前","vi":"Trước phim","th":"ก่อนดูหนัง","ru":"До фильма","id":"Sebelum film"},
   "Course_When_After": {"ko":"영화 본 후","en":"After the movie","ja":"映画の後","zh":"观影后","vi":"Sau phim","th":"หลังดูหนัง","ru":"После фильма","id":"Sesudah film"},
-  "Course_When_Both": {"ko":"둘 다","en":"Both","ja":"両方","zh":"都要","vi":"Cả hai","th":"ทั้งสองช่วง","ru":"И то, и другое","id":"Keduanya"},
+  "Course_When_Both": {"ko":"앞뒤 모두","en":"Both","ja":"両方","zh":"都要","vi":"Cả hai","th":"ทั้งสองช่วง","ru":"И то, и другое","id":"Keduanya"},
   "Course_People": {"ko":"함께하는 인원","en":"Group size","ja":"人数","zh":"同行人数","vi":"Số người","th":"จำนวนคน","ru":"Сколько человек","id":"Jumlah orang"},
   "Course_Go": {"ko":"코스 추천받기","en":"Get my course","ja":"コースを見る","zh":"获取推荐路线","vi":"Xem lộ trình gợi ý","th":"ดูเส้นทางแนะนำ","ru":"Подобрать маршрут","id":"Lihat rute"},
   "Course_FreeTime": {"ko":"쓸 수 있는 시간","en":"Free time","ja":"使える時間","zh":"可用时间","vi":"Thời gian rảnh","th":"เวลาว่าง","ru":"Свободное время","id":"Waktu luang"},

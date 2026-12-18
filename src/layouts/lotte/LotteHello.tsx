@@ -1,6 +1,7 @@
 /**
- * 안녕 로시 — the 안녕 '하영' page: 소개 is the B-08 card (8723:6681 — LotteHello.module.css), 취미생활 and 건강습관 stack text and
- * photo in turn. 소개's hashtags and SNS QRs sit on B-08's red band at the foot (on the card's last
+ * 안녕 로시 — the 안녕 '하영' page: 소개 is the B-08 card (8723:6681 — LotteHello.module.css), 취미생활 is
+ * H-02 (10292:182970: portrait photo and text in turn, the same red band at the foot), 건강습관 the
+ * same (10292:183076) closing on a 스마트 헬스케어 banner that opens 필미. 소개's hashtags and SNS QRs sit on B-08's red band at the foot (on the card's last
  * line in ♿, where the tab row takes the foot); the story tabs close on small hashtags.
  *
  * Every line is the 롯데 sheet's `Greeting_*` row (Localization_Lotte, 2026-11-24 — the same keys
@@ -18,7 +19,7 @@ import { useLanguageStore } from '@renderer/store/languageStore';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteTabRow } from './LotteTabRow';
 import { lt } from './lotteText';
-import { slot, tc, type CopyKey } from './lotteCopy';
+import { tc, type CopyKey } from './lotteCopy';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { LotteQr } from './LotteQr';
 import { LOTTE_LINKS } from './lotteLinks';
@@ -73,6 +74,15 @@ const STORIES: Record<Exclude<Tab, 'intro'>, ReadonlyArray<readonly [string, str
     ['Greeting_Healthy_Habit_Second', '허리'],
     ['Greeting_Healthy_Habit_Third', '기분전환'],
   ],
+};
+/**
+ * Story photos by row, each placed as H-02 crops it in the 400 × 532 slot: [art, left, top, width,
+ * height] in px (10292:183136 · 183149 · 183152). A row without one keeps the empty slot.
+ */
+const STORY_PHOTOS: Partial<Record<string, readonly [string, number, number, number, number]>> = {
+  Greeting_Healthy_Habit_First: ['hello-health-1', -12.4, -0.25, 425.8, 532.25],
+  Greeting_Healthy_Habit_Second: ['hello-health-2', -26.6, -16.75, 452.6, 565.75],
+  Greeting_Healthy_Habit_Third: ['hello-health-3', -65.2, -66.25, 531.4, 664.25],
 };
 const TAG_KEYS = ['Greeting_Tag1', 'Greeting_Tag2', 'Greeting_Tag3'] as const;
 /** B-08's photo grid: six slots, 3 across. */
@@ -130,7 +140,15 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
         onChange={setTab}
       />
       <div className={`${c.body} ${lowReach ? c.bodyAboveTabs : c.bodyBelowTabs}`}>
-        <div className={`${c.scroll} ${tab === 'intro' ? (lowReach ? h.scrollIntroLow : h.scrollIntro) : ''}`}>
+        <div
+          className={`${c.scroll} ${
+            tab === 'intro'
+              ? lowReach
+                ? h.scrollIntroLow
+                : h.scrollIntro
+              : `${h.storyList} ${lowReach ? '' : h.storyListBand}`
+          }`}
+        >
           {tab === 'intro' ? (
             <div className={`${h.card} ${lowReach ? '' : h.cardBelowTabs}`}>
               <div className={h.top}>
@@ -182,35 +200,65 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
               {lowReach && <div className={h.foot}>{footItems(h.tag)}</div>}
             </div>
           ) : (
-            STORIES[tab].map(([key, authored], i) => {
-              const head = lt(`${key}_Desc_1`, lang, '');
-              return (
-                <div key={key} className={c.panel}>
-                  <div className={`${c.storyRow} ${i % 2 ? c.storyRowRev : ''}`}>
-                    <div className={c.storyPhoto}>{slot('사진 자리', lang)}</div>
-                    <div className={c.storyText}>
-                      <b>{lt(key, lang, authored)}</b>
-                      {head && <strong className={c.storyHead}>{head}</strong>}
-                      <span>{value(`${key}_Desc_2`)}</span>
+            /* H-02 취미생활 (10292:182970) · 건강습관 (10292:183076): white panels, a 400 × 532
+               portrait photo and the text in turn left · right. 건강습관's photos are in
+               (STORY_PHOTOS); 취미생활's stay slots (#F3EEE7) until the material arrives. 건강습관 closes on the 스마트 헬스케어 banner → 필미. */
+            <>
+              {STORIES[tab].map(([key, authored], i) => {
+                const head = lt(`${key}_Desc_1`, lang, '');
+                const photo = STORY_PHOTOS[key];
+                return (
+                  <div key={key} className={`${h.story} ${i % 2 ? h.storyRev : ''}`} data-story={key}>
+                    <div className={h.storyPhoto}>
+                      {photo && (
+                        <img
+                          src={lotteIconUrl(photo[0])}
+                          alt=""
+                          draggable={false}
+                          style={{ left: photo[1], top: photo[2], width: photo[3], height: photo[4] }}
+                        />
+                      )}
+                    </div>
+                    <div className={h.storyText}>
+                      <div className={h.storyTitle}>
+                        <b className={h.storyName}>{lt(key, lang, authored)}</b>
+                        {head && <strong className={h.storyHead}>{head}</strong>}
+                      </div>
+                      <p className={h.storyBody}>{value(`${key}_Desc_2`)}</p>
                     </div>
                   </div>
+                );
+              })}
+              {tab === 'health' && (
+                <div className={h.care} data-voice-state="healthcare">
+                  <div className={h.careText}>
+                    <div className={h.careBrand}>
+                      <span className={h.careBadge}>
+                        <img src={lotteIconUrl('hello-fillme-badge')} alt="" draggable={false} />
+                      </span>
+                      {lt('Greeting_Healthcare_Brand', lang, 'WIT 스마트 헬스케어')}
+                    </div>
+                    <b className={h.careTitle}>
+                      {lt('Greeting_Healthcare_Title', lang, '스트레칭 후, 내 몸 상태가 궁금하다면?')}
+                    </b>
+                    <p className={h.careBody}>
+                      {lt('Greeting_Healthcare_Desc', lang, '손톱 사진 한 장이면 AI가 건강 상태를 바로 체크해 드려요.')}
+                    </p>
+                    <button type="button" className={h.careCta} onClick={() => controller.navigate('fillme', '필미')}>
+                      {lt('Greeting_Healthcare_Button', lang, '손톱으로 건강체크')}
+                      {'  →'}
+                    </button>
+                  </div>
+                  <img className={h.careIcon} src={lotteIconUrl('hello-health')} alt="" draggable={false} />
                 </div>
-              );
-            })
-          )}
-          {tab !== 'intro' && (
-            <div className={c.tags}>
-              {(tags.length > 0 ? tags : TAG_SLOT).map((t, i) => (
-                <span key={`${t}-${i}`} className={c.hash}>
-                  {t}
-                </span>
-              ))}
-            </div>
+              )}
+              {lowReach && <div className={h.foot}>{footItems(h.tag)}</div>}
+            </>
           )}
         </div>
       </div>
       {/* B-08: the hashtags and SNS on a red band across the artboard's foot (y3641). */}
-      {tab === 'intro' && !lowReach && <div className={h.band}>{footItems(h.bandTag)}</div>}
+      {!lowReach && <div className={h.band}>{footItems(h.bandTag)}</div>}
     </LottePageFrame>
   );
 }
