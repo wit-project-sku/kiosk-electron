@@ -13,11 +13,9 @@ import { useDetailStore } from '@renderer/store/detailStore';
 import type { Shop } from '@shared/types/shop';
 import type { LotteCourseInterest } from '@shared/types/lotte';
 import { LottePageFrame } from './LottePageFrame';
-import { LotteQr } from './LotteQr';
 import { LOTTE_LINKS } from './lotteLinks';
 import { lotteCourseUrl } from './lotteCourseLink';
 import {
-  PARTY_OPTIONS,
   WHEN_OPTIONS,
   COURSE_KO,
   INTERESTS,
@@ -28,13 +26,11 @@ import {
   planStay,
   courseTiles,
   courseFromServer,
-  toHm,
-  type CourseStop,
   type CourseWhen,
   type CourseWords,
   type Interest,
 } from './lotteCoursePlan';
-import { hallName, interestLabel, minutes, spanText, tc, tcRow } from './lotteCopy';
+import { hallName, interestLabel, minutes, tc } from './lotteCopy';
 import { shopName, shopSecondCategory } from '@renderer/lib/shops';
 import type { Lang } from '@renderer/lib/i18n';
 import { useCinemaMovies } from './lotteLive';
@@ -42,7 +38,6 @@ import { lotteSite, type CinemaMovie } from './lotteSample';
 import { lt } from './lotteText';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
-import ui from './lotteUi.module.css';
 import s from './LotteMovieCourse.module.css';
 import { useReportScreen } from './lotteScreenReport';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
@@ -56,7 +51,7 @@ import {
   useShowtimes,
   type ShowtimePick,
 } from './LotteShowtimeList';
-import { courseCard, shopDetail } from './lotteDetailItem';
+import { shopDetail } from './lotteDetailItem';
 import { useLotteNav, type CourseKeep } from './lotteNav';
 
 const TITLE = "'롯데' 뭐하지";
@@ -64,8 +59,6 @@ const TITLE = "'롯데' 뭐하지";
 const SESSIONS_SHOWN = 2;
 /** Posters in the card — the frame's one row of four. */
 const MOVIES_SHOWN = 4;
-/** The shortest stop (a 25-minute browse) plus the walks either side of it. */
-const SHORTEST_BEFORE_MIN = 30;
 
 /** By name, not index: the showtimes refresh each minute and a list position can move. */
 interface Choice {
@@ -90,9 +83,6 @@ const VOICE_RESULT = ['lotte.course.result'] as const;
 export function LotteMovieCourse({ controller }: { controller: KioskController }): JSX.Element {
   const shops = useShopStore((st) => st.shops);
   const lang = useLanguageStore((st) => st.currentLanguage);
-  /** Course_When_* rows, by WHEN_OPTIONS id. */
-  const whenLabel = (id: CourseWhen, authored: string): string =>
-    lt(`Course_When_${id === 'both' ? 'Both' : id === 'before' ? 'Before' : 'After'}`, lang, authored);
   /* Back from a row's 상세: the result as it was (lotteNav keeps it for that one trip). */
   const kept = useLotteNav((st) => st.course);
   const keepCourse = useLotteNav((st) => st.keepCourse);
@@ -148,10 +138,9 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   const [result, setResult] = useState(kept != null);
   /**
    * ① 코스 유형 (10273:176017) in front of the questions; back from a 상세 skips it. 나만의 코스 →
-   * 커스텀 조건 (10273:176171), 롯데 추천 코스 → its own two questions (10273:176109). The older
-   * movie-first questions ('questions') stay for the way back from a 상세 until ③ is built.
+   * 커스텀 조건 (10273:176171), 롯데 추천 코스 → its own two questions (10273:176109).
    */
-  const [stage, setStage] = useState<'pick' | 'questions' | 'custom' | 'showtime' | 'recommend'>(
+  const [stage, setStage] = useState<'pick' | 'custom' | 'showtime' | 'recommend'>(
     kept == null
       ? 'pick'
       : kept.stayCourse
@@ -160,7 +149,7 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
           : 'recommend'
         : kept.choice?.screen
           ? 'showtime'
-          : 'questions',
+          : 'pick',
   );
   /* ② 커스텀 조건 and ③ 상영 시간 — kept here so 뒤로 from ③ finds ② as it was left (and, back
      from a 상세, the result's 뒤로 finds ③ with what built it). */
@@ -246,11 +235,6 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   }, [movie, session, shops, controller.kioskId, when, party, now]);
   /** Picks still possible after the session or 언제 changed. */
   const active = picks.filter((i) => !blocked.has(i));
-  const toggle = (i: Interest): void => {
-    if (i === MOVIE_INTEREST || blocked.has(i)) return;
-    if (active.includes(i)) setPicks(active.filter((x) => x !== i));
-    else if (active.length < MAX_INTERESTS) setPicks([...active, i]);
-  };
   const course = useMemo(
     () =>
       movie && session
@@ -262,16 +246,6 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   );
 
   if (result && movie && session && course) {
-    const span = [
-      when !== 'after' ? tc('Course_Span_Before', lang, { t: spanText(course.beforeMinutes, lang) }) : null,
-      when !== 'before' && course.afterMinutes > 0
-        ? tc('Course_Span_After', lang, { t: spanText(course.afterMinutes, lang) })
-        : null,
-      tc('Course_OpenOnly', lang),
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    const kind = tc(when === 'both' ? 'Course_Kind_Both' : when === 'before' ? 'Course_Kind_Before' : 'Course_Kind_After', lang);
     const qr = lotteCourseUrl(LOTTE_LINKS.course, {
       kioskId: controller.kioskId,
       lang,
@@ -287,108 +261,30 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
       setDetail(shopDetail(shop, 'ai_search', TITLE, lang));
       controller.navigate('detail', '코스 상세');
     };
-    /* From ③ 영화 상영 시간: the new result (10273:180313); the movie-first input keeps the old one. */
-    if (choice?.screen) {
-      return (
-        <LotteCourseResult
-          controller={controller}
-          lang={lang}
-          title={TITLE}
-          movie={movie}
-          session={session}
-          course={course}
-          heading={`${lt('Course_Result_Title', lang, '나만의 코스')} · ${lt(KIND_KEY[when].key, lang, KIND_KEY[when].ko)}`}
-          tags={[MOVIE_INTEREST, ...active].map((i) => `#${interestLabel(i, lang)}`)}
-          schedule={lt(KIND_KEY[when].key, lang, KIND_KEY[when].ko)}
-          partyLabel={lt(`Visitor_${party + 1}`, lang, VISITOR_OPTIONS[party]!)}
-          picks={active}
-          cinemaName={lt('Cinema_Name', lang, { ko: `롯데시네마 ${cinemaName ?? lotteSite(controller.kioskId).cinema}`, en: 'LOTTE CINEMA' }, controller.kioskId)}
-          originName={`${kioskPlaceName(controller.kioskId, lang)} ${tc('Course_Kiosk', lang)}`}
-          qr={qr}
-          onBack={() => setResult(false)}
-          onRefresh={() => {
-            setResult(false);
-            setStage('custom');
-          }}
-          onOpenShop={openShop}
-        />
-      );
-    }
+    /* From ③ 영화 상영 시간: the result (10273:180313). */
     return (
-      <LottePageFrame
+      <LotteCourseResult
         controller={controller}
+        lang={lang}
         title={TITLE}
-        subtitle={tcRow('SubHeader_AICourse', 'Course_Subtitle_Result', lang)}
-        showBanner={false}
+        movie={movie}
+        session={session}
+        course={course}
+        heading={`${lt('Course_Result_Title', lang, '나만의 코스')} · ${lt(KIND_KEY[when].key, lang, KIND_KEY[when].ko)}`}
+        tags={[MOVIE_INTEREST, ...active].map((i) => `#${interestLabel(i, lang)}`)}
+        schedule={lt(KIND_KEY[when].key, lang, KIND_KEY[when].ko)}
+        partyLabel={lt(`Visitor_${party + 1}`, lang, VISITOR_OPTIONS[party]!)}
+        picks={active}
+        cinemaName={lt('Cinema_Name', lang, { ko: `롯데시네마 ${cinemaName ?? lotteSite(controller.kioskId).cinema}`, en: 'LOTTE CINEMA' }, controller.kioskId)}
+        originName={`${kioskPlaceName(controller.kioskId, lang)} ${tc('Course_Kiosk', lang)}`}
+        qr={qr}
         onBack={() => setResult(false)}
-      >
-        <div className={ui.column}>
-          <div className={ui.hero}>
-            <span className={ui.heroTitle}>
-              {movie.title} {session.start} · {lang === 'ko' ? PARTY_OPTIONS[party] : lt(`Visitor_${party + 1}`, lang, PARTY_OPTIONS[party]!)} · {kind}
-            </span>
-            <span className={ui.heroSub}>{span}</span>
-            {active.length > 0 && (
-              <div className={s.heroPicks}>
-                {active.map((i) => (
-                  <span key={i} className={s.heroPick}>
-                    {interestLabel(i, lang)}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className={s.timeline}>
-            {course.stops.map((stop, i) => (
-              <Row
-                key={`${stop.kind}-${stop.at}-${stop.name}`}
-                stop={stop}
-                lang={lang}
-                tag={
-                  stop.interest === 'default'
-                    ? tc('Course_Interest_Default', lang)
-                    : stop.interest
-                      ? interestLabel(stop.interest, lang)
-                      : null
-                }
-                last={i === course.stops.length - 1}
-                onOpen={openShop}
-                emptyAfter={
-                  stop.kind === 'here' && course.emptyBefore && when !== 'after'
-                    ? course.beforeMinutes < SHORTEST_BEFORE_MIN
-                      ? tc('Course_NoTimeBefore', lang)
-                      : tcRow('Course_None', 'Course_NoneOpenBefore', lang)
-                    : null
-                }
-              />
-            ))}
-            {course.emptyAfter && when !== 'before' && (
-              <div className={s.empty}>{tcRow('Course_None', 'Course_NoneOpenAfter', lang)}</div>
-            )}
-          </div>
-
-          {course.skipped.length > 0 && (
-            <p className={s.skipped}>
-              {tc('Course_Interest_Skipped', lang, {
-                list: course.skipped.map((i) => interestLabel(i, lang)).join(', '),
-              })}
-            </p>
-          )}
-
-          <div className={ui.qrCard}>
-            <LotteQr value={qr} />
-            <div className={ui.qrText}>
-              <span className={ui.qrTitle}>{tc('Course_QR_Title', lang)}</span>
-              <span className={ui.qrSub}>{tcRow('Course_QR', 'Course_QR_Sub', lang)}</span>
-            </div>
-          </div>
-
-          <button type="button" className={ui.ctaOutline} onClick={() => setResult(false)}>
-            {lt('Course_Retry', lang, '다시 고르기')}
-          </button>
-        </div>
-      </LottePageFrame>
+        onRefresh={() => {
+          setResult(false);
+          setStage('custom');
+        }}
+        onOpenShop={openShop}
+      />
     );
   }
 
@@ -469,143 +365,18 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
       />
     );
   }
-  if (stage === 'recommend') {
-    return (
-      <RecommendedQuestions
-        controller={controller}
-        lang={lang}
-        value={rec}
-        onChange={setRec}
-        onBack={() => {
-          setRec({ party: 1, stay: 1 });
-          setStage('pick');
-        }}
-        onNext={() => askStayCourse('RECOMMENDED', rec.party, rec.stay, [])}
-      />
-    );
-  }
-
   return (
-    <LottePageFrame
+    <RecommendedQuestions
       controller={controller}
-      title={TITLE}
-      subtitle={tcRow('Course_Title', 'Course_Subtitle_Pick', lang)}
-      showBanner={false}
-      onBack={() => setStage('pick')}
-    >
-      <div className={ui.column}>
-        <p className={ui.note}>
-          *{lt('Cinema_Course_Guide', lang, '고른 상영 시각에 맞춰 앞뒤로 들를 곳을 짜 드립니다.')}
-        </p>
-
-        <div className={ui.card}>
-          <h2 className={ui.heading}>{tc('Course_PickMovie', lang)}</h2>
-          {movies.length === 0 ? (
-            <span className={ui.muted}>{lt('Cinema_NoShow', lang, '오늘 남은 상영이 없습니다.')}</span>
-          ) : (
-            <div className={s.movies}>
-              {movies.map((m) => (
-                <div key={m.title} className={s.movie}>
-                  {m.posterUrl ? (
-                    <img src={m.posterUrl} alt="" className={s.poster} draggable={false} />
-                  ) : (
-                    <div className={s.poster}>{m.title}</div>
-                  )}
-                  <div className={s.sessions}>
-                    {m.sessions.map((x) => {
-                      const on = choice?.title === m.title && choice.start === x.start;
-                      return (
-                        <button
-                          key={x.start}
-                          type="button"
-                          className={`${s.session} ${on ? s.sessionOn : ''}`}
-                          onClick={() => setChoice({ title: m.title, start: x.start })}
-                        >
-                          {x.start}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className={ui.card}>
-          <h2 className={ui.heading}>
-            {tc('Course_Interest', lang)}
-            <span className={s.pickCount}>
-              {tc('Course_Interest_Count', lang, { n: active.length, max: MAX_INTERESTS })}
-            </span>
-          </h2>
-          <p className={s.pickHint}>{tc('Course_Interest_Hint', lang)}</p>
-          <div className={s.tiles}>
-            {INTERESTS.map((i) => {
-              const order = active.indexOf(i);
-              const why = blocked.get(i);
-              const fixed = i === MOVIE_INTEREST;
-              const cls = fixed ? s.tileFixed : why ? s.tileOff : order >= 0 ? s.tileOn : '';
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  className={`${s.tile} ${cls}`}
-                  aria-pressed={fixed || order >= 0}
-                  disabled={fixed || !!why}
-                  onClick={() => toggle(i)}
-                >
-                  {order >= 0 && <span className={s.tileOrder}>{order + 1}</span>}
-                  <span className={s.tileName}>{interestLabel(i, lang)}</span>
-                  {fixed && <span className={s.tileSub}>{tc('Course_Interest_Included', lang)}</span>}
-                  {why && (
-                    <span className={s.tileSub}>
-                      {tc(why === 'none' ? 'Course_Interest_None' : 'Course_Interest_Closed', lang)}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className={ui.card}>
-          <h2 className={ui.heading}>{lt('Course_When', lang, '언제 둘러볼까요?')}</h2>
-          <div className={ui.choices}>
-            {WHEN_OPTIONS.map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                className={`${ui.choice} ${o.id === when ? ui.choiceOn : ''}`}
-                onClick={() => setWhen(o.id)}
-              >
-                {whenLabel(o.id, o.label)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className={ui.card}>
-          <h2 className={ui.heading}>{lt('Course_People', lang, '함께하는 인원')}</h2>
-          <div className={ui.choices}>
-            {PARTY_OPTIONS.map((o, i) => (
-              <button
-                key={o}
-                type="button"
-                className={`${ui.choice} ${i === party ? ui.choiceOn : ''}`}
-                onClick={() => setParty(i)}
-              >
-                {lt(`Visitor_${i + 1}`, lang, o)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <button type="button" className={ui.cta} disabled={!session} onClick={() => setResult(true)}>
-          {lt('Course_Go', lang, '코스 추천받기')}
-        </button>
-      </div>
-    </LottePageFrame>
+      lang={lang}
+      value={rec}
+      onChange={setRec}
+      onBack={() => {
+        setRec({ party: 1, stay: 1 });
+        setStage('pick');
+      }}
+      onNext={() => askStayCourse('RECOMMENDED', rec.party, rec.stay, [])}
+    />
   );
 }
 
@@ -1019,69 +790,3 @@ function ShowtimeQuestion({
 /** 즐길 거리 — the frame's heading; other languages keep the course's own row. */
 const interestHead = (lang: Lang): string =>
   lang === 'ko' ? '즐길 거리' : lt('Course_Custom_Interest', lang, tc('Course_Interest', lang));
-
-function Row({
-  stop,
-  lang,
-  tag,
-  last,
-  emptyAfter,
-  onOpen,
-}: {
-  stop: CourseStop;
-  lang: Lang;
-  /** Which 즐길 거리 (or 기본 코스) put this place in; null when nothing was picked. */
-  tag: string | null;
-  last: boolean;
-  /** Line under '지금 여기' when the before-half found nothing, saying why. */
-  emptyAfter: string | null;
-  /** A place row's tap: that shop's 상세. */
-  onOpen: (shop: Shop) => void;
-}): JSX.Element {
-  const place = stop.kind === 'place';
-  const shop = place ? stop.shop : undefined;
-  const card = shop ? courseCard(shop, lang) : null;
-  const badge =
-    stop.kind === 'here' ? '★' : stop.kind === 'movie' ? '▶' : (stop.floor ?? tc('Course_EnterShort', lang));
-  const walk = stop.walk != null ? tcRow('Course_Walk', 'Course_Walk_Short', lang, { n: stop.walk }) : null;
-  const inner = (
-    <>
-      <span className={`${s.time} ${place ? s.timeRed : ''}`}>{toHm(stop.at)}</span>
-      <span className={`${s.badge} ${place ? s.badgeRose : ''}`}>{badge}</span>
-      <span className={s.body}>
-        <span className={s.name}>{stop.name}</span>
-        {card?.line && <span className={s.desc}>{card.line}</span>}
-        <span className={s.detail}>{stop.detail}</span>
-        {stop.open && <span className={s.open}>{stop.open}</span>}
-      </span>
-      {(tag || walk) && (
-        <span className={s.chips}>
-          {tag && <span className={ui.chipRose}>{tag}</span>}
-          {walk && <span className={ui.chipGrey}>{walk}</span>}
-        </span>
-      )}
-      {card?.photo && <img src={card.photo} alt="" className={s.thumb} draggable={false} />}
-      {!last && <span className={s.line} />}
-    </>
-  );
-  return (
-    <>
-      {shop ? (
-        <button
-          type="button"
-          className={`${s.row} ${s.rowPlace}`}
-          data-stop="place"
-          data-name={shopName(shop, lang)}
-          onClick={() => onOpen(shop)}
-        >
-          {inner}
-        </button>
-      ) : (
-        <div className={s.row} data-stop={stop.kind}>
-          {inner}
-        </div>
-      )}
-      {emptyAfter && <div className={s.empty}>{emptyAfter}</div>}
-    </>
-  );
-}

@@ -8,8 +8,10 @@ div.tabs > button { flex: 1 1 0; width: auto; }
 /* Not under ♿, where the row stays at the foot (LotteTabRow .tabsLow). */
 div.tabsTop { top: 570px; }
 
-/* 상영시간 안내 (A-06 시안 1, 10061:12426): the body from the cinema name at 810 to 3748. */
-div.body { top: 810px; height: 2938px; }
+/* 상영시간 안내 (A-06 시안 1, 10061:12426): the body from the cinema name at 810 down to the screen's
+   foot. The 시안 stops its scroll at 3748, which left a bare strip under the cards; the cards now
+   clip at the bottom edge, as the 뭐먹지 · 뭐사지 lists do (lotteContent .bodyFull). */
+div.body { top: 810px; height: 3030px; }
 
 /* 전체 · 스페셜관 · 2시간 이내 · 19시 이후 — four 436 × 170 pills across the 1820 column (y910). */
 .filters { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 25.33px; }
