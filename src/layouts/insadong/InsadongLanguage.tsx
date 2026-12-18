@@ -11,7 +11,7 @@ import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongLanguage.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
-import { FlowLanguagePicker } from '@layouts/components/language/FlowLanguagePicker';
+import { LanguagePicker } from '@layouts/components/language/LanguagePicker';
 
 /** Bar 145.759 + the 573 promo = the header's new top (frame y719). */
 const LOW_REACH_STYLE = {
@@ -71,14 +71,16 @@ export function InsadongLanguage({ controller }: InsadongLanguageProps): JSX.Ele
 
       <InsadongHeader title={t('Language_Select_Language', current)} onHome={goHome} />
 
-      <FlowLanguagePicker
+      <LanguagePicker
         kioskId={controller.kioskId}
-        styles={styles}
         labels={{
           now: pick(SECTION_LABELS.now, current),
           change: pick(SECTION_LABELS.change, current),
         }}
         icons={{ selected: iconUrl('checked'), idle: iconUrl('check') }}
+        // [인사동] main 02 (7519:74544), not the theme's --kiosk-secondary.
+        selectedTint="#ffe6e6"
+        shift="var(--insa-header-shift, 0px)"
       />
 
       <InsadongLeftNav onHome={goHome} />

@@ -31,8 +31,7 @@
 | `ShopSearch` | 검색 화면 (사진 4장 카드) | – | – | – | ● | ● | – |
 | `ListSearch` | 검색 화면 (한 줄 카드) | ● | ● | ● | – | – | ● |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
-| `FlowLanguagePicker` | 언어 선택 | ● | ● | ● | – | – | – |
-| `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | ● |
+| `LanguagePicker` | 언어 선택 | ● | ● | ● | ● | ● | ● |
 | `BoxExchange` | 환율 | – | ● | ● | – | – | – |
 | `PillExchange` | 환율 | ● | – | – | ● | – | ● |
 | `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
@@ -133,7 +132,11 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 ### 언어 선택 (`components/language`)
 - **언어를 추가하거나 이름을 바꿀 때는 `languages.ts`의 `LANG_META` 한 곳만 고친다.** 언어 선택 화면과 홈의 언어 버튼이 함께 바뀐다.
 - 고르는 동작과 통계는 `useLanguagePicker`에 있다.
-- 화면은 두 가지다. 인사동 · 오색 · 화성은 `FlowLanguagePicker`, 제주 · 롯데 · 혜화는 `FixedLanguagePicker`를 쓴다.
+- 모든 지점이 `LanguagePicker` 하나를 쓴다. 본문만 그리고, 헤더와 배너는 지점 화면이 그린다.
+  - `labels`: 제목 두 줄을 지점에서 정할 때 준다. 없으면 시트의 `Language_Now_Language` · `Language_Target_Language`를 쓴다.
+  - `shift`: ♿에서 본문을 내릴 높이. 화면 틀이 내려 주는 제주 · 롯데 · 혜화는 주지 않는다.
+  - `notoCards`: 카드 글꼴이 Noto Sans인 오색 · 화성에서 켠다.
+- 고친 뒤에는 `tests/e2e/language.spec.ts`로 여섯 지점을 확인한다.
 
 ### 환율 (`components/exchange`)
 - `BoxExchange`(오색 · 화성)는 배경 · 헤더 · 배너를 props로 받는 화면 전체다.
@@ -311,6 +314,7 @@ const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping
 | `jeju/JejuWebScreen` | `layouts/components/web/WebScreen` |
 | `jeju/JejuSearch` · `lotte/LotteSearch` | `layouts/components/search/ShopSearch` |
 | `insadong/InsadongAiCourse` · `InsadongAiCourseResult` | `layouts/components/course/`의 `CourseBuilder` · `CourseResult` |
+| `FlowLanguagePicker` · `FixedLanguagePicker` | `layouts/components/language/LanguagePicker` |
 | `jeju/keypad` | `layouts/components/keypad` |
 | `insadong/SpotDetailCard` · `insadong/InsadongListScreen.module.css` | `layouts/components/shops/`의 `SpotDetailCard` · `PlaceList.module.css` |
 | `jeju/games/motion/HandTracker` · `FrameSource` | `layouts/components/handTracking` |
