@@ -319,55 +319,6 @@ const UI_TEXT = {
     ru: ' вон',
     id: ' KRW',
   },
-  /** 환율 page copy for 오산 / 화성, whose sheets carry no 환율 rows — the same
-   *  words 인사동's 환율 page uses. */
-  exchangeTabLive: {
-    ko: '실시간 환율', en: 'Live Rates', ja: 'リアルタイム為替', zh: '实时汇率',
-    vi: 'Tỷ giá trực tiếp', th: 'อัตราเรียลไทม์', ru: 'Курсы валют', id: 'Kurs Terkini',
-  },
-  exchangeTabCalc: {
-    ko: '환율계산기', en: 'Converter', ja: '為替計算機', zh: '汇率计算器',
-    vi: 'Máy tính tỷ giá', th: 'เครื่องคำนวณ', ru: 'Калькулятор', id: 'Kalkulator',
-  },
-  exchangeBaseRate: {
-    ko: '기준 환율', en: 'Base rate', ja: '基準為替レート', zh: '基准汇率',
-    vi: 'Tỷ giá cơ sở', th: 'อัตราอ้างอิง', ru: 'Базовый курс', id: 'Kurs dasar',
-  },
-  exchangeAmountLabel: {
-    ko: '금액:', en: 'Amount:', ja: '金額:', zh: '金额:',
-    vi: 'Số tiền:', th: 'จำนวนเงิน:', ru: 'Сумма:', id: 'Jumlah:',
-  },
-  exchangeResultLabel: {
-    ko: '환전:', en: 'Converted:', ja: '換算:', zh: '兑换:',
-    vi: 'Quy đổi:', th: 'แลกเปลี่ยน:', ru: 'Обмен:', id: 'Konversi:',
-  },
-  /** Rate update stamp — `{t}` is `26.08.30. 19:30`. */
-  exchangeAsOf: {
-    ko: '{t} 기준', en: 'As of {t}', ja: '{t} 時点', zh: '{t} 基准',
-    vi: 'Cập nhật {t}', th: 'ณ {t}', ru: 'На {t}', id: 'Per {t}',
-  },
-  /** 환율계산기 empty-field hints (오산 / 화성) — the same copy 인사동 and 제주
-   *  draw in their calculators. */
-  exchangeAmountPlaceholder: {
-    ko: '금액을 입력하세요',
-    en: 'Enter amount',
-    ja: '金額を入力してください',
-    zh: '请输入金额',
-    vi: 'Nhập số tiền',
-    th: 'กรอกจำนวนเงิน',
-    ru: 'Введите сумму',
-    id: 'Masukkan jumlah',
-  },
-  exchangeResultPlaceholder: {
-    ko: '자동으로 계산됩니다',
-    en: 'Calculated automatically',
-    ja: '自動で計算されます',
-    zh: '自动计算',
-    vi: 'Tự động tính',
-    th: 'คำนวณอัตโนมัติ',
-    ru: 'Рассчитается автоматически',
-    id: 'Dihitung otomatis',
-  },
   /** Generic fallbacks for the AR-한복 nav buttons. Insadong/오색시장 have
    *  location-specific sheet rows (MainButton_Map / MainButton_WC); 화성휴게소
    *  has neither, and this screen is shared, so `t()` alone would print the raw

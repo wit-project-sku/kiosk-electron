@@ -1,5 +1,5 @@
 /*
- * 환율 of 인사동 and 혜화 — exact Figma px (artboard 2160×3840), frames 7553:50260 (실시간 환율)
+ * 환율 of every site but 제주 (JejuExchange.module.css) — 인사동's exact Figma px (artboard 2160×3840), frames 7553:50260 (실시간 환율)
  * and 7553:50518 (환율계산기).
  *
  * The two frames put every box on the same coordinates the 제주 환율 page uses,
@@ -16,7 +16,7 @@
 .tabs {
   position: absolute;
   left: 400px;
-  top: calc(700px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(700px + var(--header-push, 0px) + var(--exchange-shift, 0px));
   width: 1360px;
   height: 170px;
   display: flex;
@@ -33,7 +33,7 @@
   border-radius: 42.9px;
   background: #ffffff;
   cursor: pointer;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
   font-size: 50px;
   font-weight: 500;
   line-height: 1;
@@ -45,6 +45,7 @@
 .tabActive {
   background: var(--kiosk-primary, #fe6c50);
   color: #ffffff;
+  font-weight: var(--exchange-tab-on-weight, 500);
 }
 
 /* ══ 실시간 환율 ═════════════════════════════════════════════════════════ */
@@ -53,10 +54,10 @@
 .liveStamp {
   position: absolute;
   right: 170px;
-  top: calc(900px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(900px + var(--header-push, 0px) + var(--exchange-shift, 0px));
   min-width: 369px;
   margin: 0;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
   font-size: 40px;
   font-weight: 400;
   line-height: 1;
@@ -67,7 +68,7 @@
 
 .liveScroll {
   position: absolute;
-  top: calc(970px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(970px + var(--header-push, 0px) + var(--exchange-shift, 0px));
   left: 0;
   right: 0;
   bottom: 573px;
@@ -106,7 +107,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--exchange-figure-font, var(--kiosk-font, sans-serif));
 }
 
 .liveLeft {
@@ -118,7 +119,7 @@
 
 /* The list flag is 150 where the calculator's is 170; .ccyFlag carries the
    shared circle-crop and this narrows it. */
-.liveFlag {
+.liveLeft .liveFlag {
   width: 150px;
   height: 150px;
 }
@@ -162,7 +163,7 @@
 .empty {
   margin: 0;
   padding: 200px 170px 0;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
   font-size: 60px;
   font-weight: 500;
   line-height: 1.5;
@@ -178,7 +179,7 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: calc(985px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(985px + var(--header-push, 0px) + var(--exchange-shift, 0px));
   min-width: 794px;
   height: 283px;
   box-sizing: border-box;
@@ -190,7 +191,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
   color: var(--kiosk-primary, #fe6c50);
   white-space: nowrap;
 }
@@ -212,9 +213,11 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(1204px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(
+    1204px + var(--header-push, 0px) + var(--exchange-shift, 0px) - var(--exchange-stamp-lift, 0px)
+  );
   margin: 0;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
   font-size: 40px;
   font-weight: 400;
   line-height: 1;
@@ -227,7 +230,7 @@
   left: 280px;
   width: 512px;
   margin: 0;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
   font-size: 60px;
   font-weight: 500;
   line-height: 1;
@@ -238,10 +241,10 @@
 }
 
 .labelAmount {
-  top: calc(1244px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(1244px + var(--header-push, 0px) + var(--exchange-shift, 0px));
 }
 .labelResult {
-  top: calc(1855px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(1855px + var(--header-push, 0px) + var(--exchange-shift, 0px));
 }
 
 .field {
@@ -258,10 +261,10 @@
 }
 
 .fieldAmount {
-  top: calc(1381px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(1381px + var(--header-push, 0px) + var(--exchange-shift, 0px));
 }
 .fieldResult {
-  top: calc(1997px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(1997px + var(--header-push, 0px) + var(--exchange-shift, 0px));
   cursor: default;
 }
 
@@ -270,7 +273,7 @@
   left: 307px;
   width: 1050px;
   margin: 0;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
   font-size: 90px;
   font-weight: 500;
   line-height: 1;
@@ -284,10 +287,10 @@
 }
 
 .valueAmount {
-  top: calc(1516px + var(--header-push, 0px) + var(--insa-exch-shift, 0px)); /* field centre */
+  top: calc(1516px + var(--header-push, 0px) + var(--exchange-shift, 0px)); /* field centre */
 }
 .valueResult {
-  top: calc(2132px + var(--header-push, 0px) + var(--insa-exch-shift, 0px)); /* field centre */
+  top: calc(2132px + var(--header-push, 0px) + var(--exchange-shift, 0px)); /* field centre */
 }
 
 .placeholder {
@@ -332,10 +335,10 @@
 }
 
 .ccyAmount {
-  top: calc(1431px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(1431px + var(--header-push, 0px) + var(--exchange-shift, 0px));
 }
 .ccyResult {
-  top: calc(2047px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(2047px + var(--header-push, 0px) + var(--exchange-shift, 0px));
 }
 
 /* A uniform circular flag: the source SVGs are rectangular, so a cover-crop to
@@ -349,7 +352,7 @@
 }
 
 .ccyCode {
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
   font-size: 60px;
   font-weight: 500;
   line-height: 1;
@@ -370,17 +373,17 @@
 }
 
 .caretAmount {
-  top: calc(1475px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(1475px + var(--header-push, 0px) + var(--exchange-shift, 0px));
 }
 .caretResult {
-  top: calc(2091px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(2091px + var(--header-push, 0px) + var(--exchange-shift, 0px));
 }
 
 /* 7553:50530 — the orange ⇅ disc between the two fields. */
 .swap {
   position: absolute;
   left: 1028px;
-  top: calc(1743px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(1743px + var(--header-push, 0px) + var(--exchange-shift, 0px));
   width: 162px;
   height: 162px;
   padding: 0;
@@ -431,10 +434,10 @@
 }
 
 .dropdownAmount {
-  top: calc(1381px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(1381px + var(--header-push, 0px) + var(--exchange-shift, 0px));
 }
 .dropdownResult {
-  top: calc(1997px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(1997px + var(--header-push, 0px) + var(--exchange-shift, 0px));
 }
 
 /* ♿ — the 환전 dropdown would run off the artboard at +573. Jeju draws 1240. */
@@ -483,7 +486,7 @@
 .keypad {
   position: absolute;
   left: 0;
-  top: calc(2326px + var(--header-push, 0px) + var(--insa-exch-shift, 0px));
+  top: calc(2326px + var(--header-push, 0px) + var(--exchange-shift, 0px));
   width: 2160px;
   /* 938 = the 860 key block + a symmetric 39 above and below. */
   height: 938px;
@@ -529,7 +532,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--kiosk-font, sans-serif);
+  font-family: var(--exchange-figure-font, var(--kiosk-font, sans-serif));
   font-size: 130px;
   font-weight: 500;
   line-height: 1;
@@ -553,7 +556,8 @@
 .tabsLow.tabsLow {
   top: calc(3438px - var(--page-shift, 0px));
   bottom: auto;
-  z-index: 4;
+  /* Over the list, under the keypad and the currency list. */
+  z-index: 1;
 }
 
 .liveScrollLow.liveScrollLow {

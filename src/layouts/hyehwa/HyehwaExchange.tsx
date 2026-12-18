@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { screenTitle, useLang } from '@renderer/lib/i18n';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { PillExchange, type ExchangeTab } from '@layouts/components/exchange/PillExchange';
+import { ExchangePanel, type ExchangeTab } from '@layouts/components/exchange/ExchangePanel';
 import { HyehwaPageFrame } from './HyehwaPageFrame';
 import { pageSubtitle } from './pageSubtitle';
 
@@ -26,7 +26,7 @@ export function HyehwaExchange({ controller }: { controller: KioskController }):
       showBanner={!lowReach || tab === 'calc'}
     >
       <div style={COLOURS}>
-        <PillExchange tab={tab} onTab={setTab} tabKeys={TAB_KEYS} />
+        <ExchangePanel tab={tab} onTab={setTab} tabKeys={TAB_KEYS} />
       </div>
     </HyehwaPageFrame>
   );

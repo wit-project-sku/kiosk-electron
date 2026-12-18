@@ -32,8 +32,7 @@
 | `ListSearch` | 검색 화면 (한 줄 카드) | ● | ● | ● | – | – | ● |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
 | `LanguagePicker` | 언어 선택 | ● | ● | ● | ● | ● | ● |
-| `BoxExchange` | 환율 | – | ● | ● | – | – | – |
-| `PillExchange` | 환율 | ● | – | – | ● | – | ● |
+| `ExchangePanel` | 환율 | ● | ● | ● | ● | – | ● |
 | `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
 | `EventsPage` | 이벤트 | ● | ● | ● | ○ | – | – |
 | `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | ● |
@@ -139,9 +138,15 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 고친 뒤에는 `tests/e2e/language.spec.ts`로 여섯 지점을 확인한다.
 
 ### 환율 (`components/exchange`)
-- `BoxExchange`(오색 · 화성)는 배경 · 헤더 · 배너를 props로 받는 화면 전체다.
-- `PillExchange`(인사동 · 혜화 · 제주)는 본문만 그린다. 헤더와 배너는 지점 화면이 그린다. 인사동과 혜화는 스타일도 함께 쓰고, 제주만 자기 스타일을 `styles`로 넘긴다.
-- ⚠️ 탭 이름의 시트 키 순서가 지점마다 다르다. 제주는 `Exchange_tab_1`이 계산기이고, 다른 지점은 실시간 환율이다. `PillExchange`는 `tabKeys`로 받는다.
+- 환율이 있는 모든 지점이 `ExchangePanel`을 쓴다. 본문(탭 · 실시간 환율 · 계산기)만 그린다.
+- 오색 · 화성은 배경 · 헤더 · 배너와 ♿ 위치를 맞춰 주는 `ExchangePage`로 감싸 쓴다.
+- 제주만 자기 스타일을 `styles`로 넘긴다. 공통 CSS를 고쳐도 제주에는 반영되지 않는다.
+- `tabClips`는 탭마다 고객용 화면 영상이 있는 지점(인사동 · 제주)에서만 켠다. 영상이 없는 지점에서 켜면 기본 영상으로 바뀐다.
+- `sheetFieldLabels`를 켜면 '금액' · '환전'도 시트 문구를 쓴다. (오색)
+- 글꼴과 위치는 `--exchange-*` 변수로 바꾼다. 예: `ExchangePage.module.css`
+- 금액은 9자리까지 입력되고, 원화 결과는 소수점 없이 보여 준다.
+- ⚠️ 탭 이름의 시트 키 순서가 지점마다 다르다. 제주는 `Exchange_tab_1`이 계산기이고, 다른 지점은 실시간 환율이다. `tabKeys`로 받는다.
+- 고친 뒤에는 `tests/e2e/exchange.spec.ts`로 다섯 지점을 확인한다.
 
 ### 이벤트 (`components/events`)
 - `EventsPage`(인사동 · 오색 · 화성)는 화면 전체다. 지점마다 다른 값과 MBTI 결과 창은 `site`로 넘긴다.
@@ -315,6 +320,7 @@ const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping
 | `jeju/JejuSearch` · `lotte/LotteSearch` | `layouts/components/search/ShopSearch` |
 | `insadong/InsadongAiCourse` · `InsadongAiCourseResult` | `layouts/components/course/`의 `CourseBuilder` · `CourseResult` |
 | `FlowLanguagePicker` · `FixedLanguagePicker` | `layouts/components/language/LanguagePicker` |
+| `PillExchange` · `BoxExchange` | `layouts/components/exchange/`의 `ExchangePanel` (오색 · 화성의 화면 틀은 `ExchangePage`) |
 | `jeju/keypad` | `layouts/components/keypad` |
 | `insadong/SpotDetailCard` · `insadong/InsadongListScreen.module.css` | `layouts/components/shops/`의 `SpotDetailCard` · `PlaceList.module.css` |
 | `jeju/games/motion/HandTracker` · `FrameSource` | `layouts/components/handTracking` |
