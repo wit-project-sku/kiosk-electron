@@ -15,12 +15,12 @@
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|
 | `SideRail` | 왼쪽 버튼 (홈 · 뒤로 · ♿) | ● | ● | ● | – | – | ● |
 | `ModeBar` | ♿ 모드 안내줄 | ● | ● | ● | ● | ● | ● |
-| `FlowHeader` | 하위 화면 헤더 | ● | ● | – | – | – | – |
-| `FixedHeader` | 하위 화면 헤더 | – | – | – | ● | ● | – |
+| `FlowHeader` | 하위 화면 헤더 (설명이 길면 본문을 내림) | ● | ● | ● | – | – | – |
+| `FixedHeader` | 하위 화면 헤더 (본문은 그대로) | – | – | – | ● | ● | ● |
 | `NoticePanel` | 홈 상단 배너 (공지 · 날씨) | ● | ● | ● | ● | ● | ● |
 | `NoticeBoard` | 상단 배너 안의 표 바탕과 더보기 | – | ● | ● | ● | ● | ● |
 | `ShopBoard` | 오늘의 상점 표 | – | ● | – | – | – | ● |
-| `useShopList` | 뭐먹지 · 뭐사지의 동작 (분류 탭 · 초성 · 정렬) | ● | ● | ○ | ● | ● | ● |
+| `useShopList` | 뭐먹지 · 뭐사지의 동작 (분류 탭 · 초성 · 정렬) | ● | ● | ● | ● | ● | ● |
 | `ShopList` | 뭐먹지 · 뭐사지 · 숙박 · 미술관 · 도와줘 목록 | ● | ● | ○ | – | – | ● |
 | `PlaceList` | 목록 화면의 모양 (탭 · 초성 · 카드 · ▲▼) | ● | ● | ● | – | – | ● |
 | `PlaceCard` | 목록과 검색의 한 줄 카드 | ● | ● | ● | – | – | ● |
@@ -31,16 +31,17 @@
 | `ShopSearch` | 검색 화면 (사진 4장 카드) | – | – | – | ● | ● | – |
 | `ListSearch` | 검색 화면 (한 줄 카드) | ● | ● | ● | – | – | ● |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
-| `FlowLanguagePicker` | 언어 선택 | ● | ● | ● | – | – | – |
-| `FixedLanguagePicker` | 언어 선택 | – | – | – | ● | ● | ● |
-| `BoxExchange` | 환율 | – | ● | ● | – | – | – |
-| `PillExchange` | 환율 | ● | – | – | ● | – | ● |
+| `LanguagePicker` | 언어 선택 | ● | ● | ● | ● | ● | ● |
+| `ExchangePanel` | 환율 | ● | ● | ● | ● | – | – |
 | `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
-| `EventsPage` | 이벤트 | ○ | ● | ● | ○ | – | – |
+| `EventsPage` | 이벤트 | ● | ● | ● | ○ | – | – |
+| `StoriesPage` | 오늘의 사연 | – | – | – | – | ● | ● |
 | `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | ● |
 | `voice/` | 음성 안내 | – | – | – | ● | ● | – |
 | `fillme/` | AI 손톱 건강 분석 | – | – | – | ● | ● | ● |
 | `photo/` | AR 한복 촬영 | ● | ● | ● | ● | ● | – |
+
+- `ShopList`의 화성 ○: 뭐먹지 · 뭐사지는 쓰고, 도와줘는 쓰지 않는다. 이유는 [8번](#8-일부러-합치지-않은-것)에 있다.
 
 KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 
@@ -67,19 +68,24 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 높이를 계산에 쓸 때는 숫자를 적지 말고 `MODE_BAR_HEIGHT`를 쓴다.
 
 ### `FlowHeader` · `FixedHeader` — 하위 화면 헤더
-화면에서는 직접 쓰지 않고 `InsadongHeader` · `OsanHeader` · `JejuHeader` · `LotteHeader`를 쓴다.
+화면에서는 직접 쓰지 않고 `InsadongHeader` · `OsanHeader` · `HwaseongHeader` · `JejuHeader` · `LotteHeader`를 쓴다. 혜화는 `HyehwaPageFrame`이 그려 준다.
 
-- 화성(`HwaseongHeader`)과 혜화(`HyehwaPageFrame`)는 구조가 달라 따로 그린다.
+- 위치와 글자 크기는 같고, **설명이 두 줄이 될 때의 동작**이 다르다.
+  - `FlowHeader`(인사동 · 오색 · 화성): 아래로 늘어나고, 늘어난 만큼을 `--header-push`로 알려 본문을 내린다. 긴 제목은 글자를 줄인다.
+  - `FixedHeader`(제주 · 롯데 · 혜화): 정해진 자리 안에서 위아래로 펼쳐지고 본문은 움직이지 않는다.
+- 본문 CSS가 이 동작에 맞춰져 있어 둘을 하나로 합치지 않는다. 제주 · 롯데 · 혜화의 본문은 `--header-push`를 쓰지 않는다.
+- KADA는 디자인이 달라 `KadaHeader`를 따로 쓴다.
 - **지점 이름과 날짜 줄은 모든 지점에서 홈과 같은 자리(왼쪽 84, 위 125, 너비 2000)에 둔다.** 화면을 옮겨도 움직이지 않아야 한다. 헤더를 새로 만들 때도 지킨다.
 
 ### `NoticePanel` · `NoticeBoard` — 홈 상단 배너 (`components/notice`)
-`NoticePanel`은 공지와 날씨 카드, `NoticeBoard`는 그 안의 표 바탕과 '더보기'를 그린다. 표 내용은 지점마다 다르므로 지점에서 넣는다. 강조색은 테마의 `--kiosk-primary`를 따른다.
+`NoticePanel`은 공지와 날씨 카드, `NoticeBoard`는 그 안의 표 바탕과 '더보기'를 그린다. 표 내용은 지점마다 다르므로 지점에서 넣는다. 강조색은 테마의 `--kiosk-primary`를 따른다. '더보기' 앞 삼각형도 모든 지점이 같은 그림을 쓰고 색만 바뀐다.
 
 ```tsx
 <NoticePanel text={notice} wide={lang !== 'ko'} low={lowReach} weather={{ label, onClick }} />
 <NoticeBoard label={title} onOpen={open} moreText={more} low={lowReach}>{/* 표 내용 */}</NoticeBoard>
 ```
 
+- 날씨 카드와 표 바탕은 모든 지점이 **불투명한 흰색(`#fff`)**이다 (2026-12-18). 예전의 반투명 흰색과 흐림 효과는 쓰지 않는다.
 - 시안이 다른 값은 지점 CSS에서 `--notice-*` · `--board-*` · `--more-*` 변수로만 바꾼다. `top`이나 `height`를 직접 덮어쓰면 스타일을 불러오는 순서에 따라 결과가 달라진다.
 - 인사동은 표가 없어 높이가 429다. 나머지 지점은 750이고 롯데월드몰만 787이다.
 - 공지의 `<b>` 처리는 `parseNotice`가 한다.
@@ -93,15 +99,15 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
   - `map`은 이름 위의 지도, `directions`는 이동수단별 길 안내, `after`는 카드 아래에 이어지는 내용(다음 장소)이다.
   - 불러오지 못한 사진은 빈 이미지로 바뀐다.
   - 지점마다 다른 값은 `--detail-*` 변수로 준다. 예: `osan/osanShopDetail.ts`
-  - 화성(휴게소 층별 지도)과 제주는 구성이 달라 따로 둔다.
+  - 화성(휴게소 층별 지도) · 제주 · 롯데는 구성이 달라 따로 둔다.
 - `ShopList`에 `category`를 주면 그 분류만 보여 주고 탭을 그리지 않는다. (예: 혜화 극장안내)
 - `AttractionGrid`는 여기는 OO의 관광명소다. 지도에 보이는 곳만 카드로 남고, 핀을 누르면 그 카드로 이동한다.
 - 오른쪽 위아래 버튼은 `ScrollButtons`다.
 - 데이터가 없어도 나와야 하는 탭은 `fixedTabs`로 준다. (예: 인사동 도와줘의 흡연장소) 지점별 설정은 `insadong/insadongLists.ts`, `hyehwa/hyehwaShops.ts`에 있다.
 - 지점별 목록 설정은 `osan/osanLists.ts`, `hwaseong/hwaseongLists.ts`에도 있다.
 - 목록은 세 층이다. 필요한 만큼만 쓴다.
-  - `useShopList`: 매장 데이터에서 탭을 만들고 초성으로 거른다. 화면은 그리지 않는다. 카드 모양이 다른 제주 · 롯데는 이것만 쓴다.
-  - `PlaceList`: 받은 카드를 그린다. 매장이 아닌 목록(인사동 고궁안내, 화성 도와줘 · 전국시장 · 전국 휴게소)은 이것을 바로 쓴다.
+  - `useShopList`: 매장 데이터에서 탭을 만들고 초성으로 거른다. 화면은 그리지 않는다. 카드 모양이 다른 제주 · 롯데는 이것만 쓴다. 다른 지점은 `ShopList`를 통해 쓴다.
+  - `PlaceList`: 받은 카드를 그린다. 매장 목록이 아니거나 탭을 나누는 방식이 다른 화면(인사동 고궁안내, 화성 도와줘 · 전국시장 · 전국 휴게소)은 이것을 바로 쓴다.
   - `ShopList`: 위의 둘을 합친 것. 매장 목록은 보통 이것을 쓴다.
 - 카드는 `PlaceCard`다. `ListSearch`도 같은 카드를 쓰므로, 고치면 목록과 검색이 함께 바뀐다.
 - 지점마다 다른 크기는 `--list-*`, 카드는 `--card-*` 변수로 준다.
@@ -113,9 +119,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 
 ```css
 .cardAi {
-  composes: first from '../components/homeCardBase.module.css';
-  left: 0;
-  width: 750px;
+  composes: first wide from '../components/homeCardBase.module.css';
 }
 ```
 
@@ -125,23 +129,52 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | 두 번째 | `second` | `#f3eae3` |
 | 세 번째 | `third` | `#f5efe9` |
 
-- 인사동 · 혜화는 카드 안 배치가 달라 **배경색만** 가져온다.
-- 롯데는 **구조(`HomeCard`)만** 쓴다. 카드 색상은 롯데 시안(261215)을 따르므로 맞추지 않는다.
+- **크기는 모든 지점이 같다 (2026-12-18). 카드 높이는 310, 그림은 첫 번째 카드가 220, 두 번째와 세 번째 카드가 200이다 (2026-12-19). ♿에서도 같다.** 그림은 긴 변을 기준으로 한다. 지점 안의 둘째 줄(제주공항 · 여객터미널 · 롯데월드몰)도 높이가 같고, 그림이 오른쪽에 있는 카드는 200이다 (롯데월드몰 둘째 줄은 세 장 모두).
+- **가로 길이도 모든 지점이 화성과 같다 (2026-12-19). 750 · 540 · 540이고, ♿에서는 줄이 짧아 706 · 540 · 540이다.** `wide`(750)와 `narrow`(540) 클래스로 정한다. 흰색 뷰 안의 둘째 줄은 폭이 좁아 지점 CSS에서 따로 정한다.
+- 크기를 바꿀 때는 `homeCardBase.module.css`의 `row`에 있는 `--home-card-height` · `--home-card-art`를 고친다. 두 번째와 세 번째 카드의 그림 크기는 `narrow`에 있다. 지점 CSS는 그림의 `left`와 글자 위치만 정한다. 단, 화성 이벤트 그림(`.eventsArt`)은 조각을 겹쳐 그린 것이라 크기를 따로 맞춰야 한다.
+- 높이를 바꾸면 ♿ 화면의 검색창 · 카드 · 흰색 뷰의 위치도 지점마다 다시 맞춰야 한다. 검색창을 옮기면 키보드 위치(각 홈의 `FloatingKeyboard`의 `top`)도 함께 옮긴다.
+- 카드 줄의 위치는 `row` 클래스에 있다. **줄의 양 끝은 아래 흰색 버튼 뷰의 양 끝(135 ~ 2024)과 맞춘다.** 모든 지점이 함께 쓰고, ♿에서는 지점 CSS가 흰색 뷰에 맞춰 옮긴다.
+- 제주공항 · 여객터미널은 카드가 두 줄이다. 위 줄은 흰색 뷰의 끝에 맞추고, 흰색 뷰 안의 둘째 줄은 안쪽으로 여백을 둔다 (`.cardsMid`).
+- 롯데월드몰도 카드가 두 줄이다. 둘째 줄은 여기는 롯데 · 안녕 롯데 · 오늘의 사연이다.
+- 고친 뒤에는 `tests/e2e/homeCards.spec.ts`로 확인한다.
+- 인사동 · 혜화는 카드 안 배치가 달라 **배경색 · 줄 위치 · 그림 크기만** 가져온다.
+- 배경색은 **인사동 · 오색 · 화성 · 제주가 위 표의 세 색을 똑같이 쓴다** (둘째 줄 카드와 ♿도 같다). 예외는 둘이다. 롯데는 롯데 시안(261215)의 색을 쓰고, 혜화는 첫 번째 카드만 `#9DE3DA` 20%를 쓴다.
 
 ### 언어 선택 (`components/language`)
 - **언어를 추가하거나 이름을 바꿀 때는 `languages.ts`의 `LANG_META` 한 곳만 고친다.** 언어 선택 화면과 홈의 언어 버튼이 함께 바뀐다.
 - 고르는 동작과 통계는 `useLanguagePicker`에 있다.
-- 화면은 두 가지다. 인사동 · 오색 · 화성은 `FlowLanguagePicker`, 제주 · 롯데는 `FixedLanguagePicker`를 쓴다.
+- 모든 지점이 `LanguagePicker` 하나를 쓴다. 본문만 그리고, 헤더와 배너는 지점 화면이 그린다.
+  - `labels`: 제목 두 줄을 지점에서 정할 때 준다. 없으면 시트의 `Language_Now_Language` · `Language_Target_Language`를 쓴다.
+  - `shift`: ♿에서 본문을 내릴 높이. 화면 틀이 내려 주는 제주 · 롯데 · 혜화는 주지 않는다.
+  - `notoCards`: 카드 글꼴이 Noto Sans인 오색 · 화성에서 켠다.
+- 고친 뒤에는 `tests/e2e/language.spec.ts`로 여섯 지점을 확인한다.
 
 ### 환율 (`components/exchange`)
-- `BoxExchange`(오색 · 화성)는 배경 · 헤더 · 배너를 props로 받는 화면 전체다.
-- `PillExchange`(인사동 · 혜화 · 제주)는 본문만 그린다. 헤더와 배너는 지점 화면이 그린다. 인사동과 혜화는 스타일도 함께 쓰고, 제주만 자기 스타일을 `styles`로 넘긴다.
-- ⚠️ 탭 이름의 시트 키 순서가 지점마다 다르다. 제주는 `Exchange_tab_1`이 계산기이고, 다른 지점은 실시간 환율이다. `PillExchange`는 `tabKeys`로 받는다.
+- 환율이 있는 모든 지점이 `ExchangePanel`을 쓴다. 본문(탭 · 실시간 환율 · 계산기)만 그린다.
+- 오색 · 화성은 배경 · 헤더 · 배너와 ♿ 위치를 맞춰 주는 `ExchangePage`로 감싸 쓴다.
+- 제주만 자기 스타일을 `styles`로 넘긴다. 공통 CSS를 고쳐도 제주에는 반영되지 않는다.
+- `tabClips`는 탭마다 고객용 화면 영상이 있는 지점(인사동 · 제주)에서만 켠다. 영상이 없는 지점에서 켜면 기본 영상으로 바뀐다.
+- `sheetFieldLabels`를 켜면 '금액' · '환전'도 시트 문구를 쓴다. (오색)
+- 글꼴과 위치는 `--exchange-*` 변수로 바꾼다. 예: `ExchangePage.module.css`
+- 금액은 9자리까지 입력되고, 원화 결과는 소수점 없이 보여 준다.
+- ⚠️ 탭 이름의 시트 키 순서가 지점마다 다르다. 제주는 `Exchange_tab_1`이 계산기이고, 다른 지점은 실시간 환율이다. `tabKeys`로 받는다.
+- 고친 뒤에는 `tests/e2e/exchange.spec.ts`로 네 지점을 확인한다.
 
 ### 이벤트 (`components/events`)
-- `EventsPage`(오색 · 화성)는 화면 전체다. 지점마다 다른 값과 MBTI 결과 창은 `site`로 넘긴다.
-- 인사동은 화면을 따로 그리고 `useEventsScreen`(목록 · 상세 · 탭), `useMbtiPicker`(MBTI), `QrZoom`을 함께 쓴다.
-- 제주는 분류 탭 목록(`eventTabs.ts`의 `CATEGORY_TABS`)만 함께 쓴다.
+- `EventsPage`(인사동 · 오색 · 화성)는 화면 전체다. 지점마다 다른 값과 MBTI 결과 창은 `site`로 넘긴다.
+  - `promo`를 주면 상점 검색 배너 대신 그린다. (인사동: 한복 촬영 배너)
+  - `zoomsQr`를 켜면 목록의 QR을 눌러 확대할 수 있다. (인사동)
+  - 지점 CSS에 `.track`이 없으면 브라우저 스크롤바를 쓴다. `.lowEvents`가 없으면 ♿ 배치를 지점의 화면 틀에 맡긴다. (둘 다 인사동)
+  - ▲▼ 버튼은 목록이 화면보다 길 때만 나온다.
+- 제주는 화면 틀 · 음성 안내 · ♿ 배치가 달라 화면을 따로 그린다. 동작은 `useEventsScreen`(목록 · 상세 · 탭)과 `useMbtiPicker`(MBTI), 문구는 `eventSheetText`를 함께 쓴다.
+- 카테고리를 고를 때 고객용 화면 영상을 바꾸는 것은 제주만 한다. 공통 코드에 넣으면 영상이 없는 화성은 기본 영상으로 바뀐다.
+- 고친 뒤에는 `tests/e2e/events.spec.ts`로 네 지점을 확인한다.
+
+### 오늘의 사연 (`components/stories`)
+- 목록 · 없음 · 보기 화면을 모두 그린다. 지점마다 다른 것은 `StoriesSite`로 넘긴다: 화면 틀, 지점 이름, 보기 화면의 색(`--story-*`), 음성 키.
+- 목록의 강조색은 테마의 `--kiosk-primary`를 따른다. 보기 화면은 롯데가 먹색 바탕, 혜화가 메인색 바탕이다.
+- 사연을 쓰는 지점 번호는 `src/shared/config/stories.ts` 한 곳에 있다. ⚠️ **서버에도 같은 지점이 허용되어 있어야 한다.** 허용되지 않은 지점은 늘 "아직 사연이 없습니다"로 나온다.
+- 고친 뒤에는 `tests/e2e/stories.spec.ts`로 확인한다.
 
 ### 그 밖의 화면 부품
 
@@ -149,10 +182,10 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 |---|---|---|
 | `KioskScreenImage`의 `KioskArtboard` | 2160×3840 화면 틀 | 모든 지점 |
 | `EventDetailScreen` | 이벤트 상세 | 인사동 · 오색 · 화성 · 제주 · 롯데 |
-| `ImageLightbox` | 사진 크게 보기 | 인사동 · 오색 · 화성 · 제주 · 롯데 |
-| `DonationView` | 기부 화면 | 인사동 · 오색 · 화성 · 제주 |
+| `ImageLightbox` | 사진 크게 보기 | 인사동 · 오색 · 화성 · 제주 · 롯데 · 혜화 |
+| `DonationView` | 기부 화면 | 인사동 · 오색 · 화성 · 제주 · 혜화 |
 | `SearchIcon` | 검색창 돋보기 | 인사동 · 오색 · 화성 · 혜화 |
-| `SpotMap` | 관광지 지도 | 인사동 · 오색 · 제주 · 롯데 |
+| `SpotMap` | 관광지 지도 | 인사동 · 오색 · 제주 · 롯데 · 혜화 |
 | `AirportDirections` | 길안내 | 오색 · 제주 (롯데는 스타일만) |
 | `CourseSpotCard` | 코스의 장소 카드 | 오색 · 제주 |
 | `ShopCard` | 매장 카드 | 제주 · 롯데 |
@@ -160,8 +193,10 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | `ChosungRow` | 초성 줄 (ㄱ ㄴ ㄷ …) | 제주 · 롯데 |
 | `PromoBanner` | 하단 배너 | 오색 · 화성 |
 | `PageBg` | 페이지 배경 그림 | 오색 · 화성 |
-| `RatingStar` | 별점의 별 하나 | 인사동 · 오색 · 화성 · 제주 |
+| `RatingStar` | 별점의 별 하나 | 인사동 · 오색 · 화성 · 제주 · 혜화 |
 | `ZoomableImage` | 확대되는 그림 | 인사동 · 오색 · 화성 |
+| `NavMenu` (`components/navMenu`) | 오른쪽에서 열리는 전체 메뉴 | 롯데 |
+| `pill.module.css` | 알약 모양 탭 버튼의 스타일 | 제주 · 롯데 |
 
 ### `TaxfreePanel` — TAX-FREE
 흰 카드와 탭 3개(환급 신청 · 소개 · 가맹점). 헤더와 배너는 지점 화면이 그린다.
@@ -209,8 +244,8 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 
 | 파일 | 버튼 | 쓰는 곳 |
 |---|---|---|
-| `common-exchange` | 환율 | 인사동 · 오색 · 화성 · 제주 · 혜화 |
-| `common-map` | 지도 | 인사동 · 오색 · 혜화 |
+| `common-exchange` | 환율 | 인사동 · 오색 · 화성 · 제주 |
+| `common-map` | 지도 | 인사동 · 오색 |
 | `common-transport` | 교통안내 | 인사동 · 오색 · 혜화 |
 | `common-taxfree` | TAX-FREE | 인사동 · 오색 · 화성 · 제주 · 혜화 |
 | `restroom` | 화장실 | 전체 |
@@ -233,6 +268,7 @@ commonIconUrl('common-exchange')
 | `useHeaderPush` | `headerPush.ts` | 헤더 설명이 여러 줄이면 본문을 아래로 밀어냄 |
 | `hashPill` | `hashPill.ts` | 해시태그를 `#` 하나로 정리 |
 | `spotCoords` | `spotCoords.ts` | 매장의 지도 좌표. 없으면 `null` |
+| `useHideEmbedScrollbars` | `useHideEmbedScrollbars.ts` | 웹 화면 안의 스크롤바를 숨김 (제주 TAX-FREE) |
 | `leadingChosung` | `@renderer/lib/chosung` | 이름의 첫 초성. `까페` → `ㄱ` |
 
 ## 4. 화면 키보드 (`components/keyboard`)
@@ -297,6 +333,12 @@ const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping
 | `jeju/JejuTabRow` · `JejuChosungRow` · `lotte/LotteChosungRow` | `layouts/components/`의 `TabRow` · `ChosungRow` |
 | `jeju/JejuHanbokSelect` | `layouts/photo/RichHanbokSelect` |
 | `insadong/ZoomableImage` · `jeju/webviewCss` | `layouts/components/` |
+| `jeju/JejuPill.module.css` | `layouts/components/pill.module.css` |
+| `jeju/JejuWebScreen` | `layouts/components/web/WebScreen` |
+| `jeju/JejuSearch` · `lotte/LotteSearch` | `layouts/components/search/ShopSearch` |
+| `insadong/InsadongAiCourse` · `InsadongAiCourseResult` | `layouts/components/course/`의 `CourseBuilder` · `CourseResult` |
+| `FlowLanguagePicker` · `FixedLanguagePicker` | `layouts/components/language/LanguagePicker` |
+| `PillExchange` · `BoxExchange` | `layouts/components/exchange/`의 `ExchangePanel` (오색 · 화성의 화면 틀은 `ExchangePage`) |
 | `jeju/keypad` | `layouts/components/keypad` |
 | `insadong/SpotDetailCard` · `insadong/InsadongListScreen.module.css` | `layouts/components/shops/`의 `SpotDetailCard` · `PlaceList.module.css` |
 | `jeju/games/motion/HandTracker` · `FrameSource` | `layouts/components/handTracking` |
@@ -304,7 +346,14 @@ const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping
 ## 8. 일부러 합치지 않은 것
 
 - **홈 화면 전체** — 지점마다 내용이 많이 달라, 합치면 지점별 조건문만 늘어난다.
-- **여기는 OO · 도와줘 · AI 검색** — 이름은 비슷하지만 내용이 다르다.
+- **여기는 OO** — 관광명소 지도(`AttractionGrid`)만 인사동 · 혜화가 함께 쓴다. 나머지는 지점마다 내용이 다르다.
+- **화성 도와줘 · 화장실** — 모양은 `PlaceList`를 쓰고 동작은 `HwaseongHelp`에 따로 둔다.
+  - 매장 데이터에 2차 분류가 없어 매장 이름으로 탭을 나눈다. `useShopList`는 2차 분류로만 나눈다.
+  - '상인회' 탭이 전체 보기이고, 카드에 사진 1장과 전화번호가 나온다.
+  - 데이터에 2차 분류가 들어오면 인사동처럼 `ShopList`의 `fixedTabs`로 옮기는 것을 검토한다.
+- **화성 전국시장 · 전국 휴게소** — 매장 API가 아니라 앱에 들어 있는 시트 데이터를 쓰고, 여러 지역을 한 탭으로 묶는다. 두 화면은 `HwaseongMarketList`를 함께 쓴다.
+- **제주 도와줘** — 화면 구성이 달라 `JejuHelp`에 따로 둔다. 인사동 · 오색 · 혜화는 `ShopList`, 롯데는 `useShopList`를 쓴다.
+- **AI 검색** — 이름은 비슷하지만 내용이 다르다.
 
 ## 9. 공통 컴포넌트를 추가하거나 고칠 때
 

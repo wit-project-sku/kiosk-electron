@@ -74,21 +74,12 @@
 .boardTall .title:lang(ko) { top: 81px; }
 .boardTall .title:not(:lang(ko)) { top: 33px; }
 
-/* 더보기 (9938:32875): the frame's own Polygon 17, pointing down, centred on the label's line; the
-   text 2 higher than the shared one, both in the frame's #DC3124. */
+/* 더보기 (9938:32875): the text 2 higher than the shared one, in the frame's #DC3124. */
 .more {
   --more-left: 910px;
   --more-width: auto;
   --more-text-top: 9px;
   --more-color: #dc3124;
-}
-
-.moreIcon {
-  position: absolute;
-  left: 5.43px;
-  top: 8.875px;
-  width: 70.15px;
-  height: 38.25px;
 }
 
 /* ♿ — the board rides down with the 공지 panel (297 → 998), at the same place inside it. */

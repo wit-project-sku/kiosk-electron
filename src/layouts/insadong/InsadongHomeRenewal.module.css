@@ -211,24 +211,18 @@
   }
 }
 
-/* ── 퀵 카드 3종 (7507:51979) — x120 y1012 1926×310 ──────────────────────
+/* ── 퀵 카드 3종 (7507:51979) — ──────────────────────
    The renewal lifts AI검색 · 인사랑 · 인사동 이벤트 out of the tile grid into three
    wide cards (750 / 540 / 540, space-between). Since 2026-12-16 the cards are 오색시장's
-   spec (OsanHome .cards), 310 tall instead of the frame's 278, in both modes; the grid below
-   gives up the 32px from its row gaps, so the bottom row stays where it was. */
+   spec (OsanHome .cards), in both modes. */
 .quickRow {
-  position: absolute;
-  left: 120px;
+  composes: row from '../components/homeCardBase.module.css';
   top: 1012px;
-  width: 1926px;
-  height: 310px;
-  display: flex;
-  justify-content: space-between;
 }
 
 .quickCard {
   position: relative;
-  height: 310px;
+  height: var(--home-card-height);
   border: none;
   padding: 0;
   border-radius: 30px;
@@ -239,47 +233,31 @@
 }
 
 .quickAi {
-  composes: first from '../components/homeCardBase.module.css';
-  width: 750px;
+  composes: first wide from '../components/homeCardBase.module.css';
 }
 
 .quickInsarang {
-  composes: second from '../components/homeCardBase.module.css';
-  width: 540px;
+  composes: second narrow from '../components/homeCardBase.module.css';
 }
 
 .quickEvents {
-  composes: third from '../components/homeCardBase.module.css';
-  width: 540px;
+  composes: third narrow from '../components/homeCardBase.module.css';
 }
 
 .quickArt {
-  position: absolute;
-  object-fit: contain;
+  composes: art from '../components/homeCardBase.module.css';
 }
 
-/* Jeju card-ai at 오색시장's 238×205. */
 .quickAi .quickArt {
-  left: 53px;
-  top: 57px;
-  width: 238px;
-  height: 205px;
+  left: 62px;
 }
 
-/* Jeju card-market at 127×196, on the right of the 540 card. */
 .quickInsarang .quickArt {
-  left: 328.32px;
-  top: 57px;
-  width: 126.911px;
-  height: 196px;
+  left: 292px;
 }
 
-/* Jeju card-events at 173.5², on the right of the 540 card. */
 .quickEvents .quickArt {
-  left: 331px;
-  top: 68px;
-  width: 173.527px;
-  height: 173.527px;
+  left: 314px;
 }
 
 /* Title + sub-caption are ONE flowing column, not two boxes pinned to their own
@@ -323,14 +301,14 @@
 .quickInsarang .quickCopy {
   left: 57px;
   top: 108px;
-  /* The sheet's full "인사랑(준비중)" — 270 is all there is before the art at x328. */
-  width: 270px;
+  /* The sheet's full "인사랑(준비중)" — 258 is all there is before the picture. */
+  width: 258px;
 }
 
 .quickEvents .quickCopy {
   left: 40px;
   top: 108px;
-  width: 286px;
+  width: 258px;
 }
 
 .quickEvents .quickSub {
@@ -355,7 +333,7 @@
 }
 
 /* Frame 2085667107 (7507:52093) — 68 / 49 inside the card, 1741×1364.
-   3 rows of 4: tile 300 wide, column pitch 480, row pitch 476 (the frame's 492 less the cards' 32). */
+   3 rows of 4: tile 300 wide, column pitch 480, row pitch 476 (the frame's 492, less 16 a row). */
 .grid {
   position: absolute;
   left: 68px;
@@ -637,7 +615,7 @@
  *   brand row           125           843.759
  *   공지 panel           297  h429      1015.759
  *   검색장               778  h182      1496.759
- *   quick row           1012 h310      1744.759 h250  (오색시장's ♿ cards)
+ *   quick row           1012 h310      1709     h310
  *   tile card           1374 h1462     2060.759 h1368  (plate 300 -> 230)
  *   bottom 3종           2871…3232     3469.759…3830.6
  *
@@ -657,22 +635,18 @@
  * ride a shorter 598.759, which parks them near the foot (3469…3831) the way
  * 제주 parks its own action row at 3417…3727 — in ♿ the reachable part of the
  * screen is the bottom, so the slack belongs above them, not below. */
-.homeLow .header,
-.homeLow .searchRow {
+.homeLow .header {
   transform: translateY(718.759px);
 }
 
-/* ♿ cards — 오색시장's (OsanHome .homeLow .cards): 1860 wide at x170, 250 tall, 706 / 540 / 540.
-   The row sits midway between the search bar's foot and the tile card. */
-.homeLow .quickRow {
-  left: 170px;
-  width: 1860px;
-  height: 250px;
-  transform: translateY(732.759px);
+/* The banner (foot 1444.8), the search row, the cards and the tile card (2060.8) sit 41 apart. */
+.homeLow .searchRow {
+  transform: translateY(708px);
 }
 
-.homeLow .quickCard {
-  height: 250px;
+/* ♿ cards — 오색시장's (OsanHome .homeLow .cards): 706 / 540 / 540, as wide as the panel here. */
+.homeLow .quickRow {
+  transform: translateY(697px);
 }
 
 .homeLow .quickAi {
@@ -680,39 +654,11 @@
 }
 
 .homeLow .quickAi .quickArt {
-  left: 55.82px;
-  top: 31.49px;
-  width: 222.357px;
-  height: 191.421px;
-}
-
-.homeLow .quickInsarang .quickArt {
-  left: 337.06px;
-  top: 45px;
-  width: 109.428px;
-  height: 169px;
-}
-
-.homeLow .quickEvents .quickArt {
-  left: 354px;
-  top: 60px;
-  width: 143.331px;
-  height: 143.331px;
+  left: 57px;
 }
 
 .homeLow .quickAi .quickCopy {
   left: 401px;
-  top: 74px;
-}
-
-.homeLow .quickInsarang .quickCopy,
-.homeLow .quickEvents .quickCopy {
-  top: 78px;
-}
-
-.homeLow .quickCard .quickCopyLong {
-  top: 20px;
-  height: 210px;
 }
 
 /* 2060.759 − 1374: the ♿ tile card keeps its place. */

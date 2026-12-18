@@ -115,14 +115,11 @@ const TILES_LOW: typeof TILES = [
   })),
 ];
 
-/** site.squareTiles: each button's 300×300 export (plate and art in one picture). */
+/** site.squareTiles: each button's 300×300 export (plate and art in one picture). 영화 나눔 has none:
+ *  it is drawn from its plate and icon, as on 롯데월드몰 (2026-12-19). */
 /** …whose plate is rounded 60 (btn_02 · btn_06) instead of 85.8. */
-const SQUARE_SOFT = new Set<KioskScreenId>(['movie_share', 'hello']);
-const squareArtClass = (screen: KioskScreenId): string =>
-  `${styles.tileArt} ${styles.tileArtSquare} ${SQUARE_SOFT.has(screen) ? styles.tileArtSquareSoft : ''}`;
 const SQUARE_ART: Partial<Record<KioskScreenId, string>> = {
   cinema: 'home-btn-cinema',
-  movie_share: 'home-btn-share',
   eat: 'home-btn-eat',
   shop: 'home-btn-shop',
   about: 'home-btn-about',
@@ -151,8 +148,8 @@ const SEARCH_ROW_BOTTOM_TILES = 1328;
 const BUILDING_SUB: Copy = { ko: '건물 안내', en: 'Building guide', ja: '館内案内', zh: '建筑指南' };
 /** ♿: the search row drops to y1796 (182 tall). */
 const SEARCH_ROW_BOTTOM_LOW = 1978;
-/** ♿ with the 잠실 scene: the search row is at y2024. */
-const SEARCH_ROW_BOTTOM_SCENE_LOW = 2206;
+/** ♿ as every 롯데 site draws it (.sceneHomeLow): the search row is at y1964. */
+const SEARCH_ROW_BOTTOM_SCENE_LOW = 2146;
 /** ♿: 건물 단추 tops — the art drops 24 (2663 → 2687), the buttons with it. */
 const BUILDING_TOP_LOW = 3218;
 const FILLME_LABEL: Copy = {
@@ -379,14 +376,14 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
               <img
                 src={lotteIconUrl(SQUARE_ART[tile.screen]!)}
                 alt=""
-                className={squareArtClass(tile.screen)}
+                className={`${styles.tileArt} ${styles.tileArtSquare}`}
                 draggable={false}
               />
             ) : tile.plate ? (
               <span className={`${styles.tilePlate} ${styles[tile.plate]} ${lowReach ? styles.tilePlateLow : ''}`}>
-                {/* 홈-W011 draws 영화 나눔's icon 260 on the full squircle (A-01: 190 on a 60 radius). */}
+                {/* 영화 나눔's icon is 260 on the full squircle (홈-W011); ♿ has its own, smaller one. */}
                 <img
-                  src={lotteIconUrl(tileHome && tile.icon === 'tile-share' ? 'tile-share-a02' : tile.icon)}
+                  src={lotteIconUrl(!lowReach && tile.icon === 'tile-share' ? 'tile-share-a02' : tile.icon)}
                   alt=""
                   draggable={false}
                 />
@@ -423,7 +420,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
               <img
                 src={lotteIconUrl(SQUARE_ART[c.screen]!)}
                 alt=""
-                className={squareArtClass(c.screen)}
+                className={`${styles.tileArt} ${styles.tileArtSquare}`}
                 draggable={false}
               />
               <span className={`${styles.tileText} ${wide ? styles.tileTextFit : ''}`}>

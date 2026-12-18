@@ -1,5 +1,5 @@
 /**
- * 롯데 live data in the renderer — 상영 시간표, 오늘의 사연, 영화 나눔 and the 건물 핫스팟 from LotteService (main),
+ * 롯데 live data in the renderer — 상영 시간표, 영화 나눔 and the 건물 핫스팟 from LotteService (main),
  * polled while a screen that shows them is mounted, the way useExpresswayTraffic polls 화성's board.
  * Kept in a store so leaving and re-entering a screen does not blank it while the next poll runs.
  */
@@ -10,7 +10,6 @@ import type {
   LotteBuildingHotspots,
   LotteMovieShareSummary,
   LotteShowtimes,
-  LotteStory,
 } from '@shared/types/lotte';
 import { localDate, toCinemaMovies } from './lotteCinemaData';
 import { sampleCinema, type CinemaMovie } from './lotteSample';
@@ -18,22 +17,18 @@ import { sampleCinema, type CinemaMovie } from './lotteSample';
 interface LotteLiveState {
   /** null until the server has answered once. */
   showtimes: LotteShowtimes | null;
-  stories: LotteStory[] | null;
   summary: LotteMovieShareSummary | null;
   buildings: LotteBuildingHotspots[] | null;
 }
 
 export const useLotteLive = create<LotteLiveState>(() => ({
   showtimes: null,
-  stories: null,
   summary: null,
   buildings: null,
 }));
 
 /** The server caches showtimes for a minute. */
 const SHOWTIMES_POLL_MS = 60 * 1000;
-/** New approvals show up within this long while 오늘의 사연 is open. */
-const STORIES_POLL_MS = 60 * 1000;
 
 function usePoll<T>(
   get: (() => Promise<Result<T | null>>) | undefined,
@@ -67,16 +62,6 @@ export function useLotteShowtimes(): LotteShowtimes | null {
     SHOWTIMES_POLL_MS,
   );
   return useLotteLive((s) => s.showtimes);
-}
-
-/** GET /api/stories for this kiosk — approved stories, 7 days, newest/ordered first. */
-export function useLotteStories(): LotteStory[] | null {
-  usePoll<LotteStory[]>(
-    window.api?.lotte?.getStories,
-    (stories) => useLotteLive.setState({ stories }),
-    STORIES_POLL_MS,
-  );
-  return useLotteLive((s) => s.stories);
 }
 
 /** GET /api/movie-share/summary — read once per visit to 영화 나눔. */

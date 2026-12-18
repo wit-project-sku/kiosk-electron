@@ -7,7 +7,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFitText } from '@layouts/components/fitText';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import type { Lang } from '@renderer/lib/i18n';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useCinemaMovies } from './lotteLive';
@@ -77,9 +76,6 @@ export function LotteCinemaBoard({ controller, lang, tall = false }: Props): JSX
       label="상영 시간표"
       onOpen={open}
       moreText={lt('Home_Cinema_More', lang, { ko: '상영 정보 더보기', en: 'More showtimes' })}
-      moreIcon={
-        <img src={lotteIconUrl('ico-more-tri')} alt="" className={styles.moreIcon} draggable={false} />
-      }
       className={boardClass}
       moreClassName={`${styles.more} ${moreClass}`}
     >

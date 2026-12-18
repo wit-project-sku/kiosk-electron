@@ -3,8 +3,7 @@
  *
  * Shared header (title + Language_Content description), 현재 언어 card, then
  * the eight languages as four rows of two (KR VN / EN TH / JP RU / CN ID), the
- * bottom promo banner and the shared left nav. Positions in OsanLanguage.module.css
- * are the frame's values (1 CSS px = 1 Figma px).
+ * bottom promo banner and the shared left nav. See LanguagePicker.
  */
 import type { SupportedLanguage } from '@shared/types/kiosk';
 import type { KioskController } from '@renderer/hooks/useKioskController';
@@ -17,8 +16,7 @@ import { OsanHeader } from './OsanHeader';
 import { OsanBanner } from './OsanBanner';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanPageBg } from './OsanPageBg';
-import styles from './OsanLanguage.module.css';
-import { FlowLanguagePicker } from '@layouts/components/language/FlowLanguagePicker';
+import { LanguagePicker } from '@layouts/components/language/LanguagePicker';
 
 const SECTION_LABELS = {
   now: {
@@ -94,15 +92,16 @@ export function OsanLanguage({ controller }: OsanLanguageProps): JSX.Element {
         <OsanHeader title="언어선택" onHome={goHome} />
       )}
 
-      <FlowLanguagePicker
+      <LanguagePicker
         kioskId={controller.kioskId}
-        styles={styles}
         labels={{
           now: sectionLabel('Language_Now_Language', SECTION_LABELS.now, current),
           change: sectionLabel('Language_Target_Language', SECTION_LABELS.change, current),
         }}
         icons={{ selected: osanIconUrl(TICK_SELECTED), idle: osanIconUrl(TICK_IDLE) }}
-        areaClassName={low ? styles.lowRoot : undefined}
+        selectedTint="#d3dfec"
+        shift={low ? '723px' : undefined}
+        notoCards
       />
 
       <OsanLeftNav onHome={goHome} />

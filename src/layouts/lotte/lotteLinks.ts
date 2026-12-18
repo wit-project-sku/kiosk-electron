@@ -7,8 +7,8 @@ import { kioskNumOf, LOTTE_KIOSK_NUMS } from './lotteSample';
  * Where the 롯데 screens' QR codes point.
  *
  *  - 영화 전후 코스 → the direction-fe phone page `/lotte` (same site as the 제주 AI 코스 QR).
- *  - 영화 나눔 · 오늘의 사연 → the WITS web pages, one per site (2026-11-25):
- *    https://www.witsapp.net/with/kiosks/{n}/movie-share · /today-story, n the kiosk's server
+ *  - 영화 나눔 → the WITS web page, one per site (2026-11-25; 오늘의 사연's is components/stories):
+ *    https://www.witsapp.net/with/kiosks/{n}/movie-share, n the kiosk's server
  *    number (W012~W014 → 12~14; the WITS app reads /api/kiosks/{n} with it).
  *    These are the web version for now; when the app claims witsapp.net links, the same QR opens
  *    the app instead.
@@ -45,8 +45,6 @@ function witsPage(kioskId: KioskId, page: string): string | null {
 
 /** 영화 나눔 (C-03) — this site's WITS page. */
 export const movieShareLink = (kioskId: KioskId): string | null => witsPage(kioskId, 'movie-share');
-/** 오늘의 사연 보내기 (C-05 · C-06 · C-07) — this site's WITS page. */
-export const storySubmitLink = (kioskId: KioskId): string | null => witsPage(kioskId, 'today-story');
 
 export const withQuery = (base: string | null, key: string, value: string): string | null =>
   base ? `${base}${base.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(value)}` : null;

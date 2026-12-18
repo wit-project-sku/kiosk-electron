@@ -317,6 +317,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  --event-card-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
 }
 
 /* 상점 검색 promo (7918:121878): the "WITH 키오스크로!" art under a 15px main 1

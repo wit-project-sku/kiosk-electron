@@ -1,0 +1,45 @@
+.root {
+  /* What the site's Kiosk has already moved the page down by. */
+  --mode-push: var(--osan-mode-push, var(--hwaseong-mode-push, 0px));
+  position: absolute;
+  inset: 0;
+}
+
+/* These frames' own type: Pretendard, rates and keys in Noto Sans KR, the open tab in bold. */
+.panel {
+  --exchange-tint: var(--kiosk-secondary);
+  --exchange-font: 'Pretendard', var(--kiosk-font, sans-serif);
+  --exchange-figure-font: 'Noto Sans KR', 'Noto Sans', var(--kiosk-font, sans-serif);
+  --exchange-tab-on-weight: 700;
+  display: contents;
+}
+
+.low {
+  --page-shift: var(--mode-push);
+}
+
+/* The fields drop by the promo's 573; the stamp stays inside the base-rate box. */
+.calcLow {
+  --exchange-shift: calc(573px - var(--mode-push));
+  --exchange-stamp-lift: 98px;
+}
+
+.lowHeader {
+  position: absolute;
+  left: 0;
+  top: calc(719px - var(--mode-push));
+  width: 2160px;
+  height: 700px;
+}
+
+/* 3267 → 146. */
+.bannerLow {
+  position: absolute;
+  inset: 0;
+  transform: translateY(-3121px);
+  pointer-events: none;
+}
+
+.bannerLow > * {
+  pointer-events: auto;
+}

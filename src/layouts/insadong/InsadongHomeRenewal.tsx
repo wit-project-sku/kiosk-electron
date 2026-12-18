@@ -241,7 +241,7 @@ interface InsadongHomeRenewalProps {
 const SEARCH_ROW_TOP = 778;
 const SEARCH_ROW_HEIGHT = 182;
 /** What ♿ adds to the upper block (the mode bar + the promo) — see `.homeLow`. */
-const LOW_REACH_SHIFT = 718.759;
+const LOW_REACH_SHIFT = 708;
 
 export function InsadongHomeRenewal({ controller }: InsadongHomeRenewalProps): JSX.Element {
   const { navigate, startPhoto, kioskId } = controller;

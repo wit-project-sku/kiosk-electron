@@ -320,9 +320,11 @@ export const KIOSK_LOCATIONS: Record<KioskLocationCode, KioskLocation> = {
   // 혜화 W015 — server kiosk 15 `#W015-종로구=혜화역`. The number was 홍대입구's until the
   // 2026-12-11 renumber, so a config without `lotteIdShift202612` still turns W015 into W014:
   // everything that writes a site must write that flag (kioskRenumber.ts).
-  // TODO(혜화): card terminal and 기부 are undecided — both off until the venue confirms.
+  // 기부 took 환율's place on the home (2026-12-18). TODO(혜화): a card terminal is coming but not
+  // fitted, so it cannot take a payment yet — then turn hasCardTerminal on (TAX-FREE and the photo
+  // result follow it too) and record the terminal's ID in paymentTerminals.ts.
   // TODO(혜화): `aiCompanion` is the API's default; no 혜화 mascot has been named.
-  W015: { code: 'W015', name: '혜화', region: 'HYEHWA', layout: 'HYEHWA', hasCardTerminal: false, hasDonation: false, aiCompanion: '2', coordinates: HYEHWA_COORDS, cameraRotation: 0, setupStageOnly: true },
+  W015: { code: 'W015', name: '혜화', region: 'HYEHWA', layout: 'HYEHWA', hasCardTerminal: false, hasDonation: true, aiCompanion: '2', coordinates: HYEHWA_COORDS, cameraRotation: 0, setupStageOnly: true },
 };
 
 /**

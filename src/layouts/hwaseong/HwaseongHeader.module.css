@@ -21,7 +21,12 @@
   font-family: 'Pretendard', var(--kiosk-font, sans-serif);
 }
 
-.headerTop {
+/* AR 한복체험's picker draws no description. */
+.headerCompact {
+  height: 574px;
+}
+
+.headerBlock {
   display: flex;
   flex-direction: column;
   gap: 105px;
@@ -30,7 +35,7 @@
 
 /* The home's top bar, to the pixel (84 · 125 · 2000 × 83), so the brand and the date do not move
    when a page opens (2026-12-16). Wider than the 1820 column under it, which keeps its place. */
-.row1 {
+.topRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -39,7 +44,7 @@
   margin: 0 0 -1px -86px;
 }
 
-.left {
+.brand {
   display: flex;
   align-items: center;
   gap: 26px;
@@ -58,7 +63,9 @@
   color: var(--kiosk-primary);
   line-height: 1;
   white-space: nowrap;
-  font-variation-settings: 'CTGR' 0, 'wdth' 100;
+  font-variation-settings:
+    'CTGR' 0,
+    'wdth' 100;
 }
 
 .date {
@@ -67,7 +74,9 @@
   color: #232323;
   line-height: 1;
   white-space: nowrap;
-  font-variation-settings: 'CTGR' 0, 'wdth' 100;
+  font-variation-settings:
+    'CTGR' 0,
+    'wdth' 100;
 }
 
 .titleRow {
@@ -96,29 +105,21 @@
   cursor: default;
 }
 
-
-.navBtn img,
-.navBtn svg {
+.navBtn img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.titleField {
+.title {
+  flex: none;
   width: 1342px;
-  height: 182px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.titleText {
+  margin: 0;
+  text-align: center;
   font-size: 78px;
   font-weight: 700;
-  color: #000;
   line-height: 1;
-  white-space: nowrap;
-  font-variation-settings: 'CTGR' 0, 'wdth' 100;
+  color: #000;
 }
 
 .subtitle {
@@ -130,7 +131,7 @@
 
 /* Star 4 — a 36px box at y12; the 34.238×32.562 export sits at its inset
    (0 2.45% 9.55%). */
-.subtitleStar {
+.star {
   position: relative;
   width: 36px;
   height: 36px;
@@ -138,7 +139,7 @@
   margin-top: 12px;
 }
 
-.subtitleStarImg {
+.starImg {
   position: absolute;
   left: 0.882px;
   top: 0;
@@ -156,12 +157,9 @@
   max-width: 1640px;
   text-align: center;
   white-space: pre-line;
-  font-variation-settings: 'CTGR' 0, 'wdth' 100;
-}
-
-/* TAX-FREE: breathing room below SubHeader_TaxFree (up to 2 lines). */
-.subtitleBelowGap {
-  margin-bottom: 40px;
+  font-variation-settings:
+    'CTGR' 0,
+    'wdth' 100;
 }
 
 /* TAX-FREE (7918:126976): the per-tab description sits at y578, 19 under the
@@ -186,7 +184,7 @@
  * Reached only through a class the TSX adds when lang !== 'ko' — the Korean
  * header is untouched.
  *
- * The title sits in a fixed 1342×182 field between the home and back buttons,
+ * The title sits in a fixed 1342 field between the home and back buttons,
  * and was `nowrap` because the Korean titles are short (교통안내, 도와줘 '휴').
  * The same field has to hold "Du lịch thông minh (Đang trong quá trình phát
  * triển)" — 2001px on one line — and "Культурное наследие (в процессе
@@ -196,16 +194,11 @@
  * The title wraps inside the field instead (two 78px lines fit its 182px), and
  * a title that still does not fit shrinks (`--fit`, useFitText — never below
  * 0.6 → 47px). Nothing is clipped. */
-.titleFieldLong {
+.titleLong {
   box-sizing: border-box;
   padding: 0 20px;
-}
-
-.titleTextLong {
-  white-space: normal;
   word-break: keep-all;
   overflow-wrap: anywhere;
-  text-align: center;
   font-size: calc(78px * var(--fit, 1));
   line-height: 1.1;
 }

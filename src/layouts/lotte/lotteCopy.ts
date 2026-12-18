@@ -71,17 +71,6 @@ export const COPY = {
   Hello_Tab_Hobby: L('취미생활', 'Hobbies', '趣味', '爱好', 'Sở thích', 'งานอดิเรก', 'Хобби', 'Hobi'),
   Hello_Tab_Health: L('건강습관', 'Health habits', '健康習慣', '健康习惯', 'Thói quen sức khỏe', 'นิสัยสุขภาพ', 'Здоровье', 'Kebiasaan sehat'),
 
-  // ── 오늘의 사연 ──
-  Story_QR_Sub: L('WITS 앱에서 보낼 수 있어요. 검수를 거쳐 이 화면에 올라옵니다.', 'Send one from the WITS app. After review it appears on this screen.', 'WITSアプリから送れます。確認後、この画面に表示されます。', '可在WITS应用中发送，审核后显示在此屏幕上。', 'Gửi từ ứng dụng WITS. Sau khi duyệt sẽ hiển thị trên màn hình này.', 'ส่งได้จากแอป WITS หลังตรวจสอบแล้วจะแสดงบนหน้าจอนี้', 'Отправьте через приложение WITS. После проверки история появится здесь.', 'Kirim dari aplikasi WITS. Setelah ditinjau, akan tampil di layar ini.'),
-  Story_Empty_Sub: L('첫 사연을 보내 보세요.', 'Be the first to send a story.', '最初のストーリーを送ってみましょう。', '来发送第一个故事吧。', 'Hãy gửi câu chuyện đầu tiên.', 'ส่งเรื่องราวแรกกันเลย', 'Отправьте первую историю.', 'Kirim cerita pertama.'),
-  Story_Count: L('사연 {n}개', '{n} stories', 'ストーリー {n}件', '{n}个故事', '{n} câu chuyện', '{n} เรื่องราว', 'Историй: {n}', '{n} cerita'),
-  Story_Order: L('최근 순', 'Newest first', '新しい順', '最新优先', 'Mới nhất', 'ล่าสุด', 'Сначала новые', 'Terbaru'),
-  Story_View: L('보기 ›', 'View ›', '見る ›', '查看 ›', 'Xem ›', 'ดู ›', 'Открыть ›', 'Lihat ›'),
-  Story_Media: L('사연 사진 · 영상 (30초)', 'Story photo · video (30 s)', '写真・動画（30秒）', '照片·视频（30秒）', 'Ảnh · video (30 giây)', 'รูปภาพ · วิดีโอ (30 วินาที)', 'Фото · видео (30 с)', 'Foto · video (30 dtk)'),
-  Story_Author: L('— {name} 님', '— {name}', '— {name} さん', '— {name}', '— {name}', '— คุณ{name}', '— {name}', '— {name}'),
-  Story_SendMine: L('내 사연도 보내기', 'Send your story too', '私のストーリーも送る', '也发送我的故事', 'Gửi câu chuyện của bạn', 'ส่งเรื่องราวของฉัน', 'Отправить свою историю', 'Kirim ceritamu juga'),
-  Story_SendSub: L('WITS 앱에서 보낼 수 있어요', 'Send it from the WITS app', 'WITSアプリから送れます', '可在WITS应用中发送', 'Gửi từ ứng dụng WITS', 'ส่งได้จากแอป WITS', 'Через приложение WITS', 'Kirim dari aplikasi WITS'),
-
   // ── 영화 나눔 ──
   FilmShare_Cinemas: L('월드타워 · 청량리 · 홍대입구', 'World Tower · Cheongnyangni · Hongdae', 'ワールドタワー・清凉里・弘大入口', '世界塔 · 清凉里 · 弘大入口', 'World Tower · Cheongnyangni · Hongdae', 'เวิลด์ทาวเวอร์ · ชองนยังนี · ฮงแด', 'World Tower · Cheongnyangni · Hongdae', 'World Tower · Cheongnyangni · Hongdae'),
   FilmShare_Step2_Sub: L('상영이 끝난 뒤 7일 안에', 'Within 7 days after the screening', '上映終了後7日以内', '放映结束后7天内', 'Trong 7 ngày sau suất chiếu', 'ภายใน 7 วันหลังฉายจบ', 'В течение 7 дней после сеанса', 'Dalam 7 hari setelah penayangan'),

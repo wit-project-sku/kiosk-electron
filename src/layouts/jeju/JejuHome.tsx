@@ -606,11 +606,11 @@ const COLS_LOW = 6;
  * the grid (see MID_CARD_VARIANTS), so the grid only places the two tile rows:
  * standard keeps the tiles' own 480 × 492 steps with row 2's band left to the
  * cards; low-reach draws 150px plates under a 34px title (192 tall) at rows 0
- * and 538, the cards' 250 between them with a 48 gap either side.
+ * and 574, the cards' 310 between them with a 36 gap either side.
  */
 const WIDE_COLS = 3;
 const PLATE_LOW_3 = 150;
-const ROW_STEP_LOW_3 = (192 + 48 + 250 + 48) / 2;
+const ROW_STEP_LOW_3 = (192 + 36 + 310 + 36) / 2;
 const COL_STEP_LOW_3 = (1792 - PLATE_LOW_3) / 3;
 
 /** The top row's three card slots, reused in order for the middle row's cards. */
@@ -656,7 +656,7 @@ function gridSlots(tiles: readonly Tile[], lowReach: boolean): GridSlot[] {
 /** Search row geometry (mirrors .searchRow/.searchRowLow in the CSS) — the
  *  inline keyboard tray is positioned from it, so the two can't drift apart. */
 const SEARCH_ROW_TOP = 1136;
-const SEARCH_ROW_TOP_LOW = 2024;
+const SEARCH_ROW_TOP_LOW = 1936;
 const SEARCH_ROW_HEIGHT = 182;
 
 interface CardDef {
@@ -1045,7 +1045,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
       </div>
 
       {/* ── Menu grid ── */}
-      <div className={`${low(styles.panel, styles.panelLow)} ${rowsLayout ? low(styles.panelCards, styles.panelCardsLow) : ''}`} />
+      <div className={low(styles.panel, styles.panelLow)} />
       <div className={`${low(styles.grid, styles.gridLow)} ${rowsLayout && lowReach ? styles.gridLow3 : ''}`} ref={gridRef}>
         {orderedTiles.map((tile, i) => {
           if (tile.wide) return null; // drawn in the card row above

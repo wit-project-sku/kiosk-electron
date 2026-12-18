@@ -1,6 +1,6 @@
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
-import { FixedLanguagePicker } from '@layouts/components/language/FixedLanguagePicker';
+import { LanguagePicker } from '@layouts/components/language/LanguagePicker';
 import { JejuPageFrame } from './JejuPageFrame';
 import { belowModeBar } from './lowReach';
 
@@ -16,7 +16,7 @@ export function JejuLanguage({ controller }: { controller: KioskController }): J
       lowReachShift={belowModeBar()}
       lowReachBodyShift={LOW_REACH_BODY_SHIFT}
     >
-      <FixedLanguagePicker
+      <LanguagePicker
         kioskId={controller.kioskId}
         icons={{ selected: jejuIconUrl('check-on'), idle: jejuIconUrl('check-off-lang') }}
         selectedTint="#ffeac7"

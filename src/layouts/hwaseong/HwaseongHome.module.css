@@ -200,13 +200,10 @@
 }
 
 /* ── Three feature cards (Frame 7904:104597) ───────────────────────── */
-/* 1926 wide, justify-between over 750 + 540 + 540 → lefts 0 / 798 / 1386. */
+/* 750 + 540 + 540. */
 .cards {
-  position: absolute;
-  left: 120px;
+  composes: row from '../components/homeCardBase.module.css';
   top: 1407px;
-  width: 1926px;
-  height: 310px;
 }
 
 .card {
@@ -223,8 +220,7 @@
 }
 
 .cardArt {
-  position: absolute;
-  pointer-events: none;
+  composes: art from '../components/homeCardBase.module.css';
 }
 
 /* The three card backgrounds are the ones every other site's cards have (2026-12-16; the
@@ -233,9 +229,7 @@
    Layer_1 (238×205 at 81,59) at inset 10.24% 14.79% 14.83% 9.24%, its export
    bleeding 1.04% top and bottom. */
 .cardTraffic {
-  composes: first from '../components/homeCardBase.module.css';
-  left: 0;
-  width: 750px;
+  composes: first wide from '../components/homeCardBase.module.css';
 }
 .cardTraffic .cardTitle {
   left: 363px;
@@ -243,13 +237,11 @@
   font-family: 'Noto Sans', 'Noto Sans KR', sans-serif;
 }
 .cardTraffic .cardSub { left: 363px; top: 178px; }
-.cardTraffic .cardArt { left: 102.99px; top: 78.39px; width: 180.8px; height: 156.799px; }
+.cardTraffic .cardArt { left: 83px; }
 
 /* Card 2 — 전국휴게소. Title Noto Sans Bold at (57, 108). */
 .cardRest {
-  composes: second from '../components/homeCardBase.module.css';
-  left: 798px;
-  width: 540px;
+  composes: second narrow from '../components/homeCardBase.module.css';
 }
 .cardRest .cardTitle {
   left: 57px;
@@ -257,24 +249,24 @@
   font-family: 'Noto Sans', 'Noto Sans KR', sans-serif;
 }
 .cardRest .cardSub { left: 57px; top: 182px; }
-.cardRest .cardArt { left: 294px; top: 69px; width: 195.586px; height: 171.126px; }
+.cardRest .cardArt { left: 310px; }
 
 /* Card 3 — 화성시 이벤트. Title Pretendard Bold at x40, subtitle at x50.8. */
 .cardEvents {
-  composes: third from '../components/homeCardBase.module.css';
-  left: 1386px;
-  width: 540px;
+  composes: third narrow from '../components/homeCardBase.module.css';
 }
 .cardEvents .cardTitle { left: 40px; top: 108px; }
 .cardEvents .cardSub { left: 50.8px; top: 182px; }
 
-/* Layer_4 (173.527 square at 331, 68): every layer at its Figma inset, in px. */
+/* Layer_4 (173.527 square): every layer at its Figma inset, in px; the whole drawn at the cards' 200. */
 .eventsArt {
   position: absolute;
-  left: 331px;
-  top: 68px;
+  left: 314px;
+  top: 55px;
   width: 173.527px;
   height: 173.527px;
+  transform: scale(1.15256);
+  transform-origin: 0 0;
   overflow: hidden;
   pointer-events: none;
 }
@@ -589,7 +581,7 @@
 
 .cardTraffic .cardText { left: 363px; width: 350px; }
 .cardRest .cardText    { left: 57px;  width: 225px; }
-.cardEvents .cardText  { left: 40px;  width: 280px; }
+.cardEvents .cardText  { left: 40px;  width: 258px; }
 
 /* 3. Tiles — the text gets the whole gap down to 10 above the next plate, and
  *    half of the 180 gutter on each side (400 wide, centred on the 300 plate):
@@ -626,9 +618,10 @@
 }
 
 /* 검색장 7904:104977 — 1910 wide at (125, 1952); no home button. */
+/* ♿: banner, search row, cards and panel 52 apart, so that the 310 cards fit. */
 .homeLow .searchRow {
   left: 125px;
-  top: 1952px;
+  top: 1935px;
   width: 1910px;
 }
 
@@ -645,41 +638,18 @@
   left: 1730px;
 }
 
-/* 7904:104985 — 706 / 540 / 540 cards, 250 tall, justified across 1860 at
-   (170, 2208). Type keeps its size; the art shrinks and everything moves up. */
+/* 7904:104985 — 706 / 540 / 540 cards, justified across 1860. */
 .homeLow .cards {
-  left: 170px;
-  top: 2208px;
+  left: 150px;
+  top: 2169px;
   width: 1860px;
-  height: 250px;
 }
 
-.homeLow .card {
-  height: 250px;
-}
+.homeLow .cardTraffic { width: 706px; }
 
-.homeLow .cardTraffic { left: 0; width: 706px; }
-.homeLow .cardRest    { left: 743px; width: 540px; }
-.homeLow .cardEvents  { left: 1320px; width: 540px; }
-
-.homeLow .cardTraffic .cardTitle { left: 313px; top: 74px; }
-.homeLow .cardTraffic .cardSub   { left: 319px; top: 148px; }
-/* Layer_1 222.235×191.421 at (55.88, 31.81) — the normal 238×205 at 0.9338. */
-.homeLow .cardTraffic .cardArt   { left: 76.41px; top: 49.92px; width: 168.83px; height: 146.42px; }
-
-.homeLow .cardRest .cardTitle { left: 57px; top: 78px; }
-.homeLow .cardRest .cardSub   { left: 57px; top: 152px; }
-.homeLow .cardRest .cardArt   { left: 337.06px; top: 81.63px; width: 109.428px; height: 95.744px; }
-
-.homeLow .cardEvents .cardTitle { left: 40px; top: 78px; }
-.homeLow .cardEvents .cardSub   { left: 50.8px; top: 152px; }
-/* Layer_4 143.331 square at (354, 60) — the normal 173.527 at 0.826. */
-.homeLow .eventsArt {
-  left: 354px;
-  top: 60px;
-  transform: scale(0.826);
-  transform-origin: 0 0;
-}
+.homeLow .cardTraffic .cardTitle { left: 313px; }
+.homeLow .cardTraffic .cardSub   { left: 319px; }
+.homeLow .cardTraffic .cardArt   { left: 51px; }
 
 .homeLow .cardTraffic .cardText { left: 313px; width: 360px; }
 

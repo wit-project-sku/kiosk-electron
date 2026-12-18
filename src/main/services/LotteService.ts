@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createLogger } from '@main/core/logger';
 import { witteriaApiBase } from '@main/core/apiBase';
+import { STORY_KIOSK_NUMS } from '@shared/config/stories';
 import type {
   LotteBuildingHotspots,
   LotteCourseInterest,
@@ -408,8 +409,8 @@ export class LotteService {
   }
 
   async getStories(): Promise<LotteStory[] | null> {
-    const n = this.lotteNum();
-    if (n === null) return null;
+    const n = this.kiosk.kioskNum();
+    if (!STORY_KIOSK_NUMS.has(n)) return null;
     if (n !== this.storiesKiosk) {
       this.stories = null;
       this.storiesKiosk = n;

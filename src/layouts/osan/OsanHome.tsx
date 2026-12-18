@@ -25,6 +25,7 @@ import { useLanguageStore } from '@renderer/store/languageStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useWeatherVideo } from '@renderer/hooks/useWeatherVideo';
 import { commonIconUrl } from '@renderer/assets/icons/common';
+import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { useHasDonationTile, useOrderedTiles, type TileKey } from '@renderer/lib/buttonLayout';
 import { pick, type Lang } from '@renderer/lib/i18n';
@@ -202,6 +203,7 @@ interface Card {
   title: string;
   titleKey: string;
   sub: Text;
+  /** osanIconUrl key, or a jejuIconUrl one (뭐하지's robot is the one 제주 · 인사동 show). */
   icon: string;
   /** Key into the per-card position/colour rules in OsanHome.module.css. */
   variant: 'cardAi' | 'cardMarket' | 'cardEvents';
@@ -209,7 +211,7 @@ interface Card {
 
 const CARDS: Card[] = [
   {
-    screen: 'ai_search', label: "'정이' 모하지 (AI검색)", title: "'정이' 뭐하지", titleKey: 'MainButton_AI', icon: 'home-card-ai', variant: 'cardAi',
+    screen: 'ai_search', label: "'정이' 모하지 (AI검색)", title: "'정이' 뭐하지", titleKey: 'MainButton_AI', icon: 'card-ai', variant: 'cardAi',
     sub: { ko: 'AI 검색하기', en: 'AI search', ja: 'AI検索', zh: 'AI搜索', vi: 'Tìm kiếm AI', th: 'ค้นหาด้วย AI', ru: 'AI-поиск', id: 'Pencarian AI' },
   },
   {
@@ -401,11 +403,12 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
             wide={wide}
             onClick={() => navigate(card.screen, card.label)}
             art={
-              <span className={styles.cardArt}>
-                {icon(card.icon) && (
-                  <img src={icon(card.icon)} alt="" className={styles.cardArtImg} draggable={false} />
-                )}
-              </span>
+              <img
+                src={osanIconUrl(card.icon) ?? jejuIconUrl(card.icon)}
+                alt=""
+                className={styles.cardArt}
+                draggable={false}
+              />
             }
           />
         ))}
@@ -474,7 +477,7 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
         onClose={closeKeyboard}
         lang={lang}
         /* ♿ 오산>검색-01 7894:58134 draws the keyboard at 2133, 1 over the row. */
-        top={low ? 2133 : SEARCH_ROW_TOP + SEARCH_ROW_HEIGHT}
+        top={low ? 2117 : SEARCH_ROW_TOP + SEARCH_ROW_HEIGHT}
       />
 
       {/* ♿ the promo moves up under the mode bar (Figma 7894:57182). */}

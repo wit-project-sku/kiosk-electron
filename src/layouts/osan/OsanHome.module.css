@@ -200,13 +200,10 @@
 }
 
 /* ── Three feature cards (Frame 7865:49159) ─────────────────────────── */
-/* 1926 wide, justify-between over 750 + 540 + 540 → lefts 0 / 798 / 1386. */
+/* 750 + 540 + 540. */
 .cards {
-  position: absolute;
-  left: 120px;
+  composes: row from '../components/homeCardBase.module.css';
   top: 1407px;
-  width: 1926px;
-  height: 310px;
 }
 
 .card {
@@ -223,22 +220,12 @@
 }
 
 .cardArt {
-  position: absolute;
-  pointer-events: none;
-}
-
-.cardArtImg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  composes: art from '../components/homeCardBase.module.css';
 }
 
 /* Card 1 — '정이' 뭐하지. Title Noto Sans Bold at x426, subtitle at x436. */
 .cardAi {
-  composes: first from '../components/homeCardBase.module.css';
-  left: 0;
-  width: 750px;
+  composes: first wide from '../components/homeCardBase.module.css';
 }
 .cardAi .cardTitle {
   left: 426px;
@@ -246,14 +233,11 @@
   font-family: 'Noto Sans', 'Noto Sans KR', sans-serif;
 }
 .cardAi .cardSub { left: 436px; top: 178px; }
-.cardAi .cardArt { left: 53px; top: 57px; width: 238px; height: 205px; }
+.cardAi .cardArt { left: 62px; }
 
-/* Card 2 — 위드마켓. Title Noto Sans Bold. The art's export is 129.931×198.953
-   for a 126.911×196 box (it bleeds 1.5px each way) — positioned, not scaled. */
+/* Card 2 — 위드마켓. Title Noto Sans Bold. */
 .cardMarket {
-  composes: second from '../components/homeCardBase.module.css';
-  left: 798px;
-  width: 540px;
+  composes: second narrow from '../components/homeCardBase.module.css';
 }
 .cardMarket .cardTitle {
   left: 57px;
@@ -261,24 +245,15 @@
   font-family: 'Noto Sans', 'Noto Sans KR', sans-serif;
 }
 .cardMarket .cardSub { left: 57px; top: 182px; }
-.cardMarket .cardArt { left: 328.32px; top: 57px; width: 126.911px; height: 196px; }
-.cardMarket .cardArtImg {
-  inset: auto;
-  left: -1.498px;
-  top: -1.509px;
-  width: 129.931px;
-  height: 198.953px;
-}
+.cardMarket .cardArt { left: 292px; }
 
 /* Card 3 — 오산시 이벤트. Title Pretendard Bold at x40, subtitle at x50.8. */
 .cardEvents {
-  composes: third from '../components/homeCardBase.module.css';
-  left: 1386px;
-  width: 540px;
+  composes: third narrow from '../components/homeCardBase.module.css';
 }
 .cardEvents .cardTitle { left: 40px; top: 108px; }
 .cardEvents .cardSub { left: 50.8px; top: 182px; }
-.cardEvents .cardArt { left: 331px; top: 68px; width: 173.527px; height: 173.527px; }
+.cardEvents .cardArt { left: 314px; }
 
 /* ── Menu grid on its white panel ───────────────────────────────────── */
 .panel {
@@ -515,9 +490,10 @@
   top: 817px;
 }
 
+/* ♿: banner, search row, cards and panel 52 apart, so that the 310 cards fit. */
 .homeLow .searchRow {
   left: 125px;
-  top: 1952px;
+  top: 1935px;
   width: 1910px;
   height: 182px;
 }
@@ -536,50 +512,19 @@
 }
 
 .homeLow .cards {
-  left: 170px;
-  top: 2208px;
+  left: 150px;
+  top: 2169px;
   width: 1860px;
-  height: 250px;
 }
 
-.homeLow .card {
-  top: 0;
-  height: 250px;
-}
-
-/* Card contents re-measured for the 250-tall cards (7894:57193 / 57214 / 57231):
-   type keeps its size, the art shrinks and everything moves up. */
-.homeLow .cardAi .cardTitle     { left: 401.01px; top: 74px; }
-.homeLow .cardAi .cardSub       { left: 410.42px; top: 148px; }
-.homeLow .cardAi .cardArt       { left: 55.82px; top: 31.49px; width: 222.357px; height: 191.421px; }
-.homeLow .cardMarket .cardTitle { left: 57px; top: 78px; }
-.homeLow .cardMarket .cardSub   { left: 57px; top: 152px; }
-/* 109.428×169 box; the export's bleed scaled by the same 0.8622. */
-.homeLow .cardMarket .cardArt   { left: 337.06px; top: 45px; width: 109.428px; height: 169px; }
-.homeLow .cardMarket .cardArtImg {
-  left: -1.292px;
-  top: -1.301px;
-  width: 112.032px;
-  height: 171.541px;
-}
-.homeLow .cardEvents .cardTitle { left: 40px; top: 78px; }
-.homeLow .cardEvents .cardSub   { left: 50.8px; top: 152px; }
-.homeLow .cardEvents .cardArt   { left: 354px; top: 60px; width: 143.331px; height: 143.331px; }
+/* The first card is 44 narrower in ♿, so its picture and text move left. */
+.homeLow .cardAi .cardTitle     { left: 401.01px; }
+.homeLow .cardAi .cardSub       { left: 410.42px; }
+.homeLow .cardAi .cardArt       { left: 57px; }
 .homeLow .cardAi .cardText      { left: 401px; width: 280px; }
 
 .homeLow .cardAi {
-  left: 0;
   width: 706px;
-}
-
-.homeLow .cardMarket {
-  left: 743px;
-  width: 540px;
-}
-
-.homeLow .cardEvents {
-  left: 1320px;
-  width: 540px;
 }
 
 .homeLow .panel {
