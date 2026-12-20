@@ -1,20 +1,7 @@
-/* ── Banner 7878:22810: 2160×573 at y3267, with the orange bar and cream label box ── */
-.banner {
-  position: absolute;
-  left: 0;
-  top: 3267px;
-  transform: translateY(calc(-1 * var(--osan-mode-push, 0px)));
-  width: 2160px;
-  height: 573px;
-  object-fit: cover;
-  pointer-events: none;
-}
-
 .bannerBar {
   position: absolute;
   left: 0;
-  top: 3267px;
-  transform: translateY(calc(-1 * var(--osan-mode-push, 0px)));
+  top: 0;
   width: 2160px;
   height: 15px;
   background: #f49c56;
@@ -23,9 +10,8 @@
 .bannerCream {
   position: absolute;
   left: 329px;
-  top: 3770px;
+  top: 503px;
   /* ♿ rides with the banner it sits on (OsanKiosk's shift). */
-  transform: translateY(calc(-1 * var(--osan-mode-push, 0px)));
   width: 810px;
   height: 70px;
   background: #fcf4eb;

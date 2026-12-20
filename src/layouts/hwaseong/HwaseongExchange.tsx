@@ -7,7 +7,7 @@ import { ExchangePage } from '@layouts/components/exchange/ExchangePage';
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
-import styles from './HwaseongExchange.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** 환율 — see ExchangePage. */
 export function HwaseongExchange({ controller }: { controller: KioskController }): JSX.Element {
@@ -21,14 +21,11 @@ export function HwaseongExchange({ controller }: { controller: KioskController }
       rail={<HwaseongLeftNav onHome={goHome} />}
       banner={
         banner && (
-          <button
-            type="button"
-            className={styles.banner}
+          <BannerSlot
+            src={banner}
             onClick={() => controller.navigate('search', '검색')}
-            aria-label={ui('searchShops', lang)}
-          >
-            <img src={banner} alt="" draggable={false} />
-          </button>
+            label={ui('searchShops', lang)}
+          />
         )
       }
       swapIcon={swapIcon}

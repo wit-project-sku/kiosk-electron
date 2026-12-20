@@ -19,6 +19,5 @@ const BAR = `${MODE_BAR_HEIGHT}px`;
 export const DETAIL_LOW_REACH_STYLE = {
   '--insa-mode-bar': BAR,
   '--insa-header-shift': `calc(${BAR} + 573px)`,
-  '--insa-banner-top': BAR,
   '--insa-banner-reserve': '0px',
 } as CSSProperties;

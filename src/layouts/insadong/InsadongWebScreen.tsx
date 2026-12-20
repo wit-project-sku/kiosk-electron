@@ -6,6 +6,7 @@ import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongWebScreen.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface InsadongWebScreenProps {
   title: string;
@@ -45,11 +46,7 @@ export function InsadongWebScreen({ title, url, controller, bodyHeight }: Insado
 
       <InsadongLeftNav onHome={goHome} />
 
-      {banner && (
-        <button type="button" className={styles.banner} onClick={() => controller.startPhoto()} aria-label="가상 한복 체험">
-          <img src={banner} alt="" draggable={false} />
-        </button>
-      )}
+      <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
     </>
   );
 }

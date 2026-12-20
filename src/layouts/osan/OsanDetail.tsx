@@ -6,6 +6,7 @@ import { t } from '@renderer/lib/loc';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { SpotDetailCard } from '@layouts/components/shops/SpotDetailCard';
 import { spotDetailData } from '@layouts/components/shops/spotDetail';
+import { useBannerDrop } from '@layouts/components/bannerDrop';
 import { OsanHeader } from './OsanHeader';
 import { OsanBanner } from './OsanBanner';
 import { OsanLeftNav } from './OsanLeftNav';
@@ -18,6 +19,7 @@ interface OsanDetailProps {
 
 export function OsanDetail({ controller }: OsanDetailProps): JSX.Element {
   const lang = useLang();
+  const bannerDrop = useBannerDrop();
   const goHome = (): void => controller.navigate('home', 'Back');
   const item = useDetailStore((s) => s.item);
   const goBack = (): void => controller.navigate(item?.from ?? 'home', 'Back');
@@ -31,7 +33,7 @@ export function OsanDetail({ controller }: OsanDetailProps): JSX.Element {
 
   // OsanKiosk draws the background, outside the ♿ shift.
   return (
-    <>
+    <div style={bannerDrop}>
       <OsanHeader
         title={`${screenTitle(item.title, lang)} > ${screenTitle('상세', lang)}`}
         subtitle={screenSubtitle(item.title, lang) ?? t('SubHeader_Detail', lang)}
@@ -48,6 +50,6 @@ export function OsanDetail({ controller }: OsanDetailProps): JSX.Element {
       <OsanLeftNav onHome={goHome} onBack={goBack} />
 
       <OsanBanner onClick={() => controller.startPhoto()} />
-    </>
+    </div>
   );
 }

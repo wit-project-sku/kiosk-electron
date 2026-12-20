@@ -7,6 +7,7 @@ import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import { screenTitle, useLang } from '@renderer/lib/i18n';
 import { ui } from '@renderer/lib/uiText';
+import { useBannerDrop } from '@layouts/components/bannerDrop';
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongBanner } from './HwaseongBanner';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
@@ -42,12 +43,14 @@ const SCREEN_LABELS: Partial<Record<KioskScreenId, string>> = {
 
 export function HwaseongScreen({ screen, controller }: Props): JSX.Element {
   const lang = useLang();
+  const bannerDrop = useBannerDrop();
   // Localized through the same resolver the real headers use — the placeholder
   // must not be the one screen that shows a raw Korean id.
   const title = screenTitle(SCREEN_LABELS[screen] ?? screen, lang);
 
   return (
     <div className={styles.root}>
+      <div style={bannerDrop}>
       <HwaseongPageBg />
 
       {/* Shared header */}
@@ -61,6 +64,7 @@ export function HwaseongScreen({ screen, controller }: Props): JSX.Element {
       <HwaseongLeftNav onHome={() => controller.navigate('home', 'Back')} />
 
       <HwaseongBanner onClick={() => controller.startPhoto()} />
+      </div>
     </div>
   );
 }

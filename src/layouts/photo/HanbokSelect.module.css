@@ -438,22 +438,6 @@
   object-fit: contain;
 }
 
-.banner {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 2160px;
-  height: 573px;
-  overflow: hidden;
-}
-
-.banner img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 /* ── Camera direction popup (Figma 한복체험_촬영안내) ───────────────────────── */
 /* Full-screen dim overlay, rgba(0,0,0,0.3). */
 .camBackdrop {
@@ -1518,9 +1502,8 @@
  * 여자/남자 row +35, grid +45, capture row +40 — putting the capture buttons at
  * 3566. Frame y values are written `y − --osan-mode-push`. */
 .bg,
-.leftNav,
-.banner {
-  transform: translateY(calc(-1 * var(--osan-mode-push, 0px)));
+.leftNav {
+  transform: translateY(calc(-1 * var(--osan-mode-push, var(--hwaseong-mode-push, 0px))));
 }
 
 .osanRoot.content.lowOsan {

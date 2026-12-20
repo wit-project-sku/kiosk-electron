@@ -18,6 +18,7 @@ import { OsanLeftNav } from './OsanLeftNav';
 import styles from './OsanLocalpay.module.css';
 import { useFitText } from '@layouts/components/fitText';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 type Lang = SupportedLanguage;
 function pick<T>(map: Partial<Record<Lang, T>>, lang: Lang): T {
@@ -758,11 +759,10 @@ export function OsanLocalpay({ controller }: OsanLocalpayProps): JSX.Element {
       </div>
 
       {!low && (
-        <>
-          <img className={styles.banner} src={bannerImg} alt="" draggable={false} />
+        <BannerSlot src={bannerImg}>
           <div className={styles.bannerBar} />
           <div className={styles.bannerCream} />
-        </>
+        </BannerSlot>
       )}
 
       <OsanLeftNav onHome={goHome} />

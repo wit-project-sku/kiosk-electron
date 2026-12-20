@@ -11,6 +11,7 @@ import bf from './barrierFree.module.css';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongExchange.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface InsadongExchangeProps {
   controller: KioskController;
@@ -39,15 +40,8 @@ export function InsadongExchange({ controller }: InsadongExchangeProps): JSX.Ele
       />
 
       <InsadongLeftNav onHome={goHome} />
-      {banner && (
-        <button
-          type="button"
-          className={`${styles.banner} ${lowReach && tab !== 'calc' ? styles.bannerHidden : ''}`}
-          onClick={() => controller.startPhoto()}
-          aria-label="가상 한복 체험"
-        >
-          <img src={banner} alt="" draggable={false} />
-        </button>
+      {(!lowReach || tab === 'calc') && (
+        <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
       )}
     </div>
   );

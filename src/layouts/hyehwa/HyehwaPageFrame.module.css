@@ -18,8 +18,13 @@
   pointer-events: none;
 }
 
-/* ♿: the banner's 573 goes to the top (bar, then banner) and the page drops by it. */
+/* ♿: the bar, then the banner's 573 under it, and the page drops by both. */
 .rootLow {
+  --page-shift: calc(145.759px + 573px);
+}
+
+/* No room to drop by the bar too: the banner is cropped under it. */
+.rootLow.rootLowTight {
   --page-shift: 573px;
 }
 
@@ -33,25 +38,4 @@
   top: var(--page-shift);
   width: 2160px;
   height: calc(3840px - var(--page-shift));
-}
-
-.banner {
-  position: absolute;
-  left: 0;
-  top: 3267px;
-  width: 2160px;
-  height: 573px;
-  overflow: hidden;
-}
-
-.rootLow .banner {
-  top: 145.759px;
-  height: calc(573px - 145.759px);
-}
-
-.banner img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }

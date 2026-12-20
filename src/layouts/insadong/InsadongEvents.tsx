@@ -12,6 +12,7 @@ import {
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongEvents.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** Result slots the modal draws (Figma 7525:77364 has exactly two columns). */
 const RESULT_SLOTS = 2;
@@ -85,14 +86,7 @@ export function InsadongEvents({ controller }: { controller: KioskController }):
     ),
     rail: (onHome, onBack) => <InsadongLeftNav onHome={onHome} onBack={onBack} />,
     promo: banner && (
-      <button
-        type="button"
-        className={styles.banner}
-        onClick={() => controller.startPhoto()}
-        aria-label="가상 한복 체험"
-      >
-        <img src={banner} alt="" draggable={false} />
-      </button>
+      <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
     ),
     arrow: iconUrl('scroll-arrow'),
     // The 상세 keeps the list's description.

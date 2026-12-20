@@ -57,7 +57,7 @@ export function OsanWebScreen({ title, url, controller, bodyHeight }: OsanWebScr
 
       <OsanLeftNav onHome={goHome} />
 
-      <OsanBanner onClick={() => controller.startPhoto()} top={low ? 146 : undefined} />
+      <OsanBanner onClick={() => controller.startPhoto()} />
     </>
   );
 }

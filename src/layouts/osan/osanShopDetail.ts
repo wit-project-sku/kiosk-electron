@@ -8,11 +8,10 @@ export const osanShopDetail = (...args: Parameters<typeof shopDetailItem>): Deta
   route: null,
 });
 
-/** 7812:105263's values for SpotDetailCard. OsanKiosk moves the page in ♿; the promo stays. */
+/** 7812:105263's values for SpotDetailCard. */
 export const OSAN_DETAIL_VARS = {
   '--detail-font': "'Pretendard', var(--kiosk-font, sans-serif)",
   '--detail-ratings': 'center',
-  '--insa-banner-reserve': 'calc(573px + var(--osan-mode-push, 0px))',
 } as CSSProperties;
 
 /** 7838:116041: from a list the card starts at y977, not 700. */

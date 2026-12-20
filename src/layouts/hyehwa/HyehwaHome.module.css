@@ -422,23 +422,6 @@ button.navItem {
 
 /* ── ♿ 배너 — the server's 혜화 banners, under the mode bar ── */
 
-.banner {
-  position: absolute;
-  left: 0;
-  top: 145.759px;
-  width: 2160px;
-  height: 573px;
-  background: var(--kiosk-secondary);
-  overflow: hidden;
-}
-
-.bannerImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 /* ── ♿ — 오색시장's low-reach home (OsanHome .homeLow): search at 1952 without the 홈 button,
    the cards at 2208, the tiles 6 × 2 from 2598, the bottom row at 3466 ── */
 

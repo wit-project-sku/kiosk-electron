@@ -9,7 +9,7 @@ import { barrierFreeTitle } from '@layouts/components/barrierFree';
 const SKIP = new Set(['home', 'language', 'search', 'detail', 'photo', 'exchange']);
 
 /** Promo moves flush under the bar, the way Jeju's lowReachBarBanner pages do. */
-const BANNER = new Set(['events', 'market']);
+const BANNER = new Set(['events', 'market', 'ai_detail']);
 
 /**
  * Coral "지금은 베리어프리 모드입니다." bar plus the header/content drop.

@@ -48,6 +48,7 @@ import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/component
 import { HomeCard } from '@layouts/components/HomeCard';
 
 import type { Copy } from './lotteHomeCopy';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 const SEARCH_PLACEHOLDER: Copy = {
   ko: '롯데에 대해 검색해보세요!',
@@ -271,9 +272,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         <ModeBar title={barrierFreeTitle(lang as Lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={2} />
       )}
       {lowReach && promo && (
-        <div className={styles.hero}>
-          <img src={promo} alt="" className={styles.heroImg} draggable={false} />
-        </div>
+        <BannerSlot src={promo} />
       )}
 
       <div className={low(styles.topBar, styles.topBarLow)}>

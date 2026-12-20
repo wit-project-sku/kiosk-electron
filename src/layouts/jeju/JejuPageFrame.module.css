@@ -45,6 +45,11 @@
  * derivable rule beats carrying a 9px per-page exception.
  */
 .rootLowReach {
+  --jeju-shift: calc(var(--jeju-mode-bar) + 573px);
+  --jeju-body-shift: calc(var(--jeju-mode-bar) + 573px);
+}
+
+.rootLowReach.rootLowReachTight {
   --jeju-shift: 573px;
   --jeju-body-shift: 573px;
 }
@@ -161,6 +166,11 @@
   pointer-events: none;
 }
 
+/* Ends at the artboard's foot, so a sheet centred in the body (FillMe's PolicySheet) stays on it. */
+.rootLowReach .body {
+  height: calc(3840px - var(--jeju-body-shift));
+}
+
 .body > * {
   pointer-events: auto;
 }
@@ -261,34 +271,4 @@
 
 .lowReachSideControls .voiceToggle {
   top: 2523px;
-}
-
-/* ── Banner: bottom normally, top in the low-reach variant ── */
-.banner {
-  position: absolute;
-  left: 0;
-  top: 3267px;
-  width: 2160px;
-  height: 573px;
-  overflow: hidden;
-}
-
-.rootLowReach .banner {
-  top: 0;
-}
-
-/* Mode-bar shape with the banner kept (lowReachBarBanner): the 573 promo sits
-   flush under the bar, and the header lands under the banner at bar + 573 —
-   `belowModeBar(LOW_REACH_BANNER_HEIGHT)` on the page side, which is where the
-   frames' 686 (and the 검색 상세 frame's one-px-rounder 687) came from. */
-.bannerBelowBar {
-  top: var(--jeju-mode-bar);
-}
-
-.bannerImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  pointer-events: none;
 }

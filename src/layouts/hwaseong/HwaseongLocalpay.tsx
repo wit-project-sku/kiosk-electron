@@ -34,10 +34,12 @@ import hopeCard from '@renderer/assets/photos/hwaseong/localpay/hope-card.png';
 import androidQr from '@renderer/assets/photos/hwaseong/localpay/app-android.png';
 import iosQr from '@renderer/assets/photos/hwaseong/localpay/app-ios.png';
 import { LOCALPAY_CONTENT } from '../osan/OsanLocalpay';
+import { useBannerDrop } from '@layouts/components/bannerDrop';
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
 import styles from './HwaseongLocalpay.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 type Text = Partial<Record<Lang, string>>;
 /** Korean from the frame, English authored, the other six written here — the
@@ -155,6 +157,7 @@ interface Props {
 
 export function HwaseongLocalpay({ controller }: Props): JSX.Element {
   const lang = useLang();
+  const bannerDrop = useBannerDrop();
   const T = (text: Text): string => pick(text, lang);
   /** Localization_Hwaseong's cell for this language, else the authored copy. */
   const S = (key: string, text: Text): string => cleanCell(sheetText(key, lang, text));
@@ -213,6 +216,7 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
 
   return (
     <div className={styles.root}>
+      <div style={bannerDrop}>
       <HwaseongPageBg />
 
       <HwaseongHeader
@@ -359,16 +363,12 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
       <HwaseongLeftNav onHome={goHome} />
 
       {/* The 상점 검색 promo (orange strip) — opens 검색. */}
-      {banner && (
-        <button
-          type="button"
-          className={styles.banner}
-          onClick={() => controller.navigate('search', '검색')}
-          aria-label={ui('searchShops', lang)}
-        >
-          <img src={banner} alt="" draggable={false} />
-        </button>
-      )}
+      <BannerSlot
+        src={banner}
+        onClick={() => controller.navigate('search', '검색')}
+        label={ui('searchShops', lang)}
+      />
+      </div>
     </div>
   );
 }

@@ -54,6 +54,7 @@ import { langCode } from '@layouts/components/langCode';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { HomeCard } from '@layouts/components/HomeCard';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 const VOICE_WEATHER = ['jeju.weather'] as const;
 
@@ -920,9 +921,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
         <ModeBar title={homeText('BarrierFree_Title', lang)} layer="auto" />
       )}
       {lowReach && jejuIconUrl('banner-page') && (
-        <div className={styles.hero}>
-          <img src={jejuIconUrl('banner-page')} alt="" className={styles.heroImg} draggable={false} />
-        </div>
+        <BannerSlot src={jejuIconUrl('banner-page')} />
       )}
 
       {/* ── Top bar ── */}

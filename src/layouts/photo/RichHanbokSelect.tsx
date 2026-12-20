@@ -151,6 +151,7 @@ import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface Props {
   /** Third argument: the step ② 배경 테마 plate, or null when none was tapped. */
@@ -800,12 +801,11 @@ export function RichHanbokSelect({
       .flatMap((name) => byCategory[name] ?? [])
       .filter((o) => Boolean(o.url) && !brokenCodes.has(o.code));
     return (
-      <div className={`${styles.root} ${lowReach ? styles.rootLowReach : ''} ${isLotte ? styles.rootLotte : ''}`} style={modeBarVars}>
+      <div className={`${styles.root} ${lowReach ? styles.rootLowInfo : ''} ${isLotte ? styles.rootLotte : ''}`} style={modeBarVars}>
         {pageBg && <img src={pageBg} alt="" className={styles.bg} draggable={false} />}
       {icon('bg-page') && !isLotte && <JejuBgMotion />}
-        {/* This page has no low-reach frame of its own — so ♿ gives it the mode
-            bar and pushes both blocks past the bar's height (the `.rootLowReach`
-            calcs on `.infoOutfits` / `.infoCard`, off --jeju-mode-bar). */}
+        {/* No low-reach frame of its own: ♿ stacks it as every page with a banner — the bar, the
+            banner, then the header and both blocks (.rootLowInfo). */}
         {lowReach && <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={3} />}
         <Header
           title={t('MainButton_Hanbok', lang)}
@@ -867,11 +867,7 @@ export function RichHanbokSelect({
             ))}
           </div>
         </div>
-        {banner && (
-          <div className={styles.banner}>
-            <img src={banner} alt="" draggable={false} />
-          </div>
-        )}
+        <BannerSlot src={banner} />
 
         <div className={styles.leftNav}>
           {icon('nav-left') && (
@@ -1203,9 +1199,7 @@ export function RichHanbokSelect({
           carries one, and the band it would sit in (y3267) now holds the
           capture buttons on the 제주 tab. */}
       {banner && !isThemeTab && !lowReach && (
-        <div className={styles.banner}>
-          <img src={banner} alt="" draggable={false} />
-        </div>
+        <BannerSlot src={banner} atFoot />
       )}
 
       <div className={styles.leftNav}>

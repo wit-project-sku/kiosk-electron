@@ -416,29 +416,6 @@
   word-break: keep-all;
 }
 
-/* ── 상점 검색 promo — the "WITH 키오스크로!" art with its orange strip ── */
-.banner {
-  position: absolute;
-  left: 0;
-  top: 3267px;
-  width: 2160px;
-  height: 573px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  overflow: hidden;
-  transform: translateY(calc(-1 * var(--hwaseong-mode-push, 0px)));
-}
-
-.banner img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-
 /* ── ♿ barrier-free (안녕 '휴' 7956:73907) ───────────────────────────────────
  * Inside HwaseongKiosk's shift, so each frame y is written as
  * `y − --hwaseong-mode-push`. The 취미생활 / 건강습관 marks follow 오산's ♿

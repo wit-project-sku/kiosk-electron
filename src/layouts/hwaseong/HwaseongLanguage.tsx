@@ -52,7 +52,7 @@ export function HwaseongLanguage({ controller }: Props): JSX.Element {
 
       <HwaseongLeftNav onHome={goHome} />
 
-      <HwaseongBanner onClick={() => controller.startPhoto()} top={low ? 146 : undefined} />
+      <HwaseongBanner onClick={() => controller.startPhoto()} />
     </div>
   );
 }

@@ -23,6 +23,7 @@ import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
 import { FloorLegend, FloorMap } from './HwaseongFloorMap';
 import styles from './HwaseongRestStop.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 type Text = Partial<Record<Lang, string>>;
 /** Korean from the frame; English and the other six authored here. */
@@ -217,20 +218,17 @@ export function HwaseongRestStop({ controller }: Props): JSX.Element {
       </div>
       </div>
 
-      {low && <HwaseongBanner onClick={() => controller.startPhoto()} top={146} />}
+      {low && <HwaseongBanner onClick={() => controller.startPhoto()} />}
 
       <HwaseongLeftNav onHome={() => goHome('홈')} onBack={() => goHome('뒤로')} />
 
       {/* The 상점 검색 promo (orange strip) — opens 검색. */}
-      {banner && !low && (
-        <button
-          type="button"
-          className={styles.banner}
+      {!low && (
+        <BannerSlot
+          src={banner}
           onClick={() => controller.navigate('search', '검색')}
-          aria-label={ui('searchShops', lang)}
-        >
-          <img src={banner} alt="" draggable={false} />
-        </button>
+          label={ui('searchShops', lang)}
+        />
       )}
     </div>
   );

@@ -24,6 +24,7 @@ import styles from './InsadongHomeRenewal.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /**
  * 인사동 리뉴얼 홈 — Figma page `인사동 리뉴얼`:
@@ -510,11 +511,7 @@ const stripParenthetical = (label: string): string =>
           </div>
         </div>
 
-        {banner && (
-          <button type="button" className={styles.banner} onClick={startPhoto} aria-label="가상 한복 체험">
-            <img src={banner} className={styles.bannerImg} alt="" draggable={false} />
-          </button>
-        )}
+        <BannerSlot src={banner} onClick={startPhoto} label="가상 한복 체험" />
       </div>
 
       <InsadongLeftNav

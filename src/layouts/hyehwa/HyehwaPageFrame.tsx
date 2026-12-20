@@ -10,6 +10,7 @@ import { FixedHeader } from '@layouts/components/FixedHeader';
 import styles from './HyehwaPageFrame.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 const HOME_ICON = hyehwaIconUrl('home-btn');
 const BACK_ICON = hyehwaIconUrl('back-arrow');
@@ -27,8 +28,8 @@ const NO_BUNDLED_BANNER: readonly string[] = [];
 /**
  * Chrome of a 혜화 sub-page: header, side rail and bottom banner, on the same coordinates as
  * 제주 and 롯데's page frames (header 700 tall, banner at y3267), so a body drawn for those fits.
- * ♿ moves the banner to the top and everything else down by its 573; a page without the banner
- * drops by the mode bar alone.
+ * ♿ puts the banner under the mode bar and drops everything else by both; a page without the
+ * banner drops by the bar alone.
  */
 export function HyehwaPageFrame({
   controller,
@@ -37,6 +38,7 @@ export function HyehwaPageFrame({
   strongSubtitle = false,
   onBack,
   showBanner = true,
+  lowReachTight = false,
   navDisabled = false,
   children,
 }: HyehwaPageFrameProps): JSX.Element {
@@ -48,7 +50,7 @@ export function HyehwaPageFrame({
 
   return (
     <div
-      className={`${styles.root} ${lowReach ? (showBanner ? styles.rootLow : styles.rootLowBar) : ''}`}
+      className={`${styles.root} ${lowReach ? (showBanner ? styles.rootLow : styles.rootLowBar) : ''} ${lowReach && lowReachTight ? styles.rootLowTight : ''}`}
     >
       <img className={styles.bgImage} src={hyehwaIconUrl('bg')} alt="" draggable={false} />
       {lowReach && <ModeBar title={barrierFreeTitle(lang)} layer={3} />}
@@ -71,10 +73,8 @@ export function HyehwaPageFrame({
 
       <SideRail icons={RAIL_ICONS} onHome={goHome} onBack={goBack} navDisabled={navDisabled} />
 
-      {showBanner && banner && (
-        <div className={styles.banner}>
-          <img src={banner} alt="" draggable={false} />
-        </div>
+      {showBanner && (
+        <BannerSlot src={banner} cropped={lowReachTight} />
       )}
     </div>
   );

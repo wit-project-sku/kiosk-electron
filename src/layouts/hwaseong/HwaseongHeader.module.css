@@ -3,7 +3,8 @@
    화성휴게소 sub-page so position/size/gap/padding/fonts/icons are identical. */
 .header {
   position: absolute;
-  top: 0;
+  /* ♿ on a page whose banner sits under the mode bar; 0 elsewhere. */
+  top: var(--page-header-shift, 0px);
   left: 0;
   width: 2160px;
   height: 700px;

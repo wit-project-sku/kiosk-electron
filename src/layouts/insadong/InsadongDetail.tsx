@@ -14,6 +14,7 @@ import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongDetail.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface InsadongDetailProps {
   controller: KioskController;
@@ -65,11 +66,7 @@ export function InsadongDetail({ controller }: InsadongDetailProps): JSX.Element
 
       <InsadongLeftNav onHome={goHome} onBack={goBack} />
 
-      {banner && (
-        <button type="button" className={styles.banner} onClick={() => controller.startPhoto()} aria-label="가상 한복 체험">
-          <img src={banner} alt="" draggable={false} />
-        </button>
-      )}
+      <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
     </div>
   );
 }

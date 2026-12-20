@@ -16,6 +16,7 @@
 import type { ReactNode } from 'react';
 import { usePhotoChrome } from '../../../photo/photoChrome';
 import styles from './GameShell.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface Props {
   /** Centre pill of the header. */
@@ -88,11 +89,7 @@ export function GameShell({
 
       {children && <div className={styles.field}>{children}</div>}
 
-      {banner && (
-        <div className={styles.banner}>
-          <img src={banner} alt="" draggable={false} />
-        </div>
-      )}
+      <BannerSlot src={banner} atFoot={!lowOsan} />
 
       {overlay}
     </div>

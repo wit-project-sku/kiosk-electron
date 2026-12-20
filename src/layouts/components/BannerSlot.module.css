@@ -1,0 +1,28 @@
+/* Every page's banner: 2160×573, at --banner-top on the artboard (see BannerSlot). 오색시장 and 화성
+   move a page down under ♿; the slot takes that back. */
+.slot {
+  position: absolute;
+  left: 0;
+  top: calc(var(--banner-top) - var(--osan-mode-push, var(--hwaseong-mode-push, 0px)));
+  width: 2160px;
+  padding: 0;
+  border: none;
+  background: none;
+  overflow: hidden;
+}
+
+button.slot {
+  cursor: pointer;
+}
+
+div.slot {
+  pointer-events: none;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}

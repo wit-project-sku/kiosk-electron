@@ -14,6 +14,7 @@ import { InsadongHeader } from './InsadongHeader';
 import headerStyles from './InsadongHeader.module.css';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongTaxfree.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface InsadongTaxfreeProps {
   controller: KioskController;
@@ -61,15 +62,13 @@ export function InsadongTaxfree({ controller }: InsadongTaxfreeProps): JSX.Eleme
 
       <InsadongLeftNav onHome={goHome} />
 
-      {banner && !lowReach && (
-        <button
-          type="button"
-          className={styles.banner}
+      {!lowReach && (
+        <BannerSlot
+          src={banner}
           onClick={() => controller.startPhoto()}
-          aria-label="가상 한복 체험"
-        >
-          <img src={banner} alt="" className={styles.bannerImg} draggable={false} />
-        </button>
+          label="가상 한복 체험"
+          layer={5}
+        />
       )}
     </div>
   );

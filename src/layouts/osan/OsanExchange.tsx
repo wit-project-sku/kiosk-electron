@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import bannerImg from '@renderer/assets/photos/osan/exchange/exchange-banner.png';
 import swapIcon from '@renderer/assets/photos/osan/exchange/exchange-swap.svg';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 import { ExchangePage } from '@layouts/components/exchange/ExchangePage';
 import { OsanHeader } from './OsanHeader';
 import { OsanLeftNav } from './OsanLeftNav';
@@ -20,11 +21,10 @@ export function OsanExchange({ controller }: { controller: KioskController }): J
       header={<OsanHeader title="환율" onHome={goHome} />}
       rail={<OsanLeftNav onHome={goHome} />}
       banner={
-        <>
-          <img className={styles.banner} src={bannerImg} alt="" draggable={false} />
+        <BannerSlot src={bannerImg}>
           <div className={styles.bannerBar} />
           <div className={styles.bannerCream} />
-        </>
+        </BannerSlot>
       }
       swapIcon={swapIcon}
       sheetFieldLabels
