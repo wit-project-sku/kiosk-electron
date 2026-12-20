@@ -481,7 +481,7 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
       />
 
       {/* ♿ the promo moves up under the mode bar (Figma 7894:57182). */}
-      {low && <OsanBanner onClick={startPhoto} top={146} />}
+      {low && <OsanBanner onClick={startPhoto} />}
     </div>
   );
 }

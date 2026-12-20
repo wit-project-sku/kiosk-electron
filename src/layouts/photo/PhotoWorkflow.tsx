@@ -23,6 +23,10 @@ import { MARKET_SUBTITLE, RESULT_KADA, resultFromSheet } from './photoTexts';
 import styles from './PhotoWorkflow.module.css';
 import { VoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
+import { BannerSlot } from '@layouts/components/BannerSlot';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { modeBarVars } from '@layouts/jeju/lowReach';
 
 /** 제주 voice guidance on the result page (the sheet's W008 row differs — no WIT Store). */
 const VOICE_RESULT = ['hanbok.result'] as const;
@@ -295,13 +299,23 @@ export function PhotoWorkflow(): JSX.Element {
     return <HanbokSelect onHome={handleReset} onCapture={handleCapture} countdownActive={capturing} />;
   }
 
+  /* ♿ on the result: the bar, the banner, then the page (.resultLow). 오산's frame (7894:56717) keeps
+     the promo at the foot and its Kiosk draws the bar; 화성 follows it. */
+  const lowResult = lowReach && (isJeju || isLotte || chrome.isInsadong);
+  const resultBar = lowResult && (
+    <ModeBar
+      title={barrierFreeTitle(lang, chrome.isInsadong ? undefined : BARRIER_FREE_KO_JEJU_LOTTE)}
+    />
+  );
+
   // ── Result (MARKET kiosks W003/W004, and 제주 except 제주공항 / 여객터미널): WIT Store on Monitor 1; result image big on Monitor 2 ──
   if (phase === 'result' && showsMarketResult) {
     const imageUrl = resultUrl ?? (resultFileName ? generatedUrl(resultFileName) : '');
     const saveUrl = saveQrUrl(resultShareUrl, imageUrl, lang);
     return (
-      <>
+      <div className={lowResult ? styles.resultLow : styles.resultPage} style={modeBarVars}>
         <VoiceIntro keys={VOICE_RESULT} />
+        {resultBar}
         {isHwaseong ? (
           <>
             <div className={styles.bgBase} />
@@ -369,14 +383,7 @@ export function PhotoWorkflow(): JSX.Element {
           <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="뒤로">
             {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
           </button>
-          {/* The rail's third control, which 6980:17803 draws and this screen
-              did not have. 제주 and 롯데 — W003/W004 have no ♿ mode at all.
-
-              NOTE it changes nothing on THIS page: the market result has no
-              low-reach layout of its own. It is still worth drawing, because
-              the flag is global and 다시찍기 goes back to the picker, which does
-              have one — and the icon swaps to its active art either way, so the
-              press is acknowledged. */}
+          {/* The rail's third control (6980:17803). 제주 and 롯데 only. */}
           {(isJeju || isLotte) && accessibilityIcon && (
             <button
               type="button"
@@ -392,11 +399,7 @@ export function PhotoWorkflow(): JSX.Element {
         </div>
         )}
 
-        {banner && (
-          <button type="button" className={styles.banner} onClick={handleReset} aria-label="가상 한복 체험">
-            <img src={banner} alt="" draggable={false} />
-          </button>
-        )}
+        <BannerSlot src={banner} onClick={handleReset} label="가상 한복 체험" atFoot={!lowResult} />
 
         {/* 저장하기 → bigger QR popup so the user can scan it comfortably. */}
         {saveQrOpen && (
@@ -411,7 +414,7 @@ export function PhotoWorkflow(): JSX.Element {
         )}
 
         {errorMessage && <p className={styles.error}>{errorMessage}</p>}
-      </>
+      </div>
     );
   }
 
@@ -425,8 +428,9 @@ export function PhotoWorkflow(): JSX.Element {
     const saveUrl = saveQrUrl(resultShareUrl, imageUrl, lang);
 
     return (
-      <>
+      <div className={lowResult ? styles.resultLow : styles.resultPage} style={modeBarVars}>
         <VoiceIntro keys={VOICE_RESULT_PLAIN} />
+        {resultBar}
         {isHwaseong ? (
           <>
             <div className={styles.bgBase} />
@@ -538,11 +542,7 @@ export function PhotoWorkflow(): JSX.Element {
           </div>
         )}
 
-        {banner && (
-          <button type="button" className={styles.banner} onClick={handleReset} aria-label="가상 한복 체험">
-            <img src={banner} alt="" draggable={false} />
-          </button>
-        )}
+        <BannerSlot src={banner} onClick={handleReset} label="가상 한복 체험" atFoot={!lowResult} />
 
         {/* 저장하기 → bigger QR popup (save to phone) so the user can scan it comfortably. */}
         {saveQrOpen && (
@@ -570,7 +570,7 @@ export function PhotoWorkflow(): JSX.Element {
         )}
 
         {errorMessage && <p className={styles.error}>{errorMessage}</p>}
-      </>
+      </div>
     );
   }
 

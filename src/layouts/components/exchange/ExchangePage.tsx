@@ -46,7 +46,7 @@ export function ExchangePage({
           sheetFieldLabels={sheetFieldLabels}
         />
       </div>
-      {(!low || calcLow) && <div className={calcLow ? styles.bannerLow : undefined}>{banner}</div>}
+      {(!low || calcLow) && banner}
       {rail}
     </div>
   );

@@ -161,7 +161,7 @@ for (const site of ['W004', 'W005'] as const) {
     const { button, openEvents } = parts(kiosk);
     try {
       await openEvents();
-      await main.locator('[class*="searchBanner"]').first().click();
+      await main.locator('button[data-banner]').first().click();
       await expect(main.getByText('검색', { exact: true }).first()).toBeVisible();
       await expect(button('MBTI')).toHaveCount(0);
     } finally {

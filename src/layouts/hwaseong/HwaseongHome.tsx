@@ -522,7 +522,7 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
       />
 
       {/* ♿ the 가상 한복 promo moves up under the mode bar (Figma 7904:105362). */}
-      {low && <HwaseongBanner onClick={startPhoto} top={146} />}
+      {low && <HwaseongBanner onClick={startPhoto} />}
     </div>
   );
 }

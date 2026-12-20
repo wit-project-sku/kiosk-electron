@@ -12,6 +12,7 @@ import styles from './InsadongLanguage.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
 import { LanguagePicker } from '@layouts/components/language/LanguagePicker';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** Bar 145.759 + the 573 promo = the header's new top (frame y719). */
 const LOW_REACH_STYLE = {
@@ -85,16 +86,7 @@ export function InsadongLanguage({ controller }: InsadongLanguageProps): JSX.Ele
 
       <InsadongLeftNav onHome={goHome} />
 
-      {banner && (
-        <button
-          type="button"
-          className={`${styles.banner} ${lowReach ? styles.bannerLow : ''}`}
-          onClick={() => controller.startPhoto()}
-          aria-label="가상 한복 체험"
-        >
-          <img src={banner} alt="" draggable={false} />
-        </button>
-      )}
+      <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
     </div>
   );
 }

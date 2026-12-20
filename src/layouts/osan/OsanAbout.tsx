@@ -47,6 +47,7 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import styles from './OsanAbout.module.css';
 import { leadingChosung } from '@renderer/lib/chosung';
 import { spotCoords } from '@layouts/components/spotCoords';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface OsanAboutProps {
   controller: KioskController;
@@ -775,15 +776,12 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
       <OsanLeftNav onHome={goHome} onBack={goBack} />
 
       {/* 역사 / 문화 / 상세 carry the 상점 검색 promo (orange strip); 관광명소's list runs to the foot. */}
-      {(low ? lowStory : detail || tab !== 'attraction') && banner && (
-        <button
-          type="button"
-          className={styles.banner}
+      {(low ? lowStory : detail || tab !== 'attraction') && (
+        <BannerSlot
+          src={banner}
           onClick={() => controller.navigate('search', '검색')}
-          aria-label={ui('searchShops', lang)}
-        >
-          <img src={banner} alt="" draggable={false} />
-        </button>
+          label={ui('searchShops', lang)}
+        />
       )}
     </div>
   );

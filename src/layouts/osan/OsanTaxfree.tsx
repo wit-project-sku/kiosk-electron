@@ -14,6 +14,7 @@ import { OsanHeader } from './OsanHeader';
 import headerStyles from './OsanHeader.module.css';
 import { OsanLeftNav } from './OsanLeftNav';
 import styles from './OsanTaxfree.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** The card: 1820×2290 from y664, the size the tab artwork is drawn at (7838:124719). */
 const CARD_HEIGHT = 2290;
@@ -59,15 +60,12 @@ export function OsanTaxfree({ controller }: { controller: KioskController }): JS
       <OsanLeftNav onHome={goHome} />
 
       {/* 7838:124823 — the 상점 검색 promo, which opens 검색. */}
-      {banner && !low && (
-        <button
-          type="button"
-          className={styles.banner}
+      {!low && (
+        <BannerSlot
+          src={banner}
           onClick={() => controller.navigate('search', '검색')}
-          aria-label={ui('searchShops', lang)}
-        >
-          <img src={banner} alt="" draggable={false} />
-        </button>
+          label={ui('searchShops', lang)}
+        />
       )}
     </div>
   );

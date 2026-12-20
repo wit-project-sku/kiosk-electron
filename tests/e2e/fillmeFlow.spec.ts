@@ -107,12 +107,33 @@ for (const { site, name: venueName } of VENUES)
       await main.getByText('정보 수집을 동의합니다', { exact: false }).click();
       await expect(main.getByText(/Fillme_/)).toHaveCount(0);
       await shot('info');
+
+      // ♿ drops the page under the banner; the policy sheet still ends on the screen.
+      await lowReach.click();
+      await shot('info-low');
+      await main.getByRole('link').click();
+      const sheet = await main.getByRole('dialog').boundingBox();
+      const screen = await main.locator('#root').boundingBox();
+      await shot('policy-low');
+      expect(sheet!.y + sheet!.height).toBeLessThanOrEqual(screen!.y + screen!.height + 1);
+      await main.getByRole('dialog').getByRole('button').last().click();
+      await lowReach.click();
       await main.getByRole('button', { name: '다음으로' }).click();
 
       await expect(main.getByText('피로감').first()).toBeVisible({ timeout: 20_000 });
       await expect(main.getByText(/Fillme_/)).toHaveCount(0);
       await main.waitForTimeout(1_500);
       await shot('result');
+      // ♿: the 저장하기 · 처음으로 row under the result stays on the screen.
+      await lowReach.click();
+      await shot('result-low');
+      const bottoms = await main
+        .locator('[data-lang] button')
+        .locator('visible=true')
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().bottom));
+      const foot = await main.locator('#root').boundingBox();
+      expect(Math.max(...bottoms)).toBeLessThanOrEqual(foot!.y + foot!.height + 1);
+      await lowReach.click();
 
       await main.getByRole('button', { name: '홈', exact: true }).first().click();
       await expect(homeButton).toBeVisible();

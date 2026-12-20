@@ -19,6 +19,7 @@ import {
 import { QrZoom } from './QrZoom';
 import { useEventsScreen } from './useEventsScreen';
 import { MBTI_GRID, MBTI_LABEL_KEYS, useMbtiPicker } from './useMbtiPicker';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 export interface MbtiResultsProps {
   results: readonly EventRecommendation[];
@@ -331,17 +332,13 @@ export function EventsPage({
       {site.promo}
 
       {/* 7918:121878 — the 상점 검색 promo under a main 1 strip: it opens 검색. */}
-      {site.banner && (
-        <button
-          type="button"
-          className={styles.searchBanner}
-          onClick={() => controller.navigate('search', '검색')}
-          aria-label={ui('searchShops', lang)}
-        >
-          <img src={site.banner} alt="" draggable={false} />
-          <span className={styles.searchBannerStrip} />
-        </button>
-      )}
+      <BannerSlot
+        src={site.banner}
+        onClick={() => controller.navigate('search', '검색')}
+        label={ui('searchShops', lang)}
+      >
+        <span className={styles.searchBannerStrip} />
+      </BannerSlot>
 
       {qrZoomOpen && <QrZoom styles={styles} onClose={() => setQrZoomOpen(false)} />}
     </div>

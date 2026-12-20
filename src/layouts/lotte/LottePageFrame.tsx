@@ -16,6 +16,7 @@ import { modeBarVars } from './lowReach';
 import styles from './LottePageFrame.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** Resolved once: the bundled art never changes at runtime. */
 const pageBg = lotteIconUrl('bg-page');
@@ -88,6 +89,11 @@ interface Props {
    * leave this off.
    */
   lowReachBarBanner?: boolean;
+  /**
+   * ♿ for a page with the banner whose content runs past y3121 and does not scroll: it drops by 573
+   * alone, and the banner is cropped under the bar.
+   */
+  lowReachTight?: boolean;
   /** Subtitle colour override — see LotteHeader. */
   subtitleColor?: string;
   /** Draw the ★ before the subtitle (WIT Store omits it). */
@@ -124,6 +130,7 @@ export function LottePageFrame({
   lowReachShift = 0,
   lowReachBodyShift = 0,
   lowReachBarBanner = false,
+  lowReachTight = false,
   subtitleColor,
   subtitleStar,
   subtitleBold,
@@ -152,8 +159,8 @@ export function LottePageFrame({
   /*
    * Every other 롯데 page still gets the bar, so ♿ reads the same everywhere (제주 draws it on
    * every low-reach page). Two generic shapes until a page is laid out by hand:
-   *  - a page WITH the bottom banner keeps the 573 re-stack (header/body +573, content still
-   *    ends at y3840) and the top 573 becomes bar + the banner cropped under it;
+   *  - a page WITH the bottom banner drops header and body by the bar and the banner's 573, which
+   *    leaves the body 2421 under the header (content has to end by y3121 standing, or scroll);
    *  - a page without one moves header and body down by the bar alone (.rootLowReachBar).
    */
   const autoBar = lowReach && !lowReachModeBar;
@@ -173,6 +180,7 @@ export function LottePageFrame({
       className={[
         styles.root,
         shifted && !modeBar ? styles.rootLowReach : '',
+        shifted && lowReachTight ? styles.rootLowReachTight : '',
         autoBar && !shifted && !heroSrc ? styles.rootLowReachBar : '',
         heroSrc ? styles.rootLowReachHero : '',
         shifted && lowReachSelfLayout ? styles.rootBodyUnshifted : '',
@@ -228,11 +236,7 @@ export function LottePageFrame({
       <LotteSideRail controller={controller} onBack={onBack ?? goHome} disabled={navDisabled} />
 
       {drawBanner && (
-        <div
-          className={`${styles.banner} ${modeBar ? styles.bannerBelowBar : ''} ${autoBar && shifted ? styles.bannerUnderBar : ''}`}
-        >
-          {banner && <img src={banner} alt="" className={styles.bannerImg} draggable={false} />}
-        </div>
+        <BannerSlot src={banner} cropped={lowReachTight} />
       )}
     </div>
   );

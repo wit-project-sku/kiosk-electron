@@ -106,7 +106,7 @@ export function OsanLanguage({ controller }: OsanLanguageProps): JSX.Element {
 
       <OsanLeftNav onHome={goHome} />
 
-      <OsanBanner onClick={() => controller.startPhoto()} top={low ? 146 : undefined} />
+      <OsanBanner onClick={() => controller.startPhoto()} />
     </>
   );
 }

@@ -39,6 +39,7 @@ import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
 import styles from './HwaseongHello.module.css';
 import { hashPill } from '@layouts/components/hashPill';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 const INSTAGRAM_URL = 'https://www.instagram.com/hue_stargram?igsh=YjJqeXBtMTVwbzFr';
 
@@ -349,15 +350,12 @@ export function HwaseongHello({ controller }: Props): JSX.Element {
       <HwaseongLeftNav onHome={goHome} onBack={goHome} />
 
       {/* The 상점 검색 promo (orange strip) — opens 검색. */}
-      {banner && !low && (
-        <button
-          type="button"
-          className={styles.banner}
+      {!low && (
+        <BannerSlot
+          src={banner}
           onClick={() => controller.navigate('search', '검색')}
-          aria-label={ui('searchShops', lang)}
-        >
-          <img src={banner} alt="" draggable={false} />
-        </button>
+          label={ui('searchShops', lang)}
+        />
       )}
     </div>
   );

@@ -5,6 +5,7 @@ import { sheetText } from '@renderer/lib/loc';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { SpotDetailCard } from '@layouts/components/shops/SpotDetailCard';
 import { spotDetailData } from '@layouts/components/shops/spotDetail';
+import { useBannerDrop } from '@layouts/components/bannerDrop';
 import { OsanHeader } from './OsanHeader';
 import { OsanBanner } from './OsanBanner';
 import { OsanLeftNav } from './OsanLeftNav';
@@ -44,6 +45,7 @@ interface OsanAiDetailProps {
  * stop here (the store item is swapped; 뒤로 still returns to the course).
  */
 export function OsanAiDetail({ controller }: OsanAiDetailProps): JSX.Element {
+  const bannerDrop = useBannerDrop();
   const goHome = (): void => controller.navigate('home', 'Back');
   const goBack = (): void => controller.navigate('ai_result', 'Back');
   const lang = useLang();
@@ -71,7 +73,7 @@ export function OsanAiDetail({ controller }: OsanAiDetailProps): JSX.Element {
     ) : null;
 
   return (
-    <>
+    <div style={bannerDrop}>
       <OsanPageBg />
 
       <OsanHeader
@@ -121,6 +123,6 @@ export function OsanAiDetail({ controller }: OsanAiDetailProps): JSX.Element {
       <OsanLeftNav onHome={goHome} onBack={goBack} />
 
       <OsanBanner onClick={() => controller.startPhoto()} />
-    </>
+    </div>
   );
 }

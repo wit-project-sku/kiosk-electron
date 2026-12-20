@@ -21,6 +21,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongHello.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 type Lang = SupportedLanguage;
 
@@ -275,10 +276,8 @@ export function InsadongHello({ controller }: InsadongHelloProps): JSX.Element {
 
       <InsadongLeftNav onHome={goHome} />
 
-      {banner && !lowReach && (
-        <button type="button" className={styles.banner} onClick={() => controller.startPhoto()} aria-label="가상 한복 체험">
-          <img src={banner} alt="" draggable={false} />
-        </button>
+      {!lowReach && (
+        <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
       )}
     </>
   );

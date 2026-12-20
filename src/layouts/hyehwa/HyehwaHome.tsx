@@ -33,6 +33,7 @@ import {
 import styles from './HyehwaHome.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** A button's two lines: sheet keys, and the Korean shown while the sheet has no such row. */
 interface HomeItem {
@@ -370,10 +371,8 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       <div className={`${styles.navLabel} ${styles.navLabelRestroom}`}>{restroomLabel}</div>
 
       {/* As on 오색시장, only ♿ has room for the banner: under the mode bar. */}
-      {lowReach && banner && (
-        <div className={styles.banner}>
-          <Art className={styles.bannerImg} src={banner} />
-        </div>
+      {lowReach && (
+        <BannerSlot src={banner} />
       )}
 
       <SideRail

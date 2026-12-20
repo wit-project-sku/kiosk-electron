@@ -490,23 +490,10 @@
   object-fit: contain;
 }
 
-/* Banner: 2160×573 at y3267, with the orange bar and cream box (Figma 7878:42813). */
-.banner {
-  position: absolute;
-  left: 0;
-  top: 3267px;
-  transform: translateY(calc(-1 * var(--osan-mode-push, 0px)));
-  width: 2160px;
-  height: 573px;
-  object-fit: cover;
-  pointer-events: none;
-}
-
 .bannerBar {
   position: absolute;
   left: 0;
-  top: 3267px;
-  transform: translateY(calc(-1 * var(--osan-mode-push, 0px)));
+  top: 0;
   width: 2160px;
   height: 15px;
   background: #f49c56;
@@ -515,7 +502,7 @@
 .bannerCream {
   position: absolute;
   left: 329px;
-  top: 3770px;
+  top: 503px;
   width: 810px;
   height: 70px;
   background: #fcf4eb;

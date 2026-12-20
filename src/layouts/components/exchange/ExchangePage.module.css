@@ -31,15 +31,3 @@
   width: 2160px;
   height: 700px;
 }
-
-/* 3267 → 146. */
-.bannerLow {
-  position: absolute;
-  inset: 0;
-  transform: translateY(-3121px);
-  pointer-events: none;
-}
-
-.bannerLow > * {
-  pointer-events: auto;
-}

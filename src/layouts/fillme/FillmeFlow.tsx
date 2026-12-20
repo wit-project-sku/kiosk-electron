@@ -560,6 +560,8 @@ export function FillmeFlow({ controller, venue }: Props): JSX.Element {
          · 결과(버튼 줄 …3037, 7334:83586) · 촬영(미리보기 …3135, 7334:84998)은
          2026-09-16 개편으로 배너가 들어왔다 — 이제 모든 화면에 들어간다. */
       showBanner
+      /* 결과의 버튼 줄은 y3121 을 넘는다 — ♿ 에서 719 만큼 내리면 화면 밖으로 잘린다. */
+      lowReachTight={screen === 'result'}
       /* 분석 중에는 떠날 수 없다: 홈 한 번에 이미 동의하고 보낸 사진 두 장이 버려진다. */
       navDisabled={screen === 'analyzing'}
     >

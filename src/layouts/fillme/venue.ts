@@ -10,6 +10,8 @@ export interface FillmeFrameProps {
   subtitle?: string;
   onBack?: () => void;
   showBanner?: boolean;
+  /** ♿: this screen has no room to drop by the mode bar too, so the banner is cropped under it. */
+  lowReachTight?: boolean;
   /** Grey out 홈/뒤로 and make them inert while the analysis is in flight. */
   navDisabled?: boolean;
   children?: ReactNode;

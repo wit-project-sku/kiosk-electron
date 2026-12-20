@@ -662,27 +662,6 @@
  * Side controls (shared with every 제주 low-reach page via PageFrame /
  * scrollUpLow): left rail y2163, ♿ y2403, right ▲▼ y2223 / y2428.
  * ──────────────────────────────────────────────────────────────────────────── */
-/* 한복 promo banner under the mode bar — same 2160×573 slot as PageFrame's
-   low-reach banner, not the older 853 AI hero with orange rules. */
-.hero {
-  position: absolute;
-  left: 0;
-  /* Flush under the bar — follows it rather than restating its height. */
-  top: var(--lotte-mode-bar);
-  width: 2160px;
-  height: 573px;
-  overflow: hidden;
-}
-
-.heroImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  display: block;
-  pointer-events: none;
-}
-
 /*
  * The upper block rides UP in the 2026-09-10 re-read: the bar came down from
  * 191 to 145.759 and the designer re-flowed everything between the hero and the

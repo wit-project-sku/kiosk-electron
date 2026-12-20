@@ -10,6 +10,7 @@ import { OsanPageBg } from './OsanPageBg';
 import { OSAN_LISTS } from './osanLists';
 import { osanShopDetail } from './osanShopDetail';
 import styles from './osanCourse.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 const SEARCH_LABEL = {
   ko: '상점 검색',
@@ -70,15 +71,12 @@ function OsanCourseFrame({
       {low ? <div className={styles.lowHeader}>{header}</div> : header}
       <div style={low ? VARS_LOW : VARS}>{children}</div>
       <OsanLeftNav onHome={goHome} onBack={onBack} />
-      {banner && showBanner && (
-        <button
-          type="button"
-          className={low ? `${styles.banner} ${styles.bannerLow}` : styles.banner}
+      {showBanner && (
+        <BannerSlot
+          src={banner}
           onClick={() => controller.navigate('search', '검색')}
-          aria-label={pick(SEARCH_LABEL, lang)}
-        >
-          <img src={banner} alt="" draggable={false} />
-        </button>
+          label={pick(SEARCH_LABEL, lang)}
+        />
       )}
     </>
   );

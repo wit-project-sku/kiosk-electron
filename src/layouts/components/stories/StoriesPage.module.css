@@ -7,7 +7,7 @@
   left: 170px;
   top: 700px;
   width: 1820px;
-  height: 2840px;
+  height: min(2840px, calc(100% - 700px)); /* ♿ drops the page, so its body is shorter */
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
