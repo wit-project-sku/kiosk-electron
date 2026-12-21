@@ -35,6 +35,10 @@ const log = createLogger('security');
  * install-directory folders on its own allowlist — see `appResourceProtocol.ts`
  * for why it is a separate scheme from `media:` rather than a reuse of it.
  *
+ * `media:` in connect-src is the customer display's clip warmer
+ * (`lib/clipWarmer.ts`), which fetch()es local clips to get them into the OS
+ * file cache. It reads only what <video> could already load from media://.
+ *
  * The two `https://` origins in `connect-src` are 제주's AI 손톱 건강분석
  * (`layouts/jeju/fillme`) — the ONE screen whose renderer talks to the network
  * directly instead of going through main over IPC:
@@ -70,7 +74,7 @@ const productionCsp = (): string =>
   "media-src 'self' https: media: blob:; " +
   "style-src 'self' 'unsafe-inline'; " +
   "script-src 'self' appres: 'wasm-unsafe-eval'; " +
-  `connect-src 'self' appres: ${FILLME_API_ORIGIN} ${witteriaApiOrigin()}`;
+  `connect-src 'self' appres: media: ${FILLME_API_ORIGIN} ${witteriaApiOrigin()}`;
 
 let cspApplied = false;
 function applyProductionCsp(contents: WebContents): void {
