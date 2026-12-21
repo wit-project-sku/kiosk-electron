@@ -128,71 +128,102 @@ button.thumb:active {
   margin-top: 34px;
 }
 
-/* 역사 흐름 — the #FBF8F3 box with six steps and the chevrons between them. */
+/*
+ * 걸어온 길 (10387:15182) — the #FBF8F3 box: one column per step (20px in from each side), the
+ * year at 60, a 92px round mark at 148 on a 4px line through the marks' centres (192), and what
+ * happened at 264. The last step — the newest — is drawn in the main red.
+ */
 .history {
+  --pad-x: 20px;
+  position: relative;
   margin: 31px 0 0 -1px;
   box-sizing: border-box;
   width: 1623px;
   min-height: 401px;
-  padding: 52px 40px 40px;
+  padding: 60px var(--pad-x) 40px;
   border-radius: 42.905px;
   background: #fbf8f3;
-  /* Columns are set inline (one per step, an auto one per chevron); rows: icon · title · line. */
   display: grid;
-  grid-template-rows: auto auto auto;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
   align-items: start;
 }
-/* The step box dissolves into the grid so its three lines share rows with the chevrons. */
-.step {
-  display: contents;
+/* From the first column's centre to the last's. */
+.historyLine {
+  position: absolute;
+  top: 192px;
+  left: calc(var(--pad-x) + (100% - 2 * var(--pad-x)) / (2 * var(--steps)));
+  right: calc(var(--pad-x) + (100% - 2 * var(--pad-x)) / (2 * var(--steps)));
+  height: 4px;
+  border-radius: 2px;
+  background: #d9cfc0;
 }
-.step > * {
-  grid-column: var(--col);
-  justify-self: center;
+.step {
+  position: relative;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 }
-.stepIcon {
-  grid-row: 1;
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.3;
-}
 .stepWhen {
-  grid-row: 2;
-  margin-top: 27px;
-  font-size: 40px;
+  font-size: 44px;
   font-weight: 700;
-  line-height: 52px;
+  line-height: 1.4;
   color: #1a1a1a;
   white-space: nowrap;
 }
-.stepWhat {
-  grid-row: 3;
-  margin-top: 56px;
-  font-size: 38px;
-  font-weight: 300;
-  line-height: 49.4px;
-  color: var(--글씨-main, #999);
-  word-break: keep-all;
-}
-/*
- * Chevron: in the title row (row 2), centred on the title line — .stepWhen's 27px top margin
- * plus half of (its 52px line − the chevron's 33px). Pinned to the top, not centred in the row,
- * because some fonts make the row a little taller than the line.
- */
-.chevron {
-  grid-row: 2;
-  align-self: start;
-  width: 17px;
-  height: 33px;
-  margin: 36.5px 6px 0;
+/* 92px white disc in a 3px #D9CFC0 ring, a 78px #F4EDE3 disc inside, the 50px picture on it. */
+.stepMark {
+  position: relative;
+  box-sizing: border-box;
+  width: 92px;
+  height: 92px;
+  margin-top: 26.4px; /* 148 − (60 + 44 × 1.4) */
+  border: 3px solid #d9cfc0;
+  border-radius: 50%;
+  background: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.chevron img {
-  transform: rotate(-90deg);
+.stepMark::before {
+  content: '';
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: #f4ede3;
+}
+.stepMark img {
+  position: relative;
+  display: block;
+}
+.stepWhat {
+  /* Figma's box is 252, but its lines break as if ~190: '롯데월드몰 개장' (176px here) stays on
+     one line while '스카이브릿지 투어' (201) and '수퍼플렉스 새 단장' (208) wrap. */
+  max-width: 190px;
+  margin-top: 24px; /* 264 − (148 + 92) */
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #5c5c5c;
+  word-break: keep-all;
+  /* Even lines, as the design breaks them: '수퍼플렉스 / 새 단장', not '수퍼플렉스 새 / 단장'. */
+  text-wrap: balance;
+}
+.stepNow .stepWhen {
+  color: #dc3124;
+}
+.stepNow .stepMark {
+  border-color: #dc3124;
+  background: #dc3124;
+}
+.stepNow .stepMark::before {
+  background: #c8281d;
+}
+/* The picture turns white on the red mark, whichever it is. */
+.stepNow .stepMark img {
+  filter: brightness(0) invert(1);
 }
 
 /* ── B-07 주변 명소 ──────────────────────────────────────────────────────── */
