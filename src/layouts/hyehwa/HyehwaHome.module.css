@@ -209,16 +209,18 @@ button.quickCard {
 
 .quickAi {
   composes: wide even from '../components/homeCardBase.module.css';
-  /* Its own (2026-12-18), not the shared beige: the robot's face is nearly that colour. */
+  /* 혜화's own mint (2026-12-21): #9DE3DA 20% · #B3F0E9 50% · #A9D9D3 60%, not the shared colours. */
   background: rgba(157, 227, 218, 0.2);
 }
 
 .quickMarket {
   composes: second narrow even from '../components/homeCardBase.module.css';
+  background: rgba(179, 240, 233, 0.5);
 }
 
 .quickEvents {
   composes: third narrow even from '../components/homeCardBase.module.css';
+  background: rgba(169, 217, 211, 0.6);
 }
 
 .quickArt {
