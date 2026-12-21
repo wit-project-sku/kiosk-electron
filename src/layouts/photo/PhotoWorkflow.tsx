@@ -23,6 +23,8 @@ import { MARKET_SUBTITLE, RESULT_KADA, resultFromSheet } from './photoTexts';
 import styles from './PhotoWorkflow.module.css';
 import { VoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
+import { NavMenuButton } from '@layouts/components/navMenu/NavMenu';
+import { LottePhotoMenu } from '@layouts/lotte/LottePhotoMenu';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
@@ -110,6 +112,8 @@ export function PhotoWorkflow(): JSX.Element {
   // Osan/Hwaseong have their own single promo banner; insadong rotates through several.
   const banner = chromeBanner ?? rotating;
   const [goodsQrOpen, setGoodsQrOpen] = useState(false);
+  /* 롯데's 네비게이션 메뉴, opened from the result rail's "Menu" (LottePhotoMenu). */
+  const [menuOpen, setMenuOpen] = useState(false);
   const [saveQrOpen, setSaveQrOpen] = useState(false);
 
   usePhotoWorkflow();
@@ -521,9 +525,14 @@ export function PhotoWorkflow(): JSX.Element {
           <OsanLeftNav onHome={handleReset} onBack={handleReset} />
         ) : (
           <div className={`${styles.leftNav} ${isJeju || isLotte ? styles.leftNavJeju : ''}`}>
-            <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="홈으로">
-              {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
-            </button>
+            {/* 롯데: "Menu" in 홈's place, as on every other 롯데 page (LotteSideRail). */}
+            {isLotte ? (
+              <NavMenuButton onClick={() => setMenuOpen(true)} />
+            ) : (
+              <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="홈으로">
+                {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
+              </button>
+            )}
             <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="뒤로">
               {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
             </button>
@@ -555,6 +564,8 @@ export function PhotoWorkflow(): JSX.Element {
             </div>
           </div>
         )}
+
+        {isLotte && <LottePhotoMenu open={menuOpen} onClose={() => setMenuOpen(false)} />}
 
         {/* 굿즈제작 QR popup → insarang.kr */}
         {goodsQrOpen && (

@@ -17,6 +17,7 @@ import { useJejuKeypad } from '@layouts/components/keypad/useJejuKeypad';
 import { useJejuVoice } from '@layouts/components/voice/useJejuVoice';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { LotteFillme } from './LotteFillme';
+import { LotteControllerContext } from './LottePhotoMenu';
 import { LotteAbout } from './LotteAbout';
 import { LotteBuildingScreen } from './LotteBuildingDetail';
 import { LotteCinema } from './LotteCinema';
@@ -71,7 +72,10 @@ export function LotteKiosk(): JSX.Element {
 
   const foreground = controller.photoActive ? (
     <div style={{ position: 'absolute', inset: 0, ...PHOTO_THEME }}>
-      <PhotoWorkflow />
+      {/* The rail's "Menu" there opens 롯데's 네비게이션 메뉴, which needs this controller. */}
+      <LotteControllerContext.Provider value={controller}>
+        <PhotoWorkflow />
+      </LotteControllerContext.Provider>
     </div>
   ) : cur === 'home' ? (
     <LotteHome controller={controller} />

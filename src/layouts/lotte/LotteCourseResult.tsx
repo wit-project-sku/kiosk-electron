@@ -149,7 +149,9 @@ export function LotteCourseResult({
             {i > 0 && <span className={s.rule} />}
             <div className={s.cell}>
               <span className={s.cellLabel}>{label}</span>
-              <span className={s.cellValue}>{value}</span>
+              {/* A long value ('Sekitar 5 jam 16 menit', 'Khoảng 5 giờ 31 phút') steps down a size rather
+                  than run past its quarter of the bar. */}
+              <span className={`${s.cellValue} ${(value?.length ?? 0) > 19 ? s.cellValueLong : ''}`}>{value}</span>
             </div>
           </div>
         ))}

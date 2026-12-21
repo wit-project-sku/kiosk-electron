@@ -36,6 +36,7 @@
 .cell { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
 .cellLabel { font-size: 25px; font-weight: 700; line-height: 32.5px; }
 .cellValue { font-size: 45px; font-weight: 600; line-height: 58.5px; white-space: nowrap; }
+.cellValueLong { font-size: 38px; }
 
 /* 고른 즐길 거리 — 268 × 120 white chips, gap 32. */
 .chips { position: absolute; left: 170px; top: 959px; display: flex; gap: 32px; }
