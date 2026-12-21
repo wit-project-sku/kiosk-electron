@@ -70,6 +70,42 @@
   font-weight: 700;
 }
 
+/* ── With a picture and a title (feature): the picture where the rule was, the title over the text.
+   The sizes are --notice-* too, for the site to set. ── */
+.featured .lead {
+  left: var(--notice-art-left, 45px);
+}
+
+.featured .row {
+  gap: var(--notice-art-gap, 40px);
+}
+
+.art {
+  flex: none;
+  width: var(--notice-art-size, 300px);
+  height: var(--notice-art-size, 300px);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--notice-title-gap, 22px);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--notice-title-size, 52px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #000;
+}
+
+.featured .text {
+  white-space: pre-line;
+}
+
 /* Other languages: the band the panel really has, 40 under its top to 60 above the board, with the
    rule following the copy's own height. Copy that still overflows scales by --fit; never clamped. */
 .leadWide {
@@ -87,10 +123,15 @@
 }
 
 .leadWide .text {
-  width: 1060px;
-  font-size: calc(60px * var(--fit, 1));
+  width: var(--notice-wide-text-width, 1060px);
+  font-size: calc(var(--notice-wide-font-size, 60px) * var(--fit, 1));
   line-height: calc(var(--notice-wide-line-height, 70px) * var(--fit, 1));
   word-break: normal;
+}
+
+/* Long languages scale the title with the text. */
+.leadWide .title {
+  font-size: calc(var(--notice-title-size, 52px) * var(--fit, 1));
 }
 
 .weather {

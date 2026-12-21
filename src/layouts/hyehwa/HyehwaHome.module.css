@@ -9,6 +9,22 @@
   color: var(--kiosk-text);
 }
 
+/* The 공지 with the mascot (NoticePanel feature), on the 시안's measures (2026-12-21): the picture
+   230 at 20, 34 to the text, which runs from 284 to 1184 — 76 short of the weather card. */
+.notice {
+  --notice-art-left: 20px;
+  --notice-art-size: 230px;
+  --notice-art-gap: 34px;
+  --notice-title-size: 52px;
+  --notice-title-gap: 22px;
+  --notice-font-size: 48px;
+  --notice-line-height: 68px;
+  --notice-text-width: 900px;
+  --notice-wide-font-size: 48px;
+  --notice-wide-text-width: 900px;
+  --notice-wide-line-height: 62px;
+}
+
 /* The 혜화 illustration, over the flat colour that shows until it has loaded. */
 .bgImage {
   position: absolute;

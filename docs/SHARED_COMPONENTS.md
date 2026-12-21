@@ -114,6 +114,8 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 시안이 다른 값은 지점 CSS에서 `--notice-*` · `--board-*` · `--more-*` 변수로만 바꾼다. `top`이나 `height`를 직접 덮어쓰면 스타일을 불러오는 순서에 따라 결과가 달라진다.
 - 인사동은 표가 없어 높이가 429다. 나머지 지점은 750이고 롯데월드몰만 787이다.
 - 공지의 `<b>` 처리는 `parseNotice`가 한다.
+- **그림과 제목이 있는 공지 (`feature`, 혜화 2026-12-21):** 세로 막대 자리에 그림을, 문구 위에 제목을 둔다. 이때 문구는 `<b>` 없이 그대로 쓰고 줄바꿈을 살린다. 크기는 `--notice-art-*` · `--notice-title-*`, 다른 언어의 글자 크기는 `--notice-wide-font-size`로 정한다.
+- 혜화 공지 문구의 시트 키는 `Notice_Mascot_Title` · `Notice_Mascot_Content`다. 행이 없으면 앱에 넣어 둔 8개 언어 문구가 나온다.
 
 ### `ShopList` · `AttractionGrid` · `SpotDetailCard` — 장소 목록과 상세 (`components/shops`)
 본문만 그린다. 배경 · 헤더 · 왼쪽 버튼은 지점 화면이 그린다. 색은 테마의 `--kiosk-primary`를 따른다.

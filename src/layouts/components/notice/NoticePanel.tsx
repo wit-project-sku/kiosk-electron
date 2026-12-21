@@ -17,6 +17,11 @@ interface NoticePanelProps {
   low?: boolean;
   /** A class that sets the `--notice-*` variables this site's frame draws differently. */
   className?: string;
+  /**
+   * A picture and a title in place of the rule (혜화, 2026-12-21). The text is then plain, and keeps
+   * its line breaks where it has them.
+   */
+  feature?: { art: string | undefined; title: string };
   weather: {
     label: string;
     /** Without it the card is drawn but inert. */
@@ -37,6 +42,7 @@ export function NoticePanel({
   wide = false,
   low = false,
   className = '',
+  feature,
   weather: card,
 }: NoticePanelProps): JSX.Element {
   const weather = useWeatherStore((s) => s.weather);
@@ -44,19 +50,44 @@ export function NoticePanel({
     ? weatherIconUrl(weatherIconName(weather.icon, weather.main))
     : card.fallbackIcon;
   const leadRef = useRef<HTMLDivElement>(null);
-  useFitText(leadRef, styles.lead, wide, MIN_FIT, `${low}|${text}`);
+  useFitText(leadRef, styles.lead, wide, MIN_FIT, `${low}|${text}|${feature?.title ?? ''}`);
 
+  const panelClass = [styles.panel, low ? styles.panelLow : '', feature ? styles.featured : '', className]
+    .filter(Boolean)
+    .join(' ');
   return (
-    <div className={`${styles.panel} ${low ? styles.panelLow : ''} ${className}`}>
+    <div className={panelClass}>
       <div className={`${styles.lead} ${wide ? styles.leadWide : ''}`} ref={leadRef}>
-        <div className={styles.row}>
-          <div className={styles.rule} />
-          <p className={styles.text} data-testid="home-notice">
-            {parseNotice(text).map((run, i) =>
-              run.bold ? <b key={i}>{run.text}</b> : <span key={i}>{run.text}</span>,
+        {feature ? (
+          <div className={styles.row}>
+            {feature.art && (
+              <img
+                className={styles.art}
+                src={feature.art}
+                alt=""
+                draggable={false}
+                data-testid="home-notice-art"
+              />
             )}
-          </p>
-        </div>
+            <div className={styles.copy}>
+              <p className={styles.title} data-testid="home-notice-title">
+                {feature.title}
+              </p>
+              <p className={styles.text} data-testid="home-notice">
+                {text}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className={styles.row}>
+            <div className={styles.rule} />
+            <p className={styles.text} data-testid="home-notice">
+              {parseNotice(text).map((run, i) =>
+                run.bold ? <b key={i}>{run.text}</b> : <span key={i}>{run.text}</span>,
+              )}
+            </p>
+          </div>
+        )}
       </div>
 
       <button

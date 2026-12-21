@@ -15,7 +15,12 @@ test('W015 home draws the 오색시장 arrangement with its own notice and tiles
     const { main } = kiosk;
     // .first(): TAX-FREE waits behind the home with the same brand and ♿ bar.
     await expect(main.getByText('HYEHWA', { exact: true }).first()).toBeVisible();
-    await expect(main.getByTestId('home-notice')).toContainText('혜화에 오신 것을 환영합니다!');
+    // The 공지 is the mascot's: its picture, the title, then two lines as the 시안 breaks them.
+    await expect(main.getByTestId('home-notice-title')).toHaveText('여기는 혜화');
+    await expect(main.getByTestId('home-notice')).toHaveText(
+      '혜화의 마스코트 ‘HYEHWA’와 함께\n연극 무대 의상을 입고 주인공이 되어요!',
+    );
+    await expect(main.getByTestId('home-notice-art')).toBeVisible();
 
     // 오색시장's 오늘의 상점 board, filled from the 혜화 catalogue.
     const board = main.getByTestId('notice-board');
