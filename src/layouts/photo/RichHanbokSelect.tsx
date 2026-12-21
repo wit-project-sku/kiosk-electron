@@ -151,6 +151,8 @@ import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { NavMenuButton } from '@layouts/components/navMenu/NavMenu';
+import { LottePhotoMenu } from '@layouts/lotte/LottePhotoMenu';
 
 interface Props {
   /** Third argument: the step ② 배경 테마 plate, or null when none was tapped. */
@@ -447,6 +449,40 @@ export function RichHanbokSelect({
   const isLotte = getKioskLocation(useKioskStore((s) => s.config.kioskId)).layout === 'LOTTE';
   const banner = chromeBanner ?? rotating;
   const camPopupSrc = icon('camera-popup') || cameraIconUrl('camera-popup');
+  /* 롯데: the rail's top button is "Menu", as on every other 롯데 page (LotteSideRail) — the art
+     shows only its 뒤로 half under it. The panel draws at the page root (LottePhotoMenu). */
+  const [menuOpen, setMenuOpen] = useState(false);
+  const leftNav = (onBack: () => void): JSX.Element => (
+    <>
+      <div className={styles.leftNav}>
+        {icon('nav-left') && (
+          <img
+            src={icon('nav-left')}
+            alt=""
+            className={`${styles.leftNavImg} ${isLotte ? styles.leftNavImgBack : ''}`}
+            draggable={false}
+          />
+        )}
+        {isLotte ? (
+          <NavMenuButton className={styles.leftNavMenu} onClick={() => setMenuOpen(true)} />
+        ) : (
+          <button
+            type="button"
+            className={`${styles.leftNavZone} ${styles.leftNavHome}`}
+            onClick={onHome}
+            aria-label="홈"
+          />
+        )}
+        <button
+          type="button"
+          className={`${styles.leftNavZone} ${styles.leftNavBack}`}
+          onClick={onBack}
+          aria-label="뒤로"
+        />
+      </div>
+      {isLotte && <LottePhotoMenu open={menuOpen} onClose={() => setMenuOpen(false)} />}
+    </>
+  );
 
   // The 배경 테마 plates for THIS kiosk, already ACTIVE-filtered and in
   // `sortOrder`. Loaded once at app start (App.tsx) and refreshed on the
@@ -873,23 +909,7 @@ export function RichHanbokSelect({
           </div>
         )}
 
-        <div className={styles.leftNav}>
-          {icon('nav-left') && (
-            <img src={icon('nav-left')} alt="" className={styles.leftNavImg} draggable={false} />
-          )}
-          <button
-            type="button"
-            className={`${styles.leftNavZone} ${styles.leftNavHome}`}
-            onClick={onHome}
-            aria-label="홈"
-          />
-          <button
-            type="button"
-            className={`${styles.leftNavZone} ${styles.leftNavBack}`}
-            onClick={() => setInfoOpen(false)}
-            aria-label="뒤로"
-          />
-        </div>
+        {leftNav(() => setInfoOpen(false))}
         {accessibilityIcon && (
           <button
             type="button"
@@ -1208,23 +1228,7 @@ export function RichHanbokSelect({
         </div>
       )}
 
-      <div className={styles.leftNav}>
-        {icon('nav-left') && (
-          <img src={icon('nav-left')} alt="" className={styles.leftNavImg} draggable={false} />
-        )}
-        <button
-          type="button"
-          className={`${styles.leftNavZone} ${styles.leftNavHome}`}
-          onClick={onHome}
-          aria-label="홈"
-        />
-        <button
-          type="button"
-          className={`${styles.leftNavZone} ${styles.leftNavBack}`}
-          onClick={onHome}
-          aria-label="뒤로"
-        />
-      </div>
+      {leftNav(onHome)}
       {accessibilityIcon && (
         <button
           type="button"
