@@ -105,10 +105,6 @@
 .hoursRow { display: flex; align-items: center; gap: 43px; }
 .hoursCell { width: 408px; display: flex; align-items: center; gap: 20px; }
 .dwellCell { display: flex; align-items: center; gap: 20px; }
-.lineIcon {
-  flex: none; display: inline-block; background: var(--kiosk-primary, #DA291C);
-  mask-size: contain; mask-repeat: no-repeat; mask-position: center;
-}
 .metaIcon { width: 51px; height: 51px; }
 .hoursIcon { flex: none; width: 58px; height: 58px; }
 .metaText { font-size: 38px; font-weight: 700; color: #333; white-space: nowrap; }

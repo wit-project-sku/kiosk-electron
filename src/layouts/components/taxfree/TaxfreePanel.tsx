@@ -6,6 +6,7 @@ import { sheetText, t } from '@renderer/lib/loc';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useFitText } from '../fitText';
+import { useHideEmbedScrollbars } from '../useHideEmbedScrollbars';
 import { preloadTaxFreePages, taxFreePageImg, type TaxfreeVariant } from '../taxFreePages';
 import styles from './TaxfreePanel.module.css';
 
@@ -162,24 +163,7 @@ export function TaxfreePanel({
   useEffect(() => preloadTaxFreePages(lang, variant), [lang, variant]);
 
   const webviewRef = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    const wv = webviewRef.current as
-      | (HTMLElement & { insertCSS?: (css: string) => Promise<string> })
-      | null;
-    if (!wv?.insertCSS) return;
-    const stripScroll = (): void => {
-      void wv.insertCSS?.(
-        'html,body{overflow:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important}' +
-          '*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}',
-      );
-    };
-    wv.addEventListener('dom-ready', stripScroll);
-    wv.addEventListener('did-navigate-in-page', stripScroll);
-    return () => {
-      wv.removeEventListener('dom-ready', stripScroll);
-      wv.removeEventListener('did-navigate-in-page', stripScroll);
-    };
-  }, []);
+  useHideEmbedScrollbars(webviewRef);
 
   useFitText(tabsRef, styles.tab, wide, 0.72, lang);
 

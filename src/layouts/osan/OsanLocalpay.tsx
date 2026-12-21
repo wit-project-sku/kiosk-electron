@@ -13,6 +13,7 @@ import androidQr from '@renderer/assets/photos/osan/localpay/android.png';
 import appQr from '@renderer/assets/photos/osan/localpay/app-qr.png';
 import { OsanHeader } from './OsanHeader';
 import { sheetText, tExact } from '@renderer/lib/loc';
+import { pick } from '@renderer/lib/i18n';
 import bannerImg from '@renderer/assets/photos/osan/exchange/exchange-banner.png';
 import { OsanLeftNav } from './OsanLeftNav';
 import styles from './OsanLocalpay.module.css';
@@ -21,9 +22,6 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 
 type Lang = SupportedLanguage;
-function pick<T>(map: Partial<Record<Lang, T>>, lang: Lang): T {
-  return (map[lang] ?? map.ko ?? (Object.values(map)[0] as T)) as T;
-}
 
 /** Render body copy where **…** segments are emphasised — SemiBold, or Bold
  *  where the frame sets them Bold (the 디지털 할인 line, 7878:42744). */

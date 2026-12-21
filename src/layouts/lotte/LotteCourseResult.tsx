@@ -28,6 +28,7 @@ import { lt } from './lotteText';
 import { hallName, interestLabel, minutes, ratingLabel } from './lotteCopy';
 import { interestOf, toHm, toMin, type Course, type CourseStop, type Interest } from './lotteCoursePlan';
 import type { CinemaMovie, CinemaSession } from './lotteSample';
+import { LineIcon } from '@layouts/components/LineIcon';
 import s from './LotteCourseResult.module.css';
 
 interface Props {
@@ -66,11 +67,6 @@ type Card =
 
 /** '0.05km' — the legs inside one building are tens of metres (as 시안 '0.05km'). */
 const legKm = (m: number): string => `${Number((m / 1000).toFixed(m < 100 ? 2 : 1))}km`;
-
-/** One-colour line art in the brand colour (as CourseResult's LineIcon). */
-function LineIcon({ src, className }: { src: string; className: string | undefined }): JSX.Element {
-  return <span className={`${s.lineIcon} ${className}`} style={{ maskImage: `url("${src}")` }} />;
-}
 
 export function LotteCourseResult({
   controller,

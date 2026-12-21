@@ -227,6 +227,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | `ZoomableImage` | 확대되는 그림 | 인사동 · 오색 · 화성 |
 | `NavMenu` (`components/navMenu`) | 오른쪽에서 열리는 전체 메뉴 | 롯데 |
 | `pill.module.css` | 알약 모양 탭 버튼의 스타일 | 제주 · 롯데 |
+| `LineIcon` | 한 가지 색 아이콘 (SVG를 마스크로 써서 `--kiosk-primary`로 칠함) | 코스 결과 (인사동 · 오색 · 혜화 · 롯데) |
 
 ### `TaxfreePanel` — TAX-FREE
 흰 카드와 탭 3개(환급 신청 · 소개 · 가맹점). 헤더와 배너는 지점 화면이 그린다.
@@ -298,8 +299,9 @@ commonIconUrl('common-exchange')
 | `useHeaderPush` | `headerPush.ts` | 헤더 설명이 여러 줄이면 본문을 아래로 밀어냄 |
 | `hashPill` | `hashPill.ts` | 해시태그를 `#` 하나로 정리 |
 | `spotCoords` | `spotCoords.ts` | 매장의 지도 좌표. 없으면 `null` |
-| `useHideEmbedScrollbars` | `useHideEmbedScrollbars.ts` | 웹 화면 안의 스크롤바를 숨김 (제주 TAX-FREE) |
+| `useHideEmbedScrollbars` | `useHideEmbedScrollbars.ts` | 웹 화면 안의 스크롤바를 숨김 (`TaxfreePanel` · 제주 TAX-FREE) |
 | `leadingChosung` | `@renderer/lib/chosung` | 이름의 첫 초성. `까페` → `ㄱ` |
+| `pick` | `@renderer/lib/i18n` | 언어별 값 고르기. 없으면 한국어, 그것도 없으면 첫 값. 파일마다 따로 만들지 않는다 |
 
 ## 4. 화면 키보드 (`components/keyboard`)
 

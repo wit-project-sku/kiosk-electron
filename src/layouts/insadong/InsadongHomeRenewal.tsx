@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KioskScreenId, SupportedLanguage } from '@shared/types/kiosk';
 import { SearchIcon } from '@layouts/components/SearchIcon';
+import { pick } from '@renderer/lib/i18n';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
@@ -180,10 +181,6 @@ const QUICK_ART = {
 };
 
 type Lang = SupportedLanguage;
-
-function pick<T>(map: Partial<Record<Lang, T>>, lang: Lang): T {
-  return (map[lang] ?? map.ko ?? (Object.values(map)[0] as T)) as T;
-}
 
 /** Search field placeholder per language. */
 const SEARCH_PLACEHOLDER: Partial<Record<Lang, string>> = {

@@ -7,7 +7,7 @@ import { useEffect, type RefObject } from 'react';
  * visibly wrong inside a card. `insertCSS` has to be re-applied on every
  * navigation — including in-page ones — because a fresh document drops it.
  *
- * Same CSS Osan and 화성 inject for the linktaxfree app; this is the one copy
+ * Used by TaxfreePanel (인사동 · 오색 · 화성 · 혜화 linktaxfree) and JejuTaxFree; this is the one copy
  * new screens should use.
  */
 const HIDE_SCROLLBARS =
