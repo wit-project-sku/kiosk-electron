@@ -45,11 +45,17 @@
   font-size: 45px; font-weight: 700; color: var(--kiosk-primary, #DA291C); white-space: nowrap;
 }
 
+/* As tall as the course, to the foot of the page at most (the body ends there, ♿ or not); a
+   longer one scrolls. 인사동 · 제주's result sheets do the same (CourseResult .panel). */
 .sheet {
-  position: absolute; left: 170px; top: 1139px; width: 1820px; bottom: 0;
-  box-sizing: border-box; padding: 94px 0 120px; overflow-y: auto;
-  border-radius: 40px 40px 0 0; background: #fff;
+  --sheet-top: 1139px;
+  position: absolute; left: 170px; top: var(--sheet-top); width: 1820px;
+  max-height: calc(100% - var(--sheet-top));
+  box-sizing: border-box; padding: 94px 0 60px; overflow-y: auto;
+  border-radius: 40px; background: #fff;
 }
+/* The course runs past the foot: the sheet meets the screen edge, so no corners there. */
+.sheet.sheetFull { border-radius: 40px 40px 0 0; }
 .origin {
   margin: 0 53px; min-height: 172px; box-sizing: border-box; padding: 30px 60px;
   display: flex; align-items: center; justify-content: center;
@@ -119,6 +125,6 @@
 
 .skipped { margin: 40px 80px 0; font-size: 38px; color: #7A716B; }
 /* 추천 코스 (10273:181096): no 즐길 거리 row, so the sheet starts right under the summary (975). */
-.sheet.sheetNoChips { top: 975px; }
+.sheet.sheetNoChips { --sheet-top: 975px; }
 .qrPlaceholder { display: block; width: 100%; height: 100%; object-fit: contain; }
 .empty { margin: 120px 80px 0; font-size: 48px; font-weight: 700; color: #7A716B; text-align: center; }

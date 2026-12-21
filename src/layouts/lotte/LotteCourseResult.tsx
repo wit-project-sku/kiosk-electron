@@ -12,6 +12,7 @@
  *
  * The icons are the 인사동 · 제주 course result's (CourseIcons, the ai marker · alarm art).
  */
+import { useLayoutEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { Lang } from '@renderer/lib/i18n';
@@ -91,6 +92,20 @@ export function LotteCourseResult({
   onRefresh,
   onOpenShop,
 }: Props): JSX.Element {
+  /* The sheet is as tall as the course; one that reaches the foot of the page scrolls, and meets
+     the screen edge there with square corners. */
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [sheetFull, setSheetFull] = useState(false);
+  useLayoutEffect(() => {
+    const el = sheetRef.current;
+    if (!el) return undefined;
+    const check = (): void => setSheetFull(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => ro.disconnect();
+  }, [course]);
   const cards: Card[] = [];
   let enter: CourseStop | undefined;
   for (const stop of course.stops) {
@@ -165,7 +180,10 @@ export function LotteCourseResult({
         </div>
       )}
 
-      <div className={`${s.sheet} ${picks.length > 0 ? '' : s.sheetNoChips}`}>
+      <div
+        ref={sheetRef}
+        className={`${s.sheet} ${picks.length > 0 ? '' : s.sheetNoChips} ${sheetFull ? s.sheetFull : ''}`}
+      >
         <div className={s.origin}>
           {lt('Course_Result_Start', lang, '출발 지점')} &gt; {originName}
           {here?.floor ? ` (${here.floor})` : ''}
