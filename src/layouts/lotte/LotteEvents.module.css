@@ -142,12 +142,10 @@
   left: 224px;
   top: 1088px;
   width: 1936px;
-  /* Two rows (2 × 864) fit unscrolled, so the six cards the design draws are
-     visible at rest. This was originally sized to stop short of the QR row at
-     2939; the row is gone, but the height stays — the space it freed is only
-     ~330px, half a card, so growing into it would put a clipped third row on
-     screen instead of the clean two the design draws. */
-  height: 1782px;
+  /* Runs down to the ad banner (3267 − 1088), so the list uses the whole body
+     and the next row shows under the first two as more to scroll to — not the
+     54px sliver the old 1782 (sized for the gone QR row at 2939) left. */
+  height: 2179px;
   box-sizing: border-box;
   /* 1936 − 224 = 1712 = 3 × 483.767 + 2 × 130.35. The bar is LotteScrollbar's, over the gutter. */
   padding-right: 224px;
@@ -572,14 +570,13 @@
   top: 3659px;
 }
 
-/* Height deliberately NOT overridden — the standing 1782 still fits between the
-   header (ends 1386) and the main tab row (3439), so the list shows the same
-   number of rows in both layouts. */
+/* ♿: down to 30px above the main tab row (3439 − 30 − 1557). */
 .listScrollLow {
   top: 1557px;
+  height: 1852px;
 }
 
-/* listScrollLow ends at 1557 + 1782 = 3339; same ~30px gap as standing. */
+/* ♿: the source line, under the list. */
 .listSourceLow {
   top: 3369px;
 }
