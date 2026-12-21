@@ -140,22 +140,15 @@ button.thumb:active {
   box-sizing: border-box;
   width: 1623px;
   min-height: 401px;
-  padding: 60px var(--pad-x) 40px;
+  /* The steps sit in the middle of the box: 잠실's two-line steps start 60 down, 홍대's
+     one-line ones 79 (10387:15182, 10370:14573). */
+  padding: 40px var(--pad-x);
   border-radius: 42.905px;
   background: #fbf8f3;
   display: grid;
   grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  align-content: center;
   align-items: start;
-}
-/* From the first column's centre to the last's. */
-.historyLine {
-  position: absolute;
-  top: 192px;
-  left: calc(var(--pad-x) + (100% - 2 * var(--pad-x)) / (2 * var(--steps)));
-  right: calc(var(--pad-x) + (100% - 2 * var(--pad-x)) / (2 * var(--steps)));
-  height: 4px;
-  border-radius: 2px;
-  background: #d9cfc0;
 }
 .step {
   position: relative;
@@ -173,6 +166,31 @@ button.thumb:active {
   white-space: nowrap;
 }
 /* 92px white disc in a 3px #D9CFC0 ring, a 78px #F4EDE3 disc inside, the 50px picture on it. */
+/* From this step's mark centre to the next one's: one column across, under both marks. */
+.stepLink {
+  position: absolute;
+  top: 132px; /* 44 × 1.4 + 26.4 + 92 / 2 − 2 */
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: #d9cfc0;
+}
+/* 홍대 10370:14573: the time between two steps, on the line between them. */
+.stepGap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 41px;
+  padding: 0 14px;
+  background: #fbf8f3;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 41px;
+  color: #6b6259;
+  white-space: nowrap;
+}
 .stepMark {
   position: relative;
   box-sizing: border-box;
@@ -210,6 +228,10 @@ button.thumb:active {
   word-break: keep-all;
   /* Even lines, as the design breaks them: '수퍼플렉스 / 새 단장', not '수퍼플렉스 새 / 단장'. */
   text-wrap: balance;
+}
+/* Three steps (홍대): each line has its column, less 12 — '독립영화관 인디스페이스 입점' on one line. */
+.historyWide .stepWhat {
+  max-width: calc(100% - 12px);
 }
 .stepNow .stepWhen {
   color: #dc3124;
