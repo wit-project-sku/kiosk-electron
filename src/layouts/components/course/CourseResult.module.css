@@ -525,11 +525,6 @@
   line-height: 1.1;
 }
 
-.lineIcon {
-  background: var(--kiosk-primary);
-  mask: center / contain no-repeat;
-}
-
 /* 오산>코스 결과-02 (7812:110718) — ask again, under the home button. */
 .refreshBtn {
   position: absolute;

@@ -114,6 +114,8 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 시안이 다른 값은 지점 CSS에서 `--notice-*` · `--board-*` · `--more-*` 변수로만 바꾼다. `top`이나 `height`를 직접 덮어쓰면 스타일을 불러오는 순서에 따라 결과가 달라진다.
 - 인사동은 표가 없어 높이가 429다. 나머지 지점은 750이고 롯데월드몰만 787이다.
 - 공지의 `<b>` 처리는 `parseNotice`가 한다.
+- **그림과 제목이 있는 공지 (`feature`, 혜화 2026-12-21):** 세로 막대 자리에 그림을, 문구 위에 제목을 둔다. 이때 문구는 `<b>` 없이 그대로 쓰고 줄바꿈을 살린다. 크기는 `--notice-art-*` · `--notice-title-*`, 다른 언어의 글자 크기는 `--notice-wide-font-size`로 정한다.
+- 혜화 공지 문구의 시트 키는 `Notice_Mascot_Title` · `Notice_Mascot_Content`다. 행이 없으면 앱에 넣어 둔 8개 언어 문구가 나온다.
 
 ### `ShopList` · `AttractionGrid` · `SpotDetailCard` — 장소 목록과 상세 (`components/shops`)
 본문만 그린다. 배경 · 헤더 · 왼쪽 버튼은 지점 화면이 그린다. 색은 테마의 `--kiosk-primary`를 따른다.
@@ -150,20 +152,24 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 
 | 순서 | 클래스 | 배경색 |
 |---|---|---|
-| 첫 번째 | `first` | `#f5f1ef` |
-| 두 번째 | `second` | `#f3eae3` |
-| 세 번째 | `third` | `#f5efe9` |
+| 첫 번째 (뭐하지) | `first` | `#F5F1EF` |
+| 두 번째 | `second` | `#F3EAE3` |
+| 세 번째 (이벤트) | `third` | `#E7E6E6` |
 
 - **크기는 모든 지점이 같다 (2026-12-18). 카드 높이는 310, 그림은 첫 번째 카드가 220, 두 번째와 세 번째 카드가 200이다 (2026-12-19). ♿에서도 같다.** 그림은 긴 변을 기준으로 한다. 지점 안의 둘째 줄(제주공항 · 여객터미널 · 롯데월드몰)도 높이가 같고, 그림이 오른쪽에 있는 카드는 200이다 (롯데월드몰 둘째 줄은 세 장 모두).
-- **가로 길이도 모든 지점이 화성과 같다 (2026-12-19). 750 · 540 · 540이고, ♿에서는 줄이 짧아 706 · 540 · 540이다.** `wide`(750)와 `narrow`(540) 클래스로 정한다. 흰색 뷰 안의 둘째 줄은 폭이 좁아 지점 CSS에서 따로 정한다.
-- 크기를 바꿀 때는 `homeCardBase.module.css`의 `row`에 있는 `--home-card-height` · `--home-card-art`를 고친다. 두 번째와 세 번째 카드의 그림 크기는 `narrow`에 있다. 지점 CSS는 그림의 `left`와 글자 위치만 정한다. 단, 화성 이벤트 그림(`.eventsArt`)은 조각을 겹쳐 그린 것이라 크기를 따로 맞춰야 한다.
+- **가로 길이는 세 장이 같다 (2026-12-21). 610 · 610 · 610이고, ♿에서는 줄이 짧아 595씩이다.** `even` 클래스로 정하고, ♿ 줄은 `--home-card-even: 595px`를 준다. 오른쪽에 있는 그림은 `calc(var(--home-card-even) - …)`로 카드 오른쪽 끝에서 잰다.
+  - **카드 안 여백도 세 장이 같다 (2026-12-21).** 둘째 · 셋째 카드는 글자가 왼쪽, 그림이 오른쪽이고 글자의 왼쪽 여백과 그림의 오른쪽 여백이 모두 50이다 (`--home-card-pad`). 뭐하지 카드는 그림이 왼쪽에 있고, 그림의 왼쪽 여백과 그림 · 글자 사이가 모두 50이다. `homeCardBase`의 `.even` 규칙 하나가 정하므로 지점 CSS에는 `left`를 적지 않는다. 인사동 · 혜화의 글자 묶음(`.quickCopy`)만 지점 CSS에서 같은 값을 쓴다.
+  - **화성만 예외로 750 · 540 · 540(♿ 706 · 540 · 540)이다.** 첫 카드의 교통상황 배치가 넓은 폭을 필요로 한다. `wide`(750)와 `narrow`(540) 클래스를 쓴다.
+  - 흰색 뷰 안의 둘째 줄(제주공항 · 여객터미널 · 롯데월드몰)은 폭이 좁아 지점 CSS에서 따로 정한다.
+- 크기를 바꿀 때는 `homeCardBase.module.css`의 `row`에 있는 `--home-card-height` · `--home-card-art` · `--home-card-even`을 고친다. 두 번째와 세 번째 카드의 그림 크기는 `narrow`에 있다. 화성 · 둘째 줄의 지점 CSS는 그림의 `left`와 글자 위치를 정한다. 단, 화성 이벤트 그림(`.eventsArt`)은 조각을 겹쳐 그린 것이라 크기를 따로 맞춰야 한다.
 - 높이를 바꾸면 ♿ 화면의 검색창 · 카드 · 흰색 뷰의 위치도 지점마다 다시 맞춰야 한다. 검색창을 옮기면 키보드 위치(각 홈의 `FloatingKeyboard`의 `top`)도 함께 옮긴다.
 - 카드 줄의 위치는 `row` 클래스에 있다. **줄의 양 끝은 아래 흰색 버튼 뷰의 양 끝(135 ~ 2024)과 맞춘다.** 모든 지점이 함께 쓰고, ♿에서는 지점 CSS가 흰색 뷰에 맞춰 옮긴다.
 - 제주공항 · 여객터미널은 카드가 두 줄이다. 위 줄은 흰색 뷰의 끝에 맞추고, 흰색 뷰 안의 둘째 줄은 안쪽으로 여백을 둔다 (`.cardsMid`).
 - 롯데월드몰도 카드가 두 줄이다. 둘째 줄은 여기는 롯데 · 안녕 롯데 · 오늘의 사연이다.
 - 고친 뒤에는 `tests/e2e/homeCards.spec.ts`로 확인한다.
 - 인사동 · 혜화는 카드 안 배치가 달라 **배경색 · 줄 위치 · 그림 크기만** 가져온다.
-- 배경색은 **인사동 · 오색 · 화성 · 제주가 위 표의 세 색을 똑같이 쓴다** (둘째 줄 카드와 ♿도 같다). 예외는 둘이다. 롯데는 롯데 시안(261215)의 색을 쓰고, 혜화는 첫 번째 카드만 `#9DE3DA` 20%를 쓴다.
+- **둘째 · 셋째 카드의 배경색은 혜화만 빼고 모든 지점이 같다 (2026-12-21).** 화성 · 롯데도 같고, 제주공항 · 여객터미널의 둘째 줄과 ♿도 같다. 뭐하지(첫 번째)는 `#F5F1EF`이고, 롯데는 `#E5E9F8`를 쓴다.
+  - 혜화는 세 장 모두 민트 계열의 자기 색을 쓴다: 뭐하지 `#9DE3DA` 20%, 둘째 `#B3F0E9` 50%, 셋째 `#A9D9D3` 60% (`HyehwaHome.module.css`). 롯데월드몰 둘째 줄(여기는 롯데 · 안녕 롯데 · 오늘의 사연)은 롯데 시안의 색을 쓴다.
 
 ### 언어 선택 (`components/language`)
 - **언어를 추가하거나 이름을 바꿀 때는 `languages.ts`의 `LANG_META` 한 곳만 고친다.** 언어 선택 화면과 홈의 언어 버튼이 함께 바뀐다.
@@ -217,11 +223,13 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | `TabRow` | 탭 줄 | 제주 · 롯데 |
 | `ChosungRow` | 초성 줄 (ㄱ ㄴ ㄷ …) | 제주 · 롯데 |
 | `PromoBanner` | 가상 한복 배너 (`BannerSlot`에 서버 배너를 넣은 것) | 오색 · 화성 |
-| `PageBg` | 페이지 배경 그림 | 오색 · 화성 |
+| `PageBg` | 페이지 배경 그림 | 인사동(위드마켓) · 오색 · 화성 |
 | `RatingStar` | 별점의 별 하나 | 인사동 · 오색 · 화성 · 제주 · 혜화 |
 | `ZoomableImage` | 확대되는 그림 | 인사동 · 오색 · 화성 |
 | `NavMenu` (`components/navMenu`) | 오른쪽에서 열리는 전체 메뉴 | 롯데 |
 | `pill.module.css` | 알약 모양 탭 버튼의 스타일 | 제주 · 롯데 |
+| `WeekWeatherPanel` (`components/weather`) | 홈 날씨 카드가 여는 주간 날씨 (6행 × 3칸, 닫기 탭, 출처). 칸 제목과 칸 내용은 지점이 넘긴다 — 제주는 세 지역, 롯데는 오전 · 오후 · 최저/최고 | 제주 · 롯데 |
+| `LineIcon` | 한 가지 색 아이콘 (SVG를 마스크로 써서 `--kiosk-primary`로 칠함) | 코스 결과 (인사동 · 오색 · 혜화 · 롯데) |
 
 ### `TaxfreePanel` — TAX-FREE
 흰 카드와 탭 3개(환급 신청 · 소개 · 가맹점). 헤더와 배너는 지점 화면이 그린다.
@@ -236,11 +244,12 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 `WebScreen`과 `ShopSearch`에는 화면 틀(`JejuPageFrame` · `LottePageFrame`)을 `Frame`으로 넘긴다.
 
 - `WebScreen`(`components/web`): 사이트 하나, 또는 탭으로 나뉜 여러 사이트. 사이트 안의 스크롤바 색은 `scrollbarColor`로 준다.
+- `EmbedBody`(`components/web`): 인사동 · 오색 위드마켓의 웹 본문 (흰 상자, 사이트가 없을 때 안내 문구). 위 · 아래 위치는 `className`으로 지점이 준다. 헤더 · 왼쪽 버튼 · 배너는 지점 화면(`InsadongWebScreen` · `OsanWebScreen`)이 그린다.
 - `ShopSearch`(`components/search`): 문구 · 아이콘 · 상세 링크는 `SearchSite`로 넘긴다. 예: `jeju/jejuSearch.ts`, `lotte/lotteSearch.ts`
 - `ListSearch`(`components/search`): 인사동 · 오색 · 화성 · 혜화의 검색. 본문만 그리고, 헤더와 배경은 지점 화면이 그린다. 지점마다 다른 값은 `--search-*` 변수로 준다.
 - `useSearchTyping`: 검색창의 글자와 화면 키보드를 함께 다룬다. 새 검색창을 만들 때 쓴다.
 - `useHomeSearch`: 홈 검색창. Enter를 누르면 통계를 남기고 검색 화면으로 넘어간다. 인사동 · 오색 · 화성 · 혜화가 쓴다.
-- 인사동 · 오색 · 화성의 웹 화면은 배치가 달라 따로 있다.
+- 화성의 웹 화면(`HwaseongWebScreen`)은 ▲▼ 버튼과 사이트 CSS 주입이 있어 따로 있다.
 
 ### `course/` — 뭐하지 (AI 코스 추천)
 코스 선택 · 질문 화면(`CourseBuilder`)과 추천 결과(`CourseResult`). 두 화면 모두 `POST /api/courses/recommend`를 키오스크의 지역으로 부른다.
@@ -293,8 +302,9 @@ commonIconUrl('common-exchange')
 | `useHeaderPush` | `headerPush.ts` | 헤더 설명이 여러 줄이면 본문을 아래로 밀어냄 |
 | `hashPill` | `hashPill.ts` | 해시태그를 `#` 하나로 정리 |
 | `spotCoords` | `spotCoords.ts` | 매장의 지도 좌표. 없으면 `null` |
-| `useHideEmbedScrollbars` | `useHideEmbedScrollbars.ts` | 웹 화면 안의 스크롤바를 숨김 (제주 TAX-FREE) |
+| `useHideEmbedScrollbars` | `useHideEmbedScrollbars.ts` | 웹 화면 안의 스크롤바를 숨김 (`TaxfreePanel` · 제주 TAX-FREE) |
 | `leadingChosung` | `@renderer/lib/chosung` | 이름의 첫 초성. `까페` → `ㄱ` |
+| `pick` | `@renderer/lib/i18n` | 언어별 값 고르기. 없으면 한국어, 그것도 없으면 첫 값. 파일마다 따로 만들지 않는다 |
 
 ## 4. 화면 키보드 (`components/keyboard`)
 

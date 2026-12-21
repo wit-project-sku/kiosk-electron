@@ -213,8 +213,8 @@
 
 /* ── 퀵 카드 3종 (7507:51979) — ──────────────────────
    The renewal lifts AI검색 · 인사랑 · 인사동 이벤트 out of the tile grid into three
-   wide cards (750 / 540 / 540, space-between). Since 2026-12-16 the cards are 오색시장's
-   spec (OsanHome .cards), in both modes. */
+   cards, space-between. Since 2026-12-16 the cards are 오색시장's spec (OsanHome .cards), in both
+   modes; three of one width since 2026-12-21 (.even). */
 .quickRow {
   composes: row from '../components/homeCardBase.module.css';
   top: 1012px;
@@ -233,32 +233,23 @@
 }
 
 .quickAi {
-  composes: first wide from '../components/homeCardBase.module.css';
+  composes: first wide even from '../components/homeCardBase.module.css';
 }
 
 .quickInsarang {
-  composes: second narrow from '../components/homeCardBase.module.css';
+  composes: second narrow even from '../components/homeCardBase.module.css';
 }
 
 .quickEvents {
-  composes: third narrow from '../components/homeCardBase.module.css';
+  composes: third narrow even from '../components/homeCardBase.module.css';
 }
 
 .quickArt {
   composes: art from '../components/homeCardBase.module.css';
 }
 
-.quickAi .quickArt {
-  left: 62px;
-}
 
-.quickInsarang .quickArt {
-  left: 292px;
-}
 
-.quickEvents .quickArt {
-  left: 314px;
-}
 
 /* Title + sub-caption are ONE flowing column, not two boxes pinned to their own
    tops: a title that wraps (any language but Korean) pushes its caption down
@@ -287,32 +278,24 @@
   word-break: keep-all;
 }
 
-/* Per-card Figma origin of the title; the caption sits a few px right of it. */
+/* The margins of homeCardBase .even: text left · picture right, and 뭐하지 the other way round. */
 .quickAi .quickCopy {
-  left: 426px;
+  /* 뭐하지 keeps its picture on the left (homeCardBase .even.wide). */
+  left: calc(2 * var(--home-card-pad) + var(--home-card-art));
   top: 104px;
-  width: 269px;
-}
-
-.quickAi .quickSub {
-  margin-left: 10px;
+  width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);
 }
 
 .quickInsarang .quickCopy {
-  left: 57px;
+  left: var(--home-card-pad);
   top: 108px;
-  /* The sheet's full "인사랑(준비중)" — 258 is all there is before the picture. */
-  width: 258px;
+  width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);
 }
 
 .quickEvents .quickCopy {
-  left: 40px;
+  left: var(--home-card-pad);
   top: 108px;
-  width: 258px;
-}
-
-.quickEvents .quickSub {
-  margin-left: 10.8px;
+  width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);
 }
 
 /* 준비중 (인사랑) — full colour, simply inert. */
@@ -543,17 +526,8 @@
   height: 270px;
 }
 
-.quickAi .quickCopyLong {
-  width: 280px;
-}
 
-.quickInsarang .quickCopyLong {
-  width: 236px;
-}
 
-.quickEvents .quickCopyLong {
-  width: 256px;
-}
 
 .quickAi .quickCopyLong .quickSub,
 .quickEvents .quickCopyLong .quickSub {
@@ -623,22 +597,13 @@
   transform: translateY(708px);
 }
 
-/* ♿ cards — 오색시장's (OsanHome .homeLow .cards): 706 / 540 / 540, as wide as the panel here. */
+/* ♿ cards — 오색시장's (OsanHome .homeLow .cards): 595 each, in a row as wide as the panel here. */
 .homeLow .quickRow {
+  --home-card-even: 595px;
   transform: translateY(697px);
 }
 
-.homeLow .quickAi {
-  width: 706px;
-}
 
-.homeLow .quickAi .quickArt {
-  left: 57px;
-}
-
-.homeLow .quickAi .quickCopy {
-  left: 401px;
-}
 
 /* 2060.759 − 1374: the ♿ tile card keeps its place. */
 .homeLow .gridCard {

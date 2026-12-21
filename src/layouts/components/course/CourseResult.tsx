@@ -35,6 +35,7 @@ import { DIFFICULTY, TEXT } from './courseResultCopy';
 import { THEME_CARDS, themeTitle } from './courseThemes';
 import { DwellIcon, RefreshIcon } from './CourseIcons';
 import type { CourseSite } from './courseSite';
+import { LineIcon } from '../LineIcon';
 import styles from './CourseResult.module.css';
 
 /**
@@ -115,10 +116,6 @@ const legDistance = (km: number): string => {
 };
 
 /** One-colour line art, painted in the site's main colour. */
-function LineIcon({ src, className }: { src: string; className: string | undefined }): JSX.Element {
-  return <span className={`${styles.lineIcon} ${className}`} style={{ maskImage: `url("${src}")` }} />;
-}
-
 interface Props {
   controller: KioskController;
   site: CourseSite;

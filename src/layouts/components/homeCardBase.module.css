@@ -1,6 +1,7 @@
 /* What the homes' three feature cards share, for `composes`: one size, a 30 radius, the 45 / 38
    type and one background per place in the row. Each home keeps where its picture and text start.
-   롯데 does not use the backgrounds: its 261215 시안 has its own card colours. */
+   The second and third backgrounds on every site (2026-12-21): #F3EAE3, and #E7E6E6 for 이벤트. The first
+   (뭐하지) is #F5F1EF; 롯데 and 혜화 give it their own. */
 
 /* The row itself ends where the white tile panel under it does (135 … 2024; 2026-12-18), and the
    cards share what is left between them. ♿'s panel is another: there the site moves the row. */
@@ -9,6 +10,10 @@
 .row {
   --home-card-height: 310px;
   --home-card-art: 220px;
+  /* .even's width: ♿'s row is shorter, and a site's ♿ row sets 595. */
+  --home-card-even: 610px;
+  /* .even: the text starts this far from the card's left end, the picture ends this far from its right. */
+  --home-card-pad: 50px;
 
   position: absolute;
   left: 135px;
@@ -92,7 +97,7 @@
   line-height: 1.1;
 }
 
-/* The widths, 화성's on every site (2026-12-19): the first card is the long one. ♿'s row is 29
+/* 화성's widths (2026-12-19): the first card is the long one, for its 교통상황 layout. ♿'s row is 29
    shorter, and there the first card gives it up (706). A second row, inside the panel, has its own. */
 .wide {
   width: 750px;
@@ -104,6 +109,46 @@
   width: 540px;
 }
 
+/* Every other site: three cards of one width (2026-12-21). Declared after .wide / .narrow so it wins
+   their width when composed with them; .narrow still gives cards 2 and 3 their 200 picture. A
+   picture on the right is placed from the card's right end: calc(var(--home-card-even) - …). */
+.even {
+  width: var(--home-card-even);
+}
+
+/* Text on the left, picture on the right, the same margin outside both (2026-12-21). The picture's
+   size is its card's --home-card-art, so one rule places the second and third cards. */
+.even .art {
+  left: calc(var(--home-card-even) - var(--home-card-pad) - var(--home-card-art));
+}
+
+.even .title,
+.even .sub,
+.even .text {
+  left: var(--home-card-pad);
+}
+
+/* Other languages wrap 20 short of the picture. */
+.even .text {
+  width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);
+}
+
+/* The first card (뭐하지, .wide) the other way round: the picture on the left, the same margin
+   outside it, and the text as far again past it. */
+.even.wide .art {
+  left: var(--home-card-pad);
+}
+
+.even.wide .title,
+.even.wide .sub,
+.even.wide .text {
+  left: calc(2 * var(--home-card-pad) + var(--home-card-art));
+}
+
+.even.wide .text {
+  width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);
+}
+
 .first {
   background: #f5f1ef;
 }
@@ -113,5 +158,5 @@
 }
 
 .third {
-  background: #f5efe9;
+  background: #e7e6e6;
 }

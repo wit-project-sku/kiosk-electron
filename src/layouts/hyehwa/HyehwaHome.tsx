@@ -146,6 +146,31 @@ const QUICK_CARDS = [
   },
 ] as const;
 
+/**
+ * The 공지 (2026-12-21): the mascot, a title and two lines. Sheet rows first, so the operators can
+ * change them; these until the rows exist. Korean breaks where the 시안 does.
+ */
+const NOTICE_TITLE = {
+  ko: '여기는 혜화',
+  en: 'This is Hyehwa',
+  ja: 'ここは恵化',
+  zh: '这里是惠化',
+  vi: 'Đây là Hyehwa',
+  th: 'ที่นี่คือฮเยฮวา',
+  ru: 'Это Хехва',
+  id: 'Ini Hyehwa',
+};
+const NOTICE_BODY = {
+  ko: '혜화의 마스코트 ‘HYEHWA’와 함께\n연극 무대 의상을 입고 주인공이 되어요!',
+  en: "Put on a stage costume with Hyehwa's mascot 'HYEHWA' and be the star!",
+  ja: '恵化のマスコット「HYEHWA」と一緒に、舞台衣装を着て主人公になろう！',
+  zh: '和惠化的吉祥物“HYEHWA”一起，穿上舞台服装，成为主角吧！',
+  vi: "Cùng linh vật 'HYEHWA' của Hyehwa, khoác trang phục sân khấu và trở thành nhân vật chính!",
+  th: "สวมชุดละครเวทีกับมาสคอต 'HYEHWA' ของฮเยฮวา แล้วมาเป็นตัวเอกกัน!",
+  ru: 'Наденьте театральный костюм вместе с талисманом «HYEHWA» и станьте главным героем!',
+  id: "Kenakan kostum panggung bersama maskot Hyehwa 'HYEHWA' dan jadilah bintangnya!",
+};
+
 /** 혜화 has no bundled promo: without server banners the illustration shows, never 인사동's ads. */
 const NO_BUNDLED_BANNER: readonly string[] = [];
 
@@ -231,9 +256,14 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       </header>
 
       <NoticePanel
-        text={text('NoticeContent', '')}
+        text={sheetText('Notice_Mascot_Content', lang, NOTICE_BODY)}
         wide={wide}
         low={lowReach}
+        className={styles.notice}
+        feature={{
+          art: hyehwaIconUrl('notice-mascot'),
+          title: sheetText('Notice_Mascot_Title', lang, NOTICE_TITLE),
+        }}
         weather={{ label: '오늘 날씨' }}
       />
       <ShopBoard

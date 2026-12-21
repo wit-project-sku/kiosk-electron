@@ -1,12 +1,12 @@
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { useLang } from '@renderer/lib/i18n';
-import { ui } from '@renderer/lib/uiText';
 import { iconUrl } from '@renderer/assets/icons/insadong';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
+import { BannerSlot } from '@layouts/components/BannerSlot';
+import { PageBg } from '@layouts/components/PageBg';
+import { EmbedBody } from '@layouts/components/web/EmbedBody';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongWebScreen.module.css';
-import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface InsadongWebScreenProps {
   title: string;
@@ -17,32 +17,20 @@ interface InsadongWebScreenProps {
 }
 
 /**
- * Embeds an existing website in the BODY region only; the header (InsadongHeader),
- * left nav, and bottom banner are the same as every other Figma content screen.
- * Used for 위드마켓 (WITStore) and 인사동 이벤트.
+ * Embeds an existing website in the BODY region only (EmbedBody); the header, left nav and bottom
+ * banner are the same as every other 인사동 content screen. Used for 위드마켓 (WITStore).
  */
 export function InsadongWebScreen({ title, url, controller, bodyHeight }: InsadongWebScreenProps): JSX.Element {
-  const lang = useLang();
   const banner = useRotatingBanner();
   const goHome = (): void => controller.navigate('home', 'Back');
 
   return (
     <>
-      {iconUrl('bg') && <img className={styles.bg} src={iconUrl('bg')} alt="" draggable={false} />}
+      <PageBg src={iconUrl('bg')} />
 
       <InsadongHeader title={title} onHome={goHome} />
 
-      <div className={styles.body} style={bodyHeight !== undefined ? { height: `${bodyHeight}px`, bottom: 'auto' } : undefined}>
-        {url ? (
-          // eslint-disable-next-line react/no-unknown-property
-          <webview src={url} partition="persist:embeds" className={styles.embed} />
-        ) : (
-          <div className={styles.placeholder}>
-            <p>{title}</p>
-            <p className={styles.placeholderHint}>{ui('noWebsite', lang)}</p>
-          </div>
-        )}
-      </div>
+      <EmbedBody title={title} url={url} className={styles.body} bodyHeight={bodyHeight} />
 
       <InsadongLeftNav onHome={goHome} />
 

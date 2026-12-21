@@ -25,9 +25,12 @@ const SITES_WITH_PANEL: readonly Site[] = [
 
 /** homeCardBase.module.css --home-card-height. */
 const CARD_HEIGHT = 310;
-/** 뭐하지 · 마켓 · 이벤트. ♿'s row is shorter, and the first card gives it up. */
-const CARD_WIDTHS = [750, 540, 540];
-const CARD_WIDTHS_LOW = [706, 540, 540];
+/** 뭐하지 · 마켓 · 이벤트, one width (homeCardBase .even). ♿'s row is shorter. */
+const CARD_WIDTHS = [610, 610, 610];
+const CARD_WIDTHS_LOW = [595, 595, 595];
+/** 화성 keeps the long first card its 교통상황 layout needs (.wide / .narrow). */
+const HWASEONG_WIDTHS = [750, 540, 540];
+const HWASEONG_WIDTHS_LOW = [706, 540, 540];
 
 for (const site of SITES_WITH_PANEL) {
   test(`${site} home: the card row is as wide as the tile panel`, async () => {
@@ -72,13 +75,13 @@ for (const site of SITES_WITH_PANEL) {
       expect(drawn).toEqual(widths);
     };
     try {
-      await check(CARD_WIDTHS);
+      await check(site === 'W005' ? HWASEONG_WIDTHS : CARD_WIDTHS);
       await main
         .getByRole('button', { name: /저상 화면|낮은 화면|베리어프리|배리어프리/ })
         .locator('visible=true')
         .first()
         .click();
-      await check(CARD_WIDTHS_LOW);
+      await check(site === 'W005' ? HWASEONG_WIDTHS_LOW : CARD_WIDTHS_LOW);
     } finally {
       await kiosk.close();
     }

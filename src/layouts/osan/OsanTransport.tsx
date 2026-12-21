@@ -4,6 +4,7 @@ import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { sheetText, tExact } from '@renderer/lib/loc';
+import { pick } from '@renderer/lib/i18n';
 import transitMap from '@renderer/assets/photos/osan/transport/transit-map.png';
 import marketMap from '@renderer/assets/photos/osan/transport/market-map.png';
 import streetRed from '@renderer/assets/photos/osan/transport/street-red.png';
@@ -24,9 +25,6 @@ import { useFitText } from '@layouts/components/fitText';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 
 type Lang = SupportedLanguage;
-function pick<T>(map: Partial<Record<Lang, T>>, lang: Lang): T {
-  return (map[lang] ?? map.ko ?? (Object.values(map)[0] as T)) as T;
-}
 
 interface Badge { badge: string; color: string; text: string; /** Badge circle key (defaults to `badge`). */ icon?: string }
 

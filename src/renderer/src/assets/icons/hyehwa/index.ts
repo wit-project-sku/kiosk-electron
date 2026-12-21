@@ -3,7 +3,8 @@
  * repainted in the 혜화 colours (#00584E plate, white glyph); nav-kdrama keeps its original colours
  * (requested 2026-12-16), with only the grey sheet behind the corners removed. The restroom button
  * uses the kiosks' common icon (icons/common/restroom.png). bg is the page illustration of every
- * 혜화 screen, reduced to the artboard's 2160×3840 (the 6474×11508 original is 45 MB).
+ * 혜화 screen, reduced to the artboard's 2160×3840 (the 6480×11520 original is 32 MB; 2026-12-21). Its
+ * 26% opacity is in the file, over the theme's #F0FFF7.
  * tile-* are pictures of the home's tiles, at twice their drawn 300;
  * card-ai is its 뭐하지 robot, drawn 238 wide. location-pin-light is the pin on the dark 사연 page.
  */

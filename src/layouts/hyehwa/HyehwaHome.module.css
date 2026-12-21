@@ -9,6 +9,22 @@
   color: var(--kiosk-text);
 }
 
+/* The 공지 with the mascot (NoticePanel feature), on the 시안's measures (2026-12-21): the picture
+   230 at 20, 34 to the text, which runs from 284 to 1184 — 76 short of the weather card. */
+.notice {
+  --notice-art-left: 20px;
+  --notice-art-size: 230px;
+  --notice-art-gap: 34px;
+  --notice-title-size: 52px;
+  --notice-title-gap: 22px;
+  --notice-font-size: 48px;
+  --notice-line-height: 68px;
+  --notice-text-width: 900px;
+  --notice-wide-font-size: 48px;
+  --notice-wide-text-width: 900px;
+  --notice-wide-line-height: 62px;
+}
+
 /* The 혜화 illustration, over the flat colour that shows until it has loaded. */
 .bgImage {
   position: absolute;
@@ -192,34 +208,27 @@ button.quickCard {
 }
 
 .quickAi {
-  composes: wide from '../components/homeCardBase.module.css';
-  /* Its own (2026-12-18), not the shared beige: the robot's face is nearly that colour. */
+  composes: wide even from '../components/homeCardBase.module.css';
+  /* 혜화's own mint (2026-12-21): #9DE3DA 20% · #B3F0E9 50% · #A9D9D3 60%, not the shared colours. */
   background: rgba(157, 227, 218, 0.2);
 }
 
 .quickMarket {
-  composes: second narrow from '../components/homeCardBase.module.css';
+  composes: second narrow even from '../components/homeCardBase.module.css';
+  background: rgba(179, 240, 233, 0.5);
 }
 
 .quickEvents {
-  composes: third narrow from '../components/homeCardBase.module.css';
+  composes: third narrow even from '../components/homeCardBase.module.css';
+  background: rgba(169, 217, 211, 0.6);
 }
 
 .quickArt {
   composes: art from '../components/homeCardBase.module.css';
 }
 
-.quickAi .quickArt {
-  left: 62px;
-}
 
-.quickMarket .quickArt {
-  left: 292px;
-}
 
-.quickEvents .quickArt {
-  left: 314px;
-}
 
 .quickCopy {
   position: absolute;
@@ -245,21 +254,22 @@ button.quickCard {
 }
 
 .quickAi .quickCopy {
-  left: 426px;
+  /* 뭐하지 keeps its picture on the left (homeCardBase .even.wide). */
+  left: calc(2 * var(--home-card-pad) + var(--home-card-art));
   top: 104px;
-  width: 269px;
+  width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);
 }
 
 .quickMarket .quickCopy {
-  left: 57px;
+  left: var(--home-card-pad);
   top: 108px;
-  width: 270px;
+  width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);
 }
 
 .quickEvents .quickCopy {
-  left: 40px;
+  left: var(--home-card-pad);
   top: 108px;
-  width: 258px;
+  width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);
 }
 
 /* ── 메인 그리드 — 3 rows of 4 ── */
@@ -453,19 +463,10 @@ button.navItem {
   left: 150px;
   top: 2169px;
   width: 1860px;
+  --home-card-even: 595px;
 }
 
-.homeLow .quickAi {
-  width: 706px;
-}
 
-.homeLow .quickAi .quickArt {
-  left: 57px;
-}
-
-.homeLow .quickAi .quickCopy {
-  left: 401px;
-}
 
 .homeLow .gridCard {
   left: 150px;
@@ -546,17 +547,8 @@ button.navItem {
   word-break: normal;
 }
 
-.homeWide .quickAi .quickCopy {
-  width: 280px;
-}
 
-.homeWide .quickMarket .quickCopy {
-  width: 236px;
-}
 
-.homeWide .quickEvents .quickCopy {
-  width: 256px;
-}
 
 /* From under the plate to 10 above the next row's. */
 .homeWide .tileCaption {
