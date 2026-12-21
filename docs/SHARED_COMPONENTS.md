@@ -227,6 +227,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | `ZoomableImage` | 확대되는 그림 | 인사동 · 오색 · 화성 |
 | `NavMenu` (`components/navMenu`) | 오른쪽에서 열리는 전체 메뉴 | 롯데 |
 | `pill.module.css` | 알약 모양 탭 버튼의 스타일 | 제주 · 롯데 |
+| `WeekWeatherPanel` (`components/weather`) | 홈 날씨 카드가 여는 주간 날씨 (6행 × 3칸, 닫기 탭, 출처). 칸 제목과 칸 내용은 지점이 넘긴다 — 제주는 세 지역, 롯데는 오전 · 오후 · 최저/최고 | 제주 · 롯데 |
 | `LineIcon` | 한 가지 색 아이콘 (SVG를 마스크로 써서 `--kiosk-primary`로 칠함) | 코스 결과 (인사동 · 오색 · 혜화 · 롯데) |
 
 ### `TaxfreePanel` — TAX-FREE

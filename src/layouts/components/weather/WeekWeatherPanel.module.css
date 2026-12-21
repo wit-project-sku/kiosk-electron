@@ -1,4 +1,6 @@
 /*
+ * The week weather overlay — WeekWeatherPanel. 제주 and 롯데 draw it; the values are 제주's frame.
+ *
  * 제주 날씨 overlay — Figma frame 6516:74521 (제주>홈-날씨): the frosted panel
  * group 6876:16421, its close tab 7181:9853 + 6876:16416, and the source line
  * 7181:9854. Page coordinates: the panel body is 2000×3239 at (80, 460) and
@@ -40,7 +42,7 @@
 }
 
 /* Invisible dismiss target covering the page BEHIND the panel — see the note in
-   JejuWeatherPanel.tsx. Tapping the bare screen around the panel is still a way
+   WeekWeatherPanel.tsx. Tapping the bare screen around the panel is still a way
    out; the visible close button is the advertised one. */
 .dismiss {
   position: absolute;
