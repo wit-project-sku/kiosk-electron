@@ -175,7 +175,7 @@ button.time:active { transform: scale(0.97); }
 .shopRowLine { min-height: 1em; font-size: 48px; font-weight: 500; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shopRowPhotos { flex: none; display: flex; gap: 24px; }
 .shopRowPhotos img { width: 280px; height: 200px; border-radius: 28px; object-fit: cover; background: #F3EEE7; }
-.detailCard { position: absolute; left: 170px; top: 700px; width: 1820px; box-sizing: border-box; padding: 60px 70px; display: flex; flex-direction: column; gap: 50px; border-radius: 45px; background: #fff; font-family: var(--kiosk-font, 'Pretendard', sans-serif); color: #2A2320; max-height: 2500px; overflow-y: auto; scrollbar-width: none; }
+.detailCard { position: absolute; left: 170px; top: 700px; width: 1820px; box-sizing: border-box; padding: 60px 70px; display: flex; flex-direction: column; gap: 50px; border-radius: 45px; background: #fff; font-family: var(--kiosk-font, 'Pretendard', sans-serif); color: #2A2320; max-height: min(2500px, calc(100% - 700px)); overflow-y: auto; scrollbar-width: none; }
 /* A long 상세 (the 건물 안 길안내 and its plans) scrolls inside the card, down to the banner (화성 상세's way). */
 .detailCard > * { flex-shrink: 0; }
 .detailTop { display: flex; align-items: center; gap: 32px; }

@@ -6,18 +6,19 @@ import { useLang } from '@renderer/lib/i18n';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
-import { PillExchange, type ExchangeTab } from '@layouts/components/exchange/PillExchange';
+import { ExchangePanel, type ExchangeTab } from '@layouts/components/exchange/ExchangePanel';
 import bf from './barrierFree.module.css';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongExchange.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface InsadongExchangeProps {
   controller: KioskController;
   debug?: boolean;
 }
 
-/** 환율 — see PillExchange. ♿ hides the promo on 실시간 환율, whose tabs take its place. */
+/** 환율 — see ExchangePanel. ♿ hides the promo on 실시간 환율, whose tabs take its place. */
 export function InsadongExchange({ controller }: InsadongExchangeProps): JSX.Element {
   const lang = useLang();
   const lowReach = useAccessibilityStore((s) => s.lowReach);
@@ -31,22 +32,16 @@ export function InsadongExchange({ controller }: InsadongExchangeProps): JSX.Ele
       {iconUrl('bg') && <img className={styles.bg} src={iconUrl('bg')} alt="" draggable={false} />}
       <InsadongHeader title="환율" onHome={goHome} />
 
-      <PillExchange
+      <ExchangePanel
         tab={tab}
         onTab={setTab}
         tabKeys={{ live: 'Exchange_tab_1', calc: 'Exchange_tab_2' }}
+        tabClips
       />
 
       <InsadongLeftNav onHome={goHome} />
-      {banner && (
-        <button
-          type="button"
-          className={`${styles.banner} ${lowReach && tab !== 'calc' ? styles.bannerHidden : ''}`}
-          onClick={() => controller.startPhoto()}
-          aria-label="가상 한복 체험"
-        >
-          <img src={banner} alt="" draggable={false} />
-        </button>
+      {(!lowReach || tab === 'calc') && (
+        <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
       )}
     </div>
   );

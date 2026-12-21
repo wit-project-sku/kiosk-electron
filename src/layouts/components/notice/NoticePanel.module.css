@@ -6,8 +6,8 @@
  * restate a property there: both classes have the same weight, so the winner would depend on the
  * order the stylesheets load in.
  *
- * No backdrop blur by default: most homes have one flat colour behind the panel, where it costs GPU
- * for nothing. A home with a picture turns it on for the weather card (`--notice-weather-filter`).
+ * The weather card and the board (NoticeBoard) are plain white on every site (2026-12-18): nothing
+ * behind them shows through, so neither needs a blur.
  */
 .panel {
   position: absolute;
@@ -102,8 +102,7 @@
   padding: 0;
   border: none;
   border-radius: 45px;
-  background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: var(--notice-weather-filter, none);
+  background: #fff;
   font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;

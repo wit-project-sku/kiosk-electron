@@ -9,7 +9,7 @@ vi.mock('@main/core/logger', () => ({
 
 const { LotteService } = await import('@main/services/LotteService');
 const { toCinemaMovies } = await import('../../../src/layouts/lotte/lotteCinemaData');
-const { toStory } = await import('../../../src/layouts/lotte/lotteStoryData');
+const { toStory } = await import('../../../src/layouts/components/stories/storyData');
 
 const kiosk = (n: number) => ({ kioskNum: () => n });
 const ok = (data: unknown) =>
@@ -106,6 +106,16 @@ describe('LotteService', () => {
     const first = await s.getStories();
     expect(first).toHaveLength(1);
     expect(await s.getStories()).toBe(first);
+  });
+
+  it('reads 혜화 (15) its stories, and nothing else of 롯데', async () => {
+    const fetch = vi.fn().mockResolvedValue(ok([]));
+    vi.stubGlobal('fetch', fetch);
+    const s = new LotteService(kiosk(15));
+    expect(await s.getStories()).toEqual([]);
+    expect(String(fetch.mock.calls[0]![0])).toMatch(/\/api\/stories\?kioskId=15$/);
+    expect(await s.getShowtimes()).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it('treats an empty story list as an answer, not a failure', async () => {

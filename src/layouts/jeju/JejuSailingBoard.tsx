@@ -48,14 +48,14 @@ const MORE = {
   id: 'Lihat lebih banyak informasi pelayaran',
 };
 
-/** Korean column centres — original layout. */
+/** Korean column centres. 항로 sits midway between the 선박명 and 출발장소 texts (2026-12-19). */
 const COLUMNS_KO = {
   time: 412,
   duration: 590,
   ship: 840,
-  route: 1190,
-  place: 1500,
-  status: 1718,
+  route: 1165,
+  place: 1485,
+  status: 1712,
 } as const;
 
 /** Non-Korean — nudged left toward the Korean band now that the title wraps. */
@@ -63,9 +63,9 @@ const COLUMNS_EN = {
   time: 450,
   duration: 640,
   ship: 930,
-  route: 1260,
-  place: 1490,
-  status: 1710,
+  route: 1245,
+  place: 1480,
+  status: 1698,
 } as const;
 
 type ColumnKey = keyof typeof COLUMNS_KO;

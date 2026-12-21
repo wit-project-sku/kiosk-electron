@@ -743,6 +743,7 @@ function ShowtimeQuestion({
       title={TITLE}
       subtitle={lt('Course_Showtime_Subtitle', lang, '보실 영화와 상영 시간을 골라 주세요')}
       onBack={onBack}
+      lowReachTight
     >
       <div className={`${c.body} ${s.showBody}`}>
         <div className={c.cinemaHead}>

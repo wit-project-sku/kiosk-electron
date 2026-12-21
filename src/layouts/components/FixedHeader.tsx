@@ -53,14 +53,16 @@ export interface FixedHeaderProps {
 
 interface SiteProps {
   siteName: string;
-  icons: Record<'pin' | 'home' | 'back' | 'star', string | undefined>;
+  /** Without a star picture the ★ is drawn as text, in the main colour. */
+  icons: Record<'pin' | 'home' | 'back', string | undefined> & { star?: string | undefined };
   /** The site's own --header-ink (the date's colour). */
   style?: CSSProperties;
 }
 
 /**
- * The sub-page header of 제주 and 롯데 — Figma `Component 34` (6043:14438): every row pinned to
- * its own y, unlike 인사동 and 오색시장's FlowHeader. The date carries no time.
+ * The sub-page header of 제주, 롯데 and 혜화 — Figma `Component 34` (6043:14438): every row pinned to
+ * its own y, unlike 인사동, 오색시장 and 화성's FlowHeader: a description on two lines stays in its
+ * row and the page under it does not move. The date carries no time.
  */
 export function FixedHeader({
   controller,
@@ -123,9 +125,12 @@ export function FixedHeader({
 
       {!subtitleHidden && subtitle && (
         <div className={styles.subtitle}>
-          {subtitleStar && icons.star && (
-            <img src={icons.star} alt="" className={styles.subtitleStar} draggable={false} />
-          )}
+          {subtitleStar &&
+            (icons.star ? (
+              <img src={icons.star} alt="" className={styles.subtitleStar} draggable={false} />
+            ) : (
+              <span className={styles.subtitleStarText}>★</span>
+            ))}
           <p
             className={styles.subtitleText}
             style={

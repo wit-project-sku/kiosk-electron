@@ -23,6 +23,7 @@ import { OsanLeftNav } from '@layouts/osan/OsanLeftNav';
 import { HwaseongLeftNav } from '@layouts/hwaseong/HwaseongLeftNav';
 import { HwaseongPageBg } from '@layouts/hwaseong/HwaseongPageBg';
 import styles from './HanbokSelect.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** Sheet-backed labels — every location's Localization tab carries these in all
  *  8 languages, so they resolve through t() and need no code change on a copy edit. */
@@ -461,11 +462,7 @@ export function HanbokSelect({ onCapture, onHome, countdownActive = false }: Han
             </button>
           </div>
         )}
-        {banner && (
-          <div className={styles.banner}>
-            <img src={banner} alt="" draggable={false} />
-          </div>
-        )}
+        <BannerSlot src={banner} atFoot />
       </>
     );
   }
@@ -688,10 +685,8 @@ export function HanbokSelect({ onCapture, onHome, countdownActive = false }: Han
         </div>
       )}
 
-      {banner && !lowOsan && (
-        <div className={styles.banner}>
-          <img src={banner} alt="" draggable={false} />
-        </div>
+      {!lowOsan && (
+        <BannerSlot src={banner} atFoot />
       )}
 
       {/* Camera direction popup — shown during countdown/preview phase. */}

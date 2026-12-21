@@ -78,6 +78,7 @@ import styles from './JejuSpotDiffGame.module.css';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** Wrong taps allowed before the round is lost. */
 const MAX_LIVES = 5;
@@ -873,11 +874,7 @@ export function JejuSpotDiffGame({
         </button>
       </div>
 
-      {banner && (
-        <div className={styles.banner}>
-          <img src={banner} alt="" draggable={false} />
-        </div>
-      )}
+      <BannerSlot src={banner} />
 
       {/* ── Round over ──
           Three shapes, decided by whether the photo has landed:

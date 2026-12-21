@@ -1,5 +1,5 @@
 /**
- * 오늘의 사연 rows for the screens, from GET /api/stories?kioskId= (LotteService → lotteLive.ts):
+ * 오늘의 사연 rows for the screens, from GET /api/stories?kioskId= (LotteService → useStories.ts):
  * approved in the admin's 사연 관리 (C-08), at most 30 from the last 7 days, the admin's order
  * first and then newest. No sample stories — they would read as real visitors' messages — so an
  * empty answer, or none yet, is the C-06 사연 없음 screen.
@@ -20,9 +20,11 @@ export interface Story {
   mediaUrl?: string;
 }
 
-export const STORY_KIND_LABEL: Record<StoryKind, string> = { photo: '사진', video: '영상', text: '글' };
-
-const KIND: Record<LotteStory['type'], StoryKind> = { PHOTO: 'photo', VIDEO: 'video', TEXT: 'text' };
+const KIND: Record<LotteStory['type'], StoryKind> = {
+  PHOTO: 'photo',
+  VIDEO: 'video',
+  TEXT: 'text',
+};
 
 /** '2026-11-13T10:21:00' → '11. 13' */
 const listDate = (iso: string): string => {

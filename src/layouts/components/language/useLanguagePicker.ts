@@ -10,7 +10,7 @@ interface LanguagePicker {
   choose: (code: SupportedLanguage) => void;
 }
 
-/** State and analytics of the 언어선택 screens. */
+/** State and analytics of 언어선택. */
 export function useLanguagePicker(kioskId: string): LanguagePicker {
   const current = useLanguageStore((s) => s.currentLanguage);
   const available = useLanguageStore((s) => s.availableLanguages);

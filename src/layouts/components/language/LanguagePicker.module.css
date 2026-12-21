@@ -1,5 +1,6 @@
 /*
- * 제주공항 언어선택 — Figma node 6212:50714 (제주>언어선택), 2026-08 redesign.
+ * 언어선택 of every site — 제주's Figma node 6212:50714 (제주>언어선택), 2026-08 redesign.
+ * 인사동 7519:74544, 오산 7812:105893 and 화성 7904:105945 draw the same boxes.
  *
  * These cards carry NO border, unlike every other 제주 card/pill (pill,
  * TabRow, ShopCard… all 5px #e8e8e8 + orange when active). The redesign
@@ -20,7 +21,9 @@
 .area {
   position: absolute;
   left: 170px;
-  top: 700px;
+  /* --header-push: a description on two lines (인사동, 오색시장, 화성). */
+  top: calc(700px + var(--header-push, 0px) + var(--lang-shift, 0px));
+  font-family: var(--kiosk-font, sans-serif);
   width: 1820px;
   height: 2325px;
 }
@@ -182,4 +185,18 @@
   height: 115px;
   object-fit: contain;
   pointer-events: none;
+}
+
+/* 오색시장 and 화성: the cards and 변경 언어 in Noto Sans KR, the codes in Noto Sans. */
+.noto {
+  font-family: 'Noto Sans KR', var(--kiosk-font, sans-serif);
+}
+
+.noto .labelCurrent,
+.noto .currentCard {
+  font-family: 'Pretendard', var(--kiosk-font, sans-serif);
+}
+
+.noto .pill {
+  font-family: 'Noto Sans', 'Noto Sans KR', var(--kiosk-font, sans-serif);
 }

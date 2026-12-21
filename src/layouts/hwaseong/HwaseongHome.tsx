@@ -173,7 +173,7 @@ const LOW_COLS = 6;
 const LOW_COL_STEP = (1792.059 - 230) / 5;
 const LOW_ROW_STEP = 374.27;
 /* ♿ the keyboard opens flush under the low search row (1952 + 182 − 1). */
-const LOW_KEYBOARD_TOP = 2133;
+const LOW_KEYBOARD_TOP = 2117;
 
 /**
  * '휴' 뭐사지 plate art — the frame's '인사' 뭐사지 icon group (7904:104783), a
@@ -522,7 +522,7 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
       />
 
       {/* ♿ the 가상 한복 promo moves up under the mode bar (Figma 7904:105362). */}
-      {low && <HwaseongBanner onClick={startPhoto} top={146} />}
+      {low && <HwaseongBanner onClick={startPhoto} />}
     </div>
   );
 }

@@ -452,7 +452,7 @@ export function OsanTransport({ controller, initialTab = 0 }: OsanTransportProps
 
       <OsanLeftNav onHome={goHome} />
 
-      {(!low || lowPromo) && <OsanBanner onClick={() => controller.startPhoto()} top={lowPromo ? 146 : undefined} />}
+      {(!low || lowPromo) && <OsanBanner onClick={() => controller.startPhoto()} />}
     </div>
   );
 }

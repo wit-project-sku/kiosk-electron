@@ -14,6 +14,7 @@ import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongAiDetail.module.css';
 import { PlaceList } from '@layouts/components/shops/PlaceList';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface InsadongPalaceProps {
   controller: KioskController;
@@ -90,9 +91,7 @@ export function InsadongPalace({ controller }: InsadongPalaceProps): JSX.Element
       />
 
       {showBanner && (
-        <button type="button" className={styles.banner} onClick={() => controller.startPhoto()} aria-label="가상 한복 체험">
-          <img src={banner} alt="" draggable={false} />
-        </button>
+        <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
       )}
 
       <InsadongLeftNav onHome={goHome} />

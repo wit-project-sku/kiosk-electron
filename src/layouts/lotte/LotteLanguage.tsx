@@ -1,6 +1,6 @@
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
-import { FixedLanguagePicker } from '@layouts/components/language/FixedLanguagePicker';
+import { LanguagePicker } from '@layouts/components/language/LanguagePicker';
 import { LottePageFrame } from './LottePageFrame';
 import { belowModeBar } from './lowReach';
 
@@ -16,7 +16,7 @@ export function LotteLanguage({ controller }: { controller: KioskController }): 
       lowReachShift={belowModeBar()}
       lowReachBodyShift={LOW_REACH_BODY_SHIFT}
     >
-      <FixedLanguagePicker
+      <LanguagePicker
         kioskId={controller.kioskId}
         icons={{ selected: lotteIconUrl('check-on'), idle: lotteIconUrl('check-off-lang') }}
         selectedTint="#F6E3E0"

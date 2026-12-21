@@ -20,6 +20,7 @@ import styles from './JejuPageFrame.module.css';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface Props {
   controller: KioskController;
@@ -88,6 +89,8 @@ interface Props {
    * leave this off.
    */
   lowReachBarBanner?: boolean;
+  /** As LottePageFrame's: drop by 573 alone, the banner cropped under the bar. */
+  lowReachTight?: boolean;
   /** Subtitle colour override — see JejuHeader. */
   subtitleColor?: string;
   /** Draw the ★ before the subtitle (WIT Store omits it). */
@@ -122,6 +125,7 @@ export function JejuPageFrame({
   lowReachShift = 0,
   lowReachBodyShift = 0,
   lowReachBarBanner = false,
+  lowReachTight = false,
   subtitleColor,
   subtitleStar,
   subtitleBold,
@@ -166,6 +170,7 @@ export function JejuPageFrame({
       className={[
         styles.root,
         shifted && !modeBar ? styles.rootLowReach : '',
+        shifted && lowReachTight ? styles.rootLowReachTight : '',
         heroSrc ? styles.rootLowReachHero : '',
         shifted && lowReachSelfLayout ? styles.rootBodyUnshifted : '',
         lowReach ? styles.lowReachSideControls : '',
@@ -192,7 +197,7 @@ export function JejuPageFrame({
       {bg && <img src={bg} alt="" className={styles.bgImage} draggable={false} />}
       {bg && <JejuBgMotion />}
 
-      {modeBar && <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer="auto" />}
+      {(modeBar || shifted) && <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer="auto" />}
 
       {heroSrc && (
         <div className={styles.hero}>
@@ -251,9 +256,7 @@ export function JejuPageFrame({
       <VoiceToggle className={styles.voiceToggle} />
 
       {drawBanner && (
-        <div className={`${styles.banner} ${modeBar ? styles.bannerBelowBar : ''}`}>
-          {banner && <img src={banner} alt="" className={styles.bannerImg} draggable={false} />}
-        </div>
+        <BannerSlot src={banner} cropped={lowReachTight} />
       )}
     </div>
   );

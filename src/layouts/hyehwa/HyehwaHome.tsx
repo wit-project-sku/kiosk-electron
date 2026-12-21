@@ -8,7 +8,9 @@ import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { commonIconUrl } from '@renderer/assets/icons/common';
 import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
+import { iconUrl as insadongIconUrl } from '@renderer/assets/icons/insadong';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
+import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { screenTitle, useLang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
@@ -31,6 +33,7 @@ import {
 import styles from './HyehwaHome.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** A button's two lines: sheet keys, and the Korean shown while the sheet has no such row. */
 interface HomeItem {
@@ -48,56 +51,97 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
 });
 
 /**
- * The twelve grid tiles. `opens` is the tile's screen; `art` is the common picture of the four
- * tiles that every site draws the same. The others are blank until the 혜화 icons are drawn.
+ * The twelve grid tiles. `opens` is the tile's screen; without it the tile is drawn but inert. `art`
+ * is its picture: 롯데's for 뭐먹지, 뭐사지 and 오늘의 사연, 인사동's for 숙박안내 and 기부, the
+ * common ones for 교통안내 and TAX-FREE, 혜화's own for the rest (2026-12-18).
  */
 const GRID_TILES: ReadonlyArray<
-  HomeItem & { opens?: HyehwaListId | 'about' | 'exchange' | 'taxfree'; art?: string }
+  HomeItem & {
+    opens?: HyehwaListId | 'about' | 'donation' | 'stories' | 'taxfree';
+    art?: string | undefined;
+  }
 > = [
-  { ...item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'), opens: 'eat' },
+  {
+    ...item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'),
+    opens: 'eat',
+    art: lotteIconUrl('home-btn-eat'),
+  },
   // The sheets spell this one row with a capital T.
   {
     ...item('MainButton_ToBuy', "'혜화' 뭐사지", '쇼핑 추천', 'MainButton_ToBuy_SubText'),
     opens: 'shop',
+    art: lotteIconUrl('home-btn-shop'),
   },
-  { ...item('MainButton_ToStay', '숙박안내', '혜화 숙소 모음'), opens: 'lodging' },
-  // 고궁안내 until 2026-12-17.
-  { ...item('MainButton_Theater', '극장안내', '혜화 공연장 모음'), opens: 'theater' },
-  { ...item('MainButton_Here', '여기는 혜화', '관광지 추천'), opens: 'about' },
-  item('MainButton_Greeting', "안녕 '혜화'", "'혜화' 소개"),
-  { ...item('MainButton_ToHelp', "도와줘 '혜화'", '편의시설 안내'), opens: 'help' },
-  // 혜화 극장 until 2026-12-17.
-  { ...item('MainButton_ToGallery', '혜화 미술관', '전시관·미술관 안내'), opens: 'museum' },
   {
-    ...item('MainButton_Exchange', '환율', '환율 계산기'),
-    opens: 'exchange',
-    art: 'common-exchange',
+    ...item('MainButton_ToStay', '숙박안내', '혜화 숙소 모음'),
+    opens: 'lodging',
+    art: insadongIconUrl('renewal-lodging'),
   },
-  { ...item('MainButton_Map', '혜화 지도', '혜화 안내'), art: 'common-map' },
-  { ...item('MainButton_Transport', '교통안내', '대중교통'), art: 'common-transport' },
+  // 고궁안내 until 2026-12-17.
+  {
+    ...item('MainButton_Theater', '극장안내', '혜화 공연장 모음'),
+    opens: 'theater',
+    art: hyehwaIconUrl('tile-theater'),
+  },
+  {
+    ...item('MainButton_Here', '여기는 혜화', '관광지 추천'),
+    opens: 'about',
+    art: hyehwaIconUrl('tile-here'),
+  },
+  {
+    ...item('MainButton_Greeting', "안녕 '혜화'", "'혜화' 소개"),
+    art: hyehwaIconUrl('tile-hello'),
+  },
+  {
+    ...item('MainButton_ToHelp', "도와줘 '혜화'", '편의시설 안내'),
+    opens: 'help',
+    art: hyehwaIconUrl('tile-help'),
+  },
+  // 혜화 극장 until 2026-12-17.
+  {
+    ...item('MainButton_ToGallery', '혜화 미술관', '전시관·미술관 안내'),
+    opens: 'museum',
+    art: hyehwaIconUrl('tile-museum'),
+  },
+  {
+    // 환율 until 2026-12-18.
+    ...item('MainButton_Donation', '기부', '교복 기부'),
+    opens: 'donation',
+    art: insadongIconUrl('renewal-donation'),
+  },
+  {
+    // 혜화 지도 until 2026-12-18.
+    ...item('MainButton_Story', '오늘의 사연', '여러분의 이야기'),
+    opens: 'stories',
+    art: lotteIconUrl('home-btn-stories'),
+  },
+  {
+    ...item('MainButton_Transport', '교통안내', '대중교통'),
+    art: commonIconUrl('common-transport'),
+  },
   {
     ...item('MainButton_TaxFree', 'TAX-FREE', '면세 혜택'),
     opens: 'taxfree',
-    art: 'common-taxfree',
+    art: commonIconUrl('common-taxfree'),
   },
 ];
 
-/** The three quick cards — the same art 인사동's home uses. */
+/** The three quick cards: 뭐하지's robot is 혜화's own, the others are the art 인사동's home uses. */
 const QUICK_CARDS = [
   {
     ...item('MainButton_AI', "'혜화' 뭐하지", 'AI 검색하기'),
-    art: 'card-ai',
+    art: hyehwaIconUrl('card-ai'),
     className: styles.quickAi,
     opens: 'ai_search',
   },
   {
     ...item('MainButton_WITH_Market', '위드마켓', '굿즈 만들기'),
-    art: 'card-market',
+    art: jejuIconUrl('card-market'),
     className: styles.quickMarket,
   },
   {
     ...item('MainButton_Event', '혜화 이벤트', '혜화 행사'),
-    art: 'card-events',
+    art: jejuIconUrl('card-events'),
     className: styles.quickEvents,
   },
 ] as const;
@@ -112,7 +156,7 @@ const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-
 
 /** The search field's foot (`.searchRow` + 182), where the keyboard opens. */
 const SEARCH_FOOT = 1318;
-const SEARCH_FOOT_LOW = 2134;
+const SEARCH_FOOT_LOW = 2117;
 
 const CLOCK_TICK_MS = 30_000;
 
@@ -190,7 +234,6 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         text={text('NoticeContent', '')}
         wide={wide}
         low={lowReach}
-        className={styles.noticeVars}
         weather={{ label: '오늘 날씨' }}
       />
       <ShopBoard
@@ -236,7 +279,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
           const className = `${styles.quickCard} ${card.className}`;
           const content = (
             <>
-              <Art className={styles.quickArt} src={jejuIconUrl(card.art)} />
+              <Art className={styles.quickArt} src={card.art} />
               <span className={styles.quickCopy}>
                 <span className={styles.quickTitle}>{text(card.key, card.label)}</span>
                 <span className={styles.quickSub}>{text(card.subKey, card.sub)}</span>
@@ -245,7 +288,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
           );
           return 'opens' in card ? (
             <button
-              key={card.art}
+              key={card.key}
               type="button"
               className={className}
               onClick={() => navigate(card.opens, card.label)}
@@ -254,7 +297,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
               {content}
             </button>
           ) : (
-            <div key={card.art} className={className} data-testid="hyehwa-quick">
+            <div key={card.key} className={className} data-testid="hyehwa-quick">
               {content}
             </div>
           );
@@ -274,7 +317,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
             const content = (
               <>
                 <span className={styles.tileArt}>
-                  <Art src={tile.art && commonIconUrl(tile.art)} />
+                  <Art src={tile.art} />
                 </span>
                 <span className={styles.tileCaption}>
                   <span className={styles.tileLabel}>
@@ -328,10 +371,8 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       <div className={`${styles.navLabel} ${styles.navLabelRestroom}`}>{restroomLabel}</div>
 
       {/* As on 오색시장, only ♿ has room for the banner: under the mode bar. */}
-      {lowReach && banner && (
-        <div className={styles.banner}>
-          <Art className={styles.bannerImg} src={banner} />
-        </div>
+      {lowReach && (
+        <BannerSlot src={banner} />
       )}
 
       <SideRail

@@ -24,6 +24,7 @@ import styles from './InsadongHomeRenewal.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /**
  * 인사동 리뉴얼 홈 — Figma page `인사동 리뉴얼`:
@@ -241,7 +242,7 @@ interface InsadongHomeRenewalProps {
 const SEARCH_ROW_TOP = 778;
 const SEARCH_ROW_HEIGHT = 182;
 /** What ♿ adds to the upper block (the mode bar + the promo) — see `.homeLow`. */
-const LOW_REACH_SHIFT = 718.759;
+const LOW_REACH_SHIFT = 708;
 
 export function InsadongHomeRenewal({ controller }: InsadongHomeRenewalProps): JSX.Element {
   const { navigate, startPhoto, kioskId } = controller;
@@ -510,11 +511,7 @@ const stripParenthetical = (label: string): string =>
           </div>
         </div>
 
-        {banner && (
-          <button type="button" className={styles.banner} onClick={startPhoto} aria-label="가상 한복 체험">
-            <img src={banner} className={styles.bannerImg} alt="" draggable={false} />
-          </button>
-        )}
+        <BannerSlot src={banner} onClick={startPhoto} label="가상 한복 체험" />
       </div>
 
       <InsadongLeftNav

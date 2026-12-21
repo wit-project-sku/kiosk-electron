@@ -10,7 +10,7 @@
   width: 1850px;
   height: var(--board-height, 206px);
   border-radius: 45px;
-  background: rgba(255, 255, 255, 0.5);
+  background: #fff;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -71,13 +71,14 @@
   height: 51px;
 }
 
+/* One picture for every site (2026-12-18); only its colour is the site's. */
 .triangle {
   position: absolute;
-  left: 5.426px;
-  top: 12.75px;
-  width: 70.148px;
-  height: 38.25px;
-  transform: rotate(180deg);
+  /* 16 before the text, centred on its line. */
+  left: 23px;
+  top: calc(var(--more-text-top, 11px) + 2px);
+  width: 42px;
+  height: 34px;
   fill: var(--kiosk-primary);
 }
 

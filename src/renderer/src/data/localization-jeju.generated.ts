@@ -84,7 +84,7 @@ export const LOCALIZATION_JEJU: Record<string, LangText> = {
   "OP_Schedule_Info_col6": {"ko":"현황","en":"Status","ja":"状況","zh":"状态","vi":"Trạng thái","th":"สถานะ","ru":"Статус","id":"Status"},
   "OP_Schedule_Info_col7": {"ko":"수하물 수취대","en":"Baggage","ja":"手荷物","zh":"行李","vi":"Hành lý","th":"สัมภาระ","ru":"багажа","id":"Bagasi"},
   "OP_Schedule_Info_col8": {"ko":"소요시간","en":"Duration","ja":"所要時間","zh":"所需时间","vi":"Thời gian","th":"ระยะเวลา","ru":"Продолжительность","id":"Durasi"},
-  "OP_Schedule_Info_col9": {"ko":"선박명","en":"Please select a course","ja":"コースを選択してください","zh":"请选择路线","vi":"Vui lòng chọn khóa học","th":"กรุณาเลือกหลักสูตร","ru":"Пожалуйста, выберите курс","id":"Silakan pilih kursus"},
+  "OP_Schedule_Info_col9": {"ko":"선박명","en":"Vessel","ja":"船名","zh":"船名","vi":"Tên tàu","th":"ชื่อเรือ","ru":"Судно","id":"Nama Kapal"},
   "OP_Schedule_Info_col10": {"ko":"항로","en":"Route","ja":"航路","zh":"航线","vi":"Tuyến đường","th":"เส้นทาง","ru":"Маршрут","id":"Rute"},
   "OP_Schedule_Info_col11": {"ko":"출발장소","en":"Depart. Place","ja":"出発場所","zh":"出发地","vi":"Nơi khởi hành","th":"สถานที่ออกเดินทาง","ru":"Место отправления","id":"Tempat Keberangkatan"},
   "OP_Schedule_Info_col12": {"ko":"도착시각","en":"Arrival Time","ja":"到着時刻","zh":"到达时间","vi":"Giờ đến","th":"เวลามาถึง","ru":"Время прибытия","id":"Waktu Kedatangan"},

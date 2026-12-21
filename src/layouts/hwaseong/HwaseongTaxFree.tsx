@@ -16,6 +16,7 @@ import headerStyles from './HwaseongHeader.module.css';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
 import styles from './HwaseongTaxFree.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** The card's foot: 664 + 2290. */
 const CARD_FOOT = 2954;
@@ -69,15 +70,13 @@ export function HwaseongTaxFree({ controller }: { controller: KioskController })
       <HwaseongLeftNav onHome={goHome} />
 
       {/* 7918:126979 — the 상점 검색 promo, which opens 검색. */}
-      {banner && !low && (
-        <button
-          type="button"
-          className={styles.banner}
+      {!low && (
+        <BannerSlot
+          src={banner}
           onClick={() => controller.navigate('search', '검색')}
-          aria-label={ui('searchShops', lang)}
-        >
-          <img src={banner} alt="" className={styles.bannerImg} draggable={false} />
-        </button>
+          label={ui('searchShops', lang)}
+          layer={5}
+        />
       )}
     </div>
   );

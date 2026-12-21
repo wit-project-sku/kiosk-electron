@@ -19,6 +19,7 @@ import {
 import { QrZoom } from './QrZoom';
 import { useEventsScreen } from './useEventsScreen';
 import { MBTI_GRID, MBTI_LABEL_KEYS, useMbtiPicker } from './useMbtiPicker';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 export interface MbtiResultsProps {
   results: readonly EventRecommendation[];
@@ -26,7 +27,10 @@ export interface MbtiResultsProps {
   onOpenQr: () => void;
 }
 
-/** What differs between the sites that draw this page. */
+/**
+ * What differs between the sites that draw this page. `styles` decides two things by what it has:
+ * without `.track` the list keeps its own scrollbar, and without `.lowEvents` ♿ is the shell's.
+ */
 export interface EventsSite {
   region: EventRegion;
   /** Sheet row of the site tab's label. */
@@ -35,10 +39,15 @@ export interface EventsSite {
   background: ReactNode;
   header: (subtitle: string | undefined, onBack: () => void) => ReactNode;
   rail: (onHome: () => void, onBack: () => void) => ReactNode;
-  banner: string | undefined;
+  /** The 상점 검색 promo's art. */
+  banner?: string | undefined;
+  /** Drawn instead of the 상점 검색 promo. */
+  promo?: ReactNode;
   arrow: string | undefined;
   /** Sheet rows for the 상세's description, first filled one wins. */
   detailSubtitleKeys: readonly string[];
+  /** A tap on the list's QR enlarges it. */
+  zoomsQr?: boolean;
   /** Shrink the category row to one line in the longer languages. */
   fitCategoryRow?: boolean;
   /** The words the quiz's intro sets in the site colour, as the sheet's sentence has them. */
@@ -116,7 +125,7 @@ function MbtiSection({ site, onOpenQr }: { site: EventsSite; onOpenQr: () => voi
   );
 }
 
-/** 이벤트 of 오색시장 and 화성휴게소: the site's events by category, the 상세 in their place, and MBTI. */
+/** 이벤트 of 인사동, 오색시장 and 화성휴게소: the site's events by category, the 상세 in their place, and MBTI. */
 export function EventsPage({
   controller,
   site,
@@ -127,7 +136,7 @@ export function EventsPage({
   const { styles } = site;
   const goHome = (): void => controller.navigate('home', 'Back');
   const lang = useLang();
-  const low = useAccessibilityStore((s) => s.lowReach);
+  const low = useAccessibilityStore((s) => s.lowReach) && styles.lowEvents !== undefined;
   const page = useEventsScreen(site.region, site.tabKey, goHome);
   const [qrZoomOpen, setQrZoomOpen] = useState(false);
   const longRow = lang !== 'ko' && site.fitCategoryRow === true;
@@ -216,14 +225,8 @@ export function EventsPage({
           </p>
 
           {page.detailId !== null ? (
-            /* 7918:122024: the shared detail body; this frame's card edge is a
-               plain 0 4 4 25% drop shadow. */
             <div className={styles.detailSlot}>
-              <EventDetailScreen
-                eventId={page.detailId}
-                accent="var(--kiosk-primary)"
-                cardShadow="0 4px 4px rgba(0, 0, 0, 0.25)"
-              />
+              <EventDetailScreen eventId={page.detailId} accent="var(--kiosk-primary)" />
             </div>
           ) : (
             <>
@@ -254,12 +257,14 @@ export function EventsPage({
 
               {thumb && (
                 <>
-                  <div className={styles.track} aria-hidden>
-                    <span
-                      className={styles.trackThumb}
-                      style={{ top: `${thumb.top * 100}%`, height: `${thumb.size * 100}%` }}
-                    />
-                  </div>
+                  {styles.track && (
+                    <div className={styles.track} aria-hidden>
+                      <span
+                        className={styles.trackThumb}
+                        style={{ top: `${thumb.top * 100}%`, height: `${thumb.size * 100}%` }}
+                      />
+                    </div>
+                  )}
                   <button
                     type="button"
                     className={`${styles.scrollBtn} ${styles.scrollUp}`}
@@ -298,10 +303,23 @@ export function EventsPage({
           {/* 7918:122003 — rule, the framed QR and the data source. */}
           <div className={styles.qrFooter}>
             <div className={styles.qrDivider} />
-            <div className={styles.qrFrame} />
-            <div className={styles.qrImg}>
-              <img src={qrCodeImg} alt="QR" draggable={false} />
-            </div>
+            {site.zoomsQr ? (
+              <button
+                type="button"
+                className={styles.qrFrame}
+                onClick={() => setQrZoomOpen(true)}
+                aria-label="QR"
+              >
+                <img src={qrCodeImg} alt="" draggable={false} />
+              </button>
+            ) : (
+              <>
+                <div className={styles.qrFrame} />
+                <div className={styles.qrImg}>
+                  <img src={qrCodeImg} alt="QR" draggable={false} />
+                </div>
+              </>
+            )}
             <p className={styles.qrSource}>
               {sheetText('Event_Source', lang, { [lang]: ui('eventSource', lang) })}
             </p>
@@ -311,18 +329,16 @@ export function EventsPage({
 
       {site.rail(goHome, page.goBack)}
 
+      {site.promo}
+
       {/* 7918:121878 — the 상점 검색 promo under a main 1 strip: it opens 검색. */}
-      {site.banner && (
-        <button
-          type="button"
-          className={styles.searchBanner}
-          onClick={() => controller.navigate('search', '검색')}
-          aria-label={ui('searchShops', lang)}
-        >
-          <img src={site.banner} alt="" draggable={false} />
-          <span className={styles.searchBannerStrip} />
-        </button>
-      )}
+      <BannerSlot
+        src={site.banner}
+        onClick={() => controller.navigate('search', '검색')}
+        label={ui('searchShops', lang)}
+      >
+        <span className={styles.searchBannerStrip} />
+      </BannerSlot>
 
       {qrZoomOpen && <QrZoom styles={styles} onClose={() => setQrZoomOpen(false)} />}
     </div>

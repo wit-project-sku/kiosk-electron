@@ -1,5 +1,5 @@
 /**
- * 제주공항 (W008) 환율 — Figma 제주>환율-나라선택01, the 2026-08-24 redraw:
+ * 환율 of every site that has it. Drawn from 제주공항 (W008) — Figma 제주>환율-나라선택01, the 2026-08-24 redraw:
  * 6412:76217 (calculator), 6412:76438 (keyboard open), 6412:76521 / 6412:76726
  * (currency dropdown on the top / bottom field) and 6219:99645 (실시간 환율).
  * The 베리어프리 (♿) half follows the newer 2026-08-27 frames — 6326:84606,
@@ -29,7 +29,7 @@ import { useMemo, useState } from 'react';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useExchangeStore } from '@renderer/store/exchangeStore';
 import { pick, useLang } from '@renderer/lib/i18n';
-import { sheetText } from '@renderer/lib/loc';
+import { sheetText, tExact } from '@renderer/lib/loc';
 import type { Lang } from '@renderer/lib/i18n';
 import korFlag from '@renderer/assets/photos/insadong/exchange/kor.png';
 import jpnFlag from '@renderer/assets/photos/insadong/exchange/jpn.svg';
@@ -42,7 +42,7 @@ import hkgFlag from '@renderer/assets/photos/insadong/exchange/hkg.svg';
 import thbFlag from '@renderer/assets/photos/insadong/exchange/thb.svg';
 import sarFlag from '@renderer/assets/photos/insadong/exchange/sar.svg';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import sharedStyles from './PillExchange.module.css';
+import sharedStyles from './ExchangePanel.module.css';
 
 export type ExchangeTab = 'calc' | 'live';
 
@@ -82,8 +82,7 @@ const byUnit = (unit: string): Currency =>
 
 /**
  * Row order IS the drawn order — .tabs is a two-up flex row with no per-tab
- * positioning — and the first entry is also the tab the page opens on (see
- * `tab`'s initial state). 실시간 환율 leads: it is the read-only view, so it is
+ * positioning — and every page opens on the first entry. 실시간 환율 leads: it is the read-only view, so it is
  * what a visitor who only wants to glance at a rate needs, and the calculator
  * is one tap away for the visitor who wants to do something.
  */
@@ -193,8 +192,8 @@ const RESULT_PLACEHOLDER = {
  *
  * Wired 2026-08-27: Localization_Jeju has carried `Exchange_tab_1` / `_tab_2` /
  * `_desc_1` in all eight languages for a while and this screen was reading none
- * of them. `Exchange_desc_2` (금액) and `_desc_3` (환전) are deliberately NOT
- * wired: the design's labels end in a colon the sheet does not store, and the
+ * of them. `Exchange_desc_2` (금액) and `_desc_3` (환전) are read only
+ * with `sheetFieldLabels`: the design's labels end in a colon the sheet does not store, and the
  * sheet's English is lower-cased mid-sentence prose ("amount", "currency
  * exchange") rather than a field label.
  */
@@ -252,6 +251,9 @@ function unitSize(unit: string): number {
   return /\(100\)/.test(unit) ? 100 : 1;
 }
 
+/** The longest amount the keypad takes. */
+const MAX_DIGITS = 9;
+
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 /** Group digits for display. Never called with `''` — an empty field draws
@@ -261,10 +263,10 @@ function groupDigits(digits: string): string {
   return n.toLocaleString('en-US');
 }
 
-/** Trim to at most 2 decimals, then group — 1,460,150 / 0.72 / 9.19. */
-function formatAmount(value: number): string {
+/** Trim to at most `decimals`, then group — 1,460,150 / 0.72 / 9.19. */
+function formatAmount(value: number, decimals = 2): string {
   if (!Number.isFinite(value)) return '—';
-  return value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return value.toLocaleString('en-US', { maximumFractionDigits: decimals });
 }
 
 /**
@@ -280,7 +282,7 @@ function formatFetchedAt(iso: string | undefined): string | undefined {
   return `${p(d.getFullYear() % 100)}.${p(d.getMonth() + 1)}.${p(d.getDate())}. ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-interface PillExchangeProps {
+interface ExchangePanelProps {
   tab: ExchangeTab;
   onTab: (tab: ExchangeTab) => void;
   /** Sheet row of each tab's label: 제주's sheet numbers the two the other way round. */
@@ -291,6 +293,10 @@ interface PillExchangeProps {
   swapIcon?: string;
   /** The '… 기준' stamp is drawn inside the base-rate pill (제주), not under it. */
   stampInPill?: boolean;
+  /** Take 금액 and 환전 from the sheet too, where its rows are written as labels (오색시장). */
+  sheetFieldLabels?: boolean;
+  /** The customer display has a clip per tab (인사동, 제주); elsewhere it keeps the page's own. */
+  tabClips?: boolean;
 }
 
 /** The ⇅ disc (7553:50530), in the site's main colour. */
@@ -310,21 +316,28 @@ function SwapIcon({ className }: { className: string | undefined }): JSX.Element
 }
 
 /**
- * 환율 of 인사동, 혜화 and 제주, inside the site's own page: 실시간 환율 rows, and the calculator with
+ * 환율 inside the site's own page: 실시간 환율 rows, and the calculator with
  * the base rate in a pill. The tab is the page's, because its header and banner move with it.
  */
-export function PillExchange({
+export function ExchangePanel({
   tab,
   onTab,
   tabKeys,
   styles = sharedStyles,
   swapIcon,
   stampInPill = false,
-}: PillExchangeProps): JSX.Element {
+  sheetFieldLabels = false,
+  tabClips = false,
+}: ExchangePanelProps): JSX.Element {
   const lang = useLang();
   const exchange = useExchangeStore((s) => s.exchange);
+  /** The sheet stores "금액"; the field's label is drawn "금액:". */
+  const fieldLabel = (key: string, authored: Partial<Record<Lang, string>>): string => {
+    const sheet = sheetFieldLabels ? tExact(key, lang) : '';
+    return sheet ? `${sheet.replace(/\s*[:：]\s*$/, '')}:` : pick(authored, lang);
+  };
+  const amountLabel = fieldLabel('Exchange_desc_2', AMOUNT_LABEL);
 
-  /** Opens on 실시간 환율, the left-hand tab — see TABS. */
   /* The calculator opens on USD → KRW with the amount EMPTY. The unit rate a
      seeded `1` used to show is already on the 기준 환율 pill above, so the seed
      bought nothing and cost the visitor a backspace before they could type;
@@ -382,8 +395,8 @@ export function PillExchange({
   };
 
   const pressKey = (key: string): void => {
-    // Cap the entry so a leaned-on key can't overflow the 1050px value slot.
-    setDigits((d) => (d.replace(/^0+/, '') + key).slice(0, 12));
+    // Capped so a leaned-on key can't overflow the 1050px value slot.
+    setDigits((d) => (d.replace(/^0+/, '') + key).slice(0, MAX_DIGITS));
   };
 
   const backspace = (): void => setDigits((d) => d.slice(0, -1));
@@ -403,12 +416,11 @@ export function PillExchange({
   const overlayOpen = keypad || picker !== null;
 
   /*
-   * Low-reach: the whole calculator block rides one shift (see .rootLow), and
+   * Low-reach: the whole calculator block rides one shift (--exchange-shift), and
    * everything else is a per-element class. The two tabs take DIFFERENT frame
    * shapes — 실시간 환율 drops the promo banner and starts its header at y116 so
    * the rate list gets the banner's height, while 환율계산기 keeps the banner
-   * under the mode bar and starts at bar + 573 (the frame's y686). See the
-   * .rootLow comment block.
+   * under the mode bar and starts at bar + 573 (the frame's y686).
    */
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const asOf = formatFetchedAt(exchange?.fetchedAt);
@@ -427,7 +439,7 @@ export function PillExchange({
               onTab(t.id);
               /* VideoSubtitle_귀이 files a clip per TAB — see the 재생조건 column and the
                  Key#N entries in videoMap. */
-              void window.api.kiosk.setScreen(`exchange_${t.id}`);
+              if (tabClips) void window.api.kiosk.setScreen(`exchange_${t.id}`);
             }}
           >
             {exchangeText(tabKeys[t.id], lang, t.label)}
@@ -472,12 +484,12 @@ export function PillExchange({
           )}
 
           {/* ── 금액 ── */}
-          <p className={`${styles.fieldLabel} ${styles.labelAmount}`}>{pick(AMOUNT_LABEL, lang)}</p>
+          <p className={`${styles.fieldLabel} ${styles.labelAmount}`}>{amountLabel}</p>
           <button
             type="button"
             className={`${styles.field} ${styles.fieldAmount}`}
             onClick={openKeypad}
-            aria-label={pick(AMOUNT_LABEL, lang)}
+            aria-label={amountLabel}
           />
           <p
             className={`${styles.value} ${styles.valueAmount} ${
@@ -517,7 +529,9 @@ export function PillExchange({
           </button>
 
           {/* ── 환전 ── */}
-          <p className={`${styles.fieldLabel} ${styles.labelResult}`}>{pick(RESULT_LABEL, lang)}</p>
+          <p className={`${styles.fieldLabel} ${styles.labelResult}`}>
+            {fieldLabel('Exchange_desc_3', RESULT_LABEL)}
+          </p>
           <div className={`${styles.field} ${styles.fieldResult}`} />
           <p
             className={`${styles.value} ${styles.valueResult} ${
@@ -531,7 +545,8 @@ export function PillExchange({
               ? pick(RESULT_PLACEHOLDER, lang)
               : result === undefined
                 ? '—'
-                : formatAmount(result)}
+                : // The won has no smaller coin.
+                  formatAmount(result, toUnit === 'KRW' ? 0 : 2)}
           </p>
           <button
             type="button"

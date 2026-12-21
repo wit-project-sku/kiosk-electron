@@ -37,6 +37,7 @@ import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import { SpotDetailCard, type SpotDetailData } from '@layouts/components/shops/SpotDetailCard';
 import styles from './InsadongAbout.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface InsadongAboutProps {
   controller: KioskController;
@@ -547,10 +548,8 @@ export function InsadongAbout({ controller }: InsadongAboutProps): JSX.Element {
 
       <InsadongLeftNav onHome={goHome} onBack={goBack} />
 
-      {!lowReach && (detail || tab !== 'attraction') && banner && (
-        <button type="button" className={styles.banner} onClick={() => controller.startPhoto()} aria-label="가상 한복 체험">
-          <img src={banner} alt="" draggable={false} />
-        </button>
+      {!lowReach && (detail || tab !== 'attraction') && (
+        <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
       )}
     </>
   );

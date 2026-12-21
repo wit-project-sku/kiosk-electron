@@ -27,7 +27,7 @@ interface EventsScreen {
   goBack: () => void;
 }
 
-/** State of an 이벤트 page with a site tab and an MBTI tab (인사동, 오색시장, 화성휴게소). */
+/** State of an 이벤트 page with a site tab and an MBTI tab (인사동, 오색시장, 화성휴게소, 제주). */
 export function useEventsScreen(
   region: EventRegion,
   tabKey: string,

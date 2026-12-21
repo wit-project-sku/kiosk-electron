@@ -37,6 +37,7 @@ import { OsanLeftNav } from './OsanLeftNav';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import styles from './OsanHello.module.css';
 import { hashPill } from '@layouts/components/hashPill';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 type L8 = Partial<Record<Lang, string>>;
 type TabId = 'profile' | 'hobbies' | 'health';
@@ -457,15 +458,12 @@ export function OsanHello({ controller }: OsanHelloProps): JSX.Element {
       <OsanLeftNav onHome={goHome} />
 
       {/* 7853:34567 — the 상점 검색 promo (orange strip), which opens 검색. */}
-      {!low && banner && (
-        <button
-          type="button"
-          className={styles.banner}
+      {!low && (
+        <BannerSlot
+          src={banner}
           onClick={() => controller.navigate('search', '검색')}
-          aria-label={ui('searchShops', lang)}
-        >
-          <img src={banner} alt="" draggable={false} />
-        </button>
+          label={ui('searchShops', lang)}
+        />
       )}
     </div>
   );

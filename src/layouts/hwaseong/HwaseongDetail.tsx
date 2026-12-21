@@ -197,7 +197,7 @@ export function HwaseongDetail({ controller }: Props): JSX.Element {
       <HwaseongLeftNav onHome={() => controller.navigate('home', 'Back')} onBack={goBack} />
 
       {/* The frame's banner is the 제주 placeholder; the live 화성 banner stays. */}
-      <HwaseongBanner onClick={() => controller.startPhoto()} top={low ? 146 : undefined} />
+      <HwaseongBanner onClick={() => controller.startPhoto()} />
 
       {lightbox !== null && (
         <ImageLightbox images={real} initialIndex={lightbox} accent="#005ab4" onClose={() => setLightbox(null)} />

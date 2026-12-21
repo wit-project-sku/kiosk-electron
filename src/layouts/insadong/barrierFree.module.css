@@ -17,7 +17,6 @@
 .shiftBanner {
   --insa-mode-bar: 145.759px;
   --insa-header-shift: calc(145.759px + 573px);
-  --insa-banner-top: 145.759px;
   --insa-banner-reserve: 0px;
 }
 
@@ -28,12 +27,11 @@
 .shiftExchangeLive {
   --insa-mode-bar: 145.759px;
   --insa-header-shift: 145.759px;
-  --insa-exch-shift: 573px;
+  --exchange-shift: 573px;
 }
 
 .shiftExchangeCalc {
   --insa-mode-bar: 145.759px;
   --insa-header-shift: calc(145.759px + 573px);
-  --insa-banner-top: 145.759px;
-  --insa-exch-shift: 573px;
+  --exchange-shift: 573px;
 }

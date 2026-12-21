@@ -134,26 +134,6 @@
   background: #616161;
 }
 
-.banner {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 2160px;
-  height: 573px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  overflow: hidden;
-}
-
-.banner img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 .marketPlaceholder {
   width: 100%;
   height: 100%;
@@ -456,7 +436,44 @@
 .bg,
 .bgBase,
 .bgHw,
-.banner,
 .leftNav {
-  transform: translateY(calc(-1 * var(--osan-mode-push, 0px)));
+  transform: translateY(calc(-1 * var(--osan-mode-push, var(--hwaseong-mode-push, 0px))));
+}
+
+/* ── Result under ♿ (제주 · 롯데 · 인사동): the bar, the banner, then the page ── */
+/* No box: it only carries variables, and the header publishes --header-push on it. */
+.resultPage,
+.resultLow {
+  display: contents;
+}
+
+.resultLow {
+  --result-drop: calc(var(--jeju-mode-bar) + 573px);
+  /* Each site's header reads its own name for the same thing. */
+  --jeju-shift: var(--result-drop);
+  --lotte-shift: var(--result-drop);
+  --insa-header-shift: var(--result-drop);
+}
+
+.resultLow .resultContent {
+  top: calc(699px + var(--result-drop));
+  bottom: 0;
+}
+
+.resultLow .marketSubtitle {
+  top: calc(559px + var(--result-drop));
+}
+
+/* The store gives up the 146 the buttons cannot drop by: they end 65 above the foot. */
+.resultLow .marketBody {
+  top: calc(699px + var(--result-drop));
+  bottom: 330px;
+}
+
+.resultLow .payActions {
+  top: 3560px;
+}
+
+.resultLow .error {
+  bottom: 20px;
 }

@@ -16,28 +16,3 @@
   font-family: 'Noto Sans KR', 'Noto Sans', sans-serif;
   background: #fff;
 }
-
-/* ── 상점 검색 promo (7918:126979): the "WITH 키오스크로!" art with its orange
-   strip; it opens 검색. ── */
-.banner {
-  position: absolute;
-  top: 3267px;
-  left: 0;
-  width: 2160px;
-  height: 573px;
-  z-index: 5;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  overflow: hidden;
-  transform: translateY(calc(-1 * var(--hwaseong-mode-push, 0px)));
-}
-
-.bannerImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  pointer-events: none;
-}

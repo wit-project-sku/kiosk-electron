@@ -31,14 +31,14 @@ export interface FlowHeaderSite {
   icons: Record<'pin' | 'home' | 'back', string | undefined>;
   /** The mark before the description. */
   star: ReactNode;
-  /** Bullet marker to drop from the sheet's titles. */
+  /** What to drop from the sheet's titles: bullet markers and the like. */
   titleMarker?: RegExp;
   /** The site's own header stylesheet: the metrics differ by a few line heights. */
   styles: Readonly<Record<string, string>>;
 }
 
 /**
- * The sub-page header of 인사동 and 오색시장: brand and date, home / title / back, then the
+ * The sub-page header of 인사동, 오색시장 and 화성: brand and date, home / title / back, then the
  * description, stacked so that a description that wraps pushes the page down (headerPush).
  */
 export function FlowHeader({
@@ -57,7 +57,9 @@ export function FlowHeader({
 }: FlowHeaderProps & { site: FlowHeaderSite }): JSX.Element {
   const { styles } = site;
   const lang = useLang();
-  const localizedTitle = screenTitle(title, lang).replace(site.titleMarker ?? /^$/, '');
+  const localizedTitle = screenTitle(title, lang)
+    .replace(site.titleMarker ?? /^$/, '')
+    .trim();
   /* Korean titles sit on one line in the fixed 182px row; several of the other
      languages need two or three. See "Other languages" in the CSS. */
   const wide = lang !== 'ko';
