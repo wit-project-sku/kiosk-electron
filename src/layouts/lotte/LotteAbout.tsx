@@ -65,13 +65,45 @@ const MAX_SHEET_ROWS = 12;
  */
 const STEP_ICONS: ReadonlyArray<readonly [RegExp, string]> = [
   [/브릿지|다리|연결/, 'hist-bridge'],
-  [/수퍼플렉스|상영관|인디스페이스|스크린/, 'hist-screen'],
+  [/인디스페이스|독립영화/, 'hist-reel'],
+  [/수퍼플렉스|상영관|스크린/, 'hist-screen'],
+  [/와이즈파크|쇼핑몰/, 'hist-mall'],
   [/시네마|영화관|극장/, 'hist-cinema'],
   [/뮤지엄|미술관|박물관|문화홀|전시/, 'hist-museum'],
   [/타워|스카이|전망대/, 'hist-tower'],
 ];
 function stepIcon(korean: string): string {
   return STEP_ICONS.find(([re]) => re.test(korean))?.[1] ?? 'hist-bag';
+}
+/**
+ * 홍대 걸어온 길 (10370:14573): '3년 8개월 뒤' on the line between two steps. Only where the
+ * line has room for it (잠실's six columns leave 171px between marks, the tag is ~190) and both
+ * steps carry a month; a zero or backward gap says nothing.
+ */
+const GAP_MAX_STEPS = 4;
+const GAP_WORDS: Partial<Record<Lang, (y: number, m: number) => string>> & { ko: (y: number, m: number) => string } = {
+  ko: (y, m) => [y && `${y}년`, m && `${m}개월`].filter(Boolean).join(' ') + ' 뒤',
+  en: (y, m) => [y && `${y} yr`, m && `${m} mo`].filter(Boolean).join(' ') + ' later',
+  ja: (y, m) => [y && `${y}年`, m && `${m}か月`].filter(Boolean).join('') + '後',
+  zh: (y, m) => [y && `${y}年`, m && `${m}个月`].filter(Boolean).join('') + '后',
+  zh_cn: (y, m) => [y && `${y}年`, m && `${m}个月`].filter(Boolean).join('') + '后',
+  zh_tw: (y, m) => [y && `${y}年`, m && `${m}個月`].filter(Boolean).join('') + '後',
+  es: (y, m) => [y && `${y} años`, m && `${m} meses`].filter(Boolean).join(' ') + ' después',
+  vi: (y, m) => [y && `${y} năm`, m && `${m} tháng`].filter(Boolean).join(' ') + ' sau',
+  th: (y, m) => [y && `${y} ปี`, m && `${m} เดือน`].filter(Boolean).join(' ') + 'ต่อมา',
+  ru: (y, m) => 'через ' + [y && `${y} г.`, m && `${m} мес.`].filter(Boolean).join(' '),
+  id: (y, m) => [y && `${y} thn`, m && `${m} bln`].filter(Boolean).join(' ') + ' kemudian',
+};
+function monthIndex(when: string): number | null {
+  const m = /^(\d{4})\.(\d{1,2})$/.exec(when);
+  return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null;
+}
+function stepGap(from: string, to: string, lang: Lang): string | null {
+  const a = monthIndex(from);
+  const b = monthIndex(to);
+  if (a === null || b === null || b <= a) return null;
+  const d = b - a;
+  return (GAP_WORDS[lang] ?? GAP_WORDS.ko)(Math.floor(d / 12), d % 12);
 }
 /** B-06 has one large photo and four small ones beside it. */
 const THUMBS = 4;
@@ -391,12 +423,22 @@ function SightsPanel({
               10387:15182: one column per step — the year, a round mark on the line that joins
               them, and what happened. The newest step (the last) is drawn in the main red.
             */}
-            <div className={s.history} style={{ ['--steps' as string]: steps.length }}>
-              <span className={s.historyLine} aria-hidden />
+            <div
+              className={`${s.history} ${steps.length <= GAP_MAX_STEPS ? s.historyWide : ''}`}
+              style={{ ['--steps' as string]: steps.length }}
+            >
               {steps.map((st, i) => {
                 const icon = lotteIconUrl(st.icon);
+                const next = steps[i + 1];
+                const gap = next && steps.length <= GAP_MAX_STEPS ? stepGap(st.when, next.when, lang) : null;
                 return (
                   <div key={i} className={`${s.step} ${i === steps.length - 1 ? s.stepNow : ''}`}>
+                    {/* The line runs from this mark to the next one, under both marks. */}
+                    {next && (
+                      <span className={s.stepLink} aria-hidden>
+                        {gap && <span className={s.stepGap}>{gap}</span>}
+                      </span>
+                    )}
                     <span className={s.stepWhen}>{st.when}</span>
                     <span className={s.stepMark} aria-hidden>
                       {icon && <img src={icon} alt="" width={50} height={50} draggable={false} />}
