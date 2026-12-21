@@ -300,27 +300,24 @@
   word-break: auto-phrase;
 }
 
-/* 261215 수정 (main 3버튼 컬러, WIT-WITH 9882:2103 · 2107 · 2124). */
-.cardAi { composes: wide from '../components/homeCardBase.module.css'; background: #E5E9F8; }
-.cardAi .cardTitle { left: 426px; top: 104px; }
-.cardAi .cardSub { left: 426px; top: 178px; }
-.cardAi .cardText { left: 426px; width: 300px; }
-.cardAi .cardArt { left: 110px; }
+/* 위드마켓 · 이벤트: the backgrounds every site shares (homeCardBase .second / .third); 뭐하지 its own
+   (261215 수정, WIT-WITH 9882:2103). */
+.cardAi { composes: wide even from '../components/homeCardBase.module.css'; background: #E5E9F8; }
+.cardAi .cardTitle { top: 104px; }
+.cardAi .cardSub { top: 178px; }
 
-.cardMarket { composes: narrow from '../components/homeCardBase.module.css'; background: #F3EAE3; }
-.cardMarket .cardTitle { left: 57px; top: 108px; }
-.cardMarket .cardSub { left: 57px; top: 182px; }
-.cardMarket .cardText { left: 57px; width: 260px; }
-.cardMarket .cardArt { left: 292px; }
+.cardMarket { composes: second narrow even from '../components/homeCardBase.module.css'; }
+.cardMarket .cardTitle { top: 108px; }
+.cardMarket .cardSub { top: 182px; }
 
-.cardEvents { composes: narrow from '../components/homeCardBase.module.css'; background: #E7E6E6; }
-.cardEvents .cardTitle { left: 40px; top: 108px; }
-.cardEvents .cardSub { left: 51px; top: 182px; }
-.cardEvents .cardText { left: 51px; width: 210px; }
-/* card-events.png has a wide clear border: a box 1.2 × the size brings the picture itself to it. */
-.cardEvents .cardArt {
+.cardEvents { composes: third narrow even from '../components/homeCardBase.module.css'; }
+.cardEvents .cardTitle { top: 108px; }
+.cardEvents .cardSub { top: 182px; }
+/* card-events.png has a wide clear border: a box 1.2 × the size brings the picture itself to it, on
+   the same centre as the 200 slot homeCardBase .even places. `.cards` outranks that rule. */
+.cards .cardEvents .cardArt {
   --box: calc(var(--home-card-art) * 1.2);
-  left: 272px;
+  left: calc(var(--home-card-even) - var(--home-card-pad) - (var(--home-card-art) + var(--box)) / 2);
   top: calc((var(--home-card-height) - var(--box)) / 2);
   width: var(--box);
   height: var(--box);
@@ -1029,14 +1026,8 @@
 .searchFieldLow { left: 51px; width: 1629px; }
 .langBtnLow { left: 1730px; }
 
-/* Top cards: 뭐하지 is 44 narrower, so its picture and text move left. */
-.cards.cardsLow { left: 150px; width: 1860px; }
-.cardsLow .cardAi { width: 706px; }
-.cardsLow .cardAi .cardTitle,
-.cardsLow .cardAi .cardSub,
-.cardsLow .cardAi .cardText { left: 330px; }
-.cardsLow .cardAi .cardText { width: 340px; }
-.cardsLow .cardAi .cardArt { left: 65px; }
+/* ♿: the row is 29 shorter, so are the three cards (595). */
+.cards.cardsLow { left: 150px; width: 1860px; --home-card-even: 595px; }
 
 .panelLow { left: 150px; top: 2324px; width: 1860px; height: 1041px; }
 

@@ -267,37 +267,34 @@
 /* Card 1 — '제주' 뭐하지 (AI). NORMALISED: Figma puts the title at x426 and the
    subtitle at x436; both are visually left-aligned, so both use 426. */
 .cardAi {
-  composes: first wide from '../components/homeCardBase.module.css';
+  composes: first wide even from '../components/homeCardBase.module.css';
 }
-.cardAi .cardTitle { left: 426px; top: 104px; }
-.cardAi .cardSub   { left: 426px; top: 178px; }
-.cardAi .cardArt   { left: 62px; }
+.cardAi .cardTitle { top: 104px; }
+.cardAi .cardSub   { top: 178px; }
 
 /* Card 2 — 위드마켓 */
 .cardMarket {
-  composes: second narrow from '../components/homeCardBase.module.css';
+  composes: second narrow even from '../components/homeCardBase.module.css';
 }
-.cardMarket .cardTitle { left: 57px; top: 108px; }
-.cardMarket .cardSub   { left: 57px; top: 182px; }
-.cardMarket .cardArt   { left: 292px; }
+.cardMarket .cardTitle { top: 108px; }
+.cardMarket .cardSub   { top: 182px; }
 
 /* Card 2 on 제주공항 — 탐나오·제주큐랑 in 위드마켓's slot and colour. The art is
    the 탐나오 app icon (a red squircle): it fills the square. */
 .cardTamnao {
-  composes: second narrow from '../components/homeCardBase.module.css';
+  composes: second narrow even from '../components/homeCardBase.module.css';
 }
-.cardTamnao .cardTitle { left: 57px; top: 108px; }
-.cardTamnao .cardSub   { left: 57px; top: 182px; }
-.cardTamnao .cardArt   { left: 315px; border-radius: 50px; }
+.cardTamnao .cardTitle { top: 108px; }
+.cardTamnao .cardSub   { top: 182px; }
+.cardTamnao .cardArt   { border-radius: 50px; }
 
 /* Card 3 — 제주도 이벤트. NORMALISED: Figma has title x40 / subtitle x50.8;
    both render left-aligned in the design, so both use 40. */
 .cardEvents {
-  composes: third narrow from '../components/homeCardBase.module.css';
+  composes: third narrow even from '../components/homeCardBase.module.css';
 }
-.cardEvents .cardTitle { left: 40px; top: 108px; }
-.cardEvents .cardSub   { left: 40px; top: 182px; }
-.cardEvents .cardArt   { left: 314px; }
+.cardEvents .cardTitle { top: 108px; }
+.cardEvents .cardSub   { top: 182px; }
 
 /* ── Menu grid on its white panel ───────────────────────────────────── */
 /* No backdrop-filter here either — see the note above .notice. */
@@ -654,14 +651,10 @@
   left: 150px;
   top: 2165px;
   width: 1860px;
+  --home-card-even: 595px;
 }
 
-.cardsLow .cardAi {
-  width: 706px;
-}
-.cardsLow .cardAi .cardTitle { left: 401px; }
-.cardsLow .cardAi .cardSub   { left: 410px; }
-.cardsLow .cardAi .cardArt   { left: 57px; }
+/* ♿: the row is 29 shorter, so are the three cards (595). */
 
 
 .panelLow {
@@ -770,12 +763,7 @@
 
 /* Column x is the Korean title's; the width stops 44 short of 뭐하지's edge and
    35+ short of the art on the other two. */
-.cardAi .cardText     { left: 426px; width: 280px; }
-.cardMarket .cardText { left: 57px;  width: 250px; }
-.cardTamnao .cardText { left: 57px;  width: 240px; }
-.cardEvents .cardText { left: 40px;  width: 255px; }
-
-.cardsLow .cardAi .cardText { left: 401px; width: 265px; }
+/* .cardText's place and width: homeCardBase .even. */
 
 /*
  * 4. Tiles — no note in the frame, but a long language needs one: "Что мне
@@ -840,6 +828,13 @@
 .cardsMid .cardAi .cardSub,
 .cardsMid .cardAi .cardText { left: 320px; }
 .cardsMid .cardAi .cardText { width: 270px; }
+/* This row keeps its own text margins (the top row's are homeCardBase .even's). */
+.cardsMid .cardTamnao .cardTitle,
+.cardsMid .cardTamnao .cardSub,
+.cardsMid .cardTamnao .cardText { left: 57px; }
+.cardsMid .cardEvents .cardTitle,
+.cardsMid .cardEvents .cardSub,
+.cardsMid .cardEvents .cardText { left: 40px; }
 .cardsMid .cardTamnao { width: 545px; }
 .cardsMid .cardTamnao .cardArt { left: 320px; }
 .cardsMid .cardTamnao .cardText { width: 245px; }

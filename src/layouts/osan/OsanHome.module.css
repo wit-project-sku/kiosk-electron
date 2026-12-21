@@ -223,37 +223,32 @@
   composes: art from '../components/homeCardBase.module.css';
 }
 
-/* Card 1 — '정이' 뭐하지. Title Noto Sans Bold at x426, subtitle at x436. */
+/* Card 1 — '정이' 뭐하지. Title Noto Sans Bold. Text and picture: homeCardBase .even. */
 .cardAi {
-  composes: first wide from '../components/homeCardBase.module.css';
+  composes: first wide even from '../components/homeCardBase.module.css';
 }
 .cardAi .cardTitle {
-  left: 426px;
   top: 104px;
   font-family: 'Noto Sans', 'Noto Sans KR', sans-serif;
 }
-.cardAi .cardSub { left: 436px; top: 178px; }
-.cardAi .cardArt { left: 62px; }
+.cardAi .cardSub { top: 178px; }
 
 /* Card 2 — 위드마켓. Title Noto Sans Bold. */
 .cardMarket {
-  composes: second narrow from '../components/homeCardBase.module.css';
+  composes: second narrow even from '../components/homeCardBase.module.css';
 }
 .cardMarket .cardTitle {
-  left: 57px;
   top: 108px;
   font-family: 'Noto Sans', 'Noto Sans KR', sans-serif;
 }
-.cardMarket .cardSub { left: 57px; top: 182px; }
-.cardMarket .cardArt { left: 292px; }
+.cardMarket .cardSub { top: 182px; }
 
 /* Card 3 — 오산시 이벤트. Title Pretendard Bold at x40, subtitle at x50.8. */
 .cardEvents {
-  composes: third narrow from '../components/homeCardBase.module.css';
+  composes: third narrow even from '../components/homeCardBase.module.css';
 }
-.cardEvents .cardTitle { left: 40px; top: 108px; }
-.cardEvents .cardSub { left: 50.8px; top: 182px; }
-.cardEvents .cardArt { left: 314px; }
+.cardEvents .cardTitle { top: 108px; }
+.cardEvents .cardSub { top: 182px; }
 
 /* ── Menu grid on its white panel ───────────────────────────────────── */
 .panel {
@@ -458,9 +453,7 @@
   composes: text from '../components/homeCardBase.module.css';
 }
 
-.cardAi .cardText     { left: 426px; width: 280px; }
-.cardMarket .cardText { left: 57px;  width: 236px; }
-.cardEvents .cardText { left: 40px;  width: 256px; }
+/* .cardText's place and width: homeCardBase .even. */
 
 /* 3. Tiles — the text gets the whole gap it has, from under the plate (335) to
  *    10 above the next row's plate (482), and the grid's type scales down by one
@@ -515,17 +508,10 @@
   left: 150px;
   top: 2169px;
   width: 1860px;
+  --home-card-even: 595px;
 }
 
-/* The first card is 44 narrower in ♿, so its picture and text move left. */
-.homeLow .cardAi .cardTitle     { left: 401.01px; }
-.homeLow .cardAi .cardSub       { left: 410.42px; }
-.homeLow .cardAi .cardArt       { left: 57px; }
-.homeLow .cardAi .cardText      { left: 401px; width: 280px; }
-
-.homeLow .cardAi {
-  width: 706px;
-}
+/* ♿: the row is 29 shorter, so are the three cards (595). */
 
 .homeLow .panel {
   left: 150px;
