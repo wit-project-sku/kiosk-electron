@@ -87,6 +87,52 @@ const STORY_PHOTOS: Partial<Record<string, readonly [string, number, number, num
 const TAG_KEYS = ['Greeting_Tag1', 'Greeting_Tag2', 'Greeting_Tag3'] as const;
 /** B-08's photo grid: six slots, 3 across. */
 const PHOTO_SLOTS = [1, 2, 3, 4, 5, 6];
+/**
+ * 건강습관's 필미 card (WIT 스마트 헬스케어 → AI 손톱). No sheet rows yet, so every language is
+ * written here; a Greeting_Healthcare_* row in the sheet takes over when it is added.
+ */
+const CARE = {
+  brand: {
+    ko: 'WIT 스마트 헬스케어',
+    en: 'WIT Smart Healthcare',
+    ja: 'WIT スマートヘルスケア',
+    zh: 'WIT 智能健康',
+    vi: 'WIT Sức khỏe thông minh',
+    th: 'WIT สมาร์ทเฮลธ์แคร์',
+    ru: 'WIT Умное здоровье',
+    id: 'WIT Kesehatan Pintar',
+  },
+  title: {
+    ko: '스트레칭 후, 내 몸 상태가 궁금하다면?',
+    en: 'Curious how your body is doing after stretching?',
+    ja: 'ストレッチの後、体の調子が気になったら？',
+    zh: '拉伸之后，想知道身体状态吗？',
+    vi: 'Giãn cơ xong, muốn biết cơ thể thế nào?',
+    th: 'ยืดเส้นเสร็จแล้ว อยากรู้สภาพร่างกายไหม?',
+    ru: 'Хотите узнать, как вы себя чувствуете?',
+    id: 'Habis peregangan, penasaran kondisi tubuh?',
+  },
+  desc: {
+    ko: '손톱 사진 한 장이면 AI가 건강 상태를 바로 체크해 드려요.',
+    en: 'One photo of your nails is all AI needs to check your health.',
+    ja: '爪の写真1枚で、AIがすぐに健康状態をチェックします。',
+    zh: '只需一张指甲照片，AI即可立即检查健康状况。',
+    vi: 'Chỉ cần một tấm ảnh móng tay, AI sẽ kiểm tra sức khỏe ngay.',
+    th: 'แค่รูปเล็บหนึ่งรูป AI ก็ตรวจสุขภาพให้ได้ทันที',
+    ru: 'Одно фото ногтей — и ИИ сразу проверит ваше здоровье.',
+    id: 'Cukup satu foto kuku, AI langsung cek kondisi kesehatan Anda.',
+  },
+  button: {
+    ko: '손톱으로 건강체크',
+    en: 'Nail health check',
+    ja: '爪で健康チェック',
+    zh: '指甲健康检查',
+    vi: 'Kiểm tra sức khỏe qua móng',
+    th: 'ตรวจสุขภาพจากเล็บ',
+    ru: 'Здоровье по ногтям',
+    id: 'Cek kesehatan kuku',
+  },
+} as const;
 const TAG_SLOT = ['#해시태그 자리', '#해시태그 자리'];
 
 /** 음성 안내 per tab (the 롯데 sheet's Text-to-speech_Script). */
@@ -236,16 +282,16 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
                       <span className={h.careBadge}>
                         <img src={lotteIconUrl('hello-fillme-badge')} alt="" draggable={false} />
                       </span>
-                      {lt('Greeting_Healthcare_Brand', lang, 'WIT 스마트 헬스케어')}
+                      {lt('Greeting_Healthcare_Brand', lang, CARE.brand)}
                     </div>
                     <b className={h.careTitle}>
-                      {lt('Greeting_Healthcare_Title', lang, '스트레칭 후, 내 몸 상태가 궁금하다면?')}
+                      {lt('Greeting_Healthcare_Title', lang, CARE.title)}
                     </b>
                     <p className={h.careBody}>
-                      {lt('Greeting_Healthcare_Desc', lang, '손톱 사진 한 장이면 AI가 건강 상태를 바로 체크해 드려요.')}
+                      {lt('Greeting_Healthcare_Desc', lang, CARE.desc)}
                     </p>
                     <button type="button" className={h.careCta} onClick={() => controller.navigate('fillme', '필미')}>
-                      {lt('Greeting_Healthcare_Button', lang, '손톱으로 건강체크')}
+                      {lt('Greeting_Healthcare_Button', lang, CARE.button)}
                       {'  →'}
                     </button>
                   </div>
