@@ -104,20 +104,18 @@ const GRID_TILES: ReadonlyArray<
     art: hyehwaIconUrl('tile-museum'),
   },
   {
-    // 환율 until 2026-12-18.
-    ...item('MainButton_Donation', '기부', '교복 기부'),
-    opens: 'donation',
-    art: insadongIconUrl('renewal-donation'),
-  },
-  {
-    // 혜화 지도 until 2026-12-18.
-    ...item('MainButton_Story', '오늘의 사연', '여러분의 이야기'),
-    opens: 'stories',
-    art: lotteIconUrl('home-btn-stories'),
+    // 기부 until 2026-12-21; 오늘의 사연 is the third quick card now.
+    ...item('MainButton_Event', '혜화 이벤트', '혜화 행사'),
+    art: hyehwaIconUrl('tile-events'),
   },
   {
     ...item('MainButton_Transport', '교통안내', '대중교통'),
     art: commonIconUrl('common-transport'),
+  },
+  {
+    ...item('MainButton_Donation', '기부', '교복 기부'),
+    opens: 'donation',
+    art: insadongIconUrl('renewal-donation'),
   },
   {
     ...item('MainButton_TaxFree', 'TAX-FREE', '면세 혜택'),
@@ -126,7 +124,7 @@ const GRID_TILES: ReadonlyArray<
   },
 ];
 
-/** The three quick cards: 뭐하지's robot is 혜화's own, the others are the art 인사동's home uses. */
+/** The three quick cards: 뭐하지 (혜화's own robot), 위드마켓 and 오늘의 사연. */
 const QUICK_CARDS = [
   {
     ...item('MainButton_AI', "'혜화' 뭐하지", 'AI 검색하기'),
@@ -140,9 +138,11 @@ const QUICK_CARDS = [
     className: styles.quickMarket,
   },
   {
-    ...item('MainButton_Event', '혜화 이벤트', '혜화 행사'),
-    art: jejuIconUrl('card-events'),
-    className: styles.quickEvents,
+    // 혜화 이벤트 until 2026-12-21 (now a tile). The card version of 롯데's 사연 art.
+    ...item('MainButton_Story', '오늘의 사연', '여러분의 이야기'),
+    art: lotteIconUrl('card-story'),
+    className: styles.quickStories,
+    opens: 'stories',
   },
 ] as const;
 
