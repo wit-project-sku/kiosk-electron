@@ -17,11 +17,24 @@ import styles from './LotteCinemaBoard.module.css';
 
 const COLUMNS = ['start', 'title', 'seats', 'screen'] as const;
 const COL_CLASS = { start: 'colStart', title: 'colTitle', seats: 'colSeats', screen: 'colScreen' } as const;
-const HEADS: Record<(typeof COLUMNS)[number], { ko: string; en: string }> = {
-  start: { ko: '상영시각', en: 'Time' },
-  title: { ko: '영화 제목', en: 'Movie' },
-  seats: { ko: '남은 좌석', en: 'Seats left' },
-  screen: { ko: '상영관', en: 'Screen' },
+/**
+ * The column heads, with their sheet rows. Only Home_Cinema_Seats is in the sheet so far; the
+ * other three are written here in all 8 languages, and a sheet row takes over when it is added.
+ */
+const HEADS: Record<(typeof COLUMNS)[number], { key: string; copy: Partial<Record<Lang, string>> }> = {
+  start: {
+    key: 'Home_Cinema_Time',
+    copy: { ko: '상영시각', en: 'Time', ja: '上映時刻', zh: '放映时间', vi: 'Giờ chiếu', th: 'เวลาฉาย', ru: 'Время', id: 'Jam tayang' },
+  },
+  title: {
+    key: 'Home_Cinema_Title',
+    copy: { ko: '영화 제목', en: 'Movie', ja: '映画タイトル', zh: '电影名称', vi: 'Tên phim', th: 'ชื่อภาพยนตร์', ru: 'Фильм', id: 'Judul film' },
+  },
+  seats: { key: 'Home_Cinema_Seats', copy: { ko: '남은 좌석', en: 'Seats left' } },
+  screen: {
+    key: 'Home_Cinema_Screen',
+    copy: { ko: '상영관', en: 'Screen', ja: 'スクリーン', zh: '影厅', vi: 'Phòng', th: 'โรงฉาย', ru: 'Зал', id: 'Studio' },
+  },
 };
 
 interface Props {
@@ -84,8 +97,7 @@ export function LotteCinemaBoard({ controller, lang, tall = false }: Props): JSX
       {COLUMNS.map((key) => (
         <div key={key} className={`${styles.col} ${styles[COL_CLASS[key]]}`}>
           <span className={styles.head}>
-            {/* 남은 좌석 is the sheet's Home_Cinema_Seats; the other three heads have no row yet. */}
-            {key === 'seats' ? lt('Home_Cinema_Seats', lang, HEADS.seats) : en ? HEADS[key].en : HEADS[key].ko}
+            {lt(HEADS[key].key, lang, HEADS[key].copy)}
           </span>
           <span className={styles.value}>{values[key]}</span>
         </div>
