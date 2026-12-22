@@ -64,13 +64,19 @@ const MAX_SHEET_ROWS = 12;
  * (스카이브릿지 is a bridge before it is a tower); a step that names none of these is a shop bag.
  */
 const STEP_ICONS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/브릿지|다리|연결/, 'hist-bridge'],
+  [/브릿지|다리/, 'hist-bridge'],
   [/인디스페이스|독립영화/, 'hist-reel'],
   [/수퍼플렉스|상영관|스크린/, 'hist-screen'],
   [/와이즈파크|쇼핑몰/, 'hist-mall'],
   [/시네마|영화관|극장/, 'hist-cinema'],
+  // 청량리 걸어온 길 (10376:15037): station · garden · demolish · link · store.
+  [/철거/, 'hist-demolish'],
+  [/민자역사|기차역/, 'hist-station'],
+  [/정원|가든/, 'hist-garden'],
   [/뮤지엄|미술관|박물관|문화홀|전시/, 'hist-museum'],
   [/타워|스카이|전망대/, 'hist-tower'],
+  [/연결/, 'hist-link'],
+  [/개점|점포/, 'hist-store'],
 ];
 function stepIcon(korean: string): string {
   return STEP_ICONS.find(([re]) => re.test(korean))?.[1] ?? 'hist-bag';
@@ -141,7 +147,8 @@ function historySteps(kioskId: KioskId, lang: Lang): Array<{ when: string; what:
   for (let n = 1; n <= MAX_SHEET_ROWS; n++) {
     const key = `Here_History_${n}`;
     if (!hasLt(key, kioskId)) break;
-    const row = lt(key, lang, '', kioskId).trim();
+    // A '\n' in the sheet breaks the line where the design does ('청량리역 민자역사 / 새 점포 개점').
+    const row = lt(key, lang, '', kioskId).trim().replace(/\\n/g, '\n');
     if (!row) continue;
     const m = /^(\d{4}(?:\.\d{1,2})?)\s+(.+)$/s.exec(row);
     const icon = stepIcon(lt(key, 'ko', '', kioskId));
@@ -443,7 +450,9 @@ function SightsPanel({
                     <span className={s.stepMark} aria-hidden>
                       {icon && <img src={icon} alt="" width={50} height={50} draggable={false} />}
                     </span>
-                    <span className={s.stepWhat}>{st.what}</span>
+                    <span className={`${s.stepWhat} ${st.what.includes('\n') ? s.stepWhatBroken : ''} ${/^(ja|zh)/.test(lang) ? s.stepWhatCjk : ''}`}>
+                      {st.what}
+                    </span>
                   </div>
                 );
               })}

@@ -217,17 +217,30 @@ button.thumb:active {
   display: block;
 }
 .stepWhat {
-  /* Figma's box is 252, but its lines break as if ~190: '롯데월드몰 개장' (176px here) stays on
-     one line while '스카이브릿지 투어' (201) and '수퍼플렉스 새 단장' (208) wrap. */
-  max-width: 190px;
+  /* Figma's box is 252, but its lines break as if ~195: '옛 점포 건물 철거' (190.5px here) and
+     '롯데월드몰 개장' (176) stay on one line while '스카이브릿지 투어' (201) and '수퍼플렉스 새 단장'
+     (208) wrap. */
+  max-width: 195px;
   margin-top: 24px; /* 264 − (148 + 92) */
   font-size: 28px;
   font-weight: 400;
   line-height: 1.4;
   color: #5c5c5c;
   word-break: keep-all;
+  /* A word longer than the box still breaks rather than running into the next step. */
+  overflow-wrap: anywhere;
   /* Even lines, as the design breaks them: '수퍼플렉스 / 새 단장', not '수퍼플렉스 새 / 단장'. */
   text-wrap: balance;
+}
+/* ja · zh have no spaces, so keep-all would never wrap them: break between characters, balanced. */
+.stepWhatCjk {
+  word-break: normal;
+}
+/* A step whose sheet line carries its own break: those lines as written, in Figma's 252 box. */
+.stepWhatBroken {
+  max-width: 252px;
+  white-space: pre-line;
+  text-wrap: wrap;
 }
 /* Three steps (홍대): each line has its column, less 12 — '독립영화관 인디스페이스 입점' on one line. */
 .historyWide .stepWhat {
