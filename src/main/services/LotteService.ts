@@ -167,10 +167,18 @@ function normalizeStory(raw: unknown): LotteStory | null {
 
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
+/** The 6 languages the plan names carry since 2026-12-22 (V270) — absent on an older server. */
+const FLOOR_TEXT_EXTRA = ['jp', 'ch', 'vn', 'id', 'th', 'ru'] as const;
+
 function normalizeText(raw: unknown): LotteFloorText {
   const r = rec(raw);
   const kr = r ? str(r['kr']) : '';
-  return { kr, en: (r ? str(r['en']) : '') || kr };
+  const out: LotteFloorText = { kr, en: (r ? str(r['en']) : '') || kr };
+  for (const l of FLOOR_TEXT_EXTRA) {
+    const v = r ? str(r[l]) : '';
+    if (v) out[l] = v;
+  }
+  return out;
 }
 
 function normalizeBox(raw: unknown): LotteFloorLabel['box'] {

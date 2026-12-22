@@ -71,10 +71,19 @@ export type LotteFloorBuilding =
   | 'DEPT_KONDAE'
   | 'CINEMA_HONGDAE';
 
-/** Korean and English only — every other language shows the English. */
+/**
+ * A plan name in the shop table's 8 language columns (kr·en always; the rest since 2026-12-22 and
+ * possibly absent on an older server — the screen falls back to the English, see floorText).
+ */
 export interface LotteFloorText {
   kr: string;
   en: string;
+  jp?: string | null;
+  ch?: string | null;
+  vn?: string | null;
+  id?: string | null;
+  th?: string | null;
+  ru?: string | null;
 }
 
 /** A name drawn on the plan. Coordinates are ratios (0~1) of the plan's width / height. */

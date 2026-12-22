@@ -165,7 +165,7 @@ describe('floor guide (층별안내)', () => {
               box: [0.4, 0.3, 0.6, 0.5],
               size: 0.01,
               zoomOnly: false,
-              name: { kr: '디올', en: 'DIOR' },
+              name: { kr: '디올', en: 'DIOR', jp: 'ディオール', ru: '', xx: 'drop' },
               krText: '디올',
               shopNo: '120',
             },
@@ -202,6 +202,8 @@ describe('floor guide (층별안내)', () => {
     expect(g![0]!.floors[0]!.labels).toHaveLength(1);
     expect(g![0]!.floors[0]!.labels[0]).toMatchObject({ shopNo: '120', box: [0.4, 0.3, 0.6, 0.5] });
     expect(g![0]!.floors[0]!.pins[0]!.name).toEqual({ kr: '화장실', en: '화장실' });
+    // V270's 6 languages pass through; a blank or unknown key does not.
+    expect(g![0]!.floors[0]!.labels[0]!.name).toEqual({ kr: '디올', en: 'DIOR', jp: 'ディオール' });
   });
 
   it('reads the 현위치 — a pin only with both ratios inside the plan, else the floor alone', async () => {
@@ -337,24 +339,22 @@ describe('롯데 이벤트 (GET /api/lotte/events — the /api/events shape)', (
   };
 
   it('asks for this kiosk and the chip, and keeps rows in the shared EventItem shape', async () => {
-    const fetch = vi
-      .fn()
-      .mockResolvedValue(
-        ok([
-          {
-            eventId: 7,
-            title: '연말 팝업 마켓',
-            location: '7F 영화관 입구',
-            startDate: '2026-12-16',
-            endDate: '2026-12-31',
-            eventCategory: 'FESTIVAL',
-            mainImage: null,
-            kind: 'POP_UP',
-          },
-          { eventId: 8, title: '', location: 'x' },
-          { title: 'no id' },
-        ]),
-      );
+    const fetch = vi.fn().mockResolvedValue(
+      ok([
+        {
+          eventId: 7,
+          title: '연말 팝업 마켓',
+          location: '7F 영화관 입구',
+          startDate: '2026-12-16',
+          endDate: '2026-12-31',
+          eventCategory: 'FESTIVAL',
+          mainImage: null,
+          kind: 'POP_UP',
+        },
+        { eventId: 8, title: '', location: 'x' },
+        { title: 'no id' },
+      ]),
+    );
     vi.stubGlobal('fetch', fetch);
     const rows = await new LotteService(kiosk(13)).getEvents('ETC');
     expect(String(fetch.mock.calls[0]![0])).toMatch(

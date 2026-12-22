@@ -86,18 +86,36 @@ export function shopHasRentcarFerry(shop: Shop): boolean {
 }
 
 const RENTCAR_GUIDE_SHUTTLE = {
-  ko: '공항 셔틀 이용', en: 'Airport shuttle', ja: '空港シャトル利用', zh: '机场班车',
-  vi: 'Xe đưa sân bay', th: 'รถรับส่งสนามบิน', ru: 'Аэропортный шаттл', id: 'Antar-jemput bandara',
+  ko: '공항 셔틀 이용',
+  en: 'Airport shuttle',
+  ja: '空港シャトル利用',
+  zh: '机场班车',
+  vi: 'Xe đưa sân bay',
+  th: 'รถรับส่งสนามบิน',
+  ru: 'Аэропортный шаттл',
+  id: 'Antar-jemput bandara',
 };
 
 const RENTCAR_GUIDE_WALK = {
-  ko: '도보 이용', en: 'On foot', ja: '徒歩', zh: '步行',
-  vi: 'Đi bộ', th: 'เดิน', ru: 'Пешком', id: 'Jalan kaki',
+  ko: '도보 이용',
+  en: 'On foot',
+  ja: '徒歩',
+  zh: '步行',
+  vi: 'Đi bộ',
+  th: 'เดิน',
+  ru: 'Пешком',
+  id: 'Jalan kaki',
 };
 
 const RENTCAR_GUIDE_FERRY = {
-  ko: '배편 이용', en: 'Ferry access', ja: 'フェリー利用', zh: '渡轮',
-  vi: 'Đi phà', th: 'เรือข้ามฟาก', ru: 'На пароме', id: 'Akses feri',
+  ko: '배편 이용',
+  en: 'Ferry access',
+  ja: 'フェリー利用',
+  zh: '渡轮',
+  vi: 'Đi phà',
+  th: 'เรือข้ามฟาก',
+  ru: 'На пароме',
+  id: 'Akses feri',
 };
 
 /** Rentcar detail route line — how to reach the shop from the kiosk. */
@@ -140,7 +158,8 @@ function rentcarShopField(s: Shop, base: string, lang: Lang): string {
 }
 
 /** Rentcar shop name — API has Kr/En/Jp/Ch; vi/th/ru/id/… fall back to En. */
-export const shopRentcarName = (s: Shop, lang: Lang): string => rentcarShopField(s, 'shopName', lang);
+export const shopRentcarName = (s: Shop, lang: Lang): string =>
+  rentcarShopField(s, 'shopName', lang);
 
 /** Rentcar address — same English-for-non-Korean rule as {@link shopAddress}. */
 export const shopRentcarAddress = (s: Shop, lang: Lang): string =>
@@ -166,7 +185,12 @@ function rentcarNamedField(
 
 /** Localized transit-leg boarding stop — En fallback for unsupported UI langs. */
 export function shopTransitLegBoardStop(leg: ShopTransitLeg, lang: Lang): string {
-  return rentcarNamedField(leg as unknown as Record<string, unknown>, 'boardStopName', 'boardStopNameKr', lang);
+  return rentcarNamedField(
+    leg as unknown as Record<string, unknown>,
+    'boardStopName',
+    'boardStopNameKr',
+    lang,
+  );
 }
 
 /** Localized alighting bus stop — En fallback for unsupported UI langs. */
@@ -236,7 +260,8 @@ const DRIVE_DURATION: Record<Lang, (min: number) => string> = {
   id: (min) => `${min} menit berkendara`,
   es: (min) => `${min} min en coche`,
 };
-export const shopDescription = (s: Shop, lang: Lang): string => field(s, 'description', lang, s.descriptionKr);
+export const shopDescription = (s: Shop, lang: Lang): string =>
+  field(s, 'description', lang, s.descriptionKr);
 
 /**
  * Display-ready opening hours from `Shop.openTime`.
@@ -251,7 +276,10 @@ export function shopOpenTime(openTime: string | null | undefined): string {
   const trimmed = openTime.trim();
   if (!trimmed) return '';
 
-  const sanitized = trimmed.replace(/\bnull\b/gi, '-').replace(/\s+/g, ' ').trim();
+  const sanitized = trimmed
+    .replace(/\bnull\b/gi, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!/[0-9가-힣a-zA-Z]/.test(sanitized)) return '-';
 
   return sanitized;
@@ -335,7 +363,12 @@ export function searchShops(
   query: string,
   lang: Lang,
   limit = 60,
-  opts?: { rentcar?: boolean },
+  /**
+   * rentcar: 제주 렌트카 names. english: also match the English name and tags — for screens whose
+   * keyboard types only Korean and Latin, so a visitor in Japanese, Chinese, Thai or Russian can
+   * still find a store by typing its English name (롯데, 2026-12-22).
+   */
+  opts?: { rentcar?: boolean; english?: boolean },
 ): Shop[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
@@ -344,8 +377,9 @@ export function searchShops(
   for (const s of shops) {
     const title = opts?.rentcar
       ? `${shopRentcarName(s, lang)} ${s.shopNameKr ?? ''} ${s.shopNameEn ?? ''}`.toLowerCase()
-      : `${shopName(s, lang)} ${s.shopNameKr}`.toLowerCase();
-    const tag = `${shopHashtag(s, lang)} ${s.hashTagKr}`.toLowerCase();
+      : `${shopName(s, lang)} ${s.shopNameKr}${opts?.english ? ` ${s.shopNameEn ?? ''}` : ''}`.toLowerCase();
+    const tag =
+      `${shopHashtag(s, lang)} ${s.hashTagKr}${opts?.english ? ` ${s.hashTagEn ?? ''}` : ''}`.toLowerCase();
     const rest = opts?.rentcar
       ? `${shopRentcarAddress(s, lang)} ${s.addressKr ?? ''} ${s.addressEn ?? ''}`.toLowerCase()
       : `${shopDescription(s, lang)} ${shopSecondCategory(s, lang)} ${shopAddress(s, lang)} ${s.addressKr}`.toLowerCase();
@@ -420,7 +454,8 @@ export function prefetchShopThumbnails(shops: Shop[]): void {
       img.src = url;
     }
   };
-  const ric = (globalThis as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
+  const ric = (globalThis as { requestIdleCallback?: (cb: () => void) => void })
+    .requestIdleCallback;
   if (ric) ric(run);
   else setTimeout(run, 500);
 }

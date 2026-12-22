@@ -37,6 +37,7 @@ import { HangulComposer } from '../insadong/keyboard/hangul';
 import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
 import styles from './LotteSearch.module.css';
 import { lotteShopLink } from './lotteDetailItem';
+import { lt } from './lotteText';
 import { belowModeBar } from './lowReach';
 
 interface Props {
@@ -45,14 +46,14 @@ interface Props {
 
 const T = {
   placeholder: {
-    ko: '롯데에 대해 검색해보세요!',
-    en: 'Search about LOTTE!',
-    ja: 'ロッテについて検索してみてください！',
-    zh: '搜索关于乐天的信息！',
-    vi: 'Tìm kiếm về LOTTE!',
-    th: 'ค้นหาเกี่ยวกับล็อตเต้!',
-    ru: 'Поиск о LOTTE!',
-    id: 'Cari tentang LOTTE!',
+    ko: '매장·시설 이름으로 찾기 (예: 나이키, 화장실)',
+    en: 'Find a store or facility (e.g. Nike, restroom)',
+    ja: '店舗・施設名で検索（例：Nike、restroom）',
+    zh: '按店铺或设施名称搜索（例：Nike、restroom）',
+    vi: 'Tìm cửa hàng, tiện ích (VD: Nike, restroom)',
+    th: 'ค้นหาร้านค้าหรือสิ่งอำนวยความสะดวก (เช่น Nike, restroom)',
+    ru: 'Поиск магазинов и удобств (напр. Nike, restroom)',
+    id: 'Cari toko atau fasilitas (mis. Nike, restroom)',
   },
   prompt: {
     ko: '검색어를 입력해보세요',
@@ -104,7 +105,8 @@ export function LotteSearch({ controller }: Props): JSX.Element {
   // Relevance first (searchShops), then more photos first (4 → 3 → 2 → 1 → 0).
   // Stable within the same count so title/tag/description ranking still holds.
   const results = useMemo(() => {
-    const found = searchShops(shops, query, lang);
+    // English too: the keyboard types only Korean and Latin (see searchShops).
+    const found = searchShops(shops, query, lang, undefined, { english: true });
     return [...found].sort((a, b) => shopImages(b).length - shopImages(a).length);
   }, [shops, query, lang]);
 
@@ -183,7 +185,7 @@ export function LotteSearch({ controller }: Props): JSX.Element {
         <div className={styles.searchRow}>
           <div className={styles.searchField} role="button" onClick={() => setFocused(true)}>
             <span className={`${styles.searchText} ${query ? styles.searchValue : ''}`}>
-              {query || pick(T.placeholder, lang)}
+              {query || lt('Main_Search', lang, T.placeholder)}
               {focused && <span className={styles.caret} />}
             </span>
             {lotteIconUrl('ico-search') && (
@@ -214,7 +216,8 @@ export function LotteSearch({ controller }: Props): JSX.Element {
           <p className={styles.empty} data-voice-state={query ? 'empty' : undefined}>
             {query
               ? /* The sheet's Search_NoContent (its leading '* ' dropped), else the line with the query. */
-                tExact('Search_NoContent', lang).replace(/^\s*\*\s*/, '') || pick(T.noResult, lang)(query)
+                tExact('Search_NoContent', lang).replace(/^\s*\*\s*/, '') ||
+                pick(T.noResult, lang)(query)
               : pick(T.prompt, lang)}
           </p>
         )}
