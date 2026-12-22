@@ -51,7 +51,7 @@ Agar Anda juga dapat merasakannya,
 "","Language_Content","* 원하는 언어를 선택해 주세요.","* Please select your preferred language.","* ご希望の言語を選択してください。","* 请选择您需要的语言。","* Vui lòng chọn ngôn ngữ bạn muốn.","* กรุณาเลือกภาษาที่ต้องการ","* Пожалуйста, выберите желаемый язык.","* Silakan pilih bahasa yang diinginkan.","",""
 "","Language_Now_Language","현재 언어","> Now Language","> Now Language","> Now Language","Ngôn ngữ hiện tại","ภาษาปัจจุบัน","> Текущий язык","Bahasa Saat Ini","",""
 "","Language_Target_Language","변경 언어","> Change Language","> Change Language","> Change Language","Đổi ngôn ngữ","เปลี่ยนภาษา","> Изменить язык","Ubah Bahasa","",""
-"","MainButton_AI"," '정이' 뭐하지","To do","旅行先 おすすめ","做什么比较好呢？","Để làm","Yang harus dilakukan","สิ่งที่ต้องทำ","сделать","",""
+"","MainButton_AI"," '정이' 뭐하지","To do","旅行先 おすすめ","做什么比较好呢？","Để làm","Yang harus dilakukan","ต้องทำ","сделать","",""
 "","MainButton_AI_Subtext","AI 검색하기","AI Search","AI検索","AI搜索","Tìm kiếm AI","ค้นหาด้วย AI","AI Поиск","Pencarian AI","",""
 "","MainButton_WITH_Market","위드마켓","WITH Market","WITH Market","WITH Market","Với Thị trường","DENGAN Pasar","ด้วยตลาด","С рынком","",""
 "","MainButton_WITH_Market_Subtext","굿즈 만들기","Make Merch","グッズ作り","制作周边","Làm đồ lưu niệm","ทำสินค้าที่ระลึก","Создание сувениров","Membuat Souvenir","",""
@@ -414,7 +414,7 @@ Terhubung dengan Aplikasi Mata Uang Lokal Gyeonggi untuk pengisian ulang dan pen
 ","<b>Это местная валюта в виде карты, которую можно использовать только в пределах Осана.</b>
 Можно использовать в любом магазине Осана с терминалом для IC-карт, за исключением крупных супермаркетов, корпоративных сетей, развлекательных заведений, игорных заведений и франчайзинговых штаб-квартир за пределами Осана.
 
-Доступно в любом месте города с терминалом для IC-карт.</b>
+<b>Доступно в любом месте города с терминалом для IC-карт.</b>
 Связано с приложением Gyeonggi Local Currency для удобного пополнения счета и управления балансом в любое время и в любом месте.
 
 ","",""

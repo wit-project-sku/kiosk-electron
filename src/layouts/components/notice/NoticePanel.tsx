@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { weatherIconName, weatherIconUrl } from '@renderer/assets/weather';
 import { useWeatherStore } from '@renderer/store/weatherStore';
 import { useFitText } from '../fitText';
+import { NoticeTicker } from './NoticeTicker';
 import { parseNotice } from './parseNotice';
 import styles from './NoticePanel.module.css';
 
@@ -9,8 +10,11 @@ import styles from './NoticePanel.module.css';
 const MIN_FIT = 0.7;
 
 interface NoticePanelProps {
-  /** The notice as the sheet writes it (`<b>…</b>` for bold). */
-  text: string;
+  /**
+   * The notice as the sheet writes it (`<b>…</b>` for bold). With a `feature`, several lines may be
+   * given: they roll one to the next every 4 seconds (NoticeTicker).
+   */
+  text: string | readonly string[];
   /** A language longer than Korean: the copy takes the whole band and shrinks to fit it. */
   wide?: boolean;
   /** ♿: the panel drops to y998 and grows to 885. */
@@ -50,7 +54,8 @@ export function NoticePanel({
     ? weatherIconUrl(weatherIconName(weather.icon, weather.main))
     : card.fallbackIcon;
   const leadRef = useRef<HTMLDivElement>(null);
-  useFitText(leadRef, styles.lead, wide, MIN_FIT, `${low}|${text}|${feature?.title ?? ''}`);
+  const texts = typeof text === 'string' ? [text] : text;
+  useFitText(leadRef, styles.lead, wide, MIN_FIT, `${low}|${texts.join('|')}|${feature?.title ?? ''}`);
 
   const panelClass = [styles.panel, low ? styles.panelLow : '', feature ? styles.featured : '', className]
     .filter(Boolean)
@@ -73,16 +78,14 @@ export function NoticePanel({
               <p className={styles.title} data-testid="home-notice-title">
                 {feature.title}
               </p>
-              <p className={styles.text} data-testid="home-notice">
-                {text}
-              </p>
+              <NoticeTicker texts={texts} className={styles.text} />
             </div>
           </div>
         ) : (
           <div className={styles.row}>
             <div className={styles.rule} />
             <p className={styles.text} data-testid="home-notice">
-              {parseNotice(text).map((run, i) =>
+              {parseNotice(texts.join(' ')).map((run, i) =>
                 run.bold ? <b key={i}>{run.text}</b> : <span key={i}>{run.text}</span>,
               )}
             </p>
