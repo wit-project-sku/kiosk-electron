@@ -217,9 +217,10 @@ button.thumb:active {
   display: block;
 }
 .stepWhat {
-  /* Figma's box is 252, but its lines break as if ~190: '롯데월드몰 개장' (176px here) stays on
-     one line while '스카이브릿지 투어' (201) and '수퍼플렉스 새 단장' (208) wrap. */
-  max-width: 190px;
+  /* Figma's box is 252, but its lines break as if ~195: '옛 점포 건물 철거' (190.5px here) and
+     '롯데월드몰 개장' (176) stay on one line while '스카이브릿지 투어' (201) and '수퍼플렉스 새 단장'
+     (208) wrap. */
+  max-width: 195px;
   margin-top: 24px; /* 264 − (148 + 92) */
   font-size: 28px;
   font-weight: 400;
