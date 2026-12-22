@@ -38,6 +38,7 @@ export function toCinemaMovies(showtimes: LotteShowtimes, today: string): Cinema
     posterUrl: m.posterUrl,
     sessions: m.showings.map((s) => ({
       start: hm(s.startAt),
+      startAt: s.startAt,
       end: hm(s.endAt),
       screen: s.screenName,
       format: '',

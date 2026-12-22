@@ -6,9 +6,45 @@ import { join } from 'node:path';
 import { FIXTURE_DIR, startFakeApi, type FakeApi } from './support/fake-api';
 import { appWindowErrors, launchKiosk } from './support/launch';
 
+/**
+ * The course the server plans, for every 뭐하지 request (shape: stage MOVIE · 2명 · 앞뒤, 2026-12-22),
+ * on two of the recorded 잠실 shops. A course without a film draws only its place rows.
+ */
+const row = (kind: string, arriveAt: string, leaveAt: string, extra: Record<string, unknown> = {}) => ({
+  kind,
+  shopId: null,
+  name: null,
+  secondCategory: null,
+  floor: '5F',
+  interest: null,
+  arriveAt,
+  leaveAt,
+  stayMinutes: 0,
+  moveMinutes: 2,
+  moveMeters: 50,
+  ...extra,
+});
+const COURSE = {
+  mode: 'MOVIE',
+  available: true,
+  reason: null,
+  totalMinutes: 300,
+  totalMeters: 200,
+  unmetInterests: [],
+  noPlaceBefore: false,
+  noPlaceAfter: false,
+  stops: [
+    row('HERE', '13:00', '13:00', { moveMinutes: 0, moveMeters: 0 }),
+    row('PLACE', '13:02', '13:52', { shopId: 5455, name: '댄싱홍콩', secondCategory: '4-중식', interest: '맛집', stayMinutes: 50 }),
+    row('ENTER', '14:05', '14:05'),
+    row('MOVIE', '14:15', '16:13', { moveMinutes: 0, moveMeters: 0, stayMinutes: 118 }),
+    row('PLACE', '16:15', '16:55', { shopId: 5515, name: '아쿠아가든', secondCategory: '8-디저트·간식', interest: '카페·디저트', stayMinutes: 40 }),
+  ],
+};
+
 let api: FakeApi;
 test.beforeAll(async () => {
-  api = await startFakeApi({ mode: 'replay' });
+  api = await startFakeApi({ mode: 'replay', answers: { 'POST /api/lotte/courses/recommend': COURSE } });
 });
 test.afterAll(async () => api.close());
 
@@ -149,6 +185,7 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     // 결과 (10273:180313): 출발 지점, then the cards — the film as a ▶ card.
     await expect(main.getByText(/^출발 지점 >/)).toBeVisible();
     await expect(main.locator('button[data-stop="movie"]')).toHaveCount(1);
+    await expect(main.locator('button[data-stop="place"]')).toHaveCount(2);
     await shot(main, 'course-result');
     await main.getByRole('button', { name: '뒤로' }).first().click();
     await expect(main.getByRole('button', { name: /^코스 추천받기\s*\S/ })).toBeVisible();
@@ -157,17 +194,18 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await main.getByRole('button', { name: '영화는 안 봐요', exact: true }).click();
     await expect(main.getByRole('button', { name: '1 ~ 2시간', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(main.getByRole('button', { name: '코스 추천받기' })).toBeEnabled();
-    // 코스 추천받기 (no film) → 결과 · 커스텀, 영화 없음: asks the server with the answers (replay has
-    // no answer, so the screen plans it itself); 뒤로 → ② as left.
+    // 코스 추천받기 (no film) → 결과 · 커스텀, 영화 없음: asks the server with the answers; 뒤로 → ② as left.
     await main.getByRole('button', { name: '코스 추천받기' }).click();
     await expect(main.getByText(/^출발 지점 >/)).toBeVisible();
     await expect(main.locator('button[data-stop="movie"]')).toHaveCount(0);
     const asked = api.requests
       .filter((r) => r.key === 'POST /api/lotte/courses/recommend')
       .map((r) => r.body as { mode: string; interests?: string[] });
-    expect(asked.map((b) => b.mode)).toEqual(['RECOMMENDED', 'CUSTOM']);
-    expect(asked[1]).toMatchObject({ kioskId: 12, numberOfPeople: 2, duration: '1-2' });
-    expect(asked[1]!.interests).toHaveLength(1);
+    expect(asked.map((b) => b.mode)).toEqual(['RECOMMENDED', 'MOVIE', 'CUSTOM']);
+    expect(asked[1]).toMatchObject({ kioskId: 12, numberOfPeople: 2, when: 'BOTH', showing: { screenName: expect.any(String) } });
+    expect(asked[1]).not.toHaveProperty('duration');
+    expect(asked[2]).toMatchObject({ kioskId: 12, numberOfPeople: 2, duration: '1-2' });
+    expect(asked[2]!.interests).toHaveLength(1);
     await shot(main, 'course-custom-stay-result');
     await main.getByRole('button', { name: '뒤로' }).first().click();
     await expect(main.getByRole('button', { name: '영화는 안 봐요', exact: true })).toHaveAttribute('aria-pressed', 'true');

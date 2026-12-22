@@ -15,9 +15,11 @@ export interface CourseKeep {
    *  시간, which lists every hall. */
   choice?: { title: string; start: string; screen?: string };
   /** 롯데 추천 코스 · 나만의 코스 without a film: the 머무를 시간 (STAY_OPTIONS index) and the
-   *  course as planned (the server's, or the screen's own when it was out of reach). */
+   *  server's course (null: it could not be reached). */
   stay?: number;
-  stayCourse?: { mode: 'RECOMMENDED' | 'CUSTOM'; course: Course; meters: number | null };
+  stayCourse?: { mode: 'RECOMMENDED' | 'CUSTOM'; course: Course | null; meters: number | null };
+  /** The film course as the server planned it, so 뒤로 from a 상세 shows it without asking again. */
+  filmCourse?: { course: Course | null; meters: number | null };
   when: CourseWhen;
   party: number;
   picks: Interest[];

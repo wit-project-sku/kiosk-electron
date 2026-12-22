@@ -116,6 +116,9 @@ export const compareListShops = (a: Shop, b: Shop): number => {
 export interface CinemaSession {
   /** 'HH:MM' */
   start: string;
+  /** The feed's own start ('2026-12-22T16:15:00', KST) — what the course request sends back.
+   *  Absent on the sample timetable and the sample halls. */
+  startAt?: string;
   end: string;
   screen: string;
   /** '2D' · 'IMAX' … — '' when the feed does not say (the 롯데시네마 API does not). */

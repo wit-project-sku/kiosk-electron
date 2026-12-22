@@ -8,8 +8,8 @@
  * 제주's 안녕 page reads): the page intro, the three tab names, the profile (label row + its
  * `…Content` row), each hobby and habit as name · headline (`_Desc_1`) · body (`_Desc_2`), and
  * `Greeting_Tag1..3`. 소개's portrait circle loops 로시's clip (hello-loci.mp4, 2026-12-10), as
- * 제주's 하영 does; the hobby and habit photos are slots until the character team's material
- * arrives. A row the sheet has not filled shows the slot line instead.
+ * 제주's 하영 does; each hobby and habit has its own photo (STORY_PHOTOS). A row the sheet has not
+ * filled shows the slot line instead.
  */
 import { belowModeBar } from './lowReach';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
@@ -80,6 +80,11 @@ const STORIES: Record<Exclude<Tab, 'intro'>, ReadonlyArray<readonly [string, str
  * height] in px (10292:183136 · 183149 · 183152). A row without one keeps the empty slot.
  */
 const STORY_PHOTOS: Partial<Record<string, readonly [string, number, number, number, number]>> = {
+  // 취미생활 (2026-12-22): the 4:5 shots cover the slot, centred.
+  Greeting_Hobby_1: ['hello-hobby-1', -12.8, 0, 425.6, 532],
+  Greeting_Hobby_2: ['hello-hobby-2', -12.8, 0, 425.6, 532],
+  Greeting_Hobby_3: ['hello-hobby-3', -12.8, 0, 425.6, 532],
+  Greeting_Hobby_4: ['hello-hobby-4', -12.8, 0, 425.6, 532],
   Greeting_Healthy_Habit_First: ['hello-health-1', -12.4, -0.25, 425.8, 532.25],
   Greeting_Healthy_Habit_Second: ['hello-health-2', -26.6, -16.75, 452.6, 565.75],
   Greeting_Healthy_Habit_Third: ['hello-health-3', -65.2, -66.25, 531.4, 664.25],
@@ -247,8 +252,7 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
             </div>
           ) : (
             /* H-02 취미생활 (10292:182970) · 건강습관 (10292:183076): white panels, a 400 × 532
-               portrait photo and the text in turn left · right. 건강습관's photos are in
-               (STORY_PHOTOS); 취미생활's stay slots (#F3EEE7) until the material arrives. 건강습관 closes on the 스마트 헬스케어 banner → 필미. */
+               portrait photo and the text in turn left · right, each row's photo from STORY_PHOTOS. 건강습관 closes on the 스마트 헬스케어 banner → 필미. */
             <>
               {STORIES[tab].map(([key, authored], i) => {
                 const head = lt(`${key}_Desc_1`, lang, '');

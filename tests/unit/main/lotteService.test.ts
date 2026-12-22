@@ -331,6 +331,7 @@ describe('screen adapters', () => {
     expect(a).toMatchObject({ title: '겨울의 왈츠', grade: '12', runtimeMin: 118 });
     expect(a!.sessions[0]).toEqual({
       start: '16:00',
+      startAt: '2026-11-18T16:00:00',
       end: '17:58',
       screen: '1관',
       format: '',
@@ -468,7 +469,30 @@ describe('뭐하지 코스 (POST /api/lotte/courses/recommend)', () => {
     });
   });
 
-  it('gives null when unreachable, not a course, or from another venue (the screen plans it itself)', async () => {
+  it('posts MOVIE with 둘러볼 때 and the session as the showtimes gave it, and no duration', async () => {
+    const fetch = vi.fn().mockResolvedValue(ok({ ...PLAN, mode: 'MOVIE', noPlaceBefore: false, noPlaceAfter: true }));
+    vi.stubGlobal('fetch', fetch);
+    const showing = { movieTitle: '(가짜) 겨울의 왈츠', startAt: '2026-12-22T16:15:00', screenName: '2관' };
+    const plan = await new LotteService(kiosk(12)).recommendCourse({
+      mode: 'MOVIE',
+      numberOfPeople: 2,
+      duration: '1-2',
+      interests: ['맛집', '카페·디저트'],
+      when: 'BOTH',
+      showing,
+    });
+    expect(JSON.parse(String((fetch.mock.calls[0]! as [string, RequestInit])[1].body))).toEqual({
+      kioskId: 12,
+      mode: 'MOVIE',
+      numberOfPeople: 2,
+      interests: ['맛집', '카페·디저트'],
+      when: 'BOTH',
+      showing,
+    });
+    expect(plan).toMatchObject({ noPlaceBefore: false, noPlaceAfter: true });
+  });
+
+  it('gives null when unreachable, not a course, or from another venue (the screen says it could not)', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     expect(await new LotteService(kiosk(12)).recommendCourse({ mode: 'RECOMMENDED', numberOfPeople: 1, duration: '0-1' })).toBeNull();
     const fetch = vi.fn().mockResolvedValue(ok({ stops: [] }));

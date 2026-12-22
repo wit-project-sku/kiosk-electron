@@ -123,7 +123,7 @@ function normalizeCourseStop(raw: unknown): LotteCourseStop | null {
   };
 }
 
-/** The course answer, or null when it is not one (the screen then plans it itself). */
+/** The course answer, or null when it is not one (the screen then says it could not make one). */
 export function normalizeCoursePlan(raw: unknown): LotteCoursePlan | null {
   const r = rec(raw);
   if (!r || !Array.isArray(r['stops'])) return null;
@@ -137,6 +137,8 @@ export function normalizeCoursePlan(raw: unknown): LotteCoursePlan | null {
     unmetInterests: Array.isArray(r['unmetInterests'])
       ? r['unmetInterests'].filter((v): v is string => typeof v === 'string')
       : [],
+    noPlaceBefore: r['noPlaceBefore'] === true,
+    noPlaceAfter: r['noPlaceAfter'] === true,
     stops,
   };
 }
@@ -543,17 +545,19 @@ export class LotteService {
 
   /**
    * 뭐하지 코스 — POST /api/lotte/courses/recommend for this kiosk, from the server's own clock
-   * (KST). null on a non-롯데 kiosk or any failure; the screen then plans it itself.
+   * (KST). null on a non-롯데 kiosk or any failure; the screen then says it could not make one.
    */
   async recommendCourse(request: LotteCourseRequest): Promise<LotteCoursePlan | null> {
     const n = this.lotteNum();
     if (n === null) return null;
+    const { mode } = request;
     const body = {
       kioskId: n,
-      mode: request.mode,
+      mode,
       numberOfPeople: request.numberOfPeople,
-      duration: request.duration,
-      ...(request.mode === 'CUSTOM' ? { interests: (request.interests ?? []).slice(0, 3) } : {}),
+      ...(mode !== 'MOVIE' ? { duration: request.duration } : {}),
+      ...(mode !== 'RECOMMENDED' ? { interests: (request.interests ?? []).slice(0, 3) } : {}),
+      ...(mode === 'MOVIE' ? { when: request.when, showing: request.showing } : {}),
     };
     return normalizeCoursePlan(await this.send('/api/lotte/courses/recommend', body));
   }
