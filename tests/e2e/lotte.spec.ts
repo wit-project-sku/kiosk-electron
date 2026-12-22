@@ -191,7 +191,7 @@ test('home draws the 화면정의서 rows and each destination opens', async () 
     await open('여기는 롯데', '여기는 롯데', 'about');
     await home(main);
 
-    await main.getByRole('button', { name: '화장실' }).click();
+    await main.getByRole('button', { name: '화장실', exact: true }).click();
     await expect(main.getByRole('heading', { name: '화장실' })).toBeVisible();
     await home(main);
 
@@ -246,7 +246,7 @@ test('a department store lists its own shops and its own facilities', async () =
     await expect(
       main.getByRole('button', { name: /청량리점/ } /* Building_Btn@W013 */),
     ).toHaveCount(0);
-    await main.getByRole('button', { name: '화장실' }).click();
+    await main.getByRole('button', { name: '화장실', exact: true }).click();
     // 화장실 is the 층별안내 under its own header. The fixture carries 청량리 1F·7F and the
     // kiosk's 현위치 (V255: 7F, by the cinema entrance) — the plan opens on 7F, not 1F, with the pin.
     await expect(main.getByRole('heading', { name: '화장실' })).toBeVisible();
