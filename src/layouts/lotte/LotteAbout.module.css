@@ -229,6 +229,12 @@ button.thumb:active {
   /* Even lines, as the design breaks them: '수퍼플렉스 / 새 단장', not '수퍼플렉스 새 / 단장'. */
   text-wrap: balance;
 }
+/* A step whose sheet line carries its own break: those lines as written, in Figma's 252 box. */
+.stepWhatBroken {
+  max-width: 252px;
+  white-space: pre-line;
+  text-wrap: wrap;
+}
 /* Three steps (홍대): each line has its column, less 12 — '독립영화관 인디스페이스 입점' on one line. */
 .historyWide .stepWhat {
   max-width: calc(100% - 12px);
