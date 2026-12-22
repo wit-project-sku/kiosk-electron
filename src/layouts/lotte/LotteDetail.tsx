@@ -2,8 +2,8 @@
  * 상세 for every 롯데 list (Figma 뭐먹지-상세): name · category, photos, location / hours / phone,
  * introduction and tags. Facts we do not have yet simply do not draw.
  *
- * Beside the facts, the QRs — each only when the server gives its link, as on 제주's 상세: the
- * shop's Naver link (lotteShopLink) and its homepage. With neither, no QR is drawn.
+ * Beside the facts, the QRs — each only when there is a link to give: the
+ * shop's Naver link (lotteShopLink — a Naver Map search when a store has none) and its homepage.
  *
  * A photo opens the shared lightbox on itself (swipe · pinch), as on 제주's 상세
  * (JejuSpotDetailCard); the no-image fillers do not.
@@ -35,11 +35,24 @@ type Text = Partial<Record<Lang, string>>;
 const pick = (m: Text, lang: Lang): string => m[lang] ?? m.en ?? m.ko ?? '';
 /** Caption under the map QR — the 롯데 voice script's promise: "매장 정보와 가는 길". */
 const MAP_QR: Text = {
-  ko: '매장 정보 · 가는 길', en: 'Info & directions', ja: '店舗情報・道案内', zh: '店铺信息·路线',
-  vi: 'Thông tin & chỉ đường', th: 'ข้อมูลและเส้นทาง', ru: 'Инфо и маршрут', id: 'Info & arah',
+  ko: '매장 정보 · 가는 길',
+  en: 'Info & directions',
+  ja: '店舗情報・道案内',
+  zh: '店铺信息·路线',
+  vi: 'Thông tin & chỉ đường',
+  th: 'ข้อมูลและเส้นทาง',
+  ru: 'Инфо и маршрут',
+  id: 'Info & arah',
 };
 const HOMEPAGE_QR: Text = {
-  ko: '홈페이지', en: 'Website', ja: 'ホームページ', zh: '官网', vi: 'Trang web', th: 'เว็บไซต์', ru: 'Сайт', id: 'Situs web',
+  ko: '홈페이지',
+  en: 'Website',
+  ja: 'ホームページ',
+  zh: '官网',
+  vi: 'Trang web',
+  th: 'เว็บไซต์',
+  ru: 'Сайт',
+  id: 'Situs web',
 };
 const isUrl = (v: string | undefined): v is string => !!v && /^https?:\/\//i.test(v);
 
@@ -91,7 +104,9 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
     <LottePageFrame
       controller={controller}
       title={`${lotteTitle(item.title, lang)} > ${screenTitle('상세', lang)}`}
-      subtitle={facility ? listSubtitle('help', lang, controller.kioskId) : tc('Detail_Subtitle', lang)}
+      subtitle={
+        facility ? listSubtitle('help', lang, controller.kioskId) : tc('Detail_Subtitle', lang)
+      }
       bannerFallback="banner-detail"
       onBack={goBack}
     >
@@ -118,7 +133,9 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
           <div className={c.detailFacts}>
             {rows.map(([icon, v, label]) => (
               <div key={icon} className={c.detailFact}>
-                {lotteIconUrl(icon) && <img src={lotteIconUrl(icon)} alt={label} draggable={false} />}
+                {lotteIconUrl(icon) && (
+                  <img src={lotteIconUrl(icon)} alt={label} draggable={false} />
+                )}
                 <span>{v}</span>
               </div>
             ))}

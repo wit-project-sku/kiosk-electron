@@ -3,6 +3,9 @@ import type { DetailItem } from '@renderer/store/detailStore';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { Lang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
+import { useKioskStore } from '@renderer/store/kioskStore';
+import { getKioskLocation } from '@shared/config/kioskLocations';
+import { LOTTE_EAT, LOTTE_SHOP } from './lotteSample';
 import {
   shopAddress,
   shopDescription,
@@ -26,14 +29,39 @@ export const lotteHours = (openTime: string | null | undefined): string =>
     .filter(Boolean)
     .join('\n');
 
+/** The 롯데 buildings a shop's 주소 names, most specific first — the place half of a Naver Map search. */
+const LOTTE_BUILDINGS: ReadonlyArray<[inAddress: string, search: string]> = [
+  ['롯데백화점 잠실점', '롯데백화점 잠실점'],
+  ['롯데백화점 청량리점', '롯데백화점 청량리점'],
+  ['에비뉴엘', '롯데 에비뉴엘 월드타워'],
+  ['롯데월드몰', '롯데월드몰'],
+  ['롯데월드타워', '롯데월드타워'],
+  ['롯데시네마 홍대입구', '롯데시네마 홍대입구'],
+];
+
 /**
- * What the 상세 QR opens: the shop's own `naverLink`, and nothing when the server has none — then
- * the QR is not drawn, as on 제주's 상세 (JejuSpotDetailCard). The app makes up no link of its own
- * (it once built a Naver Map search, 2026-11-20 ~ 2026-12-10); a link appears once the server's
- * row has one.
+ * The words a Naver Map search for this shop uses: the 롯데 building its 주소 names, else the 구 of a
+ * street address (홍대's shops are on the street: "마포구 <shop>"), else this kiosk's venue.
+ */
+export function lotteSearchQuery(shop: Shop): string {
+  const address = shop.addressKr ?? '';
+  const place =
+    LOTTE_BUILDINGS.find(([inAddress]) => address.includes(inAddress))?.[1] ??
+    /(?:^|\s)(\S+구)(?=\s)/.exec(address)?.[1] ??
+    getKioskLocation(useKioskStore.getState().config.kioskId).name;
+  return `${place} ${shop.shopNameKr ?? ''}`.trim();
+}
+
+/**
+ * What the 상세 QR opens: the shop's own `naverLink` when the server has one. A 뭐사지·뭐먹지 shop
+ * with none gets a Naver Map search for "<building> <shop>" (사용자 결정 2026-12-22 — most 롯데 rows
+ * have no place link, and Naver could not be searched for all of them; 2026-12-10 ~ 12-22 such a
+ * 상세 drew no QR). 시설·핫스팟 rows make up no link: a search for "화장실" finds nothing useful.
  */
 export function lotteShopLink(shop: Shop): string {
-  return isUrl(shop.naverLink) ? shop.naverLink.trim() : '';
+  if (isUrl(shop.naverLink)) return shop.naverLink.trim();
+  if (shop.baseCategoryKr !== LOTTE_SHOP && shop.baseCategoryKr !== LOTTE_EAT) return '';
+  return `https://map.naver.com/p/search/${encodeURIComponent(lotteSearchQuery(shop))}`;
 }
 
 /**
@@ -45,7 +73,11 @@ export function lotteShopLink(shop: Shop): string {
 export function firstSentence(text: string | null | undefined): string {
   const t = (text ?? '').trim().replace(/^\s*[*•·-]\s*/, '');
   if (!t) return '';
-  const line = t.split(/\r?\n/).find((l) => l.trim())?.trim() ?? '';
+  const line =
+    t
+      .split(/\r?\n/)
+      .find((l) => l.trim())
+      ?.trim() ?? '';
   const m = /^(.*?(?:[.!?](?=\s|$)|[。！？।]))/su.exec(line);
   return (m ? m[1]! : line).trim();
 }
@@ -103,7 +135,9 @@ export const hotspotDetail = (
   from: 'building',
   title,
   name: spot.name,
-  category: spot.category ?? (lang === 'ko' ? '핫스팟' : sheetText('Building_Tab_Hotspot', lang, { en: 'Hot spots' })),
+  category:
+    spot.category ??
+    (lang === 'ko' ? '핫스팟' : sheetText('Building_Tab_Hotspot', lang, { en: 'Hot spots' })),
   photos: photo ? [photo] : [],
   address: spot.place,
   hours: spot.hours ?? '',
