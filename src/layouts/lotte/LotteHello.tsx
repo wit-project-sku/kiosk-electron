@@ -80,11 +80,12 @@ const STORIES: Record<Exclude<Tab, 'intro'>, ReadonlyArray<readonly [string, str
  * height] in px (10292:183136 · 183149 · 183152). A row without one keeps the empty slot.
  */
 const STORY_PHOTOS: Partial<Record<string, readonly [string, number, number, number, number]>> = {
-  // 취미생활 (2026-12-22): the 4:5 shots cover the slot, centred.
-  Greeting_Hobby_1: ['hello-hobby-1', -12.8, 0, 425.6, 532],
-  Greeting_Hobby_2: ['hello-hobby-2', -12.8, 0, 425.6, 532],
-  Greeting_Hobby_3: ['hello-hobby-3', -12.8, 0, 425.6, 532],
-  Greeting_Hobby_4: ['hello-hobby-4', -12.8, 0, 425.6, 532],
+  // 취미생활: H-02 sets each 4:5 shot at 440 × 550, centred in the slot (10488:25800 · 10474:23632 ·
+  // 10488:25802 · 10474:23636).
+  Greeting_Hobby_1: ['hello-hobby-1', -20, -9.18, 440, 550],
+  Greeting_Hobby_2: ['hello-hobby-2', -20, -9.18, 440, 550],
+  Greeting_Hobby_3: ['hello-hobby-3', -20, -9.18, 440, 550],
+  Greeting_Hobby_4: ['hello-hobby-4', -20, -9.18, 440, 550],
   Greeting_Healthy_Habit_First: ['hello-health-1', -12.4, -0.25, 425.8, 532.25],
   Greeting_Healthy_Habit_Second: ['hello-health-2', -26.6, -16.75, 452.6, 565.75],
   Greeting_Healthy_Habit_Third: ['hello-health-3', -65.2, -66.25, 531.4, 664.25],
