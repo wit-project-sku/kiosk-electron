@@ -12,6 +12,8 @@ import { app, session, shell, type WebContents } from 'electron';
 import { is } from '@electron-toolkit/utils';
 import { createLogger } from './logger';
 import { witteriaApiOrigin } from './apiBase';
+import { isLabBuild } from './appIdentity';
+import { TRYON_CSP } from '@shared/config/tryon';
 
 const log = createLogger('security');
 
@@ -69,12 +71,21 @@ const log = createLogger('security');
 /** FillMe's analysis host — a fixed third-party origin, see the note above. */
 const FILLME_API_ORIGIN = 'https://admin-v2.fillme.co.kr';
 
-const productionCsp = (): string =>
+/**
+ * `tryOn` adds the hosts of 제주's live try-on (`tryiton-live`), which loads its
+ * video engine from them. That is third-party script, so it is allowed only in
+ * the customer display of a lab build: that window takes no input, and the
+ * touch window and every other build keep the strict policy.
+ */
+export const productionCsp = (tryOn = false): string =>
   "default-src 'self'; img-src 'self' https: media: appres: data: blob:; " +
   "media-src 'self' https: media: blob:; " +
   "style-src 'self' 'unsafe-inline'; " +
-  "script-src 'self' appres: 'wasm-unsafe-eval'; " +
-  `connect-src 'self' appres: media: ${FILLME_API_ORIGIN} ${witteriaApiOrigin()}`;
+  `script-src 'self' appres: 'wasm-unsafe-eval'${tryOn ? ` ${TRYON_CSP.script}` : ''}; ` +
+  `connect-src 'self' appres: media: ${FILLME_API_ORIGIN} ${witteriaApiOrigin()}${tryOn ? ` ${TRYON_CSP.connect}` : ''}`;
+
+/** The customer display's own document (see DisplayWindow). */
+export const isDisplayPage = (url: string): boolean => /^file:.*\/display\.html(?:[?#]|$)/.test(url);
 
 let cspApplied = false;
 function applyProductionCsp(contents: WebContents): void {
@@ -82,12 +93,13 @@ function applyProductionCsp(contents: WebContents): void {
   cspApplied = true; // defaultSession is shared across windows — register once.
   // Built once, not per response: the env cannot change while the app runs.
   const csp = productionCsp();
+  const displayCsp = productionCsp(isLabBuild());
   log.info('Applying production CSP', { connectSrc: `${FILLME_API_ORIGIN} ${witteriaApiOrigin()}` });
   contents.session.webRequest.onHeadersReceived((details, callback) => {
     callback({
       responseHeaders: {
         ...details.responseHeaders,
-        'Content-Security-Policy': [csp],
+        'Content-Security-Policy': [isDisplayPage(details.url) ? displayCsp : csp],
       },
     });
   });

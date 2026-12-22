@@ -168,6 +168,17 @@ const api: KioskBridge = {
     report: (report) => invoke(IpcChannels.MotionReport, report),
     stop: () => invoke(IpcChannels.MotionStop),
   },
+  tryOn: {
+    get: () => invoke(IpcChannels.TryOnGet),
+    prepare: () => invoke(IpcChannels.TryOnPrepare),
+    start: (outfitCode) => invoke(IpcChannels.TryOnStart, { outfitCode }),
+    switchOutfit: (outfitCode) => invoke(IpcChannels.TryOnSwitchOutfit, { outfitCode }),
+    takePhoto: () => invoke(IpcChannels.TryOnTakePhoto),
+    stop: () => invoke(IpcChannels.TryOnStop),
+    openLive: (runId) => invoke(IpcChannels.TryOnOpenLive, { runId }),
+    report: (report) => invoke(IpcChannels.TryOnReport, report),
+    submitPhoto: (runId, personImage) => invoke(IpcChannels.TryOnSubmitPhoto, { runId, personImage }),
+  },
   outfits: {
     get: () => invoke(IpcChannels.OutfitsGet),
   },
@@ -298,6 +309,7 @@ const api: KioskBridge = {
     onTranslationsChanged: (listener) => subscribe(IpcEvents.TranslationsChanged, listener),
     onPhotoWorkflowChanged: (listener) => subscribe(IpcEvents.PhotoWorkflowChanged, listener),
     onMotionGameChanged: (listener) => subscribe(IpcEvents.MotionGameChanged, listener),
+    onTryOnChanged: (listener) => subscribe(IpcEvents.TryOnChanged, listener),
     onLanguageChanged: (listener) => subscribe(IpcEvents.LanguageChanged, listener),
     onWeatherChanged: (listener) => subscribe(IpcEvents.WeatherChanged, listener),
     onWeatherForecastChanged: (listener) =>

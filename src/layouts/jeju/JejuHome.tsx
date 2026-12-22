@@ -47,6 +47,7 @@ import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard'
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { HangulComposer } from '@layouts/components/keyboard/hangul';
 import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { tryOnText } from './tryon/tryOnText';
 import styles from './JejuHome.module.css';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
@@ -1265,6 +1266,17 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
         {jejuIconUrl('btn-camera') && (
           <img src={jejuIconUrl('btn-camera')} alt="" className={styles.actionImg} draggable={false} />
         )}
+      </button>
+
+      {/* 실시간 가상 피팅 (TryItOn) — a lab test entry, in the gap beside 사진촬영. Not
+          in the design and not in the CMS button table; this branch is lab only. */}
+      <button
+        type="button"
+        className={low(styles.tryon, styles.tryonLow)}
+        onClick={() => go('tryon', '실시간 가상 피팅')}
+      >
+        <span className={styles.tryonTag}>TEST</span>
+        {tryOnText('homeButton', lang)}
       </button>
 
       <button

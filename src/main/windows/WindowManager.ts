@@ -36,6 +36,7 @@ export class WindowManager {
   private unsubscribeContent: (() => void) | null = null;
   private unsubscribePhoto: (() => void) | null = null;
   private unsubscribeMotion: (() => void) | null = null;
+  private unsubscribeTryOn: (() => void) | null = null;
   private unsubscribeWeather: (() => void) | null = null;
   private unsubscribeWeatherForecast: (() => void) | null = null;
   private unsubscribeFlights: (() => void) | null = null;
@@ -98,6 +99,11 @@ export class WindowManager {
     // payload, so both stay in step off one message.
     this.unsubscribeMotion = this.container.motionGame.subscribe((state) => {
       this.broadcast(IpcEvents.MotionGameChanged, state);
+    });
+
+    // 제주 실시간 가상 피팅, the same split.
+    this.unsubscribeTryOn = this.container.tryOn.subscribe((state) => {
+      this.broadcast(IpcEvents.TryOnChanged, state);
     });
 
     // Forward weather refreshes so the kiosk header updates without a reload.
@@ -355,6 +361,8 @@ export class WindowManager {
     this.unsubscribePhoto = null;
     this.unsubscribeMotion?.();
     this.unsubscribeMotion = null;
+    this.unsubscribeTryOn?.();
+    this.unsubscribeTryOn = null;
     this.unsubscribeWeather?.();
     this.unsubscribeWeather = null;
     this.unsubscribeWeatherForecast?.();

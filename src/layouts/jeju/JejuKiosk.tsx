@@ -48,6 +48,7 @@ import { JejuCruise } from './JejuCruise';
 import { JejuExchange } from './JejuExchange';
 import { JejuRentcar } from './JejuRentcar';
 import { JejuFillme } from './JejuFillme';
+import { JejuTryOn } from './tryon/JejuTryOn';
 import { useJejuKeypad } from '@layouts/components/keypad/useJejuKeypad';
 import { useJejuVoice } from '@layouts/components/voice/useJejuVoice';
 import maintenanceUrl from '@renderer/assets/icons/jeju/maintenance.jpg';
@@ -267,6 +268,9 @@ export function JejuKiosk(): JSX.Element {
     // AI 손톱 건강분석 — the home screen's 필미 button. Its own camera
     // (a USB nail camera), separate from 사진촬영's; see layouts/fillme.
     <JejuFillme controller={controller} />
+  ) : cur === 'tryon' ? (
+    // 실시간 가상 피팅 (TryItOn) — lab test screen; streams on the customer display.
+    <JejuTryOn controller={controller} />
   ) : cur === 'taxfree' ? (
     <JejuTaxFree controller={controller} />
   ) : cur === 'about' ? (

@@ -187,6 +187,11 @@ jobs:
           grep -v '^UPDATE_CHANNEL=' .env > .env.tmp 2>/dev/null || true
           mv -f .env.tmp .env 2>/dev/null || true
           echo "UPDATE_CHANNEL=$CH" >> .env
+          # The TryItOn key spends paid credits, and this .env ships inside a PUBLIC
+          # installer: it must never be in here. Kiosks read it from a local file
+          # (src/main/services/tryon/tryOnApi.ts).
+          grep -v '^TRYITON_' .env > .env.tmp 2>/dev/null || true
+          mv -f .env.tmp .env 2>/dev/null || true
           # DEV_MODE: true on beta/develop_1 builds, false on production/main builds.
           DEV_MODE_VAL=$([ "${{ inputs.prerelease }}" = "true" ] && echo true || echo false)
           # A custom lane (kdh) is a production-like practice lane: no dev mode. The

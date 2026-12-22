@@ -59,6 +59,8 @@ import { PhotoArchiveService } from './services/photoArchive/PhotoArchiveService
 import type { ShotLedger } from './services/shotLedger/ShotLedger';
 import { SqliteShotLedger } from './services/shotLedger/SqliteShotLedger';
 import { MotionGameService } from './services/motion/MotionGameService';
+import { TryOnService } from './services/tryon/TryOnService';
+import { readTryOnKey } from './services/tryon/tryOnApi';
 import { FootfallService } from './services/footfall/FootfallService';
 import { FootfallUploader, resolveUploadSchedule } from './services/footfall/FootfallUploader';
 import { isBetaChannel } from './core/appIdentity';
@@ -96,6 +98,8 @@ export interface AppContainer {
   photoArchive: PhotoArchiveService;
   /** 제주 모션 게임 — which camera game Monitor 2 is running. */
   motionGame: MotionGameService;
+  /** 제주 실시간 가상 피팅 (TryItOn), lab only. */
+  tryOn: TryOnService;
   translations: TranslationService;
   weather: WeatherService;
   flights: FlightService;
@@ -248,6 +252,18 @@ export function createContainer(): AppContainer {
   const motionGame = new MotionGameService();
   motionGame.subscribe((state) => footfall.onMotionGameChanged(state));
 
+  // 제주 실시간 가상 피팅 (lab only). No footfall blocker: both of its screens claim
+  // the camera through lib/cameraLease.
+  const tryOn = new TryOnService({
+    key: () => readTryOnKey(appPaths.userData),
+    mock: () => process.env['TRYITON_MOCK'] === '1',
+    outfitImage: (code) => {
+      const outfit = outfits.list().find((o) => o.code === code);
+      return outfit?.sourceImageUrl ?? outfit?.imageUrl ?? null;
+    },
+    kioskId: () => kiosk.identityCode(),
+  });
+
   // 키 측정. Subscribes to the same workflow broadcast 유동인구 does, for the same
   // reason: the capture pipeline stays unaware that anything else is watching,
   // and nothing it does can be delayed or failed by what happens here. Unlike
@@ -299,6 +315,7 @@ export function createContainer(): AppContainer {
     photoWorkflow,
     photoArchive,
     motionGame,
+    tryOn,
     translations,
     weather,
     flights,

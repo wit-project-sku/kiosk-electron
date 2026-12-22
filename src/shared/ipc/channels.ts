@@ -85,6 +85,18 @@ export const IpcChannels = {
   MotionReport: 'motion:report',
   MotionStop: 'motion:stop',
 
+  // 제주 실시간 가상 피팅 (lab only) — driven from the touch screen, streamed on
+  // the customer display. See shared/types/tryon.ts.
+  TryOnGet: 'tryon:get',
+  TryOnPrepare: 'tryon:prepare',
+  TryOnStart: 'tryon:start',
+  TryOnSwitchOutfit: 'tryon:switchOutfit',
+  TryOnTakePhoto: 'tryon:takePhoto',
+  TryOnStop: 'tryon:stop',
+  TryOnOpenLive: 'tryon:openLive',
+  TryOnReport: 'tryon:report',
+  TryOnSubmitPhoto: 'tryon:submitPhoto',
+
   // 틀린그림찾기 — the mini-game played on the touch screen while the AR 한복
   // photo generates (제주 W008).
   SpotDiffGetRound: 'spotDiff:getRound',
@@ -260,6 +272,8 @@ export const IpcEvents = {
    * game from this; Monitor 1 draws its remote from the same payload.
    */
   MotionGameChanged: 'event:motion:changed',
+  /** 실시간 가상 피팅 moved on. Both windows draw themselves from this. */
+  TryOnChanged: 'event:tryon:changed',
 } as const;
 
 export type IpcEventChannel = (typeof IpcEvents)[keyof typeof IpcEvents];

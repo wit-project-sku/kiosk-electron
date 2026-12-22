@@ -20,6 +20,7 @@ import type {
   MotionGameReport,
   MotionGameState,
 } from '../types/motionGame';
+import type { TryOnLiveStart, TryOnReport, TryOnState } from '../types/tryon';
 import type {
   AppSettings,
   DisplayState,
@@ -169,6 +170,25 @@ export interface KioskBridge {
     report(report: MotionGameReport): Promise<Result<MotionGameState>>;
     /** Monitor 1: the visitor pressed 그만하기, or the screen went away. */
     stop(): Promise<Result<MotionGameState>>;
+  };
+  /** 제주 실시간 가상 피팅 (lab only). See shared/types/tryon.ts. */
+  tryOn: {
+    get(): Promise<Result<TryOnState>>;
+    /** Monitor 1: get the outfits ready (free) before the visitor starts. */
+    prepare(): Promise<Result<null>>;
+    /** Monitor 1: a new live run in this outfit. */
+    start(outfitCode: string): Promise<Result<TryOnState>>;
+    /** Monitor 1: another outfit on the running stream. */
+    switchOutfit(outfitCode: string): Promise<Result<TryOnState>>;
+    takePhoto(): Promise<Result<TryOnState>>;
+    /** Monitor 1: the visitor left the screen. */
+    stop(): Promise<Result<TryOnState>>;
+    /** Monitor 2: the camera is on, open the paid stream. */
+    openLive(runId: number): Promise<Result<TryOnLiveStart>>;
+    /** Monitor 2: the stream is live, over or broken. */
+    report(report: TryOnReport): Promise<Result<TryOnState>>;
+    /** Monitor 2: the picture taken at the end of the countdown. */
+    submitPhoto(runId: number, personImage: string): Promise<Result<TryOnState>>;
   };
   photo: {
     getOptions(): Promise<Result<{ clothing: PhotoOption[]; styles: PhotoOption[] }>>;
@@ -443,6 +463,7 @@ export interface KioskBridge {
     onPhotoWorkflowChanged(listener: (state: PhotoWorkflowState) => void): Unsubscribe;
     /** 제주 모션 게임 started, progressed or ended — see MotionGameState. */
     onMotionGameChanged(listener: (state: MotionGameState) => void): Unsubscribe;
+    onTryOnChanged(listener: (state: TryOnState) => void): Unsubscribe;
     onLanguageChanged(listener: (language: SupportedLanguage) => void): Unsubscribe;
     onWeatherChanged(listener: (weather: WeatherSnapshot) => void): Unsubscribe;
     onWeatherForecastChanged(listener: (forecast: WeatherForecast) => void): Unsubscribe;

@@ -34,6 +34,7 @@ import type {
   MotionGameReport,
   MotionGameState,
 } from '../types/motionGame';
+import type { TryOnLiveStart, TryOnReport, TryOnState } from '../types/tryon';
 import type {
   CameraDeviceInfo,
   PhotoOption,
@@ -376,6 +377,44 @@ export interface IpcContract {
     response: Result<MotionGameState>;
   };
 
+  /** 제주 실시간 가상 피팅 (lab only) — Monitor 1 drives, Monitor 2 streams. */
+  [IpcChannels.TryOnGet]: {
+    request: void;
+    response: Result<TryOnState>;
+  };
+  [IpcChannels.TryOnPrepare]: {
+    request: void;
+    response: Result<null>;
+  };
+  [IpcChannels.TryOnStart]: {
+    request: { outfitCode: string };
+    response: Result<TryOnState>;
+  };
+  [IpcChannels.TryOnSwitchOutfit]: {
+    request: { outfitCode: string };
+    response: Result<TryOnState>;
+  };
+  [IpcChannels.TryOnTakePhoto]: {
+    request: void;
+    response: Result<TryOnState>;
+  };
+  [IpcChannels.TryOnStop]: {
+    request: void;
+    response: Result<TryOnState>;
+  };
+  [IpcChannels.TryOnOpenLive]: {
+    request: { runId: number };
+    response: Result<TryOnLiveStart>;
+  };
+  [IpcChannels.TryOnReport]: {
+    request: TryOnReport;
+    response: Result<TryOnState>;
+  };
+  [IpcChannels.TryOnSubmitPhoto]: {
+    request: { runId: number; personImage: string };
+    response: Result<TryOnState>;
+  };
+
   /** AR 한복 outfits + category tabs (cached; bundled fallback when empty). */
   [IpcChannels.OutfitsGet]: {
     request: void;
@@ -679,6 +718,7 @@ export interface IpcEventPayloads {
   [IpcEvents.UpdateStatusChanged]: UpdateStatus;
   [IpcEvents.FootfallRuntimeChanged]: FootfallRuntime;
   [IpcEvents.MotionGameChanged]: MotionGameState;
+  [IpcEvents.TryOnChanged]: TryOnState;
 }
 
 export type EventChannel = keyof IpcEventPayloads;

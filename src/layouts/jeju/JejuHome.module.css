@@ -607,6 +607,42 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 실시간 가상 피팅 (lab test entry): the 329px gap between 사진촬영 and 화장실. */
+.tryon {
+  position: absolute;
+  left: 1328px;
+  top: 3408px;
+  width: 280px;
+  height: 196px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border: 4px solid #ff7f0f;
+  border-radius: 36px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #000;
+  word-break: keep-all;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tryonTag {
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: #ff7f0f;
+  font-size: 26px;
+  line-height: 1;
+  color: #fff;
+}
+
 /* Same baked-corner problem as .tileArt — these three sit directly on the page
    background, so their grey corners are the most visible of the lot. Each is
    clipped to its own shape; all three are ellipses filling their box. */
@@ -893,6 +929,7 @@
 .fillmeLow { top: 3468px; }
 .cameraLow { top: 3417px; }
 .restroomLow { top: 3468px; }
+.tryonLow { top: 3487px; }
 .actionLabelLow { top: 3727px; }
 
 .leftNavLow {

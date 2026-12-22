@@ -1,0 +1,164 @@
+/* 실시간 가상 피팅 on Monitor 2. Artboard px, 2160×3840, read from a few metres away. */
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #1f1b16;
+  font-family: 'Noto Sans KR', sans-serif;
+  color: #fff;
+}
+
+/* `fill` for the reason given in JejuCameraGuide: the whole frame, no crop. */
+.camera,
+.snapshot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.cameraQuarter {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 3840px;
+  height: 2160px;
+}
+
+.snapshot {
+  transform: scaleX(-1);
+}
+
+/* TryItOn picks its own output size, so this one is cropped rather than stretched. */
+.ai {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.ai[hidden] {
+  display: none;
+}
+
+.result {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.wait {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 120px 140px 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 48px;
+  background: rgba(31, 27, 22, 0.72);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.wait p {
+  margin: 0;
+}
+
+.waitTitle {
+  font-size: 120px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.waitSub {
+  font-size: 76px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.spinner {
+  width: 150px;
+  height: 150px;
+  border: 16px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #ff7f0f;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.seconds {
+  position: absolute;
+  right: 90px;
+  top: 90px;
+  min-width: 260px;
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(31, 27, 22, 0.72);
+  font-size: 140px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Low on the screen, so the number never covers the face. */
+.count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 420px;
+  text-align: center;
+  font-size: 720px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0 60px rgba(0, 0, 0, 0.55);
+  animation: pop 300ms ease-out;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(1.25);
+    opacity: 0.4;
+  }
+}
+
+.message {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 130px 140px 340px;
+  background: rgba(31, 27, 22, 0.72);
+  font-size: 104px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* The AI disclosure. Ours, not the SDK's: that one is 12px, unreadable up here. */
+.label {
+  position: absolute;
+  left: 90px;
+  bottom: 110px;
+  max-width: 1980px;
+  padding: 26px 48px;
+  border-radius: 999px;
+  background: rgba(31, 27, 22, 0.78);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1.2;
+}

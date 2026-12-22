@@ -21,6 +21,8 @@ import spinnerImg from '@renderer/assets/spinner.svg';
 import { KioskArtboard } from '@layouts/components/KioskScreenImage';
 import { JejuMotionDisplay } from '@layouts/jeju/games/motion/JejuMotionDisplay';
 import { useMotionGameState } from '@layouts/jeju/games/motion/useMotionGameState';
+import { JejuTryOnDisplay } from '@layouts/jeju/tryon/JejuTryOnDisplay';
+import { useTryOnState } from '@layouts/jeju/tryon/useTryOnState';
 import { Slideshow } from './components/Slideshow';
 import { AiModelVideoWall } from './components/AiModelVideoWall';
 import { ClipPrefetch } from './components/ClipPrefetch';
@@ -296,13 +298,16 @@ export function CustomerDisplay(): JSX.Element {
   // the camera faces and the one a visitor standing back can actually see. The
   // touch window only chooses one and then acts as its remote.
   const motion = useMotionGameState();
+  // 제주 실시간 가상 피팅 (lab only): the same split, and it owns the camera too.
+  const tryOn = useTryOnState();
+  const tryOnActive = tryOn.phase !== 'idle';
 
   // Never both. A running motion game has the camera open for pose tracking,
   // and this window opening it a second time is exactly the failure
   // FootfallService exists to prevent — on Windows the second opener inherits
   // the first one's negotiated format.
   const cameraEnabled =
-    (state.mode === 'camera' || state.mode === 'countdown') && motion.game === null;
+    (state.mode === 'camera' || state.mode === 'countdown') && motion.game === null && !tryOnActive;
   const { videoRef, capture } = useKioskCamera({
     deviceId: state.cameraDeviceId,
     enabled: cameraEnabled,
@@ -374,6 +379,14 @@ export function CustomerDisplay(): JSX.Element {
     return (
       <KioskArtboard>
         <JejuMotionDisplay game={motion.game} runId={motion.runId} />
+      </KioskArtboard>
+    );
+  }
+
+  if (tryOnActive) {
+    return (
+      <KioskArtboard>
+        <JejuTryOnDisplay state={tryOn} lang={lang} rotation={cameraRotation} />
       </KioskArtboard>
     );
   }

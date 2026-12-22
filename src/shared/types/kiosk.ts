@@ -194,6 +194,8 @@ export type KioskScreenId =
   // on the 제주 home (the slot JEJU ISLAND held before it).
   // See layouts/fillme/FillmeFlow.tsx.
   | 'fillme'
+  // 실시간 가상 피팅 (TryItOn) — lab test screen, a button on the 제주 home.
+  | 'tryon'
   | 'tamnao'       // 탐나오 (제주공공플랫폼)
   // 제주공항 W008 split 제주큐랑 off 탐나오's two-tab page into its own tile and
   // page (2026-10-29). W009/W011 still reach it as 탐나오's second tab.

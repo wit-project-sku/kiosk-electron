@@ -15,7 +15,7 @@
 // Runs the normal pipeline: typecheck + electron-vite build, then electron-builder --win.
 
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const now = new Date();
 const p = (n) => String(n).padStart(2, '0');
@@ -79,6 +79,15 @@ if (channel) {
       ].join('\n'),
     );
   }
+}
+
+// The local .env goes into the installer as it is. CI drops these lines itself
+// (release.yml); here the build is yours, so say it instead of editing your file.
+if (existsSync('.env') && /^TRYITON_API_KEY=\S/m.test(readFileSync('.env', 'utf8'))) {
+  console.warn(
+    '[build-win] WARNING: .env has TRYITON_API_KEY, so this installer will contain it.\n' +
+      '            Anyone with the installer can spend those credits. Do not share it.',
+  );
 }
 
 const run = (cmd) => execSync(cmd, { stdio: 'inherit', env });
