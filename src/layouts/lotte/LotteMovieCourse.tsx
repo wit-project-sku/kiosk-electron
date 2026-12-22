@@ -18,14 +18,11 @@ import { lotteCourseUrl } from './lotteCourseLink';
 import {
   WHEN_OPTIONS,
   COURSE_KO,
-  INTERESTS,
   MAX_INTERESTS,
   MOVIE_INTEREST,
-  hasInterest,
-  planCourse,
-  planStay,
   courseTiles,
   courseFromServer,
+  type Course,
   type CourseWhen,
   type CourseWords,
   type Interest,
@@ -44,7 +41,7 @@ import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { kioskPlaceName } from '@renderer/lib/kioskName';
 import { LotteCourseResult } from './LotteCourseResult';
 import c from './lotteContent.module.css';
-import { withSampleHalls, type CinemaFilter } from './lotteCinemaData';
+import { localDate, withSampleHalls, type CinemaFilter } from './lotteCinemaData';
 import {
   ShowtimeCards,
   ShowtimeFilters,
@@ -99,10 +96,6 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
             enter: tc('Course_EnterName', lang),
             arriveEarly: (n) => tc('Course_ArriveEarly', lang, { n }),
             minutes: (n) => minutes(n, lang),
-            meal: tc('Course_Meal', lang),
-            dinner: tc('Course_Dinner', lang),
-            openUntil: (hm) => tc('Course_OpenUntil', lang, { t: hm }),
-            openAfterUntil: (hm) => tc('Course_OpenAfterUntil', lang, { t: hm }),
             shopName: (s) => shopName(s, lang),
             category: (s) => shopSecondCategory(s, lang).replace(/^\d+-/, ''),
             hall: (screen) => hallName(screen, lang),
@@ -136,6 +129,10 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   /** 즐길 거리 in the order tapped — at most MAX_INTERESTS, 영화 never in it. */
   const [picks, setPicks] = useState<Interest[]>(kept?.picks ?? []);
   const [result, setResult] = useState(kept != null);
+  /** The film course as the server planned it (MOVIE) — null course: it could not be reached. */
+  const [filmCourse, setFilmCourse] = useState<{ course: Course | null; meters: number | null } | null>(
+    kept?.filmCourse ?? null,
+  );
   /**
    * ① 코스 유형 (10273:176017) in front of the questions; back from a 상세 skips it. 나만의 코스 →
    * 커스텀 조건 (10273:176171), 롯데 추천 코스 → its own two questions (10273:176109).
@@ -174,7 +171,7 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   );
   /**
    * The course without a film — 롯데 추천 코스, or 나만의 코스 with 영화는 안 봐요: the server's
-   * (POST /api/lotte/courses/recommend), or the screen's own (planStay) when it cannot be reached.
+   * (POST /api/lotte/courses/recommend). null course: it could not be reached, and the result says so.
    */
   const [stayCourse, setStayCourse] = useState<CourseKeep['stayCourse'] | null>(kept?.stayCourse ?? null);
   const asking = useRef(false);
@@ -190,15 +187,46 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
       })
       .then((res) => {
         const plan = isOk(res) ? res.value : null;
-        setStayCourse(
-          plan
-            ? { mode, course: courseFromServer(plan, shops, words), meters: plan.totalMeters }
-            : {
-                mode,
-                course: planStay({ shops, kioskId: controller.kioskId, stay, party, now: new Date(), interests, words }),
-                meters: null,
-              },
-        );
+        setStayCourse({
+          mode,
+          course: plan ? courseFromServer(plan, shops, words) : null,
+          meters: plan ? plan.totalMeters : null,
+        });
+      })
+      .finally(() => {
+        asking.current = false;
+      });
+  };
+  /** 영화도 볼래요 → ③ 코스 추천받기: MOVIE with ②'s answers and the session picked. */
+  const askFilmCourse = (picked: ShowtimePick): void => {
+    const film = allMovies.find((m) => m.title === picked.title);
+    const show = film?.sessions.find((x) => x.start === picked.start && x.screen === picked.screen);
+    if (!film || !show || asking.current) return;
+    asking.current = true;
+    void window.api.lotte
+      .recommendCourse({
+        mode: 'MOVIE',
+        numberOfPeople: PEOPLE[custom.party] ?? 2,
+        interests: custom.picks,
+        when: custom.when === 'before' ? 'BEFORE' : custom.when === 'after' ? 'AFTER' : 'BOTH',
+        showing: {
+          movieTitle: film.title,
+          startAt: show.startAt ?? `${localDate(now)}T${show.start}:00`,
+          screenName: show.screen,
+        },
+      })
+      .then((res) => {
+        const plan = isOk(res) ? res.value : null;
+        setFilmCourse({
+          course: plan ? courseFromServer(plan, shops, words, { movie: film, session: show }) : null,
+          meters: plan ? plan.totalMeters : null,
+        });
+        // ② and ③ feed the course result as it is (결과 화면 unchanged).
+        setChoice(picked);
+        setParty(custom.party);
+        setWhen(custom.when);
+        setPicks(custom.picks);
+        setResult(true);
       })
       .finally(() => {
         asking.current = false;
@@ -217,47 +245,14 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
           (x) => x.start === choice.start && (!choice.screen || x.screen === choice.screen),
         )
       : undefined;
-  /**
-   * Why a 즐길 거리 tile is greyed: no place of it at this site, or (once a session is picked) none
-   * that fits the chosen time — the planner, asked for that one alone, cannot place it.
-   */
-  const blocked = useMemo(() => {
-    const out = new Map<Interest, 'none' | 'closed'>();
-    for (const i of INTERESTS) {
-      if (i === MOVIE_INTEREST) continue;
-      if (!hasInterest(shops, i)) out.set(i, 'none');
-      else if (movie && session) {
-        const one = planCourse({ shops, kioskId: controller.kioskId, movie, session, when, party, now, interests: [i] });
-        if (one.skipped.length > 0) out.set(i, 'closed');
-      }
-    }
-    return out;
-  }, [movie, session, shops, controller.kioskId, when, party, now]);
-  /** Picks still possible after the session or 언제 changed. */
-  const active = picks.filter((i) => !blocked.has(i));
-  const course = useMemo(
-    () =>
-      movie && session
-        ? planCourse({ shops, kioskId: controller.kioskId, movie, session, when, party, now, words, interests: active })
-        : null,
-    // `active` is rebuilt each render; its contents are what matter.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [movie, session, shops, controller.kioskId, when, party, now, words, active.join('|')],
-  );
-
-  if (result && movie && session && course) {
-    const qr = lotteCourseUrl(LOTTE_LINKS.course, {
-      kioskId: controller.kioskId,
-      lang,
-      when,
-      party,
-      movie,
-      session,
-      course,
-    });
+  if (result && movie && session && filmCourse) {
+    const { course } = filmCourse;
+    const qr = course
+      ? lotteCourseUrl(LOTTE_LINKS.course, { kioskId: controller.kioskId, lang, when, party, movie, session, course })
+      : null;
     /* A place row opens the shop's 상세, as the 뭐먹지 · 뭐사지 rows do; 뒤로 comes back here. */
     const openShop = (shop: Shop): void => {
-      if (choice) keepCourse({ choice, when, party, picks: active, now: now.getTime() });
+      if (choice) keepCourse({ choice, when, party, picks, now: now.getTime(), filmCourse });
       setDetail(shopDetail(shop, 'ai_search', TITLE, lang));
       controller.navigate('detail', '코스 상세');
     };
@@ -270,17 +265,22 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
         movie={movie}
         session={session}
         course={course}
+        meters={filmCourse.meters}
         heading={`${lt('Course_Result_Title', lang, '나만의 코스')} · ${lt(KIND_KEY[when].key, lang, KIND_KEY[when].ko)}`}
-        tags={[MOVIE_INTEREST, ...active].map((i) => `#${interestLabel(i, lang)}`)}
+        tags={[MOVIE_INTEREST, ...picks].map((i) => `#${interestLabel(i, lang)}`)}
         schedule={lt(KIND_KEY[when].key, lang, KIND_KEY[when].ko)}
         partyLabel={lt(`Visitor_${party + 1}`, lang, VISITOR_OPTIONS[party]!)}
-        picks={active}
+        picks={picks}
         cinemaName={lt('Cinema_Name', lang, { ko: `롯데시네마 ${cinemaName ?? lotteSite(controller.kioskId).cinema}`, en: 'LOTTE CINEMA' }, controller.kioskId)}
         originName={`${kioskPlaceName(controller.kioskId, lang)} ${tc('Course_Kiosk', lang)}`}
         qr={qr}
-        onBack={() => setResult(false)}
+        onBack={() => {
+          setResult(false);
+          setFilmCourse(null);
+        }}
         onRefresh={() => {
           setResult(false);
+          setFilmCourse(null);
           setStage('custom');
         }}
         onOpenShop={openShop}
@@ -354,14 +354,7 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
         value={show}
         onChange={setShow}
         onBack={() => setStage('custom')}
-        onNext={(picked) => {
-          // ② and ③ feed the course result as it is (결과 화면 unchanged).
-          setChoice(picked);
-          setParty(custom.party);
-          setWhen(custom.when);
-          setPicks(custom.picks);
-          setResult(true);
-        }}
+        onNext={askFilmCourse}
       />
     );
   }
@@ -592,6 +585,11 @@ function CustomQuestions({
   const tiles = useMemo(() => courseTiles(server), [server]);
   const none = useMemo(() => new Set(tiles.filter((t) => t.off).map((t) => t.interest)), [tiles]);
   const active = picks.filter((i) => !none.has(i));
+  /* A tile picked before the server's answer turned it off is dropped, so it is not asked for. */
+  useEffect(() => {
+    if (active.length !== picks.length) setPicks(active);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [none]);
   const toggle = (i: Interest): void => {
     if (none.has(i)) return;
     if (active.includes(i)) setPicks(active.filter((x) => x !== i));

@@ -33,18 +33,24 @@ export interface LotteMovie {
 }
 
 /**
- * 롯데 '뭐하지' 코스 추천 — `POST /api/lotte/courses/recommend` (stage Swagger 2026-12-18). Only the
- * modes without a film for now: MOVIE (영화도 볼래요) is not live on the server yet.
+ * 롯데 '뭐하지' 코스 추천 — `POST /api/lotte/courses/recommend` (stage Swagger 2026-12-22): 롯데 추천
+ * 코스 (RECOMMENDED), 나만의 코스 without a film (CUSTOM), and with one (MOVIE).
  */
-export type LotteCourseMode = 'RECOMMENDED' | 'CUSTOM';
+export type LotteCourseMode = 'RECOMMENDED' | 'CUSTOM' | 'MOVIE';
 export type LotteCourseDuration = '0-1' | '1-2' | '2-3' | '3+';
+export type LotteCourseWhen = 'BEFORE' | 'AFTER' | 'BOTH';
 
 export interface LotteCourseRequest {
   mode: LotteCourseMode;
   numberOfPeople: number;
-  duration: LotteCourseDuration;
-  /** 즐길 거리 in the order picked (CUSTOM), the 롯데 sheet's names. */
+  /** RECOMMENDED · CUSTOM. */
+  duration?: LotteCourseDuration;
+  /** 즐길 거리 in the order picked (CUSTOM · MOVIE), the 롯데 sheet's names. */
   interests?: string[];
+  /** MOVIE: 둘러볼 때. */
+  when?: LotteCourseWhen;
+  /** MOVIE: the session picked, as GET /api/cinema/showtimes gave it. */
+  showing?: { movieTitle: string; startAt: string; screenName: string };
 }
 
 export interface LotteCourseStop {
@@ -70,6 +76,9 @@ export interface LotteCoursePlan {
   totalMinutes: number;
   totalMeters: number;
   unmetInterests: string[];
+  /** MOVIE: a half the visitor wanted that got no place. */
+  noPlaceBefore: boolean;
+  noPlaceAfter: boolean;
   /** First row is always HERE. */
   stops: LotteCourseStop[];
 }

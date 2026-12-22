@@ -99,10 +99,6 @@ export const COPY = {
   Course_EnterName: L('상영관 입장', 'Enter the theater', '入場', '入场', 'Vào rạp', 'เข้าโรงภาพยนตร์', 'Вход в зал', 'Masuk teater'),
   Course_EnterShort: L('입장', 'In', '入場', '入场', 'Vào', 'เข้า', 'Вход', 'Masuk'),
   Course_ArriveEarly: L('상영 {n}분 전 도착', 'Arrive {n} min early', '上映{n}分前に到着', '开映前{n}分钟到达', 'Đến trước {n} phút', 'มาถึงก่อนฉาย {n} นาที', 'Приходите за {n} мин', 'Tiba {n} menit lebih awal'),
-  Course_Meal: L('식사', 'Meal', '食事', '用餐', 'Bữa ăn', 'มื้ออาหาร', 'Еда', 'Makan'),
-  Course_Dinner: L('저녁', 'Dinner', '夕食', '晚餐', 'Bữa tối', 'มื้อเย็น', 'Ужин', 'Makan malam'),
-  Course_OpenUntil: L('영업 중 · {t} 까지', 'Open until {t}', '営業中・{t}まで', '营业中 · 至{t}', 'Mở cửa đến {t}', 'เปิดถึง {t}', 'Открыто до {t}', 'Buka hingga {t}'),
-  Course_OpenAfterUntil: L('상영 후에도 영업 · {t} 까지', 'Still open after the movie · until {t}', '上映後も営業・{t}まで', '观影后仍营业 · 至{t}', 'Vẫn mở sau phim · đến {t}', 'ยังเปิดหลังหนัง · ถึง {t}', 'Открыто и после сеанса · до {t}', 'Masih buka setelah film · hingga {t}'),
 
   // ── 안녕 로시 · 시네마 ──
   Hello_Label_Role: L('역할', 'Role', '役割', '角色', 'Vai trò', 'บทบาท', 'Роль', 'Peran'),

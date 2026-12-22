@@ -6,7 +6,7 @@
  * 거리, 아래 흰 시트에 출발 지점과 카드 줄. 장소는 번호 원, 영화는 ▶ 검은 원 + 포스터 카드 (누르면
  * 아무 일 없음). 카드의 시계 줄은 도착 ~ 떠날 시각, 막대 줄은 머무는 시간.
  *
- * The course is lotteCoursePlan's (planCourse), the same one the older result draws: 지금 여기 is
+ * The course is the server's (POST /api/lotte/courses/recommend, via courseFromServer), the same one the older result draws: 지금 여기 is
  * the 출발 지점 bar, 상영관 입장 folds into the movie card ('상영 10분 전에 5관 앞에 …'), and
  * each place is a card. The planner works in floors, not metres, so 이동거리 is the walk in minutes.
  *
@@ -44,7 +44,8 @@ interface Props {
   /** The film, on a 영화 course. */
   movie?: CinemaMovie;
   session?: CinemaSession;
-  course: Course;
+  /** null: the server could not be reached — the sheet says so instead of a timeline. */
+  course: Course | null;
   /** 이동거리 in metres when the server planned it; else the walk in minutes is shown. */
   meters?: number | null;
   /** 방문 인원, already in the visitor's language. */
@@ -64,6 +65,22 @@ interface Props {
 type Card =
   | { kind: 'place'; stop: CourseStop; walk: number | undefined; walkMeters?: number }
   | { kind: 'movie'; enter: CourseStop | undefined; walk: number | undefined; walkMeters?: number };
+
+/**
+ * No course to draw — nothing open now, or the course API failed or could not be reached: the
+ * words 인사동 · 오색 뭐하지 show for both (Localization_Insa `NotAvailableTime`, courseResultCopy
+ * `notAvailable`).
+ */
+const NOT_AVAILABLE = {
+  ko: '지금은 너무 이르거나 늦은 시간입니다! 잠시 후 다시 이용해 주세요.',
+  en: 'It is currently too early or too late! Please try again in a moment.',
+  ja: '現在は時間が早すぎるか遅すぎます！しばらくしてからもう一度ご利用ください。',
+  zh: '现在时间太早或太晚！请稍后再试。',
+  vi: 'Hiện tại quá sớm hoặc quá muộn! Vui lòng thử lại sau giây lát.',
+  th: 'ตอนนี้ยังเช้าเกินไปหรือดึกเกินไป! กรุณาลองใหม่อีกครั้งในอีกสักครู่ค่ะ',
+  ru: 'Сейчас слишком рано или слишком поздно! Пожалуйста, попробуйте еще раз позже.',
+  id: 'Saat ini terlalu awal atau terlalu larut! Silakan coba lagi beberapa saat lagi.',
+};
 
 /** '0.05km' — the legs inside one building are tens of metres (as 시안 '0.05km'). */
 const legKm = (m: number): string => `${Number((m / 1000).toFixed(m < 100 ? 2 : 1))}km`;
@@ -102,20 +119,22 @@ export function LotteCourseResult({
     if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
   }, [course]);
+  const stops = course?.stops ?? [];
+  const skipped = course?.skipped ?? [];
   const cards: Card[] = [];
   let enter: CourseStop | undefined;
-  for (const stop of course.stops) {
+  for (const stop of stops) {
     if (stop.kind === 'place')
       cards.push({ kind: 'place', stop, walk: stop.walk, ...(stop.walkMeters != null ? { walkMeters: stop.walkMeters } : {}) });
     else if (stop.kind === 'enter') enter = stop;
     else if (stop.kind === 'movie') cards.push({ kind: 'movie', enter, walk: enter?.walk });
   }
-  const here = course.stops.find((x) => x.kind === 'here');
+  const here = stops.find((x) => x.kind === 'here');
   const start = session ? toMin(session.start) : (here?.at ?? 0);
   const end = movie ? start + movie.runtimeMin : start;
   const lastEnd = Math.max(
     end,
-    ...course.stops.filter((x) => x.kind === 'place').map((x) => x.at + (x.stay ?? 0)),
+    ...stops.filter((x) => x.kind === 'place').map((x) => x.at + (x.stay ?? 0)),
   );
   const total = lastEnd - (here?.at ?? start);
   const walked = cards.reduce((n, c) => n + (c.walk ?? 0), 0);
@@ -146,11 +165,12 @@ export function LotteCourseResult({
 
       <div className={s.summary}>
         {[
-          [lt('Course_Result_Total', lang, '총 소요시간'), aboutMinutesLabel(total, lang)],
+          /* No course (failed call): 약 0분 · 약 0.0Km, as 인사동 · 오색 show it. */
+          [lt('Course_Result_Total', lang, '총 소요시간'), aboutMinutesLabel(course ? total : 0, lang)],
           [
             lt('Course_Result_Walk', lang, '이동거리'),
-            meters != null
-              ? `${lt('Course_Result_About', lang, '약')} ${(meters / 1000).toFixed(1)}Km`
+            !course || meters != null
+              ? `${lt('Course_Result_About', lang, '약')} ${((meters ?? 0) / 1000).toFixed(1)}Km`
               : `${lt('Course_Result_WalkValue', lang, '도보')} ${minutes(walked, lang)}`,
           ],
           [lt('Visitor_Title', lang, '방문 인원'), partyLabel],
@@ -283,16 +303,16 @@ export function LotteCourseResult({
             );
           })}
         </div>
-        {cards.length === 0 && (
+        {(!course || cards.length === 0) && (
           <p className={s.empty} data-voice-state="empty">
-            {lt('Course_Result_None', lang, '지금 문을 연 곳이 없어 코스를 짜지 못했어요')}
+            {lt('Course_Result_NotAvailable', lang, NOT_AVAILABLE)}
           </p>
         )}
-        {course.skipped.length > 0 && (
+        {skipped.length > 0 && (
           <p className={s.skipped}>
             {lt('Course_Result_Skipped', lang, '{list}은(는) 지금 시간에 맞는 곳이 없어 뺐어요').replace(
               '{list}',
-              course.skipped.map((i) => interestLabel(i, lang)).join(', '),
+              skipped.map((i) => interestLabel(i, lang)).join(', '),
             )}
           </p>
         )}
