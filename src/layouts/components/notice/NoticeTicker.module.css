@@ -1,0 +1,15 @@
+/* The window shows one line; the track holds them all, stacked, and moves up one line per roll. */
+.window {
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+/* The copy's own height, which the window and every line take from the tallest. */
+.line {
+  display: block;
+}

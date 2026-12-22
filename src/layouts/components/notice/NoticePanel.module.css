@@ -77,6 +77,9 @@
 }
 
 .featured .row {
+  /* The picture's top on the title's top (2026-12-22); the pair stays centred in the band. */
+  height: auto;
+  align-items: flex-start;
   gap: var(--notice-art-gap, 40px);
 }
 
