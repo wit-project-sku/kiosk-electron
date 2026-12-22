@@ -5,7 +5,7 @@ import type { LangText } from './types';
 /** 롯데 W012~W014 UI strings keyed by their sheet `Key` (Localization_Lotte). A key with an
  *  `@W012`-style suffix is that site's own row; layouts/lotte/lotteText prefers it. */
 export const LOCALIZATION_LOTTE_SHEET: Record<string, LangText> = {
-  "Main_Search": {"ko":"롯데에 대해 검색해보세요!","en":"Search for anything about LOTTE!","ja":"ロッテについて検索してみましょう！","zh":"搜索乐天的相关信息吧！","vi":"Hãy tìm kiếm về LOTTE!","th":"ค้นหาข้อมูลเกี่ยวกับ LOTTE ได้เลย!","ru":"Ищите всё о LOTTE!","id":"Cari apa saja tentang LOTTE!"},
+  "Main_Search": {"ko":"매장·시설 이름으로 찾기 (예: 나이키, 화장실)","en":"Find a store or facility (e.g. Nike, restroom)","ja":"店舗・施設名で検索（例：Nike、restroom）","zh":"按店铺或设施名称搜索（例：Nike、restroom）","vi":"Tìm cửa hàng, tiện ích (VD: Nike, restroom)","th":"ค้นหาร้านค้าหรือสิ่งอำนวยความสะดวก (เช่น Nike, restroom)","ru":"Поиск магазинов и удобств (напр. Nike, restroom)","id":"Cari toko atau fasilitas (mis. Nike, restroom)"},
   "MainButton_AI": {"ko":"'롯데' 뭐하지","en":"LOTTE To Do","ja":"ロッテで何する","zh":"在乐天做什么","vi":"Làm gì ở LOTTE","th":"ทำอะไรที่ LOTTE","ru":"Чем заняться в LOTTE","id":"Mau apa di LOTTE"},
   "MainButton_AI_Subtext": {"ko":"영화 전후 코스","en":"Before & after the movie","ja":"映画の前後コース","zh":"观影前后路线","vi":"Lộ trình trước & sau phim","th":"เส้นทางก่อนและหลังหนัง","ru":"До и после кино","id":"Rute sebelum & sesudah film"},
   "MainButton_Goods": {"ko":"위드마켓","en":"WITH Market","ja":"ウィズマーケット","zh":"WITH Market","vi":"WITH Market","th":"WITH Market","ru":"WITH Market","id":"WITH Market"},
