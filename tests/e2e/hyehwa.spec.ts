@@ -18,7 +18,7 @@ test('W015 home draws the 오색시장 arrangement with its own notice and tiles
     // The 공지 is the mascot's: its picture, the title, then two lines as the 시안 breaks them.
     await expect(main.getByTestId('home-notice-title')).toHaveText('여기는 혜화');
     await expect(main.getByTestId('home-notice')).toHaveText(
-      '혜화의 마스코트 ‘HYEHWA’와 함께\n연극 무대 의상을 입고 주인공이 되어요!',
+      '혜화의 마스코트 ‘HYEHWA’와 함께 연극 무대 의상을 입고 주인공이 되어보세요!',
     );
     await expect(main.getByTestId('home-notice-art')).toBeVisible();
 
@@ -175,7 +175,7 @@ test('W015 뭐하지 asks the course API for 혜화 and opens a stop of the rout
   }
 });
 
-test('W015 숙박안내, 극장안내, 혜화 미술관 and 여기는 혜화 each show their own venues', async () => {
+test('W015 숙박안내, 혜화동 공연장, 혜화 미술관 and 여기는 혜화 each show their own venues', async () => {
   const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
   const { main } = kiosk;
   const shot = (name: string) =>
@@ -200,8 +200,8 @@ test('W015 숙박안내, 극장안내, 혜화 미술관 and 여기는 혜화 eac
     await back();
 
     // The server files these three under one base category; no screen may show another's rows.
-    await main.getByRole('button', { name: /^극장안내/ }).click();
-    await expect(heading('극장안내')).toBeVisible();
+    await main.getByRole('button', { name: /^혜화동 공연장/ }).click();
+    await expect(heading('혜화동 공연장')).toBeVisible();
     await expect(initialRow).toBeVisible();
     await expect(main.getByText('아트포레스트', { exact: true })).toBeVisible();
     for (const other of ['딩딩딩', '서재', '신삼문'])
