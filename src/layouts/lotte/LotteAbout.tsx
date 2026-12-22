@@ -450,7 +450,9 @@ function SightsPanel({
                     <span className={s.stepMark} aria-hidden>
                       {icon && <img src={icon} alt="" width={50} height={50} draggable={false} />}
                     </span>
-                    <span className={`${s.stepWhat} ${st.what.includes('\n') ? s.stepWhatBroken : ''}`}>{st.what}</span>
+                    <span className={`${s.stepWhat} ${st.what.includes('\n') ? s.stepWhatBroken : ''} ${/^(ja|zh)/.test(lang) ? s.stepWhatCjk : ''}`}>
+                      {st.what}
+                    </span>
                   </div>
                 );
               })}

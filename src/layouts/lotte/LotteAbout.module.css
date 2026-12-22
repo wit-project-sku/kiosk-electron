@@ -227,8 +227,14 @@ button.thumb:active {
   line-height: 1.4;
   color: #5c5c5c;
   word-break: keep-all;
+  /* A word longer than the box still breaks rather than running into the next step. */
+  overflow-wrap: anywhere;
   /* Even lines, as the design breaks them: '수퍼플렉스 / 새 단장', not '수퍼플렉스 새 / 단장'. */
   text-wrap: balance;
+}
+/* ja · zh have no spaces, so keep-all would never wrap them: break between characters, balanced. */
+.stepWhatCjk {
+  word-break: normal;
 }
 /* A step whose sheet line carries its own break: those lines as written, in Figma's 252 box. */
 .stepWhatBroken {
