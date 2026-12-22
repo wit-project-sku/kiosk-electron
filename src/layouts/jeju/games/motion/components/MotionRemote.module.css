@@ -1,16 +1,16 @@
 /*
  * 모션 게임 리모컨 — what the TOUCH screen shows while the big screen plays.
  *
- * Artboard px on the 2160×3840 board.
+ * Artboard px on the 2160×3840 board, on the same 180px margins as the game
+ * menu so moving between the two does not shift the page.
  *
- * ── The design brief for this screen is one sentence ──────────────────
- * The visitor is NOT looking at it. They are two metres back, facing the
- * customer display, moving their body. So this screen is not a game view and
- * must not compete with one: it says which game is running, points upward, and
- * keeps one enormous button within reach of whoever wants to stop.
+ * One column from y690: eyebrow + title, the panel (status · score ·
+ * controls), the photo offer while one is pending, then the actions. It flows
+ * rather than pinning each block, so the buttons always sit right under
+ * whatever is showing instead of across an empty gap.
  *
- * Everything here is therefore oversized even by kiosk standards — the score is
- * read in a glance on the way past, not studied.
+ * The visitor is NOT looking at this screen — the score is read in a glance on
+ * the way past, so it is the one oversized element. Everything else is quiet.
  */
 
 .root {
@@ -20,6 +20,7 @@
   height: 3840px;
   overflow: hidden;
   font-family: var(--kiosk-font, 'Noto Sans KR', 'Noto Sans', sans-serif);
+  color: #1f1b16;
 }
 
 .bg {
@@ -31,288 +32,174 @@
   pointer-events: none;
 }
 
-/* ── "Look up" ─────────────────────────────────────────────────────────
-   The single most important thing on this screen: the game is somewhere else.
-   The arrow animates upward continuously, which is the part that actually gets
-   read from the corner of an eye. */
-.lookUp {
+.column {
   position: absolute;
-  left: 0;
-  top: 760px;
-  width: 2160px;
+  left: 180px;
+  top: 690px;
+  width: 1800px;
   display: flex;
   flex-direction: column;
+  gap: 80px;
+}
+
+/* ── Header ────────────────────────────────────────────────────────── */
+.top {
+  margin-bottom: -10px;
+}
+
+.eyebrow {
+  margin: 0 0 24px;
+  display: flex;
   align-items: center;
-  gap: 24px;
-}
-
-.lookArrow {
-  font-size: 200px;
+  gap: 20px;
+  font-size: 46px;
+  font-weight: 600;
   line-height: 1;
-  animation: lookUp 1.6s ease-in-out infinite;
+  color: var(--kiosk-primary, var(--game-accent, #ff7f0f));
 }
 
-@keyframes lookUp {
+.title {
+  margin: 0;
+  font-size: 110px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+/* ── The panel ─────────────────────────────────────────────────────── */
+.panel {
+  padding: 0 90px;
+  box-sizing: border-box;
+  border: 4px solid rgba(31, 27, 22, 0.08);
+  border-radius: 48px;
+  background: #fff;
+}
+
+.panel > * + * {
+  border-top: 3px solid rgba(31, 27, 22, 0.07);
+}
+
+.status {
+  margin: 0;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.statusDot {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #2f9e5f;
+}
+
+.status[data-tone='warn'] .statusDot {
+  background: #e8930c;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.status[data-tone='done'] .statusDot {
+  background: var(--kiosk-primary, var(--game-accent, #ff7f0f));
+}
+
+.statusText {
+  animation: fadeIn 240ms ease;
+}
+
+@keyframes pulse {
   0%,
   100% {
-    transform: translateY(14px);
-    opacity: 0.55;
+    opacity: 0.35;
   }
   50% {
-    transform: translateY(-22px);
     opacity: 1;
   }
 }
 
-.lookLine {
-  margin: 0;
-  font-size: 76px;
-  font-weight: 800;
-  line-height: 1.2;
-  color: #333;
-  text-align: center;
-  padding: 0 160px;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-/* ── Which game ────────────────────────────────────────────────────────── */
-.gameCard {
-  position: absolute;
-  left: 240px;
-  top: 1180px;
-  width: 1680px;
-  padding: 60px;
-  box-sizing: border-box;
-  border-radius: 56px;
-  background: #fff;
-  box-shadow: 0 22px 60px rgba(120, 90, 40, 0.16);
+.label {
+  display: block;
+  font-size: 42px;
+  font-weight: 600;
+  line-height: 1;
+  color: #8a8176;
+}
+
+.scoreBlock {
+  padding: 70px 0 80px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 26px;
-}
-
-.gameGlyph {
-  font-size: 180px;
-  line-height: 1;
-}
-
-.gameName {
-  margin: 0;
-  font-size: 76px;
-  font-weight: 800;
-  line-height: 1.1;
-  color: #333;
-  text-align: center;
-}
-
-/* How to play — one chip per move, so the number of moves is visible at a glance. */
-.howTo {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-}
-
-.howTo span {
-  padding: 16px 34px;
-  border-radius: 999px;
-  background: #fff3e2;
-  font-size: 46px;
-  font-weight: 800;
-  color: #7a4a12;
-  white-space: nowrap;
-}
-
-/* ── Live score ────────────────────────────────────────────────────────── */
-.scoreLabel {
-  margin: 0;
-  font-size: 46px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: #9a9a9a;
+  gap: 30px;
 }
 
 .scoreValue {
-  font-size: 240px;
+  font-size: 300px;
   font-weight: 800;
-  line-height: 1;
-  color: var(--kiosk-primary, #ff7f0f);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Coaching, mirrored from the big screen ───────────────────────────
-   The visitor cannot always see why the game stalled — this repeats it where
-   a companion standing at the kiosk can read it out. */
-.coach {
-  position: absolute;
-  left: 240px;
-  top: 2320px;
-  width: 1680px;
-  padding: 34px 60px;
-  box-sizing: border-box;
-  border-radius: 999px;
-  background: rgba(35, 35, 35, 0.86);
-  color: #fff;
-  font-size: 54px;
-  font-weight: 800;
-  line-height: 1.2;
-  text-align: center;
-  animation: coachIn 260ms ease;
+.scoreIdle {
+  color: #d6cfc5;
 }
 
-@keyframes coachIn {
-  from {
-    opacity: 0;
-    transform: translateY(-18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ── Controls ──────────────────────────────────────────────────────────
-   One row, bottom of the reachable band. During play there is exactly one
-   button (그만하기); at the result there are three. */
-.actions {
-  position: absolute;
-  left: 0;
-  top: 2560px;
-  width: 2160px;
-  padding: 0 200px;
-  box-sizing: border-box;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 34px;
-}
-
-/* The final total, shown once the run is over. */
-.finalCard {
-  position: absolute;
-  left: 240px;
-  top: 1180px;
-  width: 1680px;
-  padding: 70px 60px;
-  box-sizing: border-box;
-  border-radius: 56px;
-  background: #fff;
-  box-shadow: 0 22px 60px rgba(120, 90, 40, 0.16);
+.controls {
+  padding: 70px 0 80px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 20px;
+  gap: 40px;
 }
 
-.finalTitle {
-  margin: 0;
-  font-size: 68px;
-  font-weight: 800;
-  color: #333;
-  text-align: center;
+.controlRows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
 }
 
-/* A hairline under the "look up" line, tying it to the card below. */
-.lookRule {
-  width: 300px;
-  height: 6px;
-  margin-top: 10px;
-  border-radius: 3px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 127, 15, 0) 0%,
-    rgba(255, 127, 15, 0.8) 50%,
-    rgba(255, 127, 15, 0) 100%
-  );
-}
-
-/* Shown instead of the score before a run starts — see the note in the
-   component on why a leading 0 is the wrong thing to display. */
-.waiting {
-  margin: 0;
+.control {
+  height: 180px;
+  padding: 0 40px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 22px;
-  font-size: 48px;
+  gap: 30px;
+  border-radius: 32px;
+  background: #f6f1ea;
+  font-size: 58px;
   font-weight: 700;
-  color: #9a9a9a;
-  text-align: center;
+  line-height: 1;
 }
 
-.waitingDot {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--kiosk-primary, #ff7f0f);
-  animation: waitingPulse 1.2s ease-in-out infinite;
+.controlHand {
+  font-size: 96px;
+  line-height: 1;
 }
 
-@keyframes waitingPulse {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
-  }
+/* ── Actions ───────────────────────────────────────────────────────── */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
 }
 
-/* ── "Your photo is ready" — offered mid-game, never imposed ───────────
-   Sits where the coaching pill would, because it replaces it: while this is up
-   it IS the thing the visitor needs to decide about. Deliberately not a modal —
-   nothing here may block the game still running on the other screen. */
-.photoOffer {
-  position: absolute;
-  left: 200px;
-  top: 2240px;
-  width: 1760px;
-  padding: 48px 60px 56px;
-  box-sizing: border-box;
-  border-radius: 56px;
-  background: #fff;
-  box-shadow: 0 26px 70px rgba(120, 90, 40, 0.22);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  animation: offerIn 420ms cubic-bezier(0.22, 1, 0.36, 1);
+.actionWide {
+  grid-column: 1 / -1;
 }
 
-@keyframes offerIn {
-  from {
-    opacity: 0;
-    transform: translateY(40px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.photoOfferTitle {
-  margin: 0;
-  font-size: 68px;
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--kiosk-primary, #ff7f0f);
-  text-align: center;
-}
-
-.photoOfferSub {
-  margin: 0;
-  font-size: 44px;
-  font-weight: 600;
-  color: #8a8a8a;
-  text-align: center;
-}
-
-.photoOfferActions {
-  margin-top: 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
-  justify-content: center;
+.actionHalf {
+  min-width: 0;
 }

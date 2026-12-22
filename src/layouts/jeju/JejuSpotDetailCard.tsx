@@ -19,9 +19,10 @@ import { buildDetailCardSaveUrlForQr } from '@renderer/lib/detailCardSave';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import mapRentalcarHouse from '@renderer/assets/photos/jeju/help/map-rentalcar-house.png';
 import { ImageLightbox } from '../components/ImageLightbox';
-import { JejuAirportDirections } from './JejuAirportDirections';
-import { JejuSpotMap, type MapSpot } from './JejuSpotMap';
+import { AirportDirections } from '@layouts/components/AirportDirections';
+import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
 import styles from './JejuSpotDetailCard.module.css';
+import { RatingStar } from '@layouts/components/RatingStar';
 
 /** Photo slots in the gallery — the Figma draws a fixed 2×2. */
 const PHOTOS = 4;
@@ -35,6 +36,33 @@ const SPOT_MAP_H = 631;
  * Aimed at GATE 2 — tweak these freely; the tip sits on (x, y).
  */
 const RENTCAR_HOUSE_PIN = { x: 0.405, y: 0.35 };
+
+/** Caption under the address QR on 렌터카 상세. */
+const RENTCAR_ADDRESS_QR_LABEL = {
+  ko: '주소 보기',
+  en: 'View address',
+  ja: '住所を見る',
+  zh: '查看地址',
+  vi: 'Xem địa chỉ',
+  th: 'ดูที่อยู่',
+  ru: 'Адрес',
+  id: 'Lihat alamat',
+};
+
+/**
+ * Caption under the homepage QR on 렌터카 상세.
+ * URL comes from shop `homepage` via `DetailItem.homepageUrl`.
+ */
+const RENTCAR_HOMEPAGE_QR_LABEL = {
+  ko: '홈페이지',
+  en: 'Homepage',
+  ja: 'ホームページ',
+  zh: '主页',
+  vi: 'Trang chủ',
+  th: 'โฮมเพจ',
+  ru: 'Сайт',
+  id: 'Beranda',
+};
 
 /** Replaces the km directions heading on 렌터카하우스 detail. */
 const RENTCAR_HOUSE_HEADING = {
@@ -60,17 +88,6 @@ function InfoIcon({ name, size }: { name: string; size?: string }): JSX.Element 
     <span className={styles.infoIconSlot}>
       <img src={url} alt="" className={`${styles.infoIcon} ${size ?? ''}`} draggable={false} />
     </span>
-  );
-}
-
-function RatingStar({ filled }: { filled: boolean }): JSX.Element {
-  return (
-    <svg className={styles.star} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path
-        d="M12 2.4l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 18.06l-5.88 3.09 1.12-6.55L2.48 9.96l6.58-.96z"
-        fill={filled ? '#FECF45' : '#DADADA'}
-      />
-    </svg>
   );
 }
 
@@ -134,6 +151,10 @@ export function JejuSpotDetailCard({
   // Only a real URL becomes a QR; the shops API leaves this empty for many rows.
   // `blogReviews` carries the Naver link, not a review count — see JejuDetail.
   const qrLink = /^https?:\/\//i.test(item.blogReviews) ? item.blogReviews : null;
+  const homepageQrUrl =
+    item.homepageUrl && /^https?:\/\//i.test(item.homepageUrl.trim())
+      ? item.homepageUrl.trim()
+      : null;
   const ratingValue = parseFloat(item.rating);
   const hasRating = Number.isFinite(ratingValue) && ratingValue > 0;
   const filledStars = Math.round(ratingValue);
@@ -147,7 +168,7 @@ export function JejuSpotDetailCard({
   const mapPin = jejuIconUrl('ico-map-pin');
 
   /**
-   * The one pin on the 상세 map. Memoised because JejuSpotMap refits whenever
+   * The one pin on the 상세 map. Memoised because SpotMap refits whenever
    * the array's IDENTITY changes — a fresh array each render would snap the map
    * back to its opening view every time the card re-rendered, so a visitor who
    * panned it would never get to keep the pan.
@@ -243,10 +264,10 @@ export function JejuSpotDetailCard({
         {/* ── 상세 map (6876:62703) ──
             Opens the card on 관광명소, above the name. One inert pin on the
             attraction, pannable and zoomable; it drives no list, so it carries
-            neither the count pill nor 전체 보기 — see JejuSpotMap. */}
+            neither the count pill nor 전체 보기 — see SpotMap. */}
         {showSpotMap && (
           <div className={styles.spotMap}>
-            <JejuSpotMap
+            <SpotMap
               spots={spotMapPins}
               width={SPOT_MAP_W}
               height={SPOT_MAP_H}
@@ -259,7 +280,9 @@ export function JejuSpotDetailCard({
         <div className={`${styles.head} ${photoRow ? styles.headRow : ''}`}>
           <div className={`${styles.nameRow} ${item.rentcarBadge ? styles.nameRowWithBadge : ''}`}>
             <div className={styles.nameRowLeft}>
-              <p className={`${styles.name} ${single ? styles.nameBoxed : ''}`}>{item.name}</p>
+              {/* Flush left in both variants — see the .nameBoxed note in the CSS
+                  for why the frame's centred 700px box is deliberately not here. */}
+              <p className={styles.name}>{item.name}</p>
               {item.category && (
                 <span className={styles.cat}>
                   <span className={styles.dot} />
@@ -323,10 +346,34 @@ export function JejuSpotDetailCard({
             )}
           </div>
 
-          {qrLink && (
-            <div className={styles.qr}>
-              <QRCodeSVG className={styles.qrCode} value={qrLink} bgColor="#ffffff" fgColor="#000000" />
-            </div>
+          {isRentcar ? (
+            (homepageQrUrl || qrLink) && (
+              <div className={styles.qrGroup}>
+                {homepageQrUrl && (
+                  <div className={`${styles.qr} ${styles.qrWithCaption}`}>
+                    <QRCodeSVG
+                      className={styles.qrCode}
+                      value={homepageQrUrl}
+                      bgColor="#ffffff"
+                      fgColor="#000000"
+                    />
+                    <span className={styles.qrCaption}>{pick(RENTCAR_HOMEPAGE_QR_LABEL, lang)}</span>
+                  </div>
+                )}
+                {qrLink && (
+                  <div className={`${styles.qr} ${styles.qrWithCaption}`}>
+                    <QRCodeSVG className={styles.qrCode} value={qrLink} bgColor="#ffffff" fgColor="#000000" />
+                    <span className={styles.qrCaption}>{pick(RENTCAR_ADDRESS_QR_LABEL, lang)}</span>
+                  </div>
+                )}
+              </div>
+            )
+          ) : (
+            qrLink && (
+              <div className={styles.qr}>
+                <QRCodeSVG className={styles.qrCode} value={qrLink} bgColor="#ffffff" fgColor="#000000" />
+              </div>
+            )
           )}
         </div>
 
@@ -336,9 +383,31 @@ export function JejuSpotDetailCard({
             {item.description && <p className={styles.desc}>{item.description}</p>}
             {item.tags && <p className={styles.tags}>{item.tags}</p>}
 
+            {/* Floor plan under the description (6219:99127), marked with the
+                place this card is about.
+                The <img> sizes the inner box rather than filling the outer one,
+                so `item.mapPin`'s fractions land on the PLAN and not on the
+                letterboxing `contain` leaves around it — the plans run 2.2–3.1
+                aspect against this slot's 2.24, so there is always some. Same
+                arrangement as JejuHelp's own .map/.plan, which is what makes the
+                two screens mark the identical spot. */}
             {item.mapImage && (
               <div className={styles.detailMap}>
-                <img src={item.mapImage} alt="" draggable={false} />
+                <div className={styles.detailPlan}>
+                  <img src={item.mapImage} alt="" className={styles.detailPlanImg} draggable={false} />
+                  {/* `mapPin` is the marker ART (ico-map-pin, shared with the
+                      lat/lng 상세 map below and with JejuHelp's own pins);
+                      `item.mapPin` is WHERE to put it. */}
+                  {item.mapPin && mapPin && (
+                    <img
+                      src={mapPin}
+                      alt=""
+                      className={styles.detailPin}
+                      style={{ left: `${item.mapPin.x * 100}%`, top: `${item.mapPin.y * 100}%` }}
+                      draggable={false}
+                    />
+                  )}
+                </div>
               </div>
             )}
 
@@ -357,7 +426,7 @@ export function JejuSpotDetailCard({
                     )}
                     <span className={styles.stars}>
                       {[0, 1, 2, 3, 4].map((i) => (
-                        <RatingStar key={i} filled={i < filledStars} />
+                        <RatingStar className={styles.star} key={i} filled={i < filledStars} />
                       ))}
                     </span>
                     <span className={styles.ratingText}>{item.rating}</span>
@@ -411,7 +480,7 @@ export function JejuSpotDetailCard({
           <>
             <div className={styles.divider} />
             <div className={styles.airportDirections}>
-              <JejuAirportDirections
+              <AirportDirections
                 route={route}
                 destination={item.name}
                 lang={lang}

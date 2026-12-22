@@ -50,6 +50,9 @@ import { TangerineCup } from './tangerine-cup/TangerineCup';
 import { isMotionGame } from './gameTypes';
 import { useMotionGameState } from './motion/useMotionGameState';
 import { MotionRemote } from './motion/components/MotionRemote';
+import { PhotoReadyPrompt } from './components/PhotoReadyPrompt';
+import { PhotoReadyModal } from './components/PhotoReadyModal';
+import { usePhotoChrome } from '../../photo/photoChrome';
 
 /**
  * Hard ceiling on the 홈/뒤로 lock — rule 4 above.
@@ -65,12 +68,12 @@ const NAV_LOCK_MAX_MS = 90_000;
  * visitor has walked off, so let the result through rather than parking the
  * kiosk on a games menu.
  *
- * Deliberately long. A visitor watching a cup shuffle or reading the cards
- * touches nothing for fifteen or twenty seconds at a time, and ending their
- * session for them would be the exact opposite of the point. Armed only once
- * the photo is ready, because before that there is nothing to release to.
+ * Deliberately long — a full minute of nothing. It is the only way the photo
+ * ever takes the screen without a tap, and it exists for a kiosk somebody has
+ * walked away from, not for a visitor thinking. Armed only once the photo is
+ * ready, because before that there is nothing to release to.
  */
-const IDLE_RELEASE_MS = 45_000;
+const IDLE_RELEASE_MS = 60_000;
 
 interface Props {
   /**
@@ -85,10 +88,19 @@ interface Props {
   onFinish: () => void;
   /** The kiosk's real home. Abandons the photo session. */
   onHome: () => void;
+  /**
+   * 제주 and 인사동: announce the finished photo with the centred 저장하기 /
+   * 다시찍기 popup (Figma 7768:10445) instead of the bottom sheet.
+   */
+  readyModal?: boolean;
 }
 
-export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome }: Props): JSX.Element {
-  const [view, setView] = useState<JejuGameView>('hub');
+export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, readyModal = false }: Props): JSX.Element {
+  /* The jump game is off, so every venue opens 틀린그림찾기 already in play.
+     No menu to go back to: home/back are the kiosk's until the photo is ready. */
+  const { motionGames } = usePhotoChrome();
+  const singleGame = !motionGames;
+  const [view, setView] = useState<JejuGameView>(singleGame ? 'spotdiff' : 'hub');
   const kioskId = useKioskStore((s) => s.config.kioskId);
   const award = useJejuPointsStore((s) => s.award);
   const resetPoints = useJejuPointsStore((s) => s.reset);
@@ -189,7 +201,19 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome }: Props): 
     [award, aiReady, kioskId],
   );
 
-  const backToHub = useCallback(() => setView('hub'), []);
+  // ── "Your photo is ready — keep playing, or see it?" ─────────────────
+  //
+  // Asked ONCE, the moment the photo lands, and only over a game: on the menu
+  // the status line itself turns into the 사진 보기 button, which is the same
+  // question already. Never an automatic hand-over — see PhotoReadyPrompt.
+  const [promptOpen, setPromptOpen] = useState(false);
+  const promptedRef = useRef(false);
+  useEffect(() => {
+    if (!aiReady || promptedRef.current || (view === 'hub' && !readyModal)) return;
+    promptedRef.current = true;
+    setPromptOpen(true);
+    sfx.golden();
+  }, [aiReady, view, readyModal]);
 
   /** Stop whatever is on the big screen and come back to the menu. */
   const stopMotion = useCallback(() => {
@@ -221,15 +245,14 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome }: Props): 
   );
 
   /**
-   * 틀린그림찾기 finishing inside the hub.
+   * 틀린그림찾기 asked to leave.
    *
-   * Its 결과 보기 button hands over unconditionally, which is right when the
-   * photo is there and wrong when it is not — handing over early would set the
-   * workflow's gate while the phase is still 'generating', and this screen
-   * would simply be re-rendered over a game that has already ended. So before
-   * the photo lands, "finished" means "back to the menu", where there are three
-   * other games and an honest status line.
+   * Skip hands the screen back to the photo wait. A finished round does not
+   * call this while the photo is still generating — the board offers another
+   * round instead, because there is no game menu to return to.
    */
+  const backToHub = useCallback(() => setView('hub'), []);
+
   const finishFromSpotDiff = useCallback(() => {
     if (aiReady) handOver();
     else backToHub();
@@ -243,19 +266,16 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome }: Props): 
   const awardCup = useCallback((p: number) => handleAward('cup', p), [handleAward]);
   const awardSpotDiff = useCallback((p: number) => handleAward('spotdiff', p), [handleAward]);
 
-  const hosted = {
-    onExit: backToHub,
-    aiReady,
-    onSeePhoto: handOver,
-  };
-
   return (
     // One capture-phase listener for the whole screen rather than a
     // `lastTouchRef.current = Date.now()` in every handler in every game. It
     // cannot be swallowed by stopPropagation and it cannot be forgotten by the
     // next game somebody adds.
     <div
-      style={{ position: 'absolute', inset: 0 }}
+      // ♿ on 오산: OsanKiosk moves the photo flow down under its bar
+      // (--osan-mode-push); these screens draw their own ♿ layout in screen
+      // coordinates, so they take the shift back. Unset elsewhere: a no-op.
+      style={{ position: 'absolute', inset: 0, transform: 'translateY(calc(-1 * var(--osan-mode-push, 0px)))' }}
       onPointerDownCapture={() => {
         lastTouchRef.current = Date.now();
       }}
@@ -270,9 +290,13 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome }: Props): 
         />
       )}
 
-      {view === 'catch' && <TangerineCatch {...hosted} onAward={awardCatch} />}
-
-      {view === 'cup' && <TangerineCup {...hosted} onAward={awardCup} />}
+      {/* Lab only (advanced-ui): the two touch games sub-dev does not carry. */}
+      {view === 'catch' && (
+        <TangerineCatch onExit={backToHub} aiReady={aiReady} onSeePhoto={handOver} onAward={awardCatch} />
+      )}
+      {view === 'cup' && (
+        <TangerineCup onExit={backToHub} aiReady={aiReady} onSeePhoto={handOver} onAward={awardCup} />
+      )}
 
       {/* ── Motion games ────────────────────────────────────────────────
           These do NOT render here. The game itself is full-screen on the
@@ -295,13 +319,36 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome }: Props): 
         <JejuSpotDiffGame
           rounds={rounds}
           aiReady={aiReady}
-          onFinish={finishFromSpotDiff}
-          onHome={onHome}
+          onFinish={singleGame ? handOver : finishFromSpotDiff}
+          onHome={aiReady ? handOver : onHome}
           // Presence of this prop is what tells 틀린그림찾기 it is hosted: its
           // header stops being the destructive kiosk home and becomes "back to
           // the menu", so its own nav lock no longer applies.
-          onExit={backToHub}
+          onExit={singleGame ? undefined : backToHub}
           onAward={awardSpotDiff}
+        />
+      )}
+
+      {promptOpen && readyModal && (
+        <PhotoReadyModal
+          onSave={() => {
+            setPromptOpen(false);
+            handOver();
+          }}
+          onRetake={() => {
+            setPromptOpen(false);
+            onHome();
+          }}
+        />
+      )}
+
+      {promptOpen && !readyModal && (
+        <PhotoReadyPrompt
+          onKeepPlaying={() => setPromptOpen(false)}
+          onSeePhoto={() => {
+            setPromptOpen(false);
+            handOver();
+          }}
         />
       )}
     </div>

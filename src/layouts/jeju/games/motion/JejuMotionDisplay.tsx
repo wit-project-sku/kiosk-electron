@@ -24,7 +24,9 @@
  * a result card that never goes away. `runId` changes on every start, so a new
  * run is always a fresh mount with a fresh camera lock.
  */
+import { useEffect, useState } from 'react';
 import type { MotionGameId } from '@shared/types/motionGame';
+import { isOk } from '@shared/types/result';
 import { BodyCatch } from './body-catch/BodyCatch';
 import { JejuRun } from './jeju-run/JejuRun';
 
@@ -33,12 +35,31 @@ interface Props {
   runId: number;
 }
 
+/**
+ * Whether the AR photo has landed, as this (display) window sees it.
+ *
+ * Main broadcasts the workflow to every window, so the display can follow it
+ * directly — seeded from `getWorkflow` so a game mounted after the photo landed
+ * still knows.
+ */
+function usePhotoReady(): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    void window.api.photo.getWorkflow().then((result) => {
+      if (isOk(result)) setReady(result.value.phase === 'result');
+    });
+    return window.api.events.onPhotoWorkflowChanged((state) => setReady(state.phase === 'result'));
+  }, []);
+  return ready;
+}
+
 export function JejuMotionDisplay({ game, runId }: Props): JSX.Element {
+  const photoReady = usePhotoReady();
   switch (game) {
     case 'body-catch':
       return <BodyCatch key={runId} runId={runId} />;
     case 'jeju-run':
-      return <JejuRun key={runId} runId={runId} />;
+      return <JejuRun key={runId} runId={runId} photoReady={photoReady} />;
     default: {
       // A game id main knows about and this switch does not. Rendering nothing
       // is the safe reading — the remote still offers a way out.

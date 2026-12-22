@@ -28,7 +28,8 @@ var OutboxJobType;
 let OutboxService = OutboxService_1 = class OutboxService {
     config;
     logger = new common_1.Logger(OutboxService_1.name);
-    db;
+    db = null;
+    stmts;
     maxAttempts;
     dbPath;
     constructor(config) {
@@ -42,10 +43,10 @@ let OutboxService = OutboxService_1 = class OutboxService {
         }
         catch {
         }
-        this.db = new better_sqlite3_1.default(this.dbPath);
-        this.db.pragma('journal_mode = WAL');
-        this.db.pragma('synchronous = NORMAL');
-        this.db.exec(`
+        const db = new better_sqlite3_1.default(this.dbPath);
+        db.pragma('journal_mode = WAL');
+        db.pragma('synchronous = NORMAL');
+        db.exec(`
       CREATE TABLE IF NOT EXISTS outbox (
         id               INTEGER PRIMARY KEY AUTOINCREMENT,
         type             TEXT    NOT NULL,
@@ -62,11 +63,34 @@ let OutboxService = OutboxService_1 = class OutboxService {
         ON outbox(next_attempt_at)
         WHERE attempts < max_attempts;
     `);
+        this.stmts = {
+            insert: db.prepare(`INSERT OR IGNORE INTO outbox
+           (type, uri, body, dedupe_key, attempts, max_attempts, next_attempt_at, created_at)
+         VALUES (?, ?, ?, ?, 0, ?, ?, ?)`),
+            takeDue: db.prepare(`SELECT * FROM outbox
+         WHERE attempts < max_attempts AND next_attempt_at <= ?
+         ORDER BY next_attempt_at ASC, id ASC
+         LIMIT ?`),
+            deleteById: db.prepare(`DELETE FROM outbox WHERE id = ?`),
+            markFailure: db.prepare(`UPDATE outbox
+         SET attempts = attempts + 1,
+             next_attempt_at = ?,
+             last_error = ?
+         WHERE id = ?`),
+            pendingCount: db.prepare(`SELECT COUNT(*) AS n FROM outbox WHERE attempts < max_attempts`),
+            deadLetterCount: db.prepare(`SELECT COUNT(*) AS n FROM outbox WHERE attempts >= max_attempts`),
+        };
+        this.db = db;
         this.logger.log(`outbox ready at ${this.dbPath}`);
     }
-    onModuleDestroy() {
+    onApplicationShutdown() {
+        const db = this.db;
+        this.db = null;
+        if (!db)
+            return;
         try {
-            this.db?.close();
+            db.close();
+            this.logger.log('outbox closed');
         }
         catch (err) {
             this.logger.warn(`outbox close error: ${err.message}`);
@@ -75,11 +99,7 @@ let OutboxService = OutboxService_1 = class OutboxService {
     enqueue(input) {
         const now = Date.now();
         try {
-            this.db
-                .prepare(`INSERT OR IGNORE INTO outbox
-             (type, uri, body, dedupe_key, attempts, max_attempts, next_attempt_at, created_at)
-           VALUES (?, ?, ?, ?, 0, ?, ?, ?)`)
-                .run(input.type, input.uri, JSON.stringify(input.body), input.dedupeKey, this.maxAttempts, now, now);
+            this.open().insert.run(input.type, input.uri, JSON.stringify(input.body), input.dedupeKey, this.maxAttempts, now, now);
             this.logger.log(`outbox ← ${input.type} ${input.dedupeKey}`);
         }
         catch (err) {
@@ -87,36 +107,24 @@ let OutboxService = OutboxService_1 = class OutboxService {
         }
     }
     takeDue(limit, now = Date.now()) {
-        return this.db
-            .prepare(`SELECT * FROM outbox
-         WHERE attempts < max_attempts AND next_attempt_at <= ?
-         ORDER BY next_attempt_at ASC, id ASC
-         LIMIT ?`)
-            .all(now, limit);
+        return this.open().takeDue.all(now, limit);
     }
     markSuccess(id) {
-        this.db.prepare(`DELETE FROM outbox WHERE id = ?`).run(id);
+        this.open().deleteById.run(id);
     }
     markFailure(id, err, backoffMs) {
-        this.db
-            .prepare(`UPDATE outbox
-         SET attempts = attempts + 1,
-             next_attempt_at = ?,
-             last_error = ?
-         WHERE id = ?`)
-            .run(Date.now() + backoffMs, err.slice(0, 1000), id);
+        this.open().markFailure.run(Date.now() + backoffMs, err.slice(0, 1000), id);
     }
     pendingCount() {
-        const row = this.db
-            .prepare(`SELECT COUNT(*) AS n FROM outbox WHERE attempts < max_attempts`)
-            .get();
-        return row.n;
+        return this.open().pendingCount.get().n;
     }
     deadLetterCount() {
-        const row = this.db
-            .prepare(`SELECT COUNT(*) AS n FROM outbox WHERE attempts >= max_attempts`)
-            .get();
-        return row.n;
+        return this.open().deadLetterCount.get().n;
+    }
+    open() {
+        if (!this.db)
+            throw new Error('outbox database is closed');
+        return this.stmts;
     }
 };
 exports.OutboxService = OutboxService;

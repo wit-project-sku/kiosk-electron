@@ -3,7 +3,7 @@
  * image (2026-08-24). Every location draws this screen.
  *
  * The overlay is the designer's own transparent export (repo root
- * icons/"Group 1707482852 (2).png" → assets/icons/jeju/capture-guide.png with
+ * icons/"Frame 2085667212.png" → assets/icons/jeju/capture-guide.png with
  * the countdown digits patched out — see .count). Its 2155×3739 canvas is
  * stretched to the 2160×3840 artboard ("fully fit"), a 0.2%/2.7% stretch that
  * is invisible at glass distance; every position below is the image coordinate
@@ -14,12 +14,11 @@
  * the white baked type stays readable; its body is fully transparent apart
  * from the glowing 손 icon and the footprint arc.
  *
- * ── 2026-09-08 re-export ──────────────────────────────────────────────
- * The designer dropped the full-height pose figure and tightened the header,
- * so every screen-space number below moved: the frost band now ends at image
- * y 698 (screen 718) instead of 899 (924), and the body art is the 손 icon at
- * image y 932…1588 / x 1308…1960 plus the unchanged footprint arc at y 3218…
- * 3700. The badges sit in the gap between the band and that icon.
+ * ── 2026-10-26 re-export (Frame 2085667212.png) ────────────────────────
+ * The open-palm chip is back inside the header. The frost band still ends at
+ * image y 699 (screen ~718). The 손 icon is image y 1084…1441 / x 1491…1786,
+ * and the footprint arc is y 3213…3708. The badges sit under the band, above
+ * the icon.
  */
 .root {
   position: relative;
@@ -81,19 +80,31 @@
   pointer-events: none;
 }
 
+/* Click target over the baked 손 icon — image x 1491…1786 / y 1084…1441,
+   mapped through the stretch (see the header note), with ~40px of slack. */
+.handHit {
+  position: absolute;
+  left: 1454px;
+  top: 1073px;
+  width: 376px;
+  height: 447px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
 /*
  * The live countdown numeral, inside the overlay's baked quotes.
  *
- * The shipped overlay has the digit ink (image px 459…594 × 120…215) replaced
+ * The shipped overlay has the digit ink (image px 460…593 × 121…214) replaced
  * with the header plate's own colour; this element re-fills that slot. The
- * numbers, mapped image→screen: slot centre x 526 → 527, digit ink 120…215 →
- * 123…221. 128px Bold Noto measures its "10" ink at 96×137 (canvas
- * actualBoundingBox), matching the baked 96×134 to a pixel or two.
- * Re-measure if the overlay is re-exported.
+ * numbers, mapped image→screen: slot centre x 526 → 527, digit ink 121…214 →
+ * 124…220. Re-measure if the overlay is re-exported.
  *
  * The baked quotes are the fixed landmark either side of the slot: they sit at
- * image x 424…447 and 605…628, and columns 449…458 / 595…604 are pure plate,
- * which is where the patch is cut so no quote antialiasing is clipped.
+ * image x 426…447 and 606…627. The patch fills x 449…604, y 110…230, which is
+ * plate on either side of the digits, so no quote antialiasing is clipped.
  */
 .count {
   position: absolute;
@@ -144,7 +155,7 @@
 /* Near the top of the feed rather than centred on it: the middle of the frame
    is where the visitor's own face is, and covering that is exactly what they
    are standing there to look at. Bottom lands at 944, clearing the overlay's
-   손 icon (screen y 957) — keep it above that if the font size changes. */
+   손 icon (image y 1084, screen ~1113) — keep it above that if the font size changes. */
 .pausedBadge {
   position: absolute;
   top: 776px;
@@ -173,4 +184,100 @@
   background:
     linear-gradient(#ffeac7, #ffeac7) left / 22px 100% no-repeat,
     linear-gradient(#ffeac7, #ffeac7) right / 22px 100% no-repeat;
+}
+
+/* ── 서는 위치 가이드 (placement brackets) ─────────────────────────────
+ * The two TOP corners only, just under the header band (718); the bottom of
+ * the zone is the overlay's own footprint arc, recoloured by .arcWarn.
+ * Clearances, checked against the 2026-10-26 overlay:
+ *   · top 900 — the hint pill (750…874) and the badges sit above it;
+ *   · top-right arm ends at y 1100, before the 손 icon starts (1113).
+ * Colour comes from the verdict (useStandPosition); the glow carries it on a
+ * busy background where a flat line would get lost. */
+.standFrame {
+  position: absolute;
+  left: 200px;
+  right: 200px;
+  top: 900px;
+  height: 200px;
+  pointer-events: none;
+  --stand-color: #ff4d4f;
+  --stand-glow: rgba(255, 77, 79, 0.65);
+}
+
+.standOk {
+  --stand-color: #35e07a;
+  --stand-glow: rgba(53, 224, 122, 0.7);
+}
+
+.standBad {
+  animation: standPulse 1.4s ease-in-out infinite;
+}
+
+.corner {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border: 0 solid var(--stand-color);
+  filter: drop-shadow(0 0 18px var(--stand-glow));
+  transition: border-color 250ms ease, filter 250ms ease;
+}
+
+.cornerTL { top: 0; left: 0; border-top-width: 20px; border-left-width: 20px; border-top-left-radius: 48px; }
+.cornerTR { top: 0; right: 0; border-top-width: 20px; border-right-width: 20px; border-top-right-radius: 48px; }
+
+@keyframes standPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* One-line hint in the badges' slot under the header — hidden while a badge
+   (paused / auto-start) is showing; see the component. */
+.standHint {
+  position: absolute;
+  top: 750px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 30px 70px;
+  border-radius: 150px;
+  background: rgba(200, 40, 45, 0.85);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: background-color 250ms ease;
+}
+
+.standHintOk {
+  background: rgba(22, 150, 80, 0.88);
+}
+
+/* ── Footprint arc, warning tint ─────────────────────────────────────
+ * Full-screen red plate masked by the overlay PNG itself (mask-image set
+ * inline — it is the imported asset URL), stretched exactly like .overlay so
+ * the shapes line up, then clipped to the arc band: image y 3217…3697 →
+ * screen ~3304…3797, with margin for the glow. Everything above stays the
+ * overlay's own colours. The arc's caption ("발이 잘리지 않게…") sits inside
+ * the band and turns red with it, which is the point.
+ * Hidden by opacity, not unmounted, so the in-place state fades back. */
+.arcWarn {
+  position: absolute;
+  inset: 0;
+  background: #ff3b3f;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  clip-path: inset(3260px 0 0 0);
+  opacity: 0;
+  transition: opacity 250ms ease;
+  pointer-events: none;
+}
+
+.arcWarnOn {
+  opacity: 1;
+  animation: standPulse 1.4s ease-in-out infinite;
 }

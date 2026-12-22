@@ -63,13 +63,17 @@ async function bootstrap() {
         swagger_1.SwaggerModule.setup('swagger-ui', app, document);
         bootLogger.log('Swagger UI available at /swagger-ui');
     }
-    app.enableShutdownHooks();
     const port = config.getOrThrow('HTTP_PORT');
     const host = config.getOrThrow('HTTP_HOST');
     await app.listen(port, host);
     bootLogger.log(`HTTP server listening on http://${host}:${port}`);
+    let shuttingDown = false;
     const shutdown = (signal) => {
+        if (shuttingDown)
+            return;
+        shuttingDown = true;
         bootLogger.log(`Received ${signal} — shutting down gracefully…`);
+        setTimeout(() => process.exit(0), 5_000).unref();
         void app
             .close()
             .catch((err) => bootLogger.error(`shutdown error: ${err.message}`))
@@ -77,6 +81,13 @@ async function bootstrap() {
     };
     process.on('SIGINT', shutdown);
     process.on('SIGTERM', shutdown);
+    process.on('message', (msg) => {
+        if (msg === 'shutdown')
+            shutdown('shutdown message');
+    });
+    if (process.env.KIOSK_EMBEDDED === '1') {
+        process.on('disconnect', () => shutdown('host disconnected'));
+    }
 }
 bootstrap().catch((err) => {
     console.error('Fatal boot error:', err);

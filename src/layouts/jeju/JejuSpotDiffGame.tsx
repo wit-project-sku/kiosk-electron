@@ -1,5 +1,5 @@
 /**
- * 제주공항 (W006) 틀린그림찾기 — the waiting game played on the touch screen
+ * 제주공항 (W008) 틀린그림찾기 — the waiting game played on the touch screen
  * while the AR 한복 photo generates. Figma 6258:78631.
  *
  * ── Why this screen exists ────────────────────────────────────────────
@@ -7,7 +7,7 @@
  * (`GENERATING_MIN_MS`) so the customer display's countdown can run out. Until
  * now the touch screen spent that whole minute showing a static camera-direction
  * popup. This fills it with something to do. The frame draws it as step ③ of
- * the AR flow, after ① 의상 선택 and ② 배경 테마 in JejuHanbokSelect.
+ * the AR flow, after ① 의상 선택 and ② 배경 테마 in RichHanbokSelect.
  *
  * ── The one rule that shapes everything here ──────────────────────────
  * The game OUTLIVES the AI wait when it needs to. The 60s hold is a MINIMUM,
@@ -38,6 +38,18 @@
  * it isn't drawing a game in progress. Those live in the empty band under the
  * pictures and at the two ends of the progress line — see the CSS header.
  *
+ * ── ♿ 베리어프리 (Figma 6980:17652) ─────────────────────
+ * The ♿ control on the left rail now has a layout to switch to. It was drawn
+ * and wired here from the start, but only ever chose its own icon — pressing it
+ * toggled the store and left this screen on the standing layout, which is the
+ * one thing a low-reach visitor could not use.
+ *
+ * The frame is the fleet's banner variant: mode bar at y0, the 573 promo moved
+ * from the foot to flush under it, the header under the banner, and the body
+ * dropped into reach. All of it lives in the CSS's `.rootLowReach` block; what
+ * the markup decides is only that the bar exists. The left rail does NOT move —
+ * the frame keeps it at y2163, where it already was.
+ *
  * ── Nothing here may throw the photo away ─────────────────────────────
  * Two departures from every other 제주 page, both the same rule: while the AI is
  * working, this screen has no destructive exit.
@@ -54,11 +66,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { Lightbulb, Heart, Timer } from 'lucide-react';
 import type { SpotDiffRound, SpotDiffSpot } from '@shared/types/spotDiff';
-import { pick, useLang } from '@renderer/lib/i18n';
+import { pick, useLang, type Lang } from '@renderer/lib/i18n';
+import { hasLoc, sheetText, tExact } from '@renderer/lib/loc';
 import { trackEvent } from '@renderer/lib/analytics';
 import { useKioskStore } from '@renderer/store/kioskStore';
+import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { usePhotoChrome } from '../photo/photoChrome';
+import { modeBarVars } from './lowReach';
+import { JejuBgMotion } from './JejuBgMotion';
 import styles from './JejuSpotDiffGame.module.css';
+import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
 
 /** Wrong taps allowed before the round is lost. */
 const MAX_LIVES = 5;
@@ -210,6 +229,18 @@ const WRAPPING_UP = {
   id: 'Menyelesaikan foto AI Anda',
 };
 
+/** Hub only — the round-end card's way to the photo, now that nothing hands over by itself. */
+const SEE_PHOTO = {
+  ko: '사진 보기',
+  en: 'See my photo',
+  ja: '写真を見る',
+  zh: '查看照片',
+  vi: 'Xem ảnh',
+  th: 'ดูภาพ',
+  ru: 'Смотреть фото',
+  id: 'Lihat foto',
+};
+
 const READY = {
   ko: '사진이 완성됐어요!',
   en: 'Your photo is ready!',
@@ -277,6 +308,33 @@ const LOADING = {
   ru: 'Загрузка игры…',
   id: 'Memuat permainan…',
 };
+
+/**
+ * Sheet rows for the copy above, first match wins. The 인사동 / 오산 / 화성
+ * Localization tabs carry the Photo_Game_* / Photo_popup_* family (화성's since
+ * the 2026-10-19 rebuild); 제주's has none of these keys, so it keeps the
+ * authored copy. Photo_WaitTitle / Photo_WaitPrompt stay first for any sheet
+ * that adds them.
+ */
+const SHEET_KEYS = {
+  stepTitle: ['Photo_WaitTitle', 'Photo_Wait'],
+  prompt: ['Photo_WaitPrompt', 'Photo_Game_1_Play_desc1'],
+  hint: ['Photo_Game_1_show_hint'],
+  skip: ['Photo_Game_show_result'],
+  won: ['Photo_Game_popup_title_success'],
+  lost: ['Photo_Game_popup_title_failed'],
+  score: ['Photo_Game_popup_desc_result'],
+  ready: ['Photo_popup_title_Complete'],
+  seePhoto: ['Photo_Game_popup_button2'],
+  playAgain: ['Photo_Game_popup_button3'],
+  otherGames: ['Photo_Game_popup_button4'],
+} as const;
+
+/** The first of `keys` this kiosk's sheet carries, else the authored copy. */
+function sheetFirst(keys: readonly string[], lang: Lang, authored: Partial<Record<Lang, string>>): string {
+  const key = keys.find(hasLoc);
+  return key ? sheetText(key, lang, authored) : pick(authored, lang);
+}
 
 interface Props {
   /**
@@ -353,7 +411,13 @@ export function JejuSpotDiffGame({
 }: Props): JSX.Element {
   const lang = useLang();
   const kioskId = useKioskStore((s) => s.config.kioskId);
-  const { icon, Header, photoTitle, banner } = usePhotoChrome();
+  const { icon, Header, photoTitle, banner, isOsan, isLotte } = usePhotoChrome();
+  /* The rail's ♿ control — see the rail markup for what it does and does not
+     affect on this screen. */
+  const lowReach = useAccessibilityStore((s) => s.lowReach);
+  const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
+  const accessibilityIcon =
+    (lowReach ? icon('ico-accessibility-on') : undefined) ?? icon('ico-accessibility');
   const pageBg = icon('bg-page') || icon('bg');
 
   /** Which board of `rounds` is in play; a replay advances it. */
@@ -481,13 +545,18 @@ export function JejuSpotDiffGame({
   // be the exact opposite of the point. A round in play needs no rescue anyway,
   // because the game clock already bounds it — it always reaches won/lost, and
   // this sweep then covers the card that follows.
+  //
+  // Hosted in the game hub, the host runs its own (longer) sweep and asks the
+  // visitor before anything hands over — see JejuWaitingGames — so this one
+  // stands down rather than ending a card the visitor is still reading.
   useEffect(() => {
+    if (onExit) return;
     if (outcome === 'playing' || outcome === 'skipped' || !aiReady) return;
     const id = setInterval(() => {
       if (Date.now() - lastTouchRef.current >= IDLE_RELEASE_MS) handOver();
     }, 1000);
     return () => clearInterval(id);
-  }, [outcome, aiReady, handOver]);
+  }, [outcome, aiReady, handOver, onExit]);
 
   // ── Hand over to the result screen ────────────────────────────────────
   // 결과 보기 / idle goes straight through. A finished round does NOT: while the
@@ -501,10 +570,13 @@ export function JejuSpotDiffGame({
       handOver();
       return;
     }
-    if (!aiReady) return;
+    // Hosted: never. The round-end card offers 사진 보기 next to 한 판 더, and
+    // the visitor decides — the photo taking the screen three seconds after a
+    // round was the "it quits my game" complaint.
+    if (!aiReady || onExit) return;
     const id = setTimeout(handOver, outcome === 'waiting' ? 0 : OUTCOME_HOLD_MS);
     return () => clearTimeout(id);
-  }, [outcome, aiReady, handOver]);
+  }, [outcome, aiReady, handOver, onExit]);
 
   useEffect(() => {
     if (outcome === 'playing' || !round) return;
@@ -596,20 +668,12 @@ export function JejuSpotDiffGame({
     });
   };
 
-  /** One of the frame's two grey plates, with the picture fitted inside it. */
-  const renderSlot = (
-    panel: number,
-    slotClass: string | undefined,
-    src: string | undefined,
-  ): JSX.Element => (
-    <div className={`${styles.slot} ${slotClass ?? ''}`}>
+  /** One of the two grey plates, with the picture fitted inside it. Position is
+   *  the row's business (see `.board`) — this only draws the plate. */
+  const renderSlot = (panel: number, src: string | undefined): JSX.Element => (
+    <div className={styles.slot}>
       {round && src ? (
-        <div
-          className={styles.panel}
-          // Drives the fit-inside arithmetic in the CSS — see the note on .panel.
-          style={{ '--sd-aspect': String(round.aspect) } as CSSProperties}
-          onPointerDown={handlePanelTap(panel)}
-        >
+        <div className={styles.panel} onPointerDown={handlePanelTap(panel)}>
           <img className={styles.panelImg} src={src} alt="" draggable={false} />
 
           {round.spots
@@ -660,32 +724,89 @@ export function JejuSpotDiffGame({
   );
 
   return (
-    <div className={styles.root}>
+    <div
+      className={`${styles.root} ${lowReach ? styles.rootLowReach : ''}`}
+      style={modeBarVars}
+    >
       {/* `bg-page` is the illustrated 제주 plate 6258:78631 draws; `bg` is the
           BLANK #faf7f2 one the home screen uses. Both resolve and both are
           2160×3840, so asking for the wrong one loses the artwork silently —
-          same slip as JejuHanbokSelect had. `bg` stays as the fallback. */}
+          same slip as RichHanbokSelect had. `bg` stays as the fallback. */}
       {pageBg && <img className={styles.bg} src={pageBg} alt="" draggable={false} />}
+      {/* 제주's moving pieces are cut from 제주's bg-page; 롯데 has its own (still) bg-page. */}
+      {icon('bg-page') && !isLotte && <JejuBgMotion />}
 
-      {/* `subtitleHidden` matches the rest of the AR flow — JejuHanbokSelect's
-          steps ① and ② read title-only by operator request, and this board is
-          step ③. Without it JejuHeader resolves the generic 제주 travel-info line
-          from the sheet and draws it over a game. */}
+      {/* ♿ 6980:17652 — the bar the whole low-reach stack hangs off. The header
+          follows it down through `--jeju-shift` (see .rootLowReach in the CSS);
+          everything else is re-placed there against the frame's own y map. */}
+      {lowReach && (
+        <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={3} />
+      )}
+
+      {/* Same title as the AR 한복 steps before it: Localization_Jeju's
+          Photo_HanbokTry, with the shared photo chrome's literal as fallback. */}
       <Header
-        title={photoTitle}
+        // OSAEK's game screens are titled AR 의상착장 (Figma 7878:43167 / 43190);
+        // the sheet row wins when the operators have one, the Figma text otherwise.
+        title={isOsan ? tExact('Photo_ArOutfitTitle', lang) || 'AR 의상착장' : tExact('Photo_HanbokTry', lang) || photoTitle}
         onHome={onExit ?? onHome}
         onBack={onExit ?? onHome}
         navDisabled={navLocked}
-        subtitleHidden
       />
+
+      {/* ── Left rail: 홈 · 뒤로 · ♿ (6258:78631, x50/y2163) ──
+          홈 and 뒤로 carry `navLocked` exactly as the header's pair does — while
+          the photo is generating a tap there would discard it. Both the
+          `disabled` attribute AND a nulled `onClick`: a disabled button
+          dispatches no click at all, so the lock does not depend on anything
+          sitting over the rail. (It briefly LOOKED like it did — `.board` was
+          covering all three buttons until `.leftNav` got its z-index; see the
+          CSS. That covered the ♿ toggle too, which is the one control here
+          that is never locked, because it throws nothing away.)
+
+          The toggle now reflows this screen — 6980:17652, see `.rootLowReach`.
+          It used to only swap its own icon, which is what the 위드마켓 result
+          still does. */}
+      <div className={styles.leftNav}>
+        <button
+          type="button"
+          className={`${styles.leftNavBtn} ${navLocked ? styles.leftNavBtnLocked : ''}`}
+          onClick={navLocked ? undefined : (onExit ?? onHome)}
+          disabled={navLocked}
+          aria-label="홈으로"
+        >
+          {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
+        </button>
+        <button
+          type="button"
+          className={`${styles.leftNavBtn} ${navLocked ? styles.leftNavBtnLocked : ''}`}
+          onClick={navLocked ? undefined : (onExit ?? onHome)}
+          disabled={navLocked}
+          aria-label="뒤로"
+        >
+          {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
+        </button>
+        {accessibilityIcon && (
+          <button
+            type="button"
+            className={styles.leftNavBtn}
+            onClick={toggleLowReach}
+            aria-label="저상 화면"
+            aria-pressed={lowReach}
+          >
+            <img src={accessibilityIcon} alt="" draggable={false} />
+          </button>
+        )}
+        <VoiceToggle className={styles.leftNavBtn} />
+      </div>
 
       {/* ── ③ 잠시만 기다려주세요! ── */}
       <div className={styles.step}>
         <span className={styles.stepBadge}>{STEP_NUMBER}</span>
-        <p className={styles.stepTitle}>{pick(STEP_TITLE, lang)}</p>
+        <p className={styles.stepTitle}>{sheetFirst(SHEET_KEYS.stepTitle, lang, STEP_TITLE)}</p>
       </div>
 
-      <p className={styles.prompt}>{pick(PROMPT, lang)}</p>
+      <p className={styles.prompt}>{sheetFirst(SHEET_KEYS.prompt, lang, PROMPT)}</p>
 
       {/* ── Progress: lives · n/5 · clock ── */}
       <div className={styles.status}>
@@ -711,8 +832,18 @@ export function JejuSpotDiffGame({
         </div>
       </div>
 
-      {renderSlot(0, styles.slotA, round?.originalUrl)}
-      {renderSlot(1, styles.slotB, round?.modifiedUrl)}
+      {/* Side by side since 6980:17652 — they were stacked before. `--sd-aspect`
+          rides the ROW rather than each panel: the plate's height is derived
+          from it too, so the plate and the picture inside it resolve from one
+          value. The 4/3 fallback matches SpotDiffService's own default and only
+          shows for the frame before a round arrives. */}
+      <div
+        className={styles.board}
+        style={{ '--sd-aspect': String(round?.aspect ?? 4 / 3) } as CSSProperties}
+      >
+        {renderSlot(0, round?.originalUrl)}
+        {renderSlot(1, round?.modifiedUrl)}
+      </div>
 
       <div className={styles.actions}>
         <button
@@ -722,16 +853,23 @@ export function JejuSpotDiffGame({
           disabled={!playing || hintsUsed >= MAX_HINTS}
         >
           <Lightbulb className={styles.hintIcon} strokeWidth={2.2} />
-          {pick(HINT, lang)}
+          {sheetFirst(SHEET_KEYS.hint, lang, HINT)}
           <span className={styles.hintCount}>{MAX_HINTS - hintsUsed}</span>
         </button>
 
+        {/* Standalone (인사동 / 오산 / 화성 — no game menu behind it), 결과 보기 waits
+            for the photo: pressed earlier it ended the round as 'skipped' and
+            asked for a hand-over that cannot happen while the photo is still
+            generating, so the board simply froze with nothing on screen. It
+            goes live the moment the photo lands. In the hub it stays live —
+            there it returns to the menu (finishFromSpotDiff). */}
         <button
           type="button"
           className={`${styles.actionBtn} ${styles.skipBtn}`}
           onClick={() => finish('skipped')}
+          disabled={!onExit && !aiReady}
         >
-          {pick(SKIP, lang)}
+          {sheetFirst(SHEET_KEYS.skip, lang, SKIP)}
         </button>
       </div>
 
@@ -745,28 +883,28 @@ export function JejuSpotDiffGame({
           Three shapes, decided by whether the photo has landed:
             round just ended, photo NOT ready → offer 한 판 더 / 그냥 기다릴게요
             player chose to wait             → spinner, no choice
-            photo ready                      → the score, then the result takes over
-          The choice is deliberately withheld once the photo is ready: at that
-          point the photo is the thing they came for, and offering another round
-          would only stall it. */}
+            photo ready, standalone          → the score, then the result takes over
+            photo ready, in the game hub     → 사진 보기 / 한 판 더 / 다른 게임
+          In the hub nothing hands over on its own: the visitor was already
+          asked when the photo landed (PhotoReadyPrompt) and chooses here too. */}
       {outcome !== 'playing' && outcome !== 'skipped' && (
         <div className={styles.overlay}>
           <div className={styles.overlayCard}>
             {outcome !== 'waiting' && (
               <>
                 <p className={styles.overlayTitle}>
-                  {outcome === 'won' ? pick(WON, lang) : pick(LOST, lang)}
+                  {outcome === 'won' ? sheetFirst(SHEET_KEYS.won, lang, WON) : sheetFirst(SHEET_KEYS.lost, lang, LOST)}
                 </p>
                 <p className={styles.overlayScore}>
                   <span className={styles.overlayScoreNum}>{found.size}</span>
-                  {pick(SCORE, lang)}
+                  {sheetFirst(SHEET_KEYS.score, lang, SCORE)}
                 </p>
               </>
             )}
 
             <p className={styles.overlayNote}>
               {aiReady
-                ? pick(READY, lang)
+                ? sheetFirst(SHEET_KEYS.ready, lang, READY)
                 : outcome === 'waiting'
                   ? pick(WRAPPING_UP, lang)
                   : pick(STILL_MAKING, lang)}
@@ -774,14 +912,23 @@ export function JejuSpotDiffGame({
 
             {!aiReady && <span className={styles.overlaySpinner} aria-hidden />}
 
-            {!aiReady && outcome !== 'waiting' && (
+            {(!aiReady || onExit) && outcome !== 'waiting' && (
               <div className={styles.overlayActions}>
+                {aiReady && (
+                  <button
+                    type="button"
+                    className={`${styles.actionBtn} ${styles.hintBtn}`}
+                    onClick={handOver}
+                  >
+                    {sheetFirst(SHEET_KEYS.seePhoto, lang, SEE_PHOTO)}
+                  </button>
+                )}
                 <button
                   type="button"
-                  className={`${styles.actionBtn} ${styles.hintBtn}`}
+                  className={`${styles.actionBtn} ${aiReady ? styles.skipBtn : styles.hintBtn}`}
                   onClick={playAgain}
                 >
-                  {pick(PLAY_AGAIN, lang)}
+                  {sheetFirst(SHEET_KEYS.playAgain, lang, PLAY_AGAIN)}
                 </button>
                 <button
                   type="button"
@@ -795,7 +942,7 @@ export function JejuSpotDiffGame({
                     else setOutcome('waiting');
                   }}
                 >
-                  {onExit ? pick(OTHER_GAMES, lang) : pick(JUST_WAIT, lang)}
+                  {onExit ? sheetFirst(SHEET_KEYS.otherGames, lang, OTHER_GAMES) : pick(JUST_WAIT, lang)}
                 </button>
               </div>
             )}

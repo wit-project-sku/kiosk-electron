@@ -1,25 +1,19 @@
 import { osanIconUrl } from '@renderer/assets/icons/osan';
-import styles from './OsanLeftNav.module.css';
-
-interface OsanLeftNavProps {
-  onHome: () => void;
-  /** Back chevron handler; falls back to onHome when omitted. */
-  onBack?: () => void;
-}
+import { SideRail, type SideRailProps } from '@layouts/components/SideRail';
 
 /**
- * Sub-page left nav (home + back) shared across Osan content screens.
- * Individual icons at left 21, top 1995.
+ * 오색시장's side rail — see SideRail. Its ♿ art does not invert, and the rail undoes
+ * --osan-mode-push, the shift OsanKiosk gives a page under ♿.
  */
-export function OsanLeftNav({ onHome, onBack }: OsanLeftNavProps): JSX.Element {
+export function OsanLeftNav(props: Pick<SideRailProps, 'onHome' | 'onBack'>): JSX.Element {
+  const a11y = osanIconUrl('home-accessibility');
   return (
-    <div className={styles.leftNav}>
-      <button type="button" className={styles.leftNavBtn} onClick={onHome} aria-label="홈으로">
-        {osanIconUrl('home-btn') && <img src={osanIconUrl('home-btn')} alt="" draggable={false} />}
-      </button>
-      <button type="button" className={styles.leftNavBtn} onClick={onBack ?? onHome} aria-label="뒤로">
-        {osanIconUrl('back-arrow') && <img src={osanIconUrl('back-arrow')} alt="" draggable={false} />}
-      </button>
-    </div>
+    <SideRail
+      {...props}
+      icons={{ home: osanIconUrl('home-nav-home'), back: osanIconUrl('home-nav-back') }}
+      a11yIcon={a11y && <img src={a11y} alt="" draggable={false} />}
+      a11yLabel="베리어프리 모드"
+      modePush="var(--osan-mode-push, 0px)"
+    />
   );
 }

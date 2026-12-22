@@ -8,7 +8,7 @@
  * 틀린그림찾기 board. Everything below is therefore built from the tokens that
  * board DOES establish, so the games read as the same product —
  *   type      65 / 58px Noto Sans Bold, #333 body, #616161 secondary
- *   primary   #ff7f0f (var(--kiosk-primary), the [제주] main 01 token)
+ *   primary   var(--kiosk-primary, var(--game-accent, #ff7f0f)) (var(--kiosk-primary, var(--game-accent, #ff7f0f)), the [제주] main 01 token)
  *   buttons   150px tall, 42.9px radius
  *   overlay   rgba(35,35,35,.6) scrim, 60px card radius
  * Replace with the real thing if frames for these states ever land.
@@ -29,17 +29,18 @@
   justify-content: center;
   gap: 26px;
   font-family: inherit;
-  font-size: 58px;
+  font-size: 56px;
   font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition:
     transform 120ms ease,
-    filter 120ms ease,
-    box-shadow 120ms ease;
+    background-color 120ms ease,
+    border-color 120ms ease;
 }
 
 /* Press feedback is a transform, never a colour swap: on a resistive kiosk
@@ -49,39 +50,38 @@
   transform: scale(0.96);
 }
 
+/* Flat fills and hairline borders only — no drop shadows anywhere in the games.
+   Elevation is carried by contrast against the page, not by blur. */
 .btnPrimary {
-  border: none;
-  background: var(--kiosk-primary, #ff7f0f);
+  border: 4px solid var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
+  background: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
   color: #fff;
-  box-shadow: 0 18px 40px rgba(255, 127, 15, 0.28);
-}
-
-.btnPrimary:active:not(:disabled) {
-  box-shadow: 0 8px 20px rgba(255, 127, 15, 0.24);
 }
 
 .btnGhost {
-  border: 5px solid #e0e0e0;
+  border: 4px solid rgba(31, 27, 22, 0.14);
   background: #fff;
-  color: #616161;
+  color: #1f1b16;
+}
+
+.btnGhost:active:not(:disabled) {
+  background: #f6f2ec;
 }
 
 .btnGold {
-  border: none;
-  color: #6b3f00;
-  background: linear-gradient(135deg, #ffd76e 0%, #ffb020 55%, #ff9500 100%);
-  box-shadow: 0 18px 40px rgba(255, 168, 20, 0.36);
+  border: 4px solid #1f1b16;
+  background: #1f1b16;
+  color: #fff;
 }
 
 .btn:disabled {
-  background: #e7e7e7;
-  border-color: #e7e7e7;
-  color: #a8a8a8;
-  box-shadow: none;
+  background: #ece8e2;
+  border-color: #ece8e2;
+  color: #a39a8e;
   cursor: default;
 }
 
-/* ── The customer display's dark variant ───────────────────────────────
+/* ── The customer display variant ───────────────────────────────
    These primitives were built for the touch screen's warm, near-white board.
    The motion games render on the customer display, whose ground is dark, and a
    pale HUD and a pale countdown scrim there wash out to nothing.
@@ -90,45 +90,26 @@
    primitive — the descendant selectors work because all of these live in this
    same module, and adding a `dark` prop to four components to say one thing
    would be four chances to forget it. */
-.onDark .hudLabel {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 36px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.onDisplay .countdown {
+  background: rgba(246, 239, 228, 0.94);
+  backdrop-filter: none;
 }
 
-.onDark .hudValue {
-  color: #fff;
-  font-size: 96px;
-  letter-spacing: -0.02em;
+.onDisplay .countdownHint {
+  color: #6f675d;
 }
 
-/* Each end of the row sits on its own glass pill. On a dark screen read from
-   several metres, a number needs a ground to sit on or it floats. */
-.onDark .hudCell {
-  gap: 10px;
+/* The score card on the display: flat white on a cream scrim, no blur. */
+.onDisplay .resultScrim {
+  background: rgba(246, 239, 228, 0.86);
 }
 
-.onDark .hudCell:not(:empty) {
-  padding: 22px 44px;
-  border-radius: 34px;
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+.onDisplay .resultTitle {
+  color: #1f1b16;
 }
 
-/* The middle cell is often empty; an empty pill is worse than no pill. */
-.onDark .hudCell:empty {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.onDark .countdown {
-  background: rgba(16, 14, 24, 0.88);
-}
-
-.onDark .countdownHint {
-  color: #b9b3c4;
+.onDisplay .resultNote {
+  color: #6f675d;
 }
 
 /* ── GameHud ───────────────────────────────────────────────────────────
@@ -181,7 +162,7 @@
 }
 
 .hudValueAccent {
-  color: var(--kiosk-primary, #ff7f0f);
+  color: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
 }
 
 /* The score jumps a beat on every change — keyed re-mount in GameHud restarts
@@ -239,8 +220,9 @@
   font-size: 620px;
   font-weight: 800;
   line-height: 1;
-  color: var(--kiosk-primary, #ff7f0f);
-  text-shadow: 0 30px 60px rgba(255, 127, 15, 0.28);
+  letter-spacing: -0.04em;
+  color: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
+  font-variant-numeric: tabular-nums;
   animation: countdownPop 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -248,18 +230,14 @@
   font-size: 320px;
   font-weight: 800;
   line-height: 1;
-  color: var(--kiosk-primary, #ff7f0f);
+  color: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
   animation: countdownPop 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes countdownPop {
   0% {
-    transform: scale(0.35);
+    transform: scale(0.8);
     opacity: 0;
-  }
-  45% {
-    transform: scale(1.08);
-    opacity: 1;
   }
   100% {
     transform: scale(1);
@@ -269,11 +247,12 @@
 
 .countdownHint {
   font-size: 58px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.3;
   color: #616161;
   text-align: center;
   max-width: 1600px;
+  word-break: keep-all;
 }
 
 /* ── GameResult ────────────────────────────────────────────────────────
@@ -300,21 +279,21 @@
 }
 
 .resultCard {
-  width: 1560px;
-  padding: 110px 90px 100px;
-  border-radius: 60px;
+  width: 1500px;
+  padding: 120px 100px 130px;
+  box-sizing: border-box;
+  border-radius: 56px;
   background: #fff;
-  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.3);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 40px;
+  gap: 36px;
   animation: resultRise 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes resultRise {
   from {
-    transform: translateY(90px) scale(0.94);
+    transform: translateY(50px);
     opacity: 0;
   }
   to {
@@ -323,37 +302,39 @@
   }
 }
 
-.resultEmoji {
-  font-size: 180px;
+.resultEmojiPlain {
+  font-size: 150px;
   line-height: 1;
-  animation: resultEmoji 700ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@keyframes resultEmoji {
-  0% {
-    transform: scale(0) rotate(-25deg);
-  }
-  100% {
-    transform: scale(1) rotate(0);
-  }
+/* "New best" — a small flat tag above the title, only when it is true. */
+.resultTag {
+  padding: 18px 36px;
+  border-radius: 20px;
+  background: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
+  color: #fff;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .resultTitle {
   margin: 0;
-  font-size: 88px;
-  font-weight: 800;
+  font-size: 80px;
+  font-weight: 700;
   line-height: 1.1;
+  letter-spacing: -0.02em;
   color: #333;
   text-align: center;
 }
 
 .resultScore {
-  font-size: 200px;
+  font-size: 300px;
   font-weight: 800;
-  line-height: 1;
-  color: var(--kiosk-primary, #ff7f0f);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
   font-variant-numeric: tabular-nums;
-  animation: hudBump 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .resultNote {
@@ -384,34 +365,3 @@
   gap: 34px;
 }
 
-/* ── Confetti ──────────────────────────────────────────────────────────
-   Pure CSS, fixed count, no JS per frame. Every piece is transform+opacity
-   only so the whole burst stays on the compositor. */
-.confetti {
-  position: absolute;
-  inset: 0;
-  z-index: 29;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.confettiPiece {
-  position: absolute;
-  top: -80px;
-  width: 34px;
-  height: 54px;
-  border-radius: 6px;
-  opacity: 0;
-  animation: confettiFall var(--cf-dur, 2600ms) linear var(--cf-delay, 0ms) forwards;
-}
-
-@keyframes confettiFall {
-  0% {
-    opacity: 1;
-    transform: translateY(0) rotate(0deg);
-  }
-  100% {
-    opacity: 0.9;
-    transform: translateY(3400px) rotate(var(--cf-spin, 720deg));
-  }
-}

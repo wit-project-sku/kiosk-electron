@@ -109,6 +109,7 @@ let TL3800Gateway = TL3800Gateway_1 = class TL3800Gateway {
     async call(build) {
         return this.mutex.runExclusive(async () => {
             this.cancelRequested = false;
+            notifyHost(true);
             try {
                 await this.openConnection();
                 await this.transport.drainInputBuffer(250);
@@ -130,6 +131,7 @@ let TL3800Gateway = TL3800Gateway_1 = class TL3800Gateway {
                 catch (closeErr) {
                     this.logger.warn(`failed to close serial port: ${closeErr.message}`);
                 }
+                notifyHost(false);
             }
         });
     }
@@ -142,4 +144,15 @@ exports.TL3800Gateway = TL3800Gateway = TL3800Gateway_1 = __decorate([
         request_builder_1.TL3800RequestBuilder,
         tl3800_config_service_1.TL3800ConfigService])
 ], TL3800Gateway);
+function notifyHost(busy) {
+    if (process.env.KIOSK_EMBEDDED !== '1')
+        return;
+    if (typeof process.send !== 'function' || !process.connected)
+        return;
+    try {
+        process.send({ type: 'terminal-busy', busy });
+    }
+    catch {
+    }
+}
 //# sourceMappingURL=tl3800.gateway.js.map

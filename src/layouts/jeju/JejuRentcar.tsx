@@ -1,5 +1,5 @@
 /**
- * 제주공항 (W006) 렌트카 — Figma 6297:76578 / 6297:76391 (제주>하영=렌트카=공항-01).
+ * 제주공항 (W008) 렌트카 — Figma 6297:76578 / 6297:76391 (제주>하영=렌트카=공항-01).
  *
  * Search + filter chips (전체 / 공항 내 / 공항 셔틀 / 셔틀 없음), then a
  * single filtered catalogue. `#렌터카하우스` shops are reached via 공항 내.
@@ -30,12 +30,14 @@ import {
 } from '@renderer/lib/shops';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuScrollHint } from './JejuScrollHint';
-import { JejuShopCard } from './JejuShopCard';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { ShopCard } from '@layouts/components/ShopCard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import styles from './JejuRentcar.module.css';
+import { belowModeBar } from './lowReach';
 
 interface Props {
   controller: KioskController;
@@ -236,11 +238,8 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
         return catalogShops.filter((s) => shopHasRentcarShuttle(s) && !isInsideAirport(s));
       case 'noShuttle':
         return catalogShops.filter(shopHasRentcarNoShuttle);
-      default: {
-        const inside = catalogShops.filter(isInsideAirport);
-        const rest = catalogShops.filter((s) => !isInsideAirport(s));
-        return [...inside, ...rest];
-      }
+      default:
+        return catalogShops;
     }
   }, [catalogShops, rentcarFilter]);
 
@@ -251,26 +250,14 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
 
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter':
-        setFocused(false);
-        setQuery(c.value);
-        resetScroll();
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
+    setFocused(false);
     setQuery(c.value);
+    resetScroll();
   };
 
   const cardBadge = (shop: Shop): { label: string; variant: RentcarBadgeVariant } | null => {
@@ -319,6 +306,7 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
       rating: '',
       instagram: '',
       blogReviews: shop.naverLink ?? '',
+      homepageUrl: shop.homepage?.trim() || undefined,
       rentcarGuide: {
         modeLabel: shopRentcarGuideModeLabel(shop, lang),
         distanceKm: shopRentcarGuideDistanceKm(shop),
@@ -341,13 +329,13 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
   const cardFooterLine = (shop: Shop): string => shop.tel?.trim() ?? '';
 
   const renderCards = (list: Shop[]): JSX.Element => (
-    <div className={styles.list}>
+    <div className={styles.list} data-voice-list>
       {list.map((shop) => {
         const badge = cardBadge(shop);
         const routeLine = cardRouteLine(shop);
         const footerLine = cardFooterLine(shop);
         return (
-          <JejuShopCard
+          <ShopCard
             key={shop.id}
             shop={shop}
             lang={lang}
@@ -373,7 +361,13 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
           {focused && <span className={styles.caret} />}
         </span>
         {jejuIconUrl('ico-search') && (
-          <img src={jejuIconUrl('ico-search')} alt="" className={styles.searchIcon} draggable={false} />
+          <img
+              src={jejuIconUrl('ico-search')}
+              alt=""
+              className={styles.searchIcon}
+              draggable={false}
+              {...searchIconProps(query, applyKey, () => setFocused(true))}
+            />
         )}
       </div>
     </div>
@@ -412,9 +406,9 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
 
   const catalogBody =
     baseShops.length === 0 ? (
-      <p className={styles.empty}>{pick(NO_DATA, lang)}</p>
+      <p className={styles.empty} data-voice-state="empty">{pick(NO_DATA, lang)}</p>
     ) : catalogShops.length === 0 ? (
-      <p className={styles.empty}>{pick(SEARCH_NO_RESULT, lang)(query.trim())}</p>
+      <p className={styles.empty} data-voice-state="empty">{pick(SEARCH_NO_RESULT, lang)(query.trim())}</p>
     ) : (
       <>
         {!lowReach && filterControls}
@@ -435,7 +429,7 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
       title={TITLE}
       showBanner={false}
       lowReachModeBar
-      lowReachShift={113}
+      lowReachShift={belowModeBar()}
     >
       <div
         className={`${styles.scroll} ${lowReach ? styles.scrollLow : ''}`}
@@ -485,10 +479,6 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
             )}
           </button>
         </>
-      )}
-
-      {!lowReach && (
-        <JejuScrollHint onUp={() => scrollBy(-SCROLL_STEP)} onDown={() => scrollBy(SCROLL_STEP)} />
       )}
 
       <FloatingKeyboard

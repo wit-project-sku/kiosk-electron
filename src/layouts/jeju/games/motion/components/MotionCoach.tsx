@@ -1,10 +1,9 @@
 /**
  * The one-line coaching banner shown DURING a motion game.
  *
- * Three problems, three lines, and nothing else — a visitor with their arms in
- * the air is not going to read a paragraph. Each is paired with a glyph that
- * carries the meaning on its own, because at two metres the glyph is what
- * actually gets seen.
+ * One short line per problem, and nothing else — a visitor with a hand in the
+ * air is not going to read a paragraph. A pulsing amber dot marks it as
+ * something to fix rather than a caption.
  *
  * ── Renders nothing while tracking is fine ────────────────────────────
  * That is the important behaviour. A banner that is always present becomes
@@ -35,26 +34,22 @@ export function MotionCoach({ status, source }: Props): JSX.Element | null {
   // where the calibration screen is already saying the same thing better.
   if (status === 'tracking' || status === 'starting' || status === 'unavailable') return null;
 
-  const { glyph, line } =
+  const line =
     status === 'no-player'
-      ? source === 'body'
-        ? { glyph: '👤', line: pick(MOTION.stepInFront, lang) }
-        : { glyph: '👋', line: pick(MOTION.backIntoView, lang) }
+      ? pick(source === 'body' ? MOTION.stepInFront : MOTION.backIntoView, lang)
       : status === 'too-close'
-        ? { glyph: '🔙', line: pick(MOTION.stepBack, lang) }
+        ? pick(MOTION.stepBack, lang)
         : status === 'too-far'
-          ? { glyph: '🔜', line: pick(MOTION.stepCloser, lang) }
+          ? pick(MOTION.stepCloser, lang)
           : status === 'out-of-area'
-            ? { glyph: '↔️', line: pick(MOTION.moveIntoArea, lang) }
-            : { glyph: '🧍', line: pick(MOTION.onePlayer, lang) };
+            ? pick(MOTION.moveIntoArea, lang)
+            : pick(MOTION.onePlayer, lang);
 
   return (
     // Keyed on the status so a change of problem replays the entrance rather
     // than silently swapping the words under the visitor's eye.
     <div key={status} className={styles.coach}>
-      <span className={styles.coachGlyph} aria-hidden>
-        {glyph}
-      </span>
+      <span className={styles.coachDot} aria-hidden />
       {line}
     </div>
   );

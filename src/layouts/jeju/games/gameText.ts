@@ -47,6 +47,38 @@ export const TEXT = {
     ru: 'ОЧКИ ЧЕДЖУ',
     id: 'POIN JEJU',
   } as Str,
+  /* The same three lines without the venue name — every kiosk but 제주 (인사동
+     hosts this hub too, and "제주 게임" there names the wrong place). */
+  hubTitleGeneric: {
+    ko: '게임',
+    en: 'GAMES',
+    ja: 'ゲーム',
+    zh: '游戏',
+    vi: 'TRÒ CHƠI',
+    th: 'เกม',
+    ru: 'ИГРЫ',
+    id: 'GIM',
+  } as Str,
+  hubSubtitleGeneric: {
+    ko: '기다리는 동안 게임을 즐겨보세요!',
+    en: 'Play a quick game while you wait!',
+    ja: 'お待ちの間にゲームを楽しもう！',
+    zh: '等待时玩个小游戏吧！',
+    vi: 'Chơi game nhanh trong lúc chờ nhé!',
+    th: 'เล่นเกมสั้น ๆ ระหว่างรอกันเถอะ!',
+    ru: 'Сыграйте, пока ждёте!',
+    id: 'Main gim singkat sambil menunggu!',
+  } as Str,
+  pointsGeneric: {
+    ko: '포인트',
+    en: 'POINTS',
+    ja: 'ポイント',
+    zh: '积分',
+    vi: 'ĐIỂM',
+    th: 'แต้ม',
+    ru: 'ОЧКИ',
+    id: 'POIN',
+  } as Str,
 
   /** Section heading over the finger-on-glass games. */
   touchGames: {
@@ -233,6 +265,38 @@ export const TEXT = {
     th: 'ภาพของคุณพร้อมแล้ว!',
     ru: 'Ваше фото готово!',
     id: 'Foto Anda siap!',
+  } as Str,
+  /** Under photoReady in the "keep playing or see it?" sheet. */
+  photoReadyChoice: {
+    ko: '게임을 계속하다가 원할 때 사진을 봐도 돼요',
+    en: 'Keep playing and see it whenever you like',
+    ja: 'ゲームを続けて、好きなときに写真を見られます',
+    zh: '可以继续玩，随时查看照片',
+    vi: 'Bạn có thể chơi tiếp và xem ảnh bất cứ lúc nào',
+    th: 'เล่นต่อได้ แล้วค่อยดูภาพเมื่อพร้อม',
+    ru: 'Можно играть дальше и посмотреть фото в любой момент',
+    id: 'Lanjutkan bermain dan lihat foto kapan saja',
+  } as Str,
+  keepPlaying: {
+    ko: '계속 게임하기',
+    en: 'Keep playing',
+    ja: 'ゲームを続ける',
+    zh: '继续游戏',
+    vi: 'Chơi tiếp',
+    th: 'เล่นต่อ',
+    ru: 'Играть дальше',
+    id: 'Lanjut bermain',
+  } as Str,
+  /** Big-screen notice while a camera game runs — the choice is on the touch screen. */
+  photoReadyOnTouch: {
+    ko: '사진이 완성됐어요 · 아래 터치 화면에서 볼 수 있어요',
+    en: 'Your photo is ready · See it on the touch screen below',
+    ja: '写真が完成しました · 下のタッチ画面で見られます',
+    zh: '照片已完成 · 可在下方触摸屏查看',
+    vi: 'Ảnh đã xong · Xem trên màn hình cảm ứng bên dưới',
+    th: 'ภาพพร้อมแล้ว · ดูได้ที่หน้าจอสัมผัสด้านล่าง',
+    ru: 'Фото готово · Посмотрите на сенсорном экране внизу',
+    id: 'Foto siap · Lihat di layar sentuh di bawah',
   } as Str,
 
   // ── Tangerine Catch ───────────────────────────────────────────────────

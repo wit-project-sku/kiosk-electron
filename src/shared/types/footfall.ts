@@ -65,6 +65,12 @@ export interface FootfallTuning {
   minTrackHits: number;
   /** Boxes smaller than this share of the frame are ignored (far background). */
   minBoxAreaRatio: number;
+  /**
+   * Width of the zoomed second detector pass around the counting line, as a
+   * share of the frame (0 = off). This is what lets distant passers-by be seen
+   * at all — see `lib/footfall/farField.ts`.
+   */
+  zoomWidth: number;
   /** Frames discarded after the camera starts, while exposure settles. */
   warmupFrames: number;
 }
@@ -88,10 +94,55 @@ export interface FootfallRuntime {
    * on the hardware.
    */
   suspendReason: FootfallSuspendReason | null;
-  /** Camera to open — the same device the photo flow resolves. */
+  /**
+   * A HINT for which camera to open (main's stored preference). The renderer
+   * only takes it when it is an Elgato: counting always runs on the Elgato
+   * photo camera, never on the ZED or the FillMe hand camera.
+   */
   deviceId: string | null;
+  /** How this venue's camera is turned — see {@link FootfallOrientation}. */
+  orientation: FootfallOrientation;
   line: FootfallLine;
   tuning: FootfallTuning;
+}
+
+/** Degrees clockwise. */
+export type FootfallRotation = 0 | 90 | 180 | 270;
+
+/**
+ * Who turns this venue's camera upright, and by how much.
+ *
+ * Exactly one of the two is expected to be non-zero (kioskLocations explains
+ * why). The counter needs both because it can tell when the DRIVER's turn has
+ * gone missing — a quarter-turned driver must deliver a portrait frame — and
+ * then applies that turn itself.
+ */
+export interface FootfallOrientation {
+  /** `cameraRotation`: what the app turns the raw frame by. */
+  app: FootfallRotation;
+  /** `cameraDriverRotation`: what Windows is set to turn it by, if anything. */
+  driver: 90 | 180 | 270 | null;
+}
+
+/**
+ * A camera flow telling main it is about to open a camera (or has let go).
+ * `id` is unique within the sending window; main keys it by window too, so a
+ * window that reloads or crashes mid-claim cannot leave counting off forever.
+ */
+export interface FootfallCameraClaim {
+  id: string;
+  claimed: boolean;
+}
+
+/** What the renderer reports after trying to open its camera. Diagnostics only. */
+export interface FootfallCameraStatus {
+  available: boolean;
+  deviceId: string | null;
+  /** Track label, frame size and applied rotation — so a kiosk log shows WHICH camera counts. */
+  label?: string;
+  width?: number;
+  height?: number;
+  rotation?: FootfallRotation;
 }
 
 /**
@@ -101,6 +152,9 @@ export interface FootfallRuntime {
 export type FootfallSuspendReason =
   | 'photo-session'
   | 'display-camera'
+  | 'motion-game'
+  /** Some camera flow (auto-shot, self-test, preview, FillMe) claimed a camera. */
+  | 'camera-claim'
   | 'cooldown'
   | 'no-camera'
   | 'disabled';
@@ -125,6 +179,57 @@ export interface FootfallReport {
   crossings: FootfallCrossing[];
   /** Milliseconds the loop spent actually watching since the last report. */
   activeMs: number;
+  /** About once a minute: what the pipeline saw. Main writes it to the kiosk log. */
+  diag?: FootfallDiagnostics;
+}
+
+/** What one candidate turn of the frame found in the period. */
+export interface FootfallRotationDiagnostics {
+  rotation: FootfallRotation;
+  /** Detector runs in which at least one person box survived the filters. */
+  personFrames: number;
+  /** Most people boxes in one frame. */
+  maxPeople: number;
+  /** Strongest person score seen (0–1). */
+  bestScore: number;
+  /** Tracks that reached `minTrackHits` (a person the counter would accept). */
+  confirmedTracks: number;
+  crossings: number;
+}
+
+/**
+ * The counter's own account of a period, so a day of zeros can be explained
+ * from the log: wrong camera, nothing moving, nobody detected, nobody crossing,
+ * or a failing detector. Integers and one error string only; no image data.
+ */
+export interface FootfallDiagnostics {
+  seconds: number;
+  label: string;
+  /** Raw frame size from the camera. */
+  width: number;
+  height: number;
+  fps: number;
+  /** Loop passes on a ready frame. */
+  frames: number;
+  /** Passes the motion gate let through to the detector. */
+  motionFrames: number;
+  /** The turn in use, or null while the probe is still deciding. */
+  rotation: FootfallRotation | null;
+  /** Probe points per candidate turn, while deciding. */
+  probe?: Record<string, number>;
+  perRotation: FootfallRotationDiagnostics[];
+  /** Whether the zoomed second pass is running. */
+  zoom?: boolean;
+  /** Smoothed cost of one detecting frame, ms. */
+  detectMs?: number;
+  /** Where the detector runs: its own worker thread, or (fallback) the page. */
+  detector?: 'worker' | 'page' | 'loading';
+  /** Why the worker is not used, when `detector` is 'page'. */
+  fallbackReason?: string;
+  /** Longest time the page's thread spent on one counting frame, ms. */
+  mainMsMax?: number;
+  errors: number;
+  lastError?: string;
 }
 
 /** One hour of counting for one kiosk — the durable unit, and the upload unit. */

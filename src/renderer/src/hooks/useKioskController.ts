@@ -4,6 +4,8 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useKioskStore } from '@renderer/store/kioskStore';
 import { usePhotoStore } from '@renderer/store/photoStore';
+import { useAiStore } from '@renderer/store/aiStore';
+import { selectIdleHeld, useIdleHold } from '@renderer/store/idleHoldStore';
 import { localIso, recordMenuTouch, trackEvent } from '@renderer/lib/analytics';
 import { useResolveButton } from '@renderer/lib/buttonLayout';
 import { useInactivityReset } from './useInactivityReset';
@@ -17,7 +19,7 @@ interface MenuTouch {
 
 /** Return to the home/attract screen after this long with no interaction. */
 /** Attract-loop idle window. Exported so overlays can expire on the same clock. */
-export const IDLE_TIMEOUT_MS = 3 * 60 * 1000;
+export const IDLE_TIMEOUT_MS = 2 * 60 * 1000;
 
 export interface KioskController {
   screen: KioskScreenId;
@@ -115,6 +117,9 @@ export function useKioskController(): KioskController {
     });
 
     if (screen === 'home') {
+      // Back home = the visit is over: drop the 뭐하지 answers so the next
+      // visitor's 커스텀 코스 starts with nothing picked (see resetSession).
+      useAiStore.getState().resetSession();
       // Returned home → close and report the open menu-touch session.
       if (menuTouchRef.current) {
         recordMenuTouch({
@@ -188,7 +193,9 @@ export function useKioskController(): KioskController {
     void trackEvent({ name: 'session_timeout', payload: { from, kioskId } });
   }, [kioskId, resetPhoto, setScreen]);
 
-  useInactivityReset({ timeoutMs: IDLE_TIMEOUT_MS, onIdle: handleIdle });
+  // Off while a card payment or a donation capture is running (useIdleHold).
+  const idleHeld = useIdleHold(selectIdleHeld);
+  useInactivityReset({ enabled: !idleHeld, timeoutMs: IDLE_TIMEOUT_MS, onIdle: handleIdle });
 
   return { screen, photoActive, kioskId, navigate, startPhoto };
 }

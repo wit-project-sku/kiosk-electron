@@ -12,7 +12,7 @@
  *
  * The map is not decoration: it FILTERS the grid the way Airbnb's does. It opens
  * fitted to every pin (no filtering), and once the visitor pans or zooms, the
- * cards narrow to what is on screen — see `mapIds` and JejuSpotMap. The frame
+ * cards narrow to what is on screen — see `mapIds` and SpotMap. The frame
  * places it inside the scroller, so it scrolls away as the list is read.
  *
  * 관광명소 drills down IN PLACE (6212:59326): tapping a card swaps the grid for
@@ -45,11 +45,11 @@ import {
 import { trackEvent } from '@renderer/lib/analytics';
 import { JejuAttractionCard } from './JejuAttractionCard';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { JejuChosungRow } from './JejuChosungRow';
+import { ChosungRow } from '@layouts/components/ChosungRow';
 import { JejuPageFrame } from './JejuPageFrame';
 import { JejuSpotDetailCard } from './JejuSpotDetailCard';
-import { JejuSpotMap, type MapSpot } from './JejuSpotMap';
-import { JejuTabRow } from './JejuTabRow';
+import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
+import { TabRow } from '@layouts/components/TabRow';
 import styles from './JejuAbout.module.css';
 
 import history1 from '@renderer/assets/photos/jeju/about/history-1.jpg';
@@ -62,8 +62,18 @@ import cultureHaenyeo from '@renderer/assets/photos/jeju/about/culture-haenyeo.j
 import cultureStone from '@renderer/assets/photos/jeju/about/culture-stone.jpg';
 import cultureLiving from '@renderer/assets/photos/jeju/about/culture-living.jpg';
 import cultureFood from '@renderer/assets/photos/jeju/about/culture-food.jpg';
+import { belowModeBar } from './lowReach';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 
 type TabId = 'history' | 'culture' | 'attractions';
+
+/** Voice intro per tab — the two long-text tabs offer key 2's full reading. */
+const VOICE_INTROS: Record<TabId, readonly string[]> = {
+  attractions: ['jeju.about.sights'],
+  history: ['jeju.about.history', 'global.more.hint'],
+  culture: ['jeju.about.culture', 'global.more.hint'],
+};
+const VOICE_SPOT = ['jeju.spot.detail'] as const;
 
 /**
  * Tabs — 관광명소 FIRST, then the frames' 역사 / 문화.
@@ -332,6 +342,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
   const [jamo, setJamo] = useState<Chosung | null>(null);
   /** The 관광명소 drill-down; null is the card grid. */
   const [spot, setSpot] = useState<Shop | null>(null);
+  useVoiceIntro(spot ? VOICE_SPOT : VOICE_INTROS[tab]);
   /**
    * The ids the map is showing, or null for "the map is not narrowing anything"
    * — its opening fit-to-all view, and after 전체 보기. The two are different
@@ -506,6 +517,25 @@ export function JejuAbout({ controller }: Props): JSX.Element {
    * The cards. The map narrows them Airbnb-style once it is off its fitted view;
    * until then this is `visibleSpots` unchanged.
    */
+  /**
+   * Whether this kiosk's catalogue can be mapped AT ALL — not whether the
+   * current filter matched anything.
+   *
+   * The two are different and the map used to be gated on the wrong one
+   * (`mapSpots.length > 0`), so picking a 초성 with no attractions behind it took
+   * the map away with the cards. That reads as the page breaking: the map is
+   * this tab's furniture and the way back to the rest of the island, and the
+   * visitor loses it exactly when they need it to recover from a dead-end
+   * filter.
+   *
+   * Still gated on SOMETHING, because a kiosk running the `Shop` fallback
+   * catalogue has no coordinates on any row (see spotCoords) — there a map
+   * could never draw a pin, and the plain grid is what that kiosk has always
+   * had. Reading the UNFILTERED `spots` is what separates "this catalogue has
+   * no coordinates" from "this letter has no matches".
+   */
+  const mappable = useMemo(() => spots.some((s) => spotCoords(s) !== null), [spots]);
+
   const listedSpots = useMemo(() => {
     if (!mapIds) return visibleSpots;
     const inView = new Set(mapIds);
@@ -551,6 +581,9 @@ export function JejuAbout({ controller }: Props): JSX.Element {
     });
     setTab(id);
     setSpot(null);
+    /* VideoSubtitle_귀이 files a clip per TAB — see the 재생조건 column and the
+       Key#N entries in videoMap. */
+    void window.api.kiosk.setScreen(`about_${id}`);
   };
 
   const openSpot = (s: Shop): void => {
@@ -591,7 +624,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
   return (
     /* No banner override in STANDARD: this frame carries the same 상점 검색
        promo as 상세. ♿ is on the 2026-08-26 mode-bar revision (all four state
-       frames): bar at the top, header y113, banner gone, content self-laid-out
+       frames): bar at the top, header flush under it (the frame's y113), banner gone, content self-laid-out
        below — so the body shift stays 0 (lowReachSelfLayout's job, and the
        mode-bar default). */
     <JejuPageFrame
@@ -601,9 +634,9 @@ export function JejuAbout({ controller }: Props): JSX.Element {
       onBack={goBack}
       lowReachSelfLayout
       lowReachModeBar
-      lowReachShift={113}
+      lowReachShift={belowModeBar()}
     >
-      <JejuTabRow
+      <TabRow
         tabs={TABS.map(({ id, key, label }) => ({ id, label: sheetText(key, lang, label) }))}
         value={tab}
         onChange={select}
@@ -614,6 +647,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
         <div
           ref={scrollRef}
           className={`${styles.culturePanel} ${lowReach ? styles.culturePanelLow : ''}`}
+          data-voice-more
         >
           <header className={styles.cultureHeader}>
             <h2 className={styles.cultureTitle}>
@@ -651,6 +685,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
         <div
           ref={scrollRef}
           className={`${styles.historyPanel} ${lowReach ? styles.historyPanelLow : ''}`}
+          data-voice-more
         >
           <div className={styles.historyIntroRow}>
             <div className={styles.historyGallery}>
@@ -769,7 +804,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
       {tab === 'attractions' && (
         <>
           {showChosung && (
-            <JejuChosungRow
+            <ChosungRow
               className={`${styles.chosung} ${lowReach ? styles.chosungLow : ''}`}
               {...(lowReach ? { cellWidth: LOW_CHOSUNG_CELL } : {})}
               value={jamo}
@@ -822,8 +857,11 @@ export function JejuAbout({ controller }: Props): JSX.Element {
                   once the visitor is reading the list rather than pinning 767px
                   of the panel open for the whole run. */}
               <div className={styles.spotColumn}>
-                {mapSpots.length > 0 && (
-                  <JejuSpotMap
+                {/* `mappable`, NOT `mapSpots.length` — an empty 초성 keeps the map,
+                    which fitView already handles by centring on 제주 with no
+                    pins rather than fitting to nothing. */}
+                {mappable && (
+                  <SpotMap
                     spots={mapSpots}
                     activeId={pinned}
                     onSelect={setPinned}
@@ -834,7 +872,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
                 )}
 
                 {listedSpots.length > 0 ? (
-                  <div className={styles.spotGrid}>
+                  <div className={styles.spotGrid} data-voice-list>
                     {listedSpots.map((s) => (
                       <JejuAttractionCard
                         key={s.id}
@@ -852,7 +890,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
                     ))}
                   </div>
                 ) : (
-                  <p className={styles.empty}>
+                  <p className={styles.empty} data-voice-state={spots.length === 0 ? 'preparing' : 'empty'}>
                     {pick(
                       spots.length === 0
                         ? COMING_SOON

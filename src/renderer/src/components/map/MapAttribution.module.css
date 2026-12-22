@@ -1,0 +1,20 @@
+/* Google's logo rules: 16–19dp tall, 10dp clear space left/right/top and 5dp
+   below. The 2160-wide artboard is ≈2× the physical panel, so 1dp ≈ 2 artboard
+   px: 36px tall, 20px clear space (10px below). */
+.google {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 20px 10px;
+}
+
+.logo {
+  height: 36px;
+  width: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.copyright {
+  white-space: nowrap;
+}

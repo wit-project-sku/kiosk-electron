@@ -1,26 +1,58 @@
 import type { SpotDiffRound, SpotDiffSpot } from '@shared/types/spotDiff';
 import { createLogger } from '@main/core/logger';
 import type { LocalCacheService } from '@main/services/LocalCacheService';
+import type { KioskService } from '@main/services/KioskService';
 import { buildPlaceholderRound } from './spotDiff/placeholderRound';
 
 const log = createLogger('spotdiff-service');
-const CACHE_KEY = 'spot_diff_rounds';
-const DEFAULT_API_BASE = 'https://api-v3.witteria.com';
+/**
+ * Per-kiosk since 2026-09-30, because the puzzles are now per-kiosk.
+ *
+ * A single `spot_diff_rounds` row would let the LAST kiosk id to sync own the
+ * set, so re-provisioning (or the operator DEV location switcher) could leave
+ * 제주's 돌하르방·해녀 boards on an 인사동 machine until the next successful
+ * refresh — exactly the mixing the new endpoint exists to prevent, and exactly
+ * the staleness the bare `'buttons'` key caused on ButtonLayoutService.
+ */
+const cacheKeyFor = (kioskNum: number): string => `spot_diff_rounds:${kioskNum}`;
+const DEFAULT_API_BASE = 'https://api-v3.witmarket.net';
+/**
+ * The region whose puzzles stand in for a region the CMS has none for yet.
+ *
+ * 오산 (OSAEK) and 화성 (HWASEONG) answer with 0 rows today (오산 has 10 on stage
+ * only), and an empty answer meant the generated placeholder art — the "dummy
+ * game". 인사동's set is real CMS content and the closest scenery to a market
+ * street (부채가게, 필방). The old fleet-wide endpoint is no substitute: it
+ * answers with 제주's 돌하르방·해녀 boards. A region's OWN puzzles always win —
+ * this is only asked for when that list comes back empty.
+ */
+const FALLBACK_REGION = 'INSADONG_NORTH';
 
 /**
- * 틀린그림찾기 rounds for the AR 한복 waiting game (제주 W006).
+ * 틀린그림찾기 rounds for the AR 한복 waiting game (제주 W008).
  *
  * Same shape as BannerService/ShopService: pull on launch and at the nightly
  * sync, cache in SQLite, serve from cache so the kiosk is instant and works
  * with the network down.
  *
  * ── The endpoint ──────────────────────────────────────────────────────
- *   GET {base}/api/games/spot-difference/puzzles
+ *   GET {base}/api/kiosks/{region}/games/spot-difference/puzzles/v2
  *   { success, code, message, data: [
- *       { puzzleId, imageAUrl, imageBUrl, diffs: [{ x, y, radius }] } ] }
+ *       { puzzleId, imageAUrl, imageBUrl, kioskId,
+ *         diffs: [{ x, y, radius }] } ] }
  *
- * Note it is NOT kiosk-scoped, unlike banners/buttons/shops — one puzzle set
- * serves every machine, so there is no kioskNum in the path.
+ * ★ Kiosk-scoped since 2026-09-30, like banners/buttons/shops. It used to be
+ * the global `/api/games/spot-difference/puzzles`, one set for the whole fleet.
+ * The art is LOCAL — 인사동's boards are 부채가게 and 필방, 제주's are 돌하르방 and
+ * 해녀 — so a shared set put the wrong region's scenery in front of a visitor.
+ *
+ * The server groups kiosks by region and the app just sends its own id, the
+ * same rule shops and backgrounds follow: 인사동 1·2·3 resolve to one set and
+ * 제주 6·7·8 to another. Verified against stage — kiosks 1 and 3 both answer
+ * with puzzles 81…90, kiosk 6 with 66…75.
+ *
+ * `kioskId` on each row is the group it resolved to; nothing here reads it, but
+ * it is what makes a mixed cache visible if one is ever suspected.
  *
  * `diffs` already arrive in exactly the units the game wants: x/y in 0..1 and
  * radius as a fraction of image WIDTH. So the happy path here is a rename, not
@@ -44,7 +76,7 @@ const DEFAULT_API_BASE = 'https://api-v3.witteria.com';
  *
  * Env:
  *   SPOT_DIFF_API_URL   — full endpoint override (wins if set)
- *   WITTERIA_API_BASE   — shared API base, default https://api-v3.witteria.com
+ *   WITTERIA_API_BASE   — shared API base, default https://api-v3.witmarket.net
  */
 export class SpotDiffService {
   /**
@@ -53,19 +85,65 @@ export class SpotDiffService {
    */
   private placeholderSeed = 1;
 
-  // No KioskService here, unlike the sibling services — the puzzle endpoint is
-  // global rather than per-kiosk, so there is no kioskNum to resolve.
-  constructor(private readonly cache: LocalCacheService) {}
+  constructor(
+    private readonly cache: LocalCacheService,
+    private readonly kiosk: KioskService,
+  ) {}
 
-  private baseUrl(): string {
+  /**
+   * `SPOT_DIFF_API_URL` still wins outright, and is now expected to be a FULL
+   * per-kiosk path — it is a debugging override, so pointing it at one specific
+   * kiosk's puzzles is the useful behaviour. `null` for a venue with no CMS
+   * content (KADA), which has nothing to ask for.
+   */
+  private baseUrl(): string | null {
     if (process.env['SPOT_DIFF_API_URL']) return process.env['SPOT_DIFF_API_URL'];
+    const region = this.kiosk.region();
+    if (!region) return null;
+    return this.regionUrl(region);
+  }
+
+  private regionUrl(region: string): string {
     const base = (process.env['WITTERIA_API_BASE'] || DEFAULT_API_BASE).replace(/\/+$/, '');
-    return `${base}/api/games/spot-difference/puzzles`;
+    return `${base}/api/kiosks/${region}/games/spot-difference/puzzles/v2`;
+  }
+
+  /**
+   * The fallback region's endpoint, or null when there is none to try: an
+   * explicit SPOT_DIFF_API_URL override is taken literally, a venue with no CMS
+   * content (KADA) asks for nothing, and the fallback region needs no fallback.
+   */
+  private fallbackUrl(): string | null {
+    if (process.env['SPOT_DIFF_API_URL']) return null;
+    const region = this.kiosk.region();
+    if (!region || region === FALLBACK_REGION) return null;
+    return this.regionUrl(FALLBACK_REGION);
+  }
+
+  /** One endpoint's usable rounds. Throws on a network/HTTP failure. */
+  private async fetchRounds(url: string): Promise<SpotDiffRound[]> {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = (await res.json()) as unknown;
+    const raw = extractList(json);
+    const rounds = raw
+      .map((entry, i) => normalizeRound(entry, i))
+      .filter((r): r is SpotDiffRound => r !== null);
+    if (raw.length > 0 && rounds.length === 0) {
+      // Loud on purpose: a 200 with rows we cannot read is the exact failure
+      // this normalizer exists to absorb, and it would otherwise look
+      // identical to "the CMS has no rounds yet" (silent placeholder art).
+      log.warn('Spot-diff API returned rows but none were usable — check the field names', {
+        url,
+        received: raw.length,
+      });
+    }
+    return rounds;
   }
 
   /** Cached rounds from the last successful refresh. Empty until first sync. */
   list(): SpotDiffRound[] {
-    const cached = this.cache.get(CACHE_KEY);
+    const cached = this.cache.get(cacheKeyFor(this.kiosk.kioskNum()));
     const rounds = cached?.data?.['rounds'];
     return Array.isArray(rounds) ? (rounds as SpotDiffRound[]) : [];
   }
@@ -88,26 +166,22 @@ export class SpotDiffService {
   /** Pull the puzzle list and cache it. Returns the count stored. */
   async refresh(): Promise<number> {
     const url = this.baseUrl();
+    if (!url) return this.list().length;
     try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = (await res.json()) as unknown;
-      const raw = extractList(json);
-      const rounds = raw
-        .map((entry, i) => normalizeRound(entry, i))
-        .filter((r): r is SpotDiffRound => r !== null);
-
-      if (raw.length > 0 && rounds.length === 0) {
-        // Loud on purpose: a 200 with rows we cannot read is the exact failure
-        // this normalizer exists to absorb, and it would otherwise look
-        // identical to "the CMS has no rounds yet" (silent placeholder art).
-        log.warn('Spot-diff API returned rows but none were usable — check the field names', {
+      let rounds = await this.fetchRounds(url);
+      // This region has no puzzles of its own yet → play the fallback region's
+      // real ones rather than generated art (see FALLBACK_REGION).
+      const fallback = rounds.length === 0 ? this.fallbackUrl() : null;
+      if (fallback) {
+        rounds = await this.fetchRounds(fallback);
+        log.info('Spot-diff: no puzzles for this region, using the fallback set', {
           url,
-          received: raw.length,
+          fallback,
+          count: rounds.length,
         });
       }
 
-      this.cache.upsert(CACHE_KEY, { rounds }, 'api');
+      this.cache.upsert(cacheKeyFor(this.kiosk.kioskNum()), { rounds }, 'api');
       log.info('Spot-diff rounds cached', { url, count: rounds.length });
       return rounds.length;
     } catch (error) {

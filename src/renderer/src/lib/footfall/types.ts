@@ -18,11 +18,22 @@ export interface TrackedObject {
   bbox: [number, number, number, number];
   confidence: number;
   centroid: { x: number; y: number };
-  /** Recent centroids; the last two are what a crossing test looks at. */
+  /** Recent centroids (a short tail, including coasted predictions). */
   path: { x: number; y: number }[];
   /** Detections this track has been matched with — noise never gets far. */
   hits: number;
   /** Consecutive frames coasting on prediction alone. */
   missedFrames: number;
   velocity: { x: number; y: number };
+}
+
+/**
+ * One camera frame, wherever it lives: the hidden `<video>` on the page, or an
+ * `ImageBitmap` handed to the detector worker (detector.worker.ts). The motion
+ * gate and the detector never touch the page, so the same code runs in both.
+ */
+export interface FrameSource {
+  image: TexImageSource & CanvasImageSource;
+  width: number;
+  height: number;
 }

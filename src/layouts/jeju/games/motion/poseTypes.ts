@@ -118,14 +118,14 @@ export interface PlayerTrackingState {
   /** 0..1. How much the games should trust the numbers above. */
   confidence: number;
   /**
-   * The open hand / fist the steering hand is holding, or null while it is in
+   * The open hand / V-sign / fist the steering hand is holding, or null while it is in
    * between.
    *
-   * Load-bearing for 제주 달리기, where a FIST is how she ducks. Classified per
+   * Load-bearing for 제주 달리기, where a V-SIGN jumps and a FIST ducks. Classified per
    * frame by `classifyGameHand` — three fingers of four decide it — so a game
    * reading it should debounce it rather than act on a single frame.
    */
-  gesture: 'open' | 'fist' | null;
+  gesture: 'open' | 'fist' | 'victory' | 'point' | null;
   /**
    * The upright, mirrored 33-point pose, or null when no BODY is locked.
    *

@@ -1,0 +1,1 @@
+{"key":"GET /api/kiosks/HYEHWA/subtitles/v2","status":200,"body":{"success":true,"code":200,"message":"요청이 성공적으로 처리되었습니다.","data":{"kioskId":15,"kioskName":"#W015-종로구=혜화역","buttons":[],"autoSubtitles":[]}}}

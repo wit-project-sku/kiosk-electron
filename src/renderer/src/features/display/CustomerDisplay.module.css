@@ -158,16 +158,31 @@
   line-height: 135px;
 }
 
-/* Leaves room for the absolutely-positioned no-glasses icon over tip 1. */
+/* Leaves room for the absolutely-positioned no-glasses icon over tip 1.
+   The icon is NOT in the list's flow — it is a sibling of .camText — so this
+   span is the only thing holding a hole for it, and the two have to agree.
+   They did not: the hole ran 178→353 while the icon sat 226→380, so the icon
+   printed 27px ON TOP of "안경은", and the 48px it left after the "1." marker
+   made the pair read as one gap too far from the number and none from the
+   text.
+
+   202 = 24 + 154 (icon) + 24, so the icon now has the SAME 24px either side:
+   24 after the marker, 24 before the text. Keep this width and
+   `.camNoGlasses`'s `left` in step — one without the other re-opens the
+   overlap. */
 .camTipIconGap {
   display: inline-block;
-  width: 175px;
+  width: 202px;
 }
 
 .camNoGlasses {
   position: absolute;
-  left: 226px;
-  top: 426px;
+  /* 178 (tip 1's content edge) + 24. */
+  left: 202px;
+  /* Tip 1's line box is 447→582, so its centre is 515; the icon is 155 tall,
+     giving 515 − 78 = 437. At the old 426 it rode 11px high — visibly above
+     the line of text it belongs to. */
+  top: 437px;
   width: 154px;
   height: 155px;
   object-fit: contain;
@@ -261,6 +276,50 @@
   white-space: nowrap;
 }
 
+/* ── Camera guide in the other languages ──────────────────────────────────
+ * The frame is drawn around the Korean copy. A translation is longer, and none
+ * of these boxes can grow: the title shares one row with the 258 countdown
+ * badge, the three tips sit in 135 rows that end at 852 (the live feed starts
+ * at 950), and the disclaimer has the branding 209 under it.
+ *
+ *  - Title: words 100 and the '10' 128 (Korean's 1.3 ratio), so "Снимок
+ *    через '10' секунд" fits the 1638 beside the badge on one line.
+ *  - Tips: each keeps its 135 row — the no-glasses icon is pinned to tip 1's —
+ *    and its text is a smaller block centred in that row that may take two
+ *    lines (2 × 60 × 1.12 = 134).
+ *  - Disclaimer: smaller, wrapping to at most two lines above the branding. */
+.cameraScreenLong .camTitleRest {
+  font-size: 100px;
+}
+
+/* The '10' keeps Korean's proportion to the words (174 : 135 ≈ 1.3), not its
+   174px: beside 100px words that read as a number almost twice their size. */
+.cameraScreenLong .camCount {
+  font-size: 128px;
+}
+
+/* Korean draws .camTipText as plain inline text, exactly as before. */
+.cameraScreenLong .camTipText {
+  display: inline-block;
+  max-width: 1860px;
+  vertical-align: middle;
+  font-size: 60px;
+  line-height: 1.12;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* Tip 1 starts after the 202 hole held for the no-glasses icon. */
+.cameraScreenLong .camTipTextIcon {
+  max-width: 1660px;
+}
+
+.cameraScreenLong .camDisclaimer {
+  font-size: 54px;
+  line-height: 1.3;
+}
+
 /* ── Generating / waiting screen ────────────────────────────────────────── */
 
 .genScreen {
@@ -279,8 +338,12 @@
 
 /* Top-right row: ambassador label + spinner, side by side with a gap so they
    never overlap. */
+/* z-index: always above the waiting clip under it (AiModelVideoWall layers its
+   two videos at z-index 1/2; the wall is also isolated, so this is the second
+   of two guards, not the only one). */
 .genTopRow {
   position: absolute;
+  z-index: 10;
   top: 20px;
   right: 20px;
   display: flex;

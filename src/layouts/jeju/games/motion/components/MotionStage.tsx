@@ -38,6 +38,9 @@
  * know that a second screen exists.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
+import { pick, useLang } from '@renderer/lib/i18n';
+import { TEXT } from '../../gameText';
+import { MOTION } from '../motionText';
 import { GameCountdown } from '../../components/GameCountdown';
 import type { MotionPhase } from '../poseTypes';
 import type { MotionTracking } from '../useMotionTracking';
@@ -46,7 +49,7 @@ import { MotionCalibration } from './MotionCalibration';
 import { MotionCoach } from './MotionCoach';
 import styles from './motionUi.module.css';
 // The shared primitives' own module, for the one class that recolours them all
-// for a dark screen — see `.onDark` there.
+// for the customer display — see `.onDisplay` there.
 import shared from '../../components/gameUi.module.css';
 
 interface Props {
@@ -54,8 +57,10 @@ interface Props {
   subtitle: string;
   tracking: MotionTracking;
   phase: MotionPhase;
-  /** Live score, pushed up to Monitor 1's remote. */
+  /** Live score, pushed up to Monitor 1's remote and shown top-right. */
   score: number;
+  /** Best score this session, shown under the live one once there is one. */
+  best?: number;
   /** Set once, on the transition into `result`. Banked as JEJU POINTS by M1. */
   finalScore?: number | null;
   /** The gate locked a player. */
@@ -64,12 +69,14 @@ interface Props {
   onCountdownDone: () => void;
   /** One short line under the countdown number. */
   countdownHint: string;
-  /** HUD row, positioned on the artboard by the game. */
+  /** Extra HUD content positioned on the artboard by the game, if any. */
   hud?: ReactNode;
   /** The play field. */
   children: ReactNode;
   /** The score card, or null while playing. */
   result?: ReactNode;
+  /** A one-line notice at the foot of the field — e.g. "your photo is ready". */
+  notice?: string | null;
 }
 
 export function MotionStage({
@@ -78,6 +85,7 @@ export function MotionStage({
   tracking,
   phase,
   score,
+  best = 0,
   finalScore = null,
   onReady,
   onCountdownDone,
@@ -85,12 +93,14 @@ export function MotionStage({
   hud,
   children,
   result,
+  notice = null,
 }: Props): JSX.Element {
   // The preview shows `tracking.rotation`, not the venue config: the tracker's
   // orientation probe can overrule the config (see useMotionTracking), and a
   // probed-into-place camera must not leave the visitor watching themselves
   // sideways while the game tracks them correctly.
   const calibrating = phase === 'calibrating';
+  const lang = useLang();
 
   /**
    * Push progress to main, which broadcasts it to Monitor 1's remote.
@@ -109,14 +119,38 @@ export function MotionStage({
   }, [phase, score, tracking.status, finalScore]);
 
   return (
-    <div className={`${styles.displayRoot} ${shared.onDark}`}>
-      <h1 className={styles.displayTitle}>{title}</h1>
-      <p className={styles.displaySubtitle}>{subtitle}</p>
-      <span className={styles.displayRule} aria-hidden />
+    <div className={`${styles.displayRoot} ${shared.onDisplay}`}>
+      {/* One header row: what the game is on the left, how it is going on the
+          right. It replaces a centred title, a subtitle, a gradient rule and a
+          pair of glass score pills that all competed for the same glance. */}
+      <header className={styles.displayHeader}>
+        <div className={styles.displayHeading}>
+          <h1 className={styles.displayTitle}>{title}</h1>
+          <p className={styles.displaySubtitle}>{subtitle}</p>
+        </div>
+        <div className={styles.displayScore}>
+          <span className={styles.displayScoreLabel}>{pick(TEXT.score, lang)}</span>
+          <span className={styles.displayScoreValue}>{score}</span>
+          {best > 0 && (
+            <span className={styles.displayBest}>
+              {pick(MOTION.runBest, lang)} {best}
+            </span>
+          )}
+        </div>
+      </header>
 
       {hud}
 
       <div className={styles.displayField}>{children}</div>
+
+      {/* Informational only — nothing on this screen is pressable. Hidden at the
+          hand gate, which already fills the screen with one instruction. */}
+      {notice && !calibrating && (
+        <p className={styles.notice}>
+          <span className={styles.noticeDot} aria-hidden />
+          {notice}
+        </p>
+      )}
 
       {calibrating && (
         <MotionCalibration
@@ -151,9 +185,7 @@ export function MotionStage({
 
       {phase === 'countdown' && <GameCountdown onDone={onCountdownDone} hint={countdownHint} />}
 
-      {phase === 'playing' && (
-        <MotionCoach status={tracking.status} source={tracking.source} />
-      )}
+      {phase === 'playing' && <MotionCoach status={tracking.status} source={tracking.source} />}
 
       {result}
     </div>

@@ -3,6 +3,7 @@ import type { Result } from '@shared/types/result';
 import { err, ok } from '@shared/types/result';
 import type { InvokeChannel, RequestOf, ResponseOf } from '@shared/ipc/contracts';
 import { AppError } from '@main/core/AppError';
+import { isBlockedForSelfTest } from './selfTestGuard';
 import { createLogger } from '@main/core/logger';
 
 const log = createLogger('ipc');
@@ -27,6 +28,10 @@ type ChannelHandler<C extends InvokeChannel> = (
  */
 export function handle<C extends InvokeChannel>(channel: C, handler: ChannelHandler<C>): void {
   ipcMain.handle(channel, async (event, request: RequestOf<C>): Promise<ResponseOf<C>> => {
+    // The invisible self-test window reads like the kiosk but never writes (selfTestGuard).
+    if (isBlockedForSelfTest(channel, event.sender.id)) {
+      return err({ code: 'VALIDATION', message: 'blocked in self-test' }) as ResponseOf<C>;
+    }
     try {
       const value = await handler(request, event);
       return ok(value) as ResponseOf<C>;

@@ -6,13 +6,15 @@ import { DEFAULT_SETTINGS } from '@shared/constants';
 import { assetUrl, generatedUrl } from '@renderer/lib/media';
 import { useKioskCamera } from '@renderer/hooks/useKioskCamera';
 import { useHandGesture } from '@renderer/hooks/useHandGesture';
+import { useStandPosition } from '@renderer/hooks/useStandPosition';
 import { usePhotoWorkflow } from '@renderer/hooks/usePhotoWorkflow';
 import { usePhotoStore } from '@renderer/store/photoStore';
 import { trackEvent } from '@renderer/lib/analytics';
+import { ui } from '@renderer/lib/uiText';
 import { displayVideosFor } from '@renderer/assets/videos';
 import { cameraIconUrl } from '@renderer/assets/icons/insadong/camera';
-import { clipsForPlayKey, clipsForScreen, initSubtitles, initVideoFiles } from '@renderer/lib/videoMap';
-import { getCameraRotation, getKioskLocation, isJejuLayout } from '@shared/config/kioskLocations';
+import { allScreenEntryUrls, clipsForPlayKey, clipsForScreen, heldStateCaption, initSubtitles, initVideoFiles, normalizeClipIndexKeys, siblingClipUrls } from '@renderer/lib/videoMap';
+import { getCameraRotation, getKioskLocation, usesGestureCapture } from '@shared/config/kioskLocations';
 import { PHOTO_COUNTDOWN_SECONDS } from '@shared/constants/photoOptions';
 import type { WeatherPlayKey } from '@shared/config/weatherVideo';
 import spinnerImg from '@renderer/assets/spinner.svg';
@@ -20,8 +22,8 @@ import { KioskArtboard } from '@layouts/components/KioskScreenImage';
 import { JejuMotionDisplay } from '@layouts/jeju/games/motion/JejuMotionDisplay';
 import { useMotionGameState } from '@layouts/jeju/games/motion/useMotionGameState';
 import { Slideshow } from './components/Slideshow';
-import { VideoWall } from './components/VideoWall';
 import { AiModelVideoWall } from './components/AiModelVideoWall';
+import { ClipPrefetch } from './components/ClipPrefetch';
 import { JejuCameraGuide } from './components/JejuCameraGuide';
 import styles from './CustomerDisplay.module.css';
 
@@ -53,13 +55,9 @@ const GEN_WAIT_SECS = 60;
  *  BLIND  — detection could not start at all. Short, because there is nothing
  *           to wait FOR — just long enough for the briefing to be read and for
  *           them to get clear of the kiosk.
- *  HELD   — a fist has been holding the count. Long enough for a real pause,
- *           short enough that a false positive (crossed arms, a hand in a coat
- *           pocket) cannot strand the session.
  */
 const GESTURE_WAIT_FALLBACK_MS = 30_000;
 const GESTURE_BLIND_FALLBACK_MS = 8_000;
-const GESTURE_HELD_FALLBACK_MS = 45_000;
 
 /** 결제 전 블러 미리보기 위에 덮는 안내 문구(기부 학교 흐름). */
 const LOCKED_RESULT_NOTICE = '기부를 완료해 주세요. 완료 후 사진을 다운로드할 수 있습니다.';
@@ -102,16 +100,24 @@ export function CustomerDisplay(): JSX.Element {
       const id = r.value.kioskConfig.kioskId as KioskId;
       setKioskId(id);
       // Freshly load, on every launch: (1) the real on-disk video file list,
-      // THEN (2) this kiosk's API subtitles. Order matters — initSubtitles drops
-      // any entry whose video file isn't known, so the file list must be loaded
-      // first. Both replace the initially-empty maps; there is no hardcoded/
-      // build-time data. Needs the resolved kioskId so entries land in the right
-      // set. Bump dataVersion afterwards so the clip lookups recompute.
+      // THEN (2) this kiosk's subtitles. Order matters — initSubtitles drops any
+      // entry whose video file isn't known, so the file list must be loaded
+      // first. Needs the resolved kioskId so entries land in the right set.
+      // Bump dataVersion afterwards so the clip lookups recompute.
+      //
+      // Entries come from main (SubtitleService, SQLite-cached): the CMS API,
+      // or — on a 제주 kiosk whose CMS has no rows — the venue's VideoSubtitle
+      // Google Sheet tab, read at runtime. Either way 제주 playKeys arrive in
+      // raw sheet form (`Default-1`…`-10`, alias keys), so they are normalized
+      // to the keys this app addresses before loading. Only when neither has
+      // rows does the display fall back to the generic uncaptioned attract wall.
       void (async () => {
         const vr = await window.api.videos.list();
         if (isOk(vr) && vr.value) initVideoFiles(vr.value);
         const sr = await window.api.subtitles.get();
-        if (isOk(sr) && sr.value) initSubtitles(sr.value, id);
+        const fromApi = isOk(sr) && sr.value ? sr.value : [];
+        const entries = normalizeClipIndexKeys(fromApi, id);
+        if (entries.length > 0) initSubtitles(entries, id);
         setDataVersion((v) => v + 1);
       })();
     });
@@ -137,12 +143,30 @@ export function CustomerDisplay(): JSX.Element {
   // auto-advances through them on completion (home cycles 기본화면_1…10) and
   // preloads the next clip for an instant, no-flash switch.
   // dataVersion is a dep so these recompute once subtitles/video files load.
-  const screenClips = useMemo(
-    () => clipsForScreen(kioskScreen, lang, kioskId, buttonId),
-    [kioskScreen, buttonId, lang, kioskId, dataVersion],
-  );
+  /* A state the sheet marks "no video" leaves the current clip playing (재생조건
+     "영상 없음. 기존 영상 그대로 재생"), so the last resolved list is held — under
+     that row's own caption. Same URLs, so the wall does not reload; it only
+     swaps the text. An empty cell keeps the held clip's caption. */
+  const heldClips = useRef<ReturnType<typeof clipsForScreen>>([]);
+  const screenClips = useMemo(() => {
+    const held = heldStateCaption(kioskScreen, lang, kioskId);
+    if (held) {
+      return heldClips.current.map((c) => ({
+        ...c,
+        subtitle: held.subtitle || c.subtitle,
+        label: held.label || c.label,
+      }));
+    }
+    const clips = clipsForScreen(kioskScreen, lang, kioskId, buttonId);
+    heldClips.current = clips;
+    return clips;
+  }, [kioskScreen, buttonId, lang, kioskId, dataVersion]);
+  /* The 60초 wait is the sheet's Photo_Creating rows (재생조건 "촬영버튼-> 60초대기"),
+     i.e. the `photo_creating` stage. It asked for `photo`, which on 인사동 and
+     제주 is the outfit-choice row — so the wait played "먼저 착용해보고 싶은
+     스타일을 선택하세요". Every other layout maps both ids to Photo_Creating. */
   const genClips = useMemo(
-    () => clipsForScreen('photo', lang, kioskId),
+    () => clipsForScreen('photo_creating', lang, kioskId),
     [lang, kioskId, dataVersion],
   );
   // The clip for the tapped weather condition. Empty when this kiosk's video
@@ -151,6 +175,38 @@ export function CustomerDisplay(): JSX.Element {
   const weatherClips = useMemo(
     () => (weatherKey ? clipsForPlayKey(weatherKey, lang, kioskId) : []),
     [weatherKey, lang, kioskId, dataVersion],
+  );
+
+  // Clip warming, so the wall's switch never starts from cold disk (the visible
+  // "video changes a beat after the touch screen" delay — reported on 제주,
+  // whose sheet gives every tab its own clip, so every tap is a real file
+  // switch). Two tiers, both derived from the same screen map the wall resolves
+  // through: the current screen's one-tap neighbours fully buffered, and every
+  // screen's entry clip header-read. See ClipPrefetch for the mechanics.
+  //
+  // DEFERRED, never eager: warming that starts at the moment of the switch
+  // competes with the ONE load that matters — the incoming clip — and made the
+  // switch measurably worse on the 제주 kiosks. So the sibling tier waits until
+  // the screen has sat still (the visitor is reading the page; the wall's load
+  // is long done), and the broad tier waits until well after boot.
+  const [settledScreen, setSettledScreen] = useState<string>('home');
+  useEffect(() => {
+    const timer = setTimeout(() => setSettledScreen(kioskScreen), 1500);
+    return () => clearTimeout(timer);
+  }, [kioskScreen]);
+  const [warmAll, setWarmAll] = useState(false);
+  useEffect(() => {
+    if (dataVersion === 0) return;
+    const timer = setTimeout(() => setWarmAll(true), 8000);
+    return () => clearTimeout(timer);
+  }, [dataVersion]);
+  const prefetchAuto = useMemo(
+    () => siblingClipUrls(settledScreen, lang, kioskId).slice(0, 4),
+    [settledScreen, lang, kioskId, dataVersion],
+  );
+  const prefetchMeta = useMemo(
+    () => (warmAll ? allScreenEntryUrls(lang, kioskId).slice(0, 32) : []),
+    [warmAll, lang, kioskId, dataVersion],
   );
 
   // Navigating away cancels a playing weather clip — the new screen's own video
@@ -170,10 +226,24 @@ export function CustomerDisplay(): JSX.Element {
       });
     }
   }, [weatherKey, weatherClips.length, kioskId]);
-  // Osaek (W004) and Hwaseong (W005) don't use the PARK SUL NYEO brand logo.
-  const noBrandLogo = kioskId === 'W004' || kioskId === 'W005';
-  // Generic-wall fallback URLs for the active kiosk's video set (W004 → osaek).
+  // The PARK SUL NYEO brand logo belongs to the 인사동 kiosks (W001–W003) only —
+  // every other venue (Osaek, Hwaseong, 제주, KADA) shows no brand mark on the
+  // video wall.
+  const kioskLayout = kioskId ? getKioskLocation(kioskId as KioskId).layout : null;
+  const noBrandLogo = kioskLayout !== 'INSADONG' && kioskLayout !== 'NAM_INSADONG';
+  // Generic-wall fallback for the active kiosk's video set (W004 → osaek): every
+  // file in the folder, with no captions, shown when no subtitle entry resolved.
+  //
+  // Rendered through the SAME double-buffered wall as the real clips rather than
+  // a plain <video>: the old VideoWall keyed its element on the src, so each
+  // advance tore down and rebuilt the element and the screen went black while
+  // the next file loaded. On a 1080x1920 kiosk reel that gap reads as the video
+  // being stuck. Captions are empty strings, so the wall draws none.
   const displayVideos = useMemo(() => displayVideosFor(kioskId), [kioskId, dataVersion]);
+  const displayClips = useMemo(
+    () => displayVideos.map((url) => ({ url, subtitle: '', label: '', hanbok: false })),
+    [displayVideos],
+  );
 
   useEffect(() => {
     if (state.mode === 'generating') {
@@ -212,7 +282,12 @@ export function CustomerDisplay(): JSX.Element {
 
   // 제주 has its own camera screen (and the sideways camera mount that goes
   // with it); every other location draws the legacy screen further down.
-  const isJeju = kioskId ? isJejuLayout(getKioskLocation(kioskId as KioskId).layout) : false;
+  /* Not "is this 제주" but "does this kiosk shoot on a gesture" — the two were
+     the same venue until 인사동 joined. See usesGestureCapture for why this
+     MUST be the same predicate PhotoWorkflow arms the gate with. */
+  const gestureScreen = kioskId
+    ? usesGestureCapture(getKioskLocation(kioskId as KioskId).layout)
+    : false;
   /** The venue's mount rotation — 90 on 제주, 0 (upright) everywhere else. */
   const cameraRotation = kioskId ? getCameraRotation(kioskId as KioskId) : 0;
 
@@ -262,16 +337,21 @@ export function CustomerDisplay(): JSX.Element {
     enabled: gated && cameraEnabled,
   });
 
-  // Each transition is guarded on the gate main reports rather than on a local
-  // flag, so the visitor simply LEAVING their palm up after the count starts
-  // sends nothing: 'open' + 'running' matches no branch. Without that, a held
-  // pose would fire an IPC call on every stable frame.
+  // 제주 only: where is the visitor standing relative to the footprint arc?
+  // Drives the green/red corner brackets on the guide. Null (no brackets) until
+  // the pose model answers, and for good if it never does.
+  const standCheck = useStandPosition({
+    video: videoRef,
+    enabled: cameraEnabled && gestureScreen,
+    rotation: cameraRotation,
+  });
+
+  // Only the open palm starts the count, and only while the gate is still
+  // waiting. A palm that stays up after the count is running matches nothing,
+  // so a held pose does not fire an IPC call on every stable frame.
   useEffect(() => {
-    if (gesture === 'open') {
-      if (gestureGate === 'waiting') void window.api.photo.beginCountdown();
-      else if (gestureGate === 'held') void window.api.photo.resumeCountdown();
-    } else if (gesture === 'fist' && gestureGate === 'running') {
-      void window.api.photo.holdCountdown();
+    if (gesture === 'open' && gestureGate === 'waiting') {
+      void window.api.photo.beginCountdown();
     }
   }, [gesture, gestureGate]);
 
@@ -285,14 +365,6 @@ export function CustomerDisplay(): JSX.Element {
     const timer = setTimeout(() => void window.api.photo.beginCountdown(), ms);
     return () => clearTimeout(timer);
   }, [gestureGate, gestureStatus]);
-
-  // Fallback out of 'held'. Unconditional: if detection died WHILE paused, the
-  // open palm that would release it can no longer be seen either.
-  useEffect(() => {
-    if (gestureGate !== 'held') return;
-    const timer = setTimeout(() => void window.api.photo.resumeCountdown(), GESTURE_HELD_FALLBACK_MS);
-    return () => clearTimeout(timer);
-  }, [gestureGate]);
 
   // A running motion game takes the WHOLE screen and every other branch below
   // is skipped. Returning early rather than layering it over the stage is
@@ -322,9 +394,12 @@ export function CustomerDisplay(): JSX.Element {
               hideLogo={noBrandLogo}
               playOnce={weatherClips.length > 0}
               onDone={() => setWeatherKey(null)}
+              // Warm the likeliest next clip in the wall's idle back layer —
+              // a right guess makes the tab switch an instant layer swap.
+              preloadUrl={weatherClips.length > 0 ? null : prefetchAuto[0] ?? null}
             />
-          ) : displayVideos.length > 0 ? (
-            <VideoWall videos={displayVideos} />
+          ) : displayClips.length > 0 ? (
+            <AiModelVideoWall clips={displayClips} hideLabel />
           ) : assets.length > 0 ? (
             <Slideshow assets={assets} intervalMs={settings.slideshowIntervalMs} />
           ) : (
@@ -333,6 +408,10 @@ export function CustomerDisplay(): JSX.Element {
               <p className={styles.attractSub}>AI Photo Experience</p>
             </div>
           )}
+          {/* Hidden. Only while idling/navigating — the camera and generating
+              modes need the machine to themselves, and no screen changes
+              arrive during them anyway. */}
+          <ClipPrefetch auto={prefetchAuto} metadata={prefetchMeta} />
         </>
       )}
 
@@ -349,12 +428,12 @@ export function CustomerDisplay(): JSX.Element {
       )}
 
       {/* ── Camera / countdown ──
-          제주 draws the gesture-gated guide (dark header, palm/fist chips, live
-          feed with the pose outline) over its sideways-mounted camera. It ran
+          제주 draws the gesture-gated guide (dark header, hand icon, footprint
+          arc) over its sideways-mounted camera. It ran
           fleet-wide for a couple of days (2026-08-24 → 08-26) but the other
           venues' cameras are mounted upright and their design is the legacy
           screen below, so the per-location branch is back. */}
-      {(state.mode === 'camera' || state.mode === 'countdown') && isJeju && (
+      {(state.mode === 'camera' || state.mode === 'countdown') && gestureScreen && (
         <JejuCameraGuide
           videoRef={videoRef}
           lang={lang}
@@ -362,6 +441,12 @@ export function CustomerDisplay(): JSX.Element {
           rotation={cameraRotation}
           gestureGate={gestureGate}
           detectionUnavailable={gestureStatus === 'unavailable'}
+          standCheck={standCheck}
+          onHandClick={() => {
+            // Same rule as the palm: only a gate still waiting starts the count,
+            // so a click mid-count or while held never restarts it at 10.
+            if (gestureGate === 'waiting') void window.api.photo.beginCountdown();
+          }}
         />
       )}
 
@@ -370,24 +455,32 @@ export function CustomerDisplay(): JSX.Element {
           boxes, disclaimer, branding. Ungated: the countdown was started by the
           capture button (see PhotoWorkflow.handleCapture), so the gesture
           branches above stay inert here ('off'). */}
-      {(state.mode === 'camera' || state.mode === 'countdown') && !isJeju && (
-        <div className={styles.cameraScreen}>
+      {(state.mode === 'camera' || state.mode === 'countdown') && !gestureScreen && (
+        <div className={`${styles.cameraScreen} ${lang !== 'ko' ? styles.cameraScreenLong : ''}`}>
           {/* Top: title + numbered tips. Left '10' is static info; the badge on
               the right is the LIVE countdown. */}
           <div className={styles.camText}>
             <div className={styles.camTitleRow}>
+              {/* In the visitor's language (Monitor 2 follows the touch screen's).
+                  The '10' keeps its own colour, so the title is split around it. */}
               <p className={styles.camTitle}>
+                {ui('camTitleBefore', lang) && <span className={styles.camTitleRest}>{ui('camTitleBefore', lang)}</span>}
                 <span className={styles.camCount}>&apos;{PHOTO_COUNTDOWN_SECONDS}&apos;</span>
-                <span className={styles.camTitleRest}> 초후에 촬영이 됩니다.</span>
+                <span className={styles.camTitleRest}>{ui('camTitleAfter', lang)}</span>
               </p>
               <div className={styles.camLiveCount}>{state.countdown ?? PHOTO_COUNTDOWN_SECONDS}</div>
             </div>
             <ol className={styles.camTips}>
               <li className={styles.camTip}>
-                <span className={styles.camTipIconGap} aria-hidden />안경은 벗고 찍어주세요.
+                <span className={styles.camTipIconGap} aria-hidden />
+                <span className={`${styles.camTipText} ${styles.camTipTextIcon}`}>{ui('camTipGlasses', lang)}</span>
               </li>
-              <li className={styles.camTip}>원안에 ‘얼굴’과 ‘손’을 넣어주세요.</li>
-              <li className={styles.camTip}>원 밖으로 나가면 이상하게 합성될 수 있어요.</li>
+              <li className={styles.camTip}>
+                <span className={styles.camTipText}>{ui('camTipCircle', lang)}</span>
+              </li>
+              <li className={styles.camTip}>
+                <span className={styles.camTipText}>{ui('camTipOutside', lang)}</span>
+              </li>
             </ol>
           </div>
           {cameraIconUrl('no-glasses') && (
@@ -415,9 +508,7 @@ export function CustomerDisplay(): JSX.Element {
             )}
           </div>
 
-          <p className={styles.camDisclaimer}>
-            # 날씨가 어둡거나 흐린날은 AI 사진 합성이 어색할 수 있어요
-          </p>
+          <p className={styles.camDisclaimer}>{ui('camDisclaimer', lang)}</p>
           <p className={styles.camBranding}>WIT GLOBAL &nbsp;x&nbsp; DIGICON</p>
         </div>
       )}
@@ -426,8 +517,9 @@ export function CustomerDisplay(): JSX.Element {
       {state.mode === 'generating' && (
         <div className={styles.genScreen}>
           {genClips.length > 0 ? (
-            // One clip on native loop → perfectly smooth, non-stop while waiting.
-            <AiModelVideoWall key="gen" clips={genClips.slice(0, 1)} hideLabel />
+            // Every Photo_Creating row, cycling (one loops natively): the sheet
+            // lists three clips, each with its own subtitle, for the wait.
+            <AiModelVideoWall key="gen" clips={genClips} hideLabel />
           ) : (
             displayVideos.length > 0 && (
               <video key={displayVideos[0]} className={styles.genVideo} autoPlay muted loop playsInline>

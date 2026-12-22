@@ -56,20 +56,22 @@
  */
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import {
-  DEPTH_CAMERA_PATTERN,
   PREFERRED_CAMERA_PATTERN,
+  isReservedCamera,
   looksLikeStereoPair,
 } from '@shared/config/cameras';
+import { claimCamera } from '@renderer/lib/cameraLease';
 import { getCameraRotation } from '@shared/config/kioskLocations';
 import type { KioskId } from '@shared/types/kiosk';
 import { useKioskStore } from '@renderer/store/kioskStore';
-import { FrameSource } from './FrameSource';
+import { FrameSource } from '@layouts/components/handTracking/FrameSource';
 import { OneEuroFilter } from './oneEuro';
-import { HandTracker } from './HandTracker';
+import { HandTracker } from '@layouts/components/handTracking/HandTracker';
 import { PoseTracker } from './PoseTracker';
 import { emptyTrackingState, type PlayerTrackingState, type TrackingStatus } from './poseTypes';
 import {
   classifyGameHand,
+  type GameHandShape,
   handApparentSize,
   handCentre,
   handQuality,
@@ -86,15 +88,24 @@ import {
 } from './poseMath';
 
 /**
- * Inference rate. The brief's own architecture: infer at a controlled rate,
- * render at 60.
+ * Inference pacing: once per NEW camera frame, but never more often than this.
  *
- * 20/s is comfortably above what a body can actually do — a person cannot
- * change direction meaningfully inside 50 ms — and the smoothing below fills
- * the gaps, so the controller feels continuous. Running at the camera's frame
- * rate would triple the cost for motion nobody can produce.
+ * ══ WHY THIS STOPPED BEING A FIXED 50ms TIMER ═════════════════════════
+ * 20/s was chosen for a body steering a basket, where position is smoothed and
+ * a person cannot change direction inside 50ms. 제주 달리기 is played with hand
+ * SHAPES, and a shape change is a discrete event the visitor expects to see
+ * answered at once. A free-running 50ms timer, unsynchronised with the camera,
+ * added up to a whole frame of waiting before a new frame was even looked at,
+ * and inferred on repeated frames in between. Visitors described it as slow.
+ *
+ * Now each pass is scheduled by `requestVideoFrameCallback`, so inference
+ * starts the moment a frame arrives — about 30/s on the 제주 cameras — with this
+ * floor so a 60fps camera does not double the cost. {@link STALL_TICK_MS} keeps
+ * the loop (and its liveness diagnostics) running when no frames arrive.
  */
-const INFERENCE_INTERVAL_MS = 50;
+const MIN_INFERENCE_INTERVAL_MS = 30;
+/** Fallback tick when the camera delivers no frame — see MIN_INFERENCE_INTERVAL_MS. */
+const STALL_TICK_MS = 120;
 
 /**
  * How long a player may vanish before the game says so.
@@ -433,13 +444,13 @@ export interface MotionTracking {
   diagnostics: RefObject<MotionDiagnostics>;
 }
 
-/** Pick the venue camera, never the ZED. Same two-way exclusion as elsewhere. */
+/** Pick the venue camera, never the ZED or the FillMe hand camera. Same exclusion as elsewhere. */
 async function pickCamera(rejected: Set<string>): Promise<string | null> {
   const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
     (d) => d.kind === 'videoinput',
   );
   const usable = devices.filter(
-    (d) => !DEPTH_CAMERA_PATTERN.test(d.label) && !rejected.has(d.deviceId),
+    (d) => !isReservedCamera(d.label) && !rejected.has(d.deviceId),
   );
   const preferred = usable.find((d) => PREFERRED_CAMERA_PATTERN.test(d.label));
   return (preferred ?? usable[0])?.deviceId ?? null;
@@ -613,7 +624,7 @@ export function useMotionTracking({ enabled }: Options): MotionTracking {
           /** Palm width in frame-height units — see PlayerTrackingState.scale. */
           scale: number;
           quality: number;
-          gesture: 'open' | 'fist' | null;
+          gesture: GameHandShape | null;
         }
         const handCandidates: Candidate[] = [];
         let bestHandQuality = 0;
@@ -679,7 +690,24 @@ export function useMotionTracking({ enabled }: Options): MotionTracking {
         if (hand) {
           lastHandAtRef.current = started;
           if (handHeldSinceRef.current === 0) handHeldSinceRef.current = started;
-        } else {
+        } else if (started - lastHandAtRef.current > LOSS_GRACE_MS) {
+          // ── A DROPPED FRAME IS NOT THE HAND GOING AWAY ────────────────
+          //
+          // This used to clear on any frame without a hand, which made
+          // HAND_SETTLE_MS a demand for 1500ms of UNBROKEN detection — a
+          // stricter bar than the 1400ms of loss this very loop tolerates a
+          // few lines down, and one MediaPipe rarely clears: an edge-on palm
+          // drops out for a good half second all by itself (see
+          // POSE_FALLBACK_MS). So the accumulator kept restarting, the probe
+          // never settled on the hand, and `needPose` stayed true — meaning
+          // the pose model ran beside the hand model on EVERY frame, for up
+          // to four probe cycles, on a machine with no discrete GPU. That is
+          // the halved frame rate visitors feel as lag in the opening
+          // seconds, which is exactly when the practice run is asking them
+          // for a gesture.
+          //
+          // LOSS_GRACE_MS, not zero: it is already this file's answer to
+          // "how long a gap is still the same hand".
           handHeldSinceRef.current = 0;
         }
 
@@ -1006,8 +1034,32 @@ export function useMotionTracking({ enabled }: Options): MotionTracking {
         };
       }
 
-      const elapsed = performance.now() - started;
-      loopTimer = setTimeout(tick, Math.max(0, INFERENCE_INTERVAL_MS - elapsed));
+      scheduleNext(started);
+    };
+
+    /**
+     * Run the next pass on the next camera frame, or after {@link STALL_TICK_MS}
+     * if none arrives. Whichever comes first wins; the other is a no-op because
+     * `pending` has moved on. A cancelled hook leaves at most one dangling
+     * callback, which `tick` ignores.
+     */
+    let pending = 0;
+    const scheduleNext = (started: number): void => {
+      const token = ++pending;
+      const run = (): void => {
+        if (token !== pending || cancelled) return;
+        const wait = MIN_INFERENCE_INTERVAL_MS - (performance.now() - started);
+        if (wait > 1) {
+          loopTimer = setTimeout(run, wait);
+          return;
+        }
+        pending += 1;
+        tick();
+      };
+      loopTimer = setTimeout(run, STALL_TICK_MS);
+      if (videoElement && 'requestVideoFrameCallback' in videoElement) {
+        videoElement.requestVideoFrameCallback(() => run());
+      }
     };
 
     const start = async (): Promise<void> => {
@@ -1044,9 +1096,11 @@ export function useMotionTracking({ enabled }: Options): MotionTracking {
             continue;
           }
           // The label-free backstop: a stereo pair's aspect is nothing like a
-          // webcam's, so if this is one we opened the ZED blind.
-          const { width = 0, height = 0 } = candidate.getVideoTracks()[0]?.getSettings() ?? {};
-          if (looksLikeStereoPair(width, height)) {
+          // webcam's, so if this is one we opened the ZED blind. The track's
+          // label catches the FillMe hand camera, which has no such shape.
+          const track = candidate.getVideoTracks()[0];
+          const { width = 0, height = 0 } = track?.getSettings() ?? {};
+          if (looksLikeStereoPair(width, height) || isReservedCamera(track?.label ?? '')) {
             candidate.getTracks().forEach((t) => t.stop());
             rejected.add(deviceId);
             continue;
@@ -1147,6 +1201,10 @@ export function useMotionTracking({ enabled }: Options): MotionTracking {
       }
     };
 
+    // 유동인구 counting stands down for the whole run (lib/cameraLease). Main
+    // already pauses it for a running game; this also covers the camera opening
+    // before the game state reaches main.
+    const releaseLease = claimCamera('motion-game');
     void start();
 
     return () => {
@@ -1157,6 +1215,7 @@ export function useMotionTracking({ enabled }: Options): MotionTracking {
       // it, and it has to happen here, synchronously, not on some later frame.
       stream?.getTracks().forEach((t) => t.stop());
       if (videoElement) videoElement.srcObject = null;
+      releaseLease();
       // Drop every trace of the person who was just in front of the camera —
       // including the frame buffer the models were reading. The landmarkers
       // themselves are shared singletons and deliberately survive; this is the

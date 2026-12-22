@@ -19,6 +19,7 @@ import { useDetailStore } from '@renderer/store/detailStore';
 import { useShopStore } from '@renderer/store/shopStore';
 import { pick } from '@renderer/lib/i18n';
 import { ui } from '@renderer/lib/uiText';
+import { tExact } from '@renderer/lib/loc';
 import {
   searchShops,
   shopAddress,
@@ -29,11 +30,14 @@ import {
   shopSecondCategory,
 } from '@renderer/lib/shops';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuShopCard } from './JejuShopCard';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { ShopCard } from '@layouts/components/ShopCard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
+import { HangulComposer } from '@layouts/components/keyboard/hangul';
+import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
+import { typeKey } from '@layouts/components/keyboard/typeKey';
 import styles from './JejuSearch.module.css';
+import { belowModeBar } from './lowReach';
 
 interface Props {
   controller: KioskController;
@@ -70,7 +74,7 @@ const T = {
 /** One scroll-button press moves by a card + its gap. */
 const SCROLL_STEP = 590;
 /** Mode-bar revision — header and body content drop by the bar height. */
-const MODE_BAR = 113;
+const MODE_BAR = belowModeBar();
 const KEYBOARD_TOP = 882;
 const KEYBOARD_TOP_LOW = KEYBOARD_TOP + MODE_BAR;
 
@@ -101,18 +105,19 @@ export function JejuSearch({ controller }: Props): JSX.Element {
 
   const applyKey = (action: KeyAction): void => {
     const c = composer.current;
-    switch (action.type) {
-      case 'jamo':      c.inputJamo(action.value);    break;
-      case 'literal':   c.inputLiteral(action.value); break;
-      case 'space':     c.inputLiteral(' ');          break;
-      case 'backspace': c.backspace();                break;
-      case 'enter':
-        setStoreQuery(c.value.trim());
-        setFocused(false);
-        setQuery(c.value);
-        return;
+    if (action.type !== 'enter') {
+      typeKey(c, action);
+      setQuery(c.value);
+      return;
     }
+    const entered = c.value.trim();
+    setStoreQuery(entered);
+    setFocused(false);
     setQuery(c.value);
+    /* VideoSubtitle_귀이, 재생조건 "검색창 -> 검색어 입력 후 엔터":
+       Search_Enter plays while the result list is up. Clearing the query
+       hands the display back to the screen's own Search clip. */
+    void window.api.kiosk.setScreen(entered ? 'search_enter' : 'search');
   };
 
   const scrollBy = (delta: number): void =>
@@ -147,10 +152,11 @@ export function JejuSearch({ controller }: Props): JSX.Element {
     <JejuPageFrame
       controller={controller}
       title="검색"
-      /* Passed as a prop, not mapped in i18n: 검색 is Insadong's, 오산's and
-         화성's header id too, and those three draw no description row at all —
-         a shared mapping would give all of them one. See EXTRA_SUBTITLE_KEYS. */
-      subtitle={ui('searchSubtitle', lang)}
+      /* Localization_Jeju's Search_Result_Subtitle — the page's own row, 8/8.
+         The authored line only covers an empty cell. Passed as a prop rather
+         than left to the header so that fallback stays on this page: 검색 is
+         Insadong's, 오산's and 화성's header id too (see EXTRA_SUBTITLE_KEYS). */
+      subtitle={tExact('Search_Result_Subtitle', lang) || ui('searchSubtitle', lang)}
       showBanner={false}
       lowReachModeBar
       lowReachShift={MODE_BAR}
@@ -166,7 +172,13 @@ export function JejuSearch({ controller }: Props): JSX.Element {
               {focused && <span className={styles.caret} />}
             </span>
             {jejuIconUrl('ico-search') && (
-              <img src={jejuIconUrl('ico-search')} alt="" className={styles.searchIcon} draggable={false} />
+              <img
+              src={jejuIconUrl('ico-search')}
+              alt=""
+              className={styles.searchIcon}
+              draggable={false}
+              {...searchIconProps(query, applyKey, () => setFocused(true))}
+            />
             )}
           </div>
         </div>
@@ -174,7 +186,7 @@ export function JejuSearch({ controller }: Props): JSX.Element {
         {results.length > 0 ? (
           <div className={styles.list}>
             {results.map((shop) => (
-              <JejuShopCard
+              <ShopCard
                 key={shop.id}
                 shop={shop}
                 lang={lang}

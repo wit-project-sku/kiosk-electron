@@ -1,0 +1,17 @@
+/**
+ * Resolver for 혜화 (W015) art — 인사동's button shapes. home-btn, back-arrow and nav-camera are
+ * repainted in the 혜화 colours (#2C8853 plate, white glyph); nav-kdrama keeps its original colours
+ * (requested 2026-12-16), with only the grey sheet behind the corners removed. The restroom button
+ * uses the kiosks' common icon (icons/common/restroom.png). bg is the page illustration of every
+ * 혜화 screen, reduced to the artboard's 2160×3840 (the 6474×11508 original is 45 MB).
+ */
+const modules = import.meta.glob('./*.{png,svg,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+/** Returns the URL for an exported icon by base name, or undefined if absent. */
+export function hyehwaIconUrl(name: string): string | undefined {
+  return modules[`./${name}.png`] ?? modules[`./${name}.svg`] ?? modules[`./${name}.webp`];
+}

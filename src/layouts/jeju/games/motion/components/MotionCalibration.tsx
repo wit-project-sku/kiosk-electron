@@ -11,9 +11,8 @@
  * That is the ask, and this screen is most of how it lands: a visitor does what
  * the screen tells them, so a gate still saying "step in front" produces
  * somebody standing back with their arms at their sides, waiting, while the
- * hand model sees nothing. The outline behind these words is an open palm and
- * the glyph is a wave, because between them they carry the whole instruction
- * for a visitor who reads no text at all.
+ * hand model sees nothing. The ✋ over the live picture carries the whole
+ * instruction for a visitor who reads no text at all.
  *
  * The BODY lines still exist and are shown only once the tracker has actually
  * fallen back to a body — telling someone with full hands to raise one is the
@@ -72,12 +71,7 @@ interface Props {
   onReady: () => void;
 }
 
-export function MotionCalibration({
-  status,
-  source,
-  diagnostics,
-  onReady,
-}: Props): JSX.Element {
+export function MotionCalibration({ status, source, diagnostics, onReady }: Props): JSX.Element {
   const lang = useLang();
   const firedRef = useRef(false);
 
@@ -134,12 +128,9 @@ export function MotionCalibration({
   if (status === 'unavailable') {
     return (
       <div className={styles.dead}>
-        <span className={styles.deadGlyph} aria-hidden>
-          📷
-        </span>
         <p className={styles.gateLine}>{pick(MOTION.cameraOff, lang)}</p>
         {/* Points at the OTHER screen, because that is where the way out is. */}
-        <p className={styles.gateSub}>👇 {pick(MOTION.useTouchScreen, lang)}</p>
+        <p className={styles.gateSub}>{pick(MOTION.useTouchScreen, lang)}</p>
       </div>
     );
   }
@@ -148,61 +139,35 @@ export function MotionCalibration({
   // body-shaped copy. Before anything is locked the gate asks for a hand.
   const byBody = source === 'body';
 
+  // One headline and at most one supporting line, whatever the state. The
+  // waving glyph, the ← ✋ → demo and the orange glow this screen used to carry
+  // said the same thing three more times — and the arrows taught a side-to-side
+  // movement this game does not use.
+  const line =
+    status === 'starting'
+      ? pick(MOTION.starting, lang)
+      : status === 'too-close'
+        ? pick(MOTION.stepBack, lang)
+        : status === 'too-far'
+          ? pick(MOTION.stepCloser, lang)
+          : present
+            ? pick(MOTION.ready, lang)
+            : pick(byBody ? MOTION.stepInFront : MOTION.raiseHand, lang);
+  const sub = present || status === 'starting' ? null : pick(MOTION.standHere, lang);
+
   return (
     <div className={styles.gate}>
-      <span className={styles.gateGlow} aria-hidden />
       <div className={styles.gateBody}>
-        {status === 'starting' ? (
-          <p className={styles.gateSub}>{pick(MOTION.starting, lang)}</p>
-        ) : status === 'too-close' ? (
-          <>
-            <span className={styles.gateGlyph} aria-hidden>
-              🔙
-            </span>
-            <p className={styles.gateLine}>{pick(MOTION.stepBack, lang)}</p>
-          </>
-        ) : status === 'too-far' ? (
-          <>
-            <span className={styles.gateGlyph} aria-hidden>
-              🔜
-            </span>
-            <p className={styles.gateLine}>{pick(MOTION.stepCloser, lang)}</p>
-          </>
-        ) : present ? (
-          <p className={`${styles.gateLine} ${styles.gateReady}`}>✓ {pick(MOTION.ready, lang)}</p>
-        ) : (
-          <>
-            <span className={styles.gateGlyph} aria-hidden>
-              👋
-            </span>
-            <p className={styles.gateLine}>{pick(MOTION.raiseHand, lang)}</p>
-            {/* The other half of the floor complaint: visitors assume a camera
-                game wants all of them and keep backing away out of frame. */}
-            <p className={styles.gateSub}>{pick(MOTION.standHere, lang)}</p>
-          </>
-        )}
+        <p key={line} className={`${styles.gateLine} ${present ? styles.gateReady : ''}`}>
+          {line}
+        </p>
+        {sub && <p className={styles.gateSub}>{sub}</p>}
 
         {/* The wait made visible. Keyed on `present` so stepping out and back
             restarts the bar rather than leaving a stale half-full one. */}
         {present && !held && (
           <div className={styles.holdTrack}>
             <span key={String(present)} className={styles.holdFill} />
-          </div>
-        )}
-
-        {/* The whole instruction, as a picture. A visitor who reads none of the
-            text above still learns what the game wants from these two arrows:
-            hold this up, move it side to side. The figure is a hand, and only
-            becomes a person once the tracker has actually fallen back to one. */}
-        {!seen && (
-          <div className={styles.howTo}>
-            <span className={styles.howToArrow} aria-hidden>
-              ←
-            </span>
-            <span aria-hidden>{byBody ? '🧍' : '✋'}</span>
-            <span className={`${styles.howToArrow} ${styles.howToArrowRight}`} aria-hidden>
-              →
-            </span>
           </div>
         )}
       </div>

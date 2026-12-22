@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
+import { donationScreenFor } from '@renderer/features/donation/kiosk/screenMap';
 import styles from './DonationWebScreen.module.css';
 
 /** Tag the donation app prefixes onto console messages meant for the kiosk. */
@@ -11,6 +12,19 @@ interface WebviewConsoleEvent {
 }
 interface WebviewExec {
   executeJavaScript(code: string): Promise<unknown>;
+}
+interface WebviewNavigateEvent {
+  url: string;
+}
+
+/**
+ * The donation app is a HashRouter SPA, so every inner page has its own URL
+ * (`…#/campaigns`) and the host reads the route off `did-navigate-in-page`
+ * without the guest cooperating. The route → clip rule is shared with the
+ * native donation screen.
+ */
+function webDonationScreenFor(rawUrl: string): string {
+  return donationScreenFor(rawUrl.split('#')[1] ?? '');
 }
 
 interface DonationWebScreenProps {
@@ -24,7 +38,7 @@ interface DonationWebScreenProps {
  *
  * Shared by every layout that runs 기부 (Insadong/Osan/Hwaseong/Jeju). Callers
  * pass donationUrl(kioskId) so the donation app gets the right per-site
- * `kiosk` query (W003→1, W004→4, W005→5, W006–W008→6).
+ * `kiosk` query (W003→1, W004→4, W005→5, W008–W011→6).
  *
  * Preload-independent bridge (robust against webview preload quirks):
  *   guest -> host : donation app console.log's KIOSK_TAG + json; we catch it on
@@ -188,9 +202,27 @@ export function DonationWebScreen({ url, controller }: DonationWebScreenProps): 
       }
     });
 
+    /*
+     * Follow the guest's own navigation so Monitor 2 plays the clip for the page
+     * the visitor is actually on. Deduped because a HashRouter fires on every
+     * in-page move, and most of them map to the same screen id.
+     */
+    let reported = 'donation';
+    const onNavigate = (event: Event): void => {
+      const next = webDonationScreenFor((event as unknown as WebviewNavigateEvent).url ?? '');
+      if (next === reported) return;
+      reported = next;
+      void window.api.kiosk.setScreen(next);
+    };
+
     el.addEventListener('console-message', onConsole as EventListener);
+    // `-in-page` covers the hash routes; the plain event covers a full reload.
+    el.addEventListener('did-navigate-in-page', onNavigate as EventListener);
+    el.addEventListener('did-navigate', onNavigate as EventListener);
     return () => {
       el.removeEventListener('console-message', onConsole as EventListener);
+      el.removeEventListener('did-navigate-in-page', onNavigate as EventListener);
+      el.removeEventListener('did-navigate', onNavigate as EventListener);
       offWorkflow();
     };
   }, [controller]);

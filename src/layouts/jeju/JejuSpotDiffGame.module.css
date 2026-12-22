@@ -1,5 +1,5 @@
 /*
- * 제주공항 (W006) 틀린그림찾기 — the AR 한복 waiting game. Figma 6258:78631.
+ * 제주공항 (W008) 틀린그림찾기 — the AR 한복 waiting game. Figma 6258:78631.
  *
  * Inside KioskArtboard 1 CSS px = 1 Figma px (2160×3840), so the absolute
  * numbers here are read straight out of the design.
@@ -7,10 +7,13 @@
  * y map (from the frame):
  *    0…594     header — Component 40, rendered by JejuHeader
  *    794…899   ③ 잠시만 기다려주세요!            (step row, left 180)
- *    947…1012  기다리는 동안 틀린 그림을 찾아보세요!  (#FF7F0F, centred)
+ *    947…1012  기다리는 동안 틀린 그림을 찾아보세요!  (var(--kiosk-primary, var(--game-accent, #ff7f0f)), centred)
  *   1060…1125  n/5 progress                     (centred)
- *   1200…2072  picture A  — 1730×872, r40, #d9d9d9 plate
- *   2166…3038  picture B  — same box, 94px gap
+ *   1286…      the two pictures SIDE BY SIDE — 1703 wide overall (2 × 818,
+ *              67 gap), square corners, #d9d9d9 plate; the height follows the
+ *              round's aspect and the frame's own art makes it 1196
+ *   2163…2488  left rail — 홈 · 뒤로 · ♿
+ *   3060…3210  hint / 그만하기
  *   3267…3840  banner
  *
  * ── What the frame does NOT draw ──────────────────────────────────────
@@ -18,7 +21,7 @@
  * clock, the hint, the exit). Those go in the 3038…3267 band the frame leaves
  * empty, plus the two ends of the 1060 progress line — the designed centre
  * column is untouched, and everything added uses the frame's own type scale
- * (65/58px Noto Sans Bold), its primary #FF7F0F and its 42.9px button radius.
+ * (65/58px Noto Sans Bold), its primary var(--kiosk-primary, var(--game-accent, #ff7f0f)) and its 42.9px button radius.
  * Replace with the real thing if a frame for those states lands.
  */
 
@@ -41,12 +44,15 @@
 }
 
 /* ── ③ 잠시만 기다려주세요! ─────────────────────────────────────────────
-   Same badge+title pair as JejuHanbokSelect's ① and ②, so the three steps of
+   Same badge+title pair as RichHanbokSelect's ① and ②, so the three steps of
    the AR flow read as one series. The frame puts this one at 180, not the 170
    its siblings use. */
 .step {
   position: absolute;
   left: 180px;
+  /* Symmetric bound so a long title wraps instead of running to the board's
+     edge; two 68px lines foot at 930, still above the prompt at 947. */
+  right: 180px;
   top: 794px;
   display: flex;
   align-items: center;
@@ -58,7 +64,7 @@
   height: 105px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: var(--kiosk-primary, #ff7f0f);
+  background: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -74,7 +80,10 @@
   font-weight: 700;
   line-height: 1;
   color: #333;
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* The frame anchors this at x1066.5 rather than the artboard's 1080 — an
@@ -90,8 +99,71 @@
   font-size: 65px;
   font-weight: 700;
   line-height: 1;
-  color: var(--kiosk-primary, #ff7f0f);
+  color: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
   text-align: center;
+}
+
+/* ── Left rail: 홈 · 뒤로 · ♿ ─────────────────────────────────────────────
+ * 6258:78631 draws Group 1707482734 at x50/y2163 — 85px controls on a 35px gap,
+ * 홈 and 뒤로 as one 205-tall pair with the ♿ toggle 35px under it, for 325
+ * overall. Every other 제주 page carries the same rail; this screen was the one
+ * that had none.
+ *
+ * 홈 and 뒤로 are DIMMED AND INERT while the photo is generating — the same
+ * `navLocked` the header's pair already honours, and for the same reason: a tap
+ * there discards a photo the visitor has already posed for. The ♿ toggle is not
+ * locked; it throws nothing away.
+ */
+.leftNav {
+  position: absolute;
+  left: 50px;
+  top: 2163px;
+  width: 85px;
+  display: flex;
+  flex-direction: column;
+  gap: 35px;
+  /*
+   * ★ ABOVE the board, or the rail is not tappable at all.
+   *
+   * `.board` is `left: 0; width: 2160px` — full-bleed, so its transparent
+   * gutters reach over this rail — and it comes AFTER the rail in the markup.
+   * Two positioned siblings with no z-index between them means the later one
+   * wins, so the board was swallowing every tap on the rail:
+   *
+   *   standing  board 1286…2482 vs rail 2163…2488 → 홈 and 뒤로 fully covered,
+   *             ♿ covered for 79 of its 85px (only 2482…2488 responded)
+   *   ♿        board 2016…3212 → all three buttons covered outright
+   *
+   * It read as a ♿-only bug because 홈 and 뒤로 are deliberately inert while
+   * the photo generates (`navLocked`), so nobody could tell they were dead for
+   * a second reason. 4 keeps the rail over the board and the mode bar (3) and
+   * under the outcome overlay (10), which must still cover it.
+   */
+  z-index: 4;
+}
+
+.leftNavBtn {
+  width: 85px;
+  height: 85px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.leftNavBtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Matches the header pair's locked look — see `navLocked`. */
+.leftNavBtnLocked {
+  opacity: 0.35;
+  cursor: default;
 }
 
 /* ── Progress line ──────────────────────────────────────────────────────
@@ -104,7 +176,9 @@
   top: 1060px;
   width: 2160px;
   height: 65px;
-  padding: 0 252px;
+  /* (2160 − 1703) / 2 — the pair's own margin, so the lives and the clock sit
+     over the outer edges of the two pictures and the counter stays centred. */
+  padding: 0 228px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -170,30 +244,77 @@
 }
 
 /* ── The two pictures ───────────────────────────────────────────────────
-   `.slot` is the frame's grey plate: a FIXED 1730×872 box that never moves, so
-   the board cannot shift under a finger mid-tap. `.panel` is the picture inside
-   it, sized to the image's own ratio — the plate shows through as a margin when
-   a puzzle isn't 1730:872. Taps and markers are bound to `.panel`, never to the
-   plate, so the mapping stays right whatever the CMS uploads. */
-.slot {
+ * The 2026-09-10 redraw (6980:17652) puts them SIDE BY SIDE. They used to be
+ * stacked — 1730×872 at y1200 and y2166 — and the pair now sits on one row:
+ * 1703 wide overall, two 818 plates with a 67 gap, centred on the artboard.
+ *
+ * ── Where the plate's HEIGHT comes from ───────────────────────────────
+ * The frame draws the pair 1196 tall, but that number is not a constant — it
+ * is the frame's own sample art (818 / 0.684). The CMS uploads whatever it
+ * likes and `SpotDiffService` defaults to 4/3, so hard-coding 1196 would
+ * letterbox every landscape round inside 580px of grey. The height is derived
+ * from the round's aspect instead, which reproduces the frame EXACTLY for the
+ * portrait art it was drawn against and fits every other ratio just as well.
+ *
+ * `.board` top-anchors the pair on the frame's own y1286 — 161px under the foot
+ * of the progress line. It was centred in the band below the progress line for
+ * one pass, which pushed the pictures ~200px further down than the frame draws
+ * them; 6258:78631 settles it.
+ *
+ * `.slot` is still the grey plate and `.panel` still the picture fitted inside
+ * it, and taps and markers are still bound to `.panel` and never to the plate,
+ * so the coordinate mapping is unchanged. With the height derived the two
+ * normally coincide; the fit-inside arithmetic stays because the clamp below
+ * can still make the plate the larger box.
+ */
+.board {
   position: absolute;
-  left: 252px;
-  width: 1730px;
-  height: 872px;
-  border-radius: 40px;
+  left: 0;
+  top: 1286px;
+  width: 2160px;
+  /* The frame's 1196 band stays fixed; a pair shorter than it is centred in it,
+     so a landscape round neither hangs off the top nor leaves a hole below. */
+  height: var(--sd-max-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 67px;
+  /*
+   * The largest plate 6980:17652 draws: 818×1196 (the pair is 1703×1196, two
+   * plates and the 67 gap). 818 is also as wide as a plate can go — the left
+   * rail sits at x50…135 and the board must stay clear of it.
+   */
+  --sd-max-w: 818px;
+  --sd-max-h: 1196px;
+  /*
+   * The plate takes the PICTURE's shape (`--sd-aspect`, set on this element by
+   * the component), fitted into that box — so there is no grey above/below.
+   * Pinning the plate at 818×1196 letterboxed every non-portrait round: the
+   * 인사동 puzzles are ~4/3, and filled barely half the plate's height.
+   *
+   * The picture must never be stretched or cropped to fill instead —
+   * `hitSpot()` maps a tap through `round.aspect`, so either would land every
+   * tap on the wrong place. Portrait art at the frame's 0.684 resolves to the
+   * full 818×1196 exactly as drawn.
+   */
+  --sd-slot-w: min(var(--sd-max-w), calc(var(--sd-max-h) * var(--sd-aspect)));
+  --sd-slot-h: min(var(--sd-max-h), calc(var(--sd-max-w) / var(--sd-aspect)));
+}
+
+.slot {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--sd-slot-w);
+  height: var(--sd-slot-h);
+  /* Square corners. The plate carried a 40px radius from the pre-redraw frame,
+     which rounded the artwork's own corners off; 6258:78631 draws the pictures
+     with hard edges. Nothing else in this stack rounds them — `.panel` never
+     did — so this is the only place it had to come off. */
   background: #d9d9d9;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.slotA {
-  top: 1200px;
-}
-
-.slotB {
-  top: 2166px;
 }
 
 .panel {
@@ -207,8 +328,8 @@
    * reads this element's rect. Taking the min on both axes against the plate's
    * known 1730×872 holds the ratio exactly at any aspect.
    */
-  width: min(100%, calc(872px * var(--sd-aspect)));
-  height: min(100%, calc(1730px / var(--sd-aspect)));
+  width: min(100%, calc(var(--sd-slot-h) * var(--sd-aspect)));
+  height: min(100%, calc(var(--sd-slot-w) / var(--sd-aspect)));
   /* Stated rather than inherited from the global reset: the sizing above is
      exact arithmetic against the plate, and a border under content-box would
      push past it and let flex shrink the width back. */
@@ -241,7 +362,7 @@
 /* Brand orange over a white halo, so the ring holds up over a dark photo as
    well as a light one. */
 .foundRing {
-  border: 10px solid var(--kiosk-primary, #ff7f0f);
+  border: 10px solid var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
   box-shadow:
     0 0 0 6px rgba(255, 255, 255, 0.9),
     inset 0 0 0 4px rgba(255, 255, 255, 0.6);
@@ -347,7 +468,12 @@
   font-size: 58px;
   font-weight: 700;
   line-height: 1;
-  white-space: nowrap;
+  /* Wraps (was nowrap): a long label takes a second line INSIDE the 150px
+     button (2 × 58 = 116) rather than widening the row past its 1730. */
+  text-align: center;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -356,7 +482,7 @@
    the game early and is deliberately the quieter of the two. */
 .hintBtn {
   border: none;
-  background: var(--kiosk-primary, #ff7f0f);
+  background: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
   color: #fff;
 }
 
@@ -395,6 +521,15 @@
   color: #616161;
 }
 
+/* 결과 보기 before the photo exists (standalone only, see the TSX): visibly
+   inert until the AI photo lands, then it switches back on by itself. */
+.skipBtn:disabled {
+  border-color: #eeeeee;
+  background: #f5f5f5;
+  color: #bdbdbd;
+  cursor: default;
+}
+
 /* ── Banner ─────────────────────────────────────────────────────────────
    The frame draws the 가상 한복 착장 banner here, so it is drawn. It is NOT a
    button, unlike every other 제주 page: the visitor's photo is mid-generation,
@@ -416,6 +551,78 @@
   object-fit: cover;
   display: block;
 }
+
+/* ── ♿ 베리어프리 (Figma 6980:17652) ──────────────────────
+ *
+ * The ♿ button on the left rail finally has a layout to switch to — until now
+ * it toggled the store and this screen carried on drawing the standing one.
+ *
+ * The shape is the fleet's banner variant: the mode bar takes y0, the 573 promo
+ * moves from the FOOT to flush under it, and the header lands under the banner
+ * at bar + 573 — the same stack 도와줘 상세 and the 도와줘 list use, so the
+ * offset is composed from lowReach.ts rather than re-measured here. The header
+ * follows on its own: JejuHeader's `top` reads `--jeju-shift`.
+ *
+ * y map (from the frame):
+ *      0…146    mode bar
+ *    146…719    banner — flush under the bar
+ *    719…1419   header (Component 29, 700 tall)
+ *   1419…1524   ③ 잠시만 기다려주세요! — FLUSH under the header, where the
+ *                standing frame leaves a 200px gap
+ *   1677…1742   기다리는 동안 틀린 그림을 찾아보세요!
+ *   1790…1855   n/5 progress
+ *   2016…3212   the 1703×1196 board (x230 — the same centred pair)
+ *   2163…2488   left rail — UNCHANGED, it was already within reach
+ *
+ * The three body rows all move by exactly +730 off their standing y; only the
+ * step row does not, because the frame closes the gap under the header there.
+ */
+.rootLowReach {
+  /* JejuHeader's own `top` reads this, so the header block follows the bar and
+     the banner down without this file knowing anything about its internals. */
+  --jeju-shift: calc(var(--jeju-mode-bar) + 573px);
+  /* 롯데 draws this page with LotteHeader, which reads its own name for the same thing. */
+  --lotte-shift: calc(var(--jeju-mode-bar) + 573px);
+}
+
+/* The promo leaves the foot for the band under the bar. It stays inert here for
+   the same reason it is inert in the standing layout — see `.banner`. */
+.rootLowReach .banner {
+  top: var(--jeju-mode-bar);
+}
+
+.rootLowReach .step {
+  top: 1419px;
+}
+
+.rootLowReach .prompt {
+  top: 1677px;
+}
+
+.rootLowReach .status {
+  top: 1790px;
+}
+
+.rootLowReach .board {
+  top: 2016px;
+}
+
+/*
+ * ★ NOT from the frame — 6980:17652 is one static state and draws no 힌트 /
+ * 그만하기 row, exactly as the standing frame draws none.
+ *
+ * The band under the board (3212…3840) is free because the promo has gone to
+ * the top, and low-reach exists to put controls where a seated visitor can
+ * reach them — so the row goes LOW in it rather than tucking under the board.
+ * 3557 is the one y the fleet has already agreed on for a primary action row in
+ * this mode (RichHanbokSelect's ♿ capture row, 6327:85598), so it is borrowed
+ * rather than invented: 3557…3707, clear of the board by 345 and of the foot
+ * by 133. Replace with the real thing if a frame for this state lands.
+ */
+.rootLowReach .actions {
+  top: 3557px;
+}
+
 
 /* ── Outcome overlay ────────────────────────────────────────────────────
    No frame for this state; built from the same tokens as the rest. */
@@ -463,7 +670,7 @@
 .overlayScoreNum {
   font-size: 88px;
   font-weight: 700;
-  color: var(--kiosk-primary, #ff7f0f);
+  color: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
 }
 
 .overlayNote {
@@ -478,6 +685,7 @@
    screen rather than a modal with its own styling. */
 .overlayActions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 40px;
@@ -488,7 +696,7 @@
   width: 84px;
   height: 84px;
   border: 10px solid #ececec;
-  border-top-color: var(--kiosk-primary, #ff7f0f);
+  border-top-color: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
   border-radius: 50%;
   animation: spin 900ms linear infinite;
 }

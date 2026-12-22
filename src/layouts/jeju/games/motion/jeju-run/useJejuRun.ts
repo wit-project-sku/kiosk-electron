@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfx } from '../../gameSound';
 import type { MotionPhase, PlayerTrackingState } from '../poseTypes';
-import { RunControl as RunControlDetector } from './runControl';
+import { RunControl as RunControlDetector, type ControlShape } from './runControl';
 import { createRunEngine, type RunEngineHandle } from './runEngine';
 
 /**
@@ -32,9 +32,9 @@ import { createRunEngine, type RunEngineHandle } from './runEngine';
  * So the run opens on an empty track and asks for each move in turn, and only
  * moves on once the visitor has actually DONE it and watched her respond:
  *
- *   jump     "raise your hand"   → waits for a real jump
+ *   jump     "make a V-sign ✌️"  → waits for a real jump
  *   jump-ok  "잘했어요!"          → a beat of praise
- *   duck     "lower your hand"   → waits for a real duck, held briefly
+ *   duck     "make a fist ✊"    → waits for a real duck, held briefly
  *   duck-ok  "잘했어요!"
  *   go       "이제 시작!"          → obstacles start
  *   done     the real run
@@ -67,11 +67,12 @@ const DUCK_HOLD_MS = 300;
  */
 export interface RunControl {
   /**
-   * The hand's height against this visitor's baseline, in THRESHOLD units:
-   * -1 is exactly the jump line, +1 exactly the duck line, 0 is where they held
-   * still during the countdown. Null while there is no baseline or no hand.
+   * BODY fallback only: height against the baseline in THRESHOLD units, -1 the
+   * jump line and +1 the duck line. Null for a hand, which plays by shape.
    */
   level: number | null;
+  /** The shape the hand is steadily holding — lights the meter's badge for it. */
+  shape: ControlShape | null;
   /** True while the baseline is still being measured. */
   calibrating: boolean;
   /** She is ducking — for a hand, the fist is held. Lights the meter's fist badge. */
@@ -112,6 +113,7 @@ export function useJejuRun(player: React.RefObject<PlayerTrackingState>): JejuRu
   const duckSinceRef = useRef(0);
   const control = useRef<RunControl>({
     level: null,
+    shape: null,
     calibrating: true,
     ducking: false,
     byHand: true,
@@ -211,18 +213,26 @@ export function useJejuRun(player: React.RefObject<PlayerTrackingState>): JejuRu
   }, []);
 
   // ── Controller → JUMP / DUCK ──────────────────────────────────────────
-  // A plain interval rather than an animation frame: the tracker only produces
-  // a new reading 20 times a second, so sampling it at 60fps would be two
-  // thirds wasted work on a value that has not changed.
+  // Read on every animation frame, acting only when the tracker has produced a
+  // NEW reading (or has lost the hand, which is time-based). This used to be a
+  // fixed 50ms interval, and because it was not in step with the tracker a
+  // fresh hand shape could sit unread for most of a frame before the runner
+  // reacted — one of the two delays visitors felt as "slow".
   useEffect(() => {
     if (phase !== 'countdown' && phase !== 'playing') return;
     const engine = engineRef.current;
     if (!engine) return;
     const detector = detectorRef.current;
+    let lastSeen = -1;
 
-    const id = setInterval(() => {
+    let raf = 0;
+    const step = (): void => {
+      raf = requestAnimationFrame(step);
       const now = performance.now();
       const state = player.current;
+      const seen = state?.detected ? state.lastSeenAt : null;
+      if (seen !== null && seen === lastSeen) return;
+      lastSeen = seen ?? -1;
       const sample =
         state?.detected && state.source !== null
           ? {
@@ -240,6 +250,7 @@ export function useJejuRun(player: React.RefObject<PlayerTrackingState>): JejuRu
       const out = detector.update(sample, now, phase === 'playing');
       control.current = {
         level: out.level,
+        shape: out.shape,
         calibrating: !out.calibrated,
         ducking: out.ducking,
         byHand: state?.source !== 'body',
@@ -257,17 +268,20 @@ export function useJejuRun(player: React.RefObject<PlayerTrackingState>): JejuRu
 
       if (phase !== 'playing') return;
 
+      if (out.ducking !== duckingRef.current) {
+        duckingRef.current = out.ducking;
+        engine.setDucking(out.ducking);
+        duckSinceRef.current = out.ducking ? now : 0;
+      }
+
+      // After the duck state, so a fist switched straight to ✌️ stands her up
+      // and jumps on the same tick.
       if (out.jump) {
         engine.jump();
         sfx.tap();
         if (tutorialRef.current === 'jump') goTo('jump-ok');
       }
 
-      if (out.ducking !== duckingRef.current) {
-        duckingRef.current = out.ducking;
-        engine.setDucking(out.ducking);
-        duckSinceRef.current = out.ducking ? now : 0;
-      }
       if (
         tutorialRef.current === 'duck' &&
         out.ducking &&
@@ -276,9 +290,10 @@ export function useJejuRun(player: React.RefObject<PlayerTrackingState>): JejuRu
       ) {
         goTo('duck-ok');
       }
-    }, 50);
+    };
+    raf = requestAnimationFrame(step);
 
-    return () => clearInterval(id);
+    return () => cancelAnimationFrame(raf);
   }, [phase, player, goTo]);
 
   // Stop the world the moment the run is over, so a finished game is not still

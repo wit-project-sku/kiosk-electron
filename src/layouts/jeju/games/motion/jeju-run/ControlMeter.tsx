@@ -1,34 +1,29 @@
 /**
- * The hand meter: where the visitor's hand is, against the two lines that
- * matter.
+ * The control meter: what the camera thinks the visitor's hand is doing.
  *
- * ══ WHY THIS EXISTS ═══════════════════════════════════════════════════
- * The controls are RELATIVE — "up" means above wherever the visitor held their
- * hand during the countdown, by a set distance — and relative controls cannot
- * be explained in words. "Raise your hand" does not say how far; a visitor who
- * lifts it a little, sees nothing happen, and concludes the game is broken has
- * done exactly what the sentence said.
+ * ══ HAND MODE: THREE SHAPES, ONE LIT ══════════════════════════════════
+ * A hand plays by shape — ✌️ jump, ✋ run, ✊ duck (see runControl) — so the
+ * meter is those three badges stacked, with the one the camera is currently
+ * reading lit. That is the whole explanation a visitor needs: they make a V,
+ * the ✌️ badge lights and she jumps. A visitor whose sloppy V is not being read
+ * sees ✋ stay lit and knows to spread two fingers more clearly, instead of
+ * concluding the game is broken.
  *
- * A meter says it instead. Their hand is the ✋ marker, moving as they move;
- * crossing the upper line lights JUMP and she jumps, crossing the lower one
- * lights DUCK and she ducks. Within a few seconds of watching it the visitor
- * has worked out "how far" for themselves, and nothing else on screen could
- * have told them.
+ * There used to be a vertical track with a moving ✋ marker and a jump line,
+ * because jumping was "move your hand up by this much". Height means nothing
+ * for a hand any more, and a track would re-teach the control that was
+ * replaced.
  *
- * The zones are labelled with what SHE does, not with what the hand does.
+ * The badges are labelled with what SHE does, next to the shape that does it.
  *
- * ── A hand ducks with a FIST, so its meter has no duck zone ───────────
- * While a hand is steering, down means nothing (see runControl), and a zone
- * below the line labelled DUCK would re-teach exactly the gesture that was
- * replaced. So in hand mode that zone is gone, "run" fills the rest of the
- * track, and a ✊ badge under it lights while the fist is held — with the
- * marker itself turning into a fist, so the visitor sees their own hand close.
- * The body fallback still ducks by crouching, and keeps the zone.
+ * ── Body mode keeps the track ─────────────────────────────────────────
+ * With no hand in view the game falls back to the body, which still jumps and
+ * crouches by height, so its meter still shows the lines.
  *
  * ── Drawn from a ref, not from state ──────────────────────────────────
  * The reading changes twenty times a second. Rendering React at that rate for
- * one moving marker would be waste, so an animation frame writes the marker's
- * position and the two zones' lit state straight onto the DOM.
+ * a few class toggles would be waste, so an animation frame writes them
+ * straight onto the DOM.
  */
 import { useEffect, useRef, type RefObject } from 'react';
 import { pick, useLang } from '@renderer/lib/i18n';
@@ -37,12 +32,9 @@ import type { RunControl } from './useJejuRun';
 import styles from './JejuRun.module.css';
 
 /**
- * How many threshold units the meter shows either side of the baseline.
- *
- * The lines sit at ±1, so a range of 1.8 puts them a little under a quarter of
- * the way in from each end — enough room above and below for the marker to
- * visibly go PAST a line, which is what makes crossing it feel like an action
- * rather than a coincidence.
+ * BODY track: how many threshold units the meter shows either side of the
+ * baseline. The lines sit at ±1, leaving room for the marker to visibly go PAST
+ * one.
  */
 const RANGE = 1.8;
 
@@ -52,47 +44,55 @@ function toPercent(level: number): number {
   return 50 + (clamped / RANGE) * 50;
 }
 
-/** The jump line's and duck line's own positions, for the markup. */
 const JUMP_LINE = toPercent(-1);
 const DUCK_LINE = toPercent(1);
 
 interface Props {
   control: RefObject<RunControl>;
-  /** Pulse one zone — the practice run points at the move it is asking for. */
+  /** Pulse one move — the practice run points at the move it is asking for. */
   emphasis?: 'jump' | 'duck' | null;
 }
 
 export function ControlMeter({ control, emphasis = null }: Props): JSX.Element {
   const lang = useLang();
-  const markerRef = useRef<HTMLDivElement>(null);
-  const jumpRef = useRef<HTMLDivElement>(null);
-  const duckRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const fistRef = useRef<HTMLDivElement>(null);
-  const glyphRef = useRef<HTMLSpanElement>(null);
+  // Body track
+  const trackRef = useRef<HTMLDivElement>(null);
+  const markerRef = useRef<HTMLDivElement>(null);
+  const jumpZoneRef = useRef<HTMLDivElement>(null);
+  const duckZoneRef = useRef<HTMLDivElement>(null);
+  // Hand badges
+  const jumpBadgeRef = useRef<HTMLDivElement>(null);
+  const runBadgeRef = useRef<HTMLDivElement>(null);
+  const duckBadgeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let raf = 0;
     const paint = (): void => {
       raf = requestAnimationFrame(paint);
       const reading = control.current;
-      const marker = markerRef.current;
-      if (!marker || !reading) return;
+      if (!reading) return;
+
+      rootRef.current?.classList.toggle(styles.meterHandMode!, reading.byHand);
+
+      if (reading.byHand) {
+        // Ducking is the DETECTOR's answer (a fist can be held through a
+        // dropout); the V badge follows the shape so it lights the instant the
+        // camera reads it, which is the feedback that teaches the sign.
+        const duck = reading.ducking;
+        const jump = !duck && reading.shape === 'victory';
+        const run = !duck && !jump && reading.shape !== null;
+        jumpBadgeRef.current?.classList.toggle(styles.meterZoneOn!, jump);
+        duckBadgeRef.current?.classList.toggle(styles.meterZoneOn!, duck);
+        runBadgeRef.current?.classList.toggle(styles.meterZoneOn!, run);
+        return;
+      }
 
       const seen = reading.level !== null;
-      marker.style.top = `${seen ? toPercent(reading.level!) : 50}%`;
-      rootRef.current?.classList.toggle(styles.meterHandMode!, reading.byHand);
+      if (markerRef.current) markerRef.current.style.top = `${seen ? toPercent(reading.level!) : 50}%`;
       trackRef.current?.classList.toggle(styles.meterLost!, !seen);
-      jumpRef.current?.classList.toggle(styles.meterZoneOn!, seen && reading.level! <= -1);
-      // Lit by the DETECTOR's answer, not by the marker's position: what
-      // matters is whether she is ducking, and for a hand that is the fist.
-      duckRef.current?.classList.toggle(styles.meterZoneOn!, reading.ducking);
-      fistRef.current?.classList.toggle(styles.meterZoneOn!, reading.ducking);
-      const glyph = reading.byHand && reading.ducking ? '✊' : '✋';
-      if (glyphRef.current && glyphRef.current.textContent !== glyph) {
-        glyphRef.current.textContent = glyph;
-      }
+      jumpZoneRef.current?.classList.toggle(styles.meterZoneOn!, seen && reading.level! <= -1);
+      duckZoneRef.current?.classList.toggle(styles.meterZoneOn!, reading.ducking);
     };
     paint();
     return () => cancelAnimationFrame(raf);
@@ -100,9 +100,32 @@ export function ControlMeter({ control, emphasis = null }: Props): JSX.Element {
 
   return (
     <div ref={rootRef} className={`${styles.meter} ${styles.meterHandMode}`} aria-hidden>
+      {/* ── Hand: the three shapes ── */}
+      <div className={styles.meterShapes}>
+        <div
+          ref={jumpBadgeRef}
+          className={`${styles.meterBadge} ${styles.meterBadgeJump} ${emphasis === 'jump' ? styles.meterPulse : ''}`}
+        >
+          <span className={styles.meterBadgeGlyph}>✌️</span>
+          <span className={styles.meterBadgeLabel}>{pick(MOTION.meterJump, lang)}</span>
+        </div>
+        <div ref={runBadgeRef} className={`${styles.meterBadge} ${styles.meterBadgeRun}`}>
+          <span className={styles.meterBadgeGlyph}>✋</span>
+          <span className={styles.meterBadgeLabel}>{pick(MOTION.meterRun, lang)}</span>
+        </div>
+        <div
+          ref={duckBadgeRef}
+          className={`${styles.meterBadge} ${styles.meterBadgeDuck} ${emphasis === 'duck' ? styles.meterPulse : ''}`}
+        >
+          <span className={styles.meterBadgeGlyph}>✊</span>
+          <span className={styles.meterBadgeLabel}>{pick(MOTION.meterDuck, lang)}</span>
+        </div>
+      </div>
+
+      {/* ── Body fallback: the height track ── */}
       <div ref={trackRef} className={styles.meterTrack}>
         <div
-          ref={jumpRef}
+          ref={jumpZoneRef}
           className={`${styles.meterZone} ${styles.meterJump} ${emphasis === 'jump' ? styles.meterPulse : ''}`}
           style={{ top: 0, height: `${JUMP_LINE}%` }}
         >
@@ -115,27 +138,18 @@ export function ControlMeter({ control, emphasis = null }: Props): JSX.Element {
           <span className={styles.meterLabel}>{pick(MOTION.meterRun, lang)}</span>
         </div>
         <div
-          ref={duckRef}
+          ref={duckZoneRef}
           className={`${styles.meterZone} ${styles.meterDuck} ${emphasis === 'duck' ? styles.meterPulse : ''}`}
           style={{ top: `${DUCK_LINE}%`, bottom: 0 }}
         >
           <span className={styles.meterLabel}>⬇️ {pick(MOTION.meterDuck, lang)}</span>
         </div>
-
         <div ref={markerRef} className={styles.meterMarker} style={{ top: '50%' }}>
-          <span ref={glyphRef} className={styles.meterHand}>
-            ✋
-          </span>
+          <span className={styles.meterHand}>🧍</span>
         </div>
       </div>
-      <div
-        ref={fistRef}
-        className={`${styles.meterFist} ${emphasis === 'duck' ? styles.meterPulse : ''}`}
-      >
-        <span className={styles.meterFistGlyph}>✊</span>
-        <span className={styles.meterFistLabel}>{pick(MOTION.meterDuck, lang)}</span>
-      </div>
-      <p className={styles.meterCaption}>✋ = {pick(MOTION.meterHand, lang)}</p>
+
+      <p className={styles.meterCaption}>{pick(MOTION.meterHand, lang)}</p>
     </div>
   );
 }

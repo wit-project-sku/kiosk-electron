@@ -79,7 +79,7 @@ export function ImageLightbox({
   return (
     <div className={styles.overlay} style={{ '--lb-accent': accent } as CSSProperties} role="dialog" aria-modal="true">
       {/* `data-pad-dismiss`: 제주's keypad ✕ closes the lightbox instead of
-          leaving the screen underneath it. See jeju/keypad/useJejuKeypad. */}
+          leaving the screen underneath it. See components/keypad/useJejuKeypad. */}
       <button type="button" className={styles.close} onClick={onClose} aria-label="닫기" data-pad-dismiss>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />

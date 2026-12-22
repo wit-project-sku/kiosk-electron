@@ -1,5 +1,5 @@
 /**
- * 틀린그림찾기 (spot-the-difference) — the mini-game 제주공항 (W006) plays on the
+ * 틀린그림찾기 (spot-the-difference) — the mini-game 제주공항 (W008) plays on the
  * touch screen while the AR 한복 photo is generating.
  *
  * ── Why the coordinates are normalized ────────────────────────────────
@@ -31,9 +31,9 @@ export interface SpotDiffRound {
   id: string;
   /** Optional caption drawn above the panels. Null → the generic title. */
   title?: string | null;
-  /** The unaltered picture (top panel). */
+  /** The unaltered picture (left panel). */
   originalUrl: string;
-  /** The altered picture (bottom panel). */
+  /** The altered picture (right panel). */
   modifiedUrl: string;
   /**
    * width / height of BOTH images. The panels reserve their box from this

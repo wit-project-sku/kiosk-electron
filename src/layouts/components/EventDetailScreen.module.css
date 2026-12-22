@@ -23,7 +23,7 @@
   background: #ffffff;
   border: none;
   border-radius: 80px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--event-card-shadow, 0 10px 28px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06));
 }
 
 /* Loading / error state centered in the card. */
@@ -242,7 +242,7 @@
   height: 56px;
 }
 
-/* OSM tile usage policy requires visible attribution. */
+/* OSM's and Google's terms require visible attribution. */
 .mapAttribution {
   position: absolute;
   left: 16px;

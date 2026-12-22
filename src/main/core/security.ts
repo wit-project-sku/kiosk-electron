@@ -11,6 +11,7 @@
 import { app, session, shell, type WebContents } from 'electron';
 import { is } from '@electron-toolkit/utils';
 import { createLogger } from './logger';
+import { witteriaApiOrigin } from './apiBase';
 
 const log = createLogger('security');
 
@@ -34,6 +35,28 @@ const log = createLogger('security');
  * install-directory folders on its own allowlist — see `appResourceProtocol.ts`
  * for why it is a separate scheme from `media:` rather than a reuse of it.
  *
+ * `media:` in connect-src is the customer display's clip warmer
+ * (`lib/clipWarmer.ts`), which fetch()es local clips to get them into the OS
+ * file cache. It reads only what <video> could already load from media://.
+ *
+ * The two `https://` origins in `connect-src` are 제주's AI 손톱 건강분석
+ * (`layouts/fillme`) — the ONE screen whose renderer talks to the network
+ * directly instead of going through main over IPC:
+ *   · `admin-v2.fillme.co.kr` — FillMe's own analysis API. A third party's
+ *     server, not ours, with no stage twin, so it is a constant on both sides
+ *     (see that feature's config.ts).
+ *   · the witteria API base — admin-be `domain/fillme`, which takes the result
+ *     image and hands back the phone link the result QR encodes. Computed from
+ *     `WITTERIA_API_BASE` rather than written out, so pointing a kiosk at stage
+ *     stays a one-line .env change: the CSP follows the same value the renderer
+ *     was handed (KioskConfig.apiBase). Writing the hosts out by hand here was
+ *     a trap — the two could drift, and a CSP block surfaces only as the
+ *     screen's generic "인터넷 연결이 원활하지 않아요".
+ * They are in the renderer rather than main because the flow is a browser one
+ * end to end: two `getUserMedia` frames captured in the renderer, drawn to
+ * canvas and sent as multipart — relaying those blobs through IPC would buy
+ * nothing and copy several MB per shot.
+ *
  * `'wasm-unsafe-eval'` is what actually lets that runtime COMPILE. A script-src
  * with neither it nor `'unsafe-eval'` refuses `WebAssembly.instantiate()`
  * outright, and the failure is doubly misleading: MediaPipe feature-detects SIMD
@@ -43,22 +66,28 @@ const log = createLogger('security');
  * permits WebAssembly only, and does NOT re-enable `eval()` or `new Function()`
  * for JavaScript, which `'unsafe-eval'` would.
  */
-const PRODUCTION_CSP =
+/** FillMe's analysis host — a fixed third-party origin, see the note above. */
+const FILLME_API_ORIGIN = 'https://admin-v2.fillme.co.kr';
+
+const productionCsp = (): string =>
   "default-src 'self'; img-src 'self' https: media: appres: data: blob:; " +
   "media-src 'self' https: media: blob:; " +
   "style-src 'self' 'unsafe-inline'; " +
   "script-src 'self' appres: 'wasm-unsafe-eval'; " +
-  "connect-src 'self' appres:";
+  `connect-src 'self' appres: media: ${FILLME_API_ORIGIN} ${witteriaApiOrigin()}`;
 
 let cspApplied = false;
 function applyProductionCsp(contents: WebContents): void {
   if (is.dev || cspApplied) return;
   cspApplied = true; // defaultSession is shared across windows — register once.
+  // Built once, not per response: the env cannot change while the app runs.
+  const csp = productionCsp();
+  log.info('Applying production CSP', { connectSrc: `${FILLME_API_ORIGIN} ${witteriaApiOrigin()}` });
   contents.session.webRequest.onHeadersReceived((details, callback) => {
     callback({
       responseHeaders: {
         ...details.responseHeaders,
-        'Content-Security-Policy': [PRODUCTION_CSP],
+        'Content-Security-Policy': [csp],
       },
     });
   });
@@ -73,8 +102,8 @@ function applyProductionCsp(contents: WebContents): void {
  * NOTE: `before-input-event` only catches keys delivered to the focused window.
  * Some combos (Ctrl+Alt+Del, and on many systems the ⊞ Win key and Alt+Tab) are
  * intercepted by the Windows shell BEFORE the app sees them, so they can't be
- * blocked here — those require OS-level lockdown (see scripts/lockdown-kiosk.ps1
- * and Windows Assigned Access).
+ * blocked here — those need Windows settings on the kiosk PC (the kiosk PC
+ * setup guide; the PowerShell lockdown script was dropped 2026-12-01).
  */
 function blockReservedShortcuts(contents: WebContents): void {
   if (is.dev) return;
@@ -119,7 +148,7 @@ function isAllowedNavigation(url: string, devServerUrl: string | undefined): boo
 
 /**
  * Suppress Electron's native HTTP-auth dialog for the webview embed session.
- * Without this, sites that return a 401 (e.g. witteria.com) pop up an OS-level
+ * Without this, sites that return a 401 (e.g. witmarket.net) pop up an OS-level
  * login modal. Calling callback() with no args cancels the challenge so the
  * site's own in-page login UI renders inside the webview instead.
  */
@@ -149,9 +178,14 @@ export function applyWebContentsSecurity(
     }
   });
 
-  // Open external links in the OS browser; never spawn in-app windows.
+  // Never spawn in-app windows. In dev, links open in the OS browser; on a
+  // kiosk they must NOT: Chrome would come up over the touch screen and stay
+  // there for the next visitor (인사동 쉼터, 2026-11-24/25). Log the URL so a
+  // stray link can be traced from the kiosk's log.
   contents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://') || url.startsWith('http://')) {
+    if (!is.dev) {
+      log.warn('Blocked external window on kiosk', { url });
+    } else if (url.startsWith('https://') || url.startsWith('http://')) {
       void shell.openExternal(url);
     }
     return { action: 'deny' };
@@ -171,13 +205,15 @@ export function applyWebContentsSecurity(
 /**
  * Enforce a single application instance. A second launch focuses the existing
  * window instead of starting a competing process (kiosks must be singletons).
+ * The second launch's arguments are handed over — the desktop 지점 설정
+ * shortcut is a second launch with `--setup`.
  */
-export function enforceSingleInstance(onSecondInstance: () => void): boolean {
+export function enforceSingleInstance(onSecondInstance: (argv: string[]) => void): boolean {
   const gotLock = app.requestSingleInstanceLock();
   if (!gotLock) {
     app.quit();
     return false;
   }
-  app.on('second-instance', onSecondInstance);
+  app.on('second-instance', (_event, argv) => onSecondInstance(argv));
   return true;
 }

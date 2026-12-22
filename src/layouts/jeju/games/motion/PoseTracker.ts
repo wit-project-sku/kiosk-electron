@@ -31,7 +31,7 @@
  * next pass.
  */
 import type { PoseLandmarker } from '@mediapipe/tasks-vision';
-import { nextFrameStamp } from './FrameSource';
+import { nextFrameStamp } from '@layouts/components/handTracking/FrameSource';
 import type { RawLandmark } from './poseMath';
 
 /** Base path served by the appres:// protocol handler. */

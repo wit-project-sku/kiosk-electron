@@ -19,8 +19,8 @@ import { GameButton } from './GameButton';
 import styles from './gameUi.module.css';
 
 interface Props {
-  /** Big glyph at the top of the card. */
-  emoji: string;
+  /** Glyph at the top of the card. Omitted on the dark display. */
+  emoji?: string;
   title: string;
   /** The number under the title. Omit for a card that has nothing to count. */
   score?: number;
@@ -38,8 +38,10 @@ interface Props {
   onBackToGames?: () => void;
   onSeePhoto?: () => void;
   aiReady?: boolean;
-  /** Drop the confetti burst behind the card. */
+  /** A new best — shows a small tag above the title. */
   celebrate?: boolean;
+  /** The tag's text, when `celebrate` is set. */
+  celebrateLabel?: string;
   /**
    * Render the card with NO buttons.
    *
@@ -55,23 +57,6 @@ interface Props {
   primaryOverride?: { label: string; onPress: () => void; disabled?: boolean };
 }
 
-/** Fixed burst. Enough to read as celebration, few enough to stay composited. */
-const CONFETTI_COUNT = 28;
-const CONFETTI_COLORS = ['#ff7f0f', '#ffc43d', '#ff5a5f', '#3ec1a0', '#5aa9ff', '#ffe08a'];
-
-/**
- * Pre-computed at module scope, NOT per render: the pieces must not re-randomise
- * when the card re-renders (a language change, a late `aiReady`), which would
- * restart every animation mid-fall.
- */
-const CONFETTI = Array.from({ length: CONFETTI_COUNT }, (_, i) => ({
-  left: (i * 97) % 100,
-  delay: (i * 137) % 900,
-  duration: 2200 + ((i * 311) % 1500),
-  spin: 360 + ((i * 233) % 720),
-  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length] as string,
-}));
-
 export function GameResult({
   emoji,
   title,
@@ -83,6 +68,7 @@ export function GameResult({
   onSeePhoto,
   aiReady = false,
   celebrate = false,
+  celebrateLabel,
   hideActions = false,
   primaryOverride,
 }: Props): JSX.Element {
@@ -90,31 +76,16 @@ export function GameResult({
 
   return (
     <>
-      {celebrate && (
-        <div className={styles.confetti} aria-hidden>
-          {CONFETTI.map((c, i) => (
-            <span
-              key={i}
-              className={styles.confettiPiece}
-              style={
-                {
-                  left: `${c.left}%`,
-                  background: c.color,
-                  '--cf-delay': `${c.delay}ms`,
-                  '--cf-dur': `${c.duration}ms`,
-                  '--cf-spin': `${c.spin}deg`,
-                } as React.CSSProperties
-              }
-            />
-          ))}
-        </div>
-      )}
-
       <div className={styles.resultScrim}>
         <div className={styles.resultCard}>
-          <span className={styles.resultEmoji} aria-hidden>
-            {emoji}
-          </span>
+          {emoji && (
+            <span className={styles.resultEmojiPlain} aria-hidden>
+              {emoji}
+            </span>
+          )}
+          {celebrate && celebrateLabel && (
+            <span className={styles.resultTag}>{celebrateLabel}</span>
+          )}
           <h2 className={styles.resultTitle}>{title}</h2>
 
           {score !== undefined && <span className={styles.resultScore}>{score}</span>}

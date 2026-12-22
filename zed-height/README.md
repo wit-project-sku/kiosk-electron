@@ -3,7 +3,7 @@
 Estimates a visitor's height from a **ZED 2i** while the 제주 photo flow is
 taking their picture, and reports it to the kiosk app as an anonymous number.
 
-**제주 only** (W006 제주공항, W007 제주국제여객터미널, W008 세계자연유산본부). The app spawns
+**제주 only** (W008 제주공항, W009 제주국제여객터미널, W010 세계자연유산본부). The app spawns
 this only where `isJejuLayout()` is true.
 
 ## What it is not
@@ -42,6 +42,24 @@ it is a provisioning step, roughly 1.2 GB.
 3. `pip install numpy`
 4. Calibrate — see below.
 
+5. Optional but recommended — pose measurement:
+   `provision-zed.ps1 -InstallPose` installs `mediapipe` and downloads the
+   30 MB `pose_landmarker_heavy.task` into `%APPDATA%\kiosk-app\zed-height\models`
+   (dev: `zed-height/models`, or set `HEIGHT_POSE_MODEL`).
+
+## Two measurement paths
+
+`body.py` (ported from `Desktop/demo-outfit/zed-sidecar`, where it was tuned on
+real visitors) runs MediaPipe on the ZED's LEFT image, which is registered to
+the point cloud pixel for pixel. The skeleton and outline give the head, the
+shoulders, chest, waist and hips at this person's own anatomy (arms cut away),
+ellipse girths, and the floor right beside the shoes. Furniture has no skeleton,
+so it is never measured. Results say `"method":"pose"`.
+
+Without mediapipe or the model the sidecar logs `pose measurement off` and uses
+the point-cloud estimator (`estimator.py` + `widths.py`), `"method":"cloud"`.
+Either way the image only ever lives in memory: nothing is saved or sent.
+
 Verify with `npm run height:measure` (or, on a kiosk with no repo checked out,
 `scripts/provision-zed.ps1`, which checks every prerequisite and names whichever
 one is missing).
@@ -66,7 +84,18 @@ Camera is 1.37 m above the surface it fitted.
 >> CHECK THIS WITH A TAPE MEASURE. <<
 ```
 
-**Do not skip that.** Nothing in software can tell the real floor from the
+Then pin the height to the tape reading — the fit gets the floor's angle right
+but its height carries a few cm of stereo bias (1.163 m fitted vs 1.19 m taped on
+the dev PC, which made every visitor read 2.7 cm short):
+
+```
+npm run height:calibrate -- --camera-height 1.19
+```
+
+It refuses a tape value more than 10 cm from the fit, since that means the fit
+found something other than the floor.
+
+**Do not skip the tape.** Nothing in software can tell the real floor from the
 largest flat surface in view — a desk, a counter and a floor are all level, all
 below the camera, all gravity-aligned. A fit that landed on furniture produces
 perfectly normal-looking readings that are wrong by a constant, which is the
@@ -145,6 +174,7 @@ length is the whole reason a median works.
 | `HEIGHT_MEASURE_HEIGHT` | 720 | and its height |
 | `HEIGHT_ZONE_MIN` | 0.8 | standing zone, metres across the floor from the camera |
 | `HEIGHT_ZONE_MAX` | 3.5 | |
+| `HEIGHT_CORRIDOR` | 0.5 | half-width, metres, of the strip straight in front of the lens; anyone further to the side is ignored |
 | `HEIGHT_CALIBRATION` | `./calibration.json` | the app and `height-run.mjs` both point this at userData |
 | `HEIGHT_PYTHON` | — | interpreter override, when the system `python` is not the one holding pyzed |
 

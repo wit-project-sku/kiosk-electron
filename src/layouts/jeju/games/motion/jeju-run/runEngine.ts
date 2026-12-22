@@ -141,19 +141,29 @@ const INTRO_GRACE_STEPS = 45;
  * are 갈매기 — white against a dark sky, so they read at the top of a 3840px
  * board from across a concourse.
  */
+/**
+ * A 제주 day, not a night: pale sea-sky, 한라산 on the horizon, sand underfoot,
+ * a basalt ground line with 유채꽃 yellow in the speckle. The board used to be
+ * drawn on a near-black purple, which read as a generic arcade and nothing
+ * like the island the rest of the kiosk is dressed as.
+ */
 const COLORS = {
+  sky: '#d7ecee',
+  /** 한라산 silhouette — soft, so it never competes with an obstacle. */
+  hallasan: '#bcd8cc',
+  /** Sand below the ground line. */
+  sand: '#efe4d0',
   /** 현무암 ground line. */
-  ground: '#6b6257',
+  ground: '#4f4842',
+  /** 유채꽃 — every other speckle. */
+  canola: '#e8b823',
   /** 돌하르방 / basalt. */
   cactus: '#3f3a36',
-  /** 갈매기. */
-  bird: '#eef1f4',
-  cloud: '#f3ede2',
-  score: '#b9ad9c',
-  scoreLive: '#4a7fb5',
-  accent: '#ff7f0f',
-  /** The gull's wing, one shade down so the flap is legible against the body. */
-  birdWing: '#b9c2cc',
+  /** 갈매기: white body, grey wing, orange beak — legible on a light sky. */
+  bird: '#ffffff',
+  birdWing: '#6d7a86',
+  beak: '#f08c1a',
+  cloud: '#ffffff',
 } as const;
 
 /**
@@ -493,7 +503,7 @@ function drawObstacle(ctx: CanvasRenderingContext2D, o: Obstacle): void {
     px(ctx, o.x, o.y + 0.34 * h, 0.3 * w, 0.28 * h, c); // tail
     px(ctx, o.x + 0.2 * w, o.y + 0.3 * h, 0.58 * w, 0.4 * h, c); // body
     px(ctx, o.x + 0.66 * w, o.y + 0.16 * h, 0.28 * w, 0.34 * h, c); // head
-    px(ctx, o.x + 0.9 * w, o.y + 0.3 * h, 0.1 * w, 0.1 * h, c); // beak
+    px(ctx, o.x + 0.9 * w, o.y + 0.3 * h, 0.1 * w, 0.1 * h, COLORS.beak); // beak
     // Wing in its own shade so the flap reads; still fills the band exactly.
     if (o.frame < 1) px(ctx, o.x + 0.28 * w, o.y, 0.44 * w, 0.34 * h, COLORS.birdWing);
     else px(ctx, o.x + 0.28 * w, o.y + 0.66 * h, 0.44 * w, 0.34 * h, COLORS.birdWing);
@@ -714,19 +724,33 @@ export function createRunEngine(
 
   function draw(): void {
     if (!ctx) return;
-    ctx.clearRect(0, 0, GAME_W, GAME_H);
+    // Sky, then 한라산 on the horizon (static — it is far away), then clouds.
+    px(ctx, 0, 0, GAME_W, GROUND_Y, COLORS.sky);
+    ctx.fillStyle = COLORS.hallasan;
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y - 230);
+    ctx.lineTo(460, GROUND_Y - 330);
+    ctx.lineTo(900, GROUND_Y - 540);
+    ctx.lineTo(1180, GROUND_Y - 600);
+    ctx.lineTo(1470, GROUND_Y - 545);
+    ctx.lineTo(1880, GROUND_Y - 330);
+    ctx.lineTo(GAME_W, GROUND_Y - 250);
+    ctx.lineTo(GAME_W, GROUND_Y);
+    ctx.lineTo(0, GROUND_Y);
+    ctx.closePath();
+    ctx.fill();
 
     for (const cloud of clouds) drawCloud(ctx, cloud);
 
-    // Ground: solid line plus a scrolling speckle so speed is legible.
+    // Ground: sand, a solid basalt line, and a scrolling speckle so speed is
+    // legible — alternating basalt and 유채꽃.
+    px(ctx, 0, GROUND_Y, GAME_W, GAME_H - GROUND_Y, COLORS.sand);
     px(ctx, 0, GROUND_Y, GAME_W, 16, COLORS.ground);
     const offset = distance % 413;
-    ctx.globalAlpha = 0.55;
     for (let x = -offset; x < GAME_W; x += 413) {
       px(ctx, x, GROUND_Y + 48, 117, 16, COLORS.ground);
-      px(ctx, x + 213, GROUND_Y + 89, 62, 16, COLORS.ground);
+      px(ctx, x + 213, GROUND_Y + 89, 62, 16, COLORS.canola);
     }
-    ctx.globalAlpha = 1;
 
     for (const o of obstacles) drawObstacle(ctx, o);
 
@@ -752,21 +776,9 @@ export function createRunEngine(
       drawPixelRunner(ctx, DINO_X, GROUND_Y - dinoY, crouching, Math.floor(runTick / 6) % 2, dead);
     }
 
-    // Score, top-right, monospace for a stable width.
-    ctx.font = '600 132px ui-monospace, "SF Mono", Menlo, monospace';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = COLORS.score;
-    if (best > 0) ctx.fillText(`HI ${String(best).padStart(5, '0')}`, GAME_W - 700, 150);
-    ctx.fillStyle = COLORS.scoreLive;
-    ctx.fillText(String(score).padStart(5, '0'), GAME_W - 150, 150);
-
-    if (dead) {
-      ctx.textAlign = 'center';
-      ctx.fillStyle = COLORS.accent;
-      ctx.font = '800 190px ui-monospace, "SF Mono", Menlo, monospace';
-      ctx.fillText('G A M E   O V E R', GAME_W / 2, GROUND_Y - 1500);
-    }
+    // No score or GAME OVER text on the canvas: the stage header carries the
+    // score and the result card carries the ending, and a second monospace
+    // counter in the sky was a duplicate of both.
   }
 
   function frame(now: number): void {

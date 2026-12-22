@@ -137,4 +137,9 @@ export interface MotionGameProps {
    * so 다시 하기 for the SAME game is a fresh mount — see MotionGameState.runId.
    */
   runId: number;
+  /**
+   * The AI photo has landed. The display shows a quiet notice — the choice
+   * itself is on the touch screen, which the player is not looking at.
+   */
+  photoReady?: boolean;
 }

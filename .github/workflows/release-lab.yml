@@ -31,12 +31,21 @@ name: release-lab
 # Runtime config is deliberately SHARED with beta: the same `beta` GitHub
 # Environment supplies staging URLs and test keys, so lab needs no second copy of
 # those secrets to keep in sync. ★ That environment's "deployment branches" rule
-# must therefore allow `advanced-ui` as well as `develop_1` — without it the run
+# must therefore allow `advanced-ui` as well as `dev` — without it the run
 # still succeeds but every secret resolves empty and the installer ships
 # .env.example defaults with no API keys.
+#
+# ── Test only ─────────────────────────────────────────────────────────
+# `advanced-ui` takes updates FROM sub-dev and is never merged into sub-dev, dev
+# or main (2026-12-22). Every push here publishes a build.
 on:
   push:
     branches: [advanced-ui]
+
+# One build at a time, so two quick pushes cannot publish out of order.
+concurrency:
+  group: release-lab
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -45,6 +54,10 @@ jobs:
   release:
     uses: ./.github/workflows/release.yml
     with:
-      update_channel: lab
+      prerelease: true
+      channel_label: lab
+      release_type: prerelease
       environment: beta
+      update_channel: lab
+      release_notes: 'lab - test build from advanced-ui (stage servers)'
     secrets: inherit

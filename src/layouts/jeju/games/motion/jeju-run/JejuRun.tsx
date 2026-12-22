@@ -10,25 +10,21 @@
  * its own — see runEngine.
  *
  * ══ HOW THE GAME EXPLAINS ITSELF ══════════════════════════════════════
- * Visitors could not work out how to play. There was a line of text — "hand up
- * to jump, hand down to duck" — and it did not help, because the controls are
- * RELATIVE and a sentence cannot say "up from where" or "how far". So the
- * explanation is now three things that work together:
+ * The controls are three hand SHAPES — ✋ run, ✌️ jump, ✊ duck (see
+ * runControl). Jumping used to be "raise your hand", which visitors found very
+ * hard because a movement has no obvious "how far". Three things teach them:
  *
- *   1. The COUNTDOWN asks them to hold their hand still in front of them. That
- *      is when the baseline everything is measured from is taken, so it is the
- *      one instruction that has to land before anything else.
- *   2. A PRACTICE RUN on an empty track asks for each move in turn, demonstrates
- *      it with an animated hand, and waits until they have actually done it and
+ *   1. The COUNTDOWN asks for an open hand toward the camera — the resting shape.
+ *   2. A PRACTICE RUN on an empty track asks for each shape in turn, demonstrates
+ *      it with an animated hand, and waits until they have actually made it and
  *      watched her respond (RunTutorialCard, driven by useJejuRun).
- *   3. A HAND METER shows their hand against the jump and duck lines for the
- *      whole game, which answers "how far?" in a way no sentence can
- *      (ControlMeter).
+ *   3. A SHAPE METER lights the shape the camera is reading for the whole game,
+ *      so a sign that is not being recognised is visible at once (ControlMeter).
  */
 import { pick, useLang } from '@renderer/lib/i18n';
 import type { MotionGameProps } from '../../gameTypes';
-import { GameHud } from '../../components/GameHud';
 import { GameResult } from '../../components/GameResult';
+import { TEXT } from '../../gameText';
 import { MOTION } from '../motionText';
 import { useMotionTracking } from '../useMotionTracking';
 import { MotionStage } from '../components/MotionStage';
@@ -38,7 +34,7 @@ import { GAME_H, GAME_W } from './runEngine';
 import { useJejuRun } from './useJejuRun';
 import styles from './JejuRun.module.css';
 
-export function JejuRun(_props: MotionGameProps): JSX.Element {
+export function JejuRun({ photoReady = false }: MotionGameProps): JSX.Element {
   const lang = useLang();
   const tracking = useMotionTracking({ enabled: true });
   const game = useJejuRun(tracking.player);
@@ -56,28 +52,20 @@ export function JejuRun(_props: MotionGameProps): JSX.Element {
       finalScore={game.finalScore}
       onReady={game.ready}
       onCountdownDone={game.begin}
-      countdownHint={`✋ ${pick(MOTION.runHoldStill, lang)}`}
-      hud={
-        <GameHud
-          top={430}
-          score={game.score}
-          middle={
-            <>
-              <span style={{ fontSize: 40, fontWeight: 700, color: '#a49dae' }}>BEST</span>
-              <span style={{ fontSize: 86, fontWeight: 800, color: '#fff' }}>{game.best}</span>
-            </>
-          }
-        />
-      }
+      best={game.best}
+      notice={photoReady ? pick(TEXT.photoReadyOnTouch, lang) : null}
+      countdownHint={pick(MOTION.runHoldStill, lang)}
       result={
         game.phase === 'result' ? (
           <GameResult
             hideActions
-            emoji="🏃‍♀️"
             title={pick(MOTION.runResult, lang)}
             score={game.score}
             note={`${pick(MOTION.runBest, lang)} ${game.best}`}
-            celebrate={game.score >= 300}
+            // A new best, not an arbitrary threshold: the tag has to mean
+            // something to the visitor reading it.
+            celebrate={game.score > 0 && game.score >= game.best}
+            celebrateLabel={pick(MOTION.runBest, lang)}
           />
         ) : null
       }

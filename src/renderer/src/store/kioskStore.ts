@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { CachedContent, KioskConfig, KioskScreenId, KioskTheme, SupportedLanguage } from '@shared/types/kiosk';
+import { DEFAULT_KIOSK_CONFIG } from '@shared/constants';
 
 type TranslationMap = {
   [key: string]: Partial<Record<SupportedLanguage, string>>;
@@ -17,11 +18,13 @@ interface KioskState {
   setDevMode: (devMode: boolean) => void;
   hydrate: (config: KioskConfig, theme: KioskTheme, content: CachedContent[], translations: TranslationMap) => void;
   refreshContent: (content: CachedContent[]) => void;
+  /** Swap in the table from a sheet sync that finished after bootstrap. */
+  refreshTranslations: (translations: TranslationMap) => void;
   getContent: (key: string) => CachedContent | undefined;
 }
 
 export const useKioskStore = create<KioskState>((set, get) => ({
-  config: { kioskId: 'W001', layout: 'INSADONG' },
+  config: DEFAULT_KIOSK_CONFIG,
   theme: {
     id: 'insadong',
     name: 'Insadong',
@@ -59,5 +62,6 @@ export const useKioskStore = create<KioskState>((set, get) => ({
     for (const item of content) map.set(item.key, item);
     set({ content: map });
   },
+  refreshTranslations: (translations) => set({ translations }),
   getContent: (key) => get().content.get(key),
 }));

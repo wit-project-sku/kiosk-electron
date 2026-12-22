@@ -154,7 +154,7 @@ const GAME_FINGERS: ReadonlyArray<{ pip: number; tip: number }> = [
 ];
 
 /**
- * Open hand or fist, tuned for a GAME controller rather than a trigger.
+ * Open hand, V-sign or fist, tuned for a GAME controller rather than a trigger.
  *
  * ══ WHY NOT THE CAPTURE SCREEN'S CLASSIFIER ═══════════════════════════
  * `classifyHand` in lib/handGesture starts a photo countdown, so it is strict
@@ -171,34 +171,73 @@ const GAME_FINGERS: ReadonlyArray<{ pip: number; tip: number }> = [
  * The thumb is excluded for the same reason as there: it folds across a fist on
  * some people and sticks out on others.
  *
- * Returns null for anything in between — a hand opening or closing, or a
- * pointing finger. The caller treats null as "no change", which is what stops
- * the half-second it takes to close a hand from flickering her up and down.
+ * ══ ✌️ IS THE JUMP ════════════════════════════════════════════════════
+ * Jumping used to be "move your hand up", measured against where the hand
+ * rested during the countdown, and visitors found it very hard: nothing says
+ * how far "up" is, the rest point drifts as an arm tires, and a jump would not
+ * re-arm until the hand came back down. A SHAPE has none of that — like the
+ * fist, it is either made or it is not, wherever the hand happens to be.
+ *
+ * A V-sign because nearly every visitor already makes one for photos, and
+ * because it sits cleanly between the other two shapes: index finger OUT, ring
+ * and pinky IN. A sloppy V whose middle finger folds is a pointing finger,
+ * which is still index-out, ring-and-pinky-in — so it still jumps rather than
+ * falling through to a fist. That is why the fist also needs the index in.
+ *
+ * Returns null for anything in between — a hand changing shape. The caller
+ * treats null as "no change", which is what stops the half-second it takes to
+ * close a hand from flickering her up and down.
  */
-export function classifyGameHand(landmarks: readonly HandLandmark[]): 'open' | 'fist' | null {
+export type GameHandShape = 'open' | 'fist' | 'victory' | 'point';
+
+export function classifyGameHand(landmarks: readonly HandLandmark[]): GameHandShape | null {
   if (landmarks.length < 21) return null;
   const wrist = landmarks[WRIST];
   if (!wrist) return null;
 
-  let extended = 0;
-  let curled = 0;
+  // Per finger — index, middle, ring, pinky: 1 extended, -1 curled, 0 unsure.
+  const fingers: number[] = [];
   for (const { pip, tip } of GAME_FINGERS) {
     const p = landmarks[pip];
     const t = landmarks[tip];
-    if (!p || !t) continue;
-    const pipReach = Math.hypot(p.x - wrist.x, p.y - wrist.y);
-    if (pipReach <= 0) continue;
+    const pipReach = p ? Math.hypot(p.x - wrist.x, p.y - wrist.y) : 0;
+    if (!p || !t || pipReach <= 0) {
+      fingers.push(0);
+      continue;
+    }
     // Rotation-invariant: how far the tip is from the wrist, against how far the
     // middle joint is. Curled tips come back in past their own middle joint.
     const ratio = Math.hypot(t.x - wrist.x, t.y - wrist.y) / pipReach;
     // 0.9, not the capture gate's looser-looking 1.0: against a kinematic hand
     // model, 1.0 called a half-closed "claw" (50% curl) a fist, and 0.9 moves
     // that boundary to 60% while a loose 70–80% fist still counts.
-    if (ratio >= 1.15) extended += 1;
-    else if (ratio <= 0.9) curled += 1;
+    fingers.push(ratio >= 1.15 ? 1 : ratio <= 0.9 ? -1 : 0);
   }
+  const [index, middle, ring, pinky] = fingers as [number, number, number, number];
+  const extended = fingers.filter((f) => f === 1).length;
+  const curled = fingers.filter((f) => f === -1).length;
 
-  if (curled >= 3) return 'fist';
+  // ✌️ / ☝️ before the fist: a pointing finger has three curled fingers too.
+  // Told apart because a fist OPENING passes through ☝️ when the index finger
+  // leads — runControl refuses that one for a moment after a fist.
+  //
+  // ── The ring and pinky may be LAZY, not only curled ──────────────────
+  // This used to demand both be scored -1, and that was the most common way a
+  // real jump went unread: most people hold a V with the pinky half-out, which
+  // lands it in the unsure band and scores 0. That hand then failed this test,
+  // failed `curled >= 3`, failed `extended >= 3`, and came back null — "no
+  // change" — so the vote never saw a V and the runner never jumped. Every
+  // other shape here already tolerates one bad finger (open and fist both
+  // decide on 3 of 4); the jump was the only one that did not.
+  //
+  // So: neither may be EXTENDED, and at least one must be clearly curled. The
+  // second half is what stops a lazily-open hand — every finger unsure — from
+  // reading as a jump, which is the one misread that would cost more than this
+  // fixes.
+  if (index === 1 && ring <= 0 && pinky <= 0 && (ring === -1 || pinky === -1)) {
+    return middle === -1 ? 'point' : 'victory';
+  }
+  if (curled >= 3 && index !== 1) return 'fist';
   if (extended >= 3) return 'open';
   return null;
 }
