@@ -68,7 +68,7 @@ from geometry import (
     orient_up,
     plane_is_plausible_floor,
 )
-from zed import MEASURE_HEIGHT, MEASURE_WIDTH, OPTICAL_AXIS, RecordingEnded, ZedCamera, ZedUnavailable
+from zed import CAMERA_RESOLUTIONS, OPTICAL_AXIS, RecordingEnded, ZedCamera, ZedUnavailable
 from overlay import display_rotation
 from scene import BACKGROUND_FRAMES, Background, heads_in_view, without_objects
 from body import BodyGirths, PoseMeasurer, PoseUnavailable, summarise_girths
@@ -756,7 +756,7 @@ def run_service(camera: ZedCamera) -> int:
             continue
         if now >= next_measure and not measurer.busy:
             # The left image of the SAME grab, for the pose model only (see Measurer).
-            image = camera.preview(MEASURE_WIDTH, MEASURE_HEIGHT) if measurer.wants_image else None
+            image = camera.preview(*camera.measure_size) if measurer.wants_image else None
             measurer.submit(frame.points, image, floor)
             next_measure = now + 1.0 / FPS
 
@@ -824,7 +824,7 @@ def run_measure(camera: ZedCamera, true_cm: float | None, max_frames: int, recor
     if record:
         camera.start_recording(record)
         log(f"recording to {record} — test volunteers only, delete when done")
-    log(f"camera {floor.offset:.2f} m above the floor; depth mode {os.environ.get('HEIGHT_DEPTH_MODE') or 'default'}")
+    log(f"camera {floor.offset:.2f} m above the floor; {camera.measure_size[0]}x{camera.measure_size[1]}; depth mode {os.environ.get('HEIGHT_DEPTH_MODE') or 'default'}")
     log("frame   height   dist   slope   floor@feet   headZ")
 
     rows: list[tuple[float, float, float | None]] = []
@@ -835,7 +835,7 @@ def run_measure(camera: ZedCamera, true_cm: float | None, max_frames: int, recor
             if frame is None:
                 continue
             seen += 1
-            image = camera.preview(MEASURE_WIDTH, MEASURE_HEIGHT)
+            image = camera.preview(*camera.measure_size)
             rejected: list[Rejection] = []
             people = pose.measure(
                 image, frame.points, floor, display_rotation(floor), intrinsics,
@@ -877,7 +877,7 @@ def run_measure(camera: ZedCamera, true_cm: float | None, max_frames: int, recor
         if abs(slope) >= 0.05:
             # Δh ≈ Δz · slope → the head depth this frame set would need to be off by.
             dz = error / slope
-            log(f"  = a head-depth bias of {dz * 100:+.0f} cm ({'too far' if dz > 0 else 'too near'}) "
+            log(f"  = a head-depth bias of {dz:+.1f} cm ({'too far' if dz > 0 else 'too near'}) "
                 f"at this slope. Repeat at another camera height: if the bias agrees, "
                 f"it is the head depth; if the error does not change sign with the slope, it is not.")
         else:
@@ -976,7 +976,16 @@ def main() -> int:
         metavar="MODE",
         help="ZED depth mode for this run, e.g. ULTRA, NEURAL, NEURAL_PLUS (same as HEIGHT_DEPTH_MODE)",
     )
+    parser.add_argument(
+        "--resolution",
+        choices=list(CAMERA_RESOLUTIONS),
+        type=str.upper,
+        help="ZED sensor mode for this run (default HD720; same as HEIGHT_CAMERA_RESOLUTION). "
+        "Other than HD720 also measures at that size, e.g. HD2K at 2208x1242",
+    )
     args = parser.parse_args()
+    if args.resolution:
+        os.environ["HEIGHT_CAMERA_RESOLUTION"] = args.resolution
     if args.depth_mode:
         os.environ["HEIGHT_DEPTH_MODE"] = args.depth_mode.upper()
     if (args.svo or args.record) and not args.measure:

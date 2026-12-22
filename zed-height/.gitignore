@@ -16,3 +16,7 @@ feet_floor.json
 
 # The MediaPipe pose model (30 MB) — provisioned per kiosk, not committed. See README.
 models/
+
+# Test recordings (main.py --measure --record): raw video of a volunteer. Never commit.
+*.svo2
+*.svo
