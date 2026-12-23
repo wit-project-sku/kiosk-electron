@@ -4,7 +4,6 @@ import type { LangText } from './types';
 
 /** W015 혜화 UI strings keyed by their sheet `Key` (Localization_Hyehwa). */
 export const LOCALIZATION_HYEHWA_SHEET: Record<string, LangText> = {
-  "NoticeContent": {"ko":"<b>혜화에 오신 것을 환영합니다!</b> 공연과 맛집이 가득한 대학로를 즐겨보세요.","en":"<b>Welcome to Hyehwa!</b> Enjoy Daehak-ro, full of live shows and great food.","ja":"<b>恵化へようこそ！</b> 公演とグルメがあふれる大学路をお楽しみください。","zh":"<b>欢迎来到惠化！</b> 尽情享受汇集演出与美食的大学路吧。","vi":"<b>Chào mừng đến với Hyehwa!</b> Hãy tận hưởng Daehak-ro với nhiều buổi diễn và món ngon.","th":"<b>ยินดีต้อนรับสู่ฮเยฮวา!</b> เพลิดเพลินกับแทฮักโรที่เต็มไปด้วยการแสดงและร้านอร่อย","ru":"<b>Добро пожаловать в Хехва!</b> Насладитесь улицей Тэхакно с её спектаклями и вкусной едой.","id":"<b>Selamat datang di Hyehwa!</b> Nikmati Daehak-ro yang penuh pertunjukan dan kuliner lezat."},
   "Search_Placeholder": {"ko":"혜화에 대해 검색해보세요!","en":"Search about Hyehwa!","ja":"恵化について検索してみましょう！","zh":"搜索关于惠化的内容！","vi":"Tìm kiếm về Hyehwa!","th":"ค้นหาเกี่ยวกับฮเยฮวา!","ru":"Поиск о Хехва!","id":"Cari tentang Hyehwa!"},
   "MainButton_AI": {"ko":"'혜화' 뭐하지","en":"To do","ja":"旅行先 おすすめ","zh":"做什么比较好呢？","vi":"'HYEHWA' làm gì?","th":"'HYEHWA' ทำอะไรดี?","ru":"Чем заняться","id":"'HYEHWA' ngapain ya?"},
   "MainButton_AI_Subtext": {"ko":"AI 검색하기","en":"AI Search","ja":"AI検索","zh":"AI搜索","vi":"Tìm kiếm AI","th":"ค้นหาด้วย AI","ru":"AI Поиск","id":"Pencarian AI"},
