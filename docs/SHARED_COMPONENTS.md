@@ -26,7 +26,7 @@
 | `PlaceList` | 목록 화면의 모양 (탭 · 초성 · 카드 · ▲▼) | ● | ● | ● | – | – | ● |
 | `PlaceCard` | 목록과 검색의 한 줄 카드 | ● | ● | ● | – | – | ● |
 | `SpotDetailCard` | 장소 상세 카드 | ● | ● | – | – | – | ● |
-| `AttractionGrid` | 관광명소 지도와 카드 | ● | – | – | – | – | ● |
+| `AttractionGrid` | 관광명소 지도와 카드 | ● | ● | – | – | – | ● |
 | `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | ● | – | – | – | ● |
 | `WebScreen` | 외부 사이트를 띄우는 화면 (위드마켓 · 탐나오 · 제주큐랑) | – | – | – | ● | ● | – |
 | `ShopSearch` | 검색 화면 (사진 4장 카드) | – | – | – | ● | ● | – |
@@ -130,6 +130,9 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
   - 화성(휴게소 층별 지도) · 제주 · 롯데는 구성이 달라 따로 둔다.
 - `ShopList`에 `category`를 주면 그 분류만 보여 주고 탭을 그리지 않는다. (예: 혜화 극장안내)
 - `AttractionGrid`는 여기는 OO의 관광명소다. 지도에 보이는 곳만 카드로 남고, 핀을 누르면 그 카드로 이동한다.
+  - 지점마다 다른 값(초성 줄, 카드 높이, 글꼴, ♿ 위치)은 `--sights-*` 변수로 준다. 예: `OsanAbout.module.css`의 `.root` · `.low`
+  - 불러오지 못한 사진은 빈 이미지로 바뀐다.
+  - 고친 뒤에는 `tests/e2e/attractions.spec.ts`(오색)와 `hyehwa.spec.ts`로 확인한다.
 - 오른쪽 위아래 버튼은 `ScrollButtons`다.
 - 데이터가 없어도 나와야 하는 탭은 `fixedTabs`로 준다. (예: 인사동 도와줘의 흡연장소) 지점별 설정은 `insadong/insadongLists.ts`, `hyehwa/hyehwaShops.ts`에 있다.
 - 지점별 목록 설정은 `osan/osanLists.ts`, `hwaseong/hwaseongLists.ts`에도 있다.
@@ -382,7 +385,7 @@ const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping
 ## 8. 일부러 합치지 않은 것
 
 - **홈 화면 전체** — 지점마다 내용이 많이 달라, 합치면 지점별 조건문만 늘어난다.
-- **여기는 OO** — 관광명소 지도(`AttractionGrid`)만 인사동 · 혜화가 함께 쓴다. 나머지는 지점마다 내용이 다르다.
+- **여기는 OO** — 관광명소 지도(`AttractionGrid`)만 인사동 · 오색 · 혜화가 함께 쓴다. 나머지는 지점마다 내용이 다르다.
 - **화성 도와줘 · 화장실** — 모양은 `PlaceList`를 쓰고 동작은 `HwaseongHelp`에 따로 둔다.
   - 매장 데이터에 2차 분류가 없어 매장 이름으로 탭을 나눈다. `useShopList`는 2차 분류로만 나눈다.
   - '상인회' 탭이 전체 보기이고, 카드에 사진 1장과 전화번호가 나온다.
