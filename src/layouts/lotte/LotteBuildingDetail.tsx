@@ -50,6 +50,7 @@ import { shopAddress, shopDescription, shopImages, shopName } from '@renderer/li
 import type { Lang } from '@renderer/lib/i18n';
 import type { Attraction } from '@shared/types/attraction';
 import { QRCodeSVG } from 'qrcode.react';
+import { LOTTE_QR } from './LotteQr';
 import { BUILDING_HOMEPAGE } from './lotteLinks';
 import styles from './LotteBuildingDetail.module.css';
 import { useReportScreen } from './lotteScreenReport';
@@ -424,7 +425,7 @@ function IntroPage({
           {homepage && (
             <div className={styles.introQr}>
               <div className={styles.introQrCode}>
-                <QRCodeSVG value={homepage} level="M" />
+                <QRCodeSVG value={homepage} {...LOTTE_QR} />
               </div>
               <span className={styles.introQrLabel} ref={qrLabelRef}>
                 {lt('BuildingIntro_HomeQr', lang, QR_LABEL)}

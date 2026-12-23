@@ -30,6 +30,7 @@ import type { LotteFloorGuide, LotteFloorMap } from '@shared/types/lotte';
 import { floorChip, useFloorGuides } from './lotteFloorGuideData';
 import { lt } from './lotteText';
 import { lotteShopPageUrl } from './lotteLinks';
+import { LOTTE_QR } from './LotteQr';
 import d from '@layouts/components/AirportDirections.module.css';
 import s from './LotteIndoorDirections.module.css';
 
@@ -446,7 +447,7 @@ export function LotteIndoorDirections({
         <div className={d.busCard}>
           {qr && (
             <div className={d.cardQr}>
-              <QRCodeSVG value={qr} level="M" size={132} />
+              <QRCodeSVG value={qr} {...LOTTE_QR} size={132} />
             </div>
           )}
           <div className={d.modeHead}>

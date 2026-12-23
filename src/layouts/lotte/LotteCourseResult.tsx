@@ -24,6 +24,7 @@ import iconAlarm from '@renderer/assets/photos/insadong/ai/icon-alarm.png';
 import { DwellIcon, RefreshIcon } from '@layouts/components/course/CourseIcons';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { LottePageFrame } from './LottePageFrame';
+import { LOTTE_QR } from './LotteQr';
 import { lt } from './lotteText';
 import { hallName, interestLabel, minutes, ratingLabel } from './lotteCopy';
 import { interestOf, toHm, toMin, type Course, type CourseStop, type Interest } from './lotteCoursePlan';
@@ -156,7 +157,7 @@ export function LotteCourseResult({
       <p className={s.tags}>{tags.join(' ')}</p>
       <div className={s.qr}>
         {qr ? (
-          <QRCodeSVG value={qr} level="M" style={{ width: '100%', height: '100%' }} />
+          <QRCodeSVG value={qr} {...LOTTE_QR} style={{ width: '100%', height: '100%' }} />
         ) : (
           /* No course to carry (the server could not be reached), or no phone page link set. */
           <img className={s.qrPlaceholder} src={lotteIconUrl('qr-placeholder')} alt="" draggable={false} />
