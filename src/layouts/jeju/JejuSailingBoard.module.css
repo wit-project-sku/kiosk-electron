@@ -1,30 +1,4 @@
 /* ♿ (Figma 6442:105429). */
-.boardLow {
-  --board-top: 1502px;
-}
-
-/* Starts at 910 and grows to the right, where the panel is empty, in a longer language. */
-.more {
-  --more-left: 910px;
-  --more-width: auto;
-}
-
-.moreLow {
-  --more-top: 1762px;
-}
-
-.title {
-  position: absolute;
-  left: 57px;
-  top: 76px;
-  width: 242px;
-  margin: 0;
-  font-size: 55px;
-  font-weight: 700;
-  line-height: 1;
-  color: #000;
-  white-space: nowrap;
-}
 
 /* English — "Operation / information" stacked so the data band can start left. */
 .titleEn {
@@ -34,55 +8,10 @@
   text-align: center;
 }
 
-/* Default (Korean): original band under the six columns. */
-.rule {
-  position: absolute;
-  left: 330px;
-  top: 97px;
-  width: 1462px;
-  height: 3px;
-  background: #c8bda9;
-}
-
 /* Non-Korean — still a touch right of Korean, but closer now that the title wraps. */
 .ruleEn {
   left: 350px;
   width: 1442px;
-}
-
-.head,
-.value {
-  position: absolute;
-  line-height: 1;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-
-/* Hung from its CENTRE — the old single line's middle, 38 + 38/2 — so a head
-   that wraps to two lines (76) fills 19…95, still clear of the rule at 97,
-   while one line lands exactly where the 38-top one did. Wrap width is capped
-   per column (HEAD_MAX in the TSX). */
-.head {
-  top: 57px;
-  transform: translate(-50%, -50%);
-  font-size: 38px;
-  font-weight: 600;
-  color: #c8bda9;
-  text-align: center;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.value {
-  top: 118px;
-  font-size: 45px;
-  font-weight: 400;
-  color: #333;
-}
-
-.valueStatus {
-  font-weight: 500;
 }
 
 /* 선박명 · 항로 · 장소 · 현황 are text, so they wrap inside the column's
@@ -93,41 +22,6 @@
    right of it — 현황 is the last column, and "정상운항" broke in two. */
 .valueWrap {
   width: max-content;
-  text-align: center;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-/* Wraps at the board's edge if a translation outruns it; two 40px lines end
-   at 198, inside the 206 board. */
-.empty {
-  position: absolute;
-  top: 118px;
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 1;
-  color: #999;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.valueRetimed {
-  top: 103px;
-}
-
-.timeWas {
-  position: absolute;
-  top: 159px;
-  font-size: 35px;
-  font-weight: 400;
-  line-height: 1;
-  color: #ff7f0f;
-  text-decoration: line-through;
-  text-decoration-skip-ink: none;
-  white-space: nowrap;
-  transform: translateX(-50%);
 }
 
 /* Why the lead sailing is 결항, under 현황. Wraps at the status column's
@@ -146,4 +40,3 @@
   overflow-wrap: anywhere;
   transform: translateX(-50%);
 }
-

@@ -25,10 +25,8 @@ import { sailingPlaceLabel, sailingRouteLabel, sailingShipLabel } from '@rendere
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useSailingStore } from '@renderer/store/sailingStore';
 import { NoticeBoard } from '@layouts/components/notice/NoticeBoard';
+import board from './jejuHomeBoard.module.css';
 import styles from './JejuSailingBoard.module.css';
-
-const opText = (key: string, lang: Lang, fallback: Partial<Record<Lang, string>>): string =>
-  sheetText(key, lang, fallback);
 
 interface Props {
   controller: KioskController;
@@ -153,34 +151,34 @@ function SailingCells({
   return (
     <>
       <span
-        className={`${styles.value} ${retimed ? styles.valueRetimed : ''}`}
+        className={`${board.value} ${retimed ? board.valueRetimed : ''}`}
         style={{ left: columns.time }}
       >
         {displaySailingTime(sailing)}
       </span>
       {retimed && (
-        <span className={styles.timeWas} style={{ left: columns.time }}>
+        <span className={board.timeWas} style={{ left: columns.time }}>
           {sailing.scheduledTime}
         </span>
       )}
 
-      <span className={styles.value} style={{ left: columns.duration }}>
+      <span className={board.value} style={{ left: columns.duration }}>
         {sailing.duration}
       </span>
       <span
-        className={`${styles.value} ${styles.valueWrap}`}
+        className={`${board.value} ${board.valueWrap} ${styles.valueWrap}`}
         style={{ left: columns.ship, maxWidth: wrap.value.ship }}
       >
         {sailingShipLabel(sailing.shipName, lang)}
       </span>
       <span
-        className={`${styles.value} ${styles.valueWrap}`}
+        className={`${board.value} ${board.valueWrap} ${styles.valueWrap}`}
         style={{ left: columns.route, maxWidth: wrap.value.route }}
       >
         {sailingRouteLabel(sailing.route, lang)}
       </span>
       <span
-        className={`${styles.value} ${styles.valueWrap}`}
+        className={`${board.value} ${board.valueWrap} ${styles.valueWrap}`}
         style={{ left: columns.place, maxWidth: wrap.value.place }}
       >
         {sailingPlaceLabel(sailing.place, lang)}
@@ -188,7 +186,7 @@ function SailingCells({
 
       {sailing.status && (
         <span
-          className={`${styles.value} ${styles.valueStatus} ${styles.valueWrap}`}
+          className={`${board.value} ${board.valueStatus} ${board.valueWrap} ${styles.valueWrap}`}
           style={{
             left: columns.status,
             maxWidth: wrap.value.status,
@@ -236,9 +234,9 @@ export function JejuSailingBoard({ controller, lang }: Props): JSX.Element {
   const boardLang: Lang = lang === 'ko' ? 'ko' : 'en';
 
   const emptyMessage = isLoading
-    ? opText('OP_Schedule_Loading', boardLang, LOADING)
-    : opText('OP_Schedule_Result', boardLang, EMPTY);
-  const titleRaw = opText('CruiseSchedule', boardLang, TITLE);
+    ? sheetText('OP_Schedule_Loading', boardLang, LOADING)
+    : sheetText('OP_Schedule_Result', boardLang, EMPTY);
+  const titleRaw = sheetText('CruiseSchedule', boardLang, TITLE);
   /** English stacks onto two lines so the rule can reach further left. */
   const title =
     boardLang === 'en' && !titleRaw.includes('\n')
@@ -253,23 +251,23 @@ export function JejuSailingBoard({ controller, lang }: Props): JSX.Element {
     <NoticeBoard
       label={titleRaw}
       onOpen={openSailings}
-      moreText={opText('Schedule_More_Cruise', boardLang, MORE)}
-      className={lowReach ? styles.boardLow : ''}
-      moreClassName={`${styles.more} ${lowReach ? styles.moreLow : ''}`}
+      moreText={sheetText('Schedule_More_Cruise', boardLang, MORE)}
+      className={lowReach ? board.boardLow : ''}
+      moreClassName={`${board.more} ${lowReach ? board.moreLow : ''}`}
     >
-      <p className={`${styles.title}${compact ? ` ${styles.titleEn}` : ''}`}>{title}</p>
-      <div className={`${styles.rule}${compact ? ` ${styles.ruleEn}` : ''}`} />
+      <p className={`${board.title}${compact ? ` ${styles.titleEn}` : ''}`}>{title}</p>
+      <div className={`${board.rule}${compact ? ` ${styles.ruleEn}` : ''}`} />
 
       {(Object.keys(columns) as ColumnKey[]).map((key) => (
-        <span key={key} className={styles.head} style={{ left: columns[key], maxWidth: wrap.head[key] }}>
-          {opText(HEAD_KEYS[key], boardLang, HEADS[key])}
+        <span key={key} className={board.head} style={{ left: columns[key], maxWidth: wrap.head[key] }}>
+          {sheetText(HEAD_KEYS[key], boardLang, HEADS[key])}
         </span>
       ))}
 
       {lead ? (
         <SailingCells sailing={lead} lang={boardLang} columns={columns} />
       ) : (
-        <span className={styles.empty} style={{ left: columns.time }}>
+        <span className={board.empty} style={{ left: columns.time }}>
           {emptyMessage}
         </span>
       )}
