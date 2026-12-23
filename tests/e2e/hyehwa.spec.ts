@@ -323,3 +323,36 @@ test("W015 TAX-FREE names WIT GLOBAL as the contact, never 인사동's", async (
     await kiosk.close();
   }
 });
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  // Windows with 애니메이션 효과 off reports `reduce`, which once made the lines swap.
+  test(`the 공지 rolls to its next line with Windows motion set to ${reducedMotion}`, async () => {
+    const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
+    try {
+      const { main } = kiosk;
+      await main.emulateMedia({ reducedMotion });
+      const notice = main.getByTestId('home-notice');
+      await expect(notice).toBeVisible();
+      // The track's place on every frame of one roll.
+      const places = await notice.evaluate(
+        (line) =>
+          new Promise<number[]>((resolve) => {
+            const track = line.parentElement;
+            if (!track) throw new Error('no track');
+            const seen = new Set<number>();
+            const end = performance.now() + 5500; // one 4 s hold and the roll after it
+            const look = (): void => {
+              seen.add(Math.round(track.getBoundingClientRect().top));
+              if (performance.now() < end) requestAnimationFrame(look);
+              else resolve([...seen]);
+            };
+            look();
+          }),
+      );
+      // A swap has two places, a roll many in between.
+      expect(places.length).toBeGreaterThan(5);
+    } finally {
+      await kiosk.close();
+    }
+  });
+}

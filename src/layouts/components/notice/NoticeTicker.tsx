@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import styles from './NoticeTicker.module.css';
 
-/** How long each line stays, and how long the roll to the next one takes. */
+/** How long each line stays. The roll itself is `.rolling` in the CSS. */
 const HOLD_MS = 4000;
-const ROLL_MS = 600;
 
 interface NoticeTickerProps {
   /** The lines in order. One line just sits still. */
@@ -72,11 +71,8 @@ export function NoticeTicker({ texts, className, holdMs = HOLD_MS }: NoticeTicke
     <div className={styles.window} style={height ? { height } : undefined}>
       <div
         ref={trackRef}
-        className={styles.track}
-        style={{
-          transform: height ? `translateY(${-step * height}px)` : undefined,
-          transition: rolling ? `transform ${ROLL_MS}ms ease-in-out` : 'none',
-        }}
+        className={rolling ? `${styles.track} ${styles.rolling}` : styles.track}
+        style={{ transform: height ? `translateY(${-step * height}px)` : undefined }}
         onTransitionEnd={onRolled}
       >
         {lines.map((text, i) => (
