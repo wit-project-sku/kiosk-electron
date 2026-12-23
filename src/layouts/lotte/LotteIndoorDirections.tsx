@@ -15,8 +15,8 @@
  *  · Plans: 출발 · 도착 side by side (one when the floors are the same) — the 현위치 pin and the
  *    boarding circle on the first, the getting-off circle and the shop's cell in red on the second.
  *    No coordinates → no pin / circle; no plan → that plan is left out; no plans → no plans row.
- *  · QR (top right of the card): direction-fe `?shopdirection&id=&lang=` plus the way itself
- *    (k · ib · if · it · iv · fv · tv · ic — detailCardSave), since the phone's shop API has no route.
+ *  · QR (top right of the card): direction-fe `/lotte/shop` — the store and the way itself
+ *    (k · ib · if · it · iv · fv · tv · ic — lotteShopPageUrl), since the phone's shop API has no route.
  *
  * Words: the 롯데 sheet's Route_* rows (8 languages); these until a row is there.
  */
@@ -24,12 +24,12 @@ import type { CSSProperties } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { Lang } from '@renderer/lib/i18n';
 import { kioskPlaceName } from '@renderer/lib/kioskName';
-import { buildDetailCardSaveUrlForQr } from '@renderer/lib/detailCardSave';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import type { ShopIndoorRoute } from '@shared/types/shop';
 import type { LotteFloorGuide, LotteFloorMap } from '@shared/types/lotte';
 import { floorChip, useFloorGuides } from './lotteFloorGuideData';
 import { lt } from './lotteText';
+import { lotteShopPageUrl } from './lotteLinks';
 import d from '@layouts/components/AirportDirections.module.css';
 import s from './LotteIndoorDirections.module.css';
 
@@ -389,7 +389,6 @@ interface Props {
   /** The shop's name in the visitor's language — the last step and its cell on the plan. */
   shopName: string;
   shopId?: number;
-  from: string;
   kioskId: string;
   lang: Lang;
 }
@@ -398,7 +397,6 @@ export function LotteIndoorDirections({
   indoor,
   shopName,
   shopId,
-  from,
   kioskId,
   lang,
 }: Props): JSX.Element | null {
@@ -436,17 +434,7 @@ export function LotteIndoorDirections({
   });
 
   // The way rides in the QR (k · ib · if · it · iv · fv · tv · ic): the phone's shop API has no route.
-  const kioskNo = Number(/\d+/.exec(kioskId)?.[0]);
-  const qr =
-    shopId != null
-      ? buildDetailCardSaveUrlForQr({
-          lang,
-          from,
-          shopId,
-          indoor,
-          kioskNo: Number.isFinite(kioskNo) ? kioskNo : undefined,
-        })
-      : null;
+  const qr = shopId != null ? lotteShopPageUrl({ shopId, kioskId, lang, indoor }) : null;
 
   const fromMap = guide?.floors.find((f) => f.floor === indoor.fromFloor) ?? null;
   const toMap = guide?.floors.find((f) => f.floor === indoor.toFloor) ?? null;

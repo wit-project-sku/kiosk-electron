@@ -248,7 +248,18 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   if (result && movie && session && filmCourse) {
     const { course } = filmCourse;
     const qr = course
-      ? lotteCourseUrl(LOTTE_LINKS.course, { kioskId: controller.kioskId, lang, when, party, movie, session, course })
+      ? lotteCourseUrl(LOTTE_LINKS.course, {
+          kioskId: controller.kioskId,
+          lang,
+          kind: 'movie',
+          when,
+          party,
+          movie,
+          session,
+          course,
+          meters: filmCourse.meters,
+          picks,
+        })
       : null;
     /* A place row opens the shop's 상세, as the 뭐먹지 · 뭐사지 rows do; 뒤로 comes back here. */
     const openShop = (shop: Shop): void => {
@@ -297,6 +308,18 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
     const party = isCustom ? custom.party : rec.party;
     const stay = isCustom ? custom.stay : rec.stay;
     const chosen = isCustom ? custom.picks : [];
+    const qr = stayCourse.course
+      ? lotteCourseUrl(LOTTE_LINKS.course, {
+          kioskId: controller.kioskId,
+          lang,
+          kind: isCustom ? 'custom' : 'recommend',
+          party,
+          course: stayCourse.course,
+          meters: stayCourse.meters,
+          picks: chosen,
+          stay,
+        })
+      : null;
     return (
       <LotteCourseResult
         controller={controller}
@@ -319,7 +342,7 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
         picks={chosen}
         cinemaName=""
         originName={`${kioskPlaceName(controller.kioskId, lang)} ${tc('Course_Kiosk', lang)}`}
-        qr={null}
+        qr={qr}
         onBack={() => setStayCourse(null)}
         onRefresh={() => setStayCourse(null)}
         onOpenShop={(shop) => {
