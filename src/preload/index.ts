@@ -150,6 +150,7 @@ const api: KioskBridge = {
     armGestureGate: () => invoke(IpcChannels.PhotoArmGestureGate),
     holdCountdown: () => invoke(IpcChannels.PhotoHoldCountdown),
     resumeCountdown: () => invoke(IpcChannels.PhotoResumeCountdown),
+    captureFailed: (request) => invoke(IpcChannels.PhotoCaptureFailed, request),
     captureAndGenerate: (request) => invoke(IpcChannels.PhotoCaptureAndGenerate, request),
     getResultDataUrl: (fileName) => invoke(IpcChannels.PhotoGetResultDataUrl, { fileName }),
     setHoldResult: (hold) => invoke(IpcChannels.PhotoSetHoldResult, { hold }),

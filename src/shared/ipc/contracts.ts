@@ -307,6 +307,11 @@ export interface IpcContract {
     request: void;
     response: Result<PhotoWorkflowState>;
   };
+  /** The camera screen could not take the photo (camera missing, busy, no frame). */
+  [IpcChannels.PhotoCaptureFailed]: {
+    request: { sessionId: string; reason: string };
+    response: Result<PhotoWorkflowState>;
+  };
   [IpcChannels.PhotoCaptureAndGenerate]: {
     request: {
       sessionId: string;

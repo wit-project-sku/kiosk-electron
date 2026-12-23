@@ -71,6 +71,7 @@ export const IpcChannels = {
   PhotoHoldCountdown: 'photo:holdCountdown',
   PhotoResumeCountdown: 'photo:resumeCountdown',
   PhotoCaptureAndGenerate: 'photo:captureAndGenerate',
+  PhotoCaptureFailed: 'photo:captureFailed',
   PhotoGetResultDataUrl: 'photo:getResultDataUrl',
   PhotoSetHoldResult: 'photo:setHoldResult',
   PhotoRevealResult: 'photo:revealResult',

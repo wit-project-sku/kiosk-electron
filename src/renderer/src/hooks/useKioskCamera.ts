@@ -70,6 +70,8 @@ export function useKioskCamera({ deviceId, enabled, rotation = 0 }: UseKioskCame
   useEffect(() => {
     if (!enabled) {
       stop();
+      // An old failure must not be read as the next session's.
+      setError(null);
       return;
     }
 
@@ -136,7 +138,13 @@ export function useKioskCamera({ deviceId, enabled, rotation = 0 }: UseKioskCame
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          await videoRef.current.play();
+          try {
+            await videoRef.current.play();
+          } catch {
+            if (!cancelled) setError('The camera opened but its picture did not start.');
+            return;
+          }
+          if (cancelled) return;
         }
         setActive(true);
         return;
@@ -166,6 +174,7 @@ export function useKioskCamera({ deviceId, enabled, rotation = 0 }: UseKioskCame
     // photo would flip text on clothing.
     const w = video.videoWidth;
     const h = video.videoHeight;
+    if (w === 0 || h === 0) return null; // no frame has arrived yet
     const quarter = rotation === 90 || rotation === 270;
     const canvas = document.createElement('canvas');
     canvas.width = quarter ? h : w;

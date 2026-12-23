@@ -187,6 +187,8 @@ export interface KioskBridge {
     holdCountdown(): Promise<Result<PhotoWorkflowState>>;
     /** 손바닥 — continue a held count from where it stopped. */
     resumeCountdown(): Promise<Result<PhotoWorkflowState>>;
+    /** The camera screen could not take the photo: end the capture with an error. */
+    captureFailed(request: { sessionId: string; reason: string }): Promise<Result<PhotoWorkflowState>>;
     captureAndGenerate(request: {
       sessionId: string;
       dataUrl: string;
