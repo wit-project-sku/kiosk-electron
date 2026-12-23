@@ -15,6 +15,7 @@ import { ui } from '@renderer/lib/uiText';
 import { localIso, recordMenuTouch, trackEvent } from '@renderer/lib/analytics';
 import { photoModeTouch, resolveButton } from '@renderer/lib/buttonCatalog';
 import { HanbokSelect, type CaptureMode } from './HanbokSelect';
+import { PhotoFailedNotice } from './PhotoFailedNotice';
 import { RichHanbokSelect } from './RichHanbokSelect';
 import { JejuWaitingGames } from '../jeju/games/JejuWaitingGames';
 import { usePhotoChrome } from './photoChrome';
@@ -294,13 +295,19 @@ export function PhotoWorkflow(): JSX.Element {
   // Keep the AR 한복체험 screen on Monitor 1 throughout; during capture overlay
   // the camera-direction popup ("look at the camera between the screens").
   if (phase === 'clothing' || phase === 'style' || phase === 'preview' || phase === 'countdown' || phase === 'generating') {
-    const capturing = phase === 'preview' || phase === 'countdown' || phase === 'generating';
+    // A failed photo is no longer being taken, whatever the phase says (an AI
+    // failure leaves it on 'generating'): give the picker back, with the reason.
+    const capturing =
+      !errorMessage && (phase === 'preview' || phase === 'countdown' || phase === 'generating');
     // The rich picker redraws this step entirely (API-driven taxonomy,
     // background-theme row, its own layout) — same contract, different screen.
-    if (chrome.richOutfit) {
-      return <RichHanbokSelect onHome={handleReset} onCapture={handleCapture} countdownActive={capturing} />;
-    }
-    return <HanbokSelect onHome={handleReset} onCapture={handleCapture} countdownActive={capturing} />;
+    const Picker = chrome.richOutfit ? RichHanbokSelect : HanbokSelect;
+    return (
+      <>
+        <Picker onHome={handleReset} onCapture={handleCapture} countdownActive={capturing} />
+        {errorMessage && <PhotoFailedNotice />}
+      </>
+    );
   }
 
   /* ♿ on the result: the bar, the banner, then the page (.resultLow). 오산's frame (7894:56717) keeps

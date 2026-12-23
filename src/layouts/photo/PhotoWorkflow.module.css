@@ -414,6 +414,54 @@
   color: #1a1a1a;
 }
 
+/* ── "사진을 만들지 못했습니다" over the outfit picker ─────────────────────── */
+.failOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.failModal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 80px;
+  width: 1450px;
+  padding: 130px 90px 100px;
+  background: #ffffff;
+  border-radius: 75px;
+  box-shadow: var(--photo-modal-shadow, 0 30px 90px rgba(0, 0, 0, 0.3));
+}
+
+.failText {
+  margin: 0;
+  font-family: var(--kiosk-font, sans-serif);
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  white-space: pre-line;
+  word-break: keep-all;
+  color: #1a1a1a;
+}
+
+.failBtn {
+  min-width: 620px;
+  padding: 44px 80px;
+  border: none;
+  border-radius: 60px;
+  background: var(--photo-accent, #fe6c50);
+  font-family: var(--kiosk-font, sans-serif);
+  font-size: 68px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+}
+
 /* ── KADA (W202) result furniture — Figma 4649:6069 ────────────────────────
  * Group 1000004486 at (170,3535), 1820×141 — the same partner bar the 한복 설명
  * screen carries, closing the page where the other venues float a home/back

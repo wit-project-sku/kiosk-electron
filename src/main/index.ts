@@ -25,6 +25,7 @@ import {
   APP_RESOURCE_SCHEME_PRIVILEGES,
   registerAppResourceProtocol,
 } from './core/appResourceProtocol';
+import { startMemoryMonitor } from './core/memoryMonitor';
 import { PowerScheduleSync } from './core/PowerScheduleSync';
 import { PaymentAgentManager } from './core/PaymentAgentManager';
 import { paymentTerminalIdFor } from './core/paymentTerminals';
@@ -508,18 +509,9 @@ function isOutOfMemory(error: unknown): boolean {
   );
 }
 
-// Memory over the day, so the next leak shows up as a trend in the log
-// instead of as a crash at night.
-setInterval(() => {
-  const { rss, heapUsed, external, arrayBuffers } = process.memoryUsage();
-  const mb = (n: number): number => Math.round(n / 1048576);
-  log.info('Memory', {
-    rssMb: mb(rss),
-    heapMb: mb(heapUsed),
-    externalMb: mb(external),
-    arrayBuffersMb: mb(arrayBuffers),
-  });
-}, 15 * 60_000).unref();
+// Memory over the day — every process, not just main — so the next leak shows
+// up as a trend in the log instead of as a crash at night.
+startMemoryMonitor();
 
 // Last-resort safety nets; electron-log also captures these.
 process.on('uncaughtException', (error) => {
