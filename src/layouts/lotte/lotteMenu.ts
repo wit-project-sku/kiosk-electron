@@ -17,8 +17,9 @@ import { COPY, SHEET_KEYS, openLotteRestroom, type Copy } from './lotteHomeCopy'
 import { lotteSite } from './lotteSample';
 import { lt } from './lotteText';
 
-/** The panel's red in the 롯데 frames (#BE382E), a shade under the rail's #DA291C. */
-export const LOTTE_MENU_RED = '#BE382E';
+/** The panel's red: 공통/네비게이션 메뉴 (10128:21420)'s own fill, which 롯데's frame keeps (공통적용
+ *  10518:97613, 2026-12-23) — darker than the rail's #DA291C. The other sites paint it their colour. */
+export const LOTTE_MENU_RED = '#922C25';
 
 /** The home-card screens, in the menu's order. */
 const CARD_SCREENS: readonly KioskScreenId[] = [
