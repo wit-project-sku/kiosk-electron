@@ -7,7 +7,7 @@ import type { LotteFloorBuilding } from '@shared/types/lotte';
  *
  * Copied from the frames as they stand, Korean only. The next step replaces the copy and the
  * 핫스팟 rows with GET /api/lotte/buildings (summary · body · hotspots · images, 8 languages);
- * the card photos here are the frame's one placeholder shot.
+ * these rows have no photos, so their cards show the no-image picture.
  */
 
 export interface DetailButton {

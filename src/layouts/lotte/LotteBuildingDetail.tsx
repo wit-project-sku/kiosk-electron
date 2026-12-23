@@ -327,7 +327,12 @@ function DetailPage({
                       <span className={styles.spotDesc}>
                         <span className={styles.spotDescText}>{s.desc}</span>
                       </span>
-                      <img src={lotteIconUrl('bldg-thumb-sample')} alt="" className={styles.spotThumb} draggable={false} />
+                      <img
+                        src={lotteIconUrl('noimage')}
+                        alt=""
+                        className={`${styles.spotThumb} ${styles.spotThumbNone}`}
+                        draggable={false}
+                      />
                     </div>
                   ))}
             </div>
