@@ -69,6 +69,36 @@ const CASES: readonly Case[] = [
   },
 ];
 
+/**
+ * Lets the test end a minute at once: `nextMinute()` in the page runs every one-minute timer.
+ * Not `page.clock`: its install fails now and then on a slow machine, the page not being ready.
+ */
+async function holdMinutes(main: Page): Promise<void> {
+  await main.addInitScript(() => {
+    const minute = new Map<number, () => void>();
+    const start = window.setInterval.bind(window);
+    const stop = window.clearInterval.bind(window);
+    const set = (run: () => void, ms?: number, ...args: unknown[]): number => {
+      const id = start(run, ms, ...args);
+      if (ms === 60_000) minute.set(id, run);
+      return id;
+    };
+    const clear = (id?: number): void => {
+      if (id !== undefined) minute.delete(id);
+      stop(id);
+    };
+    Object.assign(window, {
+      setInterval: set,
+      clearInterval: clear,
+      nextMinute: () => minute.forEach((run) => run()),
+    });
+  });
+  await main.reload();
+}
+
+const nextMinute = (main: Page): Promise<void> =>
+  main.evaluate(() => (window as unknown as { nextMinute: () => void }).nextMinute());
+
 /** How many places the line and the picture in view pass through while the page rolls once. */
 async function rollPlaces(main: Page): Promise<[text: number, art: number]> {
   const picture = await main.getByTestId('home-notice-art').elementHandle();
@@ -77,7 +107,8 @@ async function rollPlaces(main: Page): Promise<[text: number, art: number]> {
       new Promise<[number, number]>((resolve) => {
         const texts = new Set<number>();
         const arts = new Set<number>();
-        const end = performance.now() + 5500; // what is left of the minute and the roll after it
+        const end = performance.now() + 1500; // the roll takes 600 ms
+        (window as unknown as { nextMinute: () => void }).nextMinute();
         const look = (): void => {
           texts.add(Math.round(line.getBoundingClientRect().top));
           if (img) arts.add(Math.round(img.getBoundingClientRect().top));
@@ -97,17 +128,13 @@ for (const { site, title, lines } of CASES)
       const { main } = kiosk;
       // Windows with 애니메이션 효과 off reports `reduce`, which once made the lines swap.
       await main.emulateMedia({ reducedMotion: 'reduce' });
-      // A line stays for a minute: the page's clock is moved on instead of waiting it out.
-      await main.clock.install();
-      await main.reload();
+      await holdMinutes(main);
       const notice = main.getByTestId('home-notice');
       const art = main.getByTestId('home-notice-art');
       const first = lines[0]!;
       await expect(main.getByTestId('home-notice-title')).toHaveText(title);
       await expect(notice).toHaveText(first[0]);
-      await main.clock.fastForward(50_000);
       await expect(art).toHaveAttribute('src', first[1]);
-      await main.clock.fastForward(8_000);
 
       // A swap has two places, a roll many in between.
       const [texts, arts] = await rollPlaces(main);
@@ -120,7 +147,7 @@ for (const { site, title, lines } of CASES)
         await expect(art).toHaveAttribute('src', file);
         await main.waitForTimeout(700); // the roll's end
         await main.screenshot({ path: test.info().outputPath(`${site}${file.source}.png`) });
-        await main.clock.fastForward(58_000);
+        await nextMinute(main);
       }
     } finally {
       await kiosk.close();
