@@ -20,6 +20,7 @@ import { QrZoom } from './QrZoom';
 import { useEventsScreen } from './useEventsScreen';
 import { MBTI_GRID, MBTI_LABEL_KEYS, useMbtiPicker } from './useMbtiPicker';
 import { BannerSlot } from '@layouts/components/BannerSlot';
+import shared from './EventsPage.module.css';
 import { ScrollButtons } from '../shops/ScrollButtons';
 
 export interface MbtiResultsProps {
@@ -79,12 +80,12 @@ function MbtiSection({ site, onOpenQr }: { site: EventsSite; onOpenQr: () => voi
 
   return (
     <>
-      <div className={styles.mbtiGrid}>
+      <div className={`${shared.mbtiGrid} ${styles.mbtiGrid}`}>
         {MBTI_GRID.map((letter) => (
           <button
             key={letter}
             type="button"
-            className={`${styles.mbtiCell} ${picker.selected.has(letter) ? styles.mbtiCellSelected : ''}`}
+            className={`${shared.mbtiCell} ${styles.mbtiCell} ${picker.selected.has(letter) ? styles.mbtiCellSelected : ''}`}
             onClick={() => picker.toggle(letter)}
           >
             <span className={styles.mbtiLetter}>{letter}</span>
@@ -96,23 +97,23 @@ function MbtiSection({ site, onOpenQr }: { site: EventsSite; onOpenQr: () => voi
       </div>
 
       {picker.status === 'loading' ? (
-        <div className={`${styles.mbtiCta} ${styles.mbtiCtaLoading}`}>
+        <div className={`${shared.mbtiCta} ${styles.mbtiCta} ${shared.mbtiCtaLoading}`}>
           {site.mbtiSpinner}
           {ui('mbtiLoading', lang)}
         </div>
       ) : (
-        <button type="button" className={styles.mbtiCta} onClick={() => void picker.submit()}>
+        <button type="button" className={`${shared.mbtiCta} ${styles.mbtiCta}`} onClick={() => void picker.submit()}>
           {mbtiSubmitText(lang)}
         </button>
       )}
 
-      <p className={styles.mbtiDesc}>
+      <p className={`${shared.mbtiDesc} ${styles.mbtiDesc}`}>
         {guide ? (
-          renderSheetLines(guide, [...accents], styles.mbtiAccent)
+          renderSheetLines(guide, [...accents], shared.mbtiAccent)
         ) : (
           <>
             {before}
-            <span className={styles.mbtiAccent}>{accents.at(-1)}</span>
+            <span className={shared.mbtiAccent}>{accents.at(-1)}</span>
             {after}
           </>
         )}
@@ -194,7 +195,7 @@ export function EventsPage({
           <button
             key={tab.id}
             type="button"
-            className={`${styles.regionTab} ${tab.selected ? styles.regionTabSelected : ''}`}
+            className={`${shared.regionTab} ${styles.regionTab} ${tab.selected ? styles.regionTabSelected : ''}`}
             onClick={tab.select}
           >
             {tab.label}
@@ -216,7 +217,7 @@ export function EventsPage({
               <Fragment key={c.value}>
                 <button
                   type="button"
-                  className={`${styles.categoryTab} ${c.value === page.category ? styles.categoryTabSelected : ''}`}
+                  className={`${shared.categoryTab} ${styles.categoryTab} ${c.value === page.category ? styles.categoryTabSelected : ''}`}
                   data-label={t(c.key, lang)}
                   onClick={() => page.selectCategory(c.value)}
                 >
@@ -239,10 +240,10 @@ export function EventsPage({
                     <button
                       key={event.eventId}
                       type="button"
-                      className={styles.card}
+                      className={`${shared.card} ${styles.card}`}
                       onClick={() => page.openDetail(event.eventId)}
                     >
-                      <div className={styles.thumb}>
+                      <div className={shared.thumb}>
                         {event.mainImage && <img src={event.mainImage} alt="" draggable={false} />}
                       </div>
                       <p className={styles.cardTitle}>{event.title}</p>
@@ -253,7 +254,7 @@ export function EventsPage({
               </div>
 
               {!page.loading && page.items.length === 0 && (
-                <p className={styles.emptyState}>
+                <p className={`${shared.emptyState} ${styles.emptyState}`}>
                   {page.error ? ui('eventsLoadFailed', lang) : ui('eventsEmpty', lang)}
                 </p>
               )}
@@ -276,11 +277,11 @@ export function EventsPage({
 
           {/* 7918:122003 — rule, the framed QR and the data source. */}
           <div className={styles.qrFooter}>
-            <div className={styles.qrDivider} />
+            <div className={shared.qrDivider} />
             {site.zoomsQr ? (
               <button
                 type="button"
-                className={styles.qrFrame}
+                className={`${shared.qrFrame} ${styles.qrFrame}`}
                 onClick={() => setQrZoomOpen(true)}
                 aria-label="QR"
               >
@@ -288,13 +289,13 @@ export function EventsPage({
               </button>
             ) : (
               <>
-                <div className={styles.qrFrame} />
+                <div className={`${shared.qrFrame} ${styles.qrFrame}`} />
                 <div className={styles.qrImg}>
                   <img src={qrCodeImg} alt="QR" draggable={false} />
                 </div>
               </>
             )}
-            <p className={styles.qrSource}>
+            <p className={`${shared.qrSource} ${styles.qrSource}`}>
               {sheetText('Event_Source', lang, { [lang]: ui('eventSource', lang) })}
             </p>
           </div>

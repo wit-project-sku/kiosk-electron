@@ -11,6 +11,7 @@ import {
 } from '@layouts/components/events/EventsPage';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
+import shared from '@layouts/components/events/EventsPage.module.css';
 import styles from './InsadongEvents.module.css';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 
@@ -51,7 +52,7 @@ function MbtiResults({ results, onClose }: MbtiResultsProps): JSX.Element {
           <div className={styles.resultsCards}>
             {results.slice(0, RESULT_SLOTS).map((event) => (
               <div key={event.eventId} className={styles.resultCard}>
-                <div className={styles.resultThumb}>
+                <div className={`${shared.resultThumb} ${styles.resultThumb}`}>
                   {event.mainImage && <img src={event.mainImage} alt="" draggable={false} />}
                 </div>
                 <p className={styles.resultTitle}>{event.title}</p>

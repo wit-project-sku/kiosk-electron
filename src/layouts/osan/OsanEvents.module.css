@@ -20,21 +20,8 @@
 }
 
 .regionTab {
-  box-sizing: border-box;
-  width: 565px;
-  height: 170px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ffffff;
-  border: none;
-  border-radius: 42.9px;
   font-family: 'Pretendard', var(--kiosk-font, sans-serif);
-  font-weight: 500;
-  font-size: 50px;
-  line-height: 1;
   color: #616161;
-  cursor: pointer;
 }
 
 /* 7838:115221 (오산>오산시이벤트-02-1): Medium 50 #616161 / Bold 50 white on main 01. */
@@ -70,14 +57,6 @@
   position: relative;
   display: inline-grid;
   justify-items: center;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  color: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .categoryTab > span,
@@ -131,29 +110,7 @@
 
 /* A card is a <button> (opens the detail page) — reset the button chrome. */
 .card {
-  display: flex;
-  flex-direction: column;
   width: 483.767px;
-  text-align: left;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.thumb {
-  width: 483.767px;
-  height: 683.286px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: rgba(147, 147, 147, 0.2);
-}
-
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 /* Title — Noto Sans Bold 35, centred on y1823.99 (52.7 under the poster). */
@@ -214,26 +171,8 @@
   height: 219px;
 }
 
-.qrDivider {
-  position: absolute;
-  left: 156px;
-  top: 0;
-  width: 1556px;
-  height: 1px;
-  background: #ebebeb;
-  border-radius: 2px;
-}
-
 .qrFrame {
-  position: absolute;
-  left: 1551px;
-  top: 16px;
-  box-sizing: border-box;
-  width: 187px;
-  height: 187px;
   border: 4.29px solid var(--kiosk-primary);
-  border-radius: 25px;
-  background: #ffffff;
 }
 
 .qrImg {
@@ -252,47 +191,21 @@
 }
 
 .qrSource {
-  position: absolute;
   right: 633px;
   top: 171.5px;
   transform: translateY(-50%);
-  margin: 0;
   font-family: 'Pretendard', var(--kiosk-font, sans-serif);
-  font-weight: 300;
-  font-size: 38px;
-  line-height: normal;
-  letter-spacing: 0.38px;
-  color: #000000;
   text-align: right;
-  white-space: nowrap;
 }
 
 /* ── MBTI workflow ────────────────────────────────────────────────────────── */
 /* 4×2 toggle grid — 5494:154635: 283×283, r50, border5, gap-x113 gap-y90. */
 .mbtiGrid {
-  position: absolute;
   top: calc(1088px + var(--header-push, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  display: grid;
-  grid-template-columns: repeat(4, 283px);
-  column-gap: 113px;
-  row-gap: 90px;
 }
 
 .mbtiCell {
-  box-sizing: border-box;
-  width: 283px;
-  height: 283px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: #ffffff;
   border: 5px solid #918b87;
-  border-radius: 50px;
-  cursor: pointer;
   font-family: 'Noto Sans', 'Noto Sans KR', var(--kiosk-font, sans-serif);
 }
 
@@ -328,38 +241,11 @@
    r30, 5px main-01 stroke, Noto Sans Bold 50. The loading state stays in the
    same place (the -02-2 frame draws it 53px higher, which would make it jump). */
 .mbtiCta {
-  position: absolute;
   top: calc(1928px + var(--header-push, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  box-sizing: border-box;
   /* At least the frame's 500, and wider for a label that needs it — "See
      recommendations" ran out past both sides of a fixed 500. Stays centred. */
-  width: max-content;
-  min-width: 500px;
-  max-width: 1700px;
-  padding: 0 50px;
-  height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background: #ffffff;
-  border: 5px solid var(--kiosk-primary);
-  border-radius: 30px;
   font-family: 'Noto Sans', 'Noto Sans KR', var(--kiosk-font, sans-serif);
-  font-weight: 700;
-  font-size: 50px;
   white-space: nowrap;
-  color: var(--kiosk-primary);
-  cursor: pointer;
-}
-
-.mbtiCtaLoading {
-  border-color: #999999;
-  font-weight: 600;
-  color: #999999;
-  cursor: default;
 }
 
 /* 7838:115254 — the frame's Loading glyph (41.67, stroke bleeding 4.8%), turning. */
@@ -388,22 +274,11 @@
 /* Description — 7838:115195: a 992-wide block centred on x1080, middle at
    y2443; Noto Sans Bold 55 on 100px lines, "오산시 이벤트" in main 01. */
 .mbtiDesc {
-  position: absolute;
   top: calc(2443px + var(--header-push, 0px));
-  left: 50%;
   transform: translate(-50%, -50%);
   width: 992px;
-  margin: 0;
-  text-align: center;
   font-family: 'Noto Sans', 'Noto Sans KR', var(--kiosk-font, sans-serif);
-  font-weight: 700;
-  font-size: 55px;
   line-height: 100px;
-  color: #000000;
-}
-
-.mbtiAccent {
-  color: var(--kiosk-primary);
 }
 
 /* ── Shared modal overlay (dark scrim, centered content) ── */
@@ -460,7 +335,6 @@
   width: 526.62px;
   height: 683.29px;
   border-radius: 11.39px;
-  background: rgba(142, 142, 142, 0.2);
 }
 
 /* Title — Noto Sans Bold 39.865, centred on y1940 (23 under the poster). */
@@ -551,102 +425,16 @@
   object-fit: contain;
 }
 
-/* QR zoom modal — "QR 확대 박스": 1035×1035, big QR + corner frame. */
-.qrZoomBox {
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 60px;
-  width: 1035px;
-  height: 1035px;
-  background: #ffffff;
-  border: 5px solid #e8e8e8;
-  border-radius: 50px;
-  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
-}
-
-.qrZoomFrame {
-  position: relative;
-  width: 631px;
-  height: 631px;
-}
-
-.qrCorner {
-  position: absolute;
-  color: var(--kiosk-primary);
-  font-size: 130px;
-  line-height: 1;
-}
-
-.qrCornerTL {
-  top: -46px;
-  left: -24px;
-}
-
-.qrCornerTR {
-  top: -46px;
-  right: -24px;
-}
-
-.qrCornerBL {
-  bottom: -46px;
-  left: -24px;
-}
-
-.qrCornerBR {
-  bottom: -46px;
-  right: -24px;
-}
-
 .qrZoomHint {
-  margin: 0;
   font-family: var(--kiosk-font, sans-serif);
-  font-weight: 700;
-  font-size: 55px;
-  color: var(--kiosk-primary);
-  letter-spacing: 0.55px;
 }
 
-.qrZoomClose {
-  position: absolute;
-  top: 40px;
-  right: 40px;
-  width: 108px;
-  height: 108px;
-  border: none;
-  background: transparent;
-  color: #555555;
-  font-size: 60px;
-  cursor: pointer;
-}
-
-/* Empty / error state shown in place of the event grid. */
 /* Centred in the two-row list window. */
 .emptyState {
-  position: absolute;
   left: 50%;
   top: calc(1925.6px + var(--header-push, 0px));
   transform: translate(-50%, -50%);
-  margin: 0;
   font-family: 'Pretendard', var(--kiosk-font, sans-serif);
-  font-size: 52px;
-  font-weight: 500;
-  color: #999;
-  text-align: center;
-}
-
-/* MBTI recommendation result thumbnail + empty state. */
-.resultThumb {
-  overflow: hidden;
-}
-.resultThumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 /* No-recommendation popup — small centered card with a message. */
 .noDataBox {

@@ -211,6 +211,10 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
   - 지점 CSS에 `.track`이 없으면 브라우저 스크롤바를 쓴다. `.lowEvents`가 없으면 ♿ 배치를 지점의 화면 틀에 맡긴다. (둘 다 인사동)
   - ▲▼ 버튼은 목록이 화면보다 길 때만 나온다.
 - 제주는 화면 틀 · 음성 안내 · ♿ 배치가 달라 화면을 따로 그린다. 동작은 `useEventsScreen`(목록 · 상세 · 탭)과 `useMbtiPicker`(MBTI), 문구는 `eventSheetText`를 함께 쓴다.
+- CSS도 나눠 쓴다. 공통 파일을 먼저, 지점 파일을 나중에 import하므로 둘이 다르면 지점 값이 이긴다.
+  - `EventsPage.module.css`: 인사동 · 오색 · 화성. 카드, MBTI, QR 확대창의 같은 규칙이 있고, 지점 CSS에는 위치 · 글꼴 · 색만 있다.
+  - `eventList.module.css`: 제주 · 롯데의 탭, 분류 줄, 카드 목록.
+  - 선택된 상태의 색처럼 기본 규칙을 덮는 값은 기본 규칙과 같은 파일에 둔다. 공통 파일에 두면 지점의 기본 규칙에 진다.
 - 카테고리를 고를 때 고객용 화면 영상을 바꾸는 것은 제주만 한다. 공통 코드에 넣으면 영상이 없는 화성은 기본 영상으로 바뀐다.
 - 고친 뒤에는 `tests/e2e/events.spec.ts`로 네 지점을 확인한다.
 
@@ -229,6 +233,10 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 글의 제목: 인사동은 주제 이름(K-POP), 나머지는 한 줄 소개(K-POP 댄스로 에너지를 충전해요!)다.
 - 롯데의 안녕 '로시'는 구성이 달라 따로 둔다.
 - 고친 뒤에는 `tests/e2e/hello.spec.ts`로 네 지점을 확인한다.
+
+### 제주 운항표 (`layouts/jeju`)
+- 여객터미널(선박)과 공항(항공)의 같은 모양은 공통 CSS에 있다: 운항정보 화면은 `jejuTimetable.module.css`, 홈 안내판은 `jejuHomeBoard.module.css`. 열 구성이 달라 화면 코드는 따로 둔다.
+- 고친 뒤에는 `tests/e2e/timetable.spec.ts`로 확인한다. 운항 데이터를 테스트가 직접 넣어 준다.
 
 ### 지역화폐 (`components/localpay`)
 - `ONNURI_COPY`(`onnuriCopy.ts`)는 온누리상품권의 8개 언어 문구다. 오색 · 화성이 함께 쓰고, 각자 자기 시트 문구를 그 위에 덮는다. **고치면 두 지점이 함께 바뀐다.**

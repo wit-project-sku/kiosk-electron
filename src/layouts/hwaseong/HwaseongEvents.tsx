@@ -12,6 +12,7 @@ import {
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
+import shared from '@layouts/components/events/EventsPage.module.css';
 import styles from './HwaseongEvents.module.css';
 
 /** Centred over the dimmed page, with the mobile QR under the posters; a tap outside closes it. */
@@ -24,7 +25,7 @@ function MbtiResults({ results, onClose, onOpenQr }: MbtiResultsProps): JSX.Elem
           <div className={styles.resultsCards}>
             {results.map((event) => (
               <div key={event.eventId} className={styles.resultCard}>
-                <div className={styles.resultThumb}>
+                <div className={`${shared.resultThumb} ${styles.resultThumb}`}>
                   {event.mainImage && <img src={event.mainImage} alt="" draggable={false} />}
                 </div>
                 <p className={styles.resultTitle}>{event.title}</p>

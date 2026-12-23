@@ -1,0 +1,221 @@
+/* The 이벤트 list of 제주 and 롯데: the tab row, the category line, the cards and the 상세's place. Each page keeps
+   its list's height. Artboard px. Imported before the page's own sheet, which wins where both speak. */
+
+/* Two-tab row. 2 × 565 + a 200 gap = 1330, so left = (2160 − 1330) / 2 = 415.
+   200 is the gap every other two-tab 제주 page already uses (운항정보, 크루즈
+   운항, 지역화폐 — all 580 pills at gap 200); this row was still on the old 63.
+   Widening the band rather than shrinking the pills is what keeps them on
+   Figma's 565. */
+
+.tabs {
+  position: absolute;
+  left: 415px;
+  top: 699px;
+  width: 1330px;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  gap: 200px;
+}
+
+/* flex:1 so the row always fills the column — the two tabs land on Figma's exact
+   565, and a different count still spaces evenly. */
+
+.tab {
+  flex: 1 1 0;
+  height: 170px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0;
+  /* Borderless — the idle pill is a plain white plate on the page background.
+     `none`, not omitted, because these are <button>s and would otherwise take
+     Chrome's UA outset bevel. */
+  border: none;
+  border-radius: 42.9px;
+  background: #fff;
+  font-size: 50px;
+  font-weight: 500;
+  line-height: 1;
+  color: #616161;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabActive {
+  background: var(--kiosk-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.chips {
+  position: absolute;
+  left: 0;
+  top: 919px;
+  width: 2160px;
+  height: 82px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 126px;
+  font-family: Pretendard, 'Noto Sans KR', sans-serif;
+  font-style: normal;
+}
+
+.chip,
+.chipSep {
+  font-weight: var(--event-chip-weight, 600);
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 60px;
+  font-style: normal;
+  line-height: normal;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+
+/* Category labels are localized: a label too long for the row shrinks and
+   wraps instead of pushing the row past the artboard. The row is top-aligned,
+   so a second line grows downward (~72px) — still clear of the grid at 1088
+   (and of the artboard foot in ♿). The ㅣ separators stay one glyph. */
+
+.chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chipSep {
+  flex: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.chipActive {
+  font-family: inherit;
+  font-size: 60px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: normal;
+  text-align: center;
+  color: var(--kiosk-primary);
+}
+
+.listScroll {
+  position: absolute;
+  left: 224px;
+  top: 1088px;
+  width: 1936px;
+  /* Two rows (2 × 864) fit unscrolled, so the six cards the design draws are
+     visible at rest. This was originally sized to stop short of the QR row at
+     2939; the row is gone, but the height stays — the space it freed is only
+     ~330px, half a card, so growing into it would put a clipped third row on
+     screen instead of the clean two the design draws. */
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(3, 483.767px);
+  column-gap: 130.35px;
+  /* 864 row pitch, so rows land on Figma's 1088 / 1952 — a two-line title
+     fits inside it and never pushes the next row down. It is a FLOOR, not a
+     clamp: titles are no longer ellipsised, and a row whose title runs to a
+     third line grows (the grid scrolls) rather than overlapping the next. */
+  grid-auto-rows: minmax(864px, auto);
+  row-gap: 0;
+}
+
+.card {
+  padding: 0;
+  border: none;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  /* Both text lines sit flush with the image's left edge (measured off the
+     render: glyphs start at x226 against a card left of x224). Figma's
+     "centred" text boxes are an artifact of nowrap auto-width. */
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cardThumb {
+  width: 483.767px;
+  height: 683.287px;
+  flex: none;
+  border-radius: 10px;
+  /* The design's empty-image plate; also what shows before a photo loads.
+     147, not the modal's 142 — the two are drawn from different components and
+     each keeps its own value. */
+  background: rgba(147, 147, 147, 0.2);
+  overflow: hidden;
+  display: block;
+}
+
+.cardThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cardTitle {
+  margin-top: 34px;
+  font-size: 35px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #000;
+  /* Full title, wrapped — no ellipsis. The 181px below the image holds two
+     title lines plus the venue; a longer title grows its row (see .list). */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.cardVenue {
+  margin-top: 25px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+  color: #999;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* Restores the shared event detail's own pointer model (see JejuEvents.tsx):
+   the transparent full-bleed root must not intercept, only its card and map do. */
+
+.detailHost,
+.detailHost > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.listEmpty {
+  font-size: 60px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #909090;
+  text-align: center;
+}
+
+.tabsLow {
+  left: 483.5px;
+  top: 3439px;
+  width: 1193px;
+  gap: 63px;
+}
+
+.chipsLow {
+  top: 3659px;
+}
