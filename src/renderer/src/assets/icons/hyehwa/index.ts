@@ -6,7 +6,7 @@
  * 혜화 screen, reduced to the artboard's 2160×3840 (the 6480×11520 original is 32 MB; 2026-12-21). Its
  * 26% opacity is in the file, over the theme's #F0FFF7.
  * tile-* are pictures of the home's tiles, at twice their drawn 300;
- * card-ai is its 뭐하지 robot, drawn 238 wide. location-pin-light is the pin on the dark 사연 page.
+ * card-ai is its 뭐하지 robot, drawn 238 wide; card-play the 연극 안내 tickets, cut to the art. location-pin-light is the pin on the dark 사연 page.
  */
 const modules = import.meta.glob('./*.{png,svg,webp}', {
   eager: true,

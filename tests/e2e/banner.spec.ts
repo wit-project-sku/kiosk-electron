@@ -145,7 +145,7 @@ const PAGES: readonly { site: Site; visits: readonly Visit[] }[] = [
       { name: '언어선택', path: [/언어|^KR/] },
       { name: '뭐하지', path: [/(뭐|모)하지/] },
       { name: '추천코스', path: [/(뭐|모)하지/, /맛집·감성/] },
-      { name: '상세', path: [/뭐사지/, CARD] },
+      { name: '상세', path: [/꿀Pick/, CARD] },
       { name: '손톱 분석', path: [/스마트 헬스케어/] },
     ],
   },

@@ -104,7 +104,7 @@ button.quickCard {
   background: #f4ebff;
 }
 
-.quickMarket {
+.quickPlay {
   composes: second narrow even from '../components/homeCardBase.module.css';
   background: rgba(208, 230, 255, 0.6);
 }
@@ -148,7 +148,7 @@ button.quickCard {
   width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);
 }
 
-.quickMarket .quickCopy {
+.quickPlay .quickCopy {
   left: var(--home-card-pad);
   top: 108px;
   width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);

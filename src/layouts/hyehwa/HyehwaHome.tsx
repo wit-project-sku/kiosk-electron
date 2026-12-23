@@ -49,8 +49,7 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
 
 /**
  * The twelve grid tiles. `opens` is the tile's screen; without it the tile is drawn but inert. `art`
- * is its picture: 롯데's for 뭐먹지, 뭐사지 and 오늘의 사연, 인사동's for 숙박안내 and 기부, the
- * common ones for 교통안내 and TAX-FREE, 혜화's own for the rest (2026-12-18).
+ * is its picture: 롯데's for 꿀Pick, the common one for 교통안내, 혜화's own for the rest.
  */
 const GRID_TILES: ReadonlyArray<
   HomeItem & {
@@ -64,21 +63,22 @@ const GRID_TILES: ReadonlyArray<
     opens: 'theater',
     art: hyehwaIconUrl('tile-theater'),
   },
+  // 뭐먹지 and 뭐사지 in one since 2026-12-23: it opens on 뭐먹지, with 뭐사지 a tab beside it.
   {
-    ...item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'),
+    ...item('MainButton_Pick', "'혜화' 꿀Pick", '맛집·쇼핑 추천'),
     opens: 'eat',
     art: lotteIconUrl('home-btn-eat'),
-  },
-  // The sheets spell this one row with a capital T.
-  {
-    ...item('MainButton_ToBuy', "'혜화' 뭐사지", '쇼핑 추천', 'MainButton_ToBuy_SubText'),
-    opens: 'shop',
-    art: lotteIconUrl('home-btn-shop'),
   },
   {
     ...item('MainButton_ToStay', '숙박안내', '혜화 숙소 모음'),
     opens: 'lodging',
     art: hyehwaIconUrl('tile-lodging'),
+  },
+  // 혜화 극장 until 2026-12-17; in the second row until 2026-12-23, where 위드마켓 is now.
+  {
+    ...item('MainButton_ToGallery', '혜화 미술관', '전시관·미술관 안내'),
+    opens: 'museum',
+    art: hyehwaIconUrl('tile-museum'),
   },
   {
     ...item('MainButton_Here', '여기는 혜화', '관광지 추천'),
@@ -94,11 +94,10 @@ const GRID_TILES: ReadonlyArray<
     opens: 'help',
     art: hyehwaIconUrl('tile-help'),
   },
-  // 혜화 극장 until 2026-12-17.
+  // A quick card until 2026-12-23.
   {
-    ...item('MainButton_ToGallery', '혜화 미술관', '전시관·미술관 안내'),
-    opens: 'museum',
-    art: hyehwaIconUrl('tile-museum'),
+    ...item('MainButton_WITH_Market', '위드마켓', '굿즈 만들기'),
+    art: hyehwaIconUrl('tile-market'),
   },
   {
     // 기부 until 2026-12-21; 오늘의 사연 is the third quick card now.
@@ -121,7 +120,7 @@ const GRID_TILES: ReadonlyArray<
   },
 ];
 
-/** The three quick cards: 뭐하지 (혜화's own robot), 위드마켓 and 오늘의 사연. */
+/** The three quick cards: 뭐하지 (혜화's own robot), 연극 안내 and 오늘의 사연. */
 const QUICK_CARDS = [
   {
     ...item('MainButton_AI', "'혜화' 뭐하지", 'AI 검색하기'),
@@ -130,9 +129,10 @@ const QUICK_CARDS = [
     opens: 'ai_search',
   },
   {
-    ...item('MainButton_WITH_Market', '위드마켓', '굿즈 만들기'),
-    art: jejuIconUrl('card-market'),
-    className: styles.quickMarket,
+    // 위드마켓 until 2026-12-23 (now a tile).
+    ...item('MainButton_Play', '연극 안내', '연극 티켓예매'),
+    art: hyehwaIconUrl('card-play'),
+    className: styles.quickPlay,
   },
   {
     // 혜화 이벤트 until 2026-12-21 (now a tile). The card version of 롯데's 사연 art.
