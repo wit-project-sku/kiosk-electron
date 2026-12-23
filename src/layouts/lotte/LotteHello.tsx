@@ -91,7 +91,7 @@ const STORY_PHOTOS: Partial<Record<string, readonly [string, number, number, num
   Greeting_Healthy_Habit_Third: ['hello-health-3', -65.2, -66.25, 531.4, 664.25],
 };
 const TAG_KEYS = ['Greeting_Tag1', 'Greeting_Tag2', 'Greeting_Tag3'] as const;
-/** B-08's photo grid: six slots, 3 across. */
+/** B-08's photo grid: six slots, 3 across — 로시's portraits (hello-photo-1..6, 2026-12-23). */
 const PHOTO_SLOTS = [1, 2, 3, 4, 5, 6];
 /**
  * 건강습관's 필미 card (WIT 스마트 헬스케어 → AI 손톱). No sheet rows yet, so every language is
@@ -231,8 +231,8 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
                 </div>
               </div>
               <img className={h.divider} src={lotteIconUrl('hello-divider')} alt="" draggable={false} />
-              {/* B-08: the longer rows, then a 3 × 2 photo grid (grey slots until the character
-                  team's pictures arrive). The whole card scrolls; LotteScrollbar draws the thumb. */}
+              {/* B-08: the longer rows, then a 3 × 2 grid of 로시's portraits. The whole card
+                  scrolls; LotteScrollbar draws the thumb. */}
               <div className={h.lower}>
                 <div className={h.details}>
                   {DETAILS.map(([label, authored]) => (
@@ -244,7 +244,13 @@ export function LotteHello({ controller }: { controller: KioskController }): JSX
                 </div>
                 <div className={h.photos}>
                   {PHOTO_SLOTS.map((n) => (
-                    <div key={n} className={h.photo} />
+                    <img
+                      key={n}
+                      className={h.photo}
+                      src={lotteIconUrl(`hello-photo-${n}`)}
+                      alt=""
+                      draggable={false}
+                    />
                   ))}
                 </div>
               </div>
