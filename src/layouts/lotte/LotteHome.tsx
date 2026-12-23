@@ -25,7 +25,6 @@ import { useSearchStore } from '@renderer/store/searchStore';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
-import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
 import { LotteCinemaBoard } from './LotteCinemaBoard';
 import { LotteVoiceButton } from './LotteVoiceButton';
@@ -39,7 +38,6 @@ import { NavMenu, NavMenuButton } from '@layouts/components/navMenu/NavMenu';
 import { lotteSite } from './lotteSample';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { formatDateTime } from '@layouts/components/kioskDate';
-import { langCode } from '@layouts/components/langCode';
 import { modeBarVars } from './lowReach';
 import styles from './LotteHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
@@ -49,6 +47,7 @@ import { HomeCard } from '@layouts/components/HomeCard';
 
 import type { Copy } from './lotteHomeCopy';
 import { BannerSlot } from '@layouts/components/BannerSlot';
+import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
 
 const SEARCH_PLACEHOLDER: Copy = {
   ko: '롯데에 대해 검색해보세요!',
@@ -213,7 +212,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   }, []);
   const clock = useMemo(() => formatDateTime(now), [now]);
 
-  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping('', (entered) => {
+  const search = useSearchTyping('', (entered) => {
     setStoreQuery(entered);
     controller.navigate('search', '검색');
   });
@@ -312,48 +311,14 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         <LotteCinemaBoard controller={controller} lang={lang} tall={tileHome || frameLow} />
       </div>
 
-      <div className={low(styles.searchRow, styles.searchRowLow)}>
-        <button
-          type="button"
-          className={styles.searchHome}
-          onClick={() => go('home', '홈')}
-          aria-label="홈"
-        >
-          {lotteIconUrl('ico-home-search') && (
-            <img
-              src={lotteIconUrl('ico-home-search')}
-              alt=""
-              className={styles.searchHomeImg}
-              draggable={false}
-            />
-          )}
-        </button>
-        <div className={low(styles.searchField, styles.searchFieldLow)} onClick={openKeyboard} role="button">
-          <span
-            className={`${styles.searchText} ${query ? styles.searchValue : styles.searchPlaceholder}`}
-          >
-            {query || lt('Main_Search', lang, SEARCH_PLACEHOLDER)}
-            {typing && <span className={styles.searchCaret} />}
-          </span>
-          {lotteIconUrl('ico-search') && (
-            <img
-              src={lotteIconUrl('ico-search')}
-              alt=""
-              className={styles.searchIcon}
-              draggable={false}
-              {...searchIconProps(query, applyKey, openKeyboard)}
-            />
-          )}
-        </div>
-        <button
-          type="button"
-          className={low(styles.langBtn, styles.langBtnLow)}
-          onClick={() => go('language', '언어선택')}
-          aria-label="언어선택"
-        >
-          {langCode(lang)}
-        </button>
-      </div>
+      <HomeSearchRow
+        search={search}
+        placeholder={lt('Main_Search', lang, SEARCH_PLACEHOLDER)}
+        homeIcon={lotteIconUrl('ico-home-search')}
+        onHome={() => go('home', '홈')}
+        onLanguage={() => go('language', '언어선택')}
+        low={lowReach}
+      />
 
       <div className={styles.cardRows} ref={cardsRef}>
         <div className={low(styles.cards, styles.cardsLow)}>{TOP_CARDS.map(renderCard)}</div>
@@ -665,9 +630,9 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
       {weatherOpen && <LotteWeatherPanel lang={lang} onClose={() => setWeatherOpen(false)} />}
 
       <FloatingKeyboard
-        open={typing}
-        onKey={applyKey}
-        onClose={closeKeyboard}
+        open={search.typing}
+        onKey={search.applyKey}
+        onClose={search.closeKeyboard}
         lang={lang}
         top={frameLow ? SEARCH_ROW_BOTTOM_SCENE_LOW : lowReach ? SEARCH_ROW_BOTTOM_LOW : tileHome ? SEARCH_ROW_BOTTOM_TILES : SEARCH_ROW_BOTTOM}
       />

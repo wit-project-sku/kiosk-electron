@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { getKioskTitle } from '@shared/config/kioskLocations';
-import { SearchIcon } from '@layouts/components/SearchIcon';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
-import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { commonIconUrl } from '@renderer/assets/icons/common';
@@ -19,7 +17,6 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { ShopBoard } from '@layouts/components/ShopBoard';
 import { useFitText } from '@layouts/components/fitText';
-import { langCode } from '@layouts/components/langCode';
 import { SideRail } from '@layouts/components/SideRail';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import {
@@ -33,6 +30,7 @@ import styles from './HyehwaHome.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
 import { BannerSlot } from '@layouts/components/BannerSlot';
+import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
 
 /** A button's two lines: sheet keys, and the Korean shown while the sheet has no such row. */
 interface HomeItem {
@@ -269,7 +267,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
 
   const restroomLabel = text('MainButton_WC', '화장실');
 
-  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useHomeSearch(controller);
+  const search = useHomeSearch(controller);
 
   const openShop = (shop: Shop): void => {
     const detail = hyehwaShopDetail(shop, lang, 'home');
@@ -319,35 +317,13 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         onOpen={openShop}
       />
 
-      <div className={styles.searchRow}>
-        <div className={styles.homeBtn}>
-          <Art src={hyehwaIconUrl('home-btn')} />
-        </div>
-        <button type="button" className={styles.searchInput} onClick={openKeyboard}>
-          <span className={styles.inputText}>
-            {query ? (
-              <span className={styles.inputQuery}>{query}</span>
-            ) : (
-              <span className={styles.inputPlaceholder}>
-                {text('Search_Placeholder', '혜화에 대해 검색해보세요!')}
-              </span>
-            )}
-            {typing && <span className={styles.caret} />}
-          </span>
-          <SearchIcon
-            className={styles.searchIcon}
-            {...searchIconProps(query, applyKey, openKeyboard)}
-          />
-        </button>
-        <button
-          type="button"
-          className={styles.krBtn}
-          onClick={() => navigate('language', '언어선택')}
-          aria-label="언어선택"
-        >
-          {langCode(lang)}
-        </button>
-      </div>
+      <HomeSearchRow
+        search={search}
+        placeholder={text('Search_Placeholder', '혜화에 대해 검색해보세요!')}
+        homeIcon={hyehwaIconUrl('home-btn')}
+        onLanguage={() => navigate('language', '언어선택')}
+        low={lowReach}
+      />
 
       <div className={styles.quickRow} ref={quickRef}>
         {QUICK_CARDS.map((card) => {
@@ -457,9 +433,9 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       />
 
       <FloatingKeyboard
-        open={typing}
-        onKey={applyKey}
-        onClose={closeKeyboard}
+        open={search.typing}
+        onKey={search.applyKey}
+        onClose={search.closeKeyboard}
         lang={lang}
         top={lowReach ? SEARCH_FOOT_LOW : SEARCH_FOOT}
       />

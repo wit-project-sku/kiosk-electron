@@ -16,6 +16,9 @@
  *  - type sizes: 공지 51→60, tile title 40→38, tile sub 35→25, card sub 35→38.
  */
 .root {
+  /* HomeSearchRow */
+  --search-top-low: 1796px;
+  --search-ink: #2a2320;
   position: absolute;
   inset: 0;
   width: 2160px;
@@ -155,117 +158,6 @@
 
 /* The 운항 정보 board (frame 155,732) and its 더보기 control live in
    LotteFlightBoard.module.css — it owns the three 현황 conditions. */
-
-/* ── Search row (home button + field + language) ────────────────────── */
-.searchRow {
-  position: absolute;
-  left: 80px;
-  top: 1136px;
-  width: 2000px;
-  height: 182px;
-}
-
-.searchHome {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 180px;
-  height: 179px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.searchHomeImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.searchField {
-  position: absolute;
-  left: 232px;
-  top: 0;
-  width: 1536px;
-  height: 182px;
-  box-sizing: border-box;
-  padding: 55px 75px;
-  border: 4.29px solid var(--kiosk-primary, #DA291C);
-  border-radius: 120px;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Placeholder (sheet copy) or the typed query — wraps rather than ellipsising,
-   so the whole query and the caret stay visible. The field is a fixed 182
-   slot; the text is centred in it, so a second line spills into the 55px
-   padding (two lines at 1.1 are 132 of the 182) and a single line sits exactly
-   where it did. */
-.searchText {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 60.06px;
-  font-weight: 500;
-  line-height: 1.1;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.searchPlaceholder {
-  color: #999;
-}
-
-.searchValue {
-  color: #2A2320;
-}
-
-/* Blinking caret while the inline keyboard is open. */
-.searchCaret {
-  display: inline-block;
-  width: 4px;
-  height: 62px;
-  margin-left: 6px;
-  vertical-align: middle;
-  background: var(--kiosk-primary, #DA291C);
-  animation: jejuCaret 1s step-end infinite;
-}
-
-@keyframes jejuCaret {
-  50% { opacity: 0; }
-}
-
-.searchIcon {
-  flex: 0 0 auto;
-  width: 71px;
-  height: 68px;
-  object-fit: contain;
-}
-
-.langBtn {
-  position: absolute;
-  left: 1820px;
-  top: 1px;
-  width: 180px;
-  height: 180px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: var(--kiosk-primary, #DA291C);
-  color: #fff;
-  font-size: 60.06px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
 
 /* ── Three feature cards ────────────────── */
 .cards {
@@ -553,7 +445,6 @@
   text-align: center;
 }
 
-
 /* Centred on x494, the same centre .fillme sits on — this is the old
    .labelKdrama box, kept because the button kept the slot's centre too. */
 .labelFillme {
@@ -628,7 +519,6 @@
   pointer-events: none;
 }
 
-
 /* ────────────────────────────────────────────────────────────────────────────
  * LOW-REACH (♿) — Figma 6442:105429, re-read 2026-09-10.
  *
@@ -668,22 +558,6 @@
  * below the search row (2024) moved.
  */
 .topBarLow { top: 817px; }
-
-.searchRowLow {
-  left: 125px;
-  top: 2024px;
-  width: 1910px;
-}
-
-/* Frame drops the search-row home icon; the left rail already has 홈. */
-.searchRowLow .searchHome { display: none; }
-
-.searchFieldLow {
-  left: 51px;
-  width: 1629px;
-}
-
-.langBtnLow { left: 1730px; }
 
 .panelLow {
   left: 150px;
@@ -881,10 +755,6 @@
 
 /* 3번째 줄: 제주공항 큰 버튼과 같은 높이(310)·같은 전체 폭(1926)·같은 간격(48), 가로 길이만 통일(2026-11-09). */
 /* ── 2026-11-09 Figma #W012~13=롯데(키오스크)-V1 홈: 3 cards · 4 tiles · 3 cards · building art. ── */
-/* 2026-12-16 (requested): the search row and the cards sit where 오색시장 · 화성 · 제주 have them
-   (1136 · 1407), not at the frame's 1095 · 1325; the panel keeps its foot (3281) and gives up
-   the room inside. */
-.searchRow { top: 1136px; }
 /* The row ends where the white panel under it does (2026-12-18), as on the other sites' homes; ♿ too. */
 .panel { top: 1772px; height: 1509px; }
 .grid { left: 198px; top: 1824px; height: 420px; }
@@ -1021,11 +891,6 @@
  * ──────────────────────────────────────────────────────────────────────────── */
 .topBarLow { top: 817px; }
 
-.searchRowLow { left: 125px; top: 1796px; width: 1910px; }
-.searchRowLow .searchHome { display: none; }
-.searchFieldLow { left: 51px; width: 1629px; }
-.langBtnLow { left: 1730px; }
-
 /* ♿: the row is 29 shorter, so are the three cards (595). */
 .cards.cardsLow { left: 150px; width: 1860px; --home-card-even: 595px; }
 
@@ -1100,8 +965,11 @@
 
 /* The frame has these five 23 lower (cards 1430); moved up together on 2026-12-16 so the cards
    start at 1407, as on every other site. */
-/* 홈-W011 (10128:27168, 2026-12-16) moves everything from the search row down by 23. */
-.tileHome .searchRow { left: 88px; top: 1169px; }
+.tileHome {
+  --search-left: 88px;
+  --search-top: 1169px;
+}
+
 .tileHome .cards { left: 143px; top: 1430px; }
 .tileHome .panel { left: 143px; top: 1813px; height: 1437px; }
 /* The panel's column: tiles 1852 (412) · 80 · cards 2344 (310) · 80 · buildings 2734 (420). */
@@ -1143,7 +1011,6 @@
   pointer-events: none;
 }
 .sceneLabelFit { font-size: calc(41.25px * var(--fit, 1)); }
-
 
 .buildingGrid {
   position: absolute;
@@ -1193,15 +1060,12 @@
 /* ♿: the same box, at the low panel's foot (its labels end at 2680). */
 .trailerSlotLow { top: 2720px; }
 
-/* ── ♿ 잠실 — 롯데>홈(베리어프리모드) (Figma 10128:32606) ─────────────────────────────────────
- * The night scene stays (scaled 1792 / 1889 into the low panel) instead of the building tiles, so
- * the panel is shorter and everything above it moves down: 공지 885 tall, 검색 y1964, cards y2196
- * (60 higher than the frame's: its cards were 250 tall, 2026-12-18),
- * panel y2540 (806), icon row of 7 × 180 at y2574, the bottom row centred. 청량리 · 홍대 keep the
- * standing ♿ layout above. */
-.sceneHomeLow .searchRowLow { top: 1964px; }
-.sceneHomeLow .searchFieldLow { left: 71px; width: 1536px; }
-.sceneHomeLow .langBtnLow { left: 1659px; }
+.sceneHomeLow {
+  --search-top-low: 1964px;
+  --search-field-left-low: 71px;
+  --search-field-width-low: 1536px;
+  --search-lang-left-low: 1659px;
+}
 
 .sceneHomeLow .cardsLow { top: 2196px; }
 

@@ -44,17 +44,16 @@ import { JEJU_QURANG_LABEL, TAMNAO_LABEL, trimJoinDot } from './jejuEmbedLabels'
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
-import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
 import styles from './JejuHome.module.css';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 import { formatDateTime } from '@layouts/components/kioskDate';
-import { langCode } from '@layouts/components/langCode';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { HomeCard } from '@layouts/components/HomeCard';
 import { BannerSlot } from '@layouts/components/BannerSlot';
+import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
 
 const VOICE_WEATHER = ['jeju.weather'] as const;
 
@@ -758,7 +757,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
 
   // Inline search keyboard — the field never navigates on tap, only on Enter.
 
-  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping('', (entered) => {
+  const search = useSearchTyping('', (entered) => {
     setStoreQuery(entered);
     controller.navigate('search', '검색');
   });
@@ -971,43 +970,14 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
       </div>
 
       {/* ── Search row ── */}
-      <div className={low(styles.searchRow, styles.searchRowLow)}>
-        <button
-          type="button"
-          className={styles.searchHome}
-          onClick={() => go('home', '홈')}
-          aria-label="홈"
-        >
-          {jejuIconUrl('ico-home-search') && (
-            <img src={jejuIconUrl('ico-home-search')} alt="" className={styles.searchHomeImg} draggable={false} />
-          )}
-        </button>
-
-        <div className={low(styles.searchField, styles.searchFieldLow)} onClick={openKeyboard} role="button">
-          <span className={`${styles.searchText} ${query ? styles.searchValue : styles.searchPlaceholder}`}>
-            {query || homeText('Main_Search', lang)}
-            {typing && <span className={styles.searchCaret} />}
-          </span>
-          {jejuIconUrl('ico-search') && (
-            <img
-              src={jejuIconUrl('ico-search')}
-              alt=""
-              className={styles.searchIcon}
-              draggable={false}
-              {...searchIconProps(query, applyKey, openKeyboard)}
-            />
-          )}
-        </div>
-
-        <button
-          type="button"
-          className={low(styles.langBtn, styles.langBtnLow)}
-          onClick={() => go('language', '언어선택')}
-          aria-label="언어선택"
-        >
-          {langCode(lang)}
-        </button>
-      </div>
+      <HomeSearchRow
+        search={search}
+        placeholder={homeText('Main_Search', lang)}
+        homeIcon={jejuIconUrl('ico-home-search')}
+        onHome={() => go('home', '홈')}
+        onLanguage={() => go('language', '언어선택')}
+        low={lowReach}
+      />
 
       {/* ── Three feature cards (+ W008's middle row, below) ── */}
       <div className={styles.cardRows} ref={cardsRef}>
@@ -1215,9 +1185,9 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
           low-reach) so the tray opens flush UNDER it; the shared default of 900
           is Insadong's position and would put it above Jeju's search bar. */}
       <FloatingKeyboard
-        open={typing}
-        onKey={applyKey}
-        onClose={closeKeyboard}
+        open={search.typing}
+        onKey={search.applyKey}
+        onClose={search.closeKeyboard}
         lang={lang}
         top={(lowReach ? SEARCH_ROW_TOP_LOW : SEARCH_ROW_TOP) + SEARCH_ROW_HEIGHT}
       />

@@ -29,20 +29,18 @@ import { useHasDonationTile } from '@renderer/lib/buttonLayout';
 import { buttonText, pick, type Lang } from '@renderer/lib/i18n';
 import { sheetText, t, tExact } from '@renderer/lib/loc';
 import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
-import { SearchIcon } from '@layouts/components/SearchIcon';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
-import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import { formatDateTime } from '@layouts/components/kioskDate';
-import { langCode } from '@layouts/components/langCode';
 import { HwaseongBanner } from './HwaseongBanner';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongTrafficBoard } from './HwaseongTrafficBoard';
 import styles from './HwaseongHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { HomeCard } from '@layouts/components/HomeCard';
+import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
 
 type Text = Partial<Record<Lang, string>>;
 
@@ -312,7 +310,7 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
 
   // Inline search keyboard — the field never navigates on tap, only on Enter.
 
-  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useHomeSearch(controller);
+  const search = useHomeSearch(controller);
 
   /**
    * 기부 is in the frame, but the flow only exists where the donation app runs
@@ -410,27 +408,14 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
       <HwaseongTrafficBoard controller={controller} lang={lang} low={low} />
 
       {/* ── Search row ── */}
-      <div className={styles.searchRow}>
-        <button type="button" className={styles.searchHome} onClick={() => navigate('home', '홈')} aria-label="홈">
-          {icon('home-search-home') && (
-            <img src={icon('home-search-home')} alt="" className={styles.searchHomeImg} draggable={false} />
-          )}
-        </button>
-
-        <div className={styles.searchField} onClick={openKeyboard} role="button">
-          <span className={`${styles.searchText} ${query ? styles.searchValue : styles.searchPlaceholder}`}>
-            {query || pick(SEARCH_PLACEHOLDER, lang)}
-            {typing && <span className={styles.searchCaret} />}
-          </span>
-          <span className={styles.searchIcon} {...searchIconProps(query, applyKey, openKeyboard)}>
-            <SearchIcon className={styles.searchIconSvg} />
-          </span>
-        </div>
-
-        <button type="button" className={styles.langBtn} onClick={() => navigate('language', '언어선택')} aria-label="언어선택">
-          {langCode(lang)}
-        </button>
-      </div>
+      <HomeSearchRow
+        search={search}
+        placeholder={pick(SEARCH_PLACEHOLDER, lang)}
+        homeIcon={icon('home-search-home')}
+        onHome={() => navigate('home', '홈')}
+        onLanguage={() => navigate('language', '언어선택')}
+        low={low}
+      />
 
       {/* ── Three feature cards ── */}
       <div className={styles.cards} ref={cardsRef}>
@@ -513,9 +498,9 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
       <span className={`${styles.actionLabel} ${styles.labelRestroom}`}>{t('MainButton_WC', lang)}</span>
 
       <FloatingKeyboard
-        open={typing}
-        onKey={applyKey}
-        onClose={closeKeyboard}
+        open={search.typing}
+        onKey={search.applyKey}
+        onClose={search.closeKeyboard}
         lang={lang}
         lightBackspace
         top={low ? LOW_KEYBOARD_TOP : KEYBOARD_TOP}

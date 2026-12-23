@@ -1,0 +1,136 @@
+/* The home's search row, 182 tall. Artboard px; the colour is the site's --kiosk-primary.
+ *
+ * A site sets, on an ancestor: --search-left / --search-top, ♿'s --search-top-low, and for a row of
+ * another width in ♿ --search-field-left-low, --search-field-width-low and --search-lang-left-low.
+ * --search-pad is the field's side padding, --search-icon-bleed how far the magnifier overhangs its
+ * 71×68 slot, --search-ink the typed text's colour. FloatingKeyboard's `top` is the row's foot: move
+ * them together. */
+.searchRow {
+  position: absolute;
+  left: var(--search-left, 80px);
+  top: var(--search-top, 1136px);
+  width: 2000px;
+  height: 182px;
+}
+
+.home {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 180px;
+  height: 179px;
+  padding: 0;
+  border: none;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.home {
+  cursor: pointer;
+}
+
+.homeImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.searchField {
+  position: absolute;
+  left: 232px;
+  top: 0;
+  width: 1536px;
+  height: 182px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 55px var(--search-pad, 75px);
+  border: 4.29px solid var(--kiosk-primary);
+  border-radius: 120px;
+  background: #ffffff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A long translation takes a second line inside the pill. */
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 60.06px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #999999;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.value {
+  color: var(--search-ink, #232323);
+}
+
+.caret {
+  display: inline-block;
+  width: 4px;
+  height: 62px;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: var(--kiosk-primary);
+  animation: caretBlink 1s step-end infinite;
+}
+
+@keyframes caretBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.icon {
+  flex: none;
+  width: calc(71px + 2 * var(--search-icon-bleed, 0px));
+  height: calc(68px + 2 * var(--search-icon-bleed, 0px));
+  margin: calc(-1 * var(--search-icon-bleed, 0px));
+  color: var(--kiosk-primary);
+}
+
+.lang {
+  position: absolute;
+  left: 1820px;
+  top: 1px;
+  width: 180px;
+  height: 180px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--kiosk-primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 60.06px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── ♿ ── */
+.low {
+  left: 125px;
+  top: var(--search-top-low, 1935px);
+  width: 1910px;
+}
+
+.low .home {
+  display: none;
+}
+
+.low .searchField {
+  left: var(--search-field-left-low, 51px);
+  width: var(--search-field-width-low, 1629px);
+}
+
+.low .lang {
+  left: var(--search-lang-left-low, 1730px);
+}

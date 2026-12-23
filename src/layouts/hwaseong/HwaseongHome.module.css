@@ -10,6 +10,9 @@
  * the blur over the page-bg art is too costly for Chromium on the kiosk (see JejuHome.module.css .notice).
  */
 .root {
+  /* HomeSearchRow */
+  --search-pad: 70.71px;
+  --search-icon-bleed: 4.5px;
   position: absolute;
   inset: 0;
   width: 2160px;
@@ -81,124 +84,6 @@
 }
 
 /* The board and its 더보기 live in HwaseongTrafficBoard.module.css. */
-
-/* ── Search row (검색장 7904:104587) ───────────────────────────────── */
-.searchRow {
-  position: absolute;
-  left: 80px;
-  top: 1136px;
-  width: 2000px;
-  height: 182px;
-}
-
-.searchHome {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 180px;
-  height: 178.826px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.searchHomeImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.searchField {
-  position: absolute;
-  left: 232px;
-  top: 0;
-  width: 1536px;
-  height: 182px;
-  box-sizing: border-box;
-  /* Figma's 75px side padding ignores the 4.29 stroke; a CSS border does not. */
-  padding: 55px 70.71px;
-  border: 4.29px solid #005ab4;
-  border-radius: 120px;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.searchText {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 60.06px;
-  font-weight: 500;
-  line-height: 1.1;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.searchPlaceholder {
-  color: #999;
-}
-
-.searchValue {
-  color: #232323;
-}
-
-.searchCaret {
-  display: inline-block;
-  width: 4px;
-  height: 62px;
-  margin-left: 6px;
-  vertical-align: middle;
-  background: #005ab4;
-  animation: hwaseongCaret 1s step-end infinite;
-}
-
-@keyframes hwaseongCaret {
-  50% { opacity: 0; }
-}
-
-/* Icon box 71×68; the stroke overflows it, so the 80×77 glyph sits at −4.5. */
-.searchIcon {
-  position: relative;
-  flex: none;
-  width: 71px;
-  height: 68px;
-}
-
-.searchIconSvg {
-  position: absolute;
-  left: -4.5px;
-  top: -4.5px;
-  width: 80px;
-  height: 77px;
-  color: #005ab4;
-}
-
-/* ico_lang — Ø180 main 1 at (1820, 1), Bold 60.06 white. */
-.langBtn {
-  position: absolute;
-  left: 1820px;
-  top: 1px;
-  width: 180px;
-  height: 180px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: #005ab4;
-  color: #fff;
-  font-family: inherit;
-  font-size: 60.06px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
 
 /* ── Three feature cards (Frame 7904:104597) ───────────────────────── */
 /* 750 + 540 + 540. */
@@ -619,25 +504,6 @@
 }
 
 /* 검색장 7904:104977 — 1910 wide at (125, 1952); no home button. */
-/* ♿: banner, search row, cards and panel 52 apart, so that the 310 cards fit. */
-.homeLow .searchRow {
-  left: 125px;
-  top: 1935px;
-  width: 1910px;
-}
-
-.homeLow .searchHome {
-  display: none;
-}
-
-.homeLow .searchField {
-  left: 51px;
-  width: 1629px;
-}
-
-.homeLow .langBtn {
-  left: 1730px;
-}
 
 /* 7904:104985 — 706 / 540 / 540 cards, justified across 1860. */
 .homeLow .cards {
