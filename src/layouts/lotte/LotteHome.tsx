@@ -33,8 +33,7 @@ import { guideIndexFor } from './lotteBuildingData';
 import { useLotteNav } from './lotteNav';
 import { lt } from './lotteText';
 import { COPY, SHEET_KEYS, openLotteRestroom } from './lotteHomeCopy';
-import { LOTTE_MENU_RED, useLotteMenuItems } from './lotteMenu';
-import { NavMenu, NavMenuButton } from '@layouts/components/navMenu/NavMenu';
+import { SideRail } from '@layouts/components/SideRail';
 import { lotteSite } from './lotteSample';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { formatDateTime } from '@layouts/components/kioskDate';
@@ -170,9 +169,6 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   const setStoreQuery = useSearchStore((s) => s.setQuery);
   const playWeatherVideo = useWeatherVideo();
   const site = lotteSite(controller.kioskId);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuItems = useLotteMenuItems(controller);
-  const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const openBuilding = useLotteNav((s) => s.openBuilding);
   /** `base` always, plus `alt` while ♿ is on. */
@@ -548,31 +544,12 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
       })}
       </div>
 
-      <div className={styles.rail}>
-        {lotteIconUrl('nav-left') && (
-          <img src={lotteIconUrl('nav-left')} alt="" className={`${styles.railImg} ${styles.railImgBack}`} draggable={false} />
-        )}
-        {/* "Menu" opens the shared 네비게이션 메뉴 (LotteSideRail does the same on every page). */}
-        <NavMenuButton className={styles.railMenu} onClick={() => setMenuOpen(true)} />
-        <button
-          type="button"
-          className={`${styles.railZone} ${styles.railBack}`}
-          onClick={() => go('home', '홈')}
-          aria-label="뒤로"
-        />
-      </div>
-      <button
-        type="button"
-        className={`${styles.railBtn} ${styles.railA11y}`}
-        onClick={toggleLowReach}
-        aria-label="낮은 화면"
-        aria-pressed={lowReach}
-      >
-        {/* Inverted while on (white disc, red ring and figure), as 인사동's ♿ — see LotteSideRail. */}
-        <img src={lotteIconUrl(lowReach ? 'rail-a11y-on' : 'rail-a11y')} alt="" draggable={false} />
-      </button>
-      {/* 음성 안내 (the 롯데 sheet's Text-to-speech_Script) — see lotteVoice.ts. */}
-      <LotteVoiceButton className={`${styles.railBtn} ${styles.railVoice}`} />
+      {/* Menu · 뒤로 · ♿ · 음성 안내 — the shared rail (공통/좌측네비 10128:21400), as on every page. */}
+      <SideRail
+        backIcon={lotteIconUrl('rail-back')}
+        onBack={() => go('home', '뒤로')}
+        renderVoice={(className) => <LotteVoiceButton className={className} />}
+      />
 
       <button
         type="button"
@@ -622,7 +599,6 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         {lt('MainButton_WC', lang, RESTROOM_LABEL)}
       </span>
 
-      <NavMenu open={menuOpen} onClose={() => setMenuOpen(false)} items={menuItems} color={LOTTE_MENU_RED} />
 
       {weatherOpen && <LotteWeatherPanel lang={lang} onClose={() => setWeatherOpen(false)} />}
 

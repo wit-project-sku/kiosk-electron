@@ -151,8 +151,7 @@ import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
-import { NavMenuButton } from '@layouts/components/navMenu/NavMenu';
-import { LottePhotoMenu } from '@layouts/lotte/LottePhotoMenu';
+import { SideRail } from '@layouts/components/SideRail';
 import { LotteCamPopup } from '@layouts/lotte/LotteCamPopup';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 
@@ -445,45 +444,20 @@ export function RichHanbokSelect({
   const lang = useLang();
   const rotating = useRotatingBanner();
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
   const { icon, Header, photoTitle, banner: chromeBanner } = usePhotoChrome();
   /* 롯데 keeps the flat page colour: the drifting petals and trees are 제주's art. */
   const isLotte = getKioskLocation(useKioskStore((s) => s.config.kioskId)).layout === 'LOTTE';
   const banner = chromeBanner ?? rotating;
   const camPopupSrc = icon('camera-popup') || cameraIconUrl('camera-popup');
-  /* 롯데: the rail's top button is "Menu", as on every other 롯데 page (LotteSideRail) — the art
-     shows only its 뒤로 half under it. The panel draws at the page root (LottePhotoMenu). */
-  const [menuOpen, setMenuOpen] = useState(false);
+  /* The shared rail (공통/좌측네비 10128:21400): Menu · 뒤로 · ♿ · 음성 안내 — Menu's rows come from
+     the kiosk's SiteMenuProvider, HOME alone where there is none. */
   const leftNav = (onBack: () => void): JSX.Element => (
-    <>
-      <div className={styles.leftNav}>
-        {icon('nav-left') && (
-          <img
-            src={icon('nav-left')}
-            alt=""
-            className={`${styles.leftNavImg} ${isLotte ? styles.leftNavImgBack : ''}`}
-            draggable={false}
-          />
-        )}
-        {isLotte ? (
-          <NavMenuButton className={styles.leftNavMenu} onClick={() => setMenuOpen(true)} />
-        ) : (
-          <button
-            type="button"
-            className={`${styles.leftNavZone} ${styles.leftNavHome}`}
-            onClick={onHome}
-            aria-label="홈"
-          />
-        )}
-        <button
-          type="button"
-          className={`${styles.leftNavZone} ${styles.leftNavBack}`}
-          onClick={onBack}
-          aria-label="뒤로"
-        />
-      </div>
-      {isLotte && <LottePhotoMenu open={menuOpen} onClose={() => setMenuOpen(false)} />}
-    </>
+    <SideRail
+      backIcon={icon('rail-back') ?? icon('back-arrow') ?? icon('home-nav-back')}
+      onHome={onHome}
+      onBack={onBack}
+      renderVoice={(className) => <VoiceToggle className={className} />}
+    />
   );
 
   // The 배경 테마 plates for THIS kiosk, already ACTIVE-filtered and in
@@ -706,15 +680,12 @@ export function RichHanbokSelect({
   const pageBg = icon('bg-page') || icon('bg');
 
   /* Resolved through the CHROME, not jejuIconUrl: this picker serves 인사동 as
-     well as 제주 now, and the rail art in particular is hard-filled with the
-     brand colour (nav-left.svg), so a direct 제주 lookup drew an orange rail on
-     a coral kiosk. Each location overrides by dropping a file of the same base
-     name into its own icons folder — the mechanism photoChrome documents.
-     Names 인사동 does not carry resolve to undefined and are simply not drawn,
-     which is what silences 제주's decorative star and ♿ button there. */
+     well as 제주, and 제주's art is hard-filled with its own orange. Each location
+     overrides by dropping a file of the same base name into its own icons folder —
+     the mechanism photoChrome documents. Names 인사동 does not carry resolve to
+     undefined and are simply not drawn, which is what silences 제주's decorative
+     star there. */
   const star = icon('star');
-  const accessibilityIcon =
-    (lowReach ? icon('ico-accessibility-on') : undefined) ?? icon('ico-accessibility');
   /**
    * Which tab owns step ② — the 제주 one, wherever the operator has put it.
    *
@@ -907,18 +878,6 @@ export function RichHanbokSelect({
         <BannerSlot src={banner} />
 
         {leftNav(() => setInfoOpen(false))}
-        {accessibilityIcon && (
-          <button
-            type="button"
-            className={styles.accessibility}
-            onClick={toggleLowReach}
-            aria-label="저상 화면"
-            aria-pressed={lowReach}
-          >
-            <img src={accessibilityIcon} alt="" className={styles.accessibilityImg} draggable={false} />
-          </button>
-        )}
-        <VoiceToggle className={styles.voiceToggle} />
       </div>
     );
   }
@@ -1224,18 +1183,6 @@ export function RichHanbokSelect({
       )}
 
       {leftNav(onHome)}
-      {accessibilityIcon && (
-        <button
-          type="button"
-          className={styles.accessibility}
-          onClick={toggleLowReach}
-          aria-label="저상 화면"
-          aria-pressed={lowReach}
-        >
-          <img src={accessibilityIcon} alt="" className={styles.accessibilityImg} draggable={false} />
-        </button>
-      )}
-      <VoiceToggle className={styles.voiceToggle} />
 
       {/* Camera-direction popup — shown while capturing / generating. */}
       {/* 롯데 builds the popup's band in code (LotteCamPopup); the other sites show the baked PNG. */}

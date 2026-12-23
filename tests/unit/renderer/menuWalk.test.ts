@@ -101,6 +101,8 @@ describe('menu walk', () => {
   it('skips language codes and layout toggles; judges text', () => {
     expect(skipLabel('KR')).toBe(true);
     expect(skipLabel('저상 화면')).toBe(true);
+    expect(skipLabel('베리어프리 모드')).toBe(true);
+    expect(skipLabel('메뉴')).toBe(true);
     expect(skipLabel('환율 환율 계산기')).toBe(false);
     expect(brokenReason('Something went wrong')).toBe('오류 화면');
     expect(brokenReason('짧음')).toBe('빈 화면');

@@ -24,8 +24,7 @@ import { MARKET_SUBTITLE, RESULT_KADA, resultFromSheet } from './photoTexts';
 import styles from './PhotoWorkflow.module.css';
 import { VoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
-import { NavMenuButton } from '@layouts/components/navMenu/NavMenu';
-import { LottePhotoMenu } from '@layouts/lotte/LottePhotoMenu';
+import { SideRail } from '@layouts/components/SideRail';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
@@ -98,9 +97,6 @@ export function PhotoWorkflow(): JSX.Element {
   // The 위드마켓 rail's ♿ toggle (제주 · 롯데) — see the button for what it does
   // and does not affect on this screen.
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
-  const accessibilityIcon =
-    (lowReach ? icon('ico-accessibility-on') : undefined) ?? icon('ico-accessibility');
   // 위드마켓 result gate. `hasCardTerminal` alone is the wrong test:
   //  - 화성휴게소 W005's TL-3800 is for the 기부 (donation) app, not the store
   //  - 제주공항 W008 keeps its terminal for 기부 too, but the finished photo
@@ -113,8 +109,6 @@ export function PhotoWorkflow(): JSX.Element {
   // Osan/Hwaseong have their own single promo banner; insadong rotates through several.
   const banner = chromeBanner ?? rotating;
   const [goodsQrOpen, setGoodsQrOpen] = useState(false);
-  /* 롯데's 네비게이션 메뉴, opened from the result rail's "Menu" (LottePhotoMenu). */
-  const [menuOpen, setMenuOpen] = useState(false);
   const [saveQrOpen, setSaveQrOpen] = useState(false);
 
   usePhotoWorkflow();
@@ -387,27 +381,13 @@ export function PhotoWorkflow(): JSX.Element {
           /* 오산: the shared rail (home · back · ♿), as on every other 오산 page. */
           <OsanLeftNav onHome={handleReset} onBack={handleReset} />
         ) : (
-        <div className={`${styles.leftNav} ${isJeju || isLotte ? styles.leftNavJeju : ''}`}>
-          <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="홈으로">
-            {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
-          </button>
-          <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="뒤로">
-            {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
-          </button>
-          {/* The rail's third control (6980:17803). 제주 and 롯데 only. */}
-          {(isJeju || isLotte) && accessibilityIcon && (
-            <button
-              type="button"
-              className={styles.leftNavBtn}
-              onClick={toggleLowReach}
-              aria-label="저상 화면"
-              aria-pressed={lowReach}
-            >
-              <img src={accessibilityIcon} alt="" draggable={false} />
-            </button>
-          )}
-          <VoiceToggle className={styles.leftNavBtn} />
-        </div>
+          /* Everyone else: the shared rail (공통/좌측네비 10128:21400). */
+          <SideRail
+            backIcon={icon('rail-back') ?? icon('back-arrow') ?? icon('home-nav-back')}
+            onHome={handleReset}
+            onBack={handleReset}
+            renderVoice={(className) => <VoiceToggle className={className} />}
+          />
         )}
 
         <BannerSlot src={banner} onClick={handleReset} label="가상 한복 체험" atFoot={!lowResult} />
@@ -531,31 +511,13 @@ export function PhotoWorkflow(): JSX.Element {
           /* 오산: the shared rail (home · back · ♿), as on every other 오산 page. */
           <OsanLeftNav onHome={handleReset} onBack={handleReset} />
         ) : (
-          <div className={`${styles.leftNav} ${isJeju || isLotte ? styles.leftNavJeju : ''}`}>
-            {/* 롯데: "Menu" in 홈's place, as on every other 롯데 page (LotteSideRail). */}
-            {isLotte ? (
-              <NavMenuButton onClick={() => setMenuOpen(true)} />
-            ) : (
-              <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="홈으로">
-                {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
-              </button>
-            )}
-            <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="뒤로">
-              {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
-            </button>
-            {(isJeju || isLotte) && accessibilityIcon && (
-              <button
-                type="button"
-                className={styles.leftNavBtn}
-                onClick={toggleLowReach}
-                aria-label="저상 화면"
-                aria-pressed={lowReach}
-              >
-                <img src={accessibilityIcon} alt="" draggable={false} />
-              </button>
-            )}
-            <VoiceToggle className={styles.leftNavBtn} />
-          </div>
+          /* Everyone else: the shared rail (공통/좌측네비 10128:21400). */
+          <SideRail
+            backIcon={icon('rail-back') ?? icon('back-arrow') ?? icon('home-nav-back')}
+            onHome={handleReset}
+            onBack={handleReset}
+            renderVoice={(className) => <VoiceToggle className={className} />}
+          />
         )}
 
         <BannerSlot src={banner} onClick={handleReset} label="가상 한복 체험" atFoot={!lowResult} />
@@ -571,8 +533,6 @@ export function PhotoWorkflow(): JSX.Element {
             </div>
           </div>
         )}
-
-        {isLotte && <LottePhotoMenu open={menuOpen} onClose={() => setMenuOpen(false)} />}
 
         {/* 굿즈제작 QR popup → insarang.kr */}
         {goodsQrOpen && (

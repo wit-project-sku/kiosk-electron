@@ -50,6 +50,8 @@ import { JejuCruise } from './JejuCruise';
 import { JejuExchange } from './JejuExchange';
 import { JejuRentcar } from './JejuRentcar';
 import { JejuFillme } from './JejuFillme';
+import { useJejuMenuItems } from './jejuMenu';
+import { SiteMenuProvider } from '@layouts/components/navMenu/siteMenu';
 import { useJejuKeypad } from '@layouts/components/keypad/useJejuKeypad';
 import { useJejuVoice } from '@layouts/components/voice/useJejuVoice';
 import maintenanceUrl from '@renderer/assets/icons/jeju/maintenance.jpg';
@@ -195,6 +197,8 @@ export function JejuKiosk(): JSX.Element {
   useSailingSync();
   useExchangeSync();
   const hasDonation = useHasDonationTile(controller.kioskId);
+  // 네비게이션 메뉴 rows for W008/W009; W011 has none and keeps the rail's HOME-only menu.
+  const menuItems = useJejuMenuItems(controller);
   // 배리어프리 키패드 (JD-KP100) — arrow/OK/back control of every 제주 screen.
   // 제주 only: no other venue has the hardware. See the hook's header.
   useJejuKeypad(controller);
@@ -302,7 +306,7 @@ export function JejuKiosk(): JSX.Element {
   // screen's flat cream `bg`, and `bg-page` (an illustration at 70% over white)
   // on every sub-page. Each screen owns its own, so nothing paints a background
   // that the next layer immediately covers.
-  return (
+  const page = (
     <KioskArtboard>
       {foreground}
 
@@ -347,4 +351,5 @@ export function JejuKiosk(): JSX.Element {
       )}
     </KioskArtboard>
   );
+  return menuItems ? <SiteMenuProvider menu={{ items: menuItems }}>{page}</SiteMenuProvider> : page;
 }

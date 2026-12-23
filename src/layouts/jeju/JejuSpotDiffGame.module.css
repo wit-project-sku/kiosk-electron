@@ -105,69 +105,6 @@
   text-align: center;
 }
 
-/* ── Left rail: 홈 · 뒤로 · ♿ ─────────────────────────────────────────────
- * 6258:78631 draws Group 1707482734 at x50/y2163 — 85px controls on a 35px gap,
- * 홈 and 뒤로 as one 205-tall pair with the ♿ toggle 35px under it, for 325
- * overall. Every other 제주 page carries the same rail; this screen was the one
- * that had none.
- *
- * 홈 and 뒤로 are DIMMED AND INERT while the photo is generating — the same
- * `navLocked` the header's pair already honours, and for the same reason: a tap
- * there discards a photo the visitor has already posed for. The ♿ toggle is not
- * locked; it throws nothing away.
- */
-.leftNav {
-  position: absolute;
-  left: 50px;
-  top: 2163px;
-  width: 85px;
-  display: flex;
-  flex-direction: column;
-  gap: 35px;
-  /*
-   * ★ ABOVE the board, or the rail is not tappable at all.
-   *
-   * `.board` is `left: 0; width: 2160px` — full-bleed, so its transparent
-   * gutters reach over this rail — and it comes AFTER the rail in the markup.
-   * Two positioned siblings with no z-index between them means the later one
-   * wins, so the board was swallowing every tap on the rail:
-   *
-   *   standing  board 1286…2482 vs rail 2163…2488 → 홈 and 뒤로 fully covered,
-   *             ♿ covered for 79 of its 85px (only 2482…2488 responded)
-   *   ♿        board 2016…3212 → all three buttons covered outright
-   *
-   * It read as a ♿-only bug because 홈 and 뒤로 are deliberately inert while
-   * the photo generates (`navLocked`), so nobody could tell they were dead for
-   * a second reason. 4 keeps the rail over the board and the mode bar (3) and
-   * under the outcome overlay (10), which must still cover it.
-   */
-  z-index: 4;
-}
-
-.leftNavBtn {
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.leftNavBtn img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  pointer-events: none;
-}
-
-/* Matches the header pair's locked look — see `navLocked`. */
-.leftNavBtnLocked {
-  opacity: 0.35;
-  cursor: default;
-}
-
 /* ── Progress line ──────────────────────────────────────────────────────
    The frame draws only the centred "1/5". Lives and the clock take the two
    ends of the same line: three equal columns inside the picture's own 252px
@@ -596,7 +533,6 @@
 .rootLowReach .actions {
   top: 3557px;
 }
-
 
 /* ── Outcome overlay ────────────────────────────────────────────────────
    No frame for this state; built from the same tokens as the rest. */

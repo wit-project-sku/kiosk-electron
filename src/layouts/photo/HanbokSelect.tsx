@@ -21,6 +21,7 @@ import { SwipeNav, useSwipeNav } from './SwipeNav';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { OsanLeftNav } from '@layouts/osan/OsanLeftNav';
 import { HwaseongLeftNav } from '@layouts/hwaseong/HwaseongLeftNav';
+import { SideRail } from '@layouts/components/SideRail';
 import { HwaseongPageBg } from '@layouts/hwaseong/HwaseongPageBg';
 import styles from './HanbokSelect.module.css';
 import { BannerSlot } from '@layouts/components/BannerSlot';
@@ -453,14 +454,11 @@ export function HanbokSelect({ onCapture, onHome, countdownActive = false }: Han
             (48, 2043). Back closes 한복 설명 and returns to the picker. */}
         {osanLook && sideNav(() => setInfoOpen(false))}
         {!isKada && !osanLook && (
-          <div className={styles.leftNav}>
-            <button type="button" className={styles.leftNavBtn} onClick={onHome} aria-label="홈으로">
-              {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
-            </button>
-            <button type="button" className={styles.leftNavBtn} onClick={() => setInfoOpen(false)} aria-label="뒤로">
-              {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
-            </button>
-          </div>
+          <SideRail
+            backIcon={icon('rail-back') ?? icon('back-arrow') ?? icon('home-nav-back')}
+            onHome={onHome}
+            onBack={() => setInfoOpen(false)}
+          />
         )}
         <BannerSlot src={banner} atFoot />
       </>
@@ -675,14 +673,7 @@ export function HanbokSelect({ onCapture, onHome, countdownActive = false }: Han
           reachable here too, as on every other 오산 page. */}
       {osanLook && sideNav(onHome)}
       {!isKada && !osanLook && (
-        <div className={styles.leftNav}>
-          <button type="button" className={styles.leftNavBtn} onClick={onHome} aria-label="홈으로">
-            {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
-          </button>
-          <button type="button" className={styles.leftNavBtn} onClick={onHome} aria-label="뒤로">
-            {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
-          </button>
-        </div>
+        <SideRail backIcon={icon('rail-back') ?? icon('back-arrow') ?? icon('home-nav-back')} onHome={onHome} />
       )}
 
       {!lowOsan && (
