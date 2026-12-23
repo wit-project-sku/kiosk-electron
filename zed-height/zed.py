@@ -40,6 +40,23 @@ import numpy as np
 MEASURE_WIDTH = int(os.environ.get("HEIGHT_MEASURE_WIDTH", "1280"))
 MEASURE_HEIGHT = int(os.environ.get("HEIGHT_MEASURE_HEIGHT", "720"))
 
+# Sensor mode. HD720 in service; the others are for accuracy tests
+# (main.py --measure --resolution HD2K). A mode other than HD720 measures at its
+# own native size unless HEIGHT_MEASURE_WIDTH/HEIGHT say otherwise, so the
+# extra pixels actually reach the pose model and the point cloud.
+CAMERA_RESOLUTIONS = {
+    "HD720": (1280, 720),
+    "HD1080": (1920, 1080),
+    "HD2K": (2208, 1242),
+}
+
+
+def camera_resolution() -> str:
+    name = os.environ.get("HEIGHT_CAMERA_RESOLUTION", "HD720").upper()
+    if name not in CAMERA_RESOLUTIONS:
+        raise ValueError(f"HEIGHT_CAMERA_RESOLUTION={name}: expected one of {', '.join(CAMERA_RESOLUTIONS)}")
+    return name
+
 # Nothing at a kiosk is a visitor beyond this, and cutting depth short keeps the
 # cloud small and the stereo matcher honest.
 MAX_DEPTH_M = 5.0
@@ -88,7 +105,8 @@ class ZedCamera:
             ) from exc
 
         init = sl.InitParameters()
-        init.camera_resolution = sl.RESOLUTION.HD720
+        resolution = camera_resolution()
+        init.camera_resolution = getattr(sl.RESOLUTION, resolution)
         if self._svo_path:
             init.set_from_svo_file(self._svo_path)
             # Every frame, as fast as it can be measured — not the wall clock.
@@ -116,7 +134,13 @@ class ZedCamera:
         self._cam = cam
         self._runtime = sl.RuntimeParameters()
         self._mat = sl.Mat()
-        self._resolution = sl.Resolution(MEASURE_WIDTH, MEASURE_HEIGHT)
+        # A replayed .svo2 has its own size, whatever HEIGHT_CAMERA_RESOLUTION says.
+        if "HEIGHT_MEASURE_WIDTH" in os.environ or (resolution == "HD720" and not self._svo_path):
+            self.measure_size = (MEASURE_WIDTH, MEASURE_HEIGHT)
+        else:
+            native = self._native_resolution()
+            self.measure_size = (native.width, native.height)
+        self._resolution = sl.Resolution(*self.measure_size)
         self._image = sl.Mat()
 
     def grab(self) -> Frame | None:
@@ -151,9 +175,16 @@ class ZedCamera:
         info = self._cam.get_camera_information()
         config = getattr(info, "camera_configuration", info)
         left = config.calibration_parameters.left_cam
-        res = getattr(config, "resolution", None) or info.camera_resolution
-        sx, sy = MEASURE_WIDTH / res.width, MEASURE_HEIGHT / res.height
-        return left.fx * sx, left.fy * sy, left.cx * sx, left.cy * sy, MEASURE_WIDTH, MEASURE_HEIGHT
+        res = self._native_resolution()
+        w, h = self.measure_size
+        sx, sy = w / res.width, h / res.height
+        return left.fx * sx, left.fy * sy, left.cx * sx, left.cy * sy, w, h
+
+    def _native_resolution(self):
+        """The sensor mode's size (a recording's own, when replaying an .svo2)."""
+        info = self._cam.get_camera_information()
+        config = getattr(info, "camera_configuration", info)
+        return getattr(config, "resolution", None) or info.camera_resolution
 
     def _gravity(self) -> np.ndarray | None:
         """IMU acceleration, which at rest is the gravity vector.
