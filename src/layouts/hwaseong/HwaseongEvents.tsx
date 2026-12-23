@@ -69,7 +69,6 @@ export function HwaseongEvents({ controller }: { controller: KioskController }):
     ),
     rail: (onHome, onBack) => <HwaseongLeftNav onHome={onHome} onBack={onBack} />,
     banner: hwaseongIconUrl('banner-search'),
-    arrow: hwaseongIconUrl('search-scroll-arrow'),
     detailSubtitleKeys: ['SubHeader_Detail_Event'],
     fitCategoryRow: true,
     mbtiAccents: (lang) => [

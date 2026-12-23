@@ -49,7 +49,9 @@ interface SpotCardProps {
  * fixed callback — so only cards that newly appear render.
  */
 const SpotCard = memo(function SpotCard({ shop, lang, noImg, onOpen }: SpotCardProps): JSX.Element {
-  const photo = shopImages(shop)[0] || noImg;
+  /* The API can list a photo whose file is missing from storage. */
+  const [broken, setBroken] = useState(false);
+  const photo = (!broken && shopImages(shop)[0]) || noImg;
   const address = shopAddress(shop, lang);
   const hours = shopOpenTime(shop.openTime);
   return (
@@ -68,6 +70,7 @@ const SpotCard = memo(function SpotCard({ shop, lang, noImg, onOpen }: SpotCardP
             draggable={false}
             loading="lazy"
             decoding="async"
+            onError={() => setBroken(true)}
           />
         )}
         <span className={styles.copyText}>
@@ -107,7 +110,7 @@ interface AttractionGridProps {
 }
 
 /**
- * 관광명소 of 인사동 and 혜화's 여기는 …: the 초성 row, the map and the cards under it, from y920
+ * 관광명소 of 인사동, 오색 and 혜화's 여기는 …: the 초성 row, the map and the cards under it, from y920
  * down. The map narrows the cards to what it shows; a tapped pin scrolls to its card.
  */
 export function AttractionGrid({

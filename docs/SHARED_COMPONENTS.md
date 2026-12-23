@@ -26,7 +26,7 @@
 | `PlaceList` | 목록 화면의 모양 (탭 · 초성 · 카드 · ▲▼) | ● | ● | ● | – | – | ● |
 | `PlaceCard` | 목록과 검색의 한 줄 카드 | ● | ● | ● | – | – | ● |
 | `SpotDetailCard` | 장소 상세 카드 | ● | ● | – | – | – | ● |
-| `AttractionGrid` | 관광명소 지도와 카드 | ● | – | – | – | – | ● |
+| `AttractionGrid` | 관광명소 지도와 카드 | ● | ● | – | – | – | ● |
 | `CourseBuilder` · `CourseResult` | 뭐하지 (AI 코스 추천) | ● | ● | – | – | – | ● |
 | `WebScreen` | 외부 사이트를 띄우는 화면 (위드마켓 · 탐나오 · 제주큐랑) | – | – | – | ● | ● | – |
 | `ShopSearch` | 검색 화면 (사진 4장 카드) | – | – | – | ● | ● | – |
@@ -37,6 +37,8 @@
 | `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
 | `EventsPage` | 이벤트 | ● | ● | ● | ○ | – | – |
 | `StoriesPage` | 오늘의 사연 | – | – | – | – | ● | ● |
+| `HelloTopics` | 안녕 '…'의 취미생활 · 건강습관 카드 | ● | ● | ● | ● | – | – |
+| `HelloPanel` | 안녕 '…'의 본문 전체 (탭 · 소개 · 해시태그 줄) | – | ● | ● | – | – | – |
 | `keyboard/` | 화면 키보드와 한글 입력 | ● | ● | ● | ● | ● | ● |
 | `voice/` | 음성 안내 | – | – | – | ● | ● | – |
 | `fillme/` | AI 손톱 건강 분석 | – | – | – | ● | ● | ● |
@@ -130,7 +132,16 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
   - 화성(휴게소 층별 지도) · 제주 · 롯데는 구성이 달라 따로 둔다.
 - `ShopList`에 `category`를 주면 그 분류만 보여 주고 탭을 그리지 않는다. (예: 혜화 극장안내)
 - `AttractionGrid`는 여기는 OO의 관광명소다. 지도에 보이는 곳만 카드로 남고, 핀을 누르면 그 카드로 이동한다.
-- 오른쪽 위아래 버튼은 `ScrollButtons`다.
+  - 지점마다 다른 값(초성 줄, 카드 높이, 글꼴, ♿ 위치)은 `--sights-*` 변수로 준다. 예: `OsanAbout.module.css`의 `.root` · `.low`
+  - 불러오지 못한 사진은 빈 이미지로 바뀐다.
+  - 고친 뒤에는 `tests/e2e/attractions.spec.ts`(오색)와 `hyehwa.spec.ts`로 확인한다.
+- 오른쪽 위아래 버튼은 `ScrollButtons`다. 목록이 아닌 화면도 이것을 쓴다.
+  - 쓰는 곳: 위의 목록 화면들, 코스 결과, 검색(`ListSearch` · `ShopSearch`), 오색 역사, 제주(목록 · 도와줘 · 여기는 제주도 · 세계유산 · 거문오름 · 렌트카), 롯데(목록 · 이벤트), 인사동 · 오색 · 화성 이벤트
+  - 자리는 2103 / 2223이다. 다르면 `vars`로 준다. 제주 · 롯데의 ♿ 자리는 `scrollPlaces.ts`에 있다: `SCROLL_LOW`는 2223 / 2343, `SCROLL_LOW_WIDE`는 2223 / 2428.
+  - 색은 테마의 `--kiosk-primary`를 따르므로 지점별 화살표 그림을 넘기지 않는다.
+  - 화면 위에 확대창이 뜨는 곳은 `--scroll-layer`로 버튼을 그 아래에 둔다. 예: `EventsPage`
+  - `HwaseongWebScreen`은 웹 화면 안을 스크롤하므로 따로 둔다.
+  - 고친 뒤에는 `tests/e2e/scrollButtons.spec.ts`로 확인한다.
 - 데이터가 없어도 나와야 하는 탭은 `fixedTabs`로 준다. (예: 인사동 도와줘의 흡연장소) 지점별 설정은 `insadong/insadongLists.ts`, `hyehwa/hyehwaShops.ts`에 있다.
 - 지점별 목록 설정은 `osan/osanLists.ts`, `hwaseong/hwaseongLists.ts`에도 있다.
 - 목록은 세 층이다. 필요한 만큼만 쓴다.
@@ -208,6 +219,21 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 사연을 쓰는 지점 번호는 `src/shared/config/stories.ts` 한 곳에 있다. ⚠️ **서버에도 같은 지점이 허용되어 있어야 한다.** 허용되지 않은 지점은 늘 "아직 사연이 없습니다"로 나온다.
 - 고친 뒤에는 `tests/e2e/stories.spec.ts`로 확인한다.
 
+### 안녕 '…' (`components/hello`)
+- `HelloTopics`는 세 주제를 카드 하나에 모두 보여 준다. 길면 카드가 스크롤된다.
+  - `rows`(취미생활): 글과 사진이 좌우로 번갈아 나온다. `gallery`(건강습관): 사진 세 장 아래에 글이 이어진다.
+  - 하단 해시태그 줄은 `footer`로 넘긴다. 자리와 크기는 `--hello-*` 변수로 준다.
+- `HelloPanel`은 오색 · 화성의 본문 전체다. 인사동 · 제주는 소개 탭과 해시태그 줄을 자기 화면에서 그린다.
+- 오색 · 화성 시안은 주제마다 소제목 탭이 있었지만, 2026-12-23에 인사동 · 제주와 같은 배치로 바꿨다.
+- 글의 제목: 인사동은 주제 이름(K-POP), 나머지는 한 줄 소개(K-POP 댄스로 에너지를 충전해요!)다.
+- 롯데의 안녕 '로시'는 구성이 달라 따로 둔다.
+- 고친 뒤에는 `tests/e2e/hello.spec.ts`로 네 지점을 확인한다.
+
+### 지역화폐 (`components/localpay`)
+- `ONNURI_COPY`(`onnuriCopy.ts`)는 온누리상품권의 8개 언어 문구다. 오색 · 화성이 함께 쓰고, 각자 자기 시트 문구를 그 위에 덮는다. **고치면 두 지점이 함께 바뀐다.**
+- `renderRich` · `renderHeading`(`richText.tsx`)은 `**굵게**`와 제목 끝의 '이란?'을 그린다.
+- 화면 배치와 지점 화폐(오색전 · 희망화성지역화폐)는 지점마다 따로 둔다. 제주는 문구와 구성이 달라 쓰지 않는다.
+
 ### 그 밖의 화면 부품
 
 | 이름 | 하는 일 | 쓰는 곳 |
@@ -245,6 +271,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 `WebScreen`과 `ShopSearch`에는 화면 틀(`JejuPageFrame` · `LottePageFrame`)을 `Frame`으로 넘긴다.
 
 - `WebScreen`(`components/web`): 사이트 하나, 또는 탭으로 나뉜 여러 사이트. 사이트 안의 스크롤바 색은 `scrollbarColor`로 준다.
+- `WarmLayer`(`components/web`): 웹 화면을 미리 띄워 두고 숨기는 틀. 인사동 · 오색 · 제주의 위드마켓 · TAX-FREE · 기부 · 탐나오와 혜화의 TAX-FREE가 쓴다. 웹 화면은 CSS로 숨겨도 홈 위에 그려지므로 크기를 0으로 줄인다. 고친 뒤에는 `tests/e2e/warmLayers.spec.ts`로 확인한다.
 - `EmbedBody`(`components/web`): 인사동 · 오색 위드마켓의 웹 본문 (흰 상자, 사이트가 없을 때 안내 문구). 위 · 아래 위치는 `className`으로 지점이 준다. 헤더 · 왼쪽 버튼 · 배너는 지점 화면(`InsadongWebScreen` · `OsanWebScreen`)이 그린다.
 - `ShopSearch`(`components/search`): 문구 · 아이콘 · 상세 링크는 `SearchSite`로 넘긴다. 예: `jeju/jejuSearch.ts`, `lotte/lotteSearch.ts`
 - `ListSearch`(`components/search`): 인사동 · 오색 · 화성 · 혜화의 검색. 본문만 그리고, 헤더와 배경은 지점 화면이 그린다. 지점마다 다른 값은 `--search-*` 변수로 준다.
@@ -324,7 +351,8 @@ const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping
 });
 ```
 
-- 제주 렌트카 · 항공편과 롯데 층별 안내는 아직 `HangulComposer`와 `typeKey`를 직접 쓴다.
+- 앱의 모든 매장 · 장소 검색창이 이것을 쓴다. 제주 렌트카 · 항공편과 롯데 층별 안내도 같다. 검색어를 지울 때는 `clear`를 쓴다. (예: 항공편의 탭 전환)
+- 고친 뒤에는 `tests/e2e/typing.spec.ts` · `search.spec.ts` · `jeju.spec.ts`로 확인한다.
 
 ## 5. 음성 안내 (`components/voice`)
 
@@ -382,7 +410,7 @@ const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping
 ## 8. 일부러 합치지 않은 것
 
 - **홈 화면 전체** — 지점마다 내용이 많이 달라, 합치면 지점별 조건문만 늘어난다.
-- **여기는 OO** — 관광명소 지도(`AttractionGrid`)만 인사동 · 혜화가 함께 쓴다. 나머지는 지점마다 내용이 다르다.
+- **여기는 OO** — 관광명소 지도(`AttractionGrid`)만 인사동 · 오색 · 혜화가 함께 쓴다. 나머지는 지점마다 내용이 다르다.
 - **화성 도와줘 · 화장실** — 모양은 `PlaceList`를 쓰고 동작은 `HwaseongHelp`에 따로 둔다.
   - 매장 데이터에 2차 분류가 없어 매장 이름으로 탭을 나눈다. `useShopList`는 2차 분류로만 나눈다.
   - '상인회' 탭이 전체 보기이고, 카드에 사진 1장과 전화번호가 나온다.

@@ -8,7 +8,7 @@ import { lotteShopLink } from './lotteDetailItem';
 /** 롯데's 검색 — see ShopSearch. */
 export const LOTTE_SEARCH: SearchSite = {
   Frame: LottePageFrame,
-  icons: { search: lotteIconUrl('ico-search'), scroll: lotteIconUrl('scroll-arrow') },
+  icons: { search: lotteIconUrl('ico-search') },
   placeholder: {
     ko: '롯데에 대해 검색해보세요!',
     en: 'Search about LOTTE!',

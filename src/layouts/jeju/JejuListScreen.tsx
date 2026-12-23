@@ -24,7 +24,6 @@ import { useEffect, useRef } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { Shop } from '@shared/types/shop';
-import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { catLabel } from '@renderer/lib/i18n';
@@ -45,6 +44,8 @@ import { ShopCard } from '@layouts/components/ShopCard';
 import { useShopList } from '@layouts/components/shops/useShopList';
 import styles from './JejuListScreen.module.css';
 import { belowModeBar } from './lowReach';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
+import { SCROLL_LOW_WIDE } from '@layouts/components/shops/scrollPlaces';
 
 /** The screens this one file serves. */
 export type JejuListScreenId = Extract<KioskScreenId, 'eat' | 'shop' | 'lodging'>;
@@ -191,9 +192,6 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
   const lowListHeight = chipRows >= 2 ? 2296 : 2501;
   const lowControlsTop = LIST_TOP_LOW + lowListHeight + LOW_CONTROLS_GAP;
 
-  const scrollBy = (delta: number): void =>
-    scrollRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
-
   // Re-filtering leaves the view scrolled into a list that no longer exists.
   const resetScroll = (): void => scrollRef.current?.scrollTo({ top: 0 });
 
@@ -322,36 +320,7 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
         </div>
       )}
 
-      <button
-        type="button"
-        className={`${styles.scrollBtn} ${styles.scrollUp} ${lowReach ? styles.scrollUpLow : ''}`}
-        onClick={() => scrollBy(-SCROLL_STEP)}
-        aria-label="위로"
-      >
-        {jejuIconUrl('scroll-arrow') && (
-          <img
-            src={jejuIconUrl('scroll-arrow')}
-            alt=""
-            className={styles.scrollBtnImg}
-            draggable={false}
-          />
-        )}
-      </button>
-      <button
-        type="button"
-        className={`${styles.scrollBtn} ${styles.scrollDown} ${lowReach ? styles.scrollDownLow : ''}`}
-        onClick={() => scrollBy(SCROLL_STEP)}
-        aria-label="아래로"
-      >
-        {jejuIconUrl('scroll-arrow') && (
-          <img
-            src={jejuIconUrl('scroll-arrow')}
-            alt=""
-            className={styles.scrollBtnImg}
-            draggable={false}
-          />
-        )}
-      </button>
+      <ScrollButtons target={scrollRef} step={SCROLL_STEP} vars={lowReach ? SCROLL_LOW_WIDE : undefined} />
 
       {/* The frames' bottom-right ▲▼ pair (6212:55250 / 6212:55201) used to be
           drawn here as a second scroll control. Removed

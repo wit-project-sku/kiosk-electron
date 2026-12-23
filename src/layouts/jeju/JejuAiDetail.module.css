@@ -474,12 +474,6 @@
   box-shadow: 5px 10px 5px rgba(0, 0, 0, 0.1);
 }
 
-.stopRow > .listCard {
-  padding-left: 63px;
-  padding-right: 69px;
-}
-
-
 /* ── Empty state ── */
 .empty {
   width: 1588px;

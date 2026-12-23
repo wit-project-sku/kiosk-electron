@@ -9,13 +9,13 @@
  *                     four app steps, 사용처 with the Android / Apple app QRs,
  *                     and the 소득공제 box
  *   온누리상품권      오산's 온누리 cards (OsanLocalpay) in 화성 main 1 / main 2,
- *                     reading 오산's eight-language copy (LOCALPAY_CONTENT)
+ *                     reading 오산's eight-language copy (ONNURI_COPY)
  *
  * The 희망화성 copy follows Localization_Hwaseong's MarketPaper_Hwaseong_* rows
  * (rebuilt 2026-10-19); the frame's Korean and the eight-language copy below
  * are the per-language fallback for an empty cell (see `sheetText`). The 온누리
  * tab reads MarketPaper_Onnuri / _Content_* the same way, over 오산's
- * LOCALPAY_CONTENT (the 권종 art and QR stay images). The frames title
+ * ONNURI_COPY (the 권종 art and QR stay images). The frames title
  * the page 환율 — copied from the 환율 frame — so the header id stays 지역화폐
  * and MarketPaper_title supplies its text.
  */
@@ -33,7 +33,8 @@ import onnuriAppQr from '@renderer/assets/photos/osan/localpay/app-qr.png';
 import hopeCard from '@renderer/assets/photos/hwaseong/localpay/hope-card.png';
 import androidQr from '@renderer/assets/photos/hwaseong/localpay/app-android.png';
 import iosQr from '@renderer/assets/photos/hwaseong/localpay/app-ios.png';
-import { LOCALPAY_CONTENT } from '../osan/OsanLocalpay';
+import { ONNURI_COPY } from '@layouts/components/localpay/onnuriCopy';
+import { renderHeading, renderRich } from '@layouts/components/localpay/richText';
 import { useBannerDrop } from '@layouts/components/bannerDrop';
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
@@ -69,32 +70,6 @@ const HOPE = {
   benefitPoints: tr("· 본인 명의 카드만 소득공제가 가능합니다.\n· 카드 등록 시 자동 신청되며, 이전 사용분은 소급 공제되지 않습니다.", "· Only cards in your own name qualify for the deduction.\n· It is applied for automatically when you register the card; earlier spending is not deducted retroactively.", {"ja":"· 所得控除は本人名義のカードのみ対象です。\n· カード登録時に自動で申請され、それ以前の利用分は遡って控除されません。","zh":"· 仅本人名下的卡片可享受所得扣除。\n· 绑卡时自动申请，此前的消费不追溯扣除。","vi":"· Chỉ thẻ đứng tên bạn mới được khấu trừ thu nhập.\n· Tự động đăng ký khi bạn đăng ký thẻ; chi tiêu trước đó không được khấu trừ hồi tố.","th":"· ลดหย่อนได้เฉพาะบัตรในชื่อของคุณเท่านั้น\n· ระบบสมัครให้อัตโนมัติเมื่อลงทะเบียนบัตร ยอดใช้จ่ายก่อนหน้านั้นจะไม่ได้รับการลดหย่อนย้อนหลัง","ru":"· Вычет действует только для карт, оформленных на ваше имя.\n· Заявка подаётся автоматически при регистрации карты; более ранние расходы не учитываются.","id":"· Hanya kartu atas nama Anda yang berhak atas potongan pajak.\n· Diajukan otomatis saat kartu didaftarkan; pengeluaran sebelumnya tidak dipotong surut."}),
   benefitNote: tr("충전 인센티브와 한도는 시기·예산에 따라 달라질 수 있습니다.\n경기지역화폐 앱에서 확인하세요.", "Top-up incentives and limits may change with timing and budget.\nCheck the Gyeonggi Local Currency app.", {"ja":"チャージ特典と上限額は時期・予算により変わることがあります。\n京畿地域通貨アプリで確認してください。","zh":"充值奖励和限额可能因时期和预算而变动。\n请在京畿地方货币App中确认。","vi":"Ưu đãi và hạn mức nạp tiền có thể thay đổi theo thời điểm và ngân sách.\nVui lòng kiểm tra trong ứng dụng Tiền địa phương Gyeonggi.","th":"สิทธิประโยชน์และวงเงินการเติมเงินอาจเปลี่ยนแปลงตามช่วงเวลาและงบประมาณ\nโปรดตรวจสอบในแอปสกุลเงินท้องถิ่นคย็องกี","ru":"Бонусы и лимиты пополнения могут меняться в зависимости от периода и бюджета.\nПодробности — в приложении местной валюты Кёнгидо.","id":"Insentif dan batas isi ulang dapat berubah sesuai periode dan anggaran.\nCek di aplikasi Mata Uang Lokal Gyeonggi."}),
 };
-
-/** Render body copy where **…** segments are emphasised — SemiBold, or Bold
- *  where the frame sets them Bold (the 디지털 할인 line). */
-function renderRich(text: string, strong = false): ReactNode {
-  return text.split('**').map((part, i) =>
-    i % 2 === 1 ? (
-      <strong key={i} className={strong ? styles.bodyStrong : styles.bodyBold}>
-        {part}
-      </strong>
-    ) : (
-      part
-    ),
-  );
-}
-
-/** A heading ending in 이란? shows that suffix in black, the rest main 1. */
-function renderHeading(text: string): ReactNode {
-  return text.endsWith('이란?') ? (
-    <>
-      {text.slice(0, -3)}
-      <span className={styles.headBlack}>이란?</span>
-    </>
-  ) : (
-    text
-  );
-}
 
 /** One `\n`-separated line per paragraph. */
 function Lines({ text, className }: { text: string; className?: string }): JSX.Element {
@@ -162,7 +137,7 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
   /** Localization_Hwaseong's cell for this language, else the authored copy. */
   const S = (key: string, text: Text): string => cleanCell(sheetText(key, lang, text));
   const H = 'MarketPaper_Hwaseong_Content_';
-  const onnuriBase = pick(LOCALPAY_CONTENT, lang).onnuri;
+  const onnuriBase = pick(ONNURI_COPY, lang);
   /* 5_2 stores the four "· …" bullets in one cell, one per line. */
   const onnuriBullets = S('MarketPaper_Onnuri_Content_5_2', { [lang]: (onnuriBase.benefits ?? []).join('\n') })
     .split('\n')
@@ -191,7 +166,7 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
      authored "…이란?" split. */
   const onnuriHeading = (key: string, authored: string): ReactNode => {
     const cell = tExact(key, lang);
-    return cell ? renderColorHeading(cell) : renderHeading(authored);
+    return cell ? renderColorHeading(cell) : renderHeading(authored, styles.headBlack);
   };
   /* The authored heading is written in the sheet's own markup, so an empty cell
      still draws the two-tone split. */
@@ -211,7 +186,7 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
   useFitText(lightBoxRef, styles.benefits, wide, 0.7, `${lang}|${tab}`, 'height');
   const tabs = [
     S('MarketPaper_Hwaseong', HOPE.tab),
-    S('MarketPaper_Onnuri', { [lang]: pick(LOCALPAY_CONTENT, lang).tabs[1] }),
+    S('MarketPaper_Onnuri', { [lang]: pick(ONNURI_COPY, lang).tab }),
   ];
 
   return (
@@ -328,14 +303,14 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
                       {line}
                     </p>
                   ))}
-                  <p className={styles.body}>{renderRich(onnuri.digitalAfter, true)}</p>
+                  <p className={styles.body}>{renderRich(onnuri.digitalAfter, styles.bodyStrong)}</p>
                 </div>
               </div>
 
               <div className={styles.onnuriUsage}>
                 <div className={styles.usageSection}>
                   <p className={styles.subHeading}>{onnuri.usageH}</p>
-                  <p className={styles.body}>{renderRich(onnuri.usageBody)}</p>
+                  <p className={styles.body}>{renderRich(onnuri.usageBody, styles.bodyBold)}</p>
                 </div>
 
                 <img className={styles.mascot} src={onnuriMascot} alt="" draggable={false} />

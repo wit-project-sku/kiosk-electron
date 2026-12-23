@@ -47,45 +47,8 @@
   text-align: center;
 }
 
-/* ── ♿ 취미생활 · 건강습관 ────────────────────────────────────────────────
- * Figma 7647:54805 (the 제주 안녕 frame — this layout is shared; only the palette
- * differs, and ours is already right). It is a RE-LAYOUT, not the +145.759 the
- * rest of the page rides: with the tabs moved to the foot, the whole middle of
- * the artboard is free, and the frame spends it on the photo.
- *
- *                standing                      ♿
- *   photo        600 / 1081  959 × 1509        527 / 921  1106 × 1740
- *   card         170 / 2670  1820 × 549        170 / 2788 (same box)
- *   tabs         170 / 700                     170 / 3428
- *   inner nav    0   / 920                     0   / 3648
- *
- * Every ♿ top here is ABSOLUTE — no `--insa-header-shift` term. The frame's
- * numbers already sit below its own 145.759 bar, so adding the shift on top
- * would push everything down twice. That is also why they have to override
- * rules that DO carry the shift, hence the doubled selectors.
- *
- * The promo is not drawn in ♿ (the TSX gates it on `!lowReach`), which is what
- * frees the foot for the tab row.
- */
-.hobbyPhoto.hobbyPhotoLow,
-.hobbyPhoto.healthPhoto.hobbyPhotoLow {
-  left: 527px;
-  top: 921px;
-  width: 1106px;
-  height: 1740px;
-}
-
-.hobbyCard.hobbyCardLow {
-  top: 2788px;
-}
-
 .tabs.tabsLow {
   top: 3428px;
-  z-index: 4;
-}
-
-.hobbyNav.hobbyNavLow {
-  top: 3648px;
   z-index: 4;
 }
 
@@ -95,45 +58,19 @@
   color: #ffffff;
 }
 
-/* 건강습관 keeps the previous stretch layout; it scrolls above the banner. */
-.stretchWrap {
-  position: absolute;
-  left: 170px;
-  top: calc(972px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
-  width: 1820px;
-  bottom: 573px;
-  overflow-y: auto;
-  overflow-x: hidden;
+/* 취미생활 · 건강습관 (HelloTopics): down to the promo, and to the same foot in ♿. */
+.topics {
+  --hello-top: calc(972px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
+  --hello-bottom: 573px;
+  --hello-photo-max: 608px;
 }
 
-.stretchWrap::-webkit-scrollbar { width: 28px; }
-.stretchWrap::-webkit-scrollbar-thumb {
-  background: var(--kiosk-primary);
-  border-radius: 14px;
+/* A hobby's name is 60 in Korean. */
+.hobbies:not(.cardLong) {
+  --hello-title-size: 60px;
 }
 
-/* ── Card — hobby and health tabs use this plate. */
-.card {
-  box-sizing: border-box;
-  width: 1820px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 45px;
-  padding: 50px 40px 65px;
-  background: #ffffff;
-  border: none;
-  border-radius: 42.9px;
-  box-shadow: 0 21.45px 21.45px rgba(143, 147, 157, 0.1);
-}
-
-/* Figma row rhythm: 64px between the photo rows, 65px of padding. */
-.stackCard {
-  gap: 64.35px;
-  padding: 65px 40px;
-}
-
-.stackCard .footer {
+.topics .footer {
   width: 1740px;
 }
 
@@ -270,298 +207,6 @@
 }
 
 /* ===========================================================
-   TAB 2 — hobbies (alternating image side)
-   =========================================================== */
-/* Figma: title + description top-align with the image (items-start), not centered. */
-.hobby {
-  display: flex;
-  align-items: flex-start;
-  gap: 100px;
-  width: 1740px;
-}
-.hobbyReverse {
-  flex-direction: row-reverse;
-}
-
-.hobbyText {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-}
-
-.hobbyTitle {
-  margin: 0;
-  font-weight: 700;
-  font-size: 60px;
-  color: #000000;
-  line-height: 1.3;
-}
-
-/* 취미생활 — K-POP / 골프 / 테니스 swaps the photo and the caption. */
-.hobbyNav {
-  position: absolute;
-  left: 0;
-  top: calc(920px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
-  width: 2160px;
-  height: 82px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 48px;
-}
-
-.hobbyNav button {
-  border: none;
-  background: none;
-  padding: 0;
-  font-family: var(--kiosk-font, sans-serif);
-  font-size: 60px;
-  font-weight: 600;
-  line-height: 1;
-  color: #999999;
-  cursor: pointer;
-}
-
-.hobbyNav button.hobbyOn {
-  font-weight: 900;
-  color: var(--kiosk-primary);
-}
-
-.hobbyBar {
-  font-size: 60px;
-  font-weight: 600;
-  line-height: 1;
-  color: #999999;
-}
-
-.hobbyPhoto {
-  position: absolute;
-  /* 7553:49369 / 49431 / 49491 — the three 취미생활 photos are 843–853 wide by
-     1510–1521 tall, centred. 850×1515 is their common frame; `cover` absorbs the
-     few pixels each differs by. */
-  left: 655px;
-  top: calc(1081px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
-  width: 850px;
-  height: 1515px;
-  object-fit: cover;
-  object-position: center top;
-  border-radius: 45px;
-}
-
-/* 건강습관 photos are 863×1546, centered (7553:49552 / 49614 / 49674). */
-.healthPhoto {
-  left: 649px;
-  width: 863px;
-  height: 1546px;
-}
-
-.hobbyCard {
-  position: absolute;
-  left: 170px;
-  top: calc(2670px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
-  box-sizing: border-box;
-  width: 1820px;
-  height: 549px;
-  display: flex;
-  flex-direction: column;
-  padding: 56px 119px 48px;
-  background: #ffffff;
-  border-radius: 42.9px;
-  box-shadow: 0 21.45px 42.9px rgba(143, 147, 157, 0.1);
-  /* The card is the ONE scroll container on this tab. The copy per tab ranges
-     from three authored lines (허리) to six (골프, 테니스), and six do not fit a
-     549px card at the frame's 50px — so the tabs that overrun scroll, while
-     every tab keeps the same type size. Title, description and the hashtag /
-     QR row move together, which is what keeps the tags attached to the text
-     they belong to. */
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-}
-
-/* The app's standard rail (환율, 목록, 여기는 인사동) rather than the browser's
-   hairline — at the artboard's scale a default scrollbar is a few real pixels
-   and reads as an artefact instead of a control. */
-.hobbyCard::-webkit-scrollbar {
-  width: 28px;
-}
-.hobbyCard::-webkit-scrollbar-thumb {
-  background: var(--kiosk-primary);
-  border-radius: 14px;
-}
-.hobbyCard::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/*
- * The description box sizes to its own text and NEVER scrolls — the card does.
- *
- * It WAS `flex: 1; min-height: 0; overflow-y: auto`, a scroll container around
- * the description alone inside a 549px card, and the Korean copy does not fit
- * it: measured against Localization_Insa, 골프 and 테니스 each need 390px of the
- * 242px on offer (six authored lines at 65), so 148px of the text was not on
- * screen, and K-POP and 목·어깨 need 260 — an 18px sliver, i.e. a half-cut line
- * sitting hard against the hashtags with no gap.
- *
- * Scrolling the description also cuts the hashtags and the QR codes off from
- * the text they belong to, and it is the wrapper a visitor is least likely to
- * try to drag. The whole card scrolls instead: one scrollbar, on the card, and
- * everything inside it keeps the size the frame draws.
- *
- * `margin-top: auto` on the footer still parks it at the card's foot whenever
- * the copy is short enough to leave room, so the three-line tabs are drawn
- * exactly as they were.
- */
-.hobbyCard .hobbyBody {
-  margin-top: 25px;
-  flex: 0 0 auto;
-}
-
-/* The hashtag / 인스타 / QR row on 취미생활 and 건강습관.
-   `.footer` carries `margin-top: auto`, which pins it to the foot of the card
-   while the copy is short — and collapses to ZERO the moment the copy fills the
-   card, which is every long tab (골프, 테니스) and most of the translated ones.
-   The row then sat flush against the last line of the description.
-
-   `padding-top` rather than a margin, so BOTH behaviours survive: the padding
-   is always there, so the gap can never fall below it, while `margin-top: auto`
-   still takes up whatever slack is left on a short tab. Because the padding
-   grows the footer's own box, a short tab's tags do not move — the 25px opens
-   ABOVE them, inside the box that was already bottom-aligned.
-
-   25px is not a new number: it is exactly `.hobbyCard .hobbyBody`'s own
-   `margin-top`, i.e. the gap the description already keeps from the title. */
-.hobbyCard .footer {
-  width: 100%;
-  padding-top: 25px;
-}
-
-.hobbyBody {
-  display: flex;
-  flex-direction: column;
-  font-weight: 400;
-  font-size: 50px;
-  color: #000000;
-  line-height: 1.3;
-}
-
-/* The three hobby portraits share .stretchWrap (972…bottom 573). 608px is the
-   tallest each can be before that card grows a scrollbar. */
-.hobbyImg {
-  flex: none;
-  width: auto;
-  height: auto;
-  border-radius: 45px;
-  overflow: hidden;
-  line-height: 0;
-}
-.hobbyImg img {
-  width: auto;
-  max-width: 452px;
-  height: auto;
-  max-height: 608px;
-  object-fit: contain;
-  display: block;
-}
-
-/* ===========================================================
-   TAB 3 — stretching
-   =========================================================== */
-.stretchPhotos {
-  display: flex;
-  justify-content: space-between;
-  width: 1740px;
-}
-
-.stretchPhoto {
-  width: 536px;
-  height: auto;
-  border-radius: 45px;
-  overflow: hidden;
-}
-.stretchPhoto img {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  display: block;
-}
-
-.stretchIntro {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-  width: 1740px;
-}
-
-.stretchIntroTitle {
-  margin: 0;
-  font-weight: 700;
-  font-size: 63px;
-  color: #000000;
-  line-height: 1.3;
-}
-
-.stretchIntroBody {
-  display: flex;
-  flex-direction: column;
-  font-weight: 400;
-  font-size: 50px;
-  color: #000000;
-  line-height: 1.3;
-}
-
-.stretchBottom {
-  display: flex;
-  align-items: flex-start;
-  gap: 100px;
-  width: 1740px;
-}
-
-.stretchSections {
-  width: 1740px;
-  display: flex;
-  flex-direction: column;
-  gap: 64.35px;
-}
-
-.stretchSection {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-}
-
-.stretchSecTitle {
-  margin: 0;
-  font-weight: 700;
-  font-size: 63px;
-  color: #000000;
-  line-height: 1.3;
-}
-
-.stretchSecBody {
-  display: flex;
-  flex-direction: column;
-  font-weight: 400;
-  font-size: 50px;
-  color: #000000;
-  line-height: 1.3;
-}
-
-.stretchSide {
-  flex: none;
-  width: 499px;
-  height: 625px;
-  border-radius: 32.175px;
-  overflow: hidden;
-}
-.stretchSide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* ===========================================================
    FOOTER — hashtags + social (TikTok/Instagram + QR)
    =========================================================== */
 .footer {
@@ -603,19 +248,6 @@
   gap: 25px; /* Figma social row gap 25 */
 }
 
-.social {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.socialPair {
-  display: flex;
-  align-items: center;
-  gap: 25px;
-}
-
 /* Figma social icons / QR: 125×125, QR border 5px #f48570 r21.45. */
 .socialIcon {
   flex: none;
@@ -639,13 +271,6 @@
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.socialWho {
-  font-weight: 500;
-  font-size: 30px;
-  color: #999999;
-  white-space: nowrap;
 }
 
 /* ── Other languages ──────────────────────────────────────────────────────
@@ -773,18 +398,6 @@
   font-size: calc(50px * var(--fit, 1));
 }
 
-.cardLong .hobbyTitle,
-.cardLong .stretchIntroTitle,
-.cardLong .stretchSecTitle {
-  font-size: calc(63px * var(--fit, 1));
-}
-
-.cardLong .hobbyBody,
-.cardLong .stretchIntroBody,
-.cardLong .stretchSecBody {
-  font-size: calc(50px * var(--fit, 1));
-}
-
 .cardLong .hashtag {
   font-size: calc(51.48px * var(--fit, 1));
 }
@@ -795,8 +408,4 @@
 
 .cardLong .detailsCol {
   gap: calc(50px * var(--fit, 1));
-}
-
-.cardLong .stretchSections {
-  gap: calc(64.35px * var(--fit, 1));
 }

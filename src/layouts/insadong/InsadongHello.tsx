@@ -22,6 +22,7 @@ import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongHello.module.css';
 import { BannerSlot } from '@layouts/components/BannerSlot';
+import { HelloTopics } from '@layouts/components/hello/HelloTopics';
 
 type Lang = SupportedLanguage;
 
@@ -215,62 +216,20 @@ export function InsadongHello({ controller }: InsadongHelloProps): JSX.Element {
           </div>
         )}
 
-        {tab === 1 && (
-          <div className={styles.stretchWrap}>
-            <div className={`${styles.card} ${styles.stackCard} ${wide ? styles.cardLong : ''}`}>
-              {HOBBIES.map((item, i) => (
-                <div key={item.title} className={`${styles.hobby} ${i % 2 === 1 ? styles.hobbyReverse : ''}`}>
-                  <div className={styles.hobbyText}>
-                    <p className={styles.hobbyTitle}>{t(item.title, lang)}</p>
-                    <div className={styles.hobbyBody}>
-                      {sheetLines(item.body, lang).map((line, j) => (
-                        <span key={j}>{line}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className={styles.hobbyImg}>
-                    <img src={item.image} alt="" draggable={false} />
-                  </div>
-                </div>
-              ))}
-              <HelloFooter lang={lang} wide={wide} />
-            </div>
-          </div>
-        )}
-
-        {tab === 2 && HEALTH[0] && (
-          <div className={styles.stretchWrap}>
-            <div className={`${styles.card} ${styles.stackCard} ${wide ? styles.cardLong : ''}`}>
-              <div className={styles.stretchPhotos}>
-                {HEALTH.map((item) => (
-                  <div key={item.title} className={styles.stretchPhoto}>
-                    <img src={item.image} alt="" draggable={false} />
-                  </div>
-                ))}
-              </div>
-              <div className={styles.stretchIntro}>
-                <p className={styles.stretchIntroTitle}>{t(HEALTH[0].title, lang)}</p>
-                <div className={styles.stretchIntroBody}>
-                  {sheetLines(HEALTH[0].body, lang).map((line, j) => (
-                    <span key={j}>{line}</span>
-                  ))}
-                </div>
-              </div>
-              <div className={styles.stretchSections}>
-                {HEALTH.slice(1).map((item) => (
-                  <div key={item.title} className={styles.stretchSection}>
-                    <p className={styles.stretchSecTitle}>{t(item.title, lang)}</p>
-                    <div className={styles.stretchSecBody}>
-                      {sheetLines(item.body, lang).map((line, j) => (
-                        <span key={j}>{line}</span>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <HelloFooter lang={lang} wide={wide} />
-            </div>
-          </div>
+        {tab !== 0 && (
+          <HelloTopics
+            key={tab}
+            layout={tab === 1 ? 'rows' : 'gallery'}
+            topics={(tab === 1 ? HOBBIES : HEALTH).map((item) => ({
+              id: item.title,
+              name: t(item.title, lang),
+              title: t(item.title, lang),
+              body: sheetLines(item.body, lang).join('\n'),
+              photo: item.image,
+            }))}
+            className={`${styles.topics} ${tab === 1 ? styles.hobbies : ''} ${wide ? styles.cardLong : ''}`}
+            footer={<HelloFooter lang={lang} wide={wide} />}
+          />
         )}
       </div>
 

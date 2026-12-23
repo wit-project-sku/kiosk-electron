@@ -17,11 +17,10 @@ import { lotteTitle, tcRow } from './lotteCopy';
 import { lt } from './lotteText';
 import { EventDetailScreen } from '@layouts/components/EventDetailScreen';
 import styles from './LotteEvents.module.css';
-import c from './lotteContent.module.css';
-import { lotteIconUrl } from '@renderer/assets/icons/lotte';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
+import { SCROLL_LOW } from '@layouts/components/shops/scrollPlaces';
 
 const TITLE = '롯데 이벤트';
-const arrow = lotteIconUrl('scroll-arrow');
 /** ▲▼ move one card row (the grid's 864 row pitch). */
 const SCROLL_STEP = 864;
 /** Filter chips — the sheet's Tab_All / Event_Filter_* rows, Korean as drawn. */
@@ -85,9 +84,6 @@ export function LotteEvents({ controller }: { controller: KioskController }): JS
   };
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const listRef = useRef<HTMLDivElement>(null);
-  const scrollBy = (delta: number): void =>
-    listRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
-
   return (
     <LottePageFrame
       controller={controller}
@@ -169,34 +165,7 @@ export function LotteEvents({ controller }: { controller: KioskController }): JS
       )}
       {/* E-01: the right-hand ▲▼ of the 롯데 lists (Group 1707482778 at x2027 · y2103), on the list only. */}
       {openedId === null && events && events.length > 0 && (
-        <div className={`${c.scrollBtns} ${lowReach ? c.scrollBtnsLow : ''}`}>
-          <button
-            type="button"
-            className={c.scrollBtn}
-            aria-label="위로"
-            onClick={() => scrollBy(-SCROLL_STEP)}
-          >
-            <img
-              src={arrow}
-              alt=""
-              className={`${c.scrollBtnImg} ${c.scrollBtnImgUp}`}
-              draggable={false}
-            />
-          </button>
-          <button
-            type="button"
-            className={c.scrollBtn}
-            aria-label="아래로"
-            onClick={() => scrollBy(SCROLL_STEP)}
-          >
-            <img
-              src={arrow}
-              alt=""
-              className={`${c.scrollBtnImg} ${c.scrollBtnImgDown}`}
-              draggable={false}
-            />
-          </button>
-        </div>
+      <ScrollButtons target={listRef} step={SCROLL_STEP} vars={lowReach ? SCROLL_LOW : undefined} />
       )}
     </LottePageFrame>
   );

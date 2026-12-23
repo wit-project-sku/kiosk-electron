@@ -428,30 +428,6 @@
 }
 
 /* Right-hand ▲▼ — same chrome position as the other 제주 content pages. */
-.scrollBtn {
-  position: absolute;
-  left: 2027px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.scrollUp   { top: 2103px; }
-.scrollDown { top: 2223px; }
-
-.scrollBtnImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.scrollUp .scrollBtnImg   { transform: rotate(90deg); }
-.scrollDown .scrollBtnImg { transform: rotate(-90deg); }
 
 /* ────────────────────────────────────────────────────────────────────────────
  * 베리어프리 (♿, mode-bar shape) — Figma 6942:49674 (소개) / 6942:49728 (안내).
@@ -473,5 +449,3 @@
 }
 
 /* Barrier-free right-hand ▲▼ — the shared 6442:105429 band, as JejuAbout. */
-.scrollUpLow   { top: 2223px; }
-.scrollDownLow { top: 2428px; }

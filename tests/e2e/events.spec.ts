@@ -145,6 +145,12 @@ test('W001 이벤트 enlarges its QR and its promo starts the AR 한복 photo', 
     await openEvents();
     await button('QR').click();
     await expect(main.locator('[class*="qrZoomBox"]')).toBeVisible();
+    // The list's ▲▼ stay under the enlarged QR.
+    const covered = await button('아래로').evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return !el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    });
+    expect(covered).toBe(true);
     await button('닫기').click();
     await expect(main.locator('[class*="qrZoomBox"]')).toHaveCount(0);
     await button('가상 한복 체험').click();

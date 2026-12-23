@@ -54,6 +54,7 @@ import { useJejuKeypad } from '@layouts/components/keypad/useJejuKeypad';
 import { useJejuVoice } from '@layouts/components/voice/useJejuVoice';
 import maintenanceUrl from '@renderer/assets/icons/jeju/maintenance.jpg';
 import { MAINTENANCE_KIOSKS, readMaintenanceLifted, useMultiTap, writeMaintenanceLifted } from './maintenance';
+import { WarmLayer } from '@layouts/components/web/WarmLayer';
 
 /** The 시스템 점검 notice art — icons/제주_운항정보=도착.png scaled to the 2160×3840 canvas. */
 const MAINTENANCE_STYLE: CSSProperties = {
@@ -305,57 +306,24 @@ export function JejuKiosk(): JSX.Element {
     <KioskArtboard>
       {foreground}
 
-      {/*
-        Always in the DOM so the webview guest process stays alive and the site
-        is loaded before the visitor navigates here.
-
-        Inactive screens collapse to 0×0 + overflow:hidden rather than
-        `visibility: hidden` — Electron <webview> paints at the OS compositor
-        level and BLEEDS THROUGH CSS visibility on its parent, so a hidden one
-        would sit on top of the home screen. Same reason Insadong and Osan do it
-        this way.
-      */}
-      {webScreensFor(controller.kioskId).map((web) => {
-        const active = !controller.photoActive && cur === web.screen;
-        return (
-          <div
-            key={web.screen}
-            // Collapsed to 0×0 but still laid out, so this layer's own header
-            // and tab row keep real rects that the keypad's spatial search
-            // would otherwise treat as landing spots on a screen the visitor
-            // cannot see. See spatialNav's collectTargets.
-            data-keypad-inert={active ? undefined : ''}
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 1 }
-                : {
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: 0,
-                    height: 0,
-                    overflow: 'hidden',
-                    pointerEvents: 'none',
-                    zIndex: 0,
-                  }
-            }
-          >
-            <WebScreen
-              controller={controller}
-              Frame={JejuPageFrame}
-              scrollbarColor="#ff7f0f"
-              title={web.title}
-              subtitleKey={web.subtitleKey}
-              subtitleColor={web.subtitleColor}
-              subtitleStar={web.subtitleStar}
-              url={web.url}
-              showMobileQr={web.showMobileQr}
-              tabs={web.tabs}
-              showBanner={web.showBanner}
-            />
-          </div>
-        );
-      })}
+      {/* Always in the DOM: see WarmLayer. */}
+      {webScreensFor(controller.kioskId).map((web) => (
+        <WarmLayer key={web.screen} active={!controller.photoActive && cur === web.screen}>
+          <WebScreen
+            controller={controller}
+            Frame={JejuPageFrame}
+            scrollbarColor="#ff7f0f"
+            title={web.title}
+            subtitleKey={web.subtitleKey}
+            subtitleColor={web.subtitleColor}
+            subtitleStar={web.subtitleStar}
+            url={web.url}
+            showMobileQr={web.showMobileQr}
+            tabs={web.tabs}
+            showBanner={web.showBanner}
+          />
+        </WarmLayer>
+      ))}
 
       {/*
         기부 — the same pre-warmed layer, and for the same reason. It used to be
@@ -369,33 +337,14 @@ export function JejuKiosk(): JSX.Element {
         page immediately, so on a kiosk without the tile it would fetch for
         nothing.
       */}
-      {hasDonation &&
-        !DONATION_COMING_SOON &&
-        (() => {
-          const active = !controller.photoActive && cur === 'donation';
-          return (
-            <div
-              // Same reason as the web layers above — see that comment.
-              data-keypad-inert={active ? undefined : ''}
-              style={
-                active
-                  ? { position: 'absolute', inset: 0, zIndex: 2 }
-                  : {
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: 0,
-                      height: 0,
-                      overflow: 'hidden',
-                      pointerEvents: 'none',
-                      zIndex: 0,
-                    }
-              }
-            >
-              <DonationView controller={controller} active={active} />
-            </div>
-          );
-        })()}
+      {hasDonation && !DONATION_COMING_SOON && (
+        <WarmLayer active={!controller.photoActive && cur === 'donation'} layer={2}>
+          <DonationView
+            controller={controller}
+            active={!controller.photoActive && cur === 'donation'}
+          />
+        </WarmLayer>
+      )}
     </KioskArtboard>
   );
 }

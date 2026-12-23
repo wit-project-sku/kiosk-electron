@@ -22,7 +22,6 @@
  */
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import type { Shop } from '@shared/types/shop';
 import type { Attraction } from '@shared/types/attraction';
 import { isOk } from '@shared/types/result';
@@ -64,6 +63,8 @@ import cultureLiving from '@renderer/assets/photos/jeju/about/culture-living.jpg
 import cultureFood from '@renderer/assets/photos/jeju/about/culture-food.jpg';
 import { belowModeBar } from './lowReach';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
+import { SCROLL_LOW_WIDE } from '@layouts/components/shops/scrollPlaces';
 
 type TabId = 'history' | 'culture' | 'attractions';
 
@@ -571,9 +572,6 @@ export function JejuAbout({ controller }: Props): JSX.Element {
     setCanScroll(!!el && el.scrollHeight > el.clientHeight + 1);
   }, [tab, lang, spot, listedSpots.length, historyEpochs.length, historyFlow.length]);
 
-  const scrollBy = (delta: number): void =>
-    scrollRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
-
   const select = (id: TabId): void => {
     trackEvent({
       name: 'button_clicked',
@@ -910,28 +908,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
       )}
 
       {canScroll && (
-        <>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollUp} ${lowReach ? styles.scrollUpLow : ''}`}
-            onClick={() => scrollBy(-SCROLL_STEP[tab])}
-            aria-label="위로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img src={jejuIconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
-            )}
-          </button>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollDown} ${lowReach ? styles.scrollDownLow : ''}`}
-            onClick={() => scrollBy(SCROLL_STEP[tab])}
-            aria-label="아래로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img src={jejuIconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
-            )}
-          </button>
-        </>
+        <ScrollButtons target={scrollRef} step={SCROLL_STEP[tab]} vars={lowReach ? SCROLL_LOW_WIDE : undefined} />
       )}
     </JejuPageFrame>
   );

@@ -31,6 +31,7 @@ import { InsadongKdrama } from './InsadongKdrama';
 import { InsadongScreen } from './InsadongScreen';
 import { BarrierShell } from './barrierFreeChrome';
 import { INSADONG_SCREENS } from './screenAssets';
+import { WarmLayer } from '@layouts/components/web/WarmLayer';
 
 function readDebugFlag(): boolean {
   try {
@@ -154,48 +155,21 @@ export function InsadongKiosk(): JSX.Element {
         <BarrierShell screen={photoActive ? 'photo' : cur}>{foreground}</BarrierShell>
       )}
 
-      {/*
-        Pre-warmed web screens — always in the DOM so webview guest processes
-        stay alive and content is loaded before the user navigates here.
-        When inactive we collapse to 0×0 + overflow:hidden instead of
-        visibility:hidden because Electron <webview> elements paint at the OS
-        compositor level and bleed through CSS visibility on their parent.
-      */}
-      {WEB_SCREENS.map(({ screen, title, url, bodyHeight }) => {
-        const active = !photoActive && cur === screen;
-        return (
-          <div
-            key={screen}
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 1 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
-            <BarrierShell screen={screen}>
-              <InsadongWebScreen title={title} url={url} controller={controller} bodyHeight={bodyHeight} />
-            </BarrierShell>
-          </div>
-        );
-      })}
+      {/* Always in the DOM: see WarmLayer. */}
+      {WEB_SCREENS.map(({ screen, title, url, bodyHeight }) => (
+        <WarmLayer key={screen} active={!photoActive && cur === screen}>
+          <BarrierShell screen={screen}>
+            <InsadongWebScreen title={title} url={url} controller={controller} bodyHeight={bodyHeight} />
+          </BarrierShell>
+        </WarmLayer>
+      ))}
 
-      {/* InsadongTaxfree has its own internal webview slots — always mount so they pre-warm. */}
-      {(() => {
-        const active = !photoActive && cur === 'taxfree';
-        return (
-          <div
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 1 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
-            <BarrierShell screen="taxfree">
-              <InsadongTaxfree controller={controller} />
-            </BarrierShell>
-          </div>
-        );
-      })()}
+      {/* InsadongTaxfree has its own internal webview slots. */}
+      <WarmLayer active={!photoActive && cur === 'taxfree'}>
+        <BarrierShell screen="taxfree">
+          <InsadongTaxfree controller={controller} />
+        </BarrierShell>
+      </WarmLayer>
 
       {/* Donation web app — fullscreen embed, pre-warmed so it opens instantly.
           zIndex 2 so it covers the kiosk chrome and reads as a native page.
@@ -203,20 +177,11 @@ export function InsadongKiosk(): JSX.Element {
           and -02 both show it), so the only gate left is whether 기부 is live: the
           layer loads the remote page immediately, and while 기부 is 준비중 — i.e.
           unreachable — it would sit there fetching for nothing. */}
-      {!DONATION_COMING_SOON && (() => {
-        const active = !photoActive && cur === 'donation';
-        return (
-          <div
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 2 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
-            <DonationView controller={controller} active={active} />
-          </div>
-        );
-      })()}
+      {!DONATION_COMING_SOON && (
+        <WarmLayer active={!photoActive && cur === 'donation'} layer={2}>
+          <DonationView controller={controller} active={!photoActive && cur === 'donation'} />
+        </WarmLayer>
+      )}
     </KioskArtboard>
   );
 }

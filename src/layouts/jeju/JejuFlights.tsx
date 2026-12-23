@@ -58,11 +58,9 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useFlightStore } from '@renderer/store/flightStore';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
-import { HangulComposer } from '@layouts/components/keyboard/hangul';
-import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
-import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { JejuPageFrame } from './JejuPageFrame';
 import styles from './JejuFlights.module.css';
+import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
 
 /** Localization_Jeju cell, with the authored map as the per-language fallback. */
 const opText = (key: string, lang: Lang, fallback: Partial<Record<Lang, string>>): string =>
@@ -283,13 +281,15 @@ export function JejuFlights({ controller }: Props): JSX.Element {
   const boardLang: Lang = lang === 'ko' ? 'ko' : 'en';
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const [direction, setDirection] = useState<FlightDirection>('departure');
-  const [query, setQuery] = useState('');
-  const [focused, setFocused] = useState(false);
+  /* The board filters as it is typed, so Enter has nothing left to do. */
+  const { query, typing, openKeyboard, closeKeyboard, applyKey, clear } = useSearchTyping(
+    '',
+    () => undefined,
+  );
   /** `null` = show every place. Cleared when the 출발/도착 tab changes. */
   const [placeFilter, setPlaceFilter] = useState<string | null>(null);
   const [placeOpen, setPlaceOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const composer = useRef(new HangulComposer());
 
   const snapshot = useFlightStore((s) => s.snapshot);
   const departures = useJejuDepartures();
@@ -339,44 +339,26 @@ export function JejuFlights({ controller }: Props): JSX.Element {
   const timeColX = columns.find((c) => c.key === 'time')?.x ?? 300;
   const placeColX = columns.find((c) => c.key === 'place')?.x ?? 1140;
 
-  const clearSearch = (): void => {
-    composer.current.reset('');
-    setQuery('');
-    setFocused(false);
-  };
-
   const selectTab = (id: FlightDirection): void => {
     setDirection(id);
-    clearSearch();
+    clear();
     setPlaceFilter(null);
     setPlaceOpen(false);
   };
 
   const openSearch = (): void => {
     setPlaceOpen(false);
-    composer.current.reset(query);
-    setFocused(true);
+    openKeyboard();
   };
 
   const togglePlaceMenu = (): void => {
-    setFocused(false);
+    closeKeyboard();
     setPlaceOpen((open) => !open);
   };
 
   const pickPlace = (value: string | null): void => {
     setPlaceFilter(value);
     setPlaceOpen(false);
-  };
-
-  const applyKey = (action: KeyAction): void => {
-    const c = composer.current;
-    if (action.type !== 'enter') {
-      typeKey(c, action);
-      setQuery(c.value);
-      return;
-    }
-    setFocused(false);
-    setQuery(c.value);
   };
 
   /*
@@ -450,7 +432,7 @@ export function JejuFlights({ controller }: Props): JSX.Element {
       >
         <span className={`${styles.searchText} ${query ? styles.searchValue : ''}`}>
           {query || searchPlaceholder}
-          {focused && <span className={styles.caret} />}
+          {typing && <span className={styles.caret} />}
         </span>
         {jejuIconUrl('ico-search') && (
           <img
@@ -596,9 +578,9 @@ export function JejuFlights({ controller }: Props): JSX.Element {
       </div>
 
       <FloatingKeyboard
-        open={focused}
+        open={typing}
         onKey={applyKey}
-        onClose={() => setFocused(false)}
+        onClose={closeKeyboard}
         lang={lang}
         top={lowReach ? KEYBOARD_TOP_LOW : KEYBOARD_TOP}
       />

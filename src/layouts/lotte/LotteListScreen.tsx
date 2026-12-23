@@ -21,13 +21,13 @@ import { useLotteNav } from './lotteNav';
 import { shopDetail } from './lotteDetailItem';
 import { LOTTE_EAT, LOTTE_FACILITY, LOTTE_SHOP, compareListShops } from './lotteSample';
 import c from './lotteContent.module.css';
-import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 
 /** Figma's ▲▼ (Group 310 — the red disc with a white chevron), turned ±90°. */
-const arrow = lotteIconUrl('scroll-arrow');
 import { lt } from './lotteText';
 import { tc } from './lotteCopy';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
+import { SCROLL_LOW } from '@layouts/components/shops/scrollPlaces';
 
 /**
  * 롯데 시설안내's line. Not a route intro (lotteVoice): only 홍대입구 opens this list today, and its
@@ -100,8 +100,6 @@ export function LotteListScreen({
   }, [tab, initial]);
 
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const scrollBy = (delta: number): void =>
-    scrollRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
   const en = lang !== 'ko';
   /* Category chips: wrap first, then shrink the row as one ("Culture·Convenience" in a 340 chip). */
   const catsRef = useRef<HTMLDivElement>(null);
@@ -161,24 +159,7 @@ export function LotteListScreen({
           )}
         </div>
       </div>
-      <div className={`${c.scrollBtns} ${lowReach ? c.scrollBtnsLow : ''}`}>
-        <button
-          type="button"
-          className={c.scrollBtn}
-          aria-label="위로"
-          onClick={() => scrollBy(-SCROLL_STEP)}
-        >
-          <img src={arrow} alt="" className={`${c.scrollBtnImg} ${c.scrollBtnImgUp}`} draggable={false} />
-        </button>
-        <button
-          type="button"
-          className={c.scrollBtn}
-          aria-label="아래로"
-          onClick={() => scrollBy(SCROLL_STEP)}
-        >
-          <img src={arrow} alt="" className={`${c.scrollBtnImg} ${c.scrollBtnImgDown}`} draggable={false} />
-        </button>
-      </div>
+      <ScrollButtons target={scrollRef} step={SCROLL_STEP} vars={lowReach ? SCROLL_LOW : undefined} />
     </LottePageFrame>
   );
 }

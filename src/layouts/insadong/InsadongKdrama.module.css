@@ -86,28 +86,6 @@
 .contentFrame::before { top: 0; }
 .contentFrame::after  { bottom: 0; }
 
-/* Trailer placeholder (main view) — grey box centred on the artboard */
-.trailerPlaceholder {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 1080px;
-  height: 1920px;
-  background: #d9d9d9;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.trailerLabel {
-  font-size: 128px;
-  font-weight: 700;
-  color: #232323;
-  line-height: 1;
-}
-
 /* Promotion trailer video — fills the same 1080×1920 area as the placeholder */
 .trailerVideo {
   position: absolute;

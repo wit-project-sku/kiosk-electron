@@ -125,6 +125,8 @@ import mapTerminalHallEn from '@renderer/assets/photos/jeju/help/map-terminal-ha
 import mapTerminalDeparture from '@renderer/assets/photos/jeju/help/map-terminal-departure.png';
 import mapTerminalDepartureEn from '@renderer/assets/photos/jeju/help/map-terminal-departure-en.png';
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
+import { SCROLL_LOW } from '@layouts/components/shops/scrollPlaces';
 
 type TerminalId = 'international' | 'domestic';
 type FloorId = '1F' | '2F' | '3F' | '4F';
@@ -1460,10 +1462,6 @@ export function JejuHelp({ controller, initialCategory }: Props): JSX.Element {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const SCROLL_STEP = 500;
 
-  const scrollBy = (dy: number): void => {
-    scrollRef.current?.scrollBy({ top: dy, behavior: 'smooth' });
-  };
-
   return (
     // The 2026-09-09 frame (6862:9953) PUTS THE PROMO BACK in the standard
     // layout — 2160×573 at y3267, under a 15px #f49c56 rule that is already
@@ -1492,36 +1490,7 @@ export function JejuHelp({ controller, initialCategory }: Props): JSX.Element {
             {pickers}
             {categoryChips}
           </div>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollUp}`}
-            onClick={() => scrollBy(-SCROLL_STEP)}
-            aria-label="위로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img
-                src={jejuIconUrl('scroll-arrow')}
-                alt=""
-                className={styles.scrollBtnImg}
-                draggable={false}
-              />
-            )}
-          </button>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollDown}`}
-            onClick={() => scrollBy(SCROLL_STEP)}
-            aria-label="아래로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img
-                src={jejuIconUrl('scroll-arrow')}
-                alt=""
-                className={styles.scrollBtnImg}
-                draggable={false}
-              />
-            )}
-          </button>
+          <ScrollButtons target={scrollRef} step={SCROLL_STEP} vars={SCROLL_LOW} />
         </>
       ) : (
         <div className={styles.scroll}>

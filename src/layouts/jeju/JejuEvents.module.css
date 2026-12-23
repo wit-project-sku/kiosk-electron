@@ -414,10 +414,6 @@
   text-align: center;
 }
 
-.descAccent {
-  color: var(--kiosk-primary, #ff7f0f);
-}
-
 /* The QR row that used to sit here (a #ebebeb rule at y2939, the orange
    "QR 클릭! ← 모바일에서 확인하기" label and the 150×150 code at x1588) was
    removed 2026-08-24 at the user's request, together with the full-screen zoom

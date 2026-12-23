@@ -469,42 +469,6 @@
   display: block;
 }
 
-/* Hwaseong camera waiting overlay — full-screen with blue branded style */
-.hwCamOverlay {
-  position: absolute;
-  inset: 0;
-  z-index: 50;
-  background: rgba(255, 255, 255, 0.92);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.hwCamBox {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 40px;
-  padding: 120px 160px;
-  background: var(--kiosk-primary);
-  border-radius: 60px;
-}
-.hwCamTitle {
-  margin: 0;
-  font-size: 100px;
-  font-weight: 700;
-  color: #fff;
-  text-align: center;
-  line-height: 1.2;
-}
-.hwCamSub {
-  margin: 0;
-  font-size: 60px;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.8);
-  text-align: center;
-  line-height: 1.2;
-}
-
 /* ── 한복 설명 page ───────────────────────────────────────────────────────── */
 .infoContent {
   position: absolute;

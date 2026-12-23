@@ -1,12 +1,4 @@
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import historyHero from '@renderer/assets/photos/osan/about/history-hero.jpg';
@@ -37,7 +29,9 @@ import { getKioskLocation } from '@shared/config/kioskLocations';
 import { toLocalizedLang, type LocalizedLang } from '@shared/config/languages';
 import type { Shop } from '@shared/types/shop';
 import { useFitText } from '@layouts/components/fitText';
-import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
+import { SpotMap } from '@layouts/components/SpotMap';
+import { AttractionGrid } from '@layouts/components/shops/AttractionGrid';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
 import { OsanHeader } from './OsanHeader';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanPageBg } from './OsanPageBg';
@@ -45,7 +39,6 @@ import { SpotDetailCard, type SpotDetailData } from '@layouts/components/shops/S
 import { OSAN_DETAIL_VARS } from './osanShopDetail';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import styles from './OsanAbout.module.css';
-import { leadingChosung } from '@renderer/lib/chosung';
 import { spotCoords } from '@layouts/components/spotCoords';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 
@@ -55,13 +48,9 @@ interface OsanAboutProps {
 
 type AboutTab = 'attraction' | 'history' | 'culture';
 
-const INITIALS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
-/** One row of cards — card 730 + the 60 gap under it (7862:44837 − 44794). */
+/** One ▲/▼ step of 역사, as 관광명소's. */
 const SCROLL_STEP = 790;
-/** Cards drawn up front, and added per step as the visitor nears the end of the grid. */
-const PAGE_SIZE = 24;
 
-/** A place's pin position, or null when the row cannot be placed (see InsadongAbout). */
 /** The shop-catalogue base 오색's sights are entered under (`정이 관광명소`). */
 const SIGHT_BASE = /관광명소$/;
 
@@ -393,13 +382,6 @@ function placeDetail(shop: Shop, lang: Lang): SpotDetailData {
   };
 }
 
-interface SpotCardProps {
-  shop: Shop;
-  lang: Lang;
-  noImg: string | undefined;
-  onOpen: (shop: Shop) => void;
-}
-
 /** 상세 (7862:44966): the card under the tabs. */
 const SIGHT_VARS = { ...OSAN_DETAIL_VARS, '--detail-top': '979px' } as CSSProperties;
 /** ♿: from y998 to 40 above the tabs, which sit at the foot (y3435). */
@@ -408,54 +390,6 @@ const SIGHT_VARS_LOW = {
   '--detail-top': 'calc(998px - var(--osan-mode-push, 0px))',
   '--insa-banner-reserve': 'calc(445px + var(--osan-mode-push, 0px))',
 } as CSSProperties;
-
-/** One 관광명소 card (7862:44795). Memoised: the map reports its viewport on every pan. */
-const SpotCard = memo(function SpotCard({ shop, lang, noImg, onOpen }: SpotCardProps): JSX.Element {
-  const photo = shopImages(shop)[0] || noImg;
-  const address = shopAddress(shop, lang);
-  const hours = shopOpenTime(shop.openTime);
-  const marker = osanIconUrl('marker');
-  const alarm = osanIconUrl('alarm');
-  return (
-    <button type="button" className={styles.card} data-spot-id={shop.id} onClick={() => onOpen(shop)}>
-      <span className={styles.copy}>
-        {photo && (
-          <img
-            className={styles.photo}
-            src={photo}
-            alt=""
-            draggable={false}
-            loading="lazy"
-            decoding="async"
-            /* The API can list a photo whose file is missing from storage (all of
-               관광명소's on stage, 2026-10-16) — show the no-image plate, not a
-               broken-image glyph. */
-            onError={(e) => {
-              if (noImg && !e.currentTarget.src.endsWith(noImg)) e.currentTarget.src = noImg;
-            }}
-          />
-        )}
-        <span className={styles.copyText}>
-          <span className={`${styles.name} ${lang === 'ko' ? '' : styles.nameLong}`}>{shopName(shop, lang)}</span>
-          <span className={styles.metaCol}>
-            {address && (
-              <span className={styles.meta}>
-                {marker && <img className={styles.marker} src={marker} alt="" draggable={false} />}
-                <span className={styles.addr}>{address}</span>
-              </span>
-            )}
-            {hours && (
-              <span className={`${styles.meta} ${styles.metaHours}`}>
-                {alarm && <img className={styles.alarm} src={alarm} alt="" draggable={false} />}
-                <span className={styles.hours}>{hours}</span>
-              </span>
-            )}
-          </span>
-        </span>
-      </span>
-    </button>
-  );
-});
 
 /**
  * 여기는 오색시장 — Figma 오산>여기는오색시장-01-1 / -01-2 / -02 / -03 (7862:44787 /
@@ -473,18 +407,11 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
   const attractions = useAttractionStore((s) => s.attractions);
   const shops = useShopStore((s) => s.shops);
   const [tab, setTab] = useState<AboutTab>('attraction');
-  const [initial, setInitial] = useState('');
+  /** Bumped on every tab change, so 관광명소 opens fresh. */
+  const [gridKey, setGridKey] = useState(0);
   const [spot, setSpot] = useState<Shop | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
-  /** Ids the map is showing, or null for "not filtering" (its opening fit). */
-  const [mapIds, setMapIds] = useState<number[] | null>(null);
-  /** The pin whose callout is open — also the card the list scrolls to. */
-  const [pinned, setPinned] = useState<number | null>(null);
-  const [shown, setShown] = useState(PAGE_SIZE);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const noImg = osanIconUrl('noimage');
-  const arrow = osanIconUrl('scroll-arrow');
   const banner = osanIconUrl('banner-course');
 
   const goHome = (): void => controller.navigate('home', 'Back');
@@ -508,86 +435,11 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
     const hasPhoto = (s: Shop): boolean => shopImages(s).length > 0;
     return [...mine.filter(hasPhoto), ...mine.filter((s) => !hasPhoto(s))];
   }, [attractions, shops, kioskNum]);
-  const visible = useMemo(
-    () => places.filter((s) => !initial || leadingChosung(shopName(s, 'ko')) === initial),
-    [places, initial],
-  );
-
-  /* The ㄱ–ㅎ index only works for the alphabet the names are written in. */
-  const showInitials = lang === 'ko';
-  useEffect(() => {
-    if (!showInitials && initial !== '') {
-      setInitial('');
-      setMapIds(null);
-      setPinned(null);
-    }
-  }, [showInitials, initial]);
-
-  const mapSpots = useMemo<MapSpot[]>(
-    () =>
-      visible.flatMap((shop) => {
-        const at = spotCoords(shop);
-        if (!at) return [];
-        return [{
-          id: shop.id,
-          lat: at.lat,
-          lng: at.lng,
-          name: shopName(shop, lang),
-          address: shopAddress(shop, lang),
-          photo: shopImages(shop)[0],
-        }];
-      }),
-    [visible, lang],
-  );
-  const mappable = useMemo(() => places.some((sh) => spotCoords(sh) !== null), [places]);
   /** This kiosk's own position — where a map opens before it has pins to frame. */
   const here = useMemo(() => {
     const c = getKioskLocation(controller.kioskId).coordinates;
     return { lat: c.lat, lng: c.lon };
   }, [controller.kioskId]);
-
-  const listed = useMemo(() => {
-    if (!mapIds || !mappable) return visible;
-    const inView = new Set(mapIds);
-    return visible.filter((sh) => inView.has(sh.id));
-  }, [visible, mapIds, mappable]);
-
-  const pinnedIndex = pinned === null ? -1 : listed.findIndex((sh) => sh.id === pinned);
-  const limit = Math.max(shown, pinnedIndex + PAGE_SIZE);
-  const rendered = useMemo(() => listed.slice(0, limit), [listed, limit]);
-
-  useEffect(() => {
-    setShown(PAGE_SIZE);
-  }, [tab, initial, lang]);
-
-  const more = rendered.length < listed.length;
-  useEffect(() => {
-    const box = listRef.current;
-    const end = sentinelRef.current;
-    if (!more || !box || !end) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) setShown((n) => Math.max(n, limit) + PAGE_SIZE);
-      },
-      { root: box, rootMargin: '0px 0px 1500px 0px' },
-    );
-    io.observe(end);
-    return () => io.disconnect();
-  }, [more, limit]);
-
-  const openSpot = useCallback((shop: Shop): void => setSpot(shop), []);
-
-  /* Tapping a pin brings its card to the middle of the grid. */
-  useEffect(() => {
-    const box = listRef.current;
-    if (pinned === null || !box) return;
-    const card = box.querySelector<HTMLElement>(`[data-spot-id="${pinned}"]`);
-    if (!card) return;
-    box.scrollTo({
-      top: Math.max(0, card.offsetTop - box.clientHeight / 2 + card.offsetHeight / 2),
-      behavior: 'smooth',
-    });
-  }, [pinned, listed]);
 
   /* Tab labels from Localization_Osaek (`Here_Attraction` / `Here_History` /
      `Here_Culture`); the frame's labels cover a language the sheet leaves empty. */
@@ -603,10 +455,8 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
     void window.api.kiosk.setScreen(
       id === 'history' ? 'about_history' : id === 'culture' ? 'about_culture' : 'about_attractions',
     );
-    setInitial('');
+    setGridKey((n) => n + 1);
     setSpot(null);
-    setMapIds(null);
-    setPinned(null);
     if (listRef.current) listRef.current.scrollTop = 0;
   };
 
@@ -614,7 +464,6 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
   const detailAt = spot ? spotCoords(spot) : null;
 
   useFitText(tabsRef, styles.tabLong, lang !== 'ko', 0.6, `${lang}|tabs`);
-  useFitText(listRef, styles.nameLong, lang !== 'ko', 0.7, `${lang}|${tab}|${visible.length}|${rendered.length}`);
 
   /* Per-frame description: 문화 has its own line (7862:45188); 역사 draws none
      (its text node is fully transparent); 관광명소 keeps the sheet's. */
@@ -638,7 +487,7 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
   const header = <OsanHeader title="여기는 오색시장" subtitle={subtitle} onHome={goHome} onBack={goBack} />;
 
   return (
-    <div className={low ? styles.low : undefined} style={{ display: 'contents' }}>
+    <div className={low ? `${styles.root} ${styles.low}` : styles.root}>
       <OsanPageBg />
 
       {lowStory ? <div className={styles.lowHeader}>{header}</div> : header}
@@ -656,26 +505,14 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
         ))}
       </div>
 
-      {tab === 'attraction' && showInitials && !detail && (
-        <p className={styles.initials}>
-          {INITIALS.map((letter, i) => (
-            <span key={letter}>
-              <button
-                type="button"
-                className={`${styles.initial} ${letter === initial ? styles.initialOn : ''}`}
-                onClick={() => {
-                  setInitial((cur) => (cur === letter ? '' : letter));
-                  setMapIds(null);
-                  setPinned(null);
-                }}
-              >
-                {letter}
-              </button>
-              {i < INITIALS.length - 1 && ' '}
-            </span>
-          ))}
-        </p>
-      )}
+      <AttractionGrid
+        key={gridKey}
+        places={places}
+        origin={here}
+        noImage={osanIconUrl('noimage')}
+        hidden={tab !== 'attraction' || detail !== null}
+        onOpen={setSpot}
+      />
 
       {detail ? (
         <SpotDetailCard
@@ -699,79 +536,15 @@ export function OsanAbout({ controller }: OsanAboutProps): JSX.Element {
           }
         />
       ) : (
-        <div ref={listRef} className={`${styles.body} ${tab === 'attraction' ? '' : styles.storyBody}`}>
-          {tab === 'attraction' && (
-            <>
-              <SpotMap
-                className={styles.map}
-                spots={mapSpots}
-                width={1812}
-                height={767}
-                lang={lang}
-                activeId={pinned}
-                onSelect={setPinned}
-                onOpen={(id) => {
-                  const hit = places.find((sh) => sh.id === id);
-                  if (hit) setSpot(hit);
-                }}
-                onViewportChange={setMapIds}
-                fallbackCenter={here}
-                fallbackZoom={16}
-              />
-              {listed.length > 0 ? (
-                <>
-                  <div className={styles.grid}>
-                    {rendered.map((shop) => (
-                      <SpotCard key={shop.id} shop={shop} lang={lang} noImg={noImg} onOpen={openSpot} />
-                    ))}
-                  </div>
-                  {more && <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />}
-                </>
-              ) : (
-                <div className={styles.emptyWrap}>
-                  <p className={styles.empty}>
-                    {places.length === 0
-                      ? tExact('Search_NoContent', lang) || '표시할 관광명소가 없습니다'
-                      : visible.length > 0
-                        ? tExact('Here_NoMatchInView', lang) || '이 지역에는 관광명소가 없습니다'
-                        : tExact('Here_NoMatch', lang) || '해당 초성의 관광명소가 없습니다'}
-                  </p>
-                  {visible.length > 0 && mapIds && (
-                    <button type="button" className={styles.resetView} onClick={() => setMapIds(null)}>
-                      {tExact('Here_ShowAll', lang) || '전체 보기'}
-                    </button>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-
-          {tab === 'history' && <HistoryStory lang={lang} />}
-          {tab === 'culture' && <CultureStory lang={lang} />}
-        </div>
+        tab !== 'attraction' && (
+          <div ref={listRef} className={styles.storyBody}>
+            {tab === 'history' ? <HistoryStory lang={lang} /> : <CultureStory lang={lang} />}
+          </div>
+        )
       )}
 
-      {/* ▲/▼ (7862:44953 / 44954) — 관광명소 and 역사 draw them; 문화 and 상세 do not. */}
-      {!detail && tab !== 'culture' && (
-        <>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollUp}`}
-            onClick={() => listRef.current?.scrollBy({ top: -SCROLL_STEP, behavior: 'smooth' })}
-            aria-label="위로"
-          >
-            {arrow && <img src={arrow} alt="" className={styles.scrollBtnImg} draggable={false} />}
-          </button>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollDown}`}
-            onClick={() => listRef.current?.scrollBy({ top: SCROLL_STEP, behavior: 'smooth' })}
-            aria-label="아래로"
-          >
-            {arrow && <img src={arrow} alt="" className={styles.scrollBtnImg} draggable={false} />}
-          </button>
-        </>
-      )}
+      {/* ▲/▼ (7862:44953 / 44954) — 역사 draws them, 문화 and 상세 do not; 관광명소 has its own. */}
+      {!detail && tab === 'history' && <ScrollButtons target={listRef} step={SCROLL_STEP} />}
 
       <OsanLeftNav onHome={goHome} onBack={goBack} />
 

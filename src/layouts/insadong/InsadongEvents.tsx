@@ -88,7 +88,6 @@ export function InsadongEvents({ controller }: { controller: KioskController }):
     promo: banner && (
       <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
     ),
-    arrow: iconUrl('scroll-arrow'),
     // The 상세 keeps the list's description.
     detailSubtitleKeys: [],
     zoomsQr: true,
