@@ -1,0 +1,63 @@
+/* 롯데 촬영 대기 팝업 — Figma 15:61 at its own 1778 × 2655, scaled to the 1450-wide slot the PNG
+   popup uses (1450 / 1778 = 0.8155). The PNG is fitted (contain) into 1450 × 2218 at top 800, which
+   leaves it 26.5px lower — the same place this one sits. */
+.popup {
+  position: absolute;
+  left: 50%;
+  top: 826.5px;
+  width: 1778px;
+  height: 2655px;
+  transform: translateX(-50%) scale(0.8155);
+  transform-origin: top center;
+  border-radius: 80px;
+  overflow: hidden;
+  z-index: 50;
+  pointer-events: none;
+  background: #6c0002;
+}
+
+/* The dark-red band above the photo (the photo starts at 367). */
+.band {
+  position: relative;
+  height: 367px;
+}
+
+/* 15:70 — the arrow's 216 × 72 box at (153, 142); the SVG carries its drop-shadow margin. */
+.arrow {
+  position: absolute;
+  left: 140.5px;
+  top: 95.9px;
+  width: 241px;
+  height: 179.3px;
+}
+
+/* 15:69 — Pretendard Bold 70 / 95, white, starting at x 596; centred on the 258-tall inner strip (y 57). */
+.line {
+  position: absolute;
+  left: 596px;
+  top: 57px;
+  width: 1122px;
+  height: 258px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-family: Pretendard, 'Noto Sans KR', sans-serif;
+  font-weight: 700;
+  font-size: 70px;
+  line-height: 95px;
+  color: #fff;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.lineLong {
+  font-size: 56px;
+  line-height: 76px;
+}
+
+.photo {
+  display: block;
+  width: 1778px;
+  height: 2288px;
+  object-fit: cover;
+}

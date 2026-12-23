@@ -87,6 +87,9 @@
 }
 .card[aria-disabled='true'] { cursor: default; }
 .photo { flex: none; width: 410px; height: 263px; border-radius: 42.9px; background: #F2EDE6; object-fit: cover; }
+/* No photo: the no-image picture (700 × 524) whole — the 410 × 263 slot is wider, so it is fitted on
+   the picture's own edge colours (#EDEDED left, #A2A2A2 right), as 여기는 롯데's cards draw it. */
+.photoNone { object-fit: contain; background: linear-gradient(90deg, #EDEDED 50%, #A2A2A2 50%); }
 .poster {
   display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 16px;
   background: #2A2320; color: #FFF4F3; font-size: 40px; font-weight: 700; text-align: center; word-break: keep-all;
