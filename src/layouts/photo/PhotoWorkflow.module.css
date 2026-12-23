@@ -35,12 +35,6 @@
   justify-content: center;
 }
 
-.waitPopup {
-  max-height: 100%;
-  max-width: 100%;
-  object-fit: contain;
-}
-
 /* ── Result: WIT Store webview ─────────────────────────────────────────── */
 /* Header is provided by InsadongHeader (top 0 → 699px).                  */
 /*

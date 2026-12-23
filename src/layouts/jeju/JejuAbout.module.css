@@ -340,17 +340,6 @@
   color: #333;
 }
 
-/* ── Hero + chevrons ── */
-.heroRow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.heroRow > * {
-  pointer-events: auto;
-}
-
 .hero {
   position: absolute;
   left: 497px;
@@ -367,40 +356,6 @@
   object-fit: cover;
   display: block;
 }
-
-/* The chevrons are 74.58×41.58 of art (a #999 stroke, round caps) but sit in a
-   150px touch target — the drawn size is far too small to hit on a kiosk. The
-   two are NOT symmetric about the panel: Figma puts them at x423 and x1682. */
-.navBtn {
-  position: absolute;
-  top: 343px;
-  width: 150px;
-  height: 150px;
-  padding: 0;
-  border: none;
-  background: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.navBtn:first-of-type { left: 194.5px; }
-.navBtn:last-of-type  { left: 1453.5px; }
-
-/* One asset — a down chevron — turned into the left and right ones, the same
-   way the frame composes them (Vector 14 rotate 90, Vector 15 rotate −90). */
-.navPrev,
-.navNext {
-  width: 74.58px;
-  height: 41.58px;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.navPrev { transform: rotate(90deg); }
-.navNext { transform: rotate(-90deg); }
 
 /* ── Filmstrip (6212:59055) ──
    Widths are per-photo (315 / 315 / 361 / 314 / 280) because each is an

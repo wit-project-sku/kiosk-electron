@@ -19,7 +19,6 @@ interface EventsScreen {
   loading: boolean;
   error: boolean;
   listRef: RefObject<HTMLDivElement | null>;
-  scrollBy: (dy: number) => void;
   /** The event whose 상세 is open in the list's place. */
   detailId: number | null;
   openDetail: (eventId: number) => void;
@@ -67,7 +66,6 @@ export function useEventsScreen(
     loading,
     error: Boolean(error),
     listRef,
-    scrollBy: (dy) => listRef.current?.scrollBy({ top: dy, behavior: 'smooth' }),
     detailId,
     openDetail: setDetailId,
     goBack: () => (detailId === null ? goHome() : setDetailId(null)),

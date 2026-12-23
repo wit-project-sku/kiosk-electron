@@ -450,31 +450,12 @@
   box-shadow: none;
 }
 
-/* A tile the picker reports as not fitting the day any more. */
-.joyChipOff {
-  opacity: 0.4;
-  cursor: default;
-  pointer-events: none;
-}
-
 .joyChipText {
   font-size: 47px;
   font-weight: 700;
   line-height: 1.15;
   color: inherit;
   word-break: keep-all;
-}
-
-/* 7519:75195 — the "+1시간" dwell hint under a tile's name: Regular 25, gray. */
-.joyChipDwell {
-  font-size: 25px;
-  font-weight: 400;
-  line-height: 1;
-  color: #999999;
-}
-
-.joyChipOn .joyChipDwell {
-  color: #ffffff;
 }
 
 /* 7519:75185 — the 57×57 order badge on a picked tile. */

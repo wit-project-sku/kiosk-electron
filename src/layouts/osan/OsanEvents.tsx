@@ -82,7 +82,6 @@ export function OsanEvents({ controller }: { controller: KioskController }): JSX
     ),
     rail: (onHome, onBack) => <OsanLeftNav onHome={onHome} onBack={onBack} />,
     banner: osanIconUrl('banner-course'),
-    arrow: osanIconUrl('scroll-arrow'),
     detailSubtitleKeys: ['Event_Detail_SubHeader', 'SubHeader_Detail_Event'],
     mbtiAccents: (lang) => [t('MainButton_Event', lang)],
     mbtiSpinner: (

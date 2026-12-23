@@ -136,11 +136,12 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
   - 불러오지 못한 사진은 빈 이미지로 바뀐다.
   - 고친 뒤에는 `tests/e2e/attractions.spec.ts`(오색)와 `hyehwa.spec.ts`로 확인한다.
 - 오른쪽 위아래 버튼은 `ScrollButtons`다. 목록이 아닌 화면도 이것을 쓴다.
-  - 쓰는 곳: 위의 목록 화면들, 코스 결과, 검색(`ListSearch` · `ShopSearch`), 오색 역사, 제주(목록 · 도와줘 · 여기는 제주도 · 세계유산 · 거문오름 · 렌트카), 롯데(목록 · 이벤트)
+  - 쓰는 곳: 위의 목록 화면들, 코스 결과, 검색(`ListSearch` · `ShopSearch`), 오색 역사, 제주(목록 · 도와줘 · 여기는 제주도 · 세계유산 · 거문오름 · 렌트카), 롯데(목록 · 이벤트), 인사동 · 오색 · 화성 이벤트
   - 자리는 2103 / 2223이다. 다르면 `vars`로 준다. 제주 · 롯데의 ♿ 자리는 `scrollPlaces.ts`에 있다: `SCROLL_LOW`는 2223 / 2343, `SCROLL_LOW_WIDE`는 2223 / 2428.
   - 색은 테마의 `--kiosk-primary`를 따르므로 지점별 화살표 그림을 넘기지 않는다.
-  - `EventsPage`는 아직 자기 버튼을 쓴다. `HwaseongWebScreen`은 웹 화면 안을 스크롤하므로 따로 둔다.
-  - 고친 뒤에는 `tests/e2e/scrollButtons.spec.ts`(제주 · 롯데)로 확인한다.
+  - 화면 위에 확대창이 뜨는 곳은 `--scroll-layer`로 버튼을 그 아래에 둔다. 예: `EventsPage`
+  - `HwaseongWebScreen`은 웹 화면 안을 스크롤하므로 따로 둔다.
+  - 고친 뒤에는 `tests/e2e/scrollButtons.spec.ts`로 확인한다.
 - 데이터가 없어도 나와야 하는 탭은 `fixedTabs`로 준다. (예: 인사동 도와줘의 흡연장소) 지점별 설정은 `insadong/insadongLists.ts`, `hyehwa/hyehwaShops.ts`에 있다.
 - 지점별 목록 설정은 `osan/osanLists.ts`, `hwaseong/hwaseongLists.ts`에도 있다.
 - 목록은 세 층이다. 필요한 만큼만 쓴다.
@@ -227,6 +228,11 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 글의 제목: 인사동은 주제 이름(K-POP), 나머지는 한 줄 소개(K-POP 댄스로 에너지를 충전해요!)다.
 - 롯데의 안녕 '로시'는 구성이 달라 따로 둔다.
 - 고친 뒤에는 `tests/e2e/hello.spec.ts`로 네 지점을 확인한다.
+
+### 지역화폐 (`components/localpay`)
+- `ONNURI_COPY`(`onnuriCopy.ts`)는 온누리상품권의 8개 언어 문구다. 오색 · 화성이 함께 쓰고, 각자 자기 시트 문구를 그 위에 덮는다. **고치면 두 지점이 함께 바뀐다.**
+- `renderRich` · `renderHeading`(`richText.tsx`)은 `**굵게**`와 제목 끝의 '이란?'을 그린다.
+- 화면 배치와 지점 화폐(오색전 · 희망화성지역화폐)는 지점마다 따로 둔다. 제주는 문구와 구성이 달라 쓰지 않는다.
 
 ### 그 밖의 화면 부품
 

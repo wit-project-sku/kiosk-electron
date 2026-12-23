@@ -1,7 +1,7 @@
-// The ▲▼ of 제주, 롯데 and their 검색 stand where each screen's frame puts them, standing and in ♿,
+// The ▲▼ of 제주, 롯데, their 검색 and every site's 이벤트 stand where each screen's frame puts them, standing and in ♿,
 // and scroll the list. (렌트카 is on W008 only, closed for maintenance: maintenance.spec.) The other sites' lists: lists.spec, attractions.spec.
 import { expect, test, type Page } from '@playwright/test';
-import { startFakeApi, type FakeApi } from './support/fake-api';
+import { requestKey, startFakeApi, type FakeApi } from './support/fake-api';
 import { launchKiosk, type Site } from './support/launch';
 
 /** Tops of ▲ and ▼, in artboard px. */
@@ -21,7 +21,13 @@ interface Screen {
   low: Tops;
 }
 
+/** 인사동 이벤트 in ♿: they go down with the page, under the bar and the promo. */
+const LOW_WITH_PAGE: Tops = [2822, 2942];
+
 const SCREENS: Partial<Record<Site, readonly Screen[]>> = {
+  W001: [{ name: '이벤트', tile: /이벤트/, standing: STANDING, low: LOW_WITH_PAGE }],
+  W004: [{ name: '이벤트', tile: /이벤트/, standing: STANDING, low: STANDING }],
+  W005: [{ name: '이벤트', tile: /이벤트/, standing: STANDING, low: STANDING }],
   W009: [
     { name: '뭐먹지', tile: /뭐먹지/, standing: STANDING, low: LOW_WIDE },
     { name: '여기는 제주도', tile: /^여기는 제주도/, tab: '문화', standing: STANDING, low: LOW_WIDE },
@@ -46,7 +52,17 @@ const EVENTS = Array.from({ length: 12 }, (_, i) => ({
 
 let api: FakeApi;
 test.beforeAll(async () => {
-  api = await startFakeApi({ answers: { 'GET /api/lotte/events?kioskId=12': EVENTS } });
+  api = await startFakeApi({
+    answers: {
+      'GET /api/lotte/events?kioskId=12': EVENTS,
+      ...Object.fromEntries(
+        ['INSA', 'OSAN', 'HWASEONG'].map((region) => [
+          requestKey('GET', `/api/events?eventRegion=${region}&eventCategory=ALL&pageNum=1&pageSize=30`),
+          EVENTS,
+        ]),
+      ),
+    },
+  });
 });
 test.afterAll(async () => api.close());
 
@@ -65,7 +81,7 @@ async function tops(main: Page): Promise<Tops | null> {
   return [px(up.y), px(down.y)];
 }
 
-const toggleLow = (main: Page) => button(main, /^(저상 화면|낮은 화면)$/).click();
+const toggleLow = (main: Page) => button(main, /저상 화면|낮은 화면|베리어프리|배리어프리/).click();
 
 for (const [site, screens] of Object.entries(SCREENS) as [Site, readonly Screen[]][]) {
   test(`${site} ▲▼ stand on their frames, standing and in ♿`, async () => {
@@ -80,7 +96,7 @@ for (const [site, screens] of Object.entries(SCREENS) as [Site, readonly Screen[
           await toggleLow(main);
           await expect.poll(() => tops(main), { message: `${name} ♿` }).toEqual(low);
           await toggleLow(main);
-          await button(main, '홈').click();
+          await button(main, /^홈/).click();
         });
       }
     } finally {

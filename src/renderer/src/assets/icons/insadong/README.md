@@ -84,8 +84,6 @@ screens that load it share one plate and need no extra CSS.
   `ico-accessibility` is baked at its own #FF7F0F and embeds the figure as a
   raster pattern, so it cannot be recoloured; beside 인사동's #FE6C50 home/back it
   was visibly the wrong orange. NOT in the 인사동 frames — added for 제주 parity.
-- `scroll-arrow.svg` — 85×85, ONE asset the pages rotate ±90° into the ▲ / ▼
-  pair at x2027, y2103 / y2223 (Figma 7574:70001 / 70002, same tops as 제주).
 - `quick-market.svg` — bare 위드마켓 art for W003's 2nd quick card, made from
   `market.svg` with the squircle plate and its backdrop-blur stripped so it
   matches `quick-insarang.svg` / `quick-events.svg`.

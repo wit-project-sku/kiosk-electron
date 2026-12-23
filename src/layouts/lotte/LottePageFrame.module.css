@@ -175,7 +175,6 @@
 
 /* 롯데 시안 A */
 .bgBase { background: #FFF4F3 !important; }
-.topBand { position: absolute; left: 0; top: 0; width: 2160px; height: 24px; background: #DA291C; }
 
 /* ── ♿ on the pages not yet laid out by hand (see `autoBar` in LottePageFrame) ──
    No bottom banner: the whole page drops by the bar, so the header lands flush under it. */

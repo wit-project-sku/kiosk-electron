@@ -24,43 +24,6 @@
   flex: 0 0 auto;
 }
 
-.sectionHint {
-  margin-left: 18px;
-  font-size: 48px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-/* 칩(193px) */
-.chip {
-  height: 193px;
-  border: 0;
-  border-radius: 45px;
-  background: #fff;
-  box-shadow: var(--shadow-chip);
-  font-size: 60px;
-  font-weight: 500;
-  line-height: 1;
-  color: #999;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 26px;
-  cursor: pointer;
-  transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
-}
-
-.chip:active {
-  transform: scale(0.98);
-}
-
-.chipSelected {
-  background: var(--primary);
-  box-shadow: none;
-  color: #fff;
-  font-weight: 700;
-}
-
 /* 흰 카드 */
 .card {
   background: #fff;
@@ -98,36 +61,6 @@
   transform: none;
 }
 
-/* 보조 버튼(흰 바탕) */
-.ghost {
-  height: 178px;
-  border: 0;
-  border-radius: 42.9px;
-  background: #fff;
-  color: var(--ink);
-  box-shadow: var(--shadow-chip);
-  font-size: 64px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-}
-
-.ghost:active {
-  background: var(--beige);
-}
-
-/* 단계 표시(정보 입력 → 동의) */
-.stepper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 34px;
-  height: 120px;
-}
-
 .step {
   display: flex;
   align-items: center;
@@ -148,35 +81,4 @@
   background: #fff;
   color: #c4bdb8;
   box-shadow: var(--shadow-chip);
-}
-
-.stepActive {
-  color: var(--ink);
-}
-
-.stepActive .stepNo {
-  background: var(--primary);
-  color: #fff;
-  box-shadow: none;
-}
-
-.stepDone {
-  color: var(--primary);
-}
-
-.stepDone .stepNo {
-  background: var(--primary-tint);
-  color: var(--primary);
-  box-shadow: none;
-}
-
-.stepLine {
-  width: 150px;
-  height: 6px;
-  border-radius: 3px;
-  background: #e2d9d3;
-}
-
-.stepLineDone {
-  background: var(--primary);
 }

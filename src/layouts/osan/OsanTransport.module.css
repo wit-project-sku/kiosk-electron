@@ -98,7 +98,6 @@
 /* Figma 7878:12319 (빨강길): heading → map → description → kiosk are each
    100px apart. */
 
-
 /* Figma 7878:12899: p40, sections stacked at the content left edge, no gaps. */
 .cardTransit {
   display: flex;
@@ -186,36 +185,11 @@
   height: 100%;
 }
 
-/* Subway list (section B): py20, marker 85 + gap 40, rows 25 apart. */
-.infoRow {
-  flex: none;
-  display: flex;
-  align-items: flex-start;
-  gap: 40px;
-  width: 1740px;
-  box-sizing: border-box;
-  padding: 20px 0;
-}
-
 .markerIcon {
   flex: none;
   display: block;
   width: 85px;
   height: 85px;
-}
-
-.subwayCol {
-  flex: none;
-  width: 1602.304px;
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-}
-
-.subwayRow {
-  display: flex;
-  align-items: center;
-  gap: 42.9px;
 }
 
 /* Bus list (section C): fixed 299 tall, py20, rows 21.45 apart. */
@@ -421,7 +395,6 @@
   font-size: 80px;
   color: #999999;
 }
-
 
 /* ── Other languages ──────────────────────────────────────────────────────
  * Reached only through a class the TSX adds when lang !== 'ko' — the Korean

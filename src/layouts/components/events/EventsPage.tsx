@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import qrCodeImg from '@renderer/assets/event-qr.png';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { EventRecommendation, EventRegion } from '@shared/types/events';
@@ -20,6 +20,7 @@ import { QrZoom } from './QrZoom';
 import { useEventsScreen } from './useEventsScreen';
 import { MBTI_GRID, MBTI_LABEL_KEYS, useMbtiPicker } from './useMbtiPicker';
 import { BannerSlot } from '@layouts/components/BannerSlot';
+import { ScrollButtons } from '../shops/ScrollButtons';
 
 export interface MbtiResultsProps {
   results: readonly EventRecommendation[];
@@ -43,7 +44,6 @@ export interface EventsSite {
   banner?: string | undefined;
   /** Drawn instead of the 상점 검색 promo. */
   promo?: ReactNode;
-  arrow: string | undefined;
   /** Sheet rows for the 상세's description, first filled one wins. */
   detailSubtitleKeys: readonly string[];
   /** A tap on the list's QR enlarges it. */
@@ -56,6 +56,9 @@ export interface EventsSite {
   /** The recommendations over the page: the sites' frames draw them differently. */
   MbtiResults: (props: MbtiResultsProps) => JSX.Element;
 }
+
+/** ▲/▼ stay under the enlarged QR (z 10). */
+const UNDER_OVERLAYS = { '--scroll-layer': 5 } as CSSProperties;
 
 /** Figma draws the category row as one text run; these are its literal separators. */
 const CATEGORY_GAPS = ['       ㅣ          ', '        ㅣ          ', '        ㅣ          '];
@@ -265,36 +268,7 @@ export function EventsPage({
                       />
                     </div>
                   )}
-                  <button
-                    type="button"
-                    className={`${styles.scrollBtn} ${styles.scrollUp}`}
-                    onClick={() => page.scrollBy(-EVENT_ROW_PITCH)}
-                    aria-label="위로"
-                  >
-                    {site.arrow && (
-                      <img
-                        src={site.arrow}
-                        alt=""
-                        className={styles.scrollBtnImg}
-                        draggable={false}
-                      />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.scrollBtn} ${styles.scrollDown}`}
-                    onClick={() => page.scrollBy(EVENT_ROW_PITCH)}
-                    aria-label="아래로"
-                  >
-                    {site.arrow && (
-                      <img
-                        src={site.arrow}
-                        alt=""
-                        className={styles.scrollBtnImg}
-                        draggable={false}
-                      />
-                    )}
-                  </button>
+                  <ScrollButtons target={page.listRef} step={EVENT_ROW_PITCH} vars={UNDER_OVERLAYS} />
                 </>
               )}
             </>
