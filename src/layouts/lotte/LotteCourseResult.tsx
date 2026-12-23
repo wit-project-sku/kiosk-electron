@@ -267,7 +267,13 @@ export function LotteCourseResult({
                   ) : photo ? (
                     <img className={s.photo} src={photo} alt="" draggable={false} loading="lazy" />
                   ) : (
-                    <span className={s.photo} />
+                    /* A place with no photo shows the 상세's no-image picture (LotteDetail · LotteShopRow). */
+                    <img
+                      className={`${s.photo} ${s.photoNone}`}
+                      src={lotteIconUrl('noimage')}
+                      alt=""
+                      draggable={false}
+                    />
                   )}
                   <span className={s.body}>
                     <span className={s.titleRow}>

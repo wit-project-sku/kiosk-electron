@@ -153,6 +153,7 @@ import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
 import { NavMenuButton } from '@layouts/components/navMenu/NavMenu';
 import { LottePhotoMenu } from '@layouts/lotte/LottePhotoMenu';
+import { LotteCamPopup } from '@layouts/lotte/LotteCamPopup';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface Props {
@@ -1237,7 +1238,14 @@ export function RichHanbokSelect({
       <VoiceToggle className={styles.voiceToggle} />
 
       {/* Camera-direction popup — shown while capturing / generating. */}
-      {countdownActive && camPopupSrc && (
+      {/* 롯데 builds the popup's band in code (LotteCamPopup); the other sites show the baked PNG. */}
+      {countdownActive && isLotte && (
+        <>
+          <div className={shared.camBackdrop} />
+          <LotteCamPopup lang={lang} />
+        </>
+      )}
+      {countdownActive && !isLotte && camPopupSrc && (
         <>
           <div className={shared.camBackdrop} />
           <div className={shared.camPopup}>

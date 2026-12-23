@@ -307,12 +307,17 @@ function DetailPage({
                       <span className={styles.spotDesc}>
                         <span className={styles.spotDescText}>{shopDescription(row, lang)}</span>
                       </span>
-                      <img
-                        src={shopImages(row)[0] ?? lotteIconUrl('bldg-thumb-sample')}
-                        alt=""
-                        className={styles.spotThumb}
-                        draggable={false}
-                      />
+                      {/* A shop with no photo shows the 상세's no-image picture (LotteDetail · LotteShopRow). */}
+                      {shopImages(row)[0] ? (
+                        <img src={shopImages(row)[0]} alt="" className={styles.spotThumb} draggable={false} />
+                      ) : (
+                        <img
+                          src={lotteIconUrl('noimage')}
+                          alt=""
+                          className={`${styles.spotThumb} ${styles.spotThumbNone}`}
+                          draggable={false}
+                        />
+                      )}
                     </button>
                   ))
                 : detail.spots.map((s, i) => (
@@ -322,7 +327,12 @@ function DetailPage({
                       <span className={styles.spotDesc}>
                         <span className={styles.spotDescText}>{s.desc}</span>
                       </span>
-                      <img src={lotteIconUrl('bldg-thumb-sample')} alt="" className={styles.spotThumb} draggable={false} />
+                      <img
+                        src={lotteIconUrl('noimage')}
+                        alt=""
+                        className={`${styles.spotThumb} ${styles.spotThumbNone}`}
+                        draggable={false}
+                      />
                     </div>
                   ))}
             </div>

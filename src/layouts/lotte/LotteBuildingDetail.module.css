@@ -430,6 +430,9 @@
   object-fit: cover;
   pointer-events: none;
 }
+/* No photo: the no-image picture (700 × 524) whole — the 288 × 160 slot is wider, so it is fitted
+   on the picture's own edge colours (#EDEDED left, #A2A2A2 right), as 여기는 롯데's cards do. */
+.spotThumbNone { object-fit: contain; background: linear-gradient(90deg, #EDEDED 50%, #A2A2A2 50%); }
 
 /* ── 버튼: the one that opens the 소개 page ──────────────────────────────── */
 .infoBtnAction {
