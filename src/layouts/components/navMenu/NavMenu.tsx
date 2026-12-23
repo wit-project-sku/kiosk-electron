@@ -28,6 +28,8 @@ export interface NavMenuItem {
   /** The short line after the bar; omitted rows draw the name alone. */
   subtitle?: string;
   onSelect: () => void;
+  /** Drawn but inert, as the site's home draws the same button (준비중). */
+  disabled?: boolean;
 }
 
 export interface NavMenuProps {
@@ -69,6 +71,7 @@ export function NavMenu({
               <NavMenuRow
                 title={item.title}
                 subtitle={item.subtitle}
+                disabled={item.disabled}
                 onClick={() => {
                   onClose();
                   item.onSelect();

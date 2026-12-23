@@ -15,6 +15,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .item:active { opacity: 0.7; }
+.item:disabled { cursor: default; pointer-events: none; }
 .title { font-size: 64px; font-weight: 700; line-height: 76px; }
 .sub { display: flex; align-items: center; gap: 12px; font-size: 44px; font-weight: 500; line-height: 53px; }
 /* A 4 × 50 rectangle tilted 14° clockwise (Figma rotation −14), so it reads as a slash. Tilted, it

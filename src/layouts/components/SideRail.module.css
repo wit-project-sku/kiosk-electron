@@ -1,5 +1,5 @@
-/* Sub-page left nav — home + back + ♿, 85×85, gap 35 (120px pitch), so the
- * stack is 325 tall and its buttons sit at 2043 / 2163 / 2283.
+/* Sub-page left nav — Menu + back + ♿ (+ 음성), 85×85, gap 35 (120px pitch); with home + back + ♿
+ * the stack was 325 tall and its buttons sat at 2043 / 2163 / 2283 (공통/좌측네비 10128:21400 adds 2403).
  *
  * The rail USED to start at 21 / 1995. That came from the older frames, which
  * drew only home and back: ♿ was appended below them at 2235 rather than

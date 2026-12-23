@@ -1,17 +1,22 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
+import { NavMenu, NavMenuButton, type NavMenuItem } from './navMenu/NavMenu';
+import { useSiteMenu } from './navMenu/siteMenu';
 import styles from './SideRail.module.css';
 
 export interface SideRailProps {
-  onHome: () => void;
-  /** Back chevron handler; falls back to onHome when omitted. */
+  /** 뒤로; falls back to onHome when omitted. */
   onBack?: () => void;
-  /** The site's own home / back art. */
-  icons: { home: string | undefined; back: string | undefined };
-  /** The ♿ button's art. Default: the glyph below, in --kiosk-primary, inverted while ♿ is on. */
-  a11yIcon?: ReactNode;
-  a11yLabel?: string;
-  /** Grey out home / back and make them inert, for a screen not to be left mid-way. */
+  /** The site's 뒤로 art. */
+  backIcon: string | undefined;
+  /**
+   * HOME for a kiosk that provides no menu (SiteMenuProvider): the panel then lists HOME alone.
+   * A site with a menu has HOME as its first row instead.
+   */
+  onHome?: () => void;
+  /** The site's 음성 안내 button, if it has voice guidance: drawn as the fourth button. */
+  renderVoice?: (className: string) => ReactNode;
+  /** Grey out Menu / 뒤로 and make them inert, for a screen not to be left mid-way. */
   navDisabled?: boolean;
   /** CSS length the site moves its pages down by under ♿; the rail undoes it and stays at 2043. */
   modePush?: string;
@@ -72,54 +77,55 @@ function AccessibilityIcon({ on }: { on: boolean }): JSX.Element {
 }
 
 /**
- * The side rail: home, back and the ♿ low-reach toggle, 85×85 with a 35px gap, at left 48 /
- * top 2043 on every site — see SideRail.module.css. 인사동, 오색시장, 화성휴게소 and 혜화 draw it.
- * 제주 and 롯데 have their own: one piece of art under tap zones, with 음성 안내 as a fourth button.
+ * The side rail — 공통/좌측네비 (Figma 10128:21400): Menu · 뒤로 · ♿ · 음성 안내, 85 × 85 with a 35
+ * gap, at left 48 / top 2043 on every site (SideRail.module.css).
+ *
+ * The same on every site: the top button is always "Menu" and opens the site's 네비게이션 메뉴
+ * (NavMenu, rows from SiteMenuProvider — HOME is the first); ♿ is one fixed glyph that only takes
+ * the site's colour (--kiosk-primary) and inverts while on, labelled "베리어프리 모드". What
+ * differs is handed in by the site: 뒤로's art and handler, the 음성 button (only sites with voice
+ * guidance have one), and the ♿ page shift to undo.
+ *
+ * The menu panel fills the rail's positioned parent, so that must be the page's 2160 × 3840
+ * artboard root.
  */
 export function SideRail({
-  onHome,
   onBack,
-  icons,
-  a11yIcon,
-  a11yLabel = '저상 화면',
+  backIcon,
+  onHome,
+  renderVoice,
   navDisabled = false,
   modePush,
 }: SideRailProps): JSX.Element {
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const site = useSiteMenu();
+  const items: readonly NavMenuItem[] =
+    site?.items ?? (onHome ? [{ id: 'home', title: 'HOME', subtitle: '메인', onSelect: onHome }] : []);
 
   return (
-    <div
-      className={styles.rail}
-      style={modePush ? { transform: `translateY(calc(-1 * ${modePush}))` } : undefined}
-    >
-      <button
-        type="button"
-        className={styles.button}
-        onClick={onHome}
-        disabled={navDisabled}
-        aria-label="홈으로"
+    <>
+      <div
+        className={styles.rail}
+        style={modePush ? { transform: `translateY(calc(-1 * ${modePush}))` } : undefined}
       >
-        {icons.home && <img src={icons.home} alt="" draggable={false} />}
-      </button>
-      <button
-        type="button"
-        className={styles.button}
-        onClick={onBack ?? onHome}
-        disabled={navDisabled}
-        aria-label="뒤로"
-      >
-        {icons.back && <img src={icons.back} alt="" draggable={false} />}
-      </button>
-      <button
-        type="button"
-        className={styles.button}
-        onClick={toggleLowReach}
-        aria-label={a11yLabel}
-        aria-pressed={lowReach}
-      >
-        {a11yIcon ?? <AccessibilityIcon on={lowReach} />}
-      </button>
-    </div>
+        <NavMenuButton onClick={() => setMenuOpen(true)} disabled={navDisabled} />
+        <button type="button" className={styles.button} onClick={onBack ?? onHome} disabled={navDisabled} aria-label="뒤로">
+          {backIcon && <img src={backIcon} alt="" draggable={false} />}
+        </button>
+        <button
+          type="button"
+          className={styles.button}
+          onClick={toggleLowReach}
+          aria-label="베리어프리 모드"
+          aria-pressed={lowReach}
+        >
+          <AccessibilityIcon on={lowReach} />
+        </button>
+        {renderVoice?.(styles.button ?? '')}
+      </div>
+      <NavMenu open={menuOpen} onClose={() => setMenuOpen(false)} items={items} color={site?.panelColor} />
+    </>
   );
 }

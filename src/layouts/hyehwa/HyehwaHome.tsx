@@ -152,7 +152,7 @@ const NO_BUNDLED_BANNER: readonly string[] = [];
 /** 오늘의 상점 draws from these; 극장 · 숙박 · 도와줘 are not shops to feature. */
 const BOARD_CATEGORIES = [HYEHWA_LISTS.eat.baseCategory, HYEHWA_LISTS.shop.baseCategory];
 
-const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-arrow') };
+const RAIL_BACK = hyehwaIconUrl('back-arrow');
 
 /** The search field's foot (`.searchRow` + 182), where the keyboard opens. */
 const SEARCH_FOOT = 1318;
@@ -343,7 +343,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       )}
 
       <SideRail
-        icons={RAIL_ICONS}
+        backIcon={RAIL_BACK}
         onHome={() => navigate('home', 'Home')}
         onBack={() => navigate('home', 'Back')}
       />
