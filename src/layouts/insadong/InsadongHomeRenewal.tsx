@@ -12,12 +12,14 @@ import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { useHasDonationTile } from '@renderer/lib/buttonLayout';
 import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
 import { t, tExact } from '@renderer/lib/loc';
+import { mascotNotice } from '@layouts/components/notice/mascotNotice';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import { InsadongLeftNav } from './InsadongLeftNav';
+import { INSADONG_NOTICE } from './insadongNotice';
 import styles from './InsadongHomeRenewal.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { ModeBar } from '@layouts/components/ModeBar';
@@ -259,8 +261,6 @@ export function InsadongHomeRenewal({ controller }: InsadongHomeRenewalProps): J
   const kdramaRef = useRef<HTMLDivElement>(null);
   const restroomRef = useRef<HTMLDivElement>(null);
 
-  // Sheet-driven (Localization_Insa): NoticeContent = the 공지 body.
-
   /* 지도 ⇄ 기부 — restored as alternatives by the renewal (the pre-renewal 4×4
      carried both). The CMS is the authority; the authored `hasDonation` flag
      covers a cold start with no cached buttons. */
@@ -350,7 +350,8 @@ const stripParenthetical = (label: string): string =>
 
         {/* ── 공지 / 날씨 ── */}
         <NoticePanel
-          text={t('NoticeContent', lang)}
+          {...mascotNotice(INSADONG_NOTICE, lang)}
+          wide={longLang}
           className={`${styles.noticeVars} ${lowReach ? styles.noticeVarsLow : ''}`}
           weather={{ label: '오늘 날씨 영상', onClick: playWeatherVideo }}
         />

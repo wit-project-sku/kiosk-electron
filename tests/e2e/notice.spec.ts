@@ -1,0 +1,130 @@
+// The 공지 of the "여기는 …" kind: its text and picture roll together, once a minute.
+import { expect, test, type Page } from '@playwright/test';
+import { startFakeApi, type FakeApi } from './support/fake-api';
+import { launchKiosk, type Site } from './support/launch';
+
+let api: FakeApi;
+test.beforeAll(async () => {
+  api = await startFakeApi();
+});
+test.afterAll(async () => api.close());
+
+interface Case {
+  site: Site;
+  title: string;
+  /** What each line says, and its picture. */
+  lines: readonly (readonly [text: RegExp, art: RegExp])[];
+}
+const CASES: readonly Case[] = [
+  {
+    site: 'W001',
+    title: '여기는 인사동',
+    lines: [
+      [/마스코트/, /notice-mascot/],
+      [/전통의 멋/, /notice-hanok/],
+      [/AR로/, /notice-ar/],
+      [/추억/, /notice-photo/],
+    ],
+  },
+  {
+    site: 'W015',
+    title: '여기는 혜화',
+    lines: [
+      [/마스코트/, /notice-mascot/],
+      [/사연/, /notice-stories/],
+      [/낭만/, /notice-stage/],
+      [/AR로/, /notice-ar/],
+    ],
+  },
+];
+
+/** How many places the line and the picture in view pass through while the page rolls once. */
+async function rollPlaces(main: Page): Promise<[text: number, art: number]> {
+  const picture = await main.getByTestId('home-notice-art').elementHandle();
+  return main.getByTestId('home-notice').evaluate(
+    (line, img) =>
+      new Promise<[number, number]>((resolve) => {
+        const texts = new Set<number>();
+        const arts = new Set<number>();
+        const end = performance.now() + 5500; // what is left of the minute and the roll after it
+        const look = (): void => {
+          texts.add(Math.round(line.getBoundingClientRect().top));
+          if (img) arts.add(Math.round(img.getBoundingClientRect().top));
+          if (performance.now() < end) requestAnimationFrame(look);
+          else resolve([texts.size, arts.size]);
+        };
+        look();
+      }),
+    picture,
+  );
+}
+
+for (const { site, title, lines } of CASES)
+  test(`${site} 공지 rolls its text and picture together`, async () => {
+    const kiosk = await launchKiosk({ site, apiBase: api.url });
+    try {
+      const { main } = kiosk;
+      // Windows with 애니메이션 효과 off reports `reduce`, which once made the lines swap.
+      await main.emulateMedia({ reducedMotion: 'reduce' });
+      // A line stays for a minute: the page's clock is moved on instead of waiting it out.
+      await main.clock.install();
+      await main.reload();
+      const notice = main.getByTestId('home-notice');
+      const art = main.getByTestId('home-notice-art');
+      const first = lines[0]!;
+      await expect(main.getByTestId('home-notice-title')).toHaveText(title);
+      await expect(notice).toHaveText(first[0]);
+      await main.clock.fastForward(50_000);
+      await expect(art).toHaveAttribute('src', first[1]);
+      await main.clock.fastForward(8_000);
+
+      // A swap has two places, a roll many in between.
+      const [texts, arts] = await rollPlaces(main);
+      expect(texts).toBeGreaterThan(5);
+      expect(arts).toBeGreaterThan(5);
+
+      // Each line comes with its own picture, and the last goes round to the first.
+      for (const [text, file] of [...lines.slice(1), first]) {
+        await expect(notice).toHaveText(text);
+        await expect(art).toHaveAttribute('src', file);
+        await main.waitForTimeout(700); // the roll's end
+        await main.screenshot({ path: test.info().outputPath(`${site}${file.source}.png`) });
+        await main.clock.fastForward(58_000);
+      }
+    } finally {
+      await kiosk.close();
+    }
+  });
+
+test('W001 공지 stays inside its panel in ♿ and in the longest languages', async () => {
+  const kiosk = await launchKiosk({ site: 'W001', apiBase: api.url });
+  const { main } = kiosk;
+  const inside = async (name: string): Promise<void> => {
+    const panel = main.locator('[class*="_panel_"]').filter({ has: main.getByTestId('home-notice') });
+    await main.waitForTimeout(300); // fitText
+    const [outer, title, text] = await Promise.all([
+      panel.last().boundingBox(),
+      main.getByTestId('home-notice-title').boundingBox(),
+      main.getByTestId('home-notice').boundingBox(),
+    ]);
+    if (!outer || !title || !text) throw new Error('not drawn');
+    await main.screenshot({ path: test.info().outputPath(`${name}.png`) });
+    expect(title.y, name).toBeGreaterThan(outer.y);
+    expect(text.y + text.height, name).toBeLessThan(outer.y + outer.height);
+  };
+  try {
+    await inside('ko');
+    const low = main.getByRole('button', { name: /저상 화면|낮은 화면|베리어프리|배리어프리/ }).first();
+    await low.click();
+    await inside('ko-low');
+    await low.click();
+    for (const language of ['English', 'Русский', 'Tiếng Việt']) {
+      await main.getByRole('button', { name: /언어|^[A-Z]{2}$/ }).first().click();
+      await main.getByText(language, { exact: true }).first().click();
+      await main.getByRole('button', { name: /^홈/ }).first().click();
+      await inside(language.slice(0, 2));
+    }
+  } finally {
+    await kiosk.close();
+  }
+});

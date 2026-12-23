@@ -11,23 +11,6 @@
   color: var(--kiosk-text);
 }
 
-/* The 공지 with the mascot (NoticePanel feature), on the 시안's measures (2026-12-21): the picture
-   230 at 75 — the same inset as the 오늘의 상점 board's white view — 34 to the text, which runs
-   from 339 to 1229, 30 short of the weather card. Title (bold) and text are both 52, 24 apart (2026-12-22). */
-.notice {
-  --notice-art-left: 75px;
-  --notice-art-size: 230px;
-  --notice-art-gap: 34px;
-  --notice-title-size: 52px;
-  --notice-title-gap: 24px;
-  --notice-font-size: 52px;
-  --notice-line-height: 70px;
-  --notice-text-width: 890px;
-  --notice-wide-font-size: 52px;
-  --notice-wide-text-width: 890px;
-  --notice-wide-line-height: 66px;
-}
-
 /* The 혜화 illustration, over the flat colour that shows until it has loaded. */
 .bgImage {
   position: absolute;

@@ -71,35 +71,46 @@
 }
 
 /* ── With a picture and a title (feature): the picture where the rule was, the title over the text.
-   The sizes are --notice-* too, for the site to set. ── */
+   One layout for every site, on 혜화's measures (2026-12-21): the picture 230 at 75 — the inset of
+   the board's white view — 34 to the text, which runs from 339 to 1229, 30 short of the weather
+   card. Title (bold) and text are both 52, 24 apart. ── */
+/* Two classes, to win over the --notice-text-width of the site's own. */
+.panel.featured {
+  --notice-font-size: 52px;
+  --notice-line-height: 70px;
+  --notice-text-width: 890px;
+  --notice-wide-font-size: 52px;
+  --notice-wide-text-width: 890px;
+  --notice-wide-line-height: 66px;
+}
+
 .featured .lead {
-  left: var(--notice-art-left, 45px);
+  left: 75px;
 }
 
 .featured .row {
   /* The picture's top on the title's top (2026-12-22); the pair stays centred in the band. */
   height: auto;
   align-items: flex-start;
-  gap: var(--notice-art-gap, 40px);
+  gap: 34px;
 }
 
 .art {
   flex: none;
-  width: var(--notice-art-size, 300px);
-  height: var(--notice-art-size, 300px);
-  object-fit: contain;
+  width: 230px;
+  height: 230px;
   pointer-events: none;
 }
 
 .copy {
   display: flex;
   flex-direction: column;
-  gap: var(--notice-title-gap, 22px);
+  gap: 24px;
 }
 
 .title {
   margin: 0;
-  font-size: var(--notice-title-size, 52px);
+  font-size: 52px;
   font-weight: 700;
   line-height: 1.2;
   color: #000;
@@ -134,7 +145,7 @@
 
 /* Long languages scale the title with the text. */
 .leadWide .title {
-  font-size: calc(var(--notice-title-size, 52px) * var(--fit, 1));
+  font-size: calc(52px * var(--fit, 1));
 }
 
 .weather {
