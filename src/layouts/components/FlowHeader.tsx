@@ -1,8 +1,9 @@
-import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type Ref, useRef } from 'react';
 import { screenSubtitle, screenTitle, useLang } from '@renderer/lib/i18n';
 import { useFitText } from './fitText';
 import { useHeaderPush } from './headerPush';
 import { formatDate } from './kioskDate';
+import { useNow } from '@layouts/components/useNow';
 
 export interface FlowHeaderProps {
   title: string;
@@ -72,12 +73,7 @@ export function FlowHeader({
   const rawSub = subtitle ?? screenSubtitle(title, lang) ?? '';
   const sub = rawSub.replace(/^\s*[*★]\s*/, '').trim();
   useHeaderPush(headerRef, subTextRef, wide && !!sub, `${lang}|${sub}`);
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow(60_000);
 
   return (
     <header

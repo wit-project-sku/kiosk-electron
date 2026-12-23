@@ -4,7 +4,7 @@
  * Rows come from GET /api/cinema/showtimes (lotteLive.ts; the sample timetable until the first
  * answer). The row is re-picked each minute so a session that has started drops off.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFitText } from '@layouts/components/fitText';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { Lang } from '@renderer/lib/i18n';
@@ -14,6 +14,7 @@ import { upcomingSessions } from './lotteSample';
 import { lt } from './lotteText';
 import { NoticeBoard } from '@layouts/components/notice/NoticeBoard';
 import styles from './LotteCinemaBoard.module.css';
+import { useNow } from '@layouts/components/useNow';
 
 const COLUMNS = ['start', 'title', 'seats', 'screen'] as const;
 const COL_CLASS = { start: 'colStart', title: 'colTitle', seats: 'colSeats', screen: 'colScreen' } as const;
@@ -48,11 +49,7 @@ interface Props {
 export function LotteCinemaBoard({ controller, lang, tall = false }: Props): JSX.Element {
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const boardRef = useRef<HTMLDivElement>(null);
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow(60_000);
   const { movies } = useCinemaMovies();
   const nowHm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const row = useMemo(

@@ -10,7 +10,7 @@ import {
 } from '@renderer/lib/shops';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { Shop } from '@shared/types/shop';
-import { PlaceList } from './PlaceList';
+import { PlaceList, type PlaceGroup } from './PlaceList';
 import { useShopList, type ShopListQuery } from './useShopList';
 
 /** What a site chooses about a list, apart from its rows and what a card opens. */
@@ -33,6 +33,8 @@ interface ShopListProps extends ShopListOptions, Pick<ShopListQuery, 'baseCatego
   screen: KioskScreenId | null;
   /** List only this second category (Korean, without its number), and draw no tabs. */
   category?: string;
+  /** Big tabs over the category tabs, one per list the page joins. */
+  groups?: readonly PlaceGroup[];
   /** Stands in for a missing photo. */
   noImage: string | undefined;
   onOpen: (shop: Shop) => void;
@@ -70,6 +72,7 @@ export function ShopList({
   largeInitials = false,
   shuffle = true,
   stretchTabs,
+  groups,
   noImage,
   onOpen,
   vars,
@@ -91,6 +94,7 @@ export function ShopList({
 
   return (
     <PlaceList
+      groups={groups}
       tabs={category ? undefined : tabs}
       tab={tab}
       onTab={pickTab}

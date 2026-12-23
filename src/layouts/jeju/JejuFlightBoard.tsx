@@ -39,15 +39,13 @@ import { flightPlaceLabel } from '@renderer/lib/jejuAirportPlaces';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useFlightStore } from '@renderer/store/flightStore';
 import { NoticeBoard } from '@layouts/components/notice/NoticeBoard';
+import board from './jejuHomeBoard.module.css';
 import styles from './JejuFlightBoard.module.css';
 
 interface Props {
   controller: KioskController;
   lang: Lang;
 }
-
-const opText = (key: string, lang: Lang, fallback: Partial<Record<Lang, string>>): string =>
-  sheetText(key, lang, fallback);
 
 /** Fallback — sheet `FlightSchedule` (제주공항). */
 const TITLE = {
@@ -138,19 +136,19 @@ function FlightCells({ departure, lang }: { departure: JejuDeparture; lang: Lang
   return (
     <>
       <span
-        className={`${styles.value} ${retimed ? styles.valueRetimed : ''}`}
+        className={`${board.value} ${retimed ? board.valueRetimed : ''}`}
         style={{ left: COLUMNS.time }}
       >
         {displayTime(departure)}
       </span>
       {retimed && (
-        <span className={styles.timeWas} style={{ left: COLUMNS.time }}>
+        <span className={board.timeWas} style={{ left: COLUMNS.time }}>
           {departure.scheduledTime}
         </span>
       )}
 
       <span
-        className={`${styles.value} ${styles.valueWrap}`}
+        className={`${board.value} ${board.valueWrap}`}
         style={{ left: COLUMNS.airline, maxWidth: VALUE_MAX.airline }}
       >
         {flightAirlineLabel(departure.airline, departure.flightNo, lang)}
@@ -161,26 +159,26 @@ function FlightCells({ departure, lang }: { departure: JejuDeparture; lang: Lang
       </span>
 
       <span
-        className={`${styles.value} ${styles.valueWrap}`}
+        className={`${board.value} ${board.valueWrap}`}
         style={{ left: COLUMNS.destination, maxWidth: VALUE_MAX.destination }}
       >
         {flightPlaceLabel(departure.destination, lang)}
       </span>
 
       <span
-        className={`${styles.value} ${styles.valueWrap}`}
+        className={`${board.value} ${board.valueWrap}`}
         style={{ left: COLUMNS.kind, maxWidth: VALUE_MAX.kind }}
       >
         {flightKindLabel(departure.kind, lang)}
       </span>
 
-      <span className={styles.value} style={{ left: COLUMNS.gate }}>
+      <span className={board.value} style={{ left: COLUMNS.gate }}>
         {formatGate(departure.gate)}
       </span>
 
       {/* Empty 현황 → "-" (same rule as JejuFlights). */}
       <span
-        className={`${styles.value} ${styles.valueStatus} ${styles.valueWrap}`}
+        className={`${board.value} ${board.valueStatus} ${board.valueWrap}`}
         style={{
           left: COLUMNS.status,
           maxWidth: VALUE_MAX.status,
@@ -222,32 +220,32 @@ export function JejuFlightBoard({ controller, lang }: Props): JSX.Element {
   // the first KAC board (gates included); empty arrays after that = nothing to show.
   const isLoading = snapshot === null;
   const emptyMessage = isLoading
-    ? opText('OP_Schedule_Loading', boardLang, LOADING)
-    : opText('OP_Schedule_Result', boardLang, EMPTY);
-  const title = opText('FlightSchedule', boardLang, TITLE);
+    ? sheetText('OP_Schedule_Loading', boardLang, LOADING)
+    : sheetText('OP_Schedule_Result', boardLang, EMPTY);
+  const title = sheetText('FlightSchedule', boardLang, TITLE);
   const openFlights = (): void => controller.navigate('flights', FLIGHTS_TITLE);
 
   return (
     <NoticeBoard
       label={title}
       onOpen={openFlights}
-      moreText={opText('Schedule_More_Flight', boardLang, MORE)}
-      className={lowReach ? styles.boardLow : ''}
-      moreClassName={`${styles.more} ${lowReach ? styles.moreLow : ''}`}
+      moreText={sheetText('Schedule_More_Flight', boardLang, MORE)}
+      className={lowReach ? board.boardLow : ''}
+      moreClassName={`${board.more} ${lowReach ? board.moreLow : ''}`}
     >
-      <p className={lang === 'ko' ? styles.title : `${styles.title} ${styles.titleWrap}`}>{title}</p>
-      <div className={styles.rule} />
+      <p className={lang === 'ko' ? board.title : `${board.title} ${styles.titleWrap}`}>{title}</p>
+      <div className={board.rule} />
 
       {(Object.keys(COLUMNS) as (keyof typeof COLUMNS)[]).map((key) => (
-        <span key={key} className={styles.head} style={{ left: COLUMNS[key], maxWidth: HEAD_MAX[key] }}>
-          {opText(HEAD_KEYS[key], boardLang, HEADS[key])}
+        <span key={key} className={board.head} style={{ left: COLUMNS[key], maxWidth: HEAD_MAX[key] }}>
+          {sheetText(HEAD_KEYS[key], boardLang, HEADS[key])}
         </span>
       ))}
 
       {lead ? (
         <FlightCells departure={lead} lang={boardLang} />
       ) : (
-        <span className={styles.empty}>
+        <span className={`${board.empty} ${styles.empty}`}>
           {emptyMessage}
         </span>
       )}

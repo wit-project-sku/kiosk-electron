@@ -41,20 +41,22 @@ import { JejuSailingBoard } from './JejuSailingBoard';
 import { JejuWeatherPanel } from './JejuWeatherPanel';
 import { modeBarVars } from './lowReach';
 import { JEJU_QURANG_LABEL, TAMNAO_LABEL, trimJoinDot } from './jejuEmbedLabels';
+import { mascotNotice } from '@layouts/components/notice/mascotNotice';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
-import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
+import { JEJU_NOTICE } from './jejuNotice';
 import styles from './JejuHome.module.css';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 import { formatDateTime } from '@layouts/components/kioskDate';
-import { langCode } from '@layouts/components/langCode';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { HomeCard } from '@layouts/components/HomeCard';
 import { BannerSlot } from '@layouts/components/BannerSlot';
+import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
+import { useNow } from '@layouts/components/useNow';
 
 const VOICE_WEATHER = ['jeju.weather'] as const;
 
@@ -68,23 +70,9 @@ interface Props {
 }
 
 /**
- * Notice + search placeholder now come from Localization_Jeju (`NoticeContent`,
- * `Main_Search`), so an edit in the sheet reaches the kiosk on the next night
- * sync with no rebuild — the same path every other location uses.
- *
- * These objects remain as the LAST-RESORT fallback for the two keys, used only
- * when neither the synced nor the bundled table has a value for the language and
- * `t()` would otherwise render the raw key. `t()` already falls back to the
- * sheet's Korean first, so in practice these fire only if the key disappears
- * from the sheet entirely.
+ * Last-resort copy of the sheet's `Main_Search`, used only when neither the synced nor the bundled
+ * table has a value for the language and `t()` would otherwise render the raw key.
  */
-const NOTICE_FALLBACK = {
-  ko: '<b>9월 제주</b>는 살이 통통하게 오른 은갈치와 고등어 같은 가을 해산물과 상큼한 황금향이 맛과 향이 가장 뛰어난 제철입니다.',
-  en: '<b>September in Jeju</b> is peak season for plump autumn seafood — silver hairtail and mackerel — and for fragrant, tangy golden hallabong.',
-  ja: '<b>9月の済州</b>は、身の締まったタチウオやサバなどの秋の海の幸と、爽やかな黄金香が最も美味しい旬の季節です。',
-  zh: '<b>九月的济州岛</b>，正是肉质肥美的带鱼、青花鱼等秋季海鲜与清甜黄金香最当季的时节。',
-};
-
 const SEARCH_PLACEHOLDER_FALLBACK = {
   ko: '제주에 대해 검색해보세요!',
   en: 'Search about Jeju!',
@@ -98,7 +86,6 @@ const SEARCH_PLACEHOLDER_FALLBACK = {
 
 /** Sheet key → local fallback, resolved by {@link sheetText}. */
 const FALLBACKS: Record<string, Partial<Record<Lang, string>>> = {
-  NoticeContent: NOTICE_FALLBACK,
   Main_Search: SEARCH_PLACEHOLDER_FALLBACK,
   BarrierFree_Title: {
     ko: '지금은 배리어프리 모드입니다.',
@@ -124,28 +111,6 @@ const FALLBACKS: Record<string, Partial<Record<Lang, string>>> = {
  * and MainButton_ToEat / ToBuy / AI are 2/8 — the sheet still has gaps.
  */
 const homeText = (key: string, lang: Lang): string => sheetText(key, lang, FALLBACKS[key]);
-
-/**
- * The notice, preferring THIS MONTH's row.
- *
- * ★ The sheet grew twelve month rows — `NoticeContent -1` … `NoticeContent -12`
- * (note the space before the dash: that is the operator's spelling, and the key
- * is matched verbatim). They carry seasonal copy: `-9` is about 은갈치 and
- * 황금향, `-10` about 노지감귐 and 방어. Only those two are written today; the
- * other ten are empty rows waiting to be filled.
- *
- * So the month is a PREFERENCE, not a requirement: an empty month falls straight
- * back to the undated `NoticeContent` the screen has always shown, which is why
- * filling a row is all the operator has to do and clearing one is safe. Uses the
- * kiosk's local month, the same clock the header's date line reads.
- *
- * Bold comes from literal `<b>…</b>` in the sheet cell — `parseNotice` turns
- * those into `<b>` runs; `.noticeText b` carries weight 700.
- */
-const noticeText = (lang: Lang): string => {
-  const monthly = sheetText(`NoticeContent -${new Date().getMonth() + 1}`, lang);
-  return monthly || homeText('NoticeContent', lang);
-};
 
 /**
  * Home-tile / card screen id → Localization_Jeju key, mirroring Osan's
@@ -749,16 +714,12 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
   const lang = useLanguageStore((s) => s.currentLanguage);
   const setStoreQuery = useSearchStore((s) => s.setQuery);
 
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow();
   const clock = useMemo(() => formatDateTime(now), [now]);
 
   // Inline search keyboard — the field never navigates on tap, only on Enter.
 
-  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping('', (entered) => {
+  const search = useSearchTyping('', (entered) => {
     setStoreQuery(entered);
     controller.navigate('search', '검색');
   });
@@ -947,10 +908,9 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
         {/* Tapping the weather opens the 날씨 panel (Figma 6516:74521) on this screen AND plays
             today's condition clip on the customer display, as on the other kiosks. */}
         <NoticePanel
-          text={noticeText(lang)}
+          {...mascotNotice(JEJU_NOTICE, lang)}
           wide={wide}
           low={lowReach}
-          className={styles.noticeVars}
           weather={{
             label: '제주 날씨',
             expanded: weatherOpen,
@@ -971,43 +931,14 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
       </div>
 
       {/* ── Search row ── */}
-      <div className={low(styles.searchRow, styles.searchRowLow)}>
-        <button
-          type="button"
-          className={styles.searchHome}
-          onClick={() => go('home', '홈')}
-          aria-label="홈"
-        >
-          {jejuIconUrl('ico-home-search') && (
-            <img src={jejuIconUrl('ico-home-search')} alt="" className={styles.searchHomeImg} draggable={false} />
-          )}
-        </button>
-
-        <div className={low(styles.searchField, styles.searchFieldLow)} onClick={openKeyboard} role="button">
-          <span className={`${styles.searchText} ${query ? styles.searchValue : styles.searchPlaceholder}`}>
-            {query || homeText('Main_Search', lang)}
-            {typing && <span className={styles.searchCaret} />}
-          </span>
-          {jejuIconUrl('ico-search') && (
-            <img
-              src={jejuIconUrl('ico-search')}
-              alt=""
-              className={styles.searchIcon}
-              draggable={false}
-              {...searchIconProps(query, applyKey, openKeyboard)}
-            />
-          )}
-        </div>
-
-        <button
-          type="button"
-          className={low(styles.langBtn, styles.langBtnLow)}
-          onClick={() => go('language', '언어선택')}
-          aria-label="언어선택"
-        >
-          {langCode(lang)}
-        </button>
-      </div>
+      <HomeSearchRow
+        search={search}
+        placeholder={homeText('Main_Search', lang)}
+        homeIcon={jejuIconUrl('ico-home-search')}
+        onHome={() => go('home', '홈')}
+        onLanguage={() => go('language', '언어선택')}
+        low={lowReach}
+      />
 
       {/* ── Three feature cards (+ W008's middle row, below) ── */}
       <div className={styles.cardRows} ref={cardsRef}>
@@ -1215,9 +1146,9 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
           low-reach) so the tray opens flush UNDER it; the shared default of 900
           is Insadong's position and would put it above Jeju's search bar. */}
       <FloatingKeyboard
-        open={typing}
-        onKey={applyKey}
-        onClose={closeKeyboard}
+        open={search.typing}
+        onKey={search.applyKey}
+        onClose={search.closeKeyboard}
         lang={lang}
         top={(lowReach ? SEARCH_ROW_TOP_LOW : SEARCH_ROW_TOP) + SEARCH_ROW_HEIGHT}
       />

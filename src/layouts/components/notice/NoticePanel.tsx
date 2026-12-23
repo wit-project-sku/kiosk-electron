@@ -2,8 +2,10 @@ import { useRef } from 'react';
 import { weatherIconName, weatherIconUrl } from '@renderer/assets/weather';
 import { useWeatherStore } from '@renderer/store/weatherStore';
 import { useFitText } from '../fitText';
+import { NoticeArt } from './NoticeArt';
 import { NoticeTicker } from './NoticeTicker';
 import { parseNotice } from './parseNotice';
+import { useRoll } from './useRoll';
 import styles from './NoticePanel.module.css';
 
 /** Smallest the copy of a longer language may get: 60px → 42px. */
@@ -12,7 +14,7 @@ const MIN_FIT = 0.7;
 interface NoticePanelProps {
   /**
    * The notice as the sheet writes it (`<b>…</b>` for bold). With a `feature`, several lines may be
-   * given: they roll one to the next every 4 seconds (NoticeTicker).
+   * given: they roll one to the next every minute (NoticeTicker).
    */
   text: string | readonly string[];
   /** A language longer than Korean: the copy takes the whole band and shrinks to fit it. */
@@ -23,9 +25,9 @@ interface NoticePanelProps {
   className?: string;
   /**
    * A picture and a title in place of the rule (혜화, 2026-12-21). The text is then plain, and keeps
-   * its line breaks where it has them.
+   * its line breaks where it has them. Give one picture, or one for each line: they roll together.
    */
-  feature?: { art: string | undefined; title: string };
+  feature?: { arts: readonly string[]; title: string };
   weather: {
     label: string;
     /** Without it the card is drawn but inert. */
@@ -55,6 +57,7 @@ export function NoticePanel({
     : card.fallbackIcon;
   const leadRef = useRef<HTMLDivElement>(null);
   const texts = typeof text === 'string' ? [text] : text;
+  const roll = useRoll(feature ? texts.length : 1, texts.join('\u0000'));
   useFitText(leadRef, styles.lead, wide, MIN_FIT, `${low}|${texts.join('|')}|${feature?.title ?? ''}`);
 
   const panelClass = [styles.panel, low ? styles.panelLow : '', feature ? styles.featured : '', className]
@@ -65,20 +68,12 @@ export function NoticePanel({
       <div className={`${styles.lead} ${wide ? styles.leadWide : ''}`} ref={leadRef}>
         {feature ? (
           <div className={styles.row}>
-            {feature.art && (
-              <img
-                className={styles.art}
-                src={feature.art}
-                alt=""
-                draggable={false}
-                data-testid="home-notice-art"
-              />
-            )}
+            {feature.arts.length > 0 && <NoticeArt arts={feature.arts} roll={roll} />}
             <div className={styles.copy}>
               <p className={styles.title} data-testid="home-notice-title">
                 {feature.title}
               </p>
-              <NoticeTicker texts={texts} className={styles.text} />
+              <NoticeTicker texts={texts} className={styles.text} roll={roll} />
             </div>
           </div>
         ) : (

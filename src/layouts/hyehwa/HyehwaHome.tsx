@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { getKioskTitle } from '@shared/config/kioskLocations';
-import { SearchIcon } from '@layouts/components/SearchIcon';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
-import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { commonIconUrl } from '@renderer/assets/icons/common';
@@ -16,10 +14,10 @@ import { sheetText } from '@renderer/lib/loc';
 import { useDetailStore } from '@renderer/store/detailStore';
 import type { Shop } from '@shared/types/shop';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
+import { mascotNotice } from '@layouts/components/notice/mascotNotice';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { ShopBoard } from '@layouts/components/ShopBoard';
 import { useFitText } from '@layouts/components/fitText';
-import { langCode } from '@layouts/components/langCode';
 import { SideRail } from '@layouts/components/SideRail';
 import { formatDateTime } from '@layouts/components/kioskDate';
 import {
@@ -29,10 +27,13 @@ import {
   isHyehwaList,
   type HyehwaListId,
 } from './hyehwaShops';
+import { HYEHWA_NOTICE } from './hyehwaNotice';
 import styles from './HyehwaHome.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
 import { BannerSlot } from '@layouts/components/BannerSlot';
+import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
+import { useNow } from '@layouts/components/useNow';
 
 /** A button's two lines: sheet keys, and the Korean shown while the sheet has no such row. */
 interface HomeItem {
@@ -51,8 +52,7 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
 
 /**
  * The twelve grid tiles. `opens` is the tile's screen; without it the tile is drawn but inert. `art`
- * is its picture: 롯데's for 뭐먹지, 뭐사지 and 오늘의 사연, 인사동's for 숙박안내 and 기부, the
- * common ones for 교통안내 and TAX-FREE, 혜화's own for the rest (2026-12-18).
+ * is its picture: 롯데's for 꿀Pick, the common one for 교통안내, 혜화's own for the rest.
  */
 const GRID_TILES: ReadonlyArray<
   HomeItem & {
@@ -66,21 +66,22 @@ const GRID_TILES: ReadonlyArray<
     opens: 'theater',
     art: hyehwaIconUrl('tile-theater'),
   },
+  // 뭐먹지 and 뭐사지 in one since 2026-12-23: it opens on 뭐먹지, with 뭐사지 a tab beside it.
   {
-    ...item('MainButton_ToEat', "'혜화' 뭐먹지", '맛집 추천'),
+    ...item('MainButton_Pick', "'혜화' 꿀Pick", '맛집·쇼핑 추천'),
     opens: 'eat',
     art: lotteIconUrl('home-btn-eat'),
-  },
-  // The sheets spell this one row with a capital T.
-  {
-    ...item('MainButton_ToBuy', "'혜화' 뭐사지", '쇼핑 추천', 'MainButton_ToBuy_SubText'),
-    opens: 'shop',
-    art: lotteIconUrl('home-btn-shop'),
   },
   {
     ...item('MainButton_ToStay', '숙박안내', '혜화 숙소 모음'),
     opens: 'lodging',
     art: hyehwaIconUrl('tile-lodging'),
+  },
+  // 혜화 극장 until 2026-12-17; in the second row until 2026-12-23, where 위드마켓 is now.
+  {
+    ...item('MainButton_ToGallery', '혜화 미술관', '전시관·미술관 안내'),
+    opens: 'museum',
+    art: hyehwaIconUrl('tile-museum'),
   },
   {
     ...item('MainButton_Here', '여기는 혜화', '관광지 추천'),
@@ -96,11 +97,10 @@ const GRID_TILES: ReadonlyArray<
     opens: 'help',
     art: hyehwaIconUrl('tile-help'),
   },
-  // 혜화 극장 until 2026-12-17.
+  // A quick card until 2026-12-23.
   {
-    ...item('MainButton_ToGallery', '혜화 미술관', '전시관·미술관 안내'),
-    opens: 'museum',
-    art: hyehwaIconUrl('tile-museum'),
+    ...item('MainButton_WITH_Market', '위드마켓', '굿즈 만들기'),
+    art: hyehwaIconUrl('tile-market'),
   },
   {
     // 기부 until 2026-12-21; 오늘의 사연 is the third quick card now.
@@ -123,7 +123,7 @@ const GRID_TILES: ReadonlyArray<
   },
 ];
 
-/** The three quick cards: 뭐하지 (혜화's own robot), 위드마켓 and 오늘의 사연. */
+/** The three quick cards: 뭐하지 (혜화's own robot), 연극 안내 and 오늘의 사연. */
 const QUICK_CARDS = [
   {
     ...item('MainButton_AI', "'혜화' 뭐하지", 'AI 검색하기'),
@@ -132,9 +132,10 @@ const QUICK_CARDS = [
     opens: 'ai_search',
   },
   {
-    ...item('MainButton_WITH_Market', '위드마켓', '굿즈 만들기'),
-    art: jejuIconUrl('card-market'),
-    className: styles.quickMarket,
+    // 위드마켓 until 2026-12-23 (now a tile).
+    ...item('MainButton_Play', '연극 안내', '연극 티켓예매'),
+    art: hyehwaIconUrl('card-play'),
+    className: styles.quickPlay,
   },
   {
     // 혜화 이벤트 until 2026-12-21 (now a tile). The card version of 롯데's 사연 art.
@@ -142,77 +143,6 @@ const QUICK_CARDS = [
     art: lotteIconUrl('card-story'),
     className: styles.quickStories,
     opens: 'stories',
-  },
-] as const;
-
-/**
- * The 공지 (2026-12-21): the mascot, a title and lines that roll to the next every 4 seconds
- * (2026-12-22). Sheet rows first, so the operators can change them; these until the rows exist.
- * The lines wrap on their own in the 890 the text has (52px since 2026-12-22).
- */
-const NOTICE_TITLE = {
-  ko: '여기는 혜화',
-  en: 'This is Hyehwa',
-  ja: 'ここは恵化',
-  zh: '这里是惠化',
-  vi: 'Đây là Hyehwa',
-  th: 'ที่นี่คือฮเยฮวา',
-  ru: 'Это Хехва',
-  id: 'Ini Hyehwa',
-};
-/** The rolling lines, in order, each under its sheet key. */
-const NOTICE_LINES = [
-  {
-    key: 'Notice_Mascot_Content',
-    text: {
-      ko: '혜화의 마스코트 ‘HYEHWA’와 함께 연극 무대 의상을 입고 주인공이 되어보세요!',
-      en: "Put on a stage costume with Hyehwa's mascot 'HYEHWA' and be the star!",
-      ja: '恵化のマスコット「HYEHWA」と一緒に、舞台衣装を着て主人公になってみましょう！',
-      zh: '和惠化的吉祥物“HYEHWA”一起，穿上舞台服装，成为主角吧！',
-      vi: "Cùng linh vật 'HYEHWA' của Hyehwa, khoác trang phục sân khấu và trở thành nhân vật chính!",
-      th: "สวมชุดละครเวทีกับมาสคอต 'HYEHWA' ของฮเยฮวา แล้วมาเป็นตัวเอกกัน!",
-      ru: 'Наденьте театральный костюм вместе с талисманом «HYEHWA» и станьте главным героем!',
-      id: "Kenakan kostum panggung bersama maskot Hyehwa 'HYEHWA' dan jadilah bintangnya!",
-    },
-  },
-  {
-    key: 'Notice_Mascot_Content_2',
-    text: {
-      ko: '오늘의 따뜻한 사연을 확인하고, 여러분만의 특별한 이야기도 함께 나눠보세요!',
-      en: "Read today's heartwarming stories, and share a special story of your own!",
-      ja: '今日のあたたかいエピソードを読んで、あなただけの特別なお話もシェアしてみましょう！',
-      zh: '看看今天温暖的故事，也来分享属于你的特别故事吧！',
-      vi: 'Đọc những câu chuyện ấm áp hôm nay và chia sẻ câu chuyện đặc biệt của riêng bạn!',
-      th: 'อ่านเรื่องราวอบอุ่นของวันนี้ แล้วมาแบ่งปันเรื่องราวพิเศษของคุณด้วยกัน!',
-      ru: 'Прочитайте тёплые истории дня и поделитесь своей особенной историей!',
-      id: 'Baca kisah hangat hari ini, dan bagikan juga kisah istimewamu!',
-    },
-  },
-  {
-    key: 'Notice_Mascot_Content_3',
-    text: {
-      ko: '연극과 낭만이 가득한 이곳, 혜화 지점에서 다채로운 문화와 휴식을 만나보세요!',
-      en: 'Here in Hyehwa, full of theatre and romance, enjoy rich culture and a moment of rest!',
-      ja: '演劇とロマンにあふれる恵化で、多彩な文化とくつろぎのひとときを楽しみましょう！',
-      zh: '在充满戏剧与浪漫的惠化，感受丰富多彩的文化与休闲吧！',
-      vi: 'Tại Hyehwa, nơi đầy kịch nghệ và lãng mạn, hãy tận hưởng văn hóa đa sắc và phút nghỉ ngơi!',
-      th: 'ที่ฮเยฮวา ย่านแห่งละครเวทีและความโรแมนติก มาสัมผัสวัฒนธรรมหลากหลายและการพักผ่อนกัน!',
-      ru: 'В Хехва, полном театра и романтики, откройте для себя яркую культуру и отдых!',
-      id: 'Di Hyehwa yang penuh teater dan romansa, nikmati beragam budaya dan waktu santai!',
-    },
-  },
-  {
-    key: 'Notice_Mascot_Content_4',
-    text: {
-      ko: '거울 앞에 서지 않아도 괜찮아요, AR로 다양한 한복과 무대 의상을 간편하게 입어보세요!',
-      en: 'No mirror needed: try on hanbok and stage costumes with AR in a snap!',
-      ja: '鏡の前に立たなくても大丈夫。ARでさまざまな韓服や舞台衣装を手軽に試着してみましょう！',
-      zh: '不用站在镜子前，用AR轻松试穿各式韩服和舞台服装吧！',
-      vi: 'Không cần đứng trước gương, hãy thử hanbok và trang phục sân khấu bằng AR thật dễ dàng!',
-      th: 'ไม่ต้องยืนหน้ากระจกก็ได้ ลองสวมฮันบกและชุดละครเวทีหลากหลายแบบง่าย ๆ ด้วย AR!',
-      ru: 'Без зеркала: примерьте ханбок и театральные костюмы с помощью AR!',
-      id: 'Tak perlu berdiri di depan cermin, coba hanbok dan kostum panggung dengan AR dengan mudah!',
-    },
   },
 ] as const;
 
@@ -227,17 +157,6 @@ const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-
 /** The search field's foot (`.searchRow` + 182), where the keyboard opens. */
 const SEARCH_FOOT = 1318;
 const SEARCH_FOOT_LOW = 2117;
-
-const CLOCK_TICK_MS = 30_000;
-
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), CLOCK_TICK_MS);
-    return () => clearInterval(id);
-  }, []);
-  return now;
-}
 
 function Art({
   src,
@@ -269,7 +188,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
 
   const restroomLabel = text('MainButton_WC', '화장실');
 
-  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useHomeSearch(controller);
+  const search = useHomeSearch(controller);
 
   const openShop = (shop: Shop): void => {
     const detail = hyehwaShopDetail(shop, lang, 'home');
@@ -301,14 +220,9 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       </header>
 
       <NoticePanel
-        text={NOTICE_LINES.map((line) => sheetText(line.key, lang, line.text))}
+        {...mascotNotice(HYEHWA_NOTICE, lang)}
         wide={wide}
         low={lowReach}
-        className={styles.notice}
-        feature={{
-          art: hyehwaIconUrl('notice-mascot'),
-          title: sheetText('Notice_Mascot_Title', lang, NOTICE_TITLE),
-        }}
         weather={{ label: '오늘 날씨' }}
       />
       <ShopBoard
@@ -319,35 +233,13 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         onOpen={openShop}
       />
 
-      <div className={styles.searchRow}>
-        <div className={styles.homeBtn}>
-          <Art src={hyehwaIconUrl('home-btn')} />
-        </div>
-        <button type="button" className={styles.searchInput} onClick={openKeyboard}>
-          <span className={styles.inputText}>
-            {query ? (
-              <span className={styles.inputQuery}>{query}</span>
-            ) : (
-              <span className={styles.inputPlaceholder}>
-                {text('Search_Placeholder', '혜화에 대해 검색해보세요!')}
-              </span>
-            )}
-            {typing && <span className={styles.caret} />}
-          </span>
-          <SearchIcon
-            className={styles.searchIcon}
-            {...searchIconProps(query, applyKey, openKeyboard)}
-          />
-        </button>
-        <button
-          type="button"
-          className={styles.krBtn}
-          onClick={() => navigate('language', '언어선택')}
-          aria-label="언어선택"
-        >
-          {langCode(lang)}
-        </button>
-      </div>
+      <HomeSearchRow
+        search={search}
+        placeholder={text('Search_Placeholder', '혜화에 대해 검색해보세요!')}
+        homeIcon={hyehwaIconUrl('home-btn')}
+        onLanguage={() => navigate('language', '언어선택')}
+        low={lowReach}
+      />
 
       <div className={styles.quickRow} ref={quickRef}>
         {QUICK_CARDS.map((card) => {
@@ -457,9 +349,9 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       />
 
       <FloatingKeyboard
-        open={typing}
-        onKey={applyKey}
-        onClose={closeKeyboard}
+        open={search.typing}
+        onKey={search.applyKey}
+        onClose={search.closeKeyboard}
         lang={lang}
         top={lowReach ? SEARCH_FOOT_LOW : SEARCH_FOOT}
       />

@@ -16,6 +16,8 @@
  *  - type sizes: 공지 51→60, tile title 40→38, tile sub 35→25, card sub 35→38.
  */
 .root {
+  /* HomeSearchRow */
+  --search-top-low: 1936px;
   position: absolute;
   inset: 0;
   width: 2160px;
@@ -122,123 +124,8 @@
   opacity: 0.8;
 }
 
-.noticeVars {
-  --notice-word-break: normal;
-}
-
 /* The 운항 정보 board (frame 155,732) and its 더보기 control live in
    JejuFlightBoard.module.css — it owns the three 현황 conditions. */
-
-/* ── Search row (home button + field + language) ────────────────────── */
-.searchRow {
-  position: absolute;
-  left: 80px;
-  top: 1136px;
-  width: 2000px;
-  height: 182px;
-}
-
-.searchHome {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 180px;
-  height: 179px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.searchHomeImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.searchField {
-  position: absolute;
-  left: 232px;
-  top: 0;
-  width: 1536px;
-  height: 182px;
-  box-sizing: border-box;
-  padding: 55px 75px;
-  border: 4.29px solid var(--kiosk-primary, #ff7f0f);
-  border-radius: 120px;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Placeholder (sheet copy) or the typed query — wraps rather than ellipsising,
-   so the whole query and the caret stay visible. The field is a fixed 182
-   slot; the text is centred in it, so a second line spills into the 55px
-   padding (two lines at 1.1 are 132 of the 182) and a single line sits exactly
-   where it did. */
-.searchText {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 60.06px;
-  font-weight: 500;
-  line-height: 1.1;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.searchPlaceholder {
-  color: #999;
-}
-
-.searchValue {
-  color: #232323;
-}
-
-/* Blinking caret while the inline keyboard is open. */
-.searchCaret {
-  display: inline-block;
-  width: 4px;
-  height: 62px;
-  margin-left: 6px;
-  vertical-align: middle;
-  background: var(--kiosk-primary, #ff7f0f);
-  animation: jejuCaret 1s step-end infinite;
-}
-
-@keyframes jejuCaret {
-  50% { opacity: 0; }
-}
-
-.searchIcon {
-  flex: 0 0 auto;
-  width: 71px;
-  height: 68px;
-  object-fit: contain;
-}
-
-.langBtn {
-  position: absolute;
-  left: 1820px;
-  top: 1px;
-  width: 180px;
-  height: 180px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: var(--kiosk-primary, #ff7f0f);
-  color: #fff;
-  font-size: 60.06px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
 
 /* ── Three feature cards ────────────────────────────────────────────── */
 /* 1926 wide, `justify-between` over 750 + 540 + 540 → two 48px gaps, i.e. the
@@ -514,7 +401,6 @@
   text-align: center;
 }
 
-
 /* Centred on x494, the same centre .fillme sits on — this is the old
    .labelKdrama box, kept because the button kept the slot's centre too. */
 .labelFillme {
@@ -589,7 +475,6 @@
   pointer-events: none;
 }
 
-
 /* ────────────────────────────────────────────────────────────────────────────
  * LOW-REACH (♿) — Figma 6442:105429, re-read 2026-09-10.
  *
@@ -630,22 +515,6 @@
  */
 .topBarLow { top: 817px; }
 
-.searchRowLow {
-  left: 125px;
-  top: 1936px;
-  width: 1910px;
-}
-
-/* Frame drops the search-row home icon; the left rail already has 홈. */
-.searchRowLow .searchHome { display: none; }
-
-.searchFieldLow {
-  left: 51px;
-  width: 1629px;
-}
-
-.langBtnLow { left: 1730px; }
-
 /* `.cards.` so that they win over the shared .row, whichever file loads first. */
 .cards.cardsLow {
   left: 150px;
@@ -655,7 +524,6 @@
 }
 
 /* ♿: the row is 29 shorter, so are the three cards (595). */
-
 
 .panelLow {
   left: 150px;

@@ -277,6 +277,7 @@ const TITLE_KEYS: Record<string, TitleKeySpec> = {
   // ── W004 오산 오색시장 header titles + page descriptions (Localization_Osaek) ──
   "도와줘 '정이'": { title: 'MainButton_ToHelp', sub: 'SubHeader_ToHelp' },
   "'혜화' 뭐하지": { title: 'MainButton_AI' },
+  "'혜화' 꿀Pick": { title: 'MainButton_Pick', sub: 'SubHeader_ToEat' },
   "'혜화' 뭐먹지": { title: 'MainButton_ToEat', sub: 'SubHeader_ToEat' },
   "'혜화' 뭐사지": { title: 'MainButton_ToBuy', sub: 'SubHeader_ToBuy' },
   "도와줘 '혜화'": { title: 'MainButton_ToHelp', sub: 'SubHeader_ToHelp' },

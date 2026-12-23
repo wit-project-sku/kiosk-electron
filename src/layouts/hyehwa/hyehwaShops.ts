@@ -20,11 +20,17 @@ interface HyehwaList {
   firstTab?: string;
   /** The tab open on entry, left in its place. */
   openTab?: string;
+  /** One of PICK_LISTS: the name of its big tab, a title id too. */
+  group?: string;
   /** Title id (lib/i18n TITLE_KEYS). */
   title: string;
   /** Draw the 초성 row. 숙박 goes without, as 인사동's. */
   initials: boolean;
 }
+
+/** 꿀Pick: 뭐먹지 and 뭐사지 as one page, a big tab each (2026-12-23). */
+const PICK = "'혜화' 꿀Pick";
+export const PICK_LISTS = ['eat', 'shop'] as const satisfies readonly HyehwaListId[];
 
 /** The server files theatres, galleries and historic sites together; each has its own screen. */
 const VENUES = '혜화 극장';
@@ -40,8 +46,8 @@ const HELP = {
 
 /** The list screens. */
 export const HYEHWA_LISTS: Record<HyehwaListId, HyehwaList> = {
-  eat: { baseCategory: '혜화 뭐먹지', title: "'혜화' 뭐먹지", initials: true },
-  shop: { baseCategory: '혜화 뭐사지', title: "'혜화' 뭐사지", initials: true },
+  eat: { baseCategory: '혜화 뭐먹지', group: "'혜화' 뭐먹지", title: PICK, initials: true },
+  shop: { baseCategory: '혜화 뭐사지', group: "'혜화' 뭐사지", title: PICK, initials: true },
   lodging: {
     baseCategory: '혜화 숙박',
     // 호텔, the server's first, holds a single row.

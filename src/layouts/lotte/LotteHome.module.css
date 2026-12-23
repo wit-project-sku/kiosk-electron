@@ -16,23 +16,15 @@
  *  - type sizes: 공지 51→60, tile title 40→38, tile sub 35→25, card sub 35→38.
  */
 .root {
+  /* HomeSearchRow */
+  --search-top-low: 1796px;
+  --search-ink: #2a2320;
   position: absolute;
   inset: 0;
   width: 2160px;
   height: 3840px;
   overflow: hidden;
   font-family: var(--kiosk-font, 'Noto Sans KR', 'Noto Sans', sans-serif);
-}
-
-/* The HOME background only — a flat cream field (#FFF4F3). Sub-pages use a
-   different one entirely; see LottePageFrame. */
-.bgImage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
 }
 
 /* ── Top bar: location + date/time ─────────────────────────────────── */
@@ -65,22 +57,6 @@
   line-height: 1;
   color: var(--kiosk-primary, #DA291C);
   white-space: nowrap;
-}
-
-/* The hidden 시스템 점검 switch (maintenance.ts). The sprite is 105×56; the padding
-   is a bigger target for a mouse driven over TeamViewer. */
-.planeSwitch {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  padding: 20px;
-  transform: translate(-50%, -50%);
-}
-
-.planeSwitch img {
-  display: block;
-  width: 105px;
-  height: 56px;
 }
 
 .dateTime {
@@ -155,117 +131,6 @@
 
 /* The 운항 정보 board (frame 155,732) and its 더보기 control live in
    LotteFlightBoard.module.css — it owns the three 현황 conditions. */
-
-/* ── Search row (home button + field + language) ────────────────────── */
-.searchRow {
-  position: absolute;
-  left: 80px;
-  top: 1136px;
-  width: 2000px;
-  height: 182px;
-}
-
-.searchHome {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 180px;
-  height: 179px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.searchHomeImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.searchField {
-  position: absolute;
-  left: 232px;
-  top: 0;
-  width: 1536px;
-  height: 182px;
-  box-sizing: border-box;
-  padding: 55px 75px;
-  border: 4.29px solid var(--kiosk-primary, #DA291C);
-  border-radius: 120px;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Placeholder (sheet copy) or the typed query — wraps rather than ellipsising,
-   so the whole query and the caret stay visible. The field is a fixed 182
-   slot; the text is centred in it, so a second line spills into the 55px
-   padding (two lines at 1.1 are 132 of the 182) and a single line sits exactly
-   where it did. */
-.searchText {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 60.06px;
-  font-weight: 500;
-  line-height: 1.1;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.searchPlaceholder {
-  color: #999;
-}
-
-.searchValue {
-  color: #2A2320;
-}
-
-/* Blinking caret while the inline keyboard is open. */
-.searchCaret {
-  display: inline-block;
-  width: 4px;
-  height: 62px;
-  margin-left: 6px;
-  vertical-align: middle;
-  background: var(--kiosk-primary, #DA291C);
-  animation: jejuCaret 1s step-end infinite;
-}
-
-@keyframes jejuCaret {
-  50% { opacity: 0; }
-}
-
-.searchIcon {
-  flex: 0 0 auto;
-  width: 71px;
-  height: 68px;
-  object-fit: contain;
-}
-
-.langBtn {
-  position: absolute;
-  left: 1820px;
-  top: 1px;
-  width: 180px;
-  height: 180px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: var(--kiosk-primary, #DA291C);
-  color: #fff;
-  font-size: 60.06px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
 
 /* ── Three feature cards ────────────────── */
 .cards {
@@ -372,23 +237,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.tileDisabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-/* Coming Soon (제주공항 위드마켓 / TAX-FREE / 기부): a plain grey plate
-   (`.tilePlateBlank`) instead of the art, grey title, no subtitle. */
-.tileComingSoon {
-  cursor: default;
-}
-.tileComingSoon .tileTitle {
-  color: #9a9a9a;
-}
-.tilePlateBlank {
-  background: #e3e3e3;
-}
-
 /* The tile art is the whole rounded plate exported from Figma — its background
    colour is baked into the image, so there is no colour to keep in sync here.
    The exports are 200×200 plates at 2× (400px files), drawn here at the design's
@@ -424,23 +272,6 @@
   height: 300px;
   border-radius: 85.799px;
   pointer-events: none;
-}
-
-/* Fallback plate shown only when an icon file is missing, so a dropped asset
-   is visible as a labelled placeholder instead of an invisible tile. */
-.tileArtMissing {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 300px;
-  height: 300px;
-  border-radius: 85.799px;
-  background: #efefef;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 108px;
-  color: #b4b4b4;
 }
 
 /* Text sits UNDER the plate now, centred on the column: 300 + 35 gap = 335. */
@@ -553,7 +384,6 @@
   text-align: center;
 }
 
-
 /* Centred on x494, the same centre .fillme sits on — this is the old
    .labelKdrama box, kept because the button kept the slot's centre too. */
 .labelFillme {
@@ -569,65 +399,6 @@
   left: 1549px;
   width: 400px;
 }
-
-/* ── Left nav (home / back) + accessibility ─────────────────────────── */
-/* One rail step (120) above every other 제주 page: the rail is four controls here,
-   and the second row of feature cards starts at x120 / y2364, under a fourth one. */
-.leftNav {
-  position: absolute;
-  left: 50px;
-  top: 1923px;
-  width: 85px;
-  height: 205px;
-}
-
-.leftNavImg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.leftNavZone {
-  position: absolute;
-  left: 0;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.leftNavHome { top: 0; }
-.leftNavBack { top: 120px; }
-
-/* The ♿ toggle. Was a dead <img> with `pointer-events: none` — the home screen
-   had no way to reach the low-reach layout at all, even though its own frame
-   (6442:105429) draws one. Same treatment as LottePageFrame's. */
-.accessibility {
-  position: absolute;
-  left: 50px;
-  top: 2163px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.accessibilityImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
 
 /* ────────────────────────────────────────────────────────────────────────────
  * LOW-REACH (♿) — Figma 6442:105429, re-read 2026-09-10.
@@ -669,22 +440,6 @@
  */
 .topBarLow { top: 817px; }
 
-.searchRowLow {
-  left: 125px;
-  top: 2024px;
-  width: 1910px;
-}
-
-/* Frame drops the search-row home icon; the left rail already has 홈. */
-.searchRowLow .searchHome { display: none; }
-
-.searchFieldLow {
-  left: 51px;
-  width: 1629px;
-}
-
-.langBtnLow { left: 1730px; }
-
 .panelLow {
   left: 150px;
   top: 2555px;
@@ -724,54 +479,10 @@
 .tileTextLow .tileTitle { font-weight: 400; }
 .tileTextLow .tileSub { display: none; }
 
-/* One half of a paired title (탐나오·제주큐랑) while it is being cycled — see
-   CyclingTileTitle. `nowrap` is what makes the fix hold: the wrap it prevents is
-   the bug, and a single half is short enough to clear the 230px low-reach
-   column in every language. Scoped to this span, NOT to `.tileTitle`, so the
-   long ordinary labels (TAX-FREE, "'제주'뭐먹지") keep wrapping inside their own
-   tile instead of spilling over their neighbours. */
-.tileTitleCycle {
-  display: inline-block;
-  white-space: nowrap;
-  animation: jejuTileTitleFade 400ms ease-out;
-}
-
-@keyframes jejuTileTitleFade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
 .fillmeLow { top: 3468px; }
 .cameraLow { top: 3417px; }
 .restroomLow { top: 3468px; }
 .actionLabelLow { top: 3727px; }
-
-.leftNavLow {
-  top: 2163px;
-  height: 205px;
-}
-
-.accessibilityLow {
-  top: 2403px;
-}
-
-/* 음성 안내 — under the ♿ toggle, one rail step (85 + 35) down. */
-.voiceToggle {
-  position: absolute;
-  left: 50px;
-  top: 2283px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.voiceToggleLow {
-  top: 2523px;
-}
 
 /*
  * 4. Tiles — no note in the frame, but a long language needs one: "Что мне
@@ -806,95 +517,17 @@
   overflow-wrap: normal;
 }
 
-/* ♿: the first tile row starts 40 under the panel top (2555). */
-.gridLow3 {
-  top: 2595px;
-}
-
-/* A tile with no art yet — an empty plate. */
-.tilePlateEmpty {
-  background: #f1ebe4;
-}
-
-/* 오늘의 날씨: a sky plate carrying the live condition and temperature. The
-   plate takes its size from .tilePlate / .tilePlateLow; the contents scale with
-   its font-size. */
-.weatherPlate {
-  background: #e2f0fb;
-  font-size: 64px;
-}
-.weatherPlateIcon {
-  position: absolute;
-  left: 22%;
-  top: 12%;
-  width: 56%;
-  height: 50%;
-  object-fit: contain;
-}
-.weatherPlateTemp {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 9%;
-  font-size: 1em;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-  color: #3d6488;
-}
-
-/* ♿ tiles in the 4 · 3 · 4 grid: 150 plates under a 34px title. */
-.tileLow3 {
-  width: 150px;
-  height: 192px;
-}
-.tileLow3 .tileArtLow,
-.tileLow3 .tilePlateLow {
-  width: 150px;
-  height: 150px;
-  border-radius: 36px;
-}
-.tileLow3 .weatherPlate {
-  font-size: 32px;
-}
-.tileLow3 .tileTextLow {
-  left: -75px;
-  top: 158px;
-  width: 300px;
-}
-.tileLow3 .tileTextLow.tileTextFit {
-  height: 34px;
-}
-
 /* ── 롯데 시안 A (2026-11-09): 밝은 바탕 + 빨강 포인트 ─────────────────── */
 .root { background: #FFF4F3; color: #2A2320; }
-.tileEmptyPlate {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 300px;
-  height: 300px;
-  box-sizing: border-box;
-  border-radius: 85.799px;
-  border: 4px dashed #d6cec4;
-}
 
 /* 3번째 줄: 제주공항 큰 버튼과 같은 높이(310)·같은 전체 폭(1926)·같은 간격(48), 가로 길이만 통일(2026-11-09). */
 /* ── 2026-11-09 Figma #W012~13=롯데(키오스크)-V1 홈: 3 cards · 4 tiles · 3 cards · building art. ── */
-/* 2026-12-16 (requested): the search row and the cards sit where 오색시장 · 화성 · 제주 have them
-   (1136 · 1407), not at the frame's 1095 · 1325; the panel keeps its foot (3281) and gives up
-   the room inside. */
-.searchRow { top: 1136px; }
 /* The row ends where the white panel under it does (2026-12-18), as on the other sites' homes; ♿ too. */
 .panel { top: 1772px; height: 1509px; }
 .grid { left: 198px; top: 1824px; height: 420px; }
 .tileTitle { font-weight: 500; }
-.comingSoon { position: absolute; top: 1824px; width: 300px; height: 412px; text-align: center; }
-.comingPlate { position: absolute; left: 0; top: 0; width: 300px; height: 300px; border-radius: 85.799px; background: #E3F0FB; }
-.comingLabel { position: absolute; left: 0; top: 335px; width: 300px; font-size: 38px; font-weight: 500; line-height: 1; color: #000; }
 .skyline { position: absolute; left: 173px; top: 2663px; width: 1808px; height: 548px; object-fit: contain; pointer-events: none; }
 .skylineHold { display: flex; align-items: center; justify-content: center; border-radius: 40px; background: #EDE8E3; font-size: 56px; font-weight: 700; color: #8C807A; }
-.skylineLabel { position: absolute; top: 3213px; width: 300px; text-align: center; font-size: 38px; font-weight: 500; line-height: 1; color: #000; }
 
 /* ── 2026-11-13 Figma A-01 (화면정의서; W012 8746:1402 · W013 8746:1585 · W014 8746:1754) ──
    롯데시네마-led home: 4 tiles (롯데시네마 · 영화 나눔 · 뭐먹지 · 뭐사지), 오늘의 사연 card, 건물 단추
@@ -970,7 +603,6 @@
 .rail { position: absolute; left: 50px; top: 2163px; width: 85px; height: 205px; }
 .railImg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .railZone { position: absolute; left: 0; width: 85px; height: 85px; padding: 0; border: none; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.railHome { top: 0; }
 /* The art's 홈 disc is under the Menu disc now; only its 뒤로 half shows. */
 .railImgBack { clip-path: inset(120px 0 0 0); }
 .railMenu { position: absolute; left: 0; top: 0; }
@@ -1020,11 +652,6 @@
  * The left rail is already at the 제주 low-reach tops (2163 / ♿ 2403 / 음성 2523).
  * ──────────────────────────────────────────────────────────────────────────── */
 .topBarLow { top: 817px; }
-
-.searchRowLow { left: 125px; top: 1796px; width: 1910px; }
-.searchRowLow .searchHome { display: none; }
-.searchFieldLow { left: 51px; width: 1629px; }
-.langBtnLow { left: 1730px; }
 
 /* ♿: the row is 29 shorter, so are the three cards (595). */
 .cards.cardsLow { left: 150px; width: 1860px; --home-card-even: 595px; }
@@ -1100,8 +727,11 @@
 
 /* The frame has these five 23 lower (cards 1430); moved up together on 2026-12-16 so the cards
    start at 1407, as on every other site. */
-/* 홈-W011 (10128:27168, 2026-12-16) moves everything from the search row down by 23. */
-.tileHome .searchRow { left: 88px; top: 1169px; }
+.tileHome {
+  --search-left: 88px;
+  --search-top: 1169px;
+}
+
 .tileHome .cards { left: 143px; top: 1430px; }
 .tileHome .panel { left: 143px; top: 1813px; height: 1437px; }
 /* The panel's column: tiles 1852 (412) · 80 · cards 2344 (310) · 80 · buildings 2734 (420). */
@@ -1143,7 +773,6 @@
   pointer-events: none;
 }
 .sceneLabelFit { font-size: calc(41.25px * var(--fit, 1)); }
-
 
 .buildingGrid {
   position: absolute;
@@ -1193,15 +822,12 @@
 /* ♿: the same box, at the low panel's foot (its labels end at 2680). */
 .trailerSlotLow { top: 2720px; }
 
-/* ── ♿ 잠실 — 롯데>홈(베리어프리모드) (Figma 10128:32606) ─────────────────────────────────────
- * The night scene stays (scaled 1792 / 1889 into the low panel) instead of the building tiles, so
- * the panel is shorter and everything above it moves down: 공지 885 tall, 검색 y1964, cards y2196
- * (60 higher than the frame's: its cards were 250 tall, 2026-12-18),
- * panel y2540 (806), icon row of 7 × 180 at y2574, the bottom row centred. 청량리 · 홍대 keep the
- * standing ♿ layout above. */
-.sceneHomeLow .searchRowLow { top: 1964px; }
-.sceneHomeLow .searchFieldLow { left: 71px; width: 1536px; }
-.sceneHomeLow .langBtnLow { left: 1659px; }
+.sceneHomeLow {
+  --search-top-low: 1964px;
+  --search-field-left-low: 71px;
+  --search-field-width-low: 1536px;
+  --search-lang-left-low: 1659px;
+}
 
 .sceneHomeLow .cardsLow { top: 2196px; }
 

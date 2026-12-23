@@ -1,106 +1,11 @@
 /* ♿ (Figma 6442:105429). */
-.boardLow {
-  --board-top: 1502px;
-}
-
-/* Starts at 910 and grows to the right, where the panel is empty, in a longer language. */
-.more {
-  --more-left: 910px;
-  --more-width: auto;
-}
-
-.moreLow {
-  --more-top: 1762px;
-}
-
-.title {
-  position: absolute;
-  left: 57px;
-  top: 76px;
-  width: 242px;
-  margin: 0;
-  font-size: 55px;
-  font-weight: 700;
-  line-height: 1;
-  color: #000;
-  white-space: nowrap;
-}
-
-/* Figma "Line 104": a 3px #C8BDA9 rule under the column headers, spanning the
-   six data columns only (it starts at 336, well right of the 운항 정보 title). */
-.rule {
-  position: absolute;
-  left: 330px;
-  top: 97px;
-  width: 1462px;
-  height: 3px;
-  background: #c8bda9;
-}
-
-/* Header and value share one column axis and are centred on it — every column
-   in all three Figma conditions centres to within 1px. */
-.head,
-.value {
-  position: absolute;
-  line-height: 1;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-
-/* Hung from its CENTRE — the old single line's middle, 38 + 38/2 — so a head
-   that wraps to two lines (76) fills 19…95, still clear of the rule at 97,
-   while one line lands exactly where the 38-top one did. Wrap width is capped
-   per column (HEAD_MAX in the TSX). */
-.head {
-  top: 57px;
-  transform: translate(-50%, -50%);
-  font-size: 38px;
-  font-weight: 600;
-  color: #c8bda9;
-  text-align: center;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.value {
-  top: 118px;
-  font-size: 45px;
-  font-weight: 400;
-  color: #333;
-}
-
-.valueStatus {
-  font-weight: 500;
-}
-
-/* 항공사/편명 · 목적지 · 구분 · 현황 are text, so they wrap inside the
-   column's VALUE_MAX (TSX) rather than running into the next column. Two lines
-   (90) fill 118…208 against the 206 board — the glyphs' own leading keeps the
-   ink inside it, and 더보기's label is 34 further down. The time and the gate
-   code keep the shared nowrap. */
-.valueWrap {
-  text-align: center;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
 
 .empty {
-  position: absolute;
   /* Past the 출발시각 axis (410) so the long loading/empty line sits in the
      open data band rather than crowding the 운항 정보 title. A translation that
      outruns the board's edge (1070 from here) wraps; two 40px lines end at
      198, inside the 206 board. */
   left: 780px;
-  top: 118px;
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 1;
-  color: #999;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
 /* 항공사/편명 is one line at two sizes: 대한항공 at 48, (KE1141) at 40. */
@@ -112,28 +17,6 @@
    flightStatusColor(), so only the weight belongs here. */
 .status {
   font-weight: 600;
-}
-
-/*
- * Condition 2 — the flight has been re-timed. The revised time rides 15px
- * higher (118 → 103) to make room for the original, struck through beneath it.
- * Driven by `hasTimeChange`, NOT by the 지연 status: the two are independent.
- */
-.valueRetimed {
-  top: 103px;
-}
-
-.timeWas {
-  position: absolute;
-  top: 159px;
-  font-size: 35px;
-  font-weight: 400;
-  line-height: 1;
-  color: #ff7f0f;
-  text-decoration: line-through;
-  text-decoration-skip-ink: none;
-  white-space: nowrap;
-  transform: translateX(-50%);
 }
 
 /* ── 운항 정보 더보기 ────────────────────────────────────────────────── */

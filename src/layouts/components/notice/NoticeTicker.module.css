@@ -3,10 +3,36 @@
   overflow: hidden;
 }
 
+/* The text's window reaches 16 over its first line, for the marks stacked on that one. */
+.textWindow {
+  composes: window;
+  box-sizing: content-box;
+  margin-top: -16px;
+  padding-top: 16px;
+}
+
 .track {
   display: flex;
   flex-direction: column;
   will-change: transform;
+  transition: none;
+}
+
+/*
+ * !important: with Windows' 애니메이션 효과 off, global.css cuts every
+ * transition to 0.01ms (prefers-reduced-motion), so the lines swapped instead of rolling. One small
+ * line a minute is the design, so it keeps its roll; the class outranks the `*` there.
+ */
+.rolling {
+  transition: transform 600ms ease-in-out !important;
+}
+
+/* NoticeArt: each picture fills the window. */
+.picture {
+  flex: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* The copy's own height, which the window and every line take from the tallest. */

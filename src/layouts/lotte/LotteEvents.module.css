@@ -1,226 +1,20 @@
-/*
- * 제주도 이벤트 — Figma nodes 6212:54808 (MBTI tab, nothing picked), 6212:54858
- * (MBTI tab mid-request), 6308:78956 (MBTI results) and 6212:54917 (list tab),
- * the 2026-08-24 redesign of 6052:45789 / 6052:46385. The event DETAIL page
- * (6212:55057) is the shared EventDetailScreen and is unchanged.
+/* 롯데 이벤트 (E-01 … E-04): what the page adds to eventList.module.css, which 제주 shares. Artboard px.
  *
- * Shared by both tabs:
- *   699   tab row (h170, two 565-wide pills, gap 63 → 1193 centred at x483)
- *
- * The frames also draw a QR row at 2939. It is NOT built — removed 2026-08-24 at
- * the user's request, along with the zoom it opened.
- *
- * List tab:
- *   919   category row — "전체 ㅣ 공연 ㅣ 전시 ㅣ 기타" at 60px
- *   1088  card grid (3 × 483.767 at x224, gap 130.35; rows pitch 864)
- *
- * MBTI tab:
- *   1088  MBTI grid (1469×655 at x336; 4×2, gap-x 113, gap-y 90, cells 282.5²)
- *   1928  추천 결과 보기 (500×120 at x830)
- *   2201  description block (992 wide, centred, 55px / 100px leading)
- *   916   results modal (1720×1417 at x190)
- *
- * What the redesign changed: the tab pills lost their #e8e8e8 hairline and
- * dropped 63→50px (Medium when idle, Bold when picked); the category chips gave
- * up their orange pill for a plain 60px row separated by ㅣ; the results modal
- * lost its border, its own QR, and grew a 289px top inset while shrinking to
- * 1417 tall.
- */
-/* Two-tab row. 2 × 565 + a 200 gap = 1330, so left = (2160 − 1330) / 2 = 415.
-   200 is the gap every other two-tab 제주 page already uses (운항정보, 크루즈
-   운항, 지역화폐 — all 580 pills at gap 200); this row was still on the old 63.
-   Widening the band rather than shrinking the pills is what keeps them on
-   Figma's 565. */
-.tabs {
-  position: absolute;
-  left: 415px;
-  top: 699px;
-  width: 1330px;
-  height: 170px;
-  display: flex;
-  align-items: center;
-  gap: 200px;
-}
+ *   standing   tab 699 · categories 919 · list 1088
+ *   ♿          list 1557 · tab 3439 · categories 3659, both within reach at the foot */
 
-/* flex:1 so the row always fills the column — the two tabs land on Figma's exact
-   565, and a different count still spaces evenly. */
-.tab {
-  flex: 1 1 0;
-  height: 170px;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 0;
-  /* Borderless — the idle pill is a plain white plate on the page background.
-     `none`, not omitted, because these are <button>s and would otherwise take
-     Chrome's UA outset bevel. */
-  border: none;
-  border-radius: 42.9px;
-  background: #fff;
-  font-size: 50px;
-  font-weight: 500;
-  line-height: 1;
-  color: #616161;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.tabActive {
-  background: var(--kiosk-primary, #DA291C);
-  color: #fff;
-  font-weight: 700;
-}
-
-/* ── Category row (list tab) ──
-   No longer a pill: Figma draws one centred 60px line, "전체 ㅣ 공연 ㅣ 전시 ㅣ
-   기타", with the picked label in #DA291C / weight 900 and the rest
-   gray-07/#1A1A1A / weight 600. */
+/* 10030:1384: idle labels and ㅣ are Medium. */
 .chips {
-  position: absolute;
-  left: 0;
-  top: 919px;
-  width: 2160px;
-  height: 82px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 126px;
-  font-family: Pretendard, 'Noto Sans KR', sans-serif;
-  font-style: normal;
+  --event-chip-weight: 500;
 }
 
-.chip,
-.chipSep {
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: inherit;
-  font-size: 60px;
-  font-style: normal;
-  /* 롯데 10030:1384: idle chips and ㅣ are Medium. */
-  font-weight: 500;
-  line-height: normal;
-  color: #1a1a1a;
-  white-space: nowrap;
-}
-
-/* Category labels are localized: a label too long for the row shrinks and
-   wraps instead of pushing the row past the artboard. The row is top-aligned,
-   so a second line grows downward (~72px) — still clear of the grid at 1088
-   (and of the artboard foot in ♿). The ㅣ separators stay one glyph. */
-.chip {
-  flex: 0 1 auto;
-  min-width: 0;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.chipSep {
-  flex: none;
-  pointer-events: none;
-  user-select: none;
-}
-
-.chipActive {
-  font-family: inherit;
-  font-size: 60px;
-  font-style: normal;
-  font-weight: 900;
-  line-height: normal;
-  text-align: center;
-  color: var(--kiosk-primary, #DA291C);
-}
-
-/* ── Event card grid (list tab) ──
-   The grid scrolls. Its bar is LotteScrollbar's (the Figma pill flush right at
-   x2125.68, drawn by LottePageFrame); the container still runs to the artboard
-   edge and the padding keeps the three 483.767 columns' geometry. */
+/* The grid scrolls. Its bar is LotteScrollbar's (the Figma pill flush right at x2125.68, drawn by
+   LottePageFrame); the container still runs to the artboard edge and the padding keeps the three
+   483.767 columns' geometry: 1936 − 224 = 1712 = 3 × 483.767 + 2 × 130.35. */
 .listScroll {
-  position: absolute;
-  left: 224px;
-  top: 1088px;
-  width: 1936px;
-  /* Runs down to the ad banner (3267 − 1088), so the list uses the whole body
-     and the next row shows under the first two as more to scroll to — not the
-     54px sliver the old 1782 (sized for the gone QR row at 2939) left. */
+  /* Down to the ad banner (3267 − 1088): the next row shows under the first two as more to scroll to. */
   height: 2179px;
-  box-sizing: border-box;
-  /* 1936 − 224 = 1712 = 3 × 483.767 + 2 × 130.35. The bar is LotteScrollbar's, over the gutter. */
   padding-right: 224px;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-.list {
-  display: grid;
-  grid-template-columns: repeat(3, 483.767px);
-  column-gap: 130.35px;
-  /* 864 row pitch, so rows land on Figma's 1088 / 1952 — a two-line title
-     fits inside it and never pushes the next row down. It is a FLOOR, not a
-     clamp: titles are no longer ellipsised, and a row whose title runs to a
-     third line grows (the grid scrolls) rather than overlapping the next. */
-  grid-auto-rows: minmax(864px, auto);
-  row-gap: 0;
-}
-
-.card {
-  padding: 0;
-  border: none;
-  background: none;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  /* Both text lines sit flush with the image's left edge (measured off the
-     render: glyphs start at x226 against a card left of x224). Figma's
-     "centred" text boxes are an artifact of nowrap auto-width. */
-  text-align: left;
-  overflow: hidden;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.cardThumb {
-  width: 483.767px;
-  height: 683.287px;
-  flex: none;
-  border-radius: 10px;
-  /* The design's empty-image plate; also what shows before a photo loads.
-     147, not the modal's 142 — the two are drawn from different components and
-     each keeps its own value. */
-  background: rgba(147, 147, 147, 0.2);
-  overflow: hidden;
-  display: block;
-}
-
-.cardThumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.cardTitle {
-  margin-top: 34px;
-  font-size: 35px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: #000;
-  /* Full title, wrapped — no ellipsis. The 181px below the image holds two
-     title lines plus the venue; a longer title grows its row (see .list). */
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.cardVenue {
-  margin-top: 25px;
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 1;
-  color: #999;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
 /* E-04 결과 없음 (10027:1756): Event_None centred, 300 below the list's top (1088 + 300 = 1388). */
@@ -230,152 +24,28 @@
   top: 1388px;
   width: 2160px;
   margin: 0;
-  font-size: 60px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: #909090;
-  text-align: center;
 }
 
-/* ♿: the list drops to 1557, so does its empty line. */
-.listEmptyLow {
-  top: 1857px;
-}
+/* ── ♿ ── */
 
-/* ── MBTI axis grid ── */
-.grid {
-  position: absolute;
-  left: 336px;
-  top: 1088px;
-  width: 1469px;
-  height: 655px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  column-gap: 113px;
-  row-gap: 90px;
-}
-
-.cell {
-  box-sizing: border-box;
-  padding: 50px 30px;
-  border: 5px solid #918b87;
-  border-radius: 50px;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.letter {
-  font-size: 96px;
-  font-weight: 700;
-  line-height: 1;
-  color: #69605c;
-}
-
-@keyframes jejuSpin {
-  to { transform: rotate(360deg); }
-}
-
-/* ── Explanatory copy ── */
-.desc {
-  position: absolute;
-  left: 584px;
-  top: 2201px;
-  width: 992px;
-  margin: 0;
-  font-size: 55px;
-  font-weight: 700;
-  line-height: 100px;
-  color: #000;
-  text-align: center;
-}
-
-/* The QR row that used to sit here (a #ebebeb rule at y2939, the orange
-   "QR 클릭! ← 모바일에서 확인하기" label and the 150×150 code at x1588) was
-   removed 2026-08-24 at the user's request, together with the full-screen zoom
-   it opened. Nothing on this page draws a QR any more — see the note at the top
-   of LotteEvents.tsx. */
-
-/* Two result columns at x232 / x994 inside the card, 289 down from its top
-   edge (the images start at y1205 against a card top of 916). */
-.result {
-  position: absolute;
-  top: 289px;
-  width: 527px;
-}
-
-/* ── ♿ 베리어프리 (low-reach) layout — Figma 6532:39157 ────────────────────
- * The 2026-08-26 mode-bar shape: a 113px orange bar at y0, the 573 promo flush
- * under it, and the header at 113 + 573 = 686 (LottePageFrame's lowReachModeBar
- * + lowReachBarBanner + lowReachShift={686} — the same trio 환율's calculator
- * tab already passes). The page then lays its OWN body out, so every rule below
- * is an absolute artboard coordinate, not an offset.
- *
- * The re-stack is the point of the variant: the tab row leaves the top of the
- * page and goes to the BOTTOM, within reach of a seated visitor, and the MBTI
- * content moves down with it — copy first, then the grid, then the button, all
- * of them 900-1000px lower than the standing layout puts them.
- *
- * ★ FROM THE FRAME: the tab row (3439), and the MBTI tab's copy (1415), grid
- *   (2147) and button (2987). Sizes and gaps are unchanged from the standing
- *   layout, which is what the frame draws too — only the tops move.
- * ★ DERIVED, NO FRAME YET: the 제주도 (list) tab. 6532:39157 is the MBTI tab
- *   only, and the list tab needs an answer because the header moving to 686
- *   would otherwise land on top of it.
- *
- *   The CATEGORY ROW GOES DOWN TOO. It is the page's inner tab row — 전체 ㅣ
- *   공연 ㅣ 전시 ㅣ 기타, one tap per category — so leaving it at the top while
- *   the main tabs sit at the foot would strand half of this tab's controls out
- *   of reach and split one act of choosing across the height of a 4K panel.
- *   It lands 50px under the main row (3609 + 50 = 3659), which is exactly the
- *   gap the standing layout puts between the two (869 -> 919), so the pair
- *   reads as one block and keeps its reading order: outer tabs, then inner.
- *
- *   That frees the whole middle for the list, which keeps its standing 1782
- *   height and is placed to end 100px clear of the main row (1557 + 1782 =
- *   3339). Replace these two numbers with the list tab's own frame the moment
- *   it exists.
- */
-.tabsLow {
-  left: 483.5px;
-  top: 3439px;
-  width: 1193px;
-  gap: 63px;
-}
-
-.chipsLow {
-  top: 3659px;
-}
-
-/* ♿: down to 30px above the main tab row (3439 − 30 − 1557). */
+/* Down to 30px above the main tab row (3439 − 30 − 1557). */
 .listScrollLow {
   top: 1557px;
   height: 1852px;
 }
 
-.gridLow {
-  top: 2147px;
+.listEmptyLow {
+  top: 1857px;
 }
 
-/* 롯데 draws ONE main tab (415…1745); the 제주 .tabsLow above re-sizes the row for its two, so
-   ♿ keeps the 롯데 row's own box and only takes the top. */
-.tabsLowSingle { left: 415px; width: 1330px; }
-
-/* B-02 이벤트 상세 (9970:57960) — the shared EventDetailScreen in place of the list. Its root is a
-   transparent full-artboard layer: only its card and map take taps. */
-.detailHost,
-.detailHost > * {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+/* 롯데 draws ONE main tab (415…1745); the shared .tabsLow sizes the row for 제주's two, so ♿ keeps
+   the standing row's box and takes only the top. */
+.tabsLowSingle {
+  left: 415px;
+  width: 1330px;
 }
-/* ♿: the list drops 1088 → 1557; the shared detail draws at standing y, so the host rides it. */
+
+/* The shared detail draws at its standing y, so the host rides the list's drop (1088 → 1557). */
 .detailHostLow {
   transform: translateY(469px);
 }

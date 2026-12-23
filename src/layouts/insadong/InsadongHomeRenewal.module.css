@@ -31,6 +31,8 @@
  * the backdrop is real artwork and a blur would actually do something.
  */
 .home {
+  /* HomeSearchRow */
+  --search-top: 778px;
   position: absolute;
   inset: 0;
   background: #fbf8f3;
@@ -86,129 +88,11 @@
   --notice-height: 429px;
   --notice-lead-top: 93px;
   --notice-weather-top: 49px;
-  --notice-text-width: 1080px;
 }
 
 /* 718.759 down, with the header and the search row. */
 .noticeVarsLow {
   --notice-top: 1015.759px;
-}
-
-/* ── 검색장 (7507:51969) — x80 y778 2000×182 ─────────────────────────────── */
-.searchRow {
-  position: absolute;
-  left: 80px;
-  top: 778px;
-  width: 2000px;
-  height: 182px;
-}
-
-/* ico_home (7507:51970) 180×178.826 at x0 · ico_lang (7507:51975) 180×180 at x1820. */
-.homeBtn,
-.krBtn {
-  position: absolute;
-  top: 0;
-  width: 180px;
-  height: 180px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  padding: 0;
-  background: var(--kiosk-primary);
-  border-radius: 50%;
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.homeBtn {
-  left: 0;
-}
-
-.krBtn {
-  left: 1820px;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 60.06px;
-  line-height: 1;
-  font-family: var(--kiosk-font, sans-serif);
-}
-
-.homeBtn img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* 검색필드 (7507:51972) — x232 1536×182, 4.29px primary border, radius 120. */
-.searchInput {
-  position: absolute;
-  left: 232px;
-  top: 0;
-  width: 1536px;
-  height: 182px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  background: #ffffff;
-  border: 4.29px solid var(--kiosk-primary);
-  border-radius: 120px;
-  padding: 55px 75px;
-  cursor: text;
-  overflow: hidden;
-  font-family: var(--kiosk-font, sans-serif);
-}
-
-.inputTextWrap {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  overflow: hidden;
-}
-
-.inputText,
-.inputPlaceholder {
-  min-width: 0;
-  font-size: 60.06px;
-  font-weight: 500;
-  line-height: 1.1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-align: left;
-}
-
-.inputText {
-  color: #232323;
-}
-
-.inputPlaceholder {
-  color: #999999;
-}
-
-/* Icon (7507:51974) — 71×68. */
-.searchIcon {
-  flex: none;
-  width: 71px;
-  height: 68px;
-  color: var(--kiosk-primary);
-}
-
-.caret {
-  flex: none;
-  width: 6px;
-  height: 68px;
-  background: var(--kiosk-primary);
-  animation: blink 1s step-end infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
 }
 
 /* ── 퀵 카드 3종 (7507:51979) — ──────────────────────
@@ -247,9 +131,6 @@
 .quickArt {
   composes: art from '../components/homeCardBase.module.css';
 }
-
-
-
 
 /* Title + sub-caption are ONE flowing column, not two boxes pinned to their own
    tops: a title that wraps (any language but Korean) pushes its caption down
@@ -526,9 +407,6 @@
   height: 270px;
 }
 
-
-
-
 .quickAi .quickCopyLong .quickSub,
 .quickEvents .quickCopyLong .quickSub {
   margin-left: 0;
@@ -592,18 +470,15 @@
   transform: translateY(718.759px);
 }
 
-/* The banner (foot 1444.8), the search row, the cards and the tile card (2060.8) sit 41 apart. */
-.homeLow .searchRow {
-  transform: translateY(708px);
+/* ♿ cards — 오색시장's (OsanHome .homeLow .cards): 595 each, in a row as wide as the panel here. */
+.homeLow {
+  --search-top: 1486px; /* 778 + 708 */
 }
 
-/* ♿ cards — 오색시장's (OsanHome .homeLow .cards): 595 each, in a row as wide as the panel here. */
 .homeLow .quickRow {
   --home-card-even: 595px;
   transform: translateY(697px);
 }
-
-
 
 /* 2060.759 − 1374: the ♿ tile card keeps its place. */
 .homeLow .gridCard {

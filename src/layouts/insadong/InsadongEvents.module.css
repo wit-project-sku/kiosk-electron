@@ -26,21 +26,8 @@
 }
 
 .regionTab {
-  box-sizing: border-box;
-  width: 565px;
-  height: 170px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ffffff;
-  border: none;
-  border-radius: 42.9px;
   font-family: var(--kiosk-font, sans-serif);
-  font-weight: 500;
-  font-size: 50px;
-  line-height: 1;
   color: #616161;
-  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -71,17 +58,6 @@
   color: #1a1a1a;
   white-space: nowrap;
   user-select: none;
-}
-
-.categoryTab {
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  color: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .categoryTabSelected {
@@ -124,32 +100,6 @@
   row-gap: 0;
 }
 
-/* A card is a <button> (opens the detail modal) — reset the button chrome. */
-.card {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.thumb {
-  width: 483.767px;
-  height: 683.286px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: rgba(147, 147, 147, 0.2);
-}
-
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .cardTitle {
   margin: 24px 0 0;
   font-family: var(--kiosk-font, sans-serif);
@@ -183,42 +133,16 @@
   height: 219px;
 }
 
-.qrDivider {
-  position: absolute;
-  left: 156px;
-  top: 0;
-  width: 1556px;
-  height: 1px;
-  background: #ebebeb;
-  border-radius: 2px;
-}
-
 .qrSource {
-  position: absolute;
   left: 50%;
   top: 149px;
   transform: translateX(-50%);
-  margin: 0;
   font-family: var(--kiosk-font, sans-serif);
-  font-weight: 300;
-  font-size: 38px;
-  line-height: normal;
-  letter-spacing: 0.38px;
-  color: #000000;
-  white-space: nowrap;
 }
 
 .qrFrame {
-  position: absolute;
-  left: 1551px;
-  top: 16px;
-  box-sizing: border-box;
-  width: 187px;
-  height: 187px;
   padding: 14px;
   border: 4.29px solid var(--kiosk-primary);
-  border-radius: 25px;
-  background: #ffffff;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -233,29 +157,11 @@
 /* ── MBTI workflow ────────────────────────────────────────────────────────── */
 /* 4×2 toggle grid — 5494:151799: 283×283, r50, border5, gap-x113 gap-y90. */
 .mbtiGrid {
-  position: absolute;
   top: calc(1088px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  display: grid;
-  grid-template-columns: repeat(4, 283px);
-  column-gap: 113px;
-  row-gap: 90px;
 }
 
 .mbtiCell {
-  box-sizing: border-box;
-  width: 283px;
-  height: 283px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: #ffffff;
   border: 5px solid #918b87;
-  border-radius: 50px;
-  cursor: pointer;
   font-family: var(--kiosk-font, sans-serif);
 }
 
@@ -289,37 +195,10 @@
    resting-frame y (1928); the loading frame draws it 53px higher, which
    would make the control jump under the finger that pressed it. */
 .mbtiCta {
-  position: absolute;
   top: calc(1928px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  box-sizing: border-box;
   /* At least the frame's 500, and wider for a label that needs it — "See
      recommendations" ran out past both sides of a fixed 500. Stays centred. */
-  width: max-content;
-  min-width: 500px;
-  max-width: 1700px;
-  padding: 0 50px;
-  height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background: #ffffff;
-  border: 5px solid var(--kiosk-primary);
-  border-radius: 30px;
   font-family: var(--kiosk-font, sans-serif);
-  font-weight: 700;
-  font-size: 50px;
-  color: var(--kiosk-primary);
-  cursor: pointer;
-}
-
-.mbtiCtaLoading {
-  border-color: #999999;
-  font-weight: 600;
-  color: #999999;
-  cursor: default;
 }
 
 .mbtiSpinner {
@@ -339,24 +218,13 @@
 
 /* Description — 55px / 100px leading, "인사동 이벤트" in primary. */
 .mbtiDesc {
-  position: absolute;
   top: calc(2201px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
-  left: 50%;
   transform: translateX(-50%);
   /* The frame's 992 fits the Korean. The other languages' sheet lines are longer, and wrapped
      in it they ran down to the promo. */
   width: 1700px;
-  margin: 0;
-  text-align: center;
   font-family: var(--kiosk-font, sans-serif);
-  font-weight: 700;
-  font-size: 55px;
   line-height: 100px;
-  color: #000000;
-}
-
-.mbtiAccent {
-  color: var(--kiosk-primary);
 }
 
 /* ── Results overlay. The dim stops at the banner (y3267) so the promo
@@ -409,7 +277,6 @@
   width: 526px;
   height: 683px;
   border-radius: 11px;
-  background: rgba(142, 142, 142, 0.2);
 }
 
 .resultTitle {
@@ -446,89 +313,15 @@
   transform: scale(1.08);
 }
 
-/* QR zoom modal — 4232:130608 "QR 확대 박스": 1035×1035, big QR + corner frame. */
-.qrZoomBox {
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 60px;
-  width: 1035px;
-  height: 1035px;
-  background: #ffffff;
-  border: 5px solid #e8e8e8;
-  border-radius: 50px;
-  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
-}
-
-.qrZoomFrame {
-  position: relative;
-  width: 631px;
-  height: 631px;
-}
-
-.qrCorner {
-  position: absolute;
-  color: var(--kiosk-primary);
-  font-size: 130px;
-  line-height: 1;
-}
-
-.qrCornerTL {
-  top: -46px;
-  left: -24px;
-}
-
-.qrCornerTR {
-  top: -46px;
-  right: -24px;
-}
-
-.qrCornerBL {
-  bottom: -46px;
-  left: -24px;
-}
-
-.qrCornerBR {
-  bottom: -46px;
-  right: -24px;
-}
-
 .qrZoomHint {
-  margin: 0;
   font-family: var(--kiosk-font, sans-serif);
-  font-weight: 700;
-  font-size: 55px;
-  color: var(--kiosk-primary);
-  letter-spacing: 0.55px;
-}
-
-.qrZoomClose {
-  position: absolute;
-  top: 40px;
-  right: 40px;
-  width: 108px;
-  height: 108px;
-  border: none;
-  background: transparent;
-  color: #555555;
-  font-size: 60px;
-  cursor: pointer;
 }
 
 /* Empty / error state shown in place of the event grid. */
 .emptyState {
-  position: absolute;
   left: 224px;
   top: calc(1388px + var(--header-push, 0px) + var(--insa-header-shift, 0px));
   width: 1746px;
-  margin: 0;
-  font-size: 52px;
-  font-weight: 500;
-  color: #999;
-  text-align: center;
 }
 
 /* ♿ the 상세 drops under the tabs, ending above the QR row (3603). Where a two-line description
@@ -540,17 +333,6 @@
   inset: 0;
   transform: translateY(var(--detail-drop));
   pointer-events: none;
-}
-
-/* MBTI recommendation result thumbnail + empty state. */
-.resultThumb {
-  overflow: hidden;
-}
-.resultThumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 .noDataText {
   position: absolute;

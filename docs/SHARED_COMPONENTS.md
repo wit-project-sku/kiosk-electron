@@ -31,6 +31,7 @@
 | `WebScreen` | 외부 사이트를 띄우는 화면 (위드마켓 · 탐나오 · 제주큐랑) | – | – | – | ● | ● | – |
 | `ShopSearch` | 검색 화면 (사진 4장 카드) | – | – | – | ● | ● | – |
 | `ListSearch` | 검색 화면 (한 줄 카드) | ● | ● | ● | – | – | ● |
+| `HomeSearchRow` | 홈의 검색줄 (홈 버튼 · 검색창 · 언어 버튼) | ● | ● | ● | ● | ● | ● |
 | `HomeCard` | 홈 카드 3개 (뭐하지 · 마켓 · 이벤트) | ○ | ● | ● | ● | ○ | ○ |
 | `LanguagePicker` | 언어 선택 | ● | ● | ● | ● | ● | ● |
 | `ExchangePanel` | 환율 | ● | ● | ● | ● | – | – |
@@ -116,9 +117,11 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 시안이 다른 값은 지점 CSS에서 `--notice-*` · `--board-*` · `--more-*` 변수로만 바꾼다. `top`이나 `height`를 직접 덮어쓰면 스타일을 불러오는 순서에 따라 결과가 달라진다.
 - 인사동은 표가 없어 높이가 429다. 나머지 지점은 750이고 롯데월드몰만 787이다.
 - 공지의 `<b>` 처리는 `parseNotice`가 한다.
-- **그림과 제목이 있는 공지 (`feature`, 혜화 2026-12-21):** 세로 막대 자리에 그림을, 문구 위에 제목을 둔다. 이때 문구는 `<b>` 없이 그대로 쓰고 줄바꿈을 살린다. 크기는 `--notice-art-*` · `--notice-title-*`, 다른 언어의 글자 크기는 `--notice-wide-font-size`로 정한다.
-- **여러 문구 돌리기 (`NoticeTicker`, 2026-12-22):** `feature`가 있을 때 `text`에 문구 배열을 주면 4초마다 다음 문구가 아래에서 올라온다. 마지막 다음에는 첫 문구로 돌아간다. 모든 문구는 가장 긴 문구의 높이를 쓰고 위쪽에 맞춰서, 제목과 본문 사이 간격이 문구마다 같다. 지금 보이는 문구에만 `data-testid="home-notice"`가 붙는다.
-- 혜화 공지의 시트 키는 제목 `Notice_Mascot_Title`, 본문 `Notice_Mascot_Content` · `_2` · `_3` · `_4`다. 행이 없으면 앱에 넣어 둔 8개 언어 문구가 나온다. 제목 · 본문 모두 52px(제목은 굵게)이고 둘 사이는 24px이다. 그림의 위쪽은 제목의 위쪽에 맞춘다.
+- **그림과 제목이 있는 공지 (`feature`, 혜화 2026-12-21 · 인사동 · 오색 · 화성 · 제주 2026-12-23, 롯데만 제외):** 세로 막대 자리에 그림을, 문구 위에 제목을 둔다. 이때 문구는 `<b>` 없이 그대로 쓰고 줄바꿈을 살린다. 그림(230) · 글자(52) · 간격은 모든 지점이 같고 `NoticePanel.module.css`의 `.featured`가 정한다. 지점은 패널의 위치와 높이만 정한다.
+- **지점에 넣는 법 (`mascotNotice`):** `insadongNotice.ts` · `hyehwaNotice.ts`처럼 제목과, 문구 · 그림 짝을 순서대로 적은 파일을 만들고 `<NoticePanel {...mascotNotice(지점_NOTICE, lang)} … />`로 넘긴다. 시트 키는 모든 지점이 `Notice_Mascot_Title`, `Notice_Mascot_Content` · `_2` · `_3` …이고, 행이 없으면 파일의 8개 언어 문구가 나온다. 예전 키 `NoticeContent`(제주는 월별 `-1` ~ `-12`)는 롯데 말고는 쓰지 않는다. 확인은 `tests/e2e/notice.spec.ts`.
+- **여러 문구 돌리기 (`NoticeTicker`, 2026-12-22):** `feature`가 있을 때 `text`에 문구 배열을 주면 1분마다 다음 문구가 아래에서 올라온다. 마지막 다음에는 첫 문구로 돌아간다. 모든 문구는 가장 긴 문구의 높이를 쓰고 위쪽에 맞춰서, 제목과 본문 사이 간격이 문구마다 같다. 지금 보이는 문구에만 `data-testid="home-notice"`가 붙는다. Windows의 '애니메이션 효과'가 꺼져 있으면 `global.css`가 모든 전환을 0.01ms로 줄이는데, 이 롤링만 예외로 두어 그대로 움직인다 (2026-12-23).
+  - **그림도 함께 (2026-12-23):** `feature.arts`에 문구 순서대로 그림을 하나씩 주면 문구와 같은 순간에 같이 올라온다. 한 장만 주면 그대로 멈춰 있다. 넘어가는 때는 `useRoll` 하나가 정한다.
+- 공지 제목 · 본문은 모두 52px(제목은 굵게)이고 둘 사이는 24px이다. 그림의 위쪽은 제목의 위쪽에 맞춘다. 그림 파일은 여백을 잘라 넣는다 (내용이 한 변의 80~88%).
 
 ### `ShopList` · `AttractionGrid` · `SpotDetailCard` — 장소 목록과 상세 (`components/shops`)
 본문만 그린다. 배경 · 헤더 · 왼쪽 버튼은 지점 화면이 그린다. 색은 테마의 `--kiosk-primary`를 따른다.
@@ -130,6 +133,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
   - 불러오지 못한 사진은 빈 이미지로 바뀐다.
   - 지점마다 다른 값은 `--detail-*` 변수로 준다. 예: `osan/osanShopDetail.ts`
   - 화성(휴게소 층별 지도) · 제주 · 롯데는 구성이 달라 따로 둔다.
+- **두 목록을 한 화면으로 (`groups`, 혜화 꿀Pick 2026-12-23):** `ShopList` · `PlaceList`에 `groups`를 주면 분류 탭 위에 큰 탭이 한 줄 생긴다. 혜화는 뭐먹지(`eat`)와 뭐사지(`shop`)가 한 화면의 큰 탭 두 개이고, 화면 id는 그대로라 상세에서 뒤로 가면 보던 쪽으로 돌아온다. 분류가 8개씩이라 한꺼번에 늘어놓지 않는다.
 - `ShopList`에 `category`를 주면 그 분류만 보여 주고 탭을 그리지 않는다. (예: 혜화 극장안내)
 - `AttractionGrid`는 여기는 OO의 관광명소다. 지도에 보이는 곳만 카드로 남고, 핀을 누르면 그 카드로 이동한다.
   - 지점마다 다른 값(초성 줄, 카드 높이, 글꼴, ♿ 위치)은 `--sights-*` 변수로 준다. 예: `OsanAbout.module.css`의 `.root` · `.low`
@@ -210,6 +214,10 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
   - 지점 CSS에 `.track`이 없으면 브라우저 스크롤바를 쓴다. `.lowEvents`가 없으면 ♿ 배치를 지점의 화면 틀에 맡긴다. (둘 다 인사동)
   - ▲▼ 버튼은 목록이 화면보다 길 때만 나온다.
 - 제주는 화면 틀 · 음성 안내 · ♿ 배치가 달라 화면을 따로 그린다. 동작은 `useEventsScreen`(목록 · 상세 · 탭)과 `useMbtiPicker`(MBTI), 문구는 `eventSheetText`를 함께 쓴다.
+- CSS도 나눠 쓴다. 공통 파일을 먼저, 지점 파일을 나중에 import하므로 둘이 다르면 지점 값이 이긴다.
+  - `EventsPage.module.css`: 인사동 · 오색 · 화성. 카드, MBTI, QR 확대창의 같은 규칙이 있고, 지점 CSS에는 위치 · 글꼴 · 색만 있다.
+  - `eventList.module.css`: 제주 · 롯데의 탭, 분류 줄, 카드 목록.
+  - 선택된 상태의 색처럼 기본 규칙을 덮는 값은 기본 규칙과 같은 파일에 둔다. 공통 파일에 두면 지점의 기본 규칙에 진다.
 - 카테고리를 고를 때 고객용 화면 영상을 바꾸는 것은 제주만 한다. 공통 코드에 넣으면 영상이 없는 화성은 기본 영상으로 바뀐다.
 - 고친 뒤에는 `tests/e2e/events.spec.ts`로 네 지점을 확인한다.
 
@@ -229,7 +237,12 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 롯데의 안녕 '로시'는 구성이 달라 따로 둔다.
 - 고친 뒤에는 `tests/e2e/hello.spec.ts`로 네 지점을 확인한다.
 
+### 제주 운항표 (`layouts/jeju`)
+- 여객터미널(선박)과 공항(항공)의 같은 모양은 공통 CSS에 있다: 운항정보 화면은 `jejuTimetable.module.css`, 홈 안내판은 `jejuHomeBoard.module.css`. 열 구성이 달라 화면 코드는 따로 둔다.
+- 고친 뒤에는 `tests/e2e/timetable.spec.ts`로 확인한다. 운항 데이터를 테스트가 직접 넣어 준다.
+
 ### 지역화폐 (`components/localpay`)
+- `LocalpayPage.module.css`는 오색 · 화성 지역화폐 화면의 탭 · 글자 · 온누리상품권 탭의 모양이다 (2026-12-23). 색은 테마의 `--kiosk-primary` · `--kiosk-secondary`를 따른다. 스크롤 영역의 위 · 아래 위치와, 지역 화폐(오색전 · 희망화성) 탭의 모양만 지점 CSS에 둔다.
 - `ONNURI_COPY`(`onnuriCopy.ts`)는 온누리상품권의 8개 언어 문구다. 오색 · 화성이 함께 쓰고, 각자 자기 시트 문구를 그 위에 덮는다. **고치면 두 지점이 함께 바뀐다.**
 - `renderRich` · `renderHeading`(`richText.tsx`)은 `**굵게**`와 제목 끝의 '이란?'을 그린다.
 - 화면 배치와 지점 화폐(오색전 · 희망화성지역화폐)는 지점마다 따로 둔다. 제주는 문구와 구성이 달라 쓰지 않는다.
@@ -275,7 +288,9 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - `EmbedBody`(`components/web`): 인사동 · 오색 위드마켓의 웹 본문 (흰 상자, 사이트가 없을 때 안내 문구). 위 · 아래 위치는 `className`으로 지점이 준다. 헤더 · 왼쪽 버튼 · 배너는 지점 화면(`InsadongWebScreen` · `OsanWebScreen`)이 그린다.
 - `ShopSearch`(`components/search`): 문구 · 아이콘 · 상세 링크는 `SearchSite`로 넘긴다. 예: `jeju/jejuSearch.ts`, `lotte/lotteSearch.ts`
 - `ListSearch`(`components/search`): 인사동 · 오색 · 화성 · 혜화의 검색. 본문만 그리고, 헤더와 배경은 지점 화면이 그린다. 지점마다 다른 값은 `--search-*` 변수로 준다.
+- `HomeSearchRow`: 여섯 지점 홈의 검색줄. 색은 `--kiosk-primary`를 따르고, 위치가 다르면 지점 홈 CSS에서 `--search-*` 변수로 준다. **줄을 옮기면 같은 홈의 `FloatingKeyboard`의 `top`도 함께 옮긴다.** 고친 뒤에는 `tests/e2e/homeSearch.spec.ts`로 확인한다.
 - `useSearchTyping`: 검색창의 글자와 화면 키보드를 함께 다룬다. 새 검색창을 만들 때 쓴다.
+- `useNow`(`components/useNow.ts`): 지금 시각. 30초마다 다시 읽고, 날짜만 쓰는 화면은 `useNow(60_000)`으로 1분마다 읽는다. 모든 홈과 헤더 · 사연 · 롯데 상영 시간표가 쓴다 (2026-12-23).
 - `useHomeSearch`: 홈 검색창. Enter를 누르면 통계를 남기고 검색 화면으로 넘어간다. 인사동 · 오색 · 화성 · 혜화가 쓴다.
 - 화성의 웹 화면(`HwaseongWebScreen`)은 ▲▼ 버튼과 사이트 CSS 주입이 있어 따로 있다.
 

@@ -1,0 +1,258 @@
+/* What 이벤트 looks like on every site that draws EventsPage. A site's own sheet comes after this one and adds
+   its places, fonts and colours; a class it does not mention is all here. Artboard px. */
+
+.regionTab {
+  box-sizing: border-box;
+  width: 565px;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: none;
+  border-radius: 42.9px;
+  font-weight: 500;
+  font-size: 50px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.categoryTab {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A card is a <button> (opens the detail modal) — reset the button chrome. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.thumb {
+  width: 483.767px;
+  height: 683.286px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(147, 147, 147, 0.2);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qrDivider {
+  position: absolute;
+  left: 156px;
+  top: 0;
+  width: 1556px;
+  height: 1px;
+  background: #ebebeb;
+  border-radius: 2px;
+}
+
+.qrSource {
+  position: absolute;
+  margin: 0;
+  font-weight: 300;
+  font-size: 38px;
+  line-height: normal;
+  letter-spacing: 0.38px;
+  color: #000000;
+  white-space: nowrap;
+}
+
+.qrFrame {
+  position: absolute;
+  left: 1551px;
+  top: 16px;
+  box-sizing: border-box;
+  width: 187px;
+  height: 187px;
+  border-radius: 25px;
+  background: #ffffff;
+}
+
+.mbtiGrid {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(4, 283px);
+  column-gap: 113px;
+  row-gap: 90px;
+}
+
+.mbtiCell {
+  box-sizing: border-box;
+  width: 283px;
+  height: 283px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #ffffff;
+  border-radius: 50px;
+  cursor: pointer;
+}
+
+.mbtiCta {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  /* At least the frame's 500, and wider for a label that needs it — "See
+     recommendations" ran out past both sides of a fixed 500. Stays centred. */
+  width: max-content;
+  min-width: 500px;
+  max-width: 1700px;
+  padding: 0 50px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 5px solid var(--kiosk-primary);
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: 50px;
+  color: var(--kiosk-primary);
+  cursor: pointer;
+}
+
+.mbtiCtaLoading {
+  border-color: #999999;
+  font-weight: 600;
+  color: #999999;
+  cursor: default;
+}
+
+.mbtiDesc {
+  position: absolute;
+  left: 50%;
+  /* The frame's 992 fits the Korean. The other languages' sheet lines are longer, and wrapped
+     in it they ran down to the promo. */
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 55px;
+  color: #000000;
+}
+
+.mbtiAccent {
+  color: var(--kiosk-primary);
+}
+
+/* MBTI recommendation result thumbnail + empty state. */
+
+.resultThumb {
+  overflow: hidden;
+}
+
+/* QR zoom modal — 4232:130608 "QR 확대 박스": 1035×1035, big QR + corner frame. */
+
+.qrZoomBox {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 60px;
+  width: 1035px;
+  height: 1035px;
+  background: #ffffff;
+  border: 5px solid #e8e8e8;
+  border-radius: 50px;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+}
+
+.qrZoomFrame {
+  position: relative;
+  width: 631px;
+  height: 631px;
+}
+
+.qrCorner {
+  position: absolute;
+  color: var(--kiosk-primary);
+  font-size: 130px;
+  line-height: 1;
+}
+
+.qrCornerTL {
+  top: -46px;
+  left: -24px;
+}
+
+.qrCornerTR {
+  top: -46px;
+  right: -24px;
+}
+
+.qrCornerBL {
+  bottom: -46px;
+  left: -24px;
+}
+
+.qrCornerBR {
+  bottom: -46px;
+  right: -24px;
+}
+
+.qrZoomHint {
+  margin: 0;
+  font-weight: 700;
+  font-size: 55px;
+  color: var(--kiosk-primary);
+  letter-spacing: 0.55px;
+}
+
+.qrZoomClose {
+  position: absolute;
+  top: 40px;
+  right: 40px;
+  width: 108px;
+  height: 108px;
+  border: none;
+  background: transparent;
+  color: #555555;
+  font-size: 60px;
+  cursor: pointer;
+}
+
+.emptyState {
+  position: absolute;
+  margin: 0;
+  font-size: 52px;
+  font-weight: 500;
+  color: #999;
+  text-align: center;
+}
+
+.resultThumb {
+  background: rgba(142, 142, 142, 0.2);
+}
+
+.resultThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

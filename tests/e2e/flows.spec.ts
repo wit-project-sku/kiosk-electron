@@ -37,7 +37,7 @@ const CASES: { site: Site; tile: RegExp }[] = [
   // W009, not W008: 제주공항 boots into its 시스템 점검 notice (maintenance.ts), and
   // 여객터미널 runs the same JEJU_AIRPORT layout behind no notice.
   { site: 'W009', tile: /뭐먹지/ },
-  { site: 'W015', tile: /뭐먹지/ },
+  { site: 'W015', tile: /꿀Pick/ },
 ];
 
 let api: FakeApi;

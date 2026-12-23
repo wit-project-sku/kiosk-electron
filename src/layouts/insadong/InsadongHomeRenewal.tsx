@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import type { KioskScreenId, SupportedLanguage } from '@shared/types/kiosk';
-import { SearchIcon } from '@layouts/components/SearchIcon';
 import { pick } from '@renderer/lib/i18n';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useLanguageStore } from '@renderer/store/languageStore';
@@ -13,19 +12,21 @@ import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { useHasDonationTile } from '@renderer/lib/buttonLayout';
 import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
 import { t, tExact } from '@renderer/lib/loc';
+import { mascotNotice } from '@layouts/components/notice/mascotNotice';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
-import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import { formatDateTime } from '@layouts/components/kioskDate';
-import { langCode } from '@layouts/components/langCode';
 import { InsadongLeftNav } from './InsadongLeftNav';
+import { INSADONG_NOTICE } from './insadongNotice';
 import styles from './InsadongHomeRenewal.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
 import { BannerSlot } from '@layouts/components/BannerSlot';
+import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
+import { useNow } from '@layouts/components/useNow';
 
 /**
  * 인사동 리뉴얼 홈 — Figma page `인사동 리뉴얼`:
@@ -261,9 +262,6 @@ export function InsadongHomeRenewal({ controller }: InsadongHomeRenewalProps): J
   const kdramaRef = useRef<HTMLDivElement>(null);
   const restroomRef = useRef<HTMLDivElement>(null);
 
-  // Sheet-driven (Localization_Insa): NoticeContent = the 공지 body.
-  const placeholder = pick(SEARCH_PLACEHOLDER, lang);
-
   /* 지도 ⇄ 기부 — restored as alternatives by the renewal (the pre-renewal 4×4
      carried both). The CMS is the authority; the authored `hasDonation` flag
      covers a cold start with no cached buttons. */
@@ -280,17 +278,11 @@ export function InsadongHomeRenewal({ controller }: InsadongHomeRenewalProps): J
     return out;
   }, [hasDonation]);
 
-  const [now, setNow] = useState(() => new Date());
+  const now = useNow();
   // Bottom promo banner rotates every 30 minutes, synced across all screens.
   const banner = useRotatingBanner();
 
-  // The header now shows a clock, so it has to tick every minute, not every hour.
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
-
-  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useHomeSearch(controller);
+  const search = useHomeSearch(controller);
 
 /**
  * Quick-card titles drop a trailing parenthetical.
@@ -353,31 +345,19 @@ const stripParenthetical = (label: string): string =>
 
         {/* ── 공지 / 날씨 ── */}
         <NoticePanel
-          text={t('NoticeContent', lang)}
+          {...mascotNotice(INSADONG_NOTICE, lang)}
+          wide={longLang}
           className={`${styles.noticeVars} ${lowReach ? styles.noticeVarsLow : ''}`}
           weather={{ label: '오늘 날씨 영상', onClick: playWeatherVideo }}
         />
 
         {/* ── 검색장 ── */}
-        <div className={styles.searchRow}>
-          <button type="button" className={styles.homeBtn} aria-label="홈">
-            {iconUrl('home-btn') && <img src={iconUrl('home-btn')} alt="" draggable={false} />}
-          </button>
-          <button type="button" className={styles.searchInput} onClick={openKeyboard}>
-            <span className={styles.inputTextWrap}>
-              {query ? (
-                <span className={styles.inputText}>{query}</span>
-              ) : (
-                <span className={styles.inputPlaceholder}>{placeholder}</span>
-              )}
-              {typing && <span className={styles.caret} />}
-            </span>
-            <SearchIcon className={styles.searchIcon} {...searchIconProps(query, applyKey, openKeyboard)} />
-          </button>
-          <button type="button" className={styles.krBtn} onClick={() => navigate('language', '언어선택')}>
-            {langCode(lang)}
-          </button>
-        </div>
+        <HomeSearchRow
+          search={search}
+          placeholder={pick(SEARCH_PLACEHOLDER, lang)}
+          homeIcon={iconUrl('home-btn')}
+          onLanguage={() => navigate('language', '언어선택')}
+        />
 
         {/* ── 퀵 카드 3종 ── */}
         <div ref={quickRef} className={styles.quickRow}>
@@ -521,9 +501,9 @@ const stripParenthetical = (label: string): string =>
           renewal's runs 778..960 — so the keyboard covered its bottom 59px.
           ♿ carries the bar down with the rest of the upper block. */}
       <FloatingKeyboard
-        open={typing}
-        onKey={applyKey}
-        onClose={closeKeyboard}
+        open={search.typing}
+        onKey={search.applyKey}
+        onClose={search.closeKeyboard}
         lang={lang}
         top={SEARCH_ROW_TOP + SEARCH_ROW_HEIGHT + (lowReach ? LOW_REACH_SHIFT : 0)}
       />

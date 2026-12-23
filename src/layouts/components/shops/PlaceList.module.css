@@ -26,6 +26,37 @@
   font-family: var(--list-font, var(--kiosk-font, sans-serif));
 }
 
+/* ── The lists a page joins (혜화 꿀Pick): the category tabs' button, larger, two to the row. ── */
+.groups {
+  flex: none;
+  display: flex;
+  gap: 40px;
+  width: 1820px;
+}
+
+.group {
+  flex: 1;
+  min-width: 0;
+  height: 200px;
+  padding: 0 40px;
+  background: #ffffff;
+  border: none;
+  border-radius: 42.9px;
+  box-shadow: 0 21.45px 42.9px rgba(143, 147, 157, 0.1);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 64px;
+  line-height: 1.1;
+  color: #999999;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.groupSelected {
+  background: var(--kiosk-primary);
+  color: #ffffff;
+}
+
 /* ── Category tabs: 340×170, r42.9. Five of them and four 30px gaps are the 1820 row; a shorter
    second row fills from the left. ── */
 .tabs {

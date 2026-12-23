@@ -22,31 +22,6 @@ H
 N
 F
 O","",""
-"","NoticeContent","오색시장의 마스코트<b>'정이'가
-박술녀 한복을</b> 입고 나와요
-여러분도 체험할 수 있도록 
-할게요 <b>한복을 입어보세요~</b>","Osaek Market's mascot <b>'JEONG-I' comes out wearing
-Park Sul-nyeo hanbok.</b>
-So that you can experience it too,
-<b>Try wearing a hanbok~</b>","オセク市場のマスコット<b>「JEONG-I」が
-朴述女（パク・スルニョ）韓服を</b>着て登場します
-皆さんも体験できるように
-ご案内します <b>韓服を着てみてください〜</b>","五色市场的吉祥物<b>“JEONG-I”身穿
-朴述女韩服</b>亮相啦
-为了让大家也能体验，
-<b>快来试穿韩服吧~</b>","Linh vật của Chợ Osaek <b>'JEONG-I' xuất hiện
-trong trang phục Hanbok Park Sul-nyeo.</b>
-Để các bạn cũng có thể trải nghiệm,
-<b>Hãy thử mặc Hanbok nhé~</b>","มาสคอตของตลาดโอแซก <b>'JEONG-I' ปรากฏตัว
-ในชุดฮันบก พัคซุลนยอ</b>
-เพื่อให้ทุกคนได้สัมผัสประสบการณ์ด้วย
-<b>ลองสวมชุดฮันบกกันดูนะคะ~</b>","Маскот рынка Осаек <b>«JEONG-I» появляется
-в ханбоке от Пак Сульнё.</b>
-Чтобы вы тоже могли это испытать,
-<b>Примерьте ханбок~</b>","Maskot Pasar Osaek <b>'JEONG-I' hadir
-mengenakan Hanbok Park Sul-nyeo.</b>
-Agar Anda juga dapat merasakannya,
-<b>Cobalah mengenakan hanbok~</b>","",""
 "","Language_Select_Language","언어선택","Select Language","言語選択","选择语言","Chọn ngôn ngữ","เลือกภาษา","Выберите язык","Pilih Bahasa","",""
 "","Language_Content","* 원하는 언어를 선택해 주세요.","* Please select your preferred language.","* ご希望の言語を選択してください。","* 请选择您需要的语言。","* Vui lòng chọn ngôn ngữ bạn muốn.","* กรุณาเลือกภาษาที่ต้องการ","* Пожалуйста, выберите желаемый язык.","* Silakan pilih bahasa yang diinginkan.","",""
 "","Language_Now_Language","현재 언어","> Now Language","> Now Language","> Now Language","Ngôn ngữ hiện tại","ภาษาปัจจุบัน","> Текущий язык","Bahasa Saat Ini","",""
@@ -864,3 +839,8 @@ Event Hanbok segera hadir, ayo ikutan!","",""
 "","Promotion_Introduce","> 이벤트 소개 <","> Event Introduction <","> イベント紹介 <","> 活动介绍 <","> Giới thiệu sự kiện <","> แนะนำกิจกรรม <","> Описание мероприятия <","> Pengenalan Acara <","",""
 "","Promotion_Participate","> 이벤트 참여 <","> Participate in Event <","> イベント参加 <","> 参与活动 <","> Tham gia sự kiện <","> เข้าร่วมกิจกรรม <","> Участие в мероприятии <","> Ikut Acara <","",""
 "","Promotion_Reward","> 이벤트 상품 <","> Event Prizes <","> イベント商品 <","> 活动奖品 <","> Phần thưởng sự kiện <","> รางวัลกิจกรรม <","> Призы мероприятия <","> Hadiah Acara <","",""
+"","Notice_Mascot_Title","여기는 오색시장","This is Osaek Market","ここはオセク市場","这里是五色市场","Đây là Chợ Osaek","ที่นี่คือตลาดโอแซก","Это рынок Осаек","Ini Pasar Osaek","번역 초안 - 검수 필요","홈 상단 배너 제목"
+"","Notice_Mascot_Content","오색시장의 마스코트 ‘정이’가 박술녀 한복을 입고 나와요. 여러분도 체험할 수 있도록 할게요. 한복을 입어보세요~","Osaek Market's mascot 'JEONG-I' is wearing a Park Sul-nyeo hanbok. You can try one on too!","オセク市場のマスコット「JEONG-I」がパク・スルニョの韓服を着て登場します。皆さんもぜひ韓服を着てみてください！","五色市场吉祥物“JEONG-I”身穿朴述女韩服亮相。您也可以亲自体验，快来试穿韩服吧！","Linh vật 'JEONG-I' của Chợ Osaek diện hanbok Park Sul-nyeo. Bạn cũng hãy mặc thử hanbok nhé!","มาสคอต 'JEONG-I' ของตลาดโอแซกมาในชุดฮันบกของพัคซุลนยอ คุณก็ลองสวมฮันบกได้เช่นกัน!","Талисман рынка Осаек «JEONG-I» одет в ханбок от Пак Суль Нё. Примерьте ханбок и вы!","Maskot Pasar Osaek 'JEONG-I' tampil dengan hanbok Park Sul-nyeo. Yuk, coba kenakan hanbok juga!","번역 초안 - 검수 필요","홈 상단 배너 1번째 문구"
+"","Notice_Mascot_Content_2","정겨운 오감과 맛있는 추억이 가득한 이곳, 오색시장 지점에서 다채로운 문화와 휴식을 만나보세요!","Here at Osaek Market, full of warm sights and tasty memories, enjoy rich culture and a moment of rest!","心あたたまる五感とおいしい思い出があふれるオセク市場で、多彩な文化とくつろぎのひとときを楽しみましょう！","在充满温情与美味回忆的五色市场，感受丰富多彩的文化与休闲吧！","Tại Chợ Osaek, nơi đầy cảm xúc thân thương và kỷ niệm ngon miệng, hãy tận hưởng văn hóa đa sắc và phút nghỉ ngơi!","ที่ตลาดโอแซก ที่เต็มไปด้วยความอบอุ่นและความทรงจำแสนอร่อย มาสัมผัสวัฒนธรรมหลากหลายและการพักผ่อนกัน!","На рынке Осаек, полном тепла и вкусных воспоминаний, откройте для себя яркую культуру и отдых!","Di Pasar Osaek yang penuh kehangatan dan kenangan lezat, nikmati beragam budaya dan waktu santai!","번역 초안 - 검수 필요","홈 상단 배너 2번째 문구"
+"","Notice_Mascot_Content_3","거울 앞에 서지 않아도 괜찮아요, AR로 고운 박술녀 한복을 간편하게 입어보세요!","No mirror needed: try on a beautiful Park Sul-nyeo hanbok with AR in a snap!","鏡の前に立たなくても大丈夫。ARで美しいパク・スルニョの韓服を手軽に試着してみましょう！","不用站在镜子前，用AR轻松试穿精美的朴述女韩服吧！","Không cần đứng trước gương, hãy thử hanbok Park Sul-nyeo tuyệt đẹp bằng AR thật dễ dàng!","ไม่ต้องยืนหน้ากระจกก็ได้ ลองสวมฮันบกแสนสวยของพัคซุลนยอแบบง่าย ๆ ด้วย AR!","Без зеркала: примерьте прекрасный ханбок от Пак Суль Нё с помощью AR!","Tak perlu berdiri di depan cermin, coba hanbok indah Park Sul-nyeo dengan AR dengan mudah!","번역 초안 - 검수 필요","홈 상단 배너 3번째 문구"
+"","Notice_Mascot_Content_4","고운 한복 차림으로 오색시장 곳곳을 배경 삼아 잊지 못할 특별한 추억을 사진으로 남겨보세요!","Dress up in a lovely hanbok and take unforgettable photos all around Osaek Market!","美しい韓服姿で、オセク市場のあちこちを背景に忘れられない特別な思い出を写真に残しましょう！","穿上精美的韩服，以五色市场各处为背景，用照片留下难忘的特别回忆吧！","Hãy diện hanbok xinh đẹp và chụp lại những kỷ niệm khó quên ở khắp Chợ Osaek!","สวมฮันบกแสนสวย แล้วถ่ายภาพเก็บความทรงจำสุดพิเศษทั่วตลาดโอแซกกัน!","Наденьте красивый ханбок и сделайте незабываемые фото на рынке Осаек!","Kenakan hanbok yang indah dan abadikan foto kenangan tak terlupakan di berbagai sudut Pasar Osaek!","번역 초안 - 검수 필요","홈 상단 배너 4번째 문구"

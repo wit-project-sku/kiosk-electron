@@ -12,6 +12,7 @@ import {
 import { OsanHeader } from './OsanHeader';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanPageBg } from './OsanPageBg';
+import shared from '@layouts/components/events/EventsPage.module.css';
 import styles from './OsanEvents.module.css';
 
 /** A panel with its own ✕ under it; the mobile QR stays at the page's foot. */
@@ -39,7 +40,7 @@ function MbtiResults({ results, onClose, onOpenQr }: MbtiResultsProps): JSX.Elem
           <div className={styles.resultsCards}>
             {results.slice(0, 2).map((event) => (
               <div key={event.eventId} className={styles.resultCard}>
-                <div className={styles.resultThumb}>
+                <div className={`${shared.resultThumb} ${styles.resultThumb}`}>
                   {event.mainImage && <img src={event.mainImage} alt="" draggable={false} />}
                 </div>
                 <p className={styles.resultTitle}>{event.title}</p>

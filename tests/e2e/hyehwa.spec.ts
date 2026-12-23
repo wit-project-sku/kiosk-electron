@@ -32,6 +32,10 @@ test('W015 home draws the 오색시장 arrangement with its own notice and tiles
     await expect(tiles).toHaveCount(12);
     for (const tile of await tiles.all()) await expect(tile.locator('img')).toBeVisible();
 
+    // 2026-12-23: 뭐먹지 + 뭐사지 are 꿀Pick, 연극 안내 took 위드마켓's card, 미술관 moved up for 위드마켓.
+    const names = ['공연장', '꿀Pick', '숙박안내', '미술관', '여기는', '안녕', '도와줘', '위드'];
+    for (const [i, name] of names.entries()) await expect(tiles.nth(i)).toContainText(name);
+    await expect(main.getByTestId('hyehwa-quick')).toContainText(['뭐하지', '연극 안내', '오늘의 사연']);
     await expect(main.getByTestId('hyehwa-quick').locator('img')).toHaveCount(3);
     await expect(main.getByText('인사', { exact: false })).toHaveCount(0);
 
@@ -75,7 +79,7 @@ test('W015 home draws the 오색시장 arrangement with its own notice and tiles
   }
 });
 
-test('W015 뭐사지 and 오늘의 상점 open the 상세, in both modes and in English', async () => {
+test('W015 꿀Pick (뭐먹지 | 뭐사지) and 오늘의 상점 open the 상세, in both modes and in English', async () => {
   const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
   const { main } = kiosk;
   const shot = (name: string) =>
@@ -83,8 +87,18 @@ test('W015 뭐사지 and 오늘의 상점 open the 상세, in both modes and in 
   const back = () => main.getByRole('button', { name: '뒤로', exact: true }).first().click();
   const lowReach = main.getByRole('button', { name: '저상 화면' });
   try {
-    await main.getByRole('button', { name: /뭐사지/ }).click();
-    await expect(main.getByRole('heading', { name: /뭐사지/ })).toBeVisible();
+    const heading = main.getByRole('heading', { name: "'혜화' 꿀Pick" });
+    const group = (name: RegExp) => main.getByRole('button', { name });
+    await main.getByRole('button', { name: /꿀Pick/ }).click();
+    await expect(heading).toBeVisible();
+    // It opens on 뭐먹지; 뭐사지 is the other half.
+    await expect(group(/뭐먹지/)).toHaveAttribute('aria-pressed', 'true');
+    await expect(main.getByRole('button', { name: '한식', exact: true })).toBeVisible();
+    await shot('pick');
+    await group(/뭐사지/).click();
+    await expect(group(/뭐사지/)).toHaveAttribute('aria-pressed', 'true');
+    await expect(main.getByRole('button', { name: '한식', exact: true })).toHaveCount(0);
+    await expect(heading).toBeVisible();
     // Tabs are the second categories, in their own number order; the first one is open.
     await expect(main.getByRole('button', { name: '공방/공예', exact: true })).toBeVisible();
     await expect(main.getByText('끄적끄적작업실')).toBeVisible();
@@ -101,8 +115,10 @@ test('W015 뭐사지 and 오늘의 상점 open the 상세, in both modes and in 
     await shot('detail-low');
     await lowReach.click();
     await shot('detail');
+    await expect(heading).toBeVisible();
     await back();
-    await expect(main.getByRole('heading', { name: /뭐사지/ })).toBeVisible();
+    // Back to the half it was opened from.
+    await expect(group(/뭐사지/)).toHaveAttribute('aria-pressed', 'true');
     await back();
 
     // 오늘의 상점 returns to the home, not to a list.
@@ -114,8 +130,9 @@ test('W015 뭐사지 and 오늘의 상점 open the 상세, in both modes and in 
     await main.getByRole('button', { name: '언어선택' }).click();
     await main.getByText('English', { exact: true }).click();
     await main.getByRole('button', { name: '홈', exact: true }).click();
-    await main.getByRole('button', { name: /^To eat/ }).click();
-    await expect(main.getByRole('heading', { name: 'To eat' })).toBeVisible();
+    await main.getByRole('button', { name: /^Hyehwa Picks/ }).click();
+    await expect(main.getByRole('heading', { name: 'Hyehwa Picks' })).toBeVisible();
+    await expect(main.getByRole('button', { name: 'To buy', exact: true })).toBeVisible();
     await expect(main.getByRole('button', { name: 'ㄱ', exact: true })).toHaveCount(0);
     await shot('eat-en');
   } finally {

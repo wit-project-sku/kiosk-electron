@@ -17,7 +17,16 @@ export interface PlaceRow extends Omit<PlaceCardProps, 'facility'> {
   key: string | number;
 }
 
+/** A big tab over the category tabs: one of the lists a page joins (혜화 꿀Pick). */
+export interface PlaceGroup {
+  id: string;
+  label: string;
+  selected: boolean;
+  onPick: () => void;
+}
+
 interface PlaceListProps {
+  groups?: readonly PlaceGroup[];
   rows: readonly PlaceRow[];
   /** Category tabs. None: no tab row. */
   tabs?: readonly { id: string; label: string }[];
@@ -56,6 +65,7 @@ function useOverflows(ref: RefObject<HTMLElement | null>): boolean {
  * rows are: ShopList fills it from the shops API.
  */
 export function PlaceList({
+  groups = [],
   rows,
   tabs = [],
   tab = '',
@@ -93,6 +103,22 @@ export function PlaceList({
   return (
     <div className={styles.vars} style={vars}>
       <div className={resultsClass.filter(Boolean).join(' ')}>
+        {groups.length > 0 && (
+          <div className={styles.groups}>
+            {groups.map(({ id, label, selected, onPick }) => (
+              <button
+                key={id}
+                type="button"
+                className={`${styles.group} ${selected ? styles.groupSelected : ''}`}
+                aria-pressed={selected}
+                onClick={onPick}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
         {tabs.length > 0 && (
           <div
             ref={tabsRef}

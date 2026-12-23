@@ -16,7 +16,7 @@
  *
  * 음성 안내: lotte.building.detail · lotte.building.intro (key 2 reads the 소개 copy) · lotte.floors.
  */
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { useFitText } from '@layouts/components/fitText';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
@@ -56,6 +56,7 @@ import styles from './LotteBuildingDetail.module.css';
 import { useReportScreen } from './lotteScreenReport';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { useNow } from '@layouts/components/useNow';
 
 /** Card tops: 2454, then every 460 (390 card + 70 gap). */
 const SPOT_TOP = 2454;
@@ -112,11 +113,7 @@ const unbroken = (text: string): string => text.replace(/(?<=\p{L})-(?=\p{L})/gu
 const sayLines = (key: string, lang: Lang, ko: readonly string[]): string[] => ltLines(key, lang, ko.join('\n'));
 
 function useDate(): string {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow(60_000);
   return formatDate(now);
 }
 

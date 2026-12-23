@@ -22,6 +22,7 @@ import { pick, useLang } from '@renderer/lib/i18n';
 import { sheetText, t } from '@renderer/lib/loc';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
+import list from '@layouts/components/events/eventList.module.css';
 import styles from './JejuEvents.module.css';
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
 import { useVoiceIntro } from '@layouts/components/voice/intro';
@@ -114,12 +115,12 @@ export function JejuEvents({ controller }: Props): JSX.Element {
       lowReachBarBanner
       lowReachShift={belowModeBar(LOW_REACH_BANNER_HEIGHT)}
     >
-      <div className={low(styles.tabs, styles.tabsLow)}>
+      <div className={low(list.tabs, list.tabsLow)}>
         {page.tabs.map((tb) => (
           <button
             key={tb.id}
             type="button"
-            className={`${styles.tab} ${tb.selected ? styles.tabActive : ''}`}
+            className={`${list.tab} ${tb.selected ? list.tabActive : ''}`}
             onClick={tb.select}
           >
             {tb.label}
@@ -132,13 +133,13 @@ export function JejuEvents({ controller }: Props): JSX.Element {
           {/* One centred line, "전체 ㅣ 공연 ㅣ 전시 ㅣ 기타" — the ㅣ separators
               are real glyphs in the design, drawn between the labels rather
               than as a border, so they are rendered as inert spans. */}
-          <div className={low(styles.chips, styles.chipsLow)}>
+          <div className={low(list.chips, list.chipsLow)}>
             {CATEGORY_TABS.map((c, i) => (
               <Fragment key={c.value}>
-                {i > 0 && <span className={styles.chipSep}>ㅣ</span>}
+                {i > 0 && <span className={list.chipSep}>ㅣ</span>}
                 <button
                   type="button"
-                  className={`${styles.chip} ${c.value === category ? styles.chipActive : ''}`}
+                  className={`${list.chip} ${c.value === category ? list.chipActive : ''}`}
                   onClick={() => selectCategory(c.value)}
                 >
                   {t(c.key, lang)}
@@ -156,35 +157,35 @@ export function JejuEvents({ controller }: Props): JSX.Element {
             // layer (only the map re-enables), but JejuPageFrame's `.body > *`
             // rule would force it back to `auto` at equal specificity and let it
             // swallow every tap on the header underneath.
-            <div className={low(styles.detailHost, styles.detailHostLow)}>
+            <div className={low(list.detailHost, styles.detailHostLow)}>
               <EventDetailScreen eventId={detailId} accent="#ff7f0f" />
             </div>
           ) : (
             <>
-              <div ref={page.listRef} className={low(styles.listScroll, styles.listScrollLow)}>
-                <div className={styles.list} data-voice-list>
+              <div ref={page.listRef} className={low(`${list.listScroll} ${styles.listScroll}`, styles.listScrollLow)}>
+                <div className={list.list} data-voice-list>
                   {items.map((event) => (
                     <button
                       key={event.eventId}
                       type="button"
-                      className={styles.card}
+                      className={list.card}
                       onClick={() => page.openDetail(event.eventId)}
                     >
                       {/* The plate is always drawn: it is the design's empty-image
                           state and also what shows while a photo loads. */}
-                      <span className={styles.cardThumb}>
+                      <span className={list.cardThumb}>
                         {event.mainImage && (
                           <img src={event.mainImage} alt="" draggable={false} loading="lazy" />
                         )}
                       </span>
-                      <span className={styles.cardTitle}>{event.title}</span>
-                      <span className={styles.cardVenue}>{event.location}</span>
+                      <span className={list.cardTitle}>{event.title}</span>
+                      <span className={list.cardVenue}>{event.location}</span>
                     </button>
                   ))}
                 </div>
 
                 {!loading && items.length === 0 && (
-                  <p className={styles.listEmpty} data-voice-state={error ? 'error' : 'empty'}>
+                  <p className={`${list.listEmpty} ${styles.listEmpty}`} data-voice-state={error ? 'error' : 'empty'}>
                     {error ? '이벤트를 불러오지 못했습니다.' : '등록된 이벤트가 없습니다.'}
                   </p>
                 )}

@@ -16,6 +16,7 @@ import type { LotteEvent, LotteEventCategory, LotteEventDetail } from '@shared/t
 import { lotteTitle, tcRow } from './lotteCopy';
 import { lt } from './lotteText';
 import { EventDetailScreen } from '@layouts/components/EventDetailScreen';
+import list from '@layouts/components/events/eventList.module.css';
 import styles from './LotteEvents.module.css';
 import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
 import { SCROLL_LOW } from '@layouts/components/shops/scrollPlaces';
@@ -98,19 +99,19 @@ export function LotteEvents({ controller }: { controller: KioskController }): JS
       lowReachShift={belowModeBar(LOW_REACH_BANNER_HEIGHT)}
     >
       <div
-        className={`${styles.tabs} ${lowReach ? `${styles.tabsLow} ${styles.tabsLowSingle}` : ''}`}
+        className={`${list.tabs} ${lowReach ? `${list.tabsLow} ${styles.tabsLowSingle}` : ''}`}
       >
-        <button type="button" className={`${styles.tab} ${styles.tabActive}`}>
+        <button type="button" className={`${list.tab} ${list.tabActive}`}>
           {title}
         </button>
       </div>
-      <div className={`${styles.chips} ${lowReach ? styles.chipsLow : ''}`}>
+      <div className={`${list.chips} ${styles.chips} ${lowReach ? list.chipsLow : ''}`}>
         {CATEGORY_TABS.map((c, i) => (
           <Fragment key={c.value}>
-            {i > 0 && <span className={styles.chipSep}>ㅣ</span>}
+            {i > 0 && <span className={list.chipSep}>ㅣ</span>}
             <button
               type="button"
-              className={`${styles.chip} ${c.value === category ? styles.chipActive : ''}`}
+              className={`${list.chip} ${c.value === category ? list.chipActive : ''}`}
               onClick={() => {
                 setCategory(c.value);
                 setOpenedId(null);
@@ -123,7 +124,7 @@ export function LotteEvents({ controller }: { controller: KioskController }): JS
       </div>
       {openedId !== null ? (
         // Wrapped like JejuEvents: the detail's root is a full-artboard pointer-events:none layer.
-        <div className={`${styles.detailHost} ${lowReach ? styles.detailHostLow : ''}`}>
+        <div className={`${list.detailHost} ${lowReach ? styles.detailHostLow : ''}`}>
           <EventDetailScreen
             detail={opened ?? null}
             loading={opened === undefined}
@@ -132,28 +133,28 @@ export function LotteEvents({ controller }: { controller: KioskController }): JS
         </div>
       ) : events === undefined ? null : events === null || events.length === 0 ? (
         /* E-04 결과 없음 — the sheet's Event_None, 300 below the list's top; no answer reads the same. */
-        <p className={`${styles.listEmpty} ${lowReach ? styles.listEmptyLow : ''}`}>
+        <p className={`${list.listEmpty} ${styles.listEmpty} ${lowReach ? styles.listEmptyLow : ''}`}>
           {lt('Event_None', lang, '지금 진행 중인 이벤트가 없습니다')}
         </p>
       ) : (
         <div
           ref={listRef}
-          className={`${styles.listScroll} ${lowReach ? styles.listScrollLow : ''}`}
+          className={`${list.listScroll} ${styles.listScroll} ${lowReach ? styles.listScrollLow : ''}`}
         >
-          <div className={styles.list}>
+          <div className={list.list}>
             {events.map((e) => (
               <button
                 key={e.eventId}
                 type="button"
-                className={styles.card}
+                className={list.card}
                 onClick={() => setOpenedId(e.eventId)}
               >
-                <span className={styles.cardThumb}>
+                <span className={list.cardThumb}>
                   {e.mainImage && <img src={e.mainImage} alt="" draggable={false} />}
                 </span>
-                <span className={styles.cardTitle}>{e.title}</span>
+                <span className={list.cardTitle}>{e.title}</span>
                 <span
-                  className={styles.cardVenue}
+                  className={list.cardVenue}
                   aria-label={`${lt('Event_Place', lang, '장소')} ${e.location}`}
                 >
                   {e.location}
