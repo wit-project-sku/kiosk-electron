@@ -11,7 +11,7 @@ import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useShopStore } from '@renderer/store/shopStore';
 import { useDetailStore } from '@renderer/store/detailStore';
 import type { Shop } from '@shared/types/shop';
-import type { LotteCourseInterest } from '@shared/types/lotte';
+import type { LotteCourseInterest, LotteCoursePlan } from '@shared/types/lotte';
 import { LottePageFrame } from './LottePageFrame';
 import { LOTTE_LINKS } from './lotteLinks';
 import { lotteCourseUrl } from './lotteCourseLink';
@@ -22,7 +22,6 @@ import {
   MOVIE_INTEREST,
   courseTiles,
   courseFromServer,
-  type Course,
   type CourseWhen,
   type CourseWords,
   type Interest,
@@ -52,6 +51,10 @@ import { shopDetail } from './lotteDetailItem';
 import { useLotteNav, type CourseKeep } from './lotteNav';
 
 const TITLE = "'롯데' 뭐하지";
+
+/** The shops a server course visits — what 다시 짜기 sends as excludeShopIds. */
+const planShopIds = (plan: LotteCoursePlan): number[] =>
+  plan.stops.flatMap((s) => (s.kind === 'PLACE' && s.shopId != null ? [s.shopId] : []));
 /** Sessions per poster — two chips fit the 402 column. */
 const SESSIONS_SHOWN = 2;
 /** Posters in the card — the frame's one row of four. */
@@ -130,9 +133,7 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
   const [picks, setPicks] = useState<Interest[]>(kept?.picks ?? []);
   const [result, setResult] = useState(kept != null);
   /** The film course as the server planned it (MOVIE) — null course: it could not be reached. */
-  const [filmCourse, setFilmCourse] = useState<{ course: Course | null; meters: number | null } | null>(
-    kept?.filmCourse ?? null,
-  );
+  const [filmCourse, setFilmCourse] = useState<CourseKeep['filmCourse'] | null>(kept?.filmCourse ?? null);
   /**
    * ① 코스 유형 (10273:176017) in front of the questions; back from a 상세 skips it. 나만의 코스 →
    * 커스텀 조건 (10273:176171), 롯데 추천 코스 → its own two questions (10273:176109).
@@ -175,7 +176,17 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
    */
   const [stayCourse, setStayCourse] = useState<CourseKeep['stayCourse'] | null>(kept?.stayCourse ?? null);
   const asking = useRef(false);
-  const askStayCourse = (mode: 'RECOMMENDED' | 'CUSTOM', party: number, stay: number, interests: Interest[]): void => {
+  /**
+   * `exclude`: 다시 짜기 — the shops of the course on screen, so the server builds another
+   * (Swagger: 앞 결과의 shopId 를 excludeShopIds 로). If that ask fails the course on screen stays.
+   */
+  const askStayCourse = (
+    mode: 'RECOMMENDED' | 'CUSTOM',
+    party: number,
+    stay: number,
+    interests: Interest[],
+    exclude?: number[],
+  ): void => {
     if (asking.current) return;
     asking.current = true;
     void window.api.lotte
@@ -184,13 +195,16 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
         numberOfPeople: PEOPLE[party] ?? 2,
         duration: DURATIONS[stay] ?? '1-2',
         ...(mode === 'CUSTOM' ? { interests } : {}),
+        ...(exclude ? { excludeShopIds: exclude } : {}),
       })
       .then((res) => {
         const plan = isOk(res) ? res.value : null;
+        if (!plan && exclude) return;
         setStayCourse({
           mode,
           course: plan ? courseFromServer(plan, shops, words) : null,
           meters: plan ? plan.totalMeters : null,
+          shopIds: plan ? planShopIds(plan) : [],
         });
       })
       .finally(() => {
@@ -198,7 +212,7 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
       });
   };
   /** 영화도 볼래요 → ③ 코스 추천받기: MOVIE with ②'s answers and the session picked. */
-  const askFilmCourse = (picked: ShowtimePick): void => {
+  const askFilmCourse = (picked: ShowtimePick, exclude?: number[]): void => {
     const film = allMovies.find((m) => m.title === picked.title);
     const show = film?.sessions.find((x) => x.start === picked.start && x.screen === picked.screen);
     if (!film || !show || asking.current) return;
@@ -214,12 +228,15 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
           startAt: show.startAt ?? `${localDate(now)}T${show.start}:00`,
           screenName: show.screen,
         },
+        ...(exclude ? { excludeShopIds: exclude } : {}),
       })
       .then((res) => {
         const plan = isOk(res) ? res.value : null;
+        if (!plan && exclude) return;
         setFilmCourse({
           course: plan ? courseFromServer(plan, shops, words, { movie: film, session: show }) : null,
           meters: plan ? plan.totalMeters : null,
+          shopIds: plan ? planShopIds(plan) : [],
         });
         // ② and ③ feed the course result as it is (결과 화면 unchanged).
         setChoice(picked);
@@ -290,6 +307,11 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
           setFilmCourse(null);
         }}
         onRefresh={() => {
+          // 다시 짜기: the same film, session and answers, without this course's shops.
+          if (choice?.screen && filmCourse.course) {
+            askFilmCourse({ title: choice.title, start: choice.start, screen: choice.screen }, filmCourse.shopIds ?? []);
+            return;
+          }
           setResult(false);
           setFilmCourse(null);
           setStage('custom');
@@ -344,7 +366,11 @@ export function LotteMovieCourse({ controller }: { controller: KioskController }
         originName={`${kioskPlaceName(controller.kioskId, lang)} ${tc('Course_Kiosk', lang)}`}
         qr={qr}
         onBack={() => setStayCourse(null)}
-        onRefresh={() => setStayCourse(null)}
+        onRefresh={() => {
+          // 다시 짜기: the same answers, without this course's shops.
+          if (stayCourse.course) askStayCourse(stayCourse.mode, party, stay, chosen, stayCourse.shopIds ?? []);
+          else setStayCourse(null);
+        }}
         onOpenShop={(shop) => {
           keepCourse({ when: 'both', party, picks: chosen, now: now.getTime(), stay, stayCourse });
           setDetail(shopDetail(shop, 'ai_search', TITLE, lang));

@@ -469,6 +469,18 @@ describe('뭐하지 코스 (POST /api/lotte/courses/recommend)', () => {
     });
   });
 
+  it('다시 짜기 sends the course on screen as excludeShopIds, and nothing when there are none', async () => {
+    const fetch = vi.fn().mockResolvedValue(ok(PLAN));
+    vi.stubGlobal('fetch', fetch);
+    const svc = new LotteService(kiosk(12));
+    await svc.recommendCourse({ mode: 'RECOMMENDED', numberOfPeople: 2, duration: '1-2', excludeShopIds: [5445, 6001] });
+    expect(JSON.parse(String((fetch.mock.calls[0]! as [string, RequestInit])[1].body))).toMatchObject({
+      excludeShopIds: [5445, 6001],
+    });
+    await svc.recommendCourse({ mode: 'RECOMMENDED', numberOfPeople: 2, duration: '1-2', excludeShopIds: [] });
+    expect(JSON.parse(String((fetch.mock.calls[1]! as [string, RequestInit])[1].body))).not.toHaveProperty('excludeShopIds');
+  });
+
   it('posts MOVIE with 둘러볼 때 and the session as the showtimes gave it, and no duration', async () => {
     const fetch = vi.fn().mockResolvedValue(ok({ ...PLAN, mode: 'MOVIE', noPlaceBefore: false, noPlaceAfter: true }));
     vi.stubGlobal('fetch', fetch);

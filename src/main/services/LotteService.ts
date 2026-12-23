@@ -558,6 +558,9 @@ export class LotteService {
       ...(mode !== 'MOVIE' ? { duration: request.duration } : {}),
       ...(mode !== 'RECOMMENDED' ? { interests: (request.interests ?? []).slice(0, 3) } : {}),
       ...(mode === 'MOVIE' ? { when: request.when, showing: request.showing } : {}),
+      ...(request.excludeShopIds && request.excludeShopIds.length > 0
+        ? { excludeShopIds: request.excludeShopIds }
+        : {}),
     };
     return normalizeCoursePlan(await this.send('/api/lotte/courses/recommend', body));
   }
