@@ -9,6 +9,8 @@ import { kdramaAssetUrls } from '@renderer/assets/icons/insadong/kdrama';
 import { KioskArtboard } from '../components/KioskScreenImage';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { InsadongHomeRenewal } from './InsadongHomeRenewal';
+import { useInsadongMenuItems } from './insadongMenu';
+import { SiteMenuProvider } from '@layouts/components/navMenu/siteMenu';
 import { InsadongLanguage } from './InsadongLanguage';
 import { InsadongAbout } from './InsadongAbout';
 import { InsadongListScreen } from './InsadongListScreen';
@@ -65,7 +67,12 @@ function usePreloadScreens(): void {
 
 /** InsadongWebScreen pages always kept mounted for instant load. */
 const WEB_SCREENS = [
-  { screen: 'market' as const, title: '위드마켓', url: WEB_EMBED_URLS.market, bodyHeight: undefined },
+  {
+    screen: 'market' as const,
+    title: '위드마켓',
+    url: WEB_EMBED_URLS.market,
+    bodyHeight: undefined,
+  },
 ] as const;
 
 type WebScreenKey = (typeof WEB_SCREENS)[number]['screen'];
@@ -82,6 +89,7 @@ export function InsadongKiosk(): JSX.Element {
 
   const cur = controller.screen;
   const photoActive = controller.photoActive;
+  const menuItems = useInsadongMenuItems(controller);
 
   // The "foreground" slot — null when a pre-warmed web screen is active.
   const foreground = photoActive ? (
@@ -125,63 +133,68 @@ export function InsadongKiosk(): JSX.Element {
     <InsadongDetail controller={controller} debug={debug} />
   ) : cur === 'events' ? (
     <InsadongEvents controller={controller} />
-  ) : isWebScreen(cur) || cur === 'taxfree' || cur === 'donation' ? (
-    null  // handled by pre-warmed layer below
-  ) : (
+  ) : isWebScreen(cur) || cur === 'taxfree' || cur === 'donation' ? null : ( // handled by pre-warmed layer below
     <InsadongScreen screen={cur} controller={controller} debug={debug} />
   );
 
   return (
-    <KioskArtboard>
-      {/* Persistent background — stays mounted across navigation so the page
+    <SiteMenuProvider menu={{ items: menuItems }}>
+      <KioskArtboard>
+        {/* Persistent background — stays mounted across navigation so the page
           background never flashes/blinks while the foreground swaps. */}
-      {iconUrl('bg') && (
-        <img
-          src={iconUrl('bg')}
-          alt=""
-          draggable={false}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            zIndex: 0,
-            pointerEvents: 'none',
-          }}
-        />
-      )}
-      {foreground && (
-        <BarrierShell screen={photoActive ? 'photo' : cur}>{foreground}</BarrierShell>
-      )}
+        {iconUrl('bg') && (
+          <img
+            src={iconUrl('bg')}
+            alt=""
+            draggable={false}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              zIndex: 0,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+        {foreground && (
+          <BarrierShell screen={photoActive ? 'photo' : cur}>{foreground}</BarrierShell>
+        )}
 
-      {/* Always in the DOM: see WarmLayer. */}
-      {WEB_SCREENS.map(({ screen, title, url, bodyHeight }) => (
-        <WarmLayer key={screen} active={!photoActive && cur === screen}>
-          <BarrierShell screen={screen}>
-            <InsadongWebScreen title={title} url={url} controller={controller} bodyHeight={bodyHeight} />
+        {/* Always in the DOM: see WarmLayer. */}
+        {WEB_SCREENS.map(({ screen, title, url, bodyHeight }) => (
+          <WarmLayer key={screen} active={!photoActive && cur === screen}>
+            <BarrierShell screen={screen}>
+              <InsadongWebScreen
+                title={title}
+                url={url}
+                controller={controller}
+                bodyHeight={bodyHeight}
+              />
+            </BarrierShell>
+          </WarmLayer>
+        ))}
+
+        {/* InsadongTaxfree has its own internal webview slots. */}
+        <WarmLayer active={!photoActive && cur === 'taxfree'}>
+          <BarrierShell screen="taxfree">
+            <InsadongTaxfree controller={controller} />
           </BarrierShell>
         </WarmLayer>
-      ))}
 
-      {/* InsadongTaxfree has its own internal webview slots. */}
-      <WarmLayer active={!photoActive && cur === 'taxfree'}>
-        <BarrierShell screen="taxfree">
-          <InsadongTaxfree controller={controller} />
-        </BarrierShell>
-      </WarmLayer>
-
-      {/* Donation web app — fullscreen embed, pre-warmed so it opens instantly.
+        {/* Donation web app — fullscreen embed, pre-warmed so it opens instantly.
           zIndex 2 so it covers the kiosk chrome and reads as a native page.
           Every Insadong kiosk draws the 기부 tile since the 4×4 redesign (인사>홈-01
           and -02 both show it), so the only gate left is whether 기부 is live: the
           layer loads the remote page immediately, and while 기부 is 준비중 — i.e.
           unreachable — it would sit there fetching for nothing. */}
-      {!DONATION_COMING_SOON && (
-        <WarmLayer active={!photoActive && cur === 'donation'} layer={2}>
-          <DonationView controller={controller} active={!photoActive && cur === 'donation'} />
-        </WarmLayer>
-      )}
-    </KioskArtboard>
+        {!DONATION_COMING_SOON && (
+          <WarmLayer active={!photoActive && cur === 'donation'} layer={2}>
+            <DonationView controller={controller} active={!photoActive && cur === 'donation'} />
+          </WarmLayer>
+        )}
+      </KioskArtboard>
+    </SiteMenuProvider>
   );
 }
