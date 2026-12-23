@@ -13,22 +13,28 @@
  * and throws them away gets the file there the same way, with no player and
  * nothing kept in the renderer.
  *
- *  - full: the whole file, streamed and discarded (the one-tap neighbours).
+ *  - lead: the first 8 MB and the last 512 KB (the one-tap neighbours). That is
+ *    the header, the moov and more than the first frames: all a switch waits
+ *    for. The rest streams from disk while the clip plays.
  *  - head: the first and last 512 KB, where an mp4 keeps its header and moov
  *    (the moov is at the tail of a non-faststart file, the read that made the
  *    tap itself slow).
+ *
+ * Never the whole file: 제주's 4K clips are ~200 MB each, and reading four of
+ * them per screen kept main busy with 1.6 GB in 30 s for no faster switch.
  *
  * One file at a time, so warming never competes with itself, and the caller
  * aborts the run when the screen changes.
  */
 
 export const HEAD_BYTES = 512 * 1024;
+export const LEAD_BYTES = 8 * 1024 * 1024;
 /** The OS evicts cold pages eventually; warm a clip again after this long. */
 export const REWARM_MS = 10 * 60_000;
 /** A short breath between files, so warming stays background work. */
 const GAP_MS = 50;
 
-type Tier = 'full' | 'head';
+type Tier = 'lead' | 'head';
 
 const warmedAt = new Map<string, number>();
 
@@ -43,31 +49,28 @@ async function drain(response: Response): Promise<void> {
 }
 
 async function warmOne(url: string, tier: Tier, signal: AbortSignal): Promise<void> {
-  if (tier === 'full') {
-    await drain(await fetch(url, { signal }));
-    return;
-  }
-  await drain(await fetch(url, { signal, headers: { Range: `bytes=0-${HEAD_BYTES - 1}` } }));
+  const start = tier === 'lead' ? LEAD_BYTES : HEAD_BYTES;
+  await drain(await fetch(url, { signal, headers: { Range: `bytes=0-${start - 1}` } }));
   await drain(await fetch(url, { signal, headers: { Range: `bytes=-${HEAD_BYTES}` } }));
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Warm `full` then `head`, skipping clips warmed recently. Stops on abort. */
+/** Warm `lead` then `head`, skipping clips warmed recently. Stops on abort. */
 export async function warmClips(
-  full: readonly string[],
+  lead: readonly string[],
   head: readonly string[],
   signal: AbortSignal,
   now: () => number = Date.now,
 ): Promise<void> {
   const queue: Array<[string, Tier]> = [
-    ...full.map((url): [string, Tier] => [url, 'full']),
-    ...head.filter((url) => !full.includes(url)).map((url): [string, Tier] => [url, 'head']),
+    ...lead.map((url): [string, Tier] => [url, 'lead']),
+    ...head.filter((url) => !lead.includes(url)).map((url): [string, Tier] => [url, 'head']),
   ];
   for (const [url, tier] of queue) {
     if (signal.aborted) return;
     const key = `${tier}:${url}`;
-    const last = warmedAt.get(key) ?? warmedAt.get(`full:${url}`);
+    const last = warmedAt.get(key) ?? warmedAt.get(`lead:${url}`);
     if (last !== undefined && now() - last < REWARM_MS) continue;
     try {
       await warmOne(url, tier, signal);

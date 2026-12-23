@@ -11,7 +11,7 @@ import { warmClips } from '@renderer/lib/clipWarmer';
  *
  * Two tiers:
  *  - `auto`: the clips one tap away from the current screen (sibling tabs —
- *    see siblingClipUrls). Read in full, few of them, refreshed per screen.
+ *    see siblingClipUrls). The first 8 MB and the tail, refreshed per screen.
  *  - `metadata`: every screen's entry clip. Header and tail only (where the
  *    moov of a non-faststart mp4 lives), which is cheap.
  *
@@ -20,7 +20,7 @@ import { warmClips } from '@renderer/lib/clipWarmer';
  * was dropped after the 2026-12-16 OOM.
  */
 interface ClipPrefetchProps {
-  /** Read in full (small — the current screen's one-tap neighbours). */
+  /** First 8 MB and tail (few — the current screen's one-tap neighbours). */
   auto: string[];
   /** Header and tail only (broad — every screen's entry clip). */
   metadata: string[];
@@ -32,11 +32,11 @@ export function ClipPrefetch({ auto, metadata }: ClipPrefetchProps): null {
   const autoKey = auto.join('\n');
   const metadataKey = metadata.join('\n');
   useEffect(() => {
-    const full = autoKey ? autoKey.split('\n') : [];
+    const lead = autoKey ? autoKey.split('\n') : [];
     const head = metadataKey ? metadataKey.split('\n') : [];
-    if (full.length === 0 && head.length === 0) return undefined;
+    if (lead.length === 0 && head.length === 0) return undefined;
     const controller = new AbortController();
-    void warmClips(full, head, controller.signal);
+    void warmClips(lead, head, controller.signal);
     return () => controller.abort();
   }, [autoKey, metadataKey]);
   return null;
