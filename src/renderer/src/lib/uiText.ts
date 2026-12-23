@@ -526,6 +526,18 @@ const UI_TEXT = {
     ru: '# В тёмную или пасмурную погоду ИИ-фото может выглядеть неестественно',
     id: '# Saat gelap atau mendung, hasil foto AI bisa kurang alami',
   },
+  /** Over the outfit picker when the photo could not be taken or made. Same
+   *  wording as the spoken `shoot.failed` line. */
+  photoFailed: {
+    ko: '사진을 만들지 못했습니다.\n다시 촬영해 주세요.',
+    en: 'We couldn’t create your photo.\nPlease try again.',
+    ja: '写真を作成できませんでした。\nもう一度撮影してください。',
+    zh: '照片制作失败。\n请重新拍摄。',
+    vi: 'Không tạo được ảnh.\nVui lòng chụp lại.',
+    th: 'สร้างภาพไม่สำเร็จ\nกรุณาถ่ายใหม่',
+    ru: 'Не удалось создать фото.\nПопробуйте снова.',
+    id: 'Foto gagal dibuat.\nSilakan ulangi.',
+  },
   // ── 화성휴게소 home 도로교통상황 board (GET /api/traffic/expressway) ─────
   // No Localization_Hwaseong rows exist for the board. The server's typeName /
   // road / direction / location / message are Korean source text; only the
