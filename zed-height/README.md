@@ -197,6 +197,12 @@ evidence first. Measured (grab + estimate, RTX 4060):
 Every row gives a median far more samples than it needs, so the cloud is worth
 more than the rate.
 
+The sensor itself runs at HD720. To test a higher sensor mode, use
+`python main.py --measure --resolution HD2K --true-height 179` (or
+`HEIGHT_CAMERA_RESOLUTION=HD2K`). That measures at the mode's native size
+(2208x1242 for HD2K, max 15 fps) unless `HEIGHT_MEASURE_WIDTH/HEIGHT` are set. A
+replayed `.svo2` file always measures at the size it was recorded at.
+
 ## Layout
 
 | | |

@@ -151,7 +151,6 @@ export function LotteDetail({ controller }: { controller: KioskController }): JS
             indoor={item.route?.indoor}
             shopName={item.name}
             shopId={item.shopId}
-            from={item.from}
             kioskId={controller.kioskId}
             lang={lang as Lang}
           />

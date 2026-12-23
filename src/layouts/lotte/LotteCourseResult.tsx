@@ -158,7 +158,7 @@ export function LotteCourseResult({
         {qr ? (
           <QRCodeSVG value={qr} level="M" style={{ width: '100%', height: '100%' }} />
         ) : (
-          /* No phone page for this course yet (direction-fe opens 영화 courses only). */
+          /* No course to carry (the server could not be reached), or no phone page link set. */
           <img className={s.qrPlaceholder} src={lotteIconUrl('qr-placeholder')} alt="" draggable={false} />
         )}
       </div>

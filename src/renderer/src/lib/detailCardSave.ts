@@ -8,7 +8,7 @@
  * Phone loads photos from GET /api/shops/{id}, and route from
  * GET /api/shop-route?id=&kioskId=. Korean text must not go in the QR.
  */
-import type { ShopIndoorRoute, ShopRoute } from '@shared/types/shop';
+import type { ShopRoute } from '@shared/types/shop';
 import type { Lang } from '@renderer/lib/i18n';
 
 export interface DetailCardSaveInput {
@@ -20,36 +20,6 @@ export interface DetailCardSaveInput {
   ferryModeLabel?: string;
   /** Kept for call-site compatibility; not encoded into the QR (API supplies route). */
   route?: ShopRoute | null;
-  /**
-   * 롯데 건물 안 길안내 — carried in the QR (2026-12-16): the phone's `/api/shops/{id}` has no
-   * `route`, so the page reads the way from here and the plans from the public floor-guide (`k`).
-   */
-  indoor?: ShopIndoorRoute | null;
-  /** The kiosk's number (W013 → 13) — the phone's floor-guide `kioskId` and 출발지 name. */
-  kioskNo?: number;
-}
-
-/** A plan point as `x,y` with 4 decimals (~0.1 px on a 1000 px plan). */
-const point = (p: { x: number; y: number } | null | undefined): string | null =>
-  p && Number.isFinite(p.x) && Number.isFinite(p.y) ? `${+p.x.toFixed(4)},${+p.y.toFixed(4)}` : null;
-
-/**
- * The indoor way as query params (ASCII only):
- *   k  kiosk number · ib building · if / it from / to floor · iv WALK|ESCALATOR|ELEVATOR
- *   fv / tv boarding / getting-off point `x,y` (left out when null) · ic arrival cell id (left out when null)
- */
-function setIndoor(q: URLSearchParams, indoor: ShopIndoorRoute, kioskNo: number | undefined): void {
-  if (!indoor.fromFloor || !indoor.toFloor) return;
-  if (kioskNo != null && Number.isFinite(kioskNo)) q.set('k', String(kioskNo));
-  q.set('ib', indoor.building);
-  q.set('if', indoor.fromFloor);
-  q.set('it', indoor.toFloor);
-  q.set('iv', indoor.via);
-  const fv = point(indoor.fromVia);
-  const tv = point(indoor.toVia);
-  if (fv) q.set('fv', fv);
-  if (tv) q.set('tv', tv);
-  if (indoor.cellId) q.set('ic', indoor.cellId);
 }
 
 /**
@@ -85,7 +55,6 @@ export function buildDetailCardSaveUrlForQr(
     q.set('f', '1');
     if (input.ferryModeLabel) q.set('fl', String(input.ferryModeLabel).slice(0, 20));
   }
-  if (input.indoor) setIndoor(q, input.indoor, input.kioskNo);
 
   return `${root}/?shopdirection&${q.toString()}`;
 }
