@@ -1,0 +1,106 @@
+/* 취미생활 / 건강습관 of 안녕 '…', between the tab row and the banner. Artboard px.
+ *
+ * A site sets: --hello-top, --hello-bottom (the scroll box), --hello-title-size, --hello-photo-max
+ * (the tallest a row's photo may be) and --hello-gallery-ratio (when the three photos differ in shape). */
+
+/* 30 wider than the card on each side for its shadow, then the scrollbar. */
+.wrap {
+  position: absolute;
+  left: 140px;
+  top: var(--hello-top, 972px);
+  bottom: var(--hello-bottom, 603px);
+  width: 1908px;
+  box-sizing: border-box;
+  padding: 0 30px 40px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.wrap::-webkit-scrollbar {
+  width: 28px;
+}
+
+.wrap::-webkit-scrollbar-thumb {
+  background: var(--kiosk-primary);
+  border-radius: 14px;
+}
+
+.card {
+  width: 1820px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 64.35px;
+  padding: 65px 40px;
+  background: #ffffff;
+  border-radius: 42.9px;
+  box-shadow: 0 21.45px 21.45px rgba(143, 147, 157, 0.1);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 100px;
+  width: 1740px;
+}
+
+.row:nth-child(even) {
+  flex-direction: row-reverse;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  width: 100%;
+  min-width: 0;
+}
+
+.row .text {
+  flex: 1;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--hello-title-size, 63px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #000000;
+}
+
+.body {
+  margin: 0;
+  font-size: 50px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #000000;
+  white-space: pre-wrap;
+}
+
+/* 584 is the tallest three rows can be and still fit the box without a scrollbar. */
+.photo {
+  flex: none;
+  display: block;
+  width: auto;
+  max-width: 452px;
+  height: auto;
+  max-height: var(--hello-photo-max, 584px);
+  border-radius: 45px;
+  object-fit: contain;
+}
+
+.gallery {
+  display: flex;
+  justify-content: space-between;
+  width: 1740px;
+}
+
+.galleryPhoto {
+  display: block;
+  width: 536px;
+  height: auto;
+  aspect-ratio: var(--hello-gallery-ratio, auto);
+  border-radius: 45px;
+  object-fit: cover;
+}

@@ -216,8 +216,6 @@
 }
 
 .footerProfile { top: 1974px; }
-/* page 3052 − card top 2670 */
-.footerTopic { top: 382px; }
 
 .hashtag {
   height: 100px;
@@ -262,21 +260,6 @@
   display: block;
 }
 
-/* Frame for a GENERATED code (QRCodeSVG). Unused while the codes ship as
-   images — kept because that is the shape to come back to once the mascots'
-   account URLs exist; see QR_BY_MASCOT in JejuHello.tsx. The 유산 variant just
-   below is the same frame drawn around a bare exported glyph. */
-.socialQr {
-  width: 100px;
-  height: 100px;
-  box-sizing: border-box;
-  flex: none;
-  padding: 17px;
-  border: 5px solid var(--kiosk-primary, #ff7f0f);
-  border-radius: 21.45px;
-  background: #fff;
-}
-
 /* A shipped QR export. No border here: the artwork already carries the orange
    rounded frame that `.socialQr` above draws in CSS — adding it again would
    double it. Same 100px tile as the brand icons beside it. */
@@ -286,12 +269,6 @@
   flex: none;
   border-radius: 21.45px;
   object-fit: contain;
-  display: block;
-}
-
-.socialQr svg {
-  width: 100%;
-  height: 100%;
   display: block;
 }
 
@@ -326,117 +303,6 @@
   display: block;
 }
 
-/* ── 취미생활 / 건강습관 ──
-   The two tabs draw the same three things — sub-tab row, photo, caption card —
-   and differ only in their sub-tab labels and the photo's size. */
-
-/* The sub-tab row itself lives in JejuSubTabRow — 도와줘 '하영' draws the same
-   one over its floors. */
-
-/* Size comes from the data: 959×1509 on 취미생활, 869×1546 on 건강습관. Centring
-   it here rather than positioning it reproduces both frames' own x (600/603 and
-   645) without carrying a third number — they are all aiming at the middle. */
-.topicPhoto {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: 1081px;
-  border-radius: 45px;
-  overflow: hidden;
-  background: #f2ede6;
-}
-
-/* Sources taller than their slot get cropped by ~13%, and which 13% is
-   per-photo, carried in the data as `focus`. 건강습관's fits, so it has none. */
-.topicPhoto img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* Shares the 소개 card's chrome but not its size, and its shadow is the wider
-   42.9px blur the other 제주 cards use rather than 소개's 21.45. */
-.topicCard {
-  position: absolute;
-  left: 170px;
-  top: 2670px;
-  width: 1820px;
-  height: 549px;
-  box-sizing: border-box;
-  /* Flat plate - no outline, no shadow (2026-08-24 direction). */
-  border: none;
-  border-radius: 42.9px;
-  background: #fff;
-}
-
-/* NORMALISED: 취미생활 draws this block at page y2726 (card-rel 56) and 건강습관
-   at y2730 (rel 60) — 6217:94687 against 6217:94994, and the same 4px split runs
-   through all six sub-tab frames. Both are hand-placed in a 549 card whose
-   content is 335 tall, so neither is a derived value; one number for a control
-   both tabs share beats a per-tab knob for 4px. */
-.topicText {
-  position: absolute;
-  left: 119px;
-  right: 119px;
-  top: 56px;
-  width: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-}
-
-.topicTitle {
-  margin: 0;
-  font-size: 60px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: #000;
-  word-break: keep-all;
-}
-
-/* 건강습관 목·어깨 / 기분전환 — non-Korean titles run longer than the Korean
-   line; drop a step so they still fit the white caption card. */
-.topicTitleCompact {
-  font-size: 48px;
-}
-
-/* Same column as .topicTitle — fills .topicText (equal card insets). */
-.topicBody {
-  margin: 0;
-  font-size: 50px;
-  font-weight: 400;
-  line-height: 1.3;
-  color: #000;
-  /* K-POP's copy carries its own line break between the two sentences. */
-  white-space: pre-line;
-  /* NO `keep-all` here, unlike the 소개 details and the 관광명소 address: this is
-     prose in a shared caption column, and Figma itself breaks 덜어보세요 mid-word
-     to keep 기분전환 on two lines. Measured across all six captions, default
-     breaking matches every mock; `keep-all` matches five and pushes 기분전환 to
-     three lines. */
-}
-
-/* The 건강습관 tab is not drawn, and neither are 골프 / 테니스. */
-.empty {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 900px;
-  margin: 0;
-  font-size: 60px;
-  font-weight: 500;
-  line-height: 1.3;
-  color: #909090;
-  text-align: center;
-}
-
-/* Centred in the 549px hobby card instead of the 2160px profile one. */
-.emptyTopic {
-  top: 205px;
-}
-
-
 /* ────────────────────────────────────────────────────────────────────────────
  * 유산 (W011 세계자연유산본부) — the five boxes the 유산 frames measure differently.
  *
@@ -464,43 +330,6 @@
    card-rel 1941 against 하영's 1974 (6432:47471). */
 .footer.profileHeritage {
   top: 1941px;
-}
-
-/* 취미생활 and 건강습관 draw ONE photo box on all six 유산 frames — 842×1509 at
-   y1060 (the size itself comes from TOPICS_BY_MASCOT, only the top is here).
-   하영 draws two boxes at y1081. */
-.topicPhoto.topicHeritage {
-  top: 1060px;
-}
-
-/* Caption card: taller and higher, and it keeps its outline. Bottom edge is
-   y3219 on BOTH mascots (2619+600 = 2670+549), again anchored above the banner.
-   The 2.145px #e8e8e8 IS drawn here and is NOT on 하영's — probed at 1:1 in a
-   clear column (x250): 하영's 6217:94681 goes page-bg → pure white at y2670,
-   while 유산's 6431:31474 reads #e8e8e8 for two rows at y2619 first. A genuine
-   per-venue difference, so it must not move onto the shared .topicCard. */
-.topicCard.topicHeritage {
-  top: 2619px;
-  height: 600px;
-  /* An INSET shadow, not a `border`. The card's children are absolutely
-     positioned, so their left/top resolve against its PADDING box — a real
-     border would push .topicText and the footer 2.145px right and down, off the
-     frame's own x289 / y2689. Figma strokes this inside the edge anyway (probed:
-     #e8e8e8 occupies y2619–2621 of a card whose top IS 2619), so an inset ring
-     is both the faithful paint and the one that costs no layout. */
-  box-shadow:
-    inset 0 0 0 2.145px #e8e8e8,
-    0 21.45px 42.9px rgba(143, 147, 157, 0.1);
-}
-
-/* Caption text sits 70 inside its card, not 56 (6431:31480 at page y2689). */
-.topicText.topicHeritage {
-  top: 70px;
-}
-
-/* page 3052 − card top 2619. The row itself is unchanged. */
-.footer.topicHeritage {
-  top: 433px;
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -535,21 +364,8 @@
   top: 3434px;
 }
 
-.subTabsLow.subTabsLow {
-  top: 3654px;
-}
-
 .cardLow {
   top: 1025px;
-  border: 2.145px solid #e8e8e8;
-}
-
-.topicPhotoLow {
-  top: 927px;
-}
-
-.topicCardLow {
-  top: 2781px;
   border: 2.145px solid #e8e8e8;
 }
 
@@ -695,217 +511,15 @@
    their width and the ROW wraps instead: the socials drop to a second line,
    still right-aligned by their `margin-left: auto`. Tags that fit stay on one
    line exactly as drawn. */
-.scroll .footer,
-.topicStack .footer {
+.scroll .footer {
   height: auto;
   min-height: 100px;
   flex-wrap: wrap;
   row-gap: 20px;
 }
 
-.scroll .hashtag,
-.topicStack .hashtag {
+.scroll .hashtag {
   flex: none;
-}
-
-/* ── 취미생활 / 건강습관: photo and caption card as one column ──
-   From the photo's drawn top to the caption card's drawn BOTTOM edge (3219 on
-   both mascots; ♿ 2781 + 549 = 3330). `space-between` puts the photo on top
-   and the card on the bottom, so with copy that fits the gap between them is
-   exactly the frame's (80 on 취미생활, 43 on 건강습관). When the copy grows, the
-   card takes the gap first and then the photo's height — never the banner. */
-.topicStack {
-  position: absolute;
-  left: 0;
-  width: 2160px;
-  top: 1081px;
-  bottom: 621px; /* 3840 − 3219 */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 40px; /* the least the photo and the card ever sit apart */
-}
-
-.topicStackLow {
-  top: 927px;
-  bottom: 510px; /* 3840 − 3330 */
-}
-
-/* 유산's photo box starts at 1060 and its card also ends on 3219. Two classes,
-   so this outranks `.topicStackLow` — exactly as `.topicPhoto.topicHeritage` /
-   `.topicCard.topicHeritage` outrank the ♿ tops in the pinned layout. */
-.topicStack.topicHeritage {
-  top: 1060px;
-  bottom: 621px;
-}
-
-/* The photo keeps its drawn width and gives up HEIGHT when it has to; its own
-   `overflow: hidden` lets it shrink below the image, and `cover` crops rather
-   than squashes. */
-.topicStack .topicPhoto {
-  position: relative;
-  left: auto;
-  top: auto;
-  transform: none;
-  flex: 0 1 auto;
-  min-height: 0;
-}
-
-.topicStack .topicCard {
-  position: relative;
-  left: auto;
-  top: auto;
-  flex: none;
-  height: auto;
-  min-height: 549px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  /* The frame's own insets: copy 56 down and 119 in, footer 67 off the bottom
-     (549 − 382 − 100). */
-  padding: 56px 119px 67px;
-}
-
-.topicStack .topicCard.topicHeritage {
-  min-height: 600px;
-  padding-top: 70px; /* 600 − 433 − 100 = the same 67 at the bottom */
-}
-
-/* `right: auto` too: the pinned .topicText now spans the card with left AND
-   right insets, and a leftover `right` on a relative box would shift it 119
-   left instead of sizing it. */
-.topicStack .topicText {
-  position: relative;
-  left: auto;
-  right: auto;
-  top: auto;
-  width: 100%;
-  /* The least room between the copy and the hashtags once it grows. */
-  margin-bottom: 40px;
-}
-
-/* Pinned to the card's bottom, as the frame draws it, whatever the copy's height. */
-.topicStack .footer {
-  position: relative;
-  left: auto;
-  top: auto;
-  flex: none;
-  margin-top: auto;
-}
-
-/* ── 취미생활 / 건강습관 — one scrolling card, Insadong row structure ──
-   Colors stay the venue's (orange pills, white plate). The card sits between
-   the tab row and the promo banner and scrolls when the copy is long. */
-.stackWrap {
-  position: absolute;
-  left: 140px;
-  top: 972px;
-  width: 1908px;
-  bottom: 603px;
-  box-sizing: border-box;
-  padding: 0 30px 40px 30px;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-.stackWrapLow {
-  top: 1025px;
-  bottom: 430px;
-}
-
-.stackWrap::-webkit-scrollbar {
-  width: 28px;
-}
-.stackWrap::-webkit-scrollbar-thumb {
-  background: var(--kiosk-primary, #ff7f0f);
-  border-radius: 14px;
-}
-
-.stackCard {
-  width: 1820px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 64.35px;
-  padding: 65px 40px;
-  background: #fff;
-  border-radius: 42.9px;
-  box-shadow: 0 21.45px 21.45px rgba(143, 147, 157, 0.1);
-}
-
-.stackRow,
-.stackBottom {
-  display: flex;
-  align-items: flex-start;
-  gap: 100px;
-  width: 1740px;
-}
-
-.stackRowReverse {
-  flex-direction: row-reverse;
-}
-
-.stackText {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-}
-
-.stackTitle {
-  margin: 0;
-  font-size: 63px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: #000;
-}
-
-.stackBody {
-  margin: 0;
-  font-size: 50px;
-  font-weight: 400;
-  line-height: 1.3;
-  color: #000;
-  white-space: pre-wrap;
-}
-
-/* Width follows the portrait. 584 is the tallest the three hobby rows can be
-   and still sit inside .stackWrap (972…bottom 603, card padding and the
-   hashtag row included) without a scrollbar. Health photos are a different
-   row and stay at .stackPhotoWide. */
-.stackPhoto {
-  flex: none;
-  width: auto;
-  max-width: 452px;
-  height: auto;
-  max-height: 584px;
-  border-radius: 45px;
-  object-fit: contain;
-  display: block;
-}
-
-.stackPhotos {
-  display: flex;
-  justify-content: space-between;
-  width: 1740px;
-}
-
-.stackPhotoWide {
-  width: 536px;
-  height: auto;
-  border-radius: 45px;
-  object-fit: contain;
-  display: block;
-}
-
-.stackSections {
-  width: 1740px;
-  display: flex;
-  flex-direction: column;
-  gap: 64.35px;
 }
 
 .footerStack {

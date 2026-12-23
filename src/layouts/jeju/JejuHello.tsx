@@ -24,7 +24,7 @@
  * mascots, but 제주 draws its own frame (JejuPageFrame chrome, tab row at y700,
  * one 1820×2160 card), so it is a sibling rather than a fork of those.
  */
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import helloVideo from '@renderer/assets/videos/jeju/hello-hayoung.mp4';
@@ -36,6 +36,7 @@ import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { jejuMascot, type JejuMascot, type JejuMascotBio } from './jejuMascot';
 import { JejuPageFrame } from './JejuPageFrame';
 import { TabRow } from '@layouts/components/TabRow';
+import { HelloTopics } from '@layouts/components/hello/HelloTopics';
 import styles from './JejuHello.module.css';
 
 import tiktokIcon from '@renderer/assets/photos/jeju/hello/tiktok.png';
@@ -346,27 +347,13 @@ const YS_HEALTH: readonly Topic[] = [
   },
 ];
 
-/**
- * Sub-tabs and the photo slot they fill, per tab and per mascot.
- *
- * 하영 draws two different photo boxes (959×1509 on 취미생활, 869×1546 on
- * 건강습관); 유산 draws ONE 842×1509 box on all six frames. The default sub-tab
- * ids differ too — 하영's middle hobby is `running`, 유산's is `food` — so the
- * initial state is derived from these tables rather than hardcoded.
- */
-const TOPICS_BY_MASCOT: Record<
-  JejuMascot['id'],
-  Record<TopicTabId, { topics: readonly Topic[]; photo: { width: number; height: number } }>
-> = {
-  hayoung: {
-    hobbies: { topics: HOBBIES, photo: { width: 959, height: 1509 } },
-    health: { topics: HEALTH, photo: { width: 869, height: 1546 } },
-  },
-  yusan: {
-    hobbies: { topics: YS_HOBBIES, photo: { width: 842, height: 1509 } },
-    health: { topics: YS_HEALTH, photo: { width: 842, height: 1509 } },
-  },
+const TOPICS_BY_MASCOT: Record<JejuMascot['id'], Record<TopicTabId, readonly Topic[]>> = {
+  hayoung: { hobbies: HOBBIES, health: HEALTH },
+  yusan: { hobbies: YS_HOBBIES, health: YS_HEALTH },
 };
+
+/** ♿: under the header, above the tabs at the foot. */
+const TOPICS_LOW = { '--hello-top': '1025px', '--hello-bottom': '430px' } as CSSProperties;
 
 /**
  * SNS accounts, drawn as a brand tile plus a QR — Figma 6217:94588 draws them
@@ -454,29 +441,7 @@ function HelloFooter({
   );
 }
 
-function TopicCopy({
-  mascot,
-  topic,
-  lang,
-}: {
-  mascot: JejuMascot;
-  topic: Topic;
-  lang: Lang;
-}): JSX.Element {
-  return (
-    <div className={styles.stackText}>
-      <p className={styles.stackTitle}>{greet(mascot, topic.titleKey, lang, { ko: topic.title })}</p>
-      <p className={styles.stackBody}>{greet(mascot, topic.bodyKey, lang, { ko: topic.body })}</p>
-    </div>
-  );
-}
-
-/**
- * 취미생활 and 건강습관, as one scrolling card.
- *
- * Hobbies alternate text and photo. Health habits open with the three photos,
- * then the captions. There is no fourth photo.
- */
+/** 취미생활 and 건강습관. */
 function TopicPanel({
   mascot,
   tab,
@@ -487,52 +452,20 @@ function TopicPanel({
   lang: Lang;
 }): JSX.Element {
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const topics = TOPICS_BY_MASCOT[mascot.id][tab].topics;
-  const [first, ...rest] = topics;
-
   return (
-    <div className={`${styles.stackWrap} ${lowReach ? styles.stackWrapLow : ''}`}>
-      <div className={styles.stackCard}>
-        {tab === 'hobbies' &&
-          topics.map((topic, i) => (
-            <div
-              key={topic.id}
-              className={`${styles.stackRow} ${i % 2 === 1 ? styles.stackRowReverse : ''}`}
-            >
-              <TopicCopy mascot={mascot} topic={topic} lang={lang} />
-              {topic.photo && (
-                <img className={styles.stackPhoto} src={topic.photo} alt="" draggable={false} />
-              )}
-            </div>
-          ))}
-
-        {tab === 'health' && first && (
-          <>
-            <div className={styles.stackPhotos}>
-              {topics.map((topic) =>
-                topic.photo ? (
-                  <img
-                    key={topic.id}
-                    className={styles.stackPhotoWide}
-                    src={topic.photo}
-                    alt=""
-                    draggable={false}
-                  />
-                ) : null,
-              )}
-            </div>
-            <TopicCopy mascot={mascot} topic={first} lang={lang} />
-            <div className={styles.stackSections}>
-              {rest.map((topic) => (
-                <TopicCopy key={topic.id} mascot={mascot} topic={topic} lang={lang} />
-              ))}
-            </div>
-          </>
-        )}
-
-        <HelloFooter mascot={mascot} lang={lang} position={styles.footerStack} />
-      </div>
-    </div>
+    <HelloTopics
+      key={tab}
+      layout={tab === 'hobbies' ? 'rows' : 'gallery'}
+      topics={TOPICS_BY_MASCOT[mascot.id][tab].map((topic) => ({
+        id: topic.id,
+        name: greet(mascot, topic.labelKey, lang, { ko: topic.label }),
+        title: greet(mascot, topic.titleKey, lang, { ko: topic.title }),
+        body: greet(mascot, topic.bodyKey, lang, { ko: topic.body }),
+        photo: topic.photo,
+      }))}
+      footer={<HelloFooter mascot={mascot} lang={lang} position={styles.footerStack} />}
+      vars={lowReach ? TOPICS_LOW : undefined}
+    />
   );
 }
 
