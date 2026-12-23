@@ -29,9 +29,6 @@ import type { KioskScreenId } from '@shared/types/kiosk';
 import type { LotteFloorBuilding, LotteFloorLabel, LotteFloorMap, LotteFloorPin } from '@shared/types/lotte';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
-import { HangulComposer } from '@layouts/components/keyboard/hangul';
-import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
-import { typeKey } from '@layouts/components/keyboard/typeKey';
 import { LottePageFrame } from './LottePageFrame';
 import { shopDetail } from './lotteDetailItem';
 import {
@@ -64,6 +61,7 @@ import { belowModeBar } from './lowReach';
 import { lt } from './lotteText';
 import { tc } from './lotteCopy';
 import s from './LotteFloorGuide.module.css';
+import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
 
 /** The plan's window inside the card (Figma 25:3393): 30 in, 53 down, 1760 × 1133. */
 const VIEW_W = 1760;
@@ -392,9 +390,6 @@ export function LotteFloorGuide({
   const shopOf = (no: string | null) => (no ? shops.find((x) => x.no === no) ?? null : null);
 
   /* ── Search ───────────────────────────────────────────────────────────────────────────── */
-  const composer = useRef(new HangulComposer());
-  const [query, setQuery] = useState('');
-  const [searching, setSearching] = useState(false);
   const runSearch = (q: string): void => {
     if (!guide || !floor) return;
     const hit = searchFloorGuide(usable, q, { building: guide.building, floor: floor.floor });
@@ -407,19 +402,10 @@ export function LotteFloorGuide({
       set({ selected: null, missed: q });
     }
   };
-  const applyKey = (action: KeyAction): void => {
-    const c = composer.current;
-    if (action.type !== 'enter') {
-      typeKey(c, action);
-      setQuery(c.value);
-      return;
-    }
-    setSearching(false);
-    runSearch(c.value.trim());
-  };
+  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping('', runSearch);
   const openSearch = (): void => {
     pageRef.current?.scrollTo({ top: 0 });
-    setSearching(true);
+    openKeyboard();
   };
 
   /* ── Places: what a chip marks (markers + the list under the map), or the one picked ────── */
@@ -597,7 +583,7 @@ export function LotteFloorGuide({
           />
           <span className={query ? s.searchValue : s.searchPlaceholder}>
             {query || say(COPY.search)}
-            {searching && <span className={s.caret} />}
+            {typing && <span className={s.caret} />}
           </span>
         </div>
 
@@ -862,9 +848,9 @@ export function LotteFloorGuide({
         </div>
       </div>
       <FloatingKeyboard
-        open={searching}
+        open={typing}
         onKey={applyKey}
-        onClose={() => setSearching(false)}
+        onClose={closeKeyboard}
         lang={rawLang}
         top={keyboardTop}
       />

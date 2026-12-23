@@ -34,6 +34,7 @@ import { useLang } from '@renderer/lib/i18n';
 import styles from './OsanKiosk.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { MODE_BAR_HEIGHT, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { WarmLayer } from '@layouts/components/web/WarmLayer';
 
 /**
  * Screens with their own barrier-free layout (7894:57182 home, 7878:44195
@@ -169,58 +170,28 @@ export function OsanKiosk(): JSX.Element {
       <div style={shiftStyle} className={lang === 'ja' || lang === 'zh' ? styles.cjk : undefined}>
       {foreground}
 
-      {/* Pre-warmed web screens (위드마켓 · 오산시 이벤트) — collapse to 0×0 when inactive. */}
-      {WEB_SCREENS.map(({ screen, title, url }) => {
-        const active = !photoActive && cur === screen;
-        return (
-          <div
-            key={screen}
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 1 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
-            <OsanWebScreen title={title} url={url} controller={controller} />
-          </div>
-        );
-      })}
+      {/* Always in the DOM: see WarmLayer. */}
+      {WEB_SCREENS.map(({ screen, title, url }) => (
+        <WarmLayer key={screen} active={!photoActive && cur === screen}>
+          <OsanWebScreen title={title} url={url} controller={controller} />
+        </WarmLayer>
+      ))}
 
-      {/* TAX-FREE has its own internal webview — always mount so it pre-warms. */}
-      {(() => {
-        const active = !photoActive && cur === 'taxfree';
-        return (
-          <div
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 1 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
-            <OsanTaxfree controller={controller} />
-          </div>
-        );
-      })()}
+      {/* TAX-FREE has its own internal webview. */}
+      <WarmLayer active={!photoActive && cur === 'taxfree'}>
+        <OsanTaxfree controller={controller} />
+      </WarmLayer>
 
       {/* Donation web app — fullscreen embed, pre-warmed so it opens instantly.
           zIndex 2 so it covers the kiosk chrome and reads as a native page.
           Only mounted where 기부 exists AND is live: the layer loads the remote
           page immediately, so on a kiosk with no 기부 tile — or while 기부 is 준비중
           (unreachable) — it would sit there fetching a page nothing can reach. */}
-      {hasDonation && !DONATION_COMING_SOON && (() => {
-        const active = !photoActive && cur === 'donation';
-        return (
-          <div
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 2 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
-            <DonationView controller={controller} active={active} />
-          </div>
-        );
-      })()}
+      {hasDonation && !DONATION_COMING_SOON && (
+        <WarmLayer active={!photoActive && cur === 'donation'} layer={2}>
+          <DonationView controller={controller} active={!photoActive && cur === 'donation'} />
+        </WarmLayer>
+      )}
       </div>
     </KioskArtboard>
   );

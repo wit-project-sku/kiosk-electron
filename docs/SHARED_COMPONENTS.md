@@ -271,6 +271,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 `WebScreen`과 `ShopSearch`에는 화면 틀(`JejuPageFrame` · `LottePageFrame`)을 `Frame`으로 넘긴다.
 
 - `WebScreen`(`components/web`): 사이트 하나, 또는 탭으로 나뉜 여러 사이트. 사이트 안의 스크롤바 색은 `scrollbarColor`로 준다.
+- `WarmLayer`(`components/web`): 웹 화면을 미리 띄워 두고 숨기는 틀. 인사동 · 오색 · 제주의 위드마켓 · TAX-FREE · 기부 · 탐나오와 혜화의 TAX-FREE가 쓴다. 웹 화면은 CSS로 숨겨도 홈 위에 그려지므로 크기를 0으로 줄인다. 고친 뒤에는 `tests/e2e/warmLayers.spec.ts`로 확인한다.
 - `EmbedBody`(`components/web`): 인사동 · 오색 위드마켓의 웹 본문 (흰 상자, 사이트가 없을 때 안내 문구). 위 · 아래 위치는 `className`으로 지점이 준다. 헤더 · 왼쪽 버튼 · 배너는 지점 화면(`InsadongWebScreen` · `OsanWebScreen`)이 그린다.
 - `ShopSearch`(`components/search`): 문구 · 아이콘 · 상세 링크는 `SearchSite`로 넘긴다. 예: `jeju/jejuSearch.ts`, `lotte/lotteSearch.ts`
 - `ListSearch`(`components/search`): 인사동 · 오색 · 화성 · 혜화의 검색. 본문만 그리고, 헤더와 배경은 지점 화면이 그린다. 지점마다 다른 값은 `--search-*` 변수로 준다.
@@ -350,7 +351,8 @@ const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping
 });
 ```
 
-- 제주 렌트카 · 항공편과 롯데 층별 안내는 아직 `HangulComposer`와 `typeKey`를 직접 쓴다.
+- 앱의 모든 매장 · 장소 검색창이 이것을 쓴다. 제주 렌트카 · 항공편과 롯데 층별 안내도 같다. 검색어를 지울 때는 `clear`를 쓴다. (예: 항공편의 탭 전환)
+- 고친 뒤에는 `tests/e2e/typing.spec.ts` · `search.spec.ts` · `jeju.spec.ts`로 확인한다.
 
 ## 5. 음성 안내 (`components/voice`)
 

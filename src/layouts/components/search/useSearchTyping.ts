@@ -11,6 +11,8 @@ export interface SearchTyping {
   openKeyboard: () => void;
   closeKeyboard: () => void;
   applyKey: (action: KeyAction) => void;
+  /** Empty the field and close the keyboard. */
+  clear: () => void;
 }
 
 /** A search field's text and keyboard. Enter closes the keyboard and hands over the trimmed text. */
@@ -35,11 +37,18 @@ export function useSearchTyping(initial: string, onEnter: (text: string) => void
     onEnter(c.value.trim());
   };
 
+  const clear = (): void => {
+    composer.current?.reset('');
+    setQuery('');
+    setTyping(false);
+  };
+
   return {
     query,
     typing,
     openKeyboard: () => setTyping(true),
     closeKeyboard: () => setTyping(false),
     applyKey,
+    clear,
   };
 }

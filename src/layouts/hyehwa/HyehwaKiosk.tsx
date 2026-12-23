@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { useKioskController } from '@renderer/hooks/useKioskController';
 import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { KioskArtboard } from '../components/KioskScreenImage';
@@ -16,15 +15,7 @@ import { HyehwaStories } from './HyehwaStories';
 import { HyehwaTaxfree } from './HyehwaTaxfree';
 import { HYEHWA_COURSE } from './hyehwaCourse';
 import { isHyehwaList } from './hyehwaShops';
-
-const ON_SHOW: CSSProperties = { position: 'absolute', inset: 0 };
-const WAITING: CSSProperties = {
-  position: 'absolute',
-  width: 0,
-  height: 0,
-  overflow: 'hidden',
-  pointerEvents: 'none',
-};
+import { WarmLayer } from '@layouts/components/web/WarmLayer';
 
 /**
  * 혜화 (W015) screen router. The home, 언어선택, the lists (HYEHWA_LISTS), 여기는 혜화, 뭐하지,
@@ -66,11 +57,9 @@ export function HyehwaKiosk(): JSX.Element {
         <HyehwaHome controller={controller} />
       )}
 
-      {/* Mounted from the start, so its webview has loaded by the first visit. Collapsed rather than
-          hidden: a <webview> paints through its parent's CSS visibility. */}
-      <div style={taxfree ? ON_SHOW : WAITING} aria-hidden={!taxfree}>
+      <WarmLayer active={taxfree}>
         <HyehwaTaxfree controller={controller} active={taxfree} />
-      </div>
+      </WarmLayer>
     </KioskArtboard>
   );
 }

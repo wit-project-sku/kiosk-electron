@@ -33,13 +33,11 @@ import { JejuPageFrame } from './JejuPageFrame';
 import { ShopCard } from '@layouts/components/ShopCard';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
-import { HangulComposer } from '@layouts/components/keyboard/hangul';
-import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
-import { typeKey } from '@layouts/components/keyboard/typeKey';
 import styles from './JejuRentcar.module.css';
 import { belowModeBar } from './lowReach';
 import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
 import { SCROLL_LOW_WIDE } from '@layouts/components/shops/scrollPlaces';
+import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
 
 interface Props {
   controller: KioskController;
@@ -199,15 +197,13 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
   const setDetail = useDetailStore((s) => s.setItem);
   const shops = useShopStore((s) => s.shops);
 
-  const composer = useRef(new HangulComposer());
   const scrollRef = useRef<HTMLDivElement>(null);
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const [query, setQuery] = useState('');
-  const [focused, setFocused] = useState(false);
   const [rentcarFilter, setRentcarFilter] = useState<RentcarFilter>('all');
   const [canScroll, setCanScroll] = useState(false);
 
   const resetScroll = (): void => scrollRef.current?.scrollTo({ top: 0 });
+  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping('', resetScroll);
 
   const baseShops = useMemo(() => shopsForBase(shops, BASE_CATEGORY), [shops]);
 
@@ -246,18 +242,6 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
     const el = scrollRef.current;
     setCanScroll(!!el && el.scrollHeight > el.clientHeight + 1);
   }, [visibleShops.length, lang, rentcarFilter, query, lowReach]);
-
-  const applyKey = (action: KeyAction): void => {
-    const c = composer.current;
-    if (action.type !== 'enter') {
-      typeKey(c, action);
-      setQuery(c.value);
-      return;
-    }
-    setFocused(false);
-    setQuery(c.value);
-    resetScroll();
-  };
 
   const cardBadge = (shop: Shop): { label: string; variant: RentcarBadgeVariant } | null => {
     if (isInsideAirport(shop)) {
@@ -354,10 +338,10 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
 
   const searchControl = (
     <div className={styles.searchRow}>
-      <div className={styles.searchField} role="button" onClick={() => setFocused(true)}>
+      <div className={styles.searchField} role="button" onClick={openKeyboard}>
         <span className={`${styles.searchText} ${query ? styles.searchValue : ''}`}>
           {query || rentText('RentCar_Search', lang, SEARCH_PLACEHOLDER)}
-          {focused && <span className={styles.caret} />}
+          {typing && <span className={styles.caret} />}
         </span>
         {jejuIconUrl('ico-search') && (
           <img
@@ -365,7 +349,7 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
               alt=""
               className={styles.searchIcon}
               draggable={false}
-              {...searchIconProps(query, applyKey, () => setFocused(true))}
+              {...searchIconProps(query, applyKey, openKeyboard)}
             />
         )}
       </div>
@@ -450,9 +434,9 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
       )}
 
       <FloatingKeyboard
-        open={focused}
+        open={typing}
         onKey={applyKey}
-        onClose={() => setFocused(false)}
+        onClose={closeKeyboard}
         lang={lang}
         top={lowReach ? KEYBOARD_TOP_LOW : KEYBOARD_TOP}
       />
