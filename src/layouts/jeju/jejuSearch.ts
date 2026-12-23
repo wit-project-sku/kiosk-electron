@@ -5,7 +5,7 @@ import { JejuPageFrame } from './JejuPageFrame';
 /** 제주's 검색 (Figma 6050:140667) — see ShopSearch. */
 export const JEJU_SEARCH: SearchSite = {
   Frame: JejuPageFrame,
-  icons: { search: jejuIconUrl('ico-search'), scroll: jejuIconUrl('scroll-arrow') },
+  icons: { search: jejuIconUrl('ico-search') },
   placeholder: {
     ko: '제주에 대해 검색해보세요!',
     en: 'Search about Jeju!',

@@ -35,6 +35,8 @@ import { NO_RESULT, SEARCH_PROMPT } from './searchCopy';
 import { useSearchTyping } from './useSearchTyping';
 import styles from './ShopSearch.module.css';
 import { belowModeBar } from '../barrierFree';
+import { ScrollButtons } from '../shops/ScrollButtons';
+import { SCROLL_LOW_WIDE } from '../shops/scrollPlaces';
 
 /** What this screen needs from a site's page frame. */
 export interface SearchFrameProps {
@@ -50,7 +52,7 @@ export interface SearchFrameProps {
 /** Everything that differs between the sites sharing this screen. */
 export interface SearchSite {
   Frame: ComponentType<SearchFrameProps>;
-  icons: { search: string | undefined; scroll: string | undefined };
+  icons: { search: string | undefined };
   /** The empty field's line. */
   placeholder: Partial<Record<Lang, string>>;
   /** The link a shop's 상세 turns into its QR. */
@@ -100,9 +102,6 @@ export function ShopSearch({ controller, site }: Props): JSX.Element {
     const found = searchShops(shops, query, lang);
     return [...found].sort((a, b) => shopImages(b).length - shopImages(a).length);
   }, [shops, query, lang]);
-
-  const scrollBy = (delta: number): void =>
-    scrollRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
 
   const openDetail = (shop: Shop): void => {
     setDetail({
@@ -189,26 +188,7 @@ export function ShopSearch({ controller, site }: Props): JSX.Element {
         )}
       </div>
 
-      <button
-        type="button"
-        className={`${styles.scrollBtn} ${styles.scrollUp} ${lowReach ? styles.scrollUpLow : ''}`}
-        onClick={() => scrollBy(-SCROLL_STEP)}
-        aria-label="위로"
-      >
-        {site.icons.scroll && (
-          <img src={site.icons.scroll} alt="" className={styles.scrollBtnImg} draggable={false} />
-        )}
-      </button>
-      <button
-        type="button"
-        className={`${styles.scrollBtn} ${styles.scrollDown} ${lowReach ? styles.scrollDownLow : ''}`}
-        onClick={() => scrollBy(SCROLL_STEP)}
-        aria-label="아래로"
-      >
-        {site.icons.scroll && (
-          <img src={site.icons.scroll} alt="" className={styles.scrollBtnImg} draggable={false} />
-        )}
-      </button>
+      <ScrollButtons target={scrollRef} step={SCROLL_STEP} vars={lowReach ? SCROLL_LOW_WIDE : undefined} />
 
       <FloatingKeyboard
         open={typing}

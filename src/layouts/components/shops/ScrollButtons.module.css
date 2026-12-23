@@ -1,4 +1,4 @@
-/* Figma 7567:60957 / 60959. */
+/* Figma 7567:60957 / 60959. --scroll-shift moves both, --scroll-spread the lower one alone. */
 .button {
   position: absolute;
   left: 2027px;
@@ -17,7 +17,10 @@
 }
 
 .down {
-  top: calc(2223px + var(--header-push, 0px) + var(--insa-header-shift, 0px) + var(--scroll-shift, 0px));
+  top: calc(
+    2223px + var(--header-push, 0px) + var(--insa-header-shift, 0px) + var(--scroll-shift, 0px) +
+      var(--scroll-spread, 0px)
+  );
 }
 
 .image {

@@ -38,6 +38,8 @@ import type { KeyAction } from '@layouts/components/keyboard/VirtualKeyboard';
 import { typeKey } from '@layouts/components/keyboard/typeKey';
 import styles from './JejuRentcar.module.css';
 import { belowModeBar } from './lowReach';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
+import { SCROLL_LOW_WIDE } from '@layouts/components/shops/scrollPlaces';
 
 interface Props {
   controller: KioskController;
@@ -204,9 +206,6 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
   const [focused, setFocused] = useState(false);
   const [rentcarFilter, setRentcarFilter] = useState<RentcarFilter>('all');
   const [canScroll, setCanScroll] = useState(false);
-
-  const scrollBy = (delta: number): void =>
-    scrollRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
 
   const resetScroll = (): void => scrollRef.current?.scrollTo({ top: 0 });
 
@@ -447,38 +446,7 @@ export function JejuRentcar({ controller }: Props): JSX.Element {
       )}
 
       {canScroll && (
-        <>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollUp} ${lowReach ? styles.scrollUpLow : ''}`}
-            onClick={() => scrollBy(-SCROLL_STEP)}
-            aria-label="위로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img
-                src={jejuIconUrl('scroll-arrow')}
-                alt=""
-                className={styles.scrollBtnImg}
-                draggable={false}
-              />
-            )}
-          </button>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollDown} ${lowReach ? styles.scrollDownLow : ''}`}
-            onClick={() => scrollBy(SCROLL_STEP)}
-            aria-label="아래로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img
-                src={jejuIconUrl('scroll-arrow')}
-                alt=""
-                className={styles.scrollBtnImg}
-                draggable={false}
-              />
-            )}
-          </button>
-        </>
+        <ScrollButtons target={scrollRef} step={SCROLL_STEP} vars={lowReach ? SCROLL_LOW_WIDE : undefined} />
       )}
 
       <FloatingKeyboard

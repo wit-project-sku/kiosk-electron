@@ -133,7 +133,12 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
   - 지점마다 다른 값(초성 줄, 카드 높이, 글꼴, ♿ 위치)은 `--sights-*` 변수로 준다. 예: `OsanAbout.module.css`의 `.root` · `.low`
   - 불러오지 못한 사진은 빈 이미지로 바뀐다.
   - 고친 뒤에는 `tests/e2e/attractions.spec.ts`(오색)와 `hyehwa.spec.ts`로 확인한다.
-- 오른쪽 위아래 버튼은 `ScrollButtons`다.
+- 오른쪽 위아래 버튼은 `ScrollButtons`다. 목록이 아닌 화면도 이것을 쓴다.
+  - 쓰는 곳: 위의 목록 화면들, 코스 결과, 검색(`ListSearch` · `ShopSearch`), 오색 역사, 제주(목록 · 도와줘 · 여기는 제주도 · 세계유산 · 거문오름 · 렌트카), 롯데(목록 · 이벤트)
+  - 자리는 2103 / 2223이다. 다르면 `vars`로 준다. 제주 · 롯데의 ♿ 자리는 `scrollPlaces.ts`에 있다: `SCROLL_LOW`는 2223 / 2343, `SCROLL_LOW_WIDE`는 2223 / 2428.
+  - 색은 테마의 `--kiosk-primary`를 따르므로 지점별 화살표 그림을 넘기지 않는다.
+  - `EventsPage`는 아직 자기 버튼을 쓴다. `HwaseongWebScreen`은 웹 화면 안을 스크롤하므로 따로 둔다.
+  - 고친 뒤에는 `tests/e2e/scrollButtons.spec.ts`(제주 · 롯데)로 확인한다.
 - 데이터가 없어도 나와야 하는 탭은 `fixedTabs`로 준다. (예: 인사동 도와줘의 흡연장소) 지점별 설정은 `insadong/insadongLists.ts`, `hyehwa/hyehwaShops.ts`에 있다.
 - 지점별 목록 설정은 `osan/osanLists.ts`, `hwaseong/hwaseongLists.ts`에도 있다.
 - 목록은 세 층이다. 필요한 만큼만 쓴다.

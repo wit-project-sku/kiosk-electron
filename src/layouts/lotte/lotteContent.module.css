@@ -73,8 +73,6 @@
 .shopSub { font-size: 34px; color: #7A716B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 120px 40px; border-radius: 45px; background: #fff; text-align: center; font-size: 50px; font-weight: 600; }
 .empty small { font-size: 40px; font-weight: 400; color: #7A716B; line-height: 1.5; }
-.scrollBtns { position: absolute; left: 2030px; top: 1900px; display: flex; flex-direction: column; gap: 24px; }
-.scrollBtn { width: 96px; height: 96px; border: 0; border-radius: 50%; background: #DA291C; color: #fff; font-size: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* 상세 */
 .detailHero { display: flex; gap: 56px; align-items: center; }
@@ -163,8 +161,6 @@ button.time:active { transform: scale(0.97); }
 /* Nothing picked (뭐먹지 · 뭐사지 on opening): every label in the brand colour, "all of these are
    live, choose one" — 제주's rule (JejuListScreen .catsIdle); grey once one chip takes the plate. */
 .catsIdle .cat { color: #DA291C; }
-.scrollBtns { left: 2027px; top: 2103px; gap: 35px; }
-.scrollBtn { width: 85px; height: 85px; font-size: 38px; }
 .list1col { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 30px; padding-bottom: 30px; }
 .shopRow { flex: none; display: flex; align-items: center; gap: 40px; width: 100%; min-height: 360px; padding: 36px 60px; box-sizing: border-box; border: 0; border-radius: 40px; background: #fff; font: inherit; color: #2A2320; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .shopRowText { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
@@ -237,13 +233,6 @@ img.poster { padding: 0; object-fit: cover; }
 /* 여기는 롯데 / 안녕: the body ends 40 above the tab row at the foot (LotteTabRow .tabsLow, y3600). */
 .bodyAboveTabs { top: 846px; height: 2714px; }
 /* ▲▼ on the 제주 low-reach band (JejuListScreen .scrollUpLow 2223). */
-.scrollBtnsLow { top: 2223px; }
-
-/* Scroll buttons: Figma's Group 310 art (scroll-arrow.svg, 85 × 85) — the disc is in the art. */
-.scrollBtn { padding: 0; background: none; }
-.scrollBtnImg { display: block; width: 85px; height: 85px; pointer-events: none; }
-.scrollBtnImgUp { transform: rotate(90deg); }
-.scrollBtnImgDown { transform: rotate(-90deg); }
 
 /* Category chips in other languages: up to two lines broken between words/phrases (never inside
    one), then LotteListScreen's useFitText shrinks the row (--fit). Korean keeps keep-all. */
