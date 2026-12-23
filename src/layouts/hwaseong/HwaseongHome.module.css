@@ -7,8 +7,7 @@
  * Colours: [화성휴게소] main 1 #005AB4, 글씨-main #999.
  *
  * Frosted panels drop the frame's backdrop blur and keep their translucent fill:
- * the only thing behind them is the flat #F3F8FB page, so the blur is a no-op
- * Chromium still pays for (see JejuHome.module.css .notice).
+ * the blur over the page-bg art is too costly for Chromium on the kiosk (see JejuHome.module.css .notice).
  */
 .root {
   position: absolute;
@@ -16,7 +15,9 @@
   width: 2160px;
   height: 3840px;
   overflow: hidden;
-  background: #f3f8fb;
+  /* Transparent: the shared page-bg art drawn by HwaseongKiosk shows through,
+     the same background every other page has. */
+  background: transparent;
   font-family: 'Pretendard', var(--kiosk-font, 'Noto Sans KR', sans-serif);
 }
 
