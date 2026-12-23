@@ -17,7 +17,8 @@ import { useJejuKeypad } from '@layouts/components/keypad/useJejuKeypad';
 import { useJejuVoice } from '@layouts/components/voice/useJejuVoice';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { LotteFillme } from './LotteFillme';
-import { LotteControllerContext } from './LottePhotoMenu';
+import { LOTTE_MENU_RED, useLotteMenuItems } from './lotteMenu';
+import { SiteMenuProvider } from '@layouts/components/navMenu/siteMenu';
 import { LotteAbout } from './LotteAbout';
 import { LotteBuildingScreen } from './LotteBuildingDetail';
 import { LotteCinema } from './LotteCinema';
@@ -44,6 +45,7 @@ const PHOTO_THEME = {
 
 export function LotteKiosk(): JSX.Element {
   const controller = useKioskController();
+  const menuItems = useLotteMenuItems(controller);
   useWeatherSync();
   // 음성 안내 (the 롯데 sheet's Text-to-speech_Script): 제주's engine on 롯데's lines — see
   // lotteVoice.ts. Off until the 🔊 button or a keypad press turns it on. The keypad hook is
@@ -72,10 +74,8 @@ export function LotteKiosk(): JSX.Element {
 
   const foreground = controller.photoActive ? (
     <div style={{ position: 'absolute', inset: 0, ...PHOTO_THEME }}>
-      {/* The rail's "Menu" there opens 롯데's 네비게이션 메뉴, which needs this controller. */}
-      <LotteControllerContext.Provider value={controller}>
-        <PhotoWorkflow />
-      </LotteControllerContext.Provider>
+      {/* The rail's "Menu" opens 롯데's 네비게이션 메뉴 from the SiteMenuProvider below. */}
+      <PhotoWorkflow />
     </div>
   ) : cur === 'home' ? (
     <LotteHome controller={controller} />
@@ -99,7 +99,6 @@ export function LotteKiosk(): JSX.Element {
     <LotteStories controller={controller} />
   ) : cur === 'building' ? (
     <LotteBuildingScreen controller={controller} />
-
   ) : cur === 'fillme' ? (
     <LotteFillme controller={controller} />
   ) : cur === 'about' ? (
@@ -121,5 +120,9 @@ export function LotteKiosk(): JSX.Element {
     <LotteHome controller={controller} />
   );
 
-  return <KioskArtboard>{foreground}</KioskArtboard>;
+  return (
+    <SiteMenuProvider menu={{ items: menuItems, panelColor: LOTTE_MENU_RED }}>
+      <KioskArtboard>{foreground}</KioskArtboard>
+    </SiteMenuProvider>
+  );
 }

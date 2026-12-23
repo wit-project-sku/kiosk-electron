@@ -47,7 +47,7 @@ for (const { site, keys, found, empty } of [
         await main.getByRole('button', { name: letter, exact: true }).first().click();
       await main.getByRole('button', { name: '검색', exact: true }).last().click();
     };
-    const results = main.locator('[class*="_list_"] button');
+    const results = main.locator('[class*="_list_"]:not(nav *) button');
     try {
       await field.click();
       await type(keys);

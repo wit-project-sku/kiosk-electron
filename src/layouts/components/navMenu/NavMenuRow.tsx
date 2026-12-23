@@ -10,11 +10,13 @@ export interface NavMenuRowProps {
   /** The line after the bar; without it the row is the name alone. */
   subtitle?: string;
   onClick: () => void;
+  /** Inert, drawn as it is — the home draws a 준비중 button the same way. */
+  disabled?: boolean;
 }
 
-export function NavMenuRow({ title, subtitle, onClick }: NavMenuRowProps): JSX.Element {
+export function NavMenuRow({ title, subtitle, onClick, disabled = false }: NavMenuRowProps): JSX.Element {
   return (
-    <button type="button" className={styles.item} onClick={onClick}>
+    <button type="button" className={styles.item} onClick={onClick} disabled={disabled}>
       <span className={styles.title}>{title}</span>
       {subtitle && (
         <span className={styles.sub}>

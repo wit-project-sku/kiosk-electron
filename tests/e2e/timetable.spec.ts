@@ -84,7 +84,7 @@ for (const { site, name, channel, rows, more, tab, note } of CASES) {
   test(`${site} ${name}: the home shows the next one and 운항정보 lists them, standing and in ♿`, async () => {
     const kiosk = await launchKiosk({ site, apiBase: api.url });
     const { main } = kiosk;
-    const low = button(main, '저상 화면');
+    const low = button(main, '베리어프리 모드');
     try {
       if (site === 'W008') {
         await main.evaluate(() => localStorage.setItem('jeju.maintenanceLifted', '1'));

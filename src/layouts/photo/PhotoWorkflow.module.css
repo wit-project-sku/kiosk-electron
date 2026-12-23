@@ -140,44 +140,6 @@
   color: #909090;
 }
 
-/* Left nav (home + back buttons) — same position as all content screens. */
-.leftNav {
-  position: absolute;
-  left: 21px;
-  top: 1995px;
-  display: flex;
-  flex-direction: column;
-  gap: 35px;
-}
-
-/*
- * 제주 — and 롯데, whose rail sits at the same x50/y2163 on every page (LotteSideRail).
- * 6980:17803 puts the rail at x50/y2163 with a THIRD control (the ♿
- * toggle) under 홈 and 뒤로, which is where every other 제주 page draws it; the
- * shared x21/y1995 pair above stays for W003/W004, whose own frames put it
- * there. Doubled so it beats `.leftNav` regardless of the order CSS modules
- * emit the two rules in.
- */
-.leftNavJeju.leftNavJeju {
-  left: 50px;
-  top: 2163px;
-}
-
-.leftNavBtn {
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
-
-.leftNavBtn img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
 .error {
   position: absolute;
   bottom: 620px;
@@ -477,8 +439,7 @@
    so this is a no-op there. */
 .bg,
 .bgBase,
-.bgHw,
-.leftNav {
+.bgHw {
   transform: translateY(calc(-1 * var(--osan-mode-push, var(--hwaseong-mode-push, 0px))));
 }
 

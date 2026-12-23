@@ -166,7 +166,8 @@ const TEXT_ENTRY = /^(INPUT|TEXTAREA|SELECT)$/;
 const vkDigitSelector = (digit: string): string => `button[data-vk-digit="${digit}"]`;
 
 /**
- * The ♿ 저상 화면 toggle, present on the left rail of every 제주 screen.
+ * The ♿ 베리어프리 모드 toggle, present on the shared left rail (SideRail) of every 제주 screen.
+ * Was labelled 저상 화면 before the rail was shared (2026-12-23).
  *
  * `0`'s target, and the one shortcut on this pad that is not merely faster than
  * arrowing to the button. Low-reach exists for a visitor who cannot reach the
@@ -178,7 +179,7 @@ const vkDigitSelector = (digit: string): string => `button[data-vk-digit="${digi
  * `0` rather than one of `1`–`9` because those are the natural jump-to-tile
  * keys the day the tiles carry numbers; `0` would have no tile to point at.
  */
-const LOW_REACH_SELECTOR = 'button[aria-label="저상 화면"]:not([disabled])';
+const LOW_REACH_SELECTOR = 'button[aria-label="베리어프리 모드"]:not([disabled])';
 
 /**
  * The topmost dismissible thing, when a screen has one up.

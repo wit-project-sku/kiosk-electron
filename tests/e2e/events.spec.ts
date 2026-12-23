@@ -193,7 +193,7 @@ test('W001 ♿ 이벤트 keeps the list and the 상세 between its tabs and its 
     await expect(card('행사 9')).toHaveCount(1);
     await button(/베리어프리|저상 화면/).click();
     await expect(shell.getByText('지금은 베리어프리 모드입니다.')).toBeVisible();
-    const list = await edges(shell.locator('[class*="_list_"]'));
+    const list = await edges(shell.locator('[class*="_list_"]:not(nav *)'));
     const footer = await edges(shell.locator('[class*="_qrFooter_"]'));
     const page = await edges(shell);
     expect(footer.top).toBeGreaterThanOrEqual(list.bottom);

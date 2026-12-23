@@ -16,6 +16,8 @@ import { HyehwaTaxfree } from './HyehwaTaxfree';
 import { HYEHWA_COURSE } from './hyehwaCourse';
 import { isHyehwaList } from './hyehwaShops';
 import { WarmLayer } from '@layouts/components/web/WarmLayer';
+import { SiteMenuProvider } from '@layouts/components/navMenu/siteMenu';
+import { useHyehwaMenuItems } from './hyehwaMenu';
 
 /**
  * 혜화 (W015) screen router. The home, 언어선택, the lists (HYEHWA_LISTS), 여기는 혜화, 뭐하지,
@@ -26,40 +28,43 @@ export function HyehwaKiosk(): JSX.Element {
   const controller = useKioskController();
   useWeatherSync();
   const taxfree = controller.screen === 'taxfree';
+  const menuItems = useHyehwaMenuItems(controller);
 
   return (
-    <KioskArtboard>
-      {controller.screen === 'fillme' ? (
-        <HyehwaFillme controller={controller} />
-      ) : controller.screen === 'language' ? (
-        <HyehwaLanguage controller={controller} />
-      ) : isHyehwaList(controller.screen) ? (
-        <HyehwaListScreen
-          key={controller.screen}
-          screen={controller.screen}
-          controller={controller}
-        />
-      ) : controller.screen === 'search' ? (
-        <HyehwaSearch controller={controller} />
-      ) : controller.screen === 'stories' ? (
-        <HyehwaStories controller={controller} />
-      ) : controller.screen === 'donation' ? (
-        <DonationView controller={controller} />
-      ) : controller.screen === 'about' ? (
-        <HyehwaAbout controller={controller} />
-      ) : controller.screen === 'ai_search' ? (
-        <CourseBuilder controller={controller} site={HYEHWA_COURSE} />
-      ) : controller.screen === 'ai_result' ? (
-        <CourseResult controller={controller} site={HYEHWA_COURSE} />
-      ) : controller.screen === 'detail' || controller.screen === 'ai_detail' ? (
-        <HyehwaDetail controller={controller} />
-      ) : taxfree ? null : (
-        <HyehwaHome controller={controller} />
-      )}
+    <SiteMenuProvider menu={{ items: menuItems }}>
+      <KioskArtboard>
+        {controller.screen === 'fillme' ? (
+          <HyehwaFillme controller={controller} />
+        ) : controller.screen === 'language' ? (
+          <HyehwaLanguage controller={controller} />
+        ) : isHyehwaList(controller.screen) ? (
+          <HyehwaListScreen
+            key={controller.screen}
+            screen={controller.screen}
+            controller={controller}
+          />
+        ) : controller.screen === 'search' ? (
+          <HyehwaSearch controller={controller} />
+        ) : controller.screen === 'stories' ? (
+          <HyehwaStories controller={controller} />
+        ) : controller.screen === 'donation' ? (
+          <DonationView controller={controller} />
+        ) : controller.screen === 'about' ? (
+          <HyehwaAbout controller={controller} />
+        ) : controller.screen === 'ai_search' ? (
+          <CourseBuilder controller={controller} site={HYEHWA_COURSE} />
+        ) : controller.screen === 'ai_result' ? (
+          <CourseResult controller={controller} site={HYEHWA_COURSE} />
+        ) : controller.screen === 'detail' || controller.screen === 'ai_detail' ? (
+          <HyehwaDetail controller={controller} />
+        ) : taxfree ? null : (
+          <HyehwaHome controller={controller} />
+        )}
 
-      <WarmLayer active={taxfree}>
-        <HyehwaTaxfree controller={controller} active={taxfree} />
-      </WarmLayer>
-    </KioskArtboard>
+        <WarmLayer active={taxfree}>
+          <HyehwaTaxfree controller={controller} active={taxfree} />
+        </WarmLayer>
+      </KioskArtboard>
+    </SiteMenuProvider>
   );
 }

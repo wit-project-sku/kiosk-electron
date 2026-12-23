@@ -38,11 +38,19 @@ test('W001 도와줘, 화장실 and 미술관 draw every tab of the frame, rows 
     await expect(tabs).toHaveCount(0);
     await button('뒤로').click();
     await expect(tabs).toHaveCount(10);
-    await button('홈으로').click();
+    await kiosk.main.getByRole('button', { name: '메뉴' }).first().click();
+    await kiosk.main
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('button', { name: /^HOME/ })
+      .click();
 
     await button('화장실').click();
     await expect(open).toHaveText('화장실');
-    await button('홈으로').click();
+    await kiosk.main.getByRole('button', { name: '메뉴' }).first().click();
+    await kiosk.main
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('button', { name: /^HOME/ })
+      .click();
 
     await button(/^인사동 미술관/).click();
     await expect(tabs).toHaveText(['고미술', '화랑', '표구', '전시관', '역사유적지', '기타']);

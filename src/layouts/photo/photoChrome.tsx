@@ -146,13 +146,9 @@ export function usePhotoChrome(): PhotoChrome {
       ? (name: string) => hwaseongIconUrl(name) ?? iconUrl(name)
       : isJeju || isLotte
         ? (name: string) =>
-            // 롯데 draws ♿ on every page (기획 2026-12-03), in its own rail's art — inverted while
-            // on, as 인사동's (rail-a11y-on).
-            isLotte && name.startsWith('ico-accessibility')
-              ? lotteIconUrl(name === 'ico-accessibility-on' ? 'rail-a11y-on' : 'rail-a11y')
-              : ((isLotte ? lotteIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) : undefined) ??
-                jejuIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) ??
-                iconUrl(name))
+            (isLotte ? lotteIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) : undefined) ??
+            jejuIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) ??
+            iconUrl(name)
         : isKada
           ? // KADA ships no AR-screen art of its own — only the home furniture in
             // assets/icons/kada. Everything the capture/result steps ask for

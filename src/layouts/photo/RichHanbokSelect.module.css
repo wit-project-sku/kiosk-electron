@@ -1013,104 +1013,6 @@
   cursor: default;
 }
 
-/* The 개인정보처리방침 link is NOT a page-level control: it lives inside the
-   사진촬영안내 card (`.guidePrivacy`), which every tab now draws — the 제주
-   tab simply draws it lower. Both 2026-08-27 frames show it. */
-
-/* ── Left nav: home / back / accessibility (Figma 6530:10544 — x50;
-   y2043 / 2163 / 2283) ─────────────────────────────────────────────── */
-.leftNav {
-  position: absolute;
-  left: 50px;
-  top: 2043px;
-  width: 85px;
-  height: 205px;
-  z-index: 10;
-}
-
-.leftNavImg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.leftNavZone {
-  position: absolute;
-  left: 0;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Barrier-free side controls — Figma 6442:105429 (same tops as JejuPageFrame /
-   JejuHome). */
-.rootLowReach .leftNav {
-  top: 2163px;
-}
-
-.rootLowReach .accessibility {
-  top: 2403px;
-}
-
-.leftNavHome { top: 0; }
-.leftNavBack { top: 120px; }
-
-.accessibility {
-  position: absolute;
-  left: 50px;
-  top: 2283px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  z-index: 10;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.accessibilityImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-/* 음성 안내 — under the ♿ toggle, one rail step (85 + 35) down. */
-.voiceToggle {
-  position: absolute;
-  left: 50px;
-  top: 2403px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  z-index: 10;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.rootLowReach .voiceToggle {
-  top: 2523px;
-}
-
-/* 롯데: the rail sits at its home rail's tops on every page (LotteSideRail) — which are the low
-   layout's above, so on a 롯데 kiosk the rail does not move with ♿ either. */
-.rootLotte .leftNav { top: 2163px; }
-.rootLotte .accessibility { top: 2403px; }
-.rootLotte .voiceToggle { top: 2523px; }
-/* 롯데's rail: "Menu" over the art's 홈 half, which is clipped away (LotteSideRail .navImgBack). */
-.leftNavImgBack { clip-path: inset(120px 0 0 0); }
-.leftNavMenu { position: absolute; left: 0; top: 0; }
-
 /* ── 한복 설명 page (Figma 6258:49124) ──────────────────────
  *
  * 제주's own frame for the page behind the 사진촬영안내 card, and NOT the shared
@@ -1212,8 +1114,6 @@
   letter-spacing: -2.5px;
   color: #000;
 }
-
-
 
 /* ── 개인정보 처리방침 modal, 제주 overrides ────────────────────────────────
  * The modal markup and most of its styling come from the shared photo layout

@@ -4,13 +4,10 @@ import { getKioskTitle } from '@shared/config/kioskLocations';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
 import { useHomeSearch } from '@layouts/components/search/useHomeSearch';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
-import { commonIconUrl } from '@renderer/assets/icons/common';
 import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
-import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
-import { screenTitle, useLang } from '@renderer/lib/i18n';
-import { sheetText } from '@renderer/lib/loc';
+import { useLang } from '@renderer/lib/i18n';
 import { useDetailStore } from '@renderer/store/detailStore';
 import type { Shop } from '@shared/types/shop';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
@@ -20,13 +17,16 @@ import { ShopBoard } from '@layouts/components/ShopBoard';
 import { useFitText } from '@layouts/components/fitText';
 import { SideRail } from '@layouts/components/SideRail';
 import { formatDateTime } from '@layouts/components/kioskDate';
+import { HYEHWA_LISTS, hyehwaShopDetail } from './hyehwaShops';
 import {
-  HYEHWA_LISTS,
-  HYEHWA_SIGHTS,
-  hyehwaShopDetail,
-  isHyehwaList,
-  type HyehwaListId,
-} from './hyehwaShops';
+  FILLME_LABEL,
+  GRID_TILES,
+  QUICK_CARDS,
+  RESTROOM_LABEL,
+  hyehwaText,
+  tileLabel,
+  tileScreenTitle,
+} from './hyehwaHomeCopy';
 import { HYEHWA_NOTICE } from './hyehwaNotice';
 import styles from './HyehwaHome.module.css';
 import { ModeBar } from '@layouts/components/ModeBar';
@@ -35,116 +35,12 @@ import { BannerSlot } from '@layouts/components/BannerSlot';
 import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
 import { useNow } from '@layouts/components/useNow';
 
-/** A button's two lines: sheet keys, and the Korean shown while the sheet has no such row. */
-interface HomeItem {
-  key: string;
-  label: string;
-  subKey: string;
-  sub: string;
-}
-
-const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`): HomeItem => ({
-  key,
-  label,
-  subKey,
-  sub,
-});
-
-/**
- * The twelve grid tiles. `opens` is the tile's screen; without it the tile is drawn but inert. `art`
- * is its picture: 롯데's for 꿀Pick, the common one for 교통안내, 혜화's own for the rest.
- */
-const GRID_TILES: ReadonlyArray<
-  HomeItem & {
-    opens?: HyehwaListId | 'about' | 'donation' | 'stories' | 'taxfree';
-    art?: string | undefined;
-  }
-> = [
-  // 고궁안내 until 2026-12-17; 극장안내 until 2026-12-22; first tile since 2026-12-22.
-  {
-    ...item('MainButton_Theater', '혜화동 공연장', '혜화 공연장 모음'),
-    opens: 'theater',
-    art: hyehwaIconUrl('tile-theater'),
-  },
-  // 뭐먹지 and 뭐사지 in one since 2026-12-23: it opens on 뭐먹지, with 뭐사지 a tab beside it.
-  {
-    ...item('MainButton_Pick', "'혜화' 꿀Pick", '맛집·쇼핑 추천'),
-    opens: 'eat',
-    art: lotteIconUrl('home-btn-eat'),
-  },
-  {
-    ...item('MainButton_ToStay', '숙박안내', '혜화 숙소 모음'),
-    opens: 'lodging',
-    art: hyehwaIconUrl('tile-lodging'),
-  },
-  // 혜화 극장 until 2026-12-17; in the second row until 2026-12-23, where 위드마켓 is now.
-  {
-    ...item('MainButton_ToGallery', '혜화 미술관', '전시관·미술관 안내'),
-    opens: 'museum',
-    art: hyehwaIconUrl('tile-museum'),
-  },
-  {
-    ...item('MainButton_Here', '여기는 혜화', '관광지 추천'),
-    opens: 'about',
-    art: hyehwaIconUrl('tile-here'),
-  },
-  {
-    ...item('MainButton_Greeting', "안녕 '혜화'", "'혜화' 소개"),
-    art: hyehwaIconUrl('tile-hello'),
-  },
-  {
-    ...item('MainButton_ToHelp', "도와줘 '혜화'", '편의시설 안내'),
-    opens: 'help',
-    art: hyehwaIconUrl('tile-help'),
-  },
-  // A quick card until 2026-12-23.
-  {
-    ...item('MainButton_WITH_Market', '위드마켓', '굿즈 만들기'),
-    art: hyehwaIconUrl('tile-market'),
-  },
-  {
-    // 기부 until 2026-12-21; 오늘의 사연 is the third quick card now.
-    ...item('MainButton_Event', '혜화 이벤트', '혜화 행사'),
-    art: hyehwaIconUrl('tile-events'),
-  },
-  {
-    ...item('MainButton_Transport', '교통안내', '대중교통'),
-    art: commonIconUrl('common-transport'),
-  },
-  {
-    ...item('MainButton_Donation', '기부', '교복 기부'),
-    opens: 'donation',
-    art: hyehwaIconUrl('tile-donation'),
-  },
-  {
-    ...item('MainButton_TaxFree', 'TAX-FREE', '면세 혜택'),
-    opens: 'taxfree',
-    art: hyehwaIconUrl('tile-taxfree'),
-  },
-];
-
-/** The three quick cards: 뭐하지 (혜화's own robot), 연극 안내 and 오늘의 사연. */
-const QUICK_CARDS = [
-  {
-    ...item('MainButton_AI', "'혜화' 뭐하지", 'AI 검색하기'),
-    art: hyehwaIconUrl('card-ai'),
-    className: styles.quickAi,
-    opens: 'ai_search',
-  },
-  {
-    // 위드마켓 until 2026-12-23 (now a tile).
-    ...item('MainButton_Play', '연극 안내', '연극 티켓예매'),
-    art: hyehwaIconUrl('card-play'),
-    className: styles.quickPlay,
-  },
-  {
-    // 혜화 이벤트 until 2026-12-21 (now a tile). The card version of 롯데's 사연 art.
-    ...item('MainButton_Story', '오늘의 사연', '여러분의 이야기'),
-    art: lotteIconUrl('card-story'),
-    className: styles.quickStories,
-    opens: 'stories',
-  },
-] as const;
+/** Each quick card's place in the row (its colour and art position). */
+const QUICK_CLASS: Record<(typeof QUICK_CARDS)[number]['key'], string | undefined> = {
+  MainButton_AI: styles.quickAi,
+  MainButton_Play: styles.quickPlay,
+  MainButton_Story: styles.quickStories,
+};
 
 /** 혜화 has no bundled promo: without server banners the illustration shows, never 인사동's ads. */
 const NO_BUNDLED_BANNER: readonly string[] = [];
@@ -152,7 +48,7 @@ const NO_BUNDLED_BANNER: readonly string[] = [];
 /** 오늘의 상점 draws from these; 극장 · 숙박 · 도와줘 are not shops to feature. */
 const BOARD_CATEGORIES = [HYEHWA_LISTS.eat.baseCategory, HYEHWA_LISTS.shop.baseCategory];
 
-const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-arrow') };
+const RAIL_BACK = hyehwaIconUrl('back-arrow');
 
 /** The search field's foot (`.searchRow` + 182), where the keyboard opens. */
 const SEARCH_FOOT = 1318;
@@ -183,10 +79,10 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
   const setDetail = useDetailStore((s) => s.setItem);
   const banner = useRotatingBanner(NO_BUNDLED_BANNER);
 
-  const text = (key: string, ko: string): string => sheetText(key, lang, { ko });
-  const fillmeLabel = text('MainButton_SmartHealthCare', '스마트 헬스케어');
+  const text = (key: string, ko: string): string => hyehwaText(key, ko, lang);
+  const fillmeLabel = text(FILLME_LABEL.key, FILLME_LABEL.ko);
 
-  const restroomLabel = text('MainButton_WC', '화장실');
+  const restroomLabel = text(RESTROOM_LABEL.key, RESTROOM_LABEL.ko);
 
   const search = useHomeSearch(controller);
 
@@ -243,7 +139,7 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
 
       <div className={styles.quickRow} ref={quickRef}>
         {QUICK_CARDS.map((card) => {
-          const className = `${styles.quickCard} ${card.className}`;
+          const className = `${styles.quickCard} ${QUICK_CLASS[card.key]}`;
           const content = (
             <>
               <Art className={styles.quickArt} src={card.art} />
@@ -275,21 +171,14 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
         <div className={styles.grid} ref={gridRef}>
           {GRID_TILES.map((tile) => {
             const { opens } = tile;
-            const title =
-              opens === 'about'
-                ? HYEHWA_SIGHTS.title
-                : opens && isHyehwaList(opens)
-                  ? HYEHWA_LISTS[opens].title
-                  : undefined;
+            const title = tileScreenTitle(tile);
             const content = (
               <>
                 <span className={styles.tileArt}>
                   <Art src={tile.art} />
                 </span>
                 <span className={styles.tileCaption}>
-                  <span className={styles.tileLabel}>
-                    {title ? screenTitle(title, lang) : text(tile.key, tile.label)}
-                  </span>
+                  <span className={styles.tileLabel}>{tileLabel(tile, lang)}</span>
                   <span className={styles.tileSub}>{text(tile.subKey, tile.sub)}</span>
                 </span>
               </>
@@ -338,12 +227,10 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       <div className={`${styles.navLabel} ${styles.navLabelRestroom}`}>{restroomLabel}</div>
 
       {/* As on 오색시장, only ♿ has room for the banner: under the mode bar. */}
-      {lowReach && (
-        <BannerSlot src={banner} />
-      )}
+      {lowReach && <BannerSlot src={banner} />}
 
       <SideRail
-        icons={RAIL_ICONS}
+        backIcon={RAIL_BACK}
         onHome={() => navigate('home', 'Home')}
         onBack={() => navigate('home', 'Back')}
       />

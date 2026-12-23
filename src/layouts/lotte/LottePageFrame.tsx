@@ -233,7 +233,7 @@ export function LottePageFrame({
       <LotteScrollbar rootRef={rootRef} />
 
       {/* Menu · 뒤로 · ♿ · 음성 안내 — the home rail's four, on every page (LotteSideRail). */}
-      <LotteSideRail controller={controller} onBack={onBack ?? goHome} disabled={navDisabled} />
+      <LotteSideRail onBack={onBack ?? goHome} disabled={navDisabled} />
 
       {drawBanner && (
         <BannerSlot src={banner} cropped={lowReachTight} />

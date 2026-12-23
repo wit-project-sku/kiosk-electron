@@ -112,7 +112,7 @@ for (const { site, word } of [
   test(`${site} 검색 has its ▲▼ on the frame, and ▼ scrolls the results`, async () => {
     const kiosk = await launchKiosk({ site, apiBase: api.url });
     const { main } = kiosk;
-    const results = main.locator('[class*="_list_"]');
+    const results = main.locator('[class*="_list_"]:not(nav *)');
     try {
       await main.locator('[class*="searchField"]').first().click();
       for (const letter of word) await button(main, letter).click();

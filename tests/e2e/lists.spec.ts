@@ -41,7 +41,11 @@ test('W004 lists keep the 초성 across tabs, say when none match, and come back
     await expect(tabs).toHaveCount(0);
     await button('뒤로').click();
     await expect(cards.first()).toBeVisible();
-    await button('홈으로').click();
+    await kiosk.main.getByRole('button', { name: '메뉴' }).first().click();
+    await kiosk.main
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('button', { name: /^HOME/ })
+      .click();
 
     // 화장실 is 도와줘, opened on its tab.
     await button(/^화장실/).click();
@@ -55,17 +59,26 @@ test('W005 도와줘 scrolls, 뭐사지 has no tabs, and 전국 휴게소 comes 
   const kiosk = await launchKiosk({ site: 'W005', apiBase: api.url });
   const { main } = kiosk;
   const { tabs, open, cards, down, button } = parts(kiosk);
-  const title = main.getByText('전국휴게소', { exact: true });
+  // The rail's (closed) 네비게이션 메뉴 lists 전국휴게소 too: only the page heading counts.
+  const title = main.getByRole('heading', { name: '전국휴게소' });
   try {
     await button(/도와줘/).click();
     await expect(open).toHaveText('상인회');
     await expect(down).toBeVisible();
-    await button('홈으로').click();
+    await kiosk.main.getByRole('button', { name: '메뉴' }).first().click();
+    await kiosk.main
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('button', { name: /^HOME/ })
+      .click();
 
     await button(/뭐사지/).click();
     await expect(cards.first()).toBeVisible();
     await expect(tabs).toHaveCount(0);
-    await button('홈으로').click();
+    await kiosk.main.getByRole('button', { name: '메뉴' }).first().click();
+    await kiosk.main
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('button', { name: /^HOME/ })
+      .click();
 
     await button(/전국\s*휴게소/).click();
     await expect(title).toBeVisible();
