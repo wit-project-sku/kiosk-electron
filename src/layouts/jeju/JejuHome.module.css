@@ -124,10 +124,6 @@
   opacity: 0.8;
 }
 
-.noticeVars {
-  --notice-word-break: normal;
-}
-
 /* The 운항 정보 board (frame 155,732) and its 더보기 control live in
    JejuFlightBoard.module.css — it owns the three 현황 conditions. */
 

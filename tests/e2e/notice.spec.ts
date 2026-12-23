@@ -27,6 +27,37 @@ const CASES: readonly Case[] = [
     ],
   },
   {
+    site: 'W004',
+    title: '여기는 오색시장',
+    lines: [
+      [/마스코트/, /notice-mascot/],
+      [/오감/, /notice-market/],
+      [/AR로/, /notice-ar/],
+      [/사진/, /notice-photo/],
+    ],
+  },
+  {
+    site: 'W005',
+    title: '여기는 화성휴게소',
+    lines: [
+      [/WITH/, /notice-with/],
+      [/여행길/, /notice-rest/],
+      [/AR로/, /notice-ar/],
+      [/사진/, /notice-photo/],
+    ],
+  },
+  {
+    // W009, not W008: 제주공항 boots into its 시스템 점검 notice.
+    site: 'W009',
+    title: '여기는 제주도',
+    lines: [
+      [/은갈치/, /notice-season/],
+      [/푸른 바다/, /notice-island/],
+      [/AR로/, /notice-ar/],
+      [/인생 사진/, /notice-photo/],
+    ],
+  },
+  {
     site: 'W015',
     title: '여기는 혜화',
     lines: [
@@ -96,35 +127,46 @@ for (const { site, title, lines } of CASES)
     }
   });
 
-test('W001 공지 stays inside its panel in ♿ and in the longest languages', async () => {
-  const kiosk = await launchKiosk({ site: 'W001', apiBase: api.url });
-  const { main } = kiosk;
-  const inside = async (name: string): Promise<void> => {
-    const panel = main.locator('[class*="_panel_"]').filter({ has: main.getByTestId('home-notice') });
-    await main.waitForTimeout(300); // fitText
-    const [outer, title, text] = await Promise.all([
-      panel.last().boundingBox(),
-      main.getByTestId('home-notice-title').boundingBox(),
-      main.getByTestId('home-notice').boundingBox(),
-    ]);
-    if (!outer || !title || !text) throw new Error('not drawn');
-    await main.screenshot({ path: test.info().outputPath(`${name}.png`) });
-    expect(title.y, name).toBeGreaterThan(outer.y);
-    expect(text.y + text.height, name).toBeLessThan(outer.y + outer.height);
-  };
-  try {
-    await inside('ko');
-    const low = main.getByRole('button', { name: /저상 화면|낮은 화면|베리어프리|배리어프리/ }).first();
-    await low.click();
-    await inside('ko-low');
-    await low.click();
-    for (const language of ['English', 'Русский', 'Tiếng Việt']) {
-      await main.getByRole('button', { name: /언어|^[A-Z]{2}$/ }).first().click();
-      await main.getByText(language, { exact: true }).first().click();
-      await main.getByRole('button', { name: /^홈/ }).first().click();
-      await inside(language.slice(0, 2));
+for (const { site } of CASES)
+  test(`${site} 공지 stays clear of its panel's foot and board, in ♿ and other languages`, async () => {
+    const kiosk = await launchKiosk({ site, apiBase: api.url });
+    const { main } = kiosk;
+    const inside = async (name: string): Promise<void> => {
+      await main.waitForTimeout(300); // fitText
+      const text = main.getByTestId('home-notice');
+      const [outer, title, line, board, tallest] = await Promise.all([
+        main.locator('[class*="_panel_"]').filter({ has: text }).last().boundingBox(),
+        main.getByTestId('home-notice-title').boundingBox(),
+        text.locator('[data-line]').boundingBox(),
+        main
+          .getByTestId('notice-board')
+          .boundingBox({ timeout: 500 })
+          .catch(() => null),
+        // Every line, in artboard px on the screen's scale.
+        main
+          .locator('[data-line]')
+          .evaluateAll((all) => Math.max(...all.map((el) => el.getBoundingClientRect().height))),
+      ]);
+      if (!outer || !title || !line) throw new Error('not drawn');
+      await main.screenshot({ path: test.info().outputPath(`${site}-${name}.png`) });
+      expect(title.y, name).toBeGreaterThan(outer.y);
+      expect(line.y + tallest, name).toBeLessThan(board?.y ?? outer.y + outer.height);
+    };
+    try {
+      await inside('ko');
+      const low = main
+        .getByRole('button', { name: /저상 화면|낮은 화면|베리어프리|배리어프리/ })
+        .first();
+      await low.click();
+      await inside('ko-low');
+      await low.click();
+      for (const language of ['Русский', 'Tiếng Việt', 'ภาษาไทย']) {
+        await main.getByRole('button', { name: /언어|^[A-Z]{2}$/ }).first().click();
+        await main.getByText(language, { exact: true }).first().click();
+        await main.getByRole('button', { name: /^홈/ }).first().click();
+        await inside(language.slice(0, 2));
+      }
+    } finally {
+      await kiosk.close();
     }
-  } finally {
-    await kiosk.close();
-  }
-});
+  });

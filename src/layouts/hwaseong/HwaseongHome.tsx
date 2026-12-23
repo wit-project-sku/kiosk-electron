@@ -29,6 +29,7 @@ import { useHasDonationTile } from '@renderer/lib/buttonLayout';
 import { buttonText, pick, type Lang } from '@renderer/lib/i18n';
 import { sheetText, t, tExact } from '@renderer/lib/loc';
 import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
+import { mascotNotice } from '@layouts/components/notice/mascotNotice';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
@@ -37,6 +38,7 @@ import { formatDateTime } from '@layouts/components/kioskDate';
 import { HwaseongBanner } from './HwaseongBanner';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongTrafficBoard } from './HwaseongTrafficBoard';
+import { HWASEONG_NOTICE } from './hwaseongNotice';
 import styles from './HwaseongHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { HomeCard } from '@layouts/components/HomeCard';
@@ -357,8 +359,6 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
   // Korean writes the marker tight, as the frame does (문화재(준비중)).
   const pending = (base: string): string => (lang === 'ko' ? `${base}(준비중)` : withComingSoon(base, lang));
 
-  const notice = t('NoticeContent', lang);
-
   const smartTourLabel =
     tExact('MainButton_SmartTour', lang) || (lang === 'ko' ? '스마트관광(준비중)' : pending(pick(SMART_TOUR, lang)));
 
@@ -397,10 +397,9 @@ export function HwaseongHome({ controller }: Props): JSX.Element {
 
       {/* ── 공지 + weather. Tapping the weather plays today's clip on the customer display. ── */}
       <NoticePanel
-        text={notice}
+        {...mascotNotice(HWASEONG_NOTICE, lang)}
         wide={wide}
         low={low}
-        className={styles.noticeVars}
         weather={{ label: '오늘 날씨 영상', onClick: playWeatherVideo }}
       />
 

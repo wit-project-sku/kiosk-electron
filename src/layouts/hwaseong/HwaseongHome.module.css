@@ -77,12 +77,6 @@
   white-space: pre;
 }
 
-/* Thai stacks tone marks above the line box and Vietnamese stacks diacritics, which a 70 line
-   clipped at the panel's top. */
-.noticeVars {
-  --notice-wide-line-height: 78px;
-}
-
 /* The board and its 더보기 live in HwaseongTrafficBoard.module.css. */
 
 /* ── Three feature cards (Frame 7904:104597) ───────────────────────── */

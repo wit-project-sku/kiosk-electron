@@ -6,7 +6,7 @@ type Copy = Readonly<Partial<Record<Lang, string>>>;
 /** A site's 공지 of the "여기는 …" kind: a title, and lines that roll with a picture each. */
 export interface MascotNotice {
   title: Copy;
-  /** In order. The first is the mascot's. */
+  /** In order. */
   lines: readonly { art: string | undefined; text: Copy }[];
 }
 

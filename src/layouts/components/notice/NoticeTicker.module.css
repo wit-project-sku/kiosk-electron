@@ -3,6 +3,14 @@
   overflow: hidden;
 }
 
+/* The text's window reaches 16 over its first line, for the marks stacked on that one. */
+.textWindow {
+  composes: window;
+  box-sizing: content-box;
+  margin-top: -16px;
+  padding-top: 16px;
+}
+
 .track {
   display: flex;
   flex-direction: column;

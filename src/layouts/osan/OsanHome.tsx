@@ -31,6 +31,7 @@ import { useHasDonationTile, useOrderedTiles, type TileKey } from '@renderer/lib
 import { pick, type Lang } from '@renderer/lib/i18n';
 import { sheetText, t, tExact } from '@renderer/lib/loc';
 import { DONATION_COMING_SOON, withComingSoon } from '@shared/config/donation';
+import { mascotNotice } from '@layouts/components/notice/mascotNotice';
 import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
@@ -39,6 +40,7 @@ import { formatDateTime } from '@layouts/components/kioskDate';
 import { OsanLeftNav } from './OsanLeftNav';
 import { OsanBanner } from './OsanBanner';
 import { OsanShopBoard } from './OsanShopBoard';
+import { OSAN_NOTICE } from './osanNotice';
 import styles from './OsanHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { HomeCard } from '@layouts/components/HomeCard';
@@ -311,8 +313,6 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
     return tile.screen === 'donation' && donationPending ? withComingSoon(base, lang) : base;
   };
 
-  const notice = t('NoticeContent', lang);
-
   /**
    * ── Other languages ─────────────────────────────────────────────────────
    * Korean is laid out exactly as the frame draws it. Every other language runs
@@ -352,7 +352,7 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
 
       {/* ── 공지 + weather. Tapping the weather plays today's clip on the customer display. ── */}
       <NoticePanel
-        text={notice}
+        {...mascotNotice(OSAN_NOTICE, lang)}
         wide={wide}
         low={low}
         weather={{ label: '오늘 날씨 영상', onClick: playWeatherVideo }}

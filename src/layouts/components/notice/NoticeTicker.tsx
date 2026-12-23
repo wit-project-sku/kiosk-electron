@@ -2,6 +2,9 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { looped, type Roll } from './useRoll';
 import styles from './NoticeTicker.module.css';
 
+/** Between two lines, so that the marks Thai stacks over the next one stay out of the window. */
+const LINE_GAP = 40;
+
 interface NoticeTickerProps {
   /** The lines in order. One line just sits still. */
   texts: readonly string[];
@@ -41,18 +44,18 @@ export function NoticeTicker({ texts, className, roll }: NoticeTickerProps): JSX
   }, [key]);
 
   return (
-    <div className={styles.window} style={height ? { height } : undefined}>
+    <div className={styles.textWindow} style={height ? { height } : undefined}>
       <div
         ref={trackRef}
         className={rolling ? `${styles.track} ${styles.rolling}` : styles.track}
-        style={{ transform: height ? `translateY(${-step * height}px)` : undefined }}
+        style={{ transform: height ? `translateY(${-step * (height + LINE_GAP)}px)` : undefined }}
         onTransitionEnd={onRolled}
       >
         {lines.map((text, i) => (
           <p
             key={i}
             className={className}
-            style={height ? { height } : undefined}
+            style={height ? { height: height + LINE_GAP } : undefined}
             aria-hidden={i !== step}
             data-testid={i === step ? 'home-notice' : undefined}
           >

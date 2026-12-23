@@ -117,8 +117,8 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 시안이 다른 값은 지점 CSS에서 `--notice-*` · `--board-*` · `--more-*` 변수로만 바꾼다. `top`이나 `height`를 직접 덮어쓰면 스타일을 불러오는 순서에 따라 결과가 달라진다.
 - 인사동은 표가 없어 높이가 429다. 나머지 지점은 750이고 롯데월드몰만 787이다.
 - 공지의 `<b>` 처리는 `parseNotice`가 한다.
-- **그림과 제목이 있는 공지 (`feature`, 혜화 2026-12-21 · 인사동 2026-12-23):** 세로 막대 자리에 그림을, 문구 위에 제목을 둔다. 이때 문구는 `<b>` 없이 그대로 쓰고 줄바꿈을 살린다. 그림(230) · 글자(52) · 간격은 모든 지점이 같고 `NoticePanel.module.css`의 `.featured`가 정한다. 지점은 패널의 위치와 높이만 정한다.
-- **지점에 넣는 법 (`mascotNotice`):** `insadongNotice.ts` · `hyehwaNotice.ts`처럼 제목과, 문구 · 그림 짝을 순서대로 적은 파일을 만들고 `<NoticePanel {...mascotNotice(지점_NOTICE, lang)} … />`로 넘긴다. 시트 키는 모든 지점이 `Notice_Mascot_Title`, `Notice_Mascot_Content` · `_2` · `_3` …이고, 행이 없으면 파일의 8개 언어 문구가 나온다. 확인은 `tests/e2e/notice.spec.ts`.
+- **그림과 제목이 있는 공지 (`feature`, 혜화 2026-12-21 · 인사동 · 오색 · 화성 · 제주 2026-12-23, 롯데만 제외):** 세로 막대 자리에 그림을, 문구 위에 제목을 둔다. 이때 문구는 `<b>` 없이 그대로 쓰고 줄바꿈을 살린다. 그림(230) · 글자(52) · 간격은 모든 지점이 같고 `NoticePanel.module.css`의 `.featured`가 정한다. 지점은 패널의 위치와 높이만 정한다.
+- **지점에 넣는 법 (`mascotNotice`):** `insadongNotice.ts` · `hyehwaNotice.ts`처럼 제목과, 문구 · 그림 짝을 순서대로 적은 파일을 만들고 `<NoticePanel {...mascotNotice(지점_NOTICE, lang)} … />`로 넘긴다. 시트 키는 모든 지점이 `Notice_Mascot_Title`, `Notice_Mascot_Content` · `_2` · `_3` …이고, 행이 없으면 파일의 8개 언어 문구가 나온다. 예전 키 `NoticeContent`(제주는 월별 `-1` ~ `-12`)는 롯데 말고는 쓰지 않는다. 확인은 `tests/e2e/notice.spec.ts`.
 - **여러 문구 돌리기 (`NoticeTicker`, 2026-12-22):** `feature`가 있을 때 `text`에 문구 배열을 주면 1분마다 다음 문구가 아래에서 올라온다. 마지막 다음에는 첫 문구로 돌아간다. 모든 문구는 가장 긴 문구의 높이를 쓰고 위쪽에 맞춰서, 제목과 본문 사이 간격이 문구마다 같다. 지금 보이는 문구에만 `data-testid="home-notice"`가 붙는다. Windows의 '애니메이션 효과'가 꺼져 있으면 `global.css`가 모든 전환을 0.01ms로 줄이는데, 이 롤링만 예외로 두어 그대로 움직인다 (2026-12-23).
   - **그림도 함께 (2026-12-23):** `feature.arts`에 문구 순서대로 그림을 하나씩 주면 문구와 같은 순간에 같이 올라온다. 한 장만 주면 그대로 멈춰 있다. 넘어가는 때는 `useRoll` 하나가 정한다.
 - 공지 제목 · 본문은 모두 52px(제목은 굵게)이고 둘 사이는 24px이다. 그림의 위쪽은 제목의 위쪽에 맞춘다. 그림 파일은 여백을 잘라 넣는다 (내용이 한 변의 80~88%).
