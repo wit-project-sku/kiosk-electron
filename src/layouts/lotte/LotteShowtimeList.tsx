@@ -9,7 +9,7 @@
  * Shared by 롯데시네마 › 상영시간 안내 and '롯데' 뭐하지 ③ 영화 상영 시간 (10273:176405), which is
  * "상영시간 안내와 같은 화면". The caller owns the filter and the pick (useShowtimes); this draws them.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { Lang } from '@renderer/lib/i18n';
 import { useCinemaMovies } from './lotteLive';
 import type { CinemaMovie } from './lotteSample';
@@ -18,6 +18,7 @@ import { hallName, minutes, ratingLabel } from './lotteCopy';
 import c from './lotteContent.module.css';
 import k from './LotteCinema.module.css';
 import { hallType, hallsOf, passesFilter, seatsLow, withSampleHalls, type CinemaFilter } from './lotteCinemaData';
+import { useNow } from '@layouts/components/useNow';
 
 /** The timetable's chips (시안 1): 전체 is the sheet's shared Tab_All. */
 const FILTERS: { id: CinemaFilter; key: string; copy: Partial<Record<Lang, string>> }[] = [
@@ -61,11 +62,7 @@ export function useShowtimes(
   picked: ShowtimePick | null,
 ): { movies: CinemaMovie[]; cinemaName: string | null; chosen: ShowtimePick | null } {
   const { movies: feed, cinemaName } = useCinemaMovies();
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow();
   /* The server already drops started sessions, but only as often as it is asked. */
   const movies = useMemo(
     () =>

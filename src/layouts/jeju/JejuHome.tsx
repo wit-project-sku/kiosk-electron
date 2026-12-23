@@ -56,6 +56,7 @@ import { ModeBar } from '@layouts/components/ModeBar';
 import { HomeCard } from '@layouts/components/HomeCard';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
+import { useNow } from '@layouts/components/useNow';
 
 const VOICE_WEATHER = ['jeju.weather'] as const;
 
@@ -713,11 +714,7 @@ export function JejuHome({ controller, onPlaneTap }: Props): JSX.Element {
   const lang = useLanguageStore((s) => s.currentLanguage);
   const setStoreQuery = useSearchStore((s) => s.setQuery);
 
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow();
   const clock = useMemo(() => formatDateTime(now), [now]);
 
   // Inline search keyboard — the field never navigates on tap, only on Enter.

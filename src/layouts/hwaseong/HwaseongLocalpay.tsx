@@ -39,6 +39,7 @@ import { useBannerDrop } from '@layouts/components/bannerDrop';
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
+import shared from '@layouts/components/localpay/LocalpayPage.module.css';
 import styles from './HwaseongLocalpay.module.css';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 
@@ -119,7 +120,7 @@ function renderColorHeading(text: string): ReactNode {
     return inner ? (
       <span key={i}>{inner[1]}</span>
     ) : (
-      <span key={i} className={styles.headBlack}>
+      <span key={i} className={shared.headBlack}>
         {part}
       </span>
     );
@@ -166,7 +167,7 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
      authored "…이란?" split. */
   const onnuriHeading = (key: string, authored: string): ReactNode => {
     const cell = tExact(key, lang);
-    return cell ? renderColorHeading(cell) : renderHeading(authored, styles.headBlack);
+    return cell ? renderColorHeading(cell) : renderHeading(authored, shared.headBlack);
   };
   /* The authored heading is written in the sheet's own markup, so an empty cell
      still draws the two-tone split. */
@@ -179,11 +180,11 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
 
   const wide = lang !== 'ko';
   const tabsRef = useRef<HTMLDivElement>(null);
-  useFitText(tabsRef, styles.tab, wide, 0.72, lang);
+  useFitText(tabsRef, shared.tab, wide, 0.72, lang);
   /* 온누리 benefit bullets: a translation that wraps past the light box shrinks
      the list together (keyed on the tab — the box only exists on 온누리). */
   const lightBoxRef = useRef<HTMLDivElement>(null);
-  useFitText(lightBoxRef, styles.benefits, wide, 0.7, `${lang}|${tab}`, 'height');
+  useFitText(lightBoxRef, shared.benefits, wide, 0.7, `${lang}|${tab}`, 'height');
   const tabs = [
     S('MarketPaper_Hwaseong', HOPE.tab),
     S('MarketPaper_Onnuri', { [lang]: pick(ONNURI_COPY, lang).tab }),
@@ -201,13 +202,13 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
         onHome={goHome}
       />
 
-      <div className={styles.page}>
-        <div ref={tabsRef} className={styles.tabs}>
+      <div className={`${shared.page} ${styles.page}`}>
+        <div ref={tabsRef} className={shared.tabs}>
           {tabs.map((label, i) => (
             <button
               key={i}
               type="button"
-              className={`${styles.tab} ${wide ? styles.tabLong : ''} ${tab === i ? styles.tabSelected : ''}`}
+              className={`${shared.tab} ${wide ? shared.tabLong : ''} ${tab === i ? shared.tabSelected : ''}`}
               onClick={() => setTab(i)}
             >
               {label}
@@ -219,9 +220,9 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
           <>
             {/* 지역화폐 소개 (7956:81014) */}
             <section className={`${styles.hopeCard} ${styles.hopeIntro}`}>
-              <p className={styles.heading}>{renderColorHeading(hopeHeading)}</p>
+              <p className={shared.heading}>{renderColorHeading(hopeHeading)}</p>
               <div>
-                <Lines text={S(`${H}1_1`, HOPE.intro)} className={styles.body} />
+                <Lines text={S(`${H}1_1`, HOPE.intro)} className={shared.body} />
               </div>
               <div className={styles.keyBox}>
                 <div className={styles.keyCard}>
@@ -239,8 +240,8 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
 
             {/* 신청 및 사용 안내 (7956:81025) */}
             <section className={`${styles.hopeCard} ${styles.hopeApply}`}>
-              <p className={styles.heading}>{S(`${H}3`, HOPE.applyTitle)}</p>
-              <p className={styles.body}>{S(`${H}3_1`, HOPE.applyBody)}</p>
+              <p className={shared.heading}>{S(`${H}3`, HOPE.applyTitle)}</p>
+              <p className={shared.body}>{S(`${H}3_1`, HOPE.applyBody)}</p>
               <div className={styles.steps}>
                 {/* Title/body per step: 3_2/3_3 · 3_4/3_5 · 3_6/3_7 · 3_8/3_9. */}
                 {HOPE.steps.map((s, i) => (
@@ -250,7 +251,7 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
                   </div>
                 ))}
               </div>
-              <p className={styles.subHeading}>{S(`${H}4`, HOPE.usageTitle)}</p>
+              <p className={shared.subHeading}>{S(`${H}4`, HOPE.usageTitle)}</p>
               <div className={styles.usageRow}>
                 <div className={styles.usageText}>
                   <Lines text={S(`${H}4_1`, HOPE.usageBody)} />
@@ -279,54 +280,54 @@ export function HwaseongLocalpay({ controller }: Props): JSX.Element {
         ) : (
           /* 온누리상품권 (7918:130124 / 130104) — 오산's two cards. */
           <>
-            <div className={`${styles.cardOnnuriTop} ${wide ? styles.onnuriLong : ''}`}>
-              <div className={styles.topText}>
-                <p className={styles.heading}>{onnuriHeading('MarketPaper_Onnuri_Content_1', onnuri.introH)}</p>
-                <p className={styles.body}>{onnuri.introBody}</p>
+            <div className={`${shared.cardOnnuriTop} ${wide ? shared.onnuriLong : ''}`}>
+              <div className={shared.topText}>
+                <p className={shared.heading}>{onnuriHeading('MarketPaper_Onnuri_Content_1', onnuri.introH)}</p>
+                <p className={shared.body}>{onnuri.introBody}</p>
               </div>
-              <div className={styles.paperBox}>
-                <p className={styles.paperLabel}>{onnuri.paperH}</p>
+              <div className={shared.paperBox}>
+                <p className={shared.paperLabel}>{onnuri.paperH}</p>
                 {/* The frame crops the photo to fill its 1210×440 slot (7918:130130). */}
-                <div className={styles.paperImg}>
+                <div className={shared.paperImg}>
                   <img src={onnuriPaper} alt="" draggable={false} />
                 </div>
               </div>
             </div>
 
-            <div className={`${styles.cardOnnuriBottom} ${wide ? styles.onnuriLong : ''}`}>
-              <div className={styles.bottomText}>
-                <p className={styles.heading}>{onnuriHeading('MarketPaper_Onnuri_Content_3', onnuri.digitalH)}</p>
+            <div className={`${shared.cardOnnuriBottom} ${wide ? shared.onnuriLong : ''}`}>
+              <div className={shared.bottomText}>
+                <p className={shared.heading}>{onnuriHeading('MarketPaper_Onnuri_Content_3', onnuri.digitalH)}</p>
                 {/* One text block in the frame (7918:130107): no gap between paragraphs. */}
                 <div>
                   {onnuri.digitalBefore.map((line, i) => (
-                    <p key={i} className={styles.body}>
+                    <p key={i} className={shared.body}>
                       {line}
                     </p>
                   ))}
-                  <p className={styles.body}>{renderRich(onnuri.digitalAfter, styles.bodyStrong)}</p>
+                  <p className={shared.body}>{renderRich(onnuri.digitalAfter, shared.bodyStrong)}</p>
                 </div>
               </div>
 
-              <div className={styles.onnuriUsage}>
-                <div className={styles.usageSection}>
-                  <p className={styles.subHeading}>{onnuri.usageH}</p>
-                  <p className={styles.body}>{renderRich(onnuri.usageBody, styles.bodyBold)}</p>
+              <div className={shared.onnuriUsage}>
+                <div className={shared.usageSection}>
+                  <p className={shared.subHeading}>{onnuri.usageH}</p>
+                  <p className={shared.body}>{renderRich(onnuri.usageBody, shared.bodyBold)}</p>
                 </div>
 
-                <img className={styles.mascot} src={onnuriMascot} alt="" draggable={false} />
+                <img className={shared.mascot} src={onnuriMascot} alt="" draggable={false} />
               </div>
 
-              <div ref={lightBoxRef} className={`${styles.lightBox} ${wide ? styles.lightBoxLong : ''}`}>
-                <p className={styles.lightNote}>{onnuri.digitalNote}</p>
+              <div ref={lightBoxRef} className={`${shared.lightBox} ${wide ? shared.lightBoxLong : ''}`}>
+                <p className={shared.lightNote}>{onnuri.digitalNote}</p>
                 {(onnuri.benefits ?? []).length > 0 && (
-                  <div className={styles.benefits}>
+                  <div className={shared.benefits}>
                     {(onnuri.benefits ?? []).map((line, i) => (
                       <p key={i}>{line}</p>
                     ))}
                   </div>
                 )}
-                <img className={styles.lightBi} src={onnuriBi} alt="" draggable={false} />
-                <div className={styles.lightQr}>
+                <img className={shared.lightBi} src={onnuriBi} alt="" draggable={false} />
+                <div className={shared.lightQr}>
                   <img src={onnuriAppQr} alt="" draggable={false} />
                 </div>
               </div>

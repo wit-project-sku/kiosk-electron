@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import type { KioskScreenId, SupportedLanguage } from '@shared/types/kiosk';
 import { pick } from '@renderer/lib/i18n';
 import type { KioskController } from '@renderer/hooks/useKioskController';
@@ -26,6 +26,7 @@ import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
+import { useNow } from '@layouts/components/useNow';
 
 /**
  * 인사동 리뉴얼 홈 — Figma page `인사동 리뉴얼`:
@@ -277,15 +278,9 @@ export function InsadongHomeRenewal({ controller }: InsadongHomeRenewalProps): J
     return out;
   }, [hasDonation]);
 
-  const [now, setNow] = useState(() => new Date());
+  const now = useNow();
   // Bottom promo banner rotates every 30 minutes, synced across all screens.
   const banner = useRotatingBanner();
-
-  // The header now shows a clock, so it has to tick every minute, not every hour.
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
 
   const search = useHomeSearch(controller);
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { getKioskTitle } from '@shared/config/kioskLocations';
 import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
@@ -33,6 +33,7 @@ import { ModeBar } from '@layouts/components/ModeBar';
 import { barrierFreeTitle } from '@layouts/components/barrierFree';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
+import { useNow } from '@layouts/components/useNow';
 
 /** A button's two lines: sheet keys, and the Korean shown while the sheet has no such row. */
 interface HomeItem {
@@ -156,17 +157,6 @@ const RAIL_ICONS = { home: hyehwaIconUrl('home-btn'), back: hyehwaIconUrl('back-
 /** The search field's foot (`.searchRow` + 182), where the keyboard opens. */
 const SEARCH_FOOT = 1318;
 const SEARCH_FOOT_LOW = 2117;
-
-const CLOCK_TICK_MS = 30_000;
-
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), CLOCK_TICK_MS);
-    return () => clearInterval(id);
-  }, []);
-  return now;
-}
 
 function Art({
   src,

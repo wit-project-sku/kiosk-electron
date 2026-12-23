@@ -242,6 +242,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 고친 뒤에는 `tests/e2e/timetable.spec.ts`로 확인한다. 운항 데이터를 테스트가 직접 넣어 준다.
 
 ### 지역화폐 (`components/localpay`)
+- `LocalpayPage.module.css`는 오색 · 화성 지역화폐 화면의 탭 · 글자 · 온누리상품권 탭의 모양이다 (2026-12-23). 색은 테마의 `--kiosk-primary` · `--kiosk-secondary`를 따른다. 스크롤 영역의 위 · 아래 위치와, 지역 화폐(오색전 · 희망화성) 탭의 모양만 지점 CSS에 둔다.
 - `ONNURI_COPY`(`onnuriCopy.ts`)는 온누리상품권의 8개 언어 문구다. 오색 · 화성이 함께 쓰고, 각자 자기 시트 문구를 그 위에 덮는다. **고치면 두 지점이 함께 바뀐다.**
 - `renderRich` · `renderHeading`(`richText.tsx`)은 `**굵게**`와 제목 끝의 '이란?'을 그린다.
 - 화면 배치와 지점 화폐(오색전 · 희망화성지역화폐)는 지점마다 따로 둔다. 제주는 문구와 구성이 달라 쓰지 않는다.
@@ -289,6 +290,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - `ListSearch`(`components/search`): 인사동 · 오색 · 화성 · 혜화의 검색. 본문만 그리고, 헤더와 배경은 지점 화면이 그린다. 지점마다 다른 값은 `--search-*` 변수로 준다.
 - `HomeSearchRow`: 여섯 지점 홈의 검색줄. 색은 `--kiosk-primary`를 따르고, 위치가 다르면 지점 홈 CSS에서 `--search-*` 변수로 준다. **줄을 옮기면 같은 홈의 `FloatingKeyboard`의 `top`도 함께 옮긴다.** 고친 뒤에는 `tests/e2e/homeSearch.spec.ts`로 확인한다.
 - `useSearchTyping`: 검색창의 글자와 화면 키보드를 함께 다룬다. 새 검색창을 만들 때 쓴다.
+- `useNow`(`components/useNow.ts`): 지금 시각. 30초마다 다시 읽고, 날짜만 쓰는 화면은 `useNow(60_000)`으로 1분마다 읽는다. 모든 홈과 헤더 · 사연 · 롯데 상영 시간표가 쓴다 (2026-12-23).
 - `useHomeSearch`: 홈 검색창. Enter를 누르면 통계를 남기고 검색 화면으로 넘어간다. 인사동 · 오색 · 화성 · 혜화가 쓴다.
 - 화성의 웹 화면(`HwaseongWebScreen`)은 ▲▼ 버튼과 사이트 CSS 주입이 있어 따로 있다.
 

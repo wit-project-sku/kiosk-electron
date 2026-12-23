@@ -16,6 +16,7 @@ import { sheetText, tExact } from '@renderer/lib/loc';
 import { pick } from '@renderer/lib/i18n';
 import bannerImg from '@renderer/assets/photos/osan/exchange/exchange-banner.png';
 import { OsanLeftNav } from './OsanLeftNav';
+import shared from '@layouts/components/localpay/LocalpayPage.module.css';
 import styles from './OsanLocalpay.module.css';
 import { useFitText } from '@layouts/components/fitText';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
@@ -414,11 +415,11 @@ export function OsanLocalpay({ controller }: OsanLocalpayProps): JSX.Element {
   const c = osanContent(lang);
   const [tab, setTab] = useState(0);
 
-  useFitText(tabsRef, styles.tab, wide, 0.72, lang);
+  useFitText(tabsRef, shared.tab, wide, 0.72, lang);
   /* 온누리 benefit bullets: a translation that wraps past the light box shrinks
      the list together (keyed on the tab — the box only exists on 온누리). */
   const lightBoxRef = useRef<HTMLDivElement>(null);
-  useFitText(lightBoxRef, styles.benefits, wide, 0.7, `${lang}|${tab}`, 'height');
+  useFitText(lightBoxRef, shared.benefits, wide, 0.7, `${lang}|${tab}`, 'height');
   /* ♿ (지역화폐 오색전 7894:56717, 온누리상품권 7894:56838): the page keeps
      OsanKiosk's shift, the card starts at 944, the tabs drop to 3438 and the
      promo goes. */
@@ -433,13 +434,13 @@ export function OsanLocalpay({ controller }: OsanLocalpayProps): JSX.Element {
           which 화성 and 제주 resolve against their own rows. */}
       <OsanHeader title={c.title} subtitle={sheetText('MarketPaper_SubHeader', lang) || undefined} onHome={goHome} />
 
-      <div className={styles.page}>
-        <div ref={tabsRef} className={styles.tabs}>
+      <div className={`${shared.page} ${styles.page}`}>
+        <div ref={tabsRef} className={`${shared.tabs} ${styles.tabs}`}>
           {c.tabs.map((label, i) => (
             <button
               key={i}
               type="button"
-              className={`${styles.tab} ${wide ? styles.tabLong : ''} ${tab === i ? styles.tabSelected : ''}`}
+              className={`${shared.tab} ${wide ? shared.tabLong : ''} ${tab === i ? shared.tabSelected : ''}`}
               onClick={() => setTab(i)}
             >
               {label}
@@ -450,12 +451,12 @@ export function OsanLocalpay({ controller }: OsanLocalpayProps): JSX.Element {
         {tab === 0 ? (
           /* ── 오색전 — Figma 7878:42763: title, intro, card images + QR, apply, usage ── */
           <div className={styles.cardOsaek}>
-            <p className={styles.heading}>{renderHeading(c.osaek.title, styles.headBlack)}</p>
+            <p className={shared.heading}>{renderHeading(c.osaek.title, shared.headBlack)}</p>
 
             <div className={styles.introBlock}>
               {c.osaek.introBody.map((line, i) => (
-                <p key={i} className={styles.body}>
-                  {renderRich(line, styles.bodyBold)}
+                <p key={i} className={shared.body}>
+                  {renderRich(line, shared.bodyBold)}
                 </p>
               ))}
             </div>
@@ -476,15 +477,15 @@ export function OsanLocalpay({ controller }: OsanLocalpayProps): JSX.Element {
             <section className={styles.sectionBlock}>
               <p className={styles.h}>{c.osaek.applyH}</p>
               {c.osaek.applyBody.map((line, i) => (
-                <p key={i} className={styles.body}>
-                  {renderRich(line, styles.bodyBold)}
+                <p key={i} className={shared.body}>
+                  {renderRich(line, shared.bodyBold)}
                 </p>
               ))}
             </section>
 
             <section className={styles.sectionBlock}>
               <p className={styles.h}>{c.osaek.usageH}</p>
-              <p className={styles.body}>{renderRich(c.osaek.usageBody, styles.bodyBold)}</p>
+              <p className={shared.body}>{renderRich(c.osaek.usageBody, shared.bodyBold)}</p>
               <div className={styles.note}>
                 {c.osaek.usageList.map((line, i) => (
                   <p key={i}>{line}</p>
@@ -495,54 +496,54 @@ export function OsanLocalpay({ controller }: OsanLocalpayProps): JSX.Element {
         ) : (
           /* ── 온누리상품권 — Figma 7878:42732: two cards (paper vouchers; digital) ── */
           <>
-            <div className={`${styles.cardOnnuriTop} ${wide ? styles.onnuriLong : ''}`}>
-              <div className={styles.topText}>
-                <p className={styles.heading}>{renderHeading(c.onnuri.introH, styles.headBlack)}</p>
-                <p className={styles.body}>{renderRich(c.onnuri.introBody, styles.bodyBold)}</p>
+            <div className={`${shared.cardOnnuriTop} ${styles.cardOnnuriTop} ${wide ? shared.onnuriLong : ''}`}>
+              <div className={shared.topText}>
+                <p className={shared.heading}>{renderHeading(c.onnuri.introH, shared.headBlack)}</p>
+                <p className={shared.body}>{renderRich(c.onnuri.introBody, shared.bodyBold)}</p>
               </div>
-              <div className={styles.paperBox}>
-                <p className={styles.paperLabel}>{c.onnuri.paperH}</p>
+              <div className={shared.paperBox}>
+                <p className={shared.paperLabel}>{c.onnuri.paperH}</p>
                 {/* The frame crops the photo to fill its 1210×440 slot (7878:42854). */}
-                <div className={styles.paperImg}>
+                <div className={shared.paperImg}>
                   <img src={onnuriPaper} alt="" draggable={false} />
                 </div>
               </div>
             </div>
 
-            <div className={`${styles.cardOnnuriBottom} ${wide ? styles.onnuriLong : ''}`}>
-              <div className={styles.bottomText}>
-                <p className={styles.heading}>{renderHeading(c.onnuri.digitalH, styles.headBlack)}</p>
+            <div className={`${shared.cardOnnuriBottom} ${wide ? shared.onnuriLong : ''}`}>
+              <div className={shared.bottomText}>
+                <p className={shared.heading}>{renderHeading(c.onnuri.digitalH, shared.headBlack)}</p>
                 {/* One text block in the frame (7878:42744): no gap between paragraphs. */}
                 <div>
                   {c.onnuri.digitalBefore.map((line, i) => (
-                    <p key={i} className={styles.body}>
-                      {renderRich(line, styles.bodyBold)}
+                    <p key={i} className={shared.body}>
+                      {renderRich(line, shared.bodyBold)}
                     </p>
                   ))}
-                  <p className={styles.body}>{renderRich(c.onnuri.digitalAfter, styles.bodyStrong)}</p>
+                  <p className={shared.body}>{renderRich(c.onnuri.digitalAfter, shared.bodyStrong)}</p>
                 </div>
               </div>
 
-              <div className={styles.onnuriUsage}>
-                <div className={styles.usageSection}>
-                  <p className={styles.usageH}>{c.onnuri.usageH}</p>
-                  <p className={styles.body}>{renderRich(c.onnuri.usageBody, styles.bodyBold)}</p>
+              <div className={shared.onnuriUsage}>
+                <div className={shared.usageSection}>
+                  <p className={shared.subHeading}>{c.onnuri.usageH}</p>
+                  <p className={shared.body}>{renderRich(c.onnuri.usageBody, shared.bodyBold)}</p>
                 </div>
 
-                <img className={styles.mascot} src={onnuriMascot} alt="" draggable={false} />
+                <img className={shared.mascot} src={onnuriMascot} alt="" draggable={false} />
               </div>
 
-              <div ref={lightBoxRef} className={`${styles.lightBox} ${wide ? styles.lightBoxLong : ''}`}>
-                <p className={styles.lightNote}>{c.onnuri.digitalNote}</p>
+              <div ref={lightBoxRef} className={`${shared.lightBox} ${wide ? shared.lightBoxLong : ''}`}>
+                <p className={shared.lightNote}>{c.onnuri.digitalNote}</p>
                 {(c.onnuri.benefits ?? []).length > 0 && (
-                  <div className={styles.benefits}>
+                  <div className={shared.benefits}>
                     {(c.onnuri.benefits ?? []).map((line, i) => (
                       <p key={i}>{line}</p>
                     ))}
                   </div>
                 )}
-                <img className={styles.lightBi} src={onnuriBi} alt="" draggable={false} />
-                <div className={styles.lightQr}>
+                <img className={shared.lightBi} src={onnuriBi} alt="" draggable={false} />
+                <div className={shared.lightQr}>
                   <img src={appQr} alt="" draggable={false} />
                 </div>
               </div>

@@ -18,7 +18,7 @@
  * (MainButton_*), with the second lines and the cards' subtitles authored here
  * because the sheet has no rows for them yet.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useLanguageStore } from '@renderer/store/languageStore';
@@ -45,6 +45,7 @@ import styles from './OsanHome.module.css';
 import restroomIcon from '@renderer/assets/icons/common/restroom.png';
 import { HomeCard } from '@layouts/components/HomeCard';
 import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
+import { useNow } from '@layouts/components/useNow';
 
 type Text = Partial<Record<Lang, string>>;
 
@@ -267,11 +268,7 @@ export function OsanHome({ controller }: OsanHomeProps): JSX.Element {
   const lang = useLanguageStore((s) => s.currentLanguage);
   const low = useAccessibilityStore((s) => s.lowReach);
 
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow();
   const clock = useMemo(() => formatDateTime(now), [now]);
 
   // Inline search keyboard — the field never navigates on tap, only on Enter.

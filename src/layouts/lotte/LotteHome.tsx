@@ -12,7 +12,7 @@
  * The left rail carries ♿ and 음성 안내 as the frame draws them. 음성 안내 turns voice guidance on
  * and off (LotteVoiceButton; lines from the 롯데 sheet's Text-to-speech_Script).
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import type { Lang } from '@renderer/lib/i18n';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { KioskScreenId } from '@shared/types/kiosk';
@@ -48,6 +48,7 @@ import { HomeCard } from '@layouts/components/HomeCard';
 import type { Copy } from './lotteHomeCopy';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
+import { useNow } from '@layouts/components/useNow';
 
 const SEARCH_PLACEHOLDER: Copy = {
   ko: '롯데에 대해 검색해보세요!',
@@ -205,11 +206,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
 
   const [weatherOpen, setWeatherOpen] = useState(false);
   useVoiceIntro(weatherOpen ? VOICE_WEATHER : null);
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow();
   const clock = useMemo(() => formatDateTime(now), [now]);
 
   const search = useSearchTyping('', (entered) => {

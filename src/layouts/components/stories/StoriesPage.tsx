@@ -16,6 +16,7 @@ import { toStory, type Story } from './storyData';
 import { storySubmitLink } from './storyLink';
 import { useStories } from './useStories';
 import s from './StoriesPage.module.css';
+import { useNow } from '@layouts/components/useNow';
 
 /** What differs between the sites with 오늘의 사연. */
 export interface StoriesSite {
@@ -160,11 +161,7 @@ function StoryView({
   onClose: () => void;
 }): JSX.Element {
   const story = stories[index]!;
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow();
   const videoRef = useRef<HTMLVideoElement>(null);
   const lang = useLang();
   const [progress, setProgress] = useState(0);
