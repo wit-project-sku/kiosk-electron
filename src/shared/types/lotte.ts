@@ -51,6 +51,8 @@ export interface LotteCourseRequest {
   when?: LotteCourseWhen;
   /** MOVIE: the session picked, as GET /api/cinema/showtimes gave it. */
   showing?: { movieTitle: string; startAt: string; screenName: string };
+  /** 다시 짜기: the shopIds of the course on screen, so the server picks other shops. */
+  excludeShopIds?: number[];
 }
 
 export interface LotteCourseStop {
