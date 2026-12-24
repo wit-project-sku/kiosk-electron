@@ -1,5 +1,5 @@
 /**
- * 제주공항 (W006) 운항정보 — the full board behind the home screen's
+ * 제주공항 (W008) 운항정보 — the full board behind the home screen's
  * `▼ 운항 정보 더보기`.
  *
  * Figma 제주>운항정보=출발 (6412:75981) and 제주>운항정보=도착 (6412:76071),
@@ -56,16 +56,14 @@ import { flightAirlineLabel } from '@renderer/lib/jejuAirlines';
 import { flightPlaceLabel } from '@renderer/lib/jejuAirportPlaces';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useFlightStore } from '@renderer/store/flightStore';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { JejuPageFrame } from './JejuPageFrame';
+import table from './jejuTimetable.module.css';
 import styles from './JejuFlights.module.css';
+import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
 
 /** Localization_Jeju cell, with the authored map as the per-language fallback. */
-const opText = (key: string, lang: Lang, fallback: Partial<Record<Lang, string>>): string =>
-  sheetText(key, lang, fallback);
-
 interface Props {
   controller: KioskController;
 }
@@ -281,13 +279,15 @@ export function JejuFlights({ controller }: Props): JSX.Element {
   const boardLang: Lang = lang === 'ko' ? 'ko' : 'en';
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const [direction, setDirection] = useState<FlightDirection>('departure');
-  const [query, setQuery] = useState('');
-  const [focused, setFocused] = useState(false);
+  /* The board filters as it is typed, so Enter has nothing left to do. */
+  const { query, typing, openKeyboard, closeKeyboard, applyKey, clear } = useSearchTyping(
+    '',
+    () => undefined,
+  );
   /** `null` = show every place. Cleared when the 출발/도착 tab changes. */
   const [placeFilter, setPlaceFilter] = useState<string | null>(null);
   const [placeOpen, setPlaceOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const composer = useRef(new HangulComposer());
 
   const snapshot = useFlightStore((s) => s.snapshot);
   const departures = useJejuDepartures();
@@ -337,56 +337,26 @@ export function JejuFlights({ controller }: Props): JSX.Element {
   const timeColX = columns.find((c) => c.key === 'time')?.x ?? 300;
   const placeColX = columns.find((c) => c.key === 'place')?.x ?? 1140;
 
-  const clearSearch = (): void => {
-    composer.current.reset('');
-    setQuery('');
-    setFocused(false);
-  };
-
   const selectTab = (id: FlightDirection): void => {
     setDirection(id);
-    clearSearch();
+    clear();
     setPlaceFilter(null);
     setPlaceOpen(false);
   };
 
   const openSearch = (): void => {
     setPlaceOpen(false);
-    composer.current.reset(query);
-    setFocused(true);
+    openKeyboard();
   };
 
   const togglePlaceMenu = (): void => {
-    setFocused(false);
+    closeKeyboard();
     setPlaceOpen((open) => !open);
   };
 
   const pickPlace = (value: string | null): void => {
     setPlaceFilter(value);
     setPlaceOpen(false);
-  };
-
-  const applyKey = (action: KeyAction): void => {
-    const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter':
-        setFocused(false);
-        setQuery(c.value);
-        return;
-    }
-    setQuery(c.value);
   };
 
   /*
@@ -421,14 +391,14 @@ export function JejuFlights({ controller }: Props): JSX.Element {
   };
 
   const emptyCopy = isLoading
-    ? opText('OP_Schedule_Loading', lang, LOADING)
+    ? sheetText('OP_Schedule_Loading', lang, LOADING)
     : allRows.length === 0
-      ? opText('OP_Schedule_Result', lang, EMPTY)
+      ? sheetText('OP_Schedule_Result', lang, EMPTY)
       : placeFilter && !normalizeFlightNo(query)
         ? pick(PLACE_NO_RESULT, lang)
-        : opText('OP_Schedule_Search_Result', lang, NO_RESULT);
+        : sheetText('OP_Schedule_Search_Result', lang, NO_RESULT);
 
-  const searchPlaceholder = opText('OP_Schedule_Search_placeholder', lang, SEARCH_PLACEHOLDER);
+  const searchPlaceholder = sheetText('OP_Schedule_Search_placeholder', lang, SEARCH_PLACEHOLDER);
   const placeAllLabel = pick(PLACE_ALL, boardLang);
 
   return (
@@ -438,16 +408,16 @@ export function JejuFlights({ controller }: Props): JSX.Element {
       showBanner={false}
       onBack={() => controller.navigate('home', '뒤로')}
     >
-      <div className={low(styles.tabs, styles.tabsLow)}>
+      <div className={low(`${table.tabs} ${styles.tabs}`, styles.tabsLow)}>
         {TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            className={`${styles.tab} ${direction === tab.id ? styles.tabActive : ''}`}
+            className={`${table.tab} ${styles.tab} ${direction === tab.id ? `${table.tabActive} ${styles.tabActive}` : ''}`}
             aria-pressed={direction === tab.id}
             onClick={() => selectTab(tab.id)}
           >
-            {opText(tab.sheetKey, lang, tab.label)}
+            {sheetText(tab.sheetKey, lang, tab.label)}
           </button>
         ))}
       </div>
@@ -460,10 +430,16 @@ export function JejuFlights({ controller }: Props): JSX.Element {
       >
         <span className={`${styles.searchText} ${query ? styles.searchValue : ''}`}>
           {query || searchPlaceholder}
-          {focused && <span className={styles.caret} />}
+          {typing && <span className={styles.caret} />}
         </span>
         {jejuIconUrl('ico-search') && (
-          <img src={jejuIconUrl('ico-search')} alt="" className={styles.searchIcon} draggable={false} />
+          <img
+              src={jejuIconUrl('ico-search')}
+              alt=""
+              className={styles.searchIcon}
+              draggable={false}
+              {...searchIconProps(query, applyKey, openSearch)}
+            />
         )}
       </div>
 
@@ -471,7 +447,7 @@ export function JejuFlights({ controller }: Props): JSX.Element {
       {columns.map((col) => {
         if (col.key === 'place') {
           const title = col.sheetKey
-            ? opText(col.sheetKey, boardLang, col.head)
+            ? sheetText(col.sheetKey, boardLang, col.head)
             : pick(col.head, boardLang);
           /* 7253:9751 (제주>운항정보=도착): once a place is picked the header
              reads THAT place — "서울/김포▼" — instead of 목적지 / 출발지, so the
@@ -481,7 +457,7 @@ export function JejuFlights({ controller }: Props): JSX.Element {
             <button
               key={`${direction}-${col.key}`}
               type="button"
-              className={`${low(styles.head, styles.headLow)} ${styles.headPlace} ${styles.cellCentred}`}
+              className={`${low(`${table.head} ${styles.head}`, styles.headLow)} ${styles.headPlace} ${table.cellCentred}`}
               style={{ left: col.x, maxWidth: col.headMax }}
               aria-expanded={placeOpen}
               aria-haspopup="listbox"
@@ -501,10 +477,10 @@ export function JejuFlights({ controller }: Props): JSX.Element {
         return (
           <span
             key={`${direction}-${col.key}`}
-            className={`${low(styles.head, styles.headLow)} ${col.centred ? styles.cellCentred : ''}`}
+            className={`${low(`${table.head} ${styles.head}`, styles.headLow)} ${col.centred ? table.cellCentred : ''}`}
             style={{ left: col.x, maxWidth: col.headMax }}
           >
-            {col.sheetKey ? opText(col.sheetKey, boardLang, col.head) : pick(col.head, boardLang)}
+            {col.sheetKey ? sheetText(col.sheetKey, boardLang, col.head) : pick(col.head, boardLang)}
           </span>
         );
       })}
@@ -548,10 +524,12 @@ export function JejuFlights({ controller }: Props): JSX.Element {
         </>
       )}
 
-      <div className={low(styles.scroll, styles.scrollLow)} ref={scrollRef}>
-        <div key={direction} className={styles.rows}>
+      <div className={low(`${table.scroll} ${styles.scroll}`, styles.scrollLow)} ref={scrollRef}>
+        <div key={direction} className={table.rows}>
           {rows.length === 0 ? (
-            <p className={styles.empty}>{emptyCopy}</p>
+            <p className={table.empty} data-voice-state={isLoading ? 'loading' : 'empty'}>
+              {emptyCopy}
+            </p>
           ) : (
             rows.map((row) => {
               // Whole-row accent on this board only: 출발예정 (not 탑승최종) / 도착.
@@ -563,11 +541,11 @@ export function JejuFlights({ controller }: Props): JSX.Element {
                 ? 'var(--kiosk-primary, #ff7f0f)'
                 : undefined;
               return (
-              <div key={`${direction}-${row.flight.id}`} className={styles.row}>
+              <div key={`${direction}-${row.flight.id}`} className={table.row}>
                 {columns.map((col) => (
                   <span
                     key={`${direction}-${col.key}`}
-                    className={`${styles.cell} ${col.centred ? styles.cellCentred : ''} ${col.cellMax ? styles.cellWrap : ''} ${col.key === 'status' ? styles.cellStatus : ''}`}
+                    className={`${table.cell} ${col.centred ? table.cellCentred : ''} ${col.cellMax ? table.cellWrap : ''} ${col.key === 'status' ? table.cellStatus : ''}`}
                     style={{
                       left: col.x,
                       maxWidth: col.cellMax,
@@ -583,13 +561,13 @@ export function JejuFlights({ controller }: Props): JSX.Element {
                 ))}
                 {hasTimeChange(row.flight) && (
                   <span
-                    className={`${styles.timeWas} ${styles.cellCentred}`}
+                    className={`${table.timeWas} ${styles.timeWas} ${table.cellCentred}`}
                     style={{ left: timeColX }}
                   >
                     {row.flight.scheduledTime}
                   </span>
                 )}
-                <div className={styles.rowRule} />
+                <div className={table.rowRule} />
               </div>
               );
             })
@@ -598,9 +576,9 @@ export function JejuFlights({ controller }: Props): JSX.Element {
       </div>
 
       <FloatingKeyboard
-        open={focused}
+        open={typing}
         onKey={applyKey}
-        onClose={() => setFocused(false)}
+        onClose={closeKeyboard}
         lang={lang}
         top={lowReach ? KEYBOARD_TOP_LOW : KEYBOARD_TOP}
       />

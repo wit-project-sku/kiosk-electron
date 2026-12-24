@@ -2,10 +2,12 @@ import type { KioskController } from '@renderer/hooks/useKioskController';
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
 import { useLang } from '@renderer/lib/i18n';
 import { ui } from '@renderer/lib/uiText';
+import { useBannerDrop } from '@layouts/components/bannerDrop';
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongBanner } from './HwaseongBanner';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
-import { ZoomableImage } from '../insadong/ZoomableImage';
+import { HwaseongPageBg } from './HwaseongPageBg';
+import { ZoomableImage } from '@layouts/components/ZoomableImage';
 import styles from './HwaseongMap.module.css';
 
 interface Props {
@@ -19,14 +21,13 @@ interface Props {
  */
 export function HwaseongMap({ controller }: Props): JSX.Element {
   const lang = useLang();
+  const bannerDrop = useBannerDrop();
   const mapSrc = hwaseongIconUrl('map-full');
 
   return (
     <div className={styles.root}>
-      <div className={styles.bgBase} />
-      {hwaseongIconUrl('bg') && (
-        <img src={hwaseongIconUrl('bg')} alt="" className={styles.bgImage} draggable={false} />
-      )}
+      <div style={bannerDrop}>
+      <HwaseongPageBg />
 
       <HwaseongHeader controller={controller} title="화성휴게소 지도" />
 
@@ -51,6 +52,7 @@ export function HwaseongMap({ controller }: Props): JSX.Element {
       <HwaseongLeftNav onHome={() => controller.navigate('home', 'Back')} />
 
       <HwaseongBanner onClick={() => controller.startPhoto()} />
+      </div>
     </div>
   );
 }

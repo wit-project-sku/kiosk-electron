@@ -14,6 +14,8 @@ electron-builder.
 
 ---
 
+> **Contributing?** Read the team [code conventions](docs/CODE_CONVENTION.md) (Korean) first. Before building a screen, check the [shared components](docs/SHARED_COMPONENTS.md) (Korean).
+
 ## Table of contents
 
 1. [Quick start](#quick-start)

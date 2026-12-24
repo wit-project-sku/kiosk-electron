@@ -50,7 +50,7 @@ let TL3800ResponseParser = TL3800ResponseParser_1 = class TL3800ResponseParser {
         const OFFSET = 117;
         const LEN = 40;
         if (packet.data.length >= OFFSET + LEN) {
-            return (0, proto_util_1.asciiTrim)(Buffer.from(packet.data.subarray(OFFSET, OFFSET + LEN)));
+            return (0, proto_util_1.eucKrTrim)(Buffer.from(packet.data.subarray(OFFSET, OFFSET + LEN)));
         }
         return tl3800_error_code_1.TL3800ErrorCode.APPROVAL_DECLINED.message;
     }

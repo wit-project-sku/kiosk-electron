@@ -2,11 +2,13 @@ import type { KioskController } from '@renderer/hooks/useKioskController';
 import { iconUrl } from '@renderer/assets/icons/insadong';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
 import { useDetailStore } from '@renderer/store/detailStore';
-import { getKioskLocation } from '@shared/config/kioskLocations';
+import { useLang } from '@renderer/lib/i18n';
+import { kioskPlaceName } from '@renderer/lib/kioskName';
 import { InsadongHeader } from './InsadongHeader';
-import { SpotDetailCard, type SpotDetailData } from './SpotDetailCard';
+import { SpotDetailCard, type SpotDetailData } from '@layouts/components/shops/SpotDetailCard';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongAiDetail.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /**
  * '인사' 뭐하지 — AI course spot DETAIL (Figma 7519:76755).
@@ -18,6 +20,7 @@ import styles from './InsadongAiDetail.module.css';
  * put in the detail store.
  */
 export function InsadongAiDetail({ controller }: { controller: KioskController; debug?: boolean }): JSX.Element {
+  const lang = useLang();
   const banner = useRotatingBanner();
   const item = useDetailStore((s) => s.item);
   const goHome = (): void => controller.navigate('home', 'Back');
@@ -53,7 +56,7 @@ export function InsadongAiDetail({ controller }: { controller: KioskController; 
     rating: item.rating,
     instagram: item.instagram,
     blog: item.blogReviews,
-    originName: getKioskLocation(controller.kioskId).name,
+    originName: kioskPlaceName(controller.kioskId, lang),
     distanceKm: item.route?.distanceKm ?? null,
     walkMin: item.route?.walkMin ?? null,
   };
@@ -68,11 +71,7 @@ export function InsadongAiDetail({ controller }: { controller: KioskController; 
 
       <InsadongLeftNav onHome={goHome} onBack={goBack} />
 
-      {banner && (
-        <button type="button" className={styles.banner} onClick={() => controller.startPhoto()} aria-label="가상 한복 체험">
-          <img src={banner} alt="" draggable={false} />
-        </button>
-      )}
+      <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
     </>
   );
 }

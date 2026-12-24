@@ -59,6 +59,7 @@ let CentralPaymentClient = CentralPaymentClient_1 = class CentralPaymentClient {
         await this.post(uri, body);
     }
     async sendOrEnqueue(type, uri, body, dedupeKey) {
+        this.logger.log(`[central] → ${uri} body=${JSON.stringify(body)}`);
         try {
             await this.post(uri, body);
             this.logger.log(`[central] ${uri} delivered inline`);

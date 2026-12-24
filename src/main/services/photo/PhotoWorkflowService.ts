@@ -4,6 +4,15 @@ import type { DisplayState } from '@shared/types/domain';
 import { PHOTO_COUNTDOWN_SECONDS } from '@shared/constants/photoOptions';
 import type { DisplayService } from '@main/services/DisplayService';
 import type { CameraService } from '@main/services/camera/CameraService';
+import { createLogger } from '@main/core/logger';
+
+const log = createLogger('photo-workflow');
+
+/**
+ * The camera screen sends the photo the moment the count reaches 0. If nothing
+ * has come after this long, that window is dead or missing and never will.
+ */
+export const CAPTURE_TIMEOUT_MS = 10_000;
 
 type WorkflowListener = (state: PhotoWorkflowState) => void;
 
@@ -16,6 +25,7 @@ const INITIAL: PhotoWorkflowState = {
   resultImagePath: null,
   resultFileName: null,
   resultUrl: null,
+  resultShareUrl: null,
   selectedCameraDeviceId: null,
   countdown: null,
   gestureGate: 'off',
@@ -27,6 +37,7 @@ const INITIAL: PhotoWorkflowState = {
  * Single source of truth for the AI photo workflow.
  * Drives Monitor 2 display state automatically on every transition.
  */
+
 export class PhotoWorkflowService {
   private state: PhotoWorkflowState = { ...INITIAL };
   private readonly listeners = new Set<WorkflowListener>();
@@ -121,6 +132,7 @@ export class PhotoWorkflowService {
    * model can't leave a visitor standing in front of a kiosk that never shoots.
    */
   armGestureGate(): PhotoWorkflowState {
+    if (this.captureAlreadyFailed()) return this.state;
     this.clearCountdown();
     this.state = { ...this.state, phase: 'preview', countdown: null, gestureGate: 'waiting' };
     this.syncDisplay('camera');
@@ -138,6 +150,7 @@ export class PhotoWorkflowService {
     if (this.state.gestureGate === 'running' && this.state.phase === 'countdown') {
       return this.state;
     }
+    if (this.captureAlreadyFailed()) return this.state;
     this.state = {
       ...this.state,
       phase: 'countdown',
@@ -199,13 +212,19 @@ export class PhotoWorkflowService {
     return this.state;
   }
 
-  setResult(resultImagePath: string, resultFileName: string, resultUrl: string | null = null): PhotoWorkflowState {
+  setResult(
+    resultImagePath: string,
+    resultFileName: string,
+    resultUrl: string | null = null,
+    resultShareUrl: string | null = null,
+  ): PhotoWorkflowState {
     this.state = {
       ...this.state,
       phase: 'result',
       resultImagePath,
       resultFileName,
       resultUrl,
+      resultShareUrl,
       countdown: null,
       statusMessage: null,
       errorMessage: null,
@@ -289,6 +308,39 @@ export class PhotoWorkflowService {
     return this.state;
   }
 
+  /**
+   * The camera screen could not take this session's photo (no camera, camera
+   * busy, no frame). Without this the count sat at 0 until the idle reset, with
+   * the "look at the camera" popup up and nothing in the log.
+   *
+   * Goes back to the outfit picker, where the visitor can try again. Ignored
+   * for another session, or once the photo is already being made.
+   */
+  captureFailed(sessionId: string, reason: string): PhotoWorkflowState {
+    const { phase, countdown } = this.state;
+    if (this.state.sessionId !== sessionId || (phase !== 'preview' && phase !== 'countdown')) {
+      return this.state;
+    }
+    log.warn('Photo capture failed; back to the outfit picker', {
+      sessionId,
+      phase,
+      countdown,
+      reason,
+    });
+    this.state = { ...this.state, phase: 'clothing', countdown: null };
+    return this.setError(reason);
+  }
+
+  /**
+   * The touch screen starts a capture in two calls: selectStyle (camera on), then
+   * armGestureGate / beginCountdown. A camera that refuses at once can report in
+   * between; the second call belongs to that failed attempt and must not revive
+   * it. A new attempt starts with selectStyle, which clears the error.
+   */
+  private captureAlreadyFailed(): boolean {
+    return this.state.phase === 'clothing' && this.state.errorMessage !== null;
+  }
+
   reset(): PhotoWorkflowState {
     this.clearCountdown();
     // hold 는 세션 한정 — 초기화 시 반드시 풀어야 다음 키오스크 자체 촬영이
@@ -330,7 +382,10 @@ export class PhotoWorkflowService {
       this.emit();
 
       if (value <= 0) {
-        this.clearCountdown();
+        const { sessionId } = this.state;
+        this.countdownTimer = setTimeout(() => {
+          if (sessionId) this.captureFailed(sessionId, 'No photo arrived from the camera screen.');
+        }, CAPTURE_TIMEOUT_MS);
         return;
       }
 

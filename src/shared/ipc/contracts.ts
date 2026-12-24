@@ -41,11 +41,21 @@ import type {
 } from '../types/photo';
 import type { SupportedLanguage } from '../types/kiosk';
 import type { WeatherForecast, WeatherSnapshot } from '../types/weather';
+import type { MapTileSession, MapViewport } from '../types/mapTiles';
 import type { JejuFlightSnapshot } from '../types/jejuFlight';
 import type { JejuSailingSnapshot } from '../types/jejuSailing';
 import type { WeatherPlayKey } from '../config/weatherVideo';
 import type { KioskLocationCode } from '../config/kioskLocations';
+import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
+import type {
+  DonationGetRequest,
+  DonationPayRequest,
+  DonationPaymentOutcome,
+  DonationPhoto,
+  DonationSubmitRequest,
+  DonationSubmitResult,
+} from '../types/donation';
 import type { VideoEntry, VideoFilesBySet } from '../types/subtitle';
 import type { Shop } from '../types/shop';
 import type { Attraction } from '../types/attraction';
@@ -68,12 +78,30 @@ import type {
   EventsQuery,
   EventsRecommendQuery,
 } from '../types/events';
+import type { ExpresswayTrafficSnapshot } from '../types/traffic';
+import type {
+  LotteBuildingHotspots,
+  LotteEvent,
+  LotteEventCategory,
+  LotteEventDetail,
+  LotteFloorGuide,
+  LotteMovieShareSummary,
+  LotteShowtimes,
+  LotteCourseRequest,
+  LotteCoursePlan,
+  LotteCourseInterest,
+  LotteStory,
+} from '../types/lotte';
 import type { UpdateStatus } from '../types/update';
 import type {
+  FootfallCameraClaim,
+  FootfallCameraStatus,
   FootfallReport,
   FootfallRuntime,
   FootfallStats,
 } from '../types/footfall';
+import type { AutoShotPlan, AutoShotRunRequest, AutoShotRunResult } from '../types/autoShot';
+import type { SelfTestCameraOutcome, SelfTestCameraPlan } from '../types/selfTest';
 
 /** Request payload for importing one or more image files. */
 export interface ImportImagesRequest {
@@ -115,6 +143,9 @@ export interface BootstrapData {
   /** `DEV_MODE=true` in the app's `.env` — enables the in-app kiosk-location
    *  switcher for testing. False on every normal deployment. */
   devMode: boolean;
+  /** This is the BETA channel build (dev branch → release-beta). The 위드마켓 webview
+   *  then opens dev.witmarket.net instead of witmarket.net (webEmbeds marketUrlFor). */
+  betaChannel: boolean;
 }
 
 export interface AnalyticsReportRange {
@@ -285,6 +316,11 @@ export interface IpcContract {
     request: void;
     response: Result<PhotoWorkflowState>;
   };
+  /** The camera screen could not take the photo (camera missing, busy, no frame). */
+  [IpcChannels.PhotoCaptureFailed]: {
+    request: { sessionId: string; reason: string };
+    response: Result<PhotoWorkflowState>;
+  };
   [IpcChannels.PhotoCaptureAndGenerate]: {
     request: {
       sessionId: string;
@@ -376,6 +412,14 @@ export interface IpcContract {
     request: void;
     response: Result<WeatherForecast | null>;
   };
+  [IpcChannels.MapTilesSession]: {
+    request: { lang: SupportedLanguage };
+    response: Result<MapTileSession | null>;
+  };
+  [IpcChannels.MapTilesCopyright]: {
+    request: { lang: SupportedLanguage; view: MapViewport };
+    response: Result<string | null>;
+  };
   [IpcChannels.FlightsGet]: {
     request: void;
     response: Result<JejuFlightSnapshot | null>;
@@ -409,6 +453,20 @@ export interface IpcContract {
     request: { kioskId: KioskLocationCode };
     // Resolves only if the relaunch could not be started; on success the process
     // exits before the renderer ever sees the reply.
+    response: Result<boolean>;
+  };
+  [IpcChannels.KioskSetupApply]: {
+    // cardTerminal: the 카드 결제 단말기 switch (dev mode, office PCs only — cardTerminalChoice).
+    // betaTerminalId: which office test terminal this PC has (beta channel only).
+    request: { kioskId: SetupSiteCode; cardTerminal?: boolean; betaTerminalId?: string };
+    // false = cancelled in the confirm box. Once confirmed, like KioskSwitchLocation: the
+    // process restarts before replying.
+    response: Result<boolean>;
+  };
+  [IpcChannels.KioskSetupLaunch]: {
+    request: void;
+    // A packaged build restarts as the kiosk before replying. Rejected on a fresh PC
+    // (no site yet); over a running kiosk it only closes the window.
     response: Result<boolean>;
   };
   [IpcChannels.ShopsList]: {
@@ -457,6 +515,78 @@ export interface IpcContract {
     request: { eventId: number };
     response: Result<EventDetail>;
   };
+  [IpcChannels.TrafficExpresswayGet]: {
+    request: void;
+    response: Result<ExpresswayTrafficSnapshot | null>;
+  };
+  /** 롯데 — null on a non-롯데 kiosk or before the first good answer. */
+  [IpcChannels.LotteShowtimesGet]: {
+    request: void;
+    response: Result<LotteShowtimes | null>;
+  };
+  [IpcChannels.LotteStoriesGet]: {
+    request: void;
+    response: Result<LotteStory[] | null>;
+  };
+  [IpcChannels.LotteMovieShareSummaryGet]: {
+    request: void;
+    response: Result<LotteMovieShareSummary | null>;
+  };
+  /** 층별안내 — every building of this kiosk with its floor plans. */
+  [IpcChannels.LotteFloorGuideGet]: {
+    request: void;
+    response: Result<LotteFloorGuide[] | null>;
+  };
+  /** 건물 상세 — each building of this kiosk with its 핫스팟. */
+  [IpcChannels.LotteBuildingsGet]: {
+    request: void;
+    response: Result<LotteBuildingHotspots[] | null>;
+  };
+  /** 롯데 이벤트 — null on a non-롯데 kiosk or when the server could not be reached. */
+  [IpcChannels.LotteEventsGet]: {
+    request: { category: LotteEventCategory };
+    response: Result<LotteEvent[] | null>;
+  };
+  /** null when gone (404 — ended, deleted, another site's) or unreachable. */
+  [IpcChannels.LotteEventDetailGet]: {
+    request: { eventId: number };
+    response: Result<LotteEventDetail | null>;
+  };
+  /** 롯데 뭐하지 코스 — null on a non-롯데 kiosk or when the server could not be reached. */
+  [IpcChannels.LotteCourseRecommend]: {
+    request: LotteCourseRequest;
+    response: Result<LotteCoursePlan | null>;
+  };
+  /** 뭐하지 즐길 거리 tiles in the server's order — null when unreachable (every tile stays on). */
+  [IpcChannels.LotteCourseInterestsGet]: {
+    request: void;
+    response: Result<LotteCourseInterest[] | null>;
+  };
+  /** 기부 — a read from the donation API; `data` of the server envelope. */
+  [IpcChannels.DonationsGet]: {
+    request: DonationGetRequest;
+    response: Result<unknown>;
+  };
+  /** 기부 — save the donation after payment: saved · already saved · queued for night sync. */
+  [IpcChannels.DonationsSubmit]: {
+    request: DonationSubmitRequest;
+    response: Result<DonationSubmitResult>;
+  };
+  /** 기부 — upload a photo for the phone QR; an absolute URL. */
+  [IpcChannels.DonationsUploadPhoto]: {
+    request: DonationPhoto;
+    response: Result<string>;
+  };
+  /** 기부 — card payment on the terminal via the local payment agent; a failed payment is an outcome, not an error. */
+  [IpcChannels.DonationsPay]: {
+    request: DonationPayRequest;
+    response: Result<DonationPaymentOutcome>;
+  };
+  /** 기부 — cancel the payment the terminal is waiting on. */
+  [IpcChannels.DonationsCancelPending]: {
+    request: { merchantUid: string };
+    response: Result<DonationPaymentOutcome>;
+  };
 
   /**
    * 제주 AI 코스 추천 — one live POST per questionnaire submission. `kioskId` is
@@ -498,6 +628,22 @@ export interface IpcContract {
     response: Result<boolean>;
   };
 
+  [IpcChannels.AutoShotPlan]: {
+    request: void;
+    response: Result<AutoShotPlan>;
+  };
+  [IpcChannels.AutoShotRun]: {
+    request: AutoShotRunRequest;
+    response: Result<AutoShotRunResult>;
+  };
+  [IpcChannels.SelfTestCameraPlan]: {
+    request: void;
+    response: Result<SelfTestCameraPlan>;
+  };
+  [IpcChannels.SelfTestCameraResult]: {
+    request: SelfTestCameraOutcome;
+    response: Result<boolean>;
+  };
   [IpcChannels.FootfallGetRuntime]: {
     request: void;
     response: Result<FootfallRuntime>;
@@ -507,12 +653,16 @@ export interface IpcContract {
     response: Result<{ accepted: number }>;
   };
   [IpcChannels.FootfallStatus]: {
-    request: { available: boolean; deviceId: string | null };
+    request: FootfallCameraStatus;
     response: Result<null>;
   };
   [IpcChannels.FootfallGetStats]: {
     request: void;
     response: Result<FootfallStats>;
+  };
+  [IpcChannels.FootfallCameraClaim]: {
+    request: FootfallCameraClaim;
+    response: Result<null>;
   };
 }
 
@@ -528,6 +678,7 @@ export interface IpcEventPayloads {
   [IpcEvents.MonitorsChanged]: MonitorInfo[];
   [IpcEvents.SyncStatsChanged]: SyncQueueStats;
   [IpcEvents.ContentChanged]: CachedContent[];
+  [IpcEvents.TranslationsChanged]: Record<string, Partial<Record<SupportedLanguage, string>>>;
   [IpcEvents.PhotoWorkflowChanged]: PhotoWorkflowState;
   [IpcEvents.LanguageChanged]: SupportedLanguage;
   [IpcEvents.WeatherChanged]: WeatherSnapshot;

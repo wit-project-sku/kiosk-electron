@@ -1,37 +1,39 @@
-import { useMemo, useRef, useState } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
+/**
+ * 도와줘 '휴' — Figma 7956:75860: the shared PlaceList with facility cards (name · category, 위치,
+ * phone, one photo) and no ㄱ–ㅎ row. The facilities are the witteria shops under base "휴 도와줘";
+ * the API gives them no second category, so each is bucketed into a tab by its Korean name.
+ */
+import { useMemo, useState, type CSSProperties } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { Shop } from '@shared/types/shop';
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { useShopStore } from '@renderer/store/shopStore';
-import { facilityLabel, useLang, type Lang } from '@renderer/lib/i18n';
-import { useFitText } from '@layouts/components/fitText';
-import {
-  firstTags,
-  shopAddress,
-  shopDescription,
-  shopHashtag,
-  shopImages,
-  shopName,
-  shopsForBase,
-} from '@renderer/lib/shops';
+import { facilityLabel, useLang } from '@renderer/lib/i18n';
+import { PlaceList } from '@layouts/components/shops/PlaceList';
+import { shopDetailItem } from '@layouts/components/shops/spotDetail';
+import { shopAddress, shopImages, shopName, shopsForBase } from '@renderer/lib/shops';
 import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
-import styles from './HwaseongHelp.module.css';
+import { HwaseongPageBg } from './HwaseongPageBg';
+import { HWASEONG_LIST_VARS } from './hwaseongLists';
 
 /** witteria API base category for the 도와줘 '휴' facility finder (kioskId=5). */
 const BASE_CATEGORY = '휴 도와줘';
 
-/** Figma facility tabs (node 4167-172026), 2 rows of 5. 상인회 = "all". */
-const TABS_ROW1 = ['상인회', '편의점', '병원', '약국', '은행'];
-const TABS_ROW2 = ['환전소', '종교', '화장실', '흡연실', '기타'];
+/** The frame's facility tabs, two rows of five. 상인회 = "all". */
+const TABS = ['상인회', '편의점', '병원', '약국', '은행', '환전소', '종교', '화장실', '흡연실', '기타'];
 const ALL_TAB = '상인회';
 
-/**
- * Map a facility's Korean name to its tab — the shop API has no second category
- * for 휴 도와줘, so categorize by name keyword (per the Figma tab set).
- */
+const TITLE = "도와줘 '휴'";
+
+/** ♿ (7956:77417): no ㄱ–ㅎ row under the tabs, so they sit higher (3213 → 3588). */
+const VARS = {
+  ...HWASEONG_LIST_VARS,
+  '--list-low-foot': 'calc(252px + var(--hwaseong-mode-push, 0px))',
+} as CSSProperties;
+
+/** Map a facility's Korean name to its tab. */
 function facilityCategory(nameKr: string): string {
   if (nameKr.includes('화장실')) return '화장실';
   if (nameKr.includes('편의점')) return '편의점';
@@ -48,28 +50,14 @@ interface Props {
   controller: KioskController;
   /** When '화장실', open filtered to the restrooms (화장실 tile). */
   defaultTab?: string;
-  noScroll?: boolean;
 }
 
-/**
- * 도와줘 '휴' — facility finder backed by the witteria shops API (base "휴 도와줘").
- * Tabs + cards match Figma node 4167-172026. No dummy data: the 9 real facilities
- * (화장실 / 편의점 / 수유실 / 흡연부스 / 주유소 …) are bucketed into the tabs by name.
- */
-export function HwaseongHelp({ controller, defaultTab, noScroll = false }: Props): JSX.Element {
+export function HwaseongHelp({ controller, defaultTab }: Props): JSX.Element {
   const lang = useLang();
   const shops = useShopStore((s) => s.shops);
   const setDetail = useDetailStore((s) => s.setItem);
   const [activeTab, setActiveTab] = useState(defaultTab ?? ALL_TAB);
-
-  /* Korean facility names fit the 340px tab on one line; every other language
-     runs longer ("Пункт обмена валют"). There the label wraps and both rows
-     shrink together if it still overflows — see "Other languages" in the CSS. */
-  const wide = lang !== 'ko';
-  const filtersRef = useRef<HTMLDivElement>(null);
-  useFitText(filtersRef, styles.filterTab, wide, 0.72,
-    [...TABS_ROW1, ...TABS_ROW2].map((c) => facilityLabel(c, lang)).join('|'));
-
+  const goHome = (): void => controller.navigate('home', 'Back');
   const baseShops = useMemo(() => shopsForBase(shops, BASE_CATEGORY), [shops]);
   const visible = useMemo(
     () =>
@@ -81,116 +69,37 @@ export function HwaseongHelp({ controller, defaultTab, noScroll = false }: Props
 
   const noImg = hwaseongIconUrl('noimage');
 
-  function openDetail(shop: Shop): void {
-    const imgs = shopImages(shop);
+  const openDetail = (shop: Shop): void => {
     setDetail({
-      from: 'help',
-      title: "도와줘 '휴'",
-      name: shopName(shop, lang),
+      ...shopDetailItem(shop, lang, controller.screen, TITLE, noImg),
       category: facilityLabel(facilityCategory(shop.shopNameKr), lang),
-      photos: imgs.length ? imgs : noImg ? [noImg] : [],
-      address: shopAddress(shop, lang),
-      hours: shop.openTime ?? '',
-      phone: shop.tel ?? '',
-      description: shopDescription(shop, lang),
-      tags: shopHashtag(shop, lang),
-      rating: shop.naverRating != null ? String(shop.naverRating) : '',
-      instagram: '',
-      blogReviews: shop.naverLink ?? '',
+      // 화성's 상세 draws no walking route.
+      route: null,
     });
-    controller.navigate('detail', `도와줘 '휴' 상세`);
-  }
+    controller.navigate('detail', `${TITLE} 상세`);
+  };
 
   return (
-    <div className={styles.root}>
-      <div className={styles.bgBase} />
-      {hwaseongIconUrl('bg') && (
-        <img src={hwaseongIconUrl('bg')} alt="" className={styles.bgImage} draggable={false} />
-      )}
-
-      <HwaseongHeader controller={controller} title="도와줘 '휴'" />
-
-      <div className={styles.results} style={noScroll ? { overflowY: 'visible' } : undefined}>
-        {/* Filter tabs — 2 rows × 5 (Figma 4167-172026) */}
-        <div ref={filtersRef} className={styles.filterBlock}>
-          {[TABS_ROW1, TABS_ROW2].map((row, i) => (
-            <div key={i} className={styles.tabRow}>
-              {row.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  className={`${styles.filterTab} ${wide ? styles.filterTabLong : ''} ${cat === activeTab ? styles.filterTabActive : ''}`}
-                  onClick={() => setActiveTab(cat)}
-                >
-                  {facilityLabel(cat, lang)}
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-
-        {/* Facility cards (live shop API). */}
-        {visible.map((shop) => (
-          <HelpCard key={shop.id} shop={shop} lang={lang} noImg={noImg} onOpen={() => openDetail(shop)} />
-        ))}
-      </div>
-
-      {/* Left nav */}
-      <HwaseongLeftNav onHome={() => controller.navigate('home', 'Back')} />
-
-      {/* No bottom banner here — this list is data-heavy and scrolls, so the
-          results area extends into that space instead (see .results in CSS). */}
-    </div>
-  );
-}
-
-/** Single facility card — photo left, info right, QR bottom-right (if a link). */
-function HelpCard({
-  shop,
-  lang,
-  noImg,
-  onOpen,
-}: {
-  shop: Shop;
-  lang: Lang;
-  noImg: string | undefined;
-  onOpen: () => void;
-}): JSX.Element {
-  const photoSrc = shopImages(shop)[0] ?? noImg;
-  const category = facilityLabel(facilityCategory(shop.shopNameKr), lang);
-  const tags = firstTags(shopHashtag(shop, lang));
-
-  return (
-    <button type="button" className={styles.card} onClick={onOpen}>
-      {/* Photo */}
-      <div className={styles.cardPhoto}>
-        {photoSrc ? (
-          <img src={photoSrc} alt="" className={styles.cardPhotoImg} draggable={false} loading="lazy" />
-        ) : (
-          <div className={styles.cardPhotoPlaceholder} />
-        )}
-      </div>
-
-      {/* Info */}
-      <div className={styles.cardInfo}>
-        <div className={styles.cardTitleRow}>
-          <span className={styles.cardTitle}>{shopName(shop, lang)}</span>
-          <div className={styles.cardCat}>
-            <span className={styles.cardDot} />
-            <span className={styles.cardCatLabel}>{category}</span>
-          </div>
-        </div>
-        {shopAddress(shop, lang) && <span className={styles.cardAddress}>{shopAddress(shop, lang)}</span>}
-        {shop.openTime && <span className={styles.cardHours}>{shop.openTime}</span>}
-        {tags && <span className={styles.cardTags}>{tags}</span>}
-      </div>
-
-      {/* QR only when the facility has a real link. */}
-      {shop.naverLink && (
-        <div className={styles.cardQr}>
-          <QRCodeSVG value={shop.naverLink} level="M" style={{ width: '100%', height: '100%' }} />
-        </div>
-      )}
-    </button>
+    <>
+      <HwaseongPageBg />
+      <HwaseongHeader controller={controller} title={TITLE} onHome={goHome} />
+      <PlaceList
+        facility
+        tabs={TABS.map((id) => ({ id, label: facilityLabel(id, lang) }))}
+        tab={activeTab}
+        onTab={setActiveTab}
+        rows={visible.map((shop) => ({
+          key: shop.id,
+          name: shopName(shop, lang),
+          category: facilityLabel(facilityCategory(shop.shopNameKr), lang),
+          address: shopAddress(shop, lang),
+          line: shop.tel ?? '',
+          photos: [shopImages(shop)[0] ?? noImg],
+          onOpen: () => openDetail(shop),
+        }))}
+        vars={VARS}
+      />
+      <HwaseongLeftNav onHome={goHome} />
+    </>
   );
 }

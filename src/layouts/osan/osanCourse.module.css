@@ -1,0 +1,8 @@
+/* ♿ (7878:44658): the promo comes first and the header drops under it. */
+.lowHeader {
+  position: absolute;
+  left: 0;
+  top: 719px;
+  width: 2160px;
+  height: 700px;
+}

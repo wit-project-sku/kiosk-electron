@@ -1,5 +1,5 @@
 /**
- * Resolver for 제주공항 (W006) icon/illustration art exported from Figma.
+ * Resolver for 제주공항 (W008) icon/illustration art exported from Figma.
  *
  * Drop PNG or SVG exports into this folder. Files are picked up automatically
  * via Vite's glob import — the build never breaks if some are missing;
@@ -14,7 +14,7 @@
  *  - Figma's home/back button exports are COMPLETE buttons (the circle is baked
  *    into the art) — render them directly instead of wrapping in a CSS circle.
  */
-const modules = import.meta.glob('./*.{png,svg}', {
+const modules = import.meta.glob('./*.{png,svg,webp}', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -22,5 +22,5 @@ const modules = import.meta.glob('./*.{png,svg}', {
 
 /** Returns the URL for an exported icon by base name, or undefined if absent. */
 export function jejuIconUrl(name: string): string | undefined {
-  return modules[`./${name}.png`] ?? modules[`./${name}.svg`];
+  return modules[`./${name}.png`] ?? modules[`./${name}.svg`] ?? modules[`./${name}.webp`];
 }

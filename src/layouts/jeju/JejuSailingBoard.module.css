@@ -1,46 +1,4 @@
-/*
- * 제주국제여객터미널 (W007) home 운항 정보 board — same frame slot as
- * JejuFlightBoard.module.css, with six sailing columns.
- *
- * Korean keeps the original rule/column band. English wraps the title onto
- * two lines (`.titleEn`) so the rule/columns can sit closer to the Korean
- * left edge via `.ruleEn` + `COLUMNS_EN`.
- *
- * The 국제항 ㅣ 연안항 sub-tab row that used to sit above the panel is gone; the
- * berth filter lives on the 운항정보 page (JejuCruise) now. Nothing else moved —
- * every element here is absolutely positioned, so removing it left no gap to
- * close.
- */
-.board {
-  position: absolute;
-  left: 155px;
-  top: 732px;
-  width: 1850px;
-  height: 206px;
-  border-radius: 45px;
-  background: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Low-reach — Figma 6442:105429 (same slot as JejuFlightBoard), which the
-   2026-09-10 re-read moved up 68 with the whole upper block. */
-.boardLow {
-  top: 1502px;
-}
-
-.title {
-  position: absolute;
-  left: 57px;
-  top: 76px;
-  width: 242px;
-  margin: 0;
-  font-size: 55px;
-  font-weight: 700;
-  line-height: 1;
-  color: #000;
-  white-space: nowrap;
-}
+/* ♿ (Figma 6442:105429). */
 
 /* English — "Operation / information" stacked so the data band can start left. */
 .titleEn {
@@ -50,102 +8,26 @@
   text-align: center;
 }
 
-/* Default (Korean): original band under the six columns. */
-.rule {
-  position: absolute;
-  left: 330px;
-  top: 97px;
-  width: 1462px;
-  height: 3px;
-  background: #c8bda9;
-}
-
 /* Non-Korean — still a touch right of Korean, but closer now that the title wraps. */
 .ruleEn {
   left: 350px;
   width: 1442px;
 }
 
-.head,
-.value {
-  position: absolute;
-  line-height: 1;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-
-/* Hung from its CENTRE — the old single line's middle, 38 + 38/2 — so a head
-   that wraps to two lines (76) fills 19…95, still clear of the rule at 97,
-   while one line lands exactly where the 38-top one did. Wrap width is capped
-   per column (HEAD_MAX in the TSX). */
-.head {
-  top: 57px;
-  transform: translate(-50%, -50%);
-  font-size: 38px;
-  font-weight: 600;
-  color: #c8bda9;
-  text-align: center;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.value {
-  top: 118px;
-  font-size: 45px;
-  font-weight: 400;
-  color: #333;
-}
-
-.valueStatus {
-  font-weight: 500;
-}
-
 /* 선박명 · 항로 · 장소 · 현황 are text, so they wrap inside the column's
    VALUE_MAX (TSX) rather than running into the next column. Two lines (90)
    fill 118…208 against the 206 board — the glyphs' own leading keeps the ink
-   inside it. The time and the duration keep the shared nowrap. */
+   inside it. The time and the duration keep the shared nowrap.
+   max-content: these hang from their centre, so the browser would otherwise wrap them in the room
+   right of it — 현황 is the last column, and "정상운항" broke in two. */
 .valueWrap {
-  text-align: center;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-/* Wraps at the board's edge if a translation outruns it; two 40px lines end
-   at 198, inside the 206 board. */
-.empty {
-  position: absolute;
-  top: 118px;
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 1;
-  color: #999;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.valueRetimed {
-  top: 103px;
-}
-
-.timeWas {
-  position: absolute;
-  top: 159px;
-  font-size: 35px;
-  font-weight: 400;
-  line-height: 1;
-  color: #ff7f0f;
-  text-decoration: line-through;
-  text-decoration-skip-ink: none;
-  white-space: nowrap;
-  transform: translateX(-50%);
+  width: max-content;
 }
 
 /* Why the lead sailing is 결항, under 현황. Wraps at the status column's
    width (VALUE_MAX in the TSX) rather than running off along the board. */
 .note {
+  width: max-content;
   position: absolute;
   top: 168px;
   font-size: 28px;
@@ -157,51 +39,4 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
   transform: translateX(-50%);
-}
-
-.more {
-  position: absolute;
-  left: 895.03px;
-  top: 955px;
-  width: 476px;
-  height: 78px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.moreLow {
-  top: 1754px;
-}
-
-.chevron {
-  position: absolute;
-  left: 20.4px;
-  top: 20.75px;
-  width: 0;
-  height: 0;
-  border-left: 35.074px solid transparent;
-  border-right: 35.074px solid transparent;
-  border-top: 38.25px solid var(--kiosk-primary, #ff7f0f);
-}
-
-/* Sized to its text rather than a fixed 360 — same call as JejuFlightBoard:
-   the 공지 panel is empty to the right of the control, so a long translation
-   stays on one line there, and only past 1000 (the panel's inner edge) wraps. */
-.moreText {
-  position: absolute;
-  left: 96px;
-  top: 19px;
-  width: max-content;
-  max-width: 1000px;
-  font-size: 38px;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--kiosk-primary, #ff7f0f);
-  text-align: left;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }

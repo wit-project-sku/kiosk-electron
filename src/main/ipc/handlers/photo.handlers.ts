@@ -7,7 +7,10 @@ import {
   DEFAULT_CLOTHING_OPTIONS,
   DEFAULT_STYLE_OPTIONS,
 } from '@shared/constants/photoOptions';
-import { photoCaptureRequestSchema } from '@shared/validation/photo.schema';
+import {
+  photoCaptureFailedSchema,
+  photoCaptureRequestSchema,
+} from '@shared/validation/photo.schema';
 import type { AppContainer } from '@main/container';
 import { AppError } from '@main/core/AppError';
 import { handle } from '../registry';
@@ -111,6 +114,12 @@ export function registerPhotoHandlers(container: AppContainer): void {
     (req: { fileName: string }) => readGeneratedDataUrl(req.fileName),
   );
 
+  handle(IpcChannels.PhotoCaptureFailed, (req: unknown) => {
+    const parsed = photoCaptureFailedSchema.safeParse(req);
+    if (!parsed.success) throw AppError.validation('Invalid capture failure report.');
+    return container.photoWorkflow.captureFailed(parsed.data.sessionId, parsed.data.reason);
+  });
+
   handle(IpcChannels.PhotoCaptureAndGenerate, async (req: unknown) => {
     const parsed = photoCaptureRequestSchema.safeParse(req);
     if (!parsed.success) {
@@ -161,6 +170,7 @@ export function registerPhotoHandlers(container: AppContainer): void {
           result.session.resultImagePath,
           result.resultFileName,
           result.resultUrl,
+          result.resultShareUrl,
         );
       }
 

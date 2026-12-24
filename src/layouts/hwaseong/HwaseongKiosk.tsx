@@ -2,13 +2,15 @@ import type { CSSProperties } from 'react';
 import { useKioskController } from '@renderer/hooks/useKioskController';
 import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { useExchangeSync } from '@renderer/hooks/useExchangeSync';
-import { donationUrl } from '@shared/constants/webEmbeds';
-import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
+import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
+import { useLang } from '@renderer/lib/i18n';
 import { KioskArtboard } from '../components/KioskScreenImage';
-import { DonationWebScreen } from '../components/DonationWebScreen';
+import { DonationView } from '../components/DonationView';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { HwaseongExchange } from './HwaseongExchange';
 import { HwaseongHome } from './HwaseongHome';
+import { useHwaseongMenuItems } from './hwaseongMenu';
+import { SiteMenuProvider } from '@layouts/components/navMenu/siteMenu';
 import { HwaseongLanguage } from './HwaseongLanguage';
 import { HwaseongSearch } from './HwaseongSearch';
 import { HwaseongTaxFree } from './HwaseongTaxFree';
@@ -19,13 +21,14 @@ import { HwaseongListScreen } from './HwaseongListScreen';
 import { HwaseongMarketScreen } from './HwaseongMarketScreen';
 import { HwaseongHello } from './HwaseongHello';
 import { HwaseongDetail } from './HwaseongDetail';
-import { HwaseongMarketDetail } from './HwaseongMarketDetail';
 import { HwaseongHelp } from './HwaseongHelp';
 import { HwaseongLocalpay } from './HwaseongLocalpay';
 import { HwaseongNationwideRestStop } from './HwaseongNationwideRestStop';
 import { HwaseongMap } from './HwaseongMap';
 import { HwaseongScreen } from './HwaseongScreen';
-import { useDetailStore } from '@renderer/store/detailStore';
+import { HwaseongPageBg } from './HwaseongPageBg';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { MODE_BAR_HEIGHT, barrierFreeTitle } from '@layouts/components/barrierFree';
 
 // 전국도로교통상황 embeds https://www.its.go.kr/ — hide the site's own top
 // header (#div_topHeader / #header) and footer (#footer) so only the live map
@@ -48,9 +51,25 @@ const ITS_HIDE_CHROME_CSS = `
     top: 0 !important;
     min-height: 0 !important;
   }
+  /* The site sizes #container as 100vh minus its header; with the header gone
+     that leaves a blank strip under the map. Fill the whole viewport instead. */
+  #wrapper, #wrapper.mapType, #container {
+    height: 100vh !important;
+  }
 `;
 
-const FOOD_TABS = ['한식', '한정식', '바베큐', '분식', '사찰음식'];
+/**
+ * Screens with their own barrier-free layout (7904:104975 home, 7904:105977
+ * 언어선택, 7956:60794 상세, 7918:122434 / 122135 / 122215 화성시 이벤트;
+ * 7956:82043 / 82691 / 82477 여기는 화성휴게소; 7977:94221 is the home's search
+ * keyboard). 검색
+ * (7909:106330) and 전국도로교통상황 (7986:94684) are drawn as the plain shift,
+ * with ▲/▼ and the scroll track held in place. Every other
+ * 화성 screen is moved down under the bar as a whole until its frame arrives;
+ * backgrounds, the left nav and the bottom promos counter-move
+ * (--hwaseong-mode-push) so they stay where the frames draw them.
+ */
+const MODE_DEDICATED = new Set(['home', 'language', 'detail', 'events', 'tourism']);
 
 /** Theme the shared AR 한복 photo workflow with the 화성휴게소 blue (var(--kiosk-primary)). */
 const PHOTO_THEME = {
@@ -62,84 +81,94 @@ const PHOTO_THEME = {
 
 export function HwaseongKiosk(): JSX.Element {
   const controller = useKioskController();
+  const lowReach = useAccessibilityStore((s) => s.lowReach);
+  const lang = useLang();
   useWeatherSync();
   useExchangeSync();
 
   const cur = controller.screen;
   const photoActive = controller.photoActive;
-  const detailFrom = useDetailStore((s) => s.item?.from);
+  const menuItems = useHwaseongMenuItems(controller);
 
   const foreground = photoActive ? (
     <div style={{ position: 'absolute', inset: 0, ...PHOTO_THEME }}>
       <PhotoWorkflow />
     </div>
   ) : cur === 'home' ? (
-      <HwaseongHome controller={controller} />
-    ) : cur === 'language' ? (
-      <HwaseongLanguage controller={controller} />
-    ) : cur === 'search' ? (
-      <HwaseongSearch controller={controller} />
-    ) : cur === 'taxfree' ? (
-      <HwaseongTaxFree controller={controller} />
-    ) : cur === 'tourism' ? (
-      <HwaseongRestStop controller={controller} />
-    ) : cur === 'events' ? (
-      <HwaseongEvents controller={controller} />
-    ) : cur === 'transport' ? (
-      <HwaseongWebScreen controller={controller} title="전국도로교통상황" url="https://www.its.go.kr/" injectCss={ITS_HIDE_CHROME_CSS} bodyHeight={2030} />
-    ) : cur === 'food_court' ? (
-      <HwaseongListScreen controller={controller} title="'휴' 뭐먹지" baseCategory="휴 뭐먹지" defaultTabs={FOOD_TABS} />
-    ) : cur === 'shop' ? (
-      <HwaseongListScreen controller={controller} title="'휴' 뭐사지" baseCategory="휴 뭐사지" hideTabs />
-    ) : cur === 'market' ? (
-      <HwaseongMarketScreen controller={controller} />
-    ) : cur === 'hello' ? (
-      <HwaseongHello controller={controller} />
-    ) : cur === 'detail' ? (
-      detailFrom === 'market' ? (
-        <HwaseongMarketDetail controller={controller} />
-      ) : (
-        <HwaseongDetail controller={controller} />
-      )
-    ) : cur === 'rest_info' ? (
-      <HwaseongLocalpay controller={controller} />
-    ) : cur === 'help' ? (
-      <HwaseongHelp controller={controller} />
-    ) : cur === 'restroom' ? (
-      <HwaseongHelp controller={controller} defaultTab="화장실" noScroll />
-    ) : cur === 'convenience' ? (
-      <HwaseongNationwideRestStop controller={controller} />
-    ) : cur === 'parking' ? (
-      <HwaseongMap controller={controller} />
-    ) : cur === 'donation' ? (
-      // Mounted on demand, matching this layout's other webview screens (TAX-FREE)
-      // — Hwaseong pre-warms nothing, unlike Insadong/Osan.
-      <DonationWebScreen url={donationUrl(controller.kioskId)} controller={controller} />
-    ) : cur === 'exchange' ? (
-      <HwaseongExchange controller={controller} />
-    ) : (
-      <HwaseongScreen screen={cur} controller={controller} />
-    );
+    <HwaseongHome controller={controller} />
+  ) : cur === 'language' ? (
+    <HwaseongLanguage controller={controller} />
+  ) : cur === 'search' ? (
+    <HwaseongSearch controller={controller} />
+  ) : cur === 'taxfree' ? (
+    <HwaseongTaxFree controller={controller} />
+  ) : cur === 'tourism' ? (
+    <HwaseongRestStop controller={controller} />
+  ) : cur === 'events' ? (
+    <HwaseongEvents controller={controller} />
+  ) : cur === 'transport' ? (
+    <HwaseongWebScreen
+      controller={controller}
+      title="전국도로교통상황"
+      url="https://www.its.go.kr/"
+      injectCss={ITS_HIDE_CHROME_CSS}
+      bodyHeight={2030}
+    />
+  ) : cur === 'food_court' ? (
+    <HwaseongListScreen controller={controller} title="'휴' 뭐먹지" baseCategory="휴 뭐먹지" />
+  ) : cur === 'shop' ? (
+    <HwaseongListScreen controller={controller} title="'휴' 뭐사지" baseCategory="휴 뭐사지" />
+  ) : cur === 'market' ? (
+    <HwaseongMarketScreen controller={controller} />
+  ) : cur === 'hello' ? (
+    <HwaseongHello controller={controller} />
+  ) : cur === 'detail' ? (
+    // One 상세 for every list (Figma 7956:61987 draws 전국시장 > 상세 with it).
+    <HwaseongDetail controller={controller} />
+  ) : cur === 'rest_info' ? (
+    <HwaseongLocalpay controller={controller} />
+  ) : cur === 'help' ? (
+    <HwaseongHelp controller={controller} />
+  ) : cur === 'restroom' ? (
+    <HwaseongHelp controller={controller} defaultTab="화장실" />
+  ) : cur === 'convenience' ? (
+    <HwaseongNationwideRestStop controller={controller} />
+  ) : cur === 'parking' ? (
+    <HwaseongMap controller={controller} />
+  ) : cur === 'donation' ? (
+    // Mounted on demand, matching this layout's other webview screens (TAX-FREE)
+    // — Hwaseong pre-warms nothing, unlike Insadong/Osan.
+    <DonationView controller={controller} />
+  ) : cur === 'exchange' ? (
+    <HwaseongExchange controller={controller} />
+  ) : (
+    <HwaseongScreen screen={cur} controller={controller} />
+  );
+
+  // The ♿ bar is on every screen, the photo flow included. 기부 is a separate
+  // website in a fullscreen webview: no bar and no shift, shown as it is.
+  const barOn = lowReach && (photoActive || cur !== 'donation');
+  const shiftOn = barOn && (photoActive || !MODE_DEDICATED.has(cur));
+  const shiftStyle = (
+    shiftOn
+      ? {
+          position: 'absolute',
+          inset: 0,
+          transform: `translateY(${MODE_BAR_HEIGHT}px)`,
+          '--hwaseong-mode-push': `${MODE_BAR_HEIGHT}px`,
+        }
+      : { position: 'absolute', inset: 0 }
+  ) as CSSProperties;
 
   return (
-    <KioskArtboard>
-      {hwaseongIconUrl('bg') && (
-        <img
-          src={hwaseongIconUrl('bg')}
-          alt=""
-          draggable={false}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            zIndex: 0,
-            pointerEvents: 'none',
-          }}
-        />
-      )}
-      {foreground}
-    </KioskArtboard>
+    <SiteMenuProvider menu={{ items: menuItems }}>
+      <KioskArtboard>
+        <HwaseongPageBg />
+        {barOn && (
+          <ModeBar title={barrierFreeTitle(lang)} layer={60} fontFamily="Pretendard, sans-serif" />
+        )}
+        <div style={shiftStyle}>{foreground}</div>
+      </KioskArtboard>
+    </SiteMenuProvider>
   );
 }

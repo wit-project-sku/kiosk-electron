@@ -52,6 +52,10 @@ extraResources:
   # Per-machine kiosk provisioning helper (sets electron-store kioskId).
   - from: provision-kiosk.ps1
     to: provision-kiosk.ps1
+  # Per-machine card-terminal settings (TL-3800 단말기 ID / COM) for the
+  # built-in payment agent, plus retiring the old pm2 agent (-RemovePm2).
+  - from: provision-payment.ps1
+    to: provision-payment.ps1
   # 키 측정 — the 제주 ZED height sidecar (see ZedSidecarManager).
   #
   # MUST be extraResources, not `files`. It is run by a real Python interpreter,
@@ -74,9 +78,6 @@ extraResources:
       - '!.venv/**'
       - '!**/__pycache__'
       - '!**/__pycache__/**'
-  # OS-level touch/kiosk lockdown (disables edge-swipe, Win key, Task Manager).
-  - from: scripts/lockdown-kiosk.ps1
-    to: lockdown-kiosk.ps1
   # Display-video optimizer, run by hand on a kiosk whose C:\KioskVideos clips
   # make the customer display switch slowly (2160×3840 / ~200 Mbps / moov-at-end
   # masters — the 제주 "video switch delay"). optimize-videos.ps1 runs the .mjs
@@ -136,6 +137,10 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   deleteAppDataOnUninstall: false
+  # One desktop shortcut, "WITH 키오스크 앱" (the app with --setup), made by the
+  # include below — electron-builder's own plain shortcut is turned off.
+  createDesktopShortcut: false
+  include: build/installer.nsh
 
 # Auto-update feed = GitHub Releases (electron-updater). This block is baked into
 # the app as `app-update.yml`, so each installed kiosk knows where to look. The

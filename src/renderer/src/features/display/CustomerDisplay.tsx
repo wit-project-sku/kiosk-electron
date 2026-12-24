@@ -6,9 +6,11 @@ import { DEFAULT_SETTINGS } from '@shared/constants';
 import { assetUrl, generatedUrl } from '@renderer/lib/media';
 import { useKioskCamera } from '@renderer/hooks/useKioskCamera';
 import { useHandGesture } from '@renderer/hooks/useHandGesture';
+import { useStandPosition } from '@renderer/hooks/useStandPosition';
 import { usePhotoWorkflow } from '@renderer/hooks/usePhotoWorkflow';
 import { usePhotoStore } from '@renderer/store/photoStore';
 import { trackEvent } from '@renderer/lib/analytics';
+import { ui } from '@renderer/lib/uiText';
 import { displayVideosFor } from '@renderer/assets/videos';
 import { cameraIconUrl } from '@renderer/assets/icons/insadong/camera';
 import { allScreenEntryUrls, clipsForPlayKey, clipsForScreen, heldStateCaption, initSubtitles, initVideoFiles, normalizeClipIndexKeys, siblingClipUrls } from '@renderer/lib/videoMap';
@@ -53,13 +55,9 @@ const GEN_WAIT_SECS = 60;
  *  BLIND  — detection could not start at all. Short, because there is nothing
  *           to wait FOR — just long enough for the briefing to be read and for
  *           them to get clear of the kiosk.
- *  HELD   — a fist has been holding the count. Long enough for a real pause,
- *           short enough that a false positive (crossed arms, a hand in a coat
- *           pocket) cannot strand the session.
  */
 const GESTURE_WAIT_FALLBACK_MS = 30_000;
 const GESTURE_BLIND_FALLBACK_MS = 8_000;
-const GESTURE_HELD_FALLBACK_MS = 45_000;
 
 /** 결제 전 블러 미리보기 위에 덮는 안내 문구(기부 학교 흐름). */
 const LOCKED_RESULT_NOTICE = '기부를 완료해 주세요. 완료 후 사진을 다운로드할 수 있습니다.';
@@ -183,7 +181,7 @@ export function CustomerDisplay(): JSX.Element {
   // "video changes a beat after the touch screen" delay — reported on 제주,
   // whose sheet gives every tab its own clip, so every tap is a real file
   // switch). Two tiers, both derived from the same screen map the wall resolves
-  // through: the current screen's one-tap neighbours fully buffered, and every
+  // through: the start of the current screen's one-tap neighbours, and every
   // screen's entry clip header-read. See ClipPrefetch for the mechanics.
   //
   // DEFERRED, never eager: warming that starts at the moment of the switch
@@ -305,7 +303,11 @@ export function CustomerDisplay(): JSX.Element {
   // the first one's negotiated format.
   const cameraEnabled =
     (state.mode === 'camera' || state.mode === 'countdown') && motion.game === null;
-  const { videoRef, capture } = useKioskCamera({
+  const {
+    videoRef,
+    capture,
+    error: cameraError,
+  } = useKioskCamera({
     deviceId: state.cameraDeviceId,
     enabled: cameraEnabled,
     rotation: cameraRotation,
@@ -315,13 +317,34 @@ export function CustomerDisplay(): JSX.Element {
   const clothingKey = usePhotoStore((s) => s.clothingKey);
   const styleKey = usePhotoStore((s) => s.styleKey);
 
+  // Main ends the capture and the touch screen says so. Never return silently
+  // from here: the count would sit at 0 with the visitor still posing.
+  const reportCaptureFailed = useCallback(
+    (reason: string): void => {
+      if (sessionId) void window.api.photo.captureFailed({ sessionId, reason });
+    },
+    [sessionId],
+  );
+
+  // The camera could not be opened, and the hook has stopped trying: say so now
+  // rather than after counting down to a photo that cannot be taken.
+  useEffect(() => {
+    if (cameraEnabled && cameraError) reportCaptureFailed(cameraError);
+  }, [cameraEnabled, cameraError, reportCaptureFailed]);
+
   const captureAndGenerate = useCallback(async () => {
-    if (!sessionId || !clothingKey || !styleKey) return;
+    if (!sessionId || !clothingKey || !styleKey) {
+      reportCaptureFailed('No outfit or capture mode was selected.');
+      return;
+    }
     const dataUrl = capture();
-    if (!dataUrl) return;
+    if (!dataUrl) {
+      reportCaptureFailed(cameraError ?? 'The camera gave no picture.');
+      return;
+    }
     const result = await window.api.photo.captureAndGenerate({ sessionId, dataUrl, clothingKey, styleKey });
     if (!isOk(result)) void trackEvent({ name: 'ai_request_failed', payload: { sessionId } });
-  }, [sessionId, clothingKey, styleKey, capture]);
+  }, [sessionId, clothingKey, styleKey, capture, cameraError, reportCaptureFailed]);
 
   usePhotoWorkflow(() => {
     void captureAndGenerate();
@@ -339,16 +362,21 @@ export function CustomerDisplay(): JSX.Element {
     enabled: gated && cameraEnabled,
   });
 
-  // Each transition is guarded on the gate main reports rather than on a local
-  // flag, so the visitor simply LEAVING their palm up after the count starts
-  // sends nothing: 'open' + 'running' matches no branch. Without that, a held
-  // pose would fire an IPC call on every stable frame.
+  // 제주 only: where is the visitor standing relative to the footprint arc?
+  // Drives the green/red corner brackets on the guide. Null (no brackets) until
+  // the pose model answers, and for good if it never does.
+  const standCheck = useStandPosition({
+    video: videoRef,
+    enabled: cameraEnabled && gestureScreen,
+    rotation: cameraRotation,
+  });
+
+  // Only the open palm starts the count, and only while the gate is still
+  // waiting. A palm that stays up after the count is running matches nothing,
+  // so a held pose does not fire an IPC call on every stable frame.
   useEffect(() => {
-    if (gesture === 'open') {
-      if (gestureGate === 'waiting') void window.api.photo.beginCountdown();
-      else if (gestureGate === 'held') void window.api.photo.resumeCountdown();
-    } else if (gesture === 'fist' && gestureGate === 'running') {
-      void window.api.photo.holdCountdown();
+    if (gesture === 'open' && gestureGate === 'waiting') {
+      void window.api.photo.beginCountdown();
     }
   }, [gesture, gestureGate]);
 
@@ -362,14 +390,6 @@ export function CustomerDisplay(): JSX.Element {
     const timer = setTimeout(() => void window.api.photo.beginCountdown(), ms);
     return () => clearTimeout(timer);
   }, [gestureGate, gestureStatus]);
-
-  // Fallback out of 'held'. Unconditional: if detection died WHILE paused, the
-  // open palm that would release it can no longer be seen either.
-  useEffect(() => {
-    if (gestureGate !== 'held') return;
-    const timer = setTimeout(() => void window.api.photo.resumeCountdown(), GESTURE_HELD_FALLBACK_MS);
-    return () => clearTimeout(timer);
-  }, [gestureGate]);
 
   // A running motion game takes the WHOLE screen and every other branch below
   // is skipped. Returning early rather than layering it over the stage is
@@ -433,8 +453,8 @@ export function CustomerDisplay(): JSX.Element {
       )}
 
       {/* ── Camera / countdown ──
-          제주 draws the gesture-gated guide (dark header, palm/fist chips, live
-          feed with the pose outline) over its sideways-mounted camera. It ran
+          제주 draws the gesture-gated guide (dark header, hand icon, footprint
+          arc) over its sideways-mounted camera. It ran
           fleet-wide for a couple of days (2026-08-24 → 08-26) but the other
           venues' cameras are mounted upright and their design is the legacy
           screen below, so the per-location branch is back. */}
@@ -446,6 +466,12 @@ export function CustomerDisplay(): JSX.Element {
           rotation={cameraRotation}
           gestureGate={gestureGate}
           detectionUnavailable={gestureStatus === 'unavailable'}
+          standCheck={standCheck}
+          onHandClick={() => {
+            // Same rule as the palm: only a gate still waiting starts the count,
+            // so a click mid-count or while held never restarts it at 10.
+            if (gestureGate === 'waiting') void window.api.photo.beginCountdown();
+          }}
         />
       )}
 
@@ -455,23 +481,31 @@ export function CustomerDisplay(): JSX.Element {
           capture button (see PhotoWorkflow.handleCapture), so the gesture
           branches above stay inert here ('off'). */}
       {(state.mode === 'camera' || state.mode === 'countdown') && !gestureScreen && (
-        <div className={styles.cameraScreen}>
+        <div className={`${styles.cameraScreen} ${lang !== 'ko' ? styles.cameraScreenLong : ''}`}>
           {/* Top: title + numbered tips. Left '10' is static info; the badge on
               the right is the LIVE countdown. */}
           <div className={styles.camText}>
             <div className={styles.camTitleRow}>
+              {/* In the visitor's language (Monitor 2 follows the touch screen's).
+                  The '10' keeps its own colour, so the title is split around it. */}
               <p className={styles.camTitle}>
+                {ui('camTitleBefore', lang) && <span className={styles.camTitleRest}>{ui('camTitleBefore', lang)}</span>}
                 <span className={styles.camCount}>&apos;{PHOTO_COUNTDOWN_SECONDS}&apos;</span>
-                <span className={styles.camTitleRest}> 초후에 촬영이 됩니다.</span>
+                <span className={styles.camTitleRest}>{ui('camTitleAfter', lang)}</span>
               </p>
               <div className={styles.camLiveCount}>{state.countdown ?? PHOTO_COUNTDOWN_SECONDS}</div>
             </div>
             <ol className={styles.camTips}>
               <li className={styles.camTip}>
-                <span className={styles.camTipIconGap} aria-hidden />안경은 벗고 찍어주세요.
+                <span className={styles.camTipIconGap} aria-hidden />
+                <span className={`${styles.camTipText} ${styles.camTipTextIcon}`}>{ui('camTipGlasses', lang)}</span>
               </li>
-              <li className={styles.camTip}>원안에 ‘얼굴’과 ‘손’을 넣어주세요.</li>
-              <li className={styles.camTip}>원 밖으로 나가면 이상하게 합성될 수 있어요.</li>
+              <li className={styles.camTip}>
+                <span className={styles.camTipText}>{ui('camTipCircle', lang)}</span>
+              </li>
+              <li className={styles.camTip}>
+                <span className={styles.camTipText}>{ui('camTipOutside', lang)}</span>
+              </li>
             </ol>
           </div>
           {cameraIconUrl('no-glasses') && (
@@ -499,9 +533,7 @@ export function CustomerDisplay(): JSX.Element {
             )}
           </div>
 
-          <p className={styles.camDisclaimer}>
-            # 날씨가 어둡거나 흐린날은 AI 사진 합성이 어색할 수 있어요
-          </p>
+          <p className={styles.camDisclaimer}>{ui('camDisclaimer', lang)}</p>
           <p className={styles.camBranding}>WIT GLOBAL &nbsp;x&nbsp; DIGICON</p>
         </div>
       )}

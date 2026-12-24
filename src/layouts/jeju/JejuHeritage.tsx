@@ -1,6 +1,6 @@
 /**
  * 제주 유네스코 유산 — Figma 6942:51016 (세계지질공원 state; 6908:51920 / 51916
- * carry the same 2026-09-08 revision). The page behind W008's 제주세계유산 home
+ * carry the same 2026-09-08 revision). The page behind W011's 제주세계유산 home
  * tile (2026-09 redesign, home 6792:126444).
  *
  * One page, four tabs, one template. The revision over the first cut: the intro
@@ -43,7 +43,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import type { Shop } from '@shared/types/shop';
 import type { Attraction } from '@shared/types/attraction';
@@ -68,6 +67,8 @@ import { JejuPageFrame } from './JejuPageFrame';
 import { JejuSpotDetailCard } from './JejuSpotDetailCard';
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
 import styles from './JejuHeritage.module.css';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
+import { SCROLL_LOW_WIDE } from '@layouts/components/shops/scrollPlaces';
 
 type TabId = 'biosphere' | 'natural' | 'geopark' | 'intangible';
 
@@ -294,7 +295,7 @@ const SOURCE = '※ 출처: 한국문화정보원, VISIT JEJU';
  * The intro row's QR (6942:51448) — "carry this on your phone". The frame's QR
  * is an unlabeled placeholder graphic, so the target is authored: the 제주
  * 세계유산본부's own site, the authority behind everything this page lists (and
- * the venue W008 stands in). Swap here if the operator names a different link.
+ * the venue W011 stands in). Swap here if the operator names a different link.
  */
 const HERITAGE_QR_URL = 'https://www.jeju.go.kr/wnhcenter/';
 
@@ -399,9 +400,6 @@ export function JejuHeritage({ controller }: Props): JSX.Element {
     setCanScroll(!!el && el.scrollHeight > el.clientHeight + 1);
   }, [tabId, lang, open, expanded, lowReach]);
 
-  const scrollBy = (delta: number): void =>
-    scrollRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
-
   const select = (id: TabId): void => {
     trackEvent({
       name: 'button_clicked',
@@ -498,7 +496,7 @@ export function JejuHeritage({ controller }: Props): JSX.Element {
       {tab.blocks
         .filter((b) => b.kind === 'quote')
         .map((b) => (
-          <p key={b.key} className={styles.quote}>
+          <p key={b.key} className={styles.quote} data-voice-more>
             {sheetText(b.key, lang, { ko: b.ko })}
           </p>
         ))}
@@ -506,6 +504,7 @@ export function JejuHeritage({ controller }: Props): JSX.Element {
         className={`${styles.panelBody} ${
           expanded ? (lowReach ? styles.panelBodyLowScroll : '') : styles.panelBodyCollapsed
         }`}
+        data-voice-more
       >
         {tab.blocks
           .filter((b) => b.kind !== 'quote')
@@ -617,28 +616,7 @@ export function JejuHeritage({ controller }: Props): JSX.Element {
       )}
 
       {canScroll && !open && (
-        <>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollUp} ${lowReach ? styles.scrollUpLow : ''}`}
-            onClick={() => scrollBy(-SCROLL_STEP)}
-            aria-label="위로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img src={jejuIconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
-            )}
-          </button>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollDown} ${lowReach ? styles.scrollDownLow : ''}`}
-            onClick={() => scrollBy(SCROLL_STEP)}
-            aria-label="아래로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img src={jejuIconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
-            )}
-          </button>
-        </>
+        <ScrollButtons target={scrollRef} step={SCROLL_STEP} vars={lowReach ? SCROLL_LOW_WIDE : undefined} />
       )}
     </JejuPageFrame>
   );

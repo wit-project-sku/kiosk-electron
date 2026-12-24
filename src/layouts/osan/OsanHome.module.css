@@ -7,18 +7,22 @@
  * Colours: main 01 #1A4D7E (the theme's --kiosk-primary), 글씨-main #999.
  *
  * Frosted panels (.notice, .weather, .panel, the board) drop the backdrop blur
- * the frame specifies and keep only their translucent fill: the only thing
- * behind them is the flat #F3F8FB page, so the blur is a no-op that Chromium
- * still pays for — and darkens by ~2/255 (measured on the 제주 home, which this
+ * the frame specifies and keep only their translucent fill: the blur over
+ * the page-bg art is too costly for Chromium on the kiosk — and darkens by ~2/255 (measured on the 제주 home, which this
  * frame is built from; see JejuHome.module.css .notice).
  */
 .root {
+  /* HomeSearchRow */
+  --search-pad: 70.71px;
+  --search-icon-bleed: 4.5px;
   position: absolute;
   inset: 0;
   width: 2160px;
   height: 3840px;
   overflow: hidden;
-  background: #f3f8fb;
+  /* Transparent: the shared page-bg art drawn by OsanKiosk shows through,
+     the same background every other page has. */
+  background: transparent;
   font-family: 'Pretendard', var(--kiosk-font, 'Noto Sans KR', sans-serif);
 }
 
@@ -75,316 +79,58 @@
   white-space: pre;
 }
 
-/* ── 공지 card (notice + weather) — rect 7865:49251 ──────────────────── */
-.notice {
-  position: absolute;
-  left: 80px;
-  top: 297px;
-  width: 2000px;
-  height: 750px;
-  border-radius: 45px;
-  background: rgba(108, 90, 70, 0.1);
-  overflow: hidden;
-}
-
-/* Rule (Frame 1287 at x91 y114, 6.435×242.383) and the copy share one band:
-   the text box (x140) is 42.565 right of the rule and centred on its height. */
-.noticeLead {
-  position: absolute;
-  left: 91px;
-  top: 114px;
-  height: 242.383px;
-  display: flex;
-  align-items: center;
-  gap: 42.565px;
-}
-
-.noticeRule {
-  flex: none;
-  width: 6.435px;
-  height: 100%;
-  background: #1a4d7e;
-}
-
-.noticeText {
-  width: 977px;
-  margin: 0;
-  font-size: 60px;
-  line-height: 70px;
-  font-weight: 400;
-  color: #000;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.noticeText b {
-  font-weight: 700;
-}
-
-/* Weather card — frame 7865:49257 at (1340, 366) → (1260, 69) in the card. */
-.weather {
-  position: absolute;
-  left: 1260px;
-  top: 69px;
-  width: 665px;
-  height: 332px;
-  padding: 0;
-  border: none;
-  border-radius: 45px;
-  background: rgba(255, 255, 255, 0.5);
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Content frame is 589×290, centred → origin (38, 21). */
-.weatherTemp {
-  position: absolute;
-  left: 38px;
-  top: 21px;
-  font-size: 145px;
-  font-weight: 700;
-  line-height: 1;
-  color: #333;
-  white-space: nowrap;
-}
-
-/* The frame's sun-and-cloud (Group 119, 418.889×289.998 at x169.68) is the slot
-   for the live condition icon. */
-.weatherIcon {
-  position: absolute;
-  left: 207.676px;
-  top: 21px;
-  width: 418.889px;
-  height: 289.998px;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-/* The 오늘의 상점 board and its 더보기 live in OsanShopBoard.module.css. */
-
-/* ── Search row (검색장 7865:49149) ─────────────────────────────────── */
-.searchRow {
-  position: absolute;
-  left: 80px;
-  top: 1136px;
-  width: 2000px;
-  height: 182px;
-}
-
-.searchHome {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 180px;
-  height: 178.826px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.searchHomeImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.searchField {
-  position: absolute;
-  left: 232px;
-  top: 0;
-  width: 1536px;
-  height: 182px;
-  box-sizing: border-box;
-  /* Figma's 75px side padding is measured from the frame edge — its auto layout
-     ignores the 4.29 stroke, a CSS border does not. 75 − 4.29 lands the
-     placeholder on x75 and the icon's right edge 75 in, as in the frame. */
-  padding: 55px 70.71px;
-  border: 4.29px solid #1a4d7e;
-  border-radius: 120px;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Placeholder or the typed query — wraps rather than ellipsising, so the whole
-   query and the caret stay visible; a second line spills into the padding. */
-.searchText {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 60.06px;
-  font-weight: 500;
-  line-height: 1.1;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.searchPlaceholder {
-  color: #999;
-}
-
-.searchValue {
-  color: #232323;
-}
-
-.searchCaret {
-  display: inline-block;
-  width: 4px;
-  height: 62px;
-  margin-left: 6px;
-  vertical-align: middle;
-  background: #1a4d7e;
-  animation: osanCaret 1s step-end infinite;
-}
-
-@keyframes osanCaret {
-  50% { opacity: 0; }
-}
-
-/* Icon box 71×68; the stroke overflows it, so the 80×77 glyph sits at −4.5. */
-.searchIcon {
-  position: relative;
-  flex: none;
-  width: 71px;
-  height: 68px;
-}
-
-.searchIconSvg {
-  position: absolute;
-  left: -4.5px;
-  top: -4.5px;
-  width: 80px;
-  height: 77px;
-  color: #1a4d7e;
-}
-
-/* ico_lang — Ø180 main 01 at (1820, 1), Bold 60.06 white. */
-.langBtn {
-  position: absolute;
-  left: 1820px;
-  top: 1px;
-  width: 180px;
-  height: 180px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: #1a4d7e;
-  color: #fff;
-  font-family: inherit;
-  font-size: 60.06px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
+/* The 오늘의 상점 board and its 더보기 live in components/ShopBoard.module.css. */
 
 /* ── Three feature cards (Frame 7865:49159) ─────────────────────────── */
-/* 1926 wide, justify-between over 750 + 540 + 540 → lefts 0 / 798 / 1386. */
+/* 750 + 540 + 540. */
 .cards {
-  position: absolute;
-  left: 120px;
+  composes: row from '../components/homeCardBase.module.css';
   top: 1407px;
-  width: 1926px;
-  height: 310px;
 }
 
 .card {
-  position: absolute;
-  top: 0;
-  height: 310px;
-  padding: 0;
-  border: none;
-  border-radius: 30px;
+  composes: card from '../components/homeCardBase.module.css';
   font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .cardTitle {
-  position: absolute;
-  margin: 0;
-  font-size: 45px;
-  font-weight: 700;
-  line-height: 1;
-  color: #000;
-  white-space: nowrap;
+  composes: title from '../components/homeCardBase.module.css';
 }
 
 .cardSub {
-  position: absolute;
-  margin: 0;
-  font-size: 38px;
-  font-weight: 400;
-  line-height: 1;
-  color: #999;
-  white-space: nowrap;
+  composes: sub from '../components/homeCardBase.module.css';
 }
 
 .cardArt {
-  position: absolute;
-  pointer-events: none;
+  composes: art from '../components/homeCardBase.module.css';
 }
 
-.cardArtImg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* Card 1 — '정이' 뭐하지. Title Noto Sans Bold at x426, subtitle at x436. */
+/* Card 1 — '정이' 뭐하지. Title Noto Sans Bold. Text and picture: homeCardBase .even. */
 .cardAi {
-  left: 0;
-  width: 750px;
-  background: #f5f1ef;
+  composes: first wide even from '../components/homeCardBase.module.css';
 }
 .cardAi .cardTitle {
-  left: 426px;
   top: 104px;
   font-family: 'Noto Sans', 'Noto Sans KR', sans-serif;
 }
-.cardAi .cardSub { left: 436px; top: 178px; }
-.cardAi .cardArt { left: 53px; top: 57px; width: 238px; height: 205px; }
+.cardAi .cardSub { top: 178px; }
 
-/* Card 2 — 위드마켓. Title Noto Sans Bold. The art's export is 129.931×198.953
-   for a 126.911×196 box (it bleeds 1.5px each way) — positioned, not scaled. */
+/* Card 2 — 위드마켓. Title Noto Sans Bold. */
 .cardMarket {
-  left: 798px;
-  width: 540px;
-  background: #f3eae3;
+  composes: second narrow even from '../components/homeCardBase.module.css';
 }
 .cardMarket .cardTitle {
-  left: 57px;
   top: 108px;
   font-family: 'Noto Sans', 'Noto Sans KR', sans-serif;
 }
-.cardMarket .cardSub { left: 57px; top: 182px; }
-.cardMarket .cardArt { left: 328.32px; top: 57px; width: 126.911px; height: 196px; }
-.cardMarket .cardArtImg {
-  inset: auto;
-  left: -1.498px;
-  top: -1.509px;
-  width: 129.931px;
-  height: 198.953px;
-}
+.cardMarket .cardSub { top: 182px; }
 
 /* Card 3 — 오산시 이벤트. Title Pretendard Bold at x40, subtitle at x50.8. */
 .cardEvents {
-  left: 1386px;
-  width: 540px;
-  background: #f5efe9;
+  composes: third narrow even from '../components/homeCardBase.module.css';
 }
-.cardEvents .cardTitle { left: 40px; top: 108px; }
-.cardEvents .cardSub { left: 50.8px; top: 182px; }
-.cardEvents .cardArt { left: 331px; top: 68px; width: 173.527px; height: 173.527px; }
+.cardEvents .cardTitle { top: 108px; }
+.cardEvents .cardSub { top: 182px; }
 
 /* ── Menu grid on its white panel ───────────────────────────────────── */
 .panel {
@@ -582,62 +328,14 @@
  *    board (rel 40…375), centred, with the rule following the text's height.
  *    Copy that still overflows scales down (`--fit`, ≥ 0.7 → 42px). Never
  *    clamped. */
-.noticeLeadWide {
-  top: 40px;
-  height: 335px;
-}
-
-.noticeRow {
-  display: flex;
-  align-items: stretch;
-  gap: 42.565px;
-}
-
-.noticeRow .noticeRule {
-  height: auto;
-}
-
-.noticeTextWide {
-  width: 1060px;
-  font-size: calc(60px * var(--fit, 1));
-  line-height: calc(70px * var(--fit, 1));
-  word-break: normal;
-}
-
 /* 2. Feature cards — title and subtitle become ONE column centred in the card
  *    and bounded by the art (or 뭐하지's edge), so a wrapping title pushes its
  *    subtitle down; all three cards scale together if one still overflows. */
 .cardText {
-  position: absolute;
-  top: 20px;
-  bottom: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: calc(29px * var(--fit, 1));
+  composes: text from '../components/homeCardBase.module.css';
 }
 
-.cardText .cardTitle,
-.cardText .cardSub {
-  position: static;
-  white-space: normal;
-  word-break: normal;
-  overflow-wrap: normal;
-}
-
-.cardText .cardTitle {
-  font-size: calc(45px * var(--fit, 1));
-  line-height: 1.02;
-}
-
-.cardText .cardSub {
-  font-size: calc(38px * var(--fit, 1));
-  line-height: 1.1;
-}
-
-.cardAi .cardText     { left: 426px; width: 280px; }
-.cardMarket .cardText { left: 57px;  width: 236px; }
-.cardEvents .cardText { left: 40px;  width: 256px; }
+/* .cardText's place and width: homeCardBase .even. */
 
 /* 3. Tiles — the text gets the whole gap it has, from under the plate (335) to
  *    10 above the next row's plate (482), and the grid's type scales down by one
@@ -667,81 +365,14 @@
   top: 817px;
 }
 
-.homeLow .notice {
-  top: 998px;
-  height: 885px;
-}
-
-.homeLow .weather {
-  top: 81px;
-}
-
-.homeLow .searchRow {
-  left: 125px;
-  top: 1952px;
-  width: 1910px;
-  height: 182px;
-}
-
-.homeLow .searchHome {
-  display: none;
-}
-
-.homeLow .searchField {
-  left: 51px;
-  width: 1629px;
-}
-
-.homeLow .langBtn {
-  left: 1730px;
-}
-
 .homeLow .cards {
-  left: 170px;
-  top: 2208px;
+  left: 150px;
+  top: 2169px;
   width: 1860px;
-  height: 250px;
+  --home-card-even: 595px;
 }
 
-.homeLow .card {
-  top: 0;
-  height: 250px;
-}
-
-/* Card contents re-measured for the 250-tall cards (7894:57193 / 57214 / 57231):
-   type keeps its size, the art shrinks and everything moves up. */
-.homeLow .cardAi .cardTitle     { left: 401.01px; top: 74px; }
-.homeLow .cardAi .cardSub       { left: 410.42px; top: 148px; }
-.homeLow .cardAi .cardArt       { left: 55.82px; top: 31.49px; width: 222.357px; height: 191.421px; }
-.homeLow .cardMarket .cardTitle { left: 57px; top: 78px; }
-.homeLow .cardMarket .cardSub   { left: 57px; top: 152px; }
-/* 109.428×169 box; the export's bleed scaled by the same 0.8622. */
-.homeLow .cardMarket .cardArt   { left: 337.06px; top: 45px; width: 109.428px; height: 169px; }
-.homeLow .cardMarket .cardArtImg {
-  left: -1.292px;
-  top: -1.301px;
-  width: 112.032px;
-  height: 171.541px;
-}
-.homeLow .cardEvents .cardTitle { left: 40px; top: 78px; }
-.homeLow .cardEvents .cardSub   { left: 50.8px; top: 152px; }
-.homeLow .cardEvents .cardArt   { left: 354px; top: 60px; width: 143.331px; height: 143.331px; }
-.homeLow .cardAi .cardText      { left: 401px; width: 280px; }
-
-.homeLow .cardAi {
-  left: 0;
-  width: 706px;
-}
-
-.homeLow .cardMarket {
-  left: 743px;
-  width: 540px;
-}
-
-.homeLow .cardEvents {
-  left: 1320px;
-  width: 540px;
-}
+/* ♿: the row is 29 shorter, so are the three cards (595). */
 
 .homeLow .panel {
   left: 150px;
@@ -799,20 +430,5 @@
 
 .homeLow .actionLabel {
   top: 3725px;
-}
-
-/* Notice: the rule sits at 1124 and the text 16px below its top (Figma 7894:57289). */
-.homeLow .noticeLead {
-  top: 126px;
-  justify-content: flex-start;
-  align-items: flex-start;
-}
-
-.homeLow .noticeRow {
-  align-items: flex-start;
-}
-
-.homeLow .noticeText {
-  margin-top: 16px;
 }
 

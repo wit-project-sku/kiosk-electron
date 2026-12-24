@@ -4,6 +4,7 @@ import {
   isReservedCamera,
   looksLikeStereoPair,
 } from '@shared/config/cameras';
+import { claimCamera } from '@renderer/lib/cameraLease';
 
 interface UseKioskCameraOptions {
   deviceId: string | null;
@@ -70,10 +71,16 @@ export function useKioskCamera({ deviceId, enabled, rotation = 0 }: UseKioskCame
   useEffect(() => {
     if (!enabled) {
       stop();
+      // An old failure must not be read as the next session's.
+      setError(null);
       return;
     }
 
     let cancelled = false;
+    // Before anything is opened: 유동인구 counting must let go of the camera
+    // first (synchronously, in this window), and it stays off until this flow
+    // is over. See lib/cameraLease.
+    const releaseLease = claimCamera('kiosk-camera');
 
     void (async () => {
       setError(null);
@@ -136,7 +143,13 @@ export function useKioskCamera({ deviceId, enabled, rotation = 0 }: UseKioskCame
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          await videoRef.current.play();
+          try {
+            await videoRef.current.play();
+          } catch {
+            if (!cancelled) setError('The camera opened but its picture did not start.');
+            return;
+          }
+          if (cancelled) return;
         }
         setActive(true);
         return;
@@ -151,6 +164,8 @@ export function useKioskCamera({ deviceId, enabled, rotation = 0 }: UseKioskCame
     return () => {
       cancelled = true;
       stop();
+      // After stop(): the tracks are released, so counting may follow.
+      releaseLease();
     };
   }, [deviceId, enabled, stop]);
 
@@ -166,6 +181,7 @@ export function useKioskCamera({ deviceId, enabled, rotation = 0 }: UseKioskCame
     // photo would flip text on clothing.
     const w = video.videoWidth;
     const h = video.videoHeight;
+    if (w === 0 || h === 0) return null; // no frame has arrived yet
     const quarter = rotation === 90 || rotation === 270;
     const canvas = document.createElement('canvas');
     canvas.width = quarter ? h : w;

@@ -60,12 +60,13 @@ import {
   isReservedCamera,
   looksLikeStereoPair,
 } from '@shared/config/cameras';
+import { claimCamera } from '@renderer/lib/cameraLease';
 import { getCameraRotation } from '@shared/config/kioskLocations';
 import type { KioskId } from '@shared/types/kiosk';
 import { useKioskStore } from '@renderer/store/kioskStore';
-import { FrameSource } from './FrameSource';
+import { FrameSource } from '@layouts/components/handTracking/FrameSource';
 import { OneEuroFilter } from './oneEuro';
-import { HandTracker } from './HandTracker';
+import { HandTracker } from '@layouts/components/handTracking/HandTracker';
 import { PoseTracker } from './PoseTracker';
 import { emptyTrackingState, type PlayerTrackingState, type TrackingStatus } from './poseTypes';
 import {
@@ -1200,6 +1201,10 @@ export function useMotionTracking({ enabled }: Options): MotionTracking {
       }
     };
 
+    // 유동인구 counting stands down for the whole run (lib/cameraLease). Main
+    // already pauses it for a running game; this also covers the camera opening
+    // before the game state reaches main.
+    const releaseLease = claimCamera('motion-game');
     void start();
 
     return () => {
@@ -1210,6 +1215,7 @@ export function useMotionTracking({ enabled }: Options): MotionTracking {
       // it, and it has to happen here, synchronously, not on some later frame.
       stream?.getTracks().forEach((t) => t.stop());
       if (videoElement) videoElement.srcObject = null;
+      releaseLease();
       // Drop every trace of the person who was just in front of the camera —
       // including the frame buffer the models were reading. The landmarkers
       // themselves are shared singletons and deliberately survive; this is the

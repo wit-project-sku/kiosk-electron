@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
+import { donationScreenFor } from '@renderer/features/donation/kiosk/screenMap';
 import styles from './DonationWebScreen.module.css';
 
 /** Tag the donation app prefixes onto console messages meant for the kiosk. */
@@ -17,33 +18,13 @@ interface WebviewNavigateEvent {
 }
 
 /**
- * Guest hash route → the screen id the customer display resolves a clip from.
- *
  * The donation app is a HashRouter SPA, so every inner page has its own URL
- * (`…#/campaigns`) and the host can read it off `did-navigate-in-page` without
- * the guest cooperating — no bridge message, no change to that repo.
- *
- * VideoSubtitle_귀이 authors exactly three 기부 clips — Donation,
- * Donation_Category, Donation_Detail — and the app's campaign LIST and campaign
- * DETAIL are what those two names describe. The 학교 branch is the same journey
- * with a different beneficiary, so its list/detail pages ride the same two
- * clips by analogy rather than sitting on the entry clip for the whole flow;
- * trim these sets to just the campaign pair if the sheet ever says otherwise.
- *
- * Everything else — amount, payment, message, certificate, complete — has no
- * clip of its own and stays on the entry one.
+ * (`…#/campaigns`) and the host reads the route off `did-navigate-in-page`
+ * without the guest cooperating. The route → clip rule is shared with the
+ * native donation screen.
  */
-const DONATION_LIST_ROUTES = new Set(['/campaigns', '/school', '/school-wall']);
-const DONATION_DETAIL_ROUTES = new Set(['/campaign', '/school-detail', '/school-wall-detail']);
-
-function donationScreenFor(rawUrl: string): string {
-  const hash = rawUrl.split('#')[1] ?? '';
-  // Drop a query and any trailing slash so `/campaign?id=3` and `/campaign/`
-  // both match the bare route.
-  const path = (hash.split('?')[0] ?? '').replace(/\/+$/, '') || '/';
-  if (DONATION_DETAIL_ROUTES.has(path)) return 'donation_detail';
-  if (DONATION_LIST_ROUTES.has(path)) return 'donation_category';
-  return 'donation';
+function webDonationScreenFor(rawUrl: string): string {
+  return donationScreenFor(rawUrl.split('#')[1] ?? '');
 }
 
 interface DonationWebScreenProps {
@@ -57,7 +38,7 @@ interface DonationWebScreenProps {
  *
  * Shared by every layout that runs 기부 (Insadong/Osan/Hwaseong/Jeju). Callers
  * pass donationUrl(kioskId) so the donation app gets the right per-site
- * `kiosk` query (W003→1, W004→4, W005→5, W006–W008→6).
+ * `kiosk` query (W003→1, W004→4, W005→5, W008–W011→6).
  *
  * Preload-independent bridge (robust against webview preload quirks):
  *   guest -> host : donation app console.log's KIOSK_TAG + json; we catch it on
@@ -228,7 +209,7 @@ export function DonationWebScreen({ url, controller }: DonationWebScreenProps): 
      */
     let reported = 'donation';
     const onNavigate = (event: Event): void => {
-      const next = donationScreenFor((event as unknown as WebviewNavigateEvent).url ?? '');
+      const next = webDonationScreenFor((event as unknown as WebviewNavigateEvent).url ?? '');
       if (next === reported) return;
       reported = next;
       void window.api.kiosk.setScreen(next);

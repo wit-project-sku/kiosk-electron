@@ -1,0 +1,574 @@
+/*
+ * 환율 of every site but 제주 (JejuExchange.module.css) — 인사동's exact Figma px (artboard 2160×3840), frames 7553:50260 (실시간 환율)
+ * and 7553:50518 (환율계산기).
+ *
+ * The two frames put every box on the same coordinates the 제주 환율 page uses,
+ * so this file mirrors JejuExchange.module.css one-for-one and only the palette
+ * differs: every accent is --kiosk-primary, and the 기준 환율 pill is --exchange-tint
+ * (#FFE6E6, [인사동] main 02, where a site sets none).
+ *
+ * Every `top` that belongs to page content is offset by --header-push: a
+ * description that wraps past one line grows the header and pushes the page
+ * down instead of being drawn over (see components/headerPush).
+ */
+/* ── Tabs (7553:50570) ────────────────────────────────────────────────────
+ * A 1360-wide strip at x400 holding two 580×170 pills — 580 + 200 + 580. */
+.tabs {
+  position: absolute;
+  left: 400px;
+  top: calc(700px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+  width: 1360px;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tab {
+  flex: none;
+  width: 580px;
+  height: 170px;
+  padding: 0;
+  border: none;
+  border-radius: 42.9px;
+  background: #ffffff;
+  cursor: pointer;
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
+  font-size: 50px;
+  font-weight: 500;
+  line-height: 1;
+  color: #999999;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabActive {
+  background: var(--kiosk-primary, #fe6c50);
+  color: #ffffff;
+  font-weight: var(--exchange-tab-on-weight, 500);
+}
+
+/* ══ 실시간 환율 ═════════════════════════════════════════════════════════ */
+
+/* 7553:50514 — the snapshot's age, right-aligned above the list. */
+.liveStamp {
+  position: absolute;
+  right: 170px;
+  top: calc(900px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+  min-width: 369px;
+  margin: 0;
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1;
+  color: #999999;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.liveScroll {
+  position: absolute;
+  top: calc(970px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+  left: 0;
+  right: 0;
+  bottom: 573px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.liveScroll::-webkit-scrollbar {
+  width: 28px;
+}
+.liveScroll::-webkit-scrollbar-thumb {
+  background: var(--kiosk-primary, #fe6c50);
+  border-radius: 14px;
+}
+.liveScroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Rate list — 210 rows on a 250 pitch (7553:50292 and its siblings). */
+.liveList {
+  display: flex;
+  flex-direction: column;
+  gap: 40px; /* 250 pitch − 210 row */
+  padding: 0 170px 60px;
+}
+
+.liveRow {
+  flex: 0 0 210px;
+  height: 210px;
+  box-sizing: border-box;
+  /* 30 top and bottom is what centres the 150 flag in a 210 row. */
+  padding: 30px 65px;
+  border: none;
+  border-radius: 214.499px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--exchange-figure-font, var(--kiosk-font, sans-serif));
+}
+
+.liveLeft {
+  flex: 0 0 560px;
+  display: flex;
+  align-items: center;
+  gap: 42.9px;
+}
+
+/* The list flag is 150 where the calculator's is 170; .ccyFlag carries the
+   shared circle-crop and this narrows it. */
+.liveLeft .liveFlag {
+  width: 150px;
+  height: 150px;
+}
+
+.liveLabel {
+  font-weight: 500;
+  font-size: 60px;
+  line-height: 1;
+  color: #333333;
+  white-space: nowrap;
+}
+
+.liveRate {
+  width: 354px;
+  font-weight: 500;
+  font-size: 60px;
+  line-height: 1;
+  color: #000000;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ── Other languages ──────────────────────────────────────────────────────
+ * Reached only through a class the TSX adds when lang !== 'ko' — the Korean
+ * screen is untouched.
+ *
+ * The rate cell is a fixed 354px box holding the number plus the won suffix,
+ * which is one glyph in Korean ("1,320.50원") and a word in every other
+ * language ("1,320.50 KRW", "1,320.50 вон"). Those run past the 354px and,
+ * since the cell is right-aligned inside it, the overflow went LEFT — straight
+ * across the currency name beside it.
+ *
+ * The cell sizes to its content instead, with 354 as its minimum. The row is
+ * `space-between` and only about half full, so the extra width comes out of the
+ * empty middle, not out of the currency name. */
+.liveRateLong {
+  width: auto;
+  min-width: 354px;
+}
+
+.empty {
+  margin: 0;
+  padding: 200px 170px 0;
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
+  font-size: 60px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #999999;
+  text-align: center;
+  white-space: pre-line;
+}
+
+/* ══ 환율계산기 ══════════════════════════════════════════════════════════ */
+
+/* 7553:50566 — 794×283 r45 on [인사동] main 02, both lines in main01. */
+.basePill {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(985px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+  min-width: 794px;
+  height: 283px;
+  box-sizing: border-box;
+  padding: 33px 60px 0;
+  border: none;
+  border-radius: 45px;
+  background: var(--exchange-tint, #ffe6e6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
+  color: var(--kiosk-primary, #fe6c50);
+  white-space: nowrap;
+}
+
+.basePillLabel {
+  font-size: 50px;
+  font-weight: 600;
+  line-height: 90px;
+}
+
+.basePillRate {
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 90px;
+}
+
+/* 7553:50569 — drawn over the pill's lower band, not inside its flex column. */
+.baseStamp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(
+    1204px + var(--header-push, 0px) + var(--exchange-shift, 0px) - var(--exchange-stamp-lift, 0px)
+  );
+  margin: 0;
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1;
+  color: #999999;
+  text-align: center;
+}
+
+.fieldLabel {
+  position: absolute;
+  left: 280px;
+  width: 512px;
+  margin: 0;
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
+  font-size: 60px;
+  font-weight: 500;
+  line-height: 1;
+  color: #000000;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.labelAmount {
+  top: calc(1244px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+}
+.labelResult {
+  top: calc(1855px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+}
+
+.field {
+  position: absolute;
+  left: 172px;
+  width: 1820px;
+  height: 270px;
+  padding: 0;
+  border: none;
+  border-radius: 135px;
+  background: #ffffff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fieldAmount {
+  top: calc(1381px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+}
+.fieldResult {
+  top: calc(1997px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+  cursor: default;
+}
+
+.value {
+  position: absolute;
+  left: 307px;
+  width: 1050px;
+  margin: 0;
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
+  font-size: 90px;
+  font-weight: 500;
+  line-height: 1;
+  color: #000000;
+  text-align: left;
+  transform: translateY(-50%);
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.valueAmount {
+  top: calc(1516px + var(--header-push, 0px) + var(--exchange-shift, 0px)); /* field centre */
+}
+.valueResult {
+  top: calc(2132px + var(--header-push, 0px) + var(--exchange-shift, 0px)); /* field centre */
+}
+
+.placeholder {
+  font-size: 60px;
+  line-height: 90px;
+  color: #999999;
+}
+
+.caretBar {
+  display: inline-block;
+  width: 6px;
+  height: 90px;
+  margin-left: 10px;
+  /* `top`, not a -12px baseline nudge. The bar is an inline-block exactly as
+     tall as the line box, so aligning it to the box's top fills that box
+     without extending it; dangling it below the baseline pushes the line box
+     ~8px taller, nudging the number down as the keypad opens and back up as it
+     closes. Same 90px bar, no jump. */
+  vertical-align: top;
+  background: var(--kiosk-primary, #fe6c50);
+  animation: blink 1s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.ccyBtn {
+  position: absolute;
+  left: 1423px;
+  height: 170px;
+  padding: 0;
+  border: none;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 42.9px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ccyAmount {
+  top: calc(1431px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+}
+.ccyResult {
+  top: calc(2047px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+}
+
+/* A uniform circular flag: the source SVGs are rectangular, so a cover-crop to
+   a circle keeps every currency the same size and shape regardless of aspect. */
+.ccyFlag {
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.ccyCode {
+  font-family: var(--exchange-font, var(--kiosk-font, sans-serif));
+  font-size: 60px;
+  font-weight: 500;
+  line-height: 1;
+  color: #333333;
+  white-space: nowrap;
+}
+
+.caret {
+  position: absolute;
+  left: 1812px;
+  width: 57px;
+  margin: 0;
+  font-size: 68px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--kiosk-primary, #fe6c50);
+  pointer-events: none;
+}
+
+.caretAmount {
+  top: calc(1475px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+}
+.caretResult {
+  top: calc(2091px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+}
+
+/* 7553:50530 — the orange ⇅ disc between the two fields. */
+.swap {
+  position: absolute;
+  left: 1028px;
+  top: calc(1743px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+  width: 162px;
+  height: 162px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.swapImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ── Overlays ─────────────────────────────────────────────────────────────
+ * The keypad and the two dropdowns are mutually exclusive; .backdrop sits
+ * under them and over everything else so the fields can't be tapped through. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: default;
+}
+
+.dropdown {
+  position: absolute;
+  left: 1327px;
+  width: 680px;
+  height: 1700px;
+  box-sizing: border-box;
+  /* 74/92 in Figma, less the 5px border — under border-box the border and the
+     padding both push the content in, so the raw values land the first row 5px
+     low and 5px right of the button it replaces. */
+  padding: 69px 0 52px 87px;
+  border: 5px solid var(--exchange-tint, #ffe6e6);
+  border-radius: 160px;
+  background: #ffffff;
+  overflow-y: auto;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 63px; /* 233 pitch − 170 row */
+}
+
+.dropdownAmount {
+  top: calc(1381px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+}
+.dropdownResult {
+  top: calc(1997px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+}
+
+/* ♿ — the 환전 dropdown would run off the artboard at +573. Jeju draws 1240. */
+.dropdownResultLow {
+  height: 1240px;
+}
+
+.dropdown::-webkit-scrollbar {
+  width: 28px;
+}
+.dropdown::-webkit-scrollbar-thumb {
+  background: var(--kiosk-primary, #fe6c50);
+  border-radius: 14px;
+}
+.dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.option {
+  position: relative;
+  flex: 0 0 170px;
+  width: 376px;
+  height: 170px;
+  padding: 0;
+  border: none;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 42.9px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.optionCaret {
+  position: absolute;
+  left: 406px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 68px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--kiosk-primary, #fe6c50);
+  pointer-events: none;
+}
+
+.keypad {
+  position: absolute;
+  left: 0;
+  top: calc(2326px + var(--header-push, 0px) + var(--exchange-shift, 0px));
+  width: 2160px;
+  /* 938 = the 860 key block + a symmetric 39 above and below. */
+  height: 938px;
+  z-index: 3;
+}
+
+.keypadScrim {
+  position: absolute;
+  inset: 0;
+  background: #c5c5c1;
+  opacity: 0.7;
+}
+
+.keys {
+  position: absolute;
+  left: 155px;
+  top: 39px;
+  width: 1850px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.keyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.keyRowShort {
+  width: 1215px;
+}
+
+.key {
+  width: 580px;
+  height: 200px;
+  padding: 0;
+  border: none;
+  border-radius: 30px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--exchange-figure-font, var(--kiosk-font, sans-serif));
+  font-size: 130px;
+  font-weight: 500;
+  line-height: 1;
+  color: #000000;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.keyIcon {
+  width: 114.997px;
+  height: 82.906px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ♿ — same coordinates as JejuExchange. Tabs at y3438. The live list sits
+   10px under the header (bar + 700 = 846 → 856) and stops 121px above the
+   tabs. The 기준 환율 pill is the one calculator box that is NOT +573.
+   These are places on the artboard, so a page frame that has already moved its body down
+   (혜화's --page-shift) takes that back out. */
+.tabsLow.tabsLow {
+  top: calc(3438px - var(--page-shift, 0px));
+  bottom: auto;
+  /* Over the list, under the keypad and the currency list. */
+  z-index: 1;
+}
+
+.liveScrollLow.liveScrollLow {
+  top: calc(856px - var(--page-shift, 0px));
+  bottom: 523px;
+}
+
+.basePillLow.basePillLow {
+  top: calc(1460px - var(--page-shift, 0px));
+}
+
+.keypadLow.keypadLow {
+  top: calc(2840px - var(--page-shift, 0px));
+}

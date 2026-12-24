@@ -9,7 +9,17 @@
  * analysis API returns an absolute `iconUrl` on FillMe's own server and we
  * serve the bundled copy of the same file instead (see `ingredientIconUrl`).
  */
+import { getKioskLocation } from '@shared/config/kioskLocations';
+import { useKioskStore } from '@renderer/store/kioskStore';
+
 const art = import.meta.glob('./*.{png,svg}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+/** The orange drawings again in the 혜화 colours (#00584E · #DBFFEB), same file names. */
+const hyehwaArt = import.meta.glob('./hyehwa/*.svg', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -21,9 +31,11 @@ const ingredients = import.meta.glob('./ingredients/*.png', {
   import: 'default',
 }) as Record<string, string>;
 
-/** URL for a FillMe illustration by base name (`fillme-logo`, `hand`, …). */
+/** URL for a FillMe illustration by base name (`fillme-logo`, `hand`, …), in the running venue's colours. */
 export function fillmeArtUrl(name: string): string | undefined {
-  return art[`./${name}.png`] ?? art[`./${name}.svg`];
+  const { layout } = getKioskLocation(useKioskStore.getState().config.kioskId);
+  const own = layout === 'HYEHWA' ? hyehwaArt[`./hyehwa/${name}.svg`] : undefined;
+  return own ?? art[`./${name}.png`] ?? art[`./${name}.svg`];
 }
 
 /**
@@ -36,4 +48,20 @@ export function fillmeArtUrl(name: string): string | undefined {
  */
 export function fillmeIngredientIconUrl(fileName: string): string | undefined {
   return ingredients[`./ingredients/${fileName}`];
+}
+
+const diagnosis = import.meta.glob('./diagnosis/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+/**
+ * Bundled copy of a diagnosis (건강 상태) icon by `healthStatusDetails[].id` —
+ * the same files FillMe serves at `iconUrl` (`/fillme_asset/image/<id>.svg`),
+ * received from FillMe 2026-10-23 as `<id>_<이름>.svg` and stored as `<id>.svg`.
+ * Same rule as the ingredients: bundled first, remote only for ids added later.
+ */
+export function fillmeDiagnosisIconUrl(id: number): string | undefined {
+  return diagnosis[`./diagnosis/${id}.svg`];
 }

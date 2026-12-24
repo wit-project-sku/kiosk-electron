@@ -2,23 +2,26 @@ import { useEffect, type CSSProperties } from 'react';
 import { useKioskController } from '@renderer/hooks/useKioskController';
 import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { useExchangeSync } from '@renderer/hooks/useExchangeSync';
-import { WEB_EMBED_URLS, donationUrl } from '@shared/constants/webEmbeds';
+import { WEB_EMBED_URLS } from '@shared/constants/webEmbeds';
 import { DONATION_COMING_SOON } from '@shared/config/donation';
 import { useHasDonationTile } from '@renderer/lib/buttonLayout';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { KioskArtboard } from '../components/KioskScreenImage';
-import { DonationWebScreen } from '../components/DonationWebScreen';
+import { DonationView } from '../components/DonationView';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { OsanHome } from './OsanHome';
+import { useOsanMenuItems } from './osanMenu';
+import { SiteMenuProvider } from '@layouts/components/navMenu/siteMenu';
 import { OsanLanguage } from './OsanLanguage';
 import { OsanSearch } from './OsanSearch';
 import { OsanListScreen } from './OsanListScreen';
+import { isOsanList } from './osanLists';
 import { OsanDetail } from './OsanDetail';
-import { OsanAiCourse } from './OsanAiCourse';
-import { OsanAiCourseResult } from './OsanAiCourseResult';
+import { CourseBuilder } from '@layouts/components/course/CourseBuilder';
+import { CourseResult } from '@layouts/components/course/CourseResult';
+import { OSAN_COURSE } from './osanCourse';
 import { OsanAiDetail } from './OsanAiDetail';
 import { OsanExchange } from './OsanExchange';
-import { OsanHelp } from './OsanHelp';
 import { OsanHello } from './OsanHello';
 import { OsanKdrama } from './OsanKdrama';
 import { OsanTransport } from './OsanTransport';
@@ -30,10 +33,11 @@ import { OsanTaxfree } from './OsanTaxfree';
 import { OsanScreen } from './OsanScreen';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLang } from '@renderer/lib/i18n';
-import { barrierFreeTitle } from '../insadong/barrierFree';
+import styles from './OsanKiosk.module.css';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { MODE_BAR_HEIGHT, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { WarmLayer } from '@layouts/components/web/WarmLayer';
 
-/** Mode bar height (Figma 7894:57571), the shift every participating page takes. */
-const MODE_BAR = 145.759;
 /**
  * Screens with their own barrier-free layout (7894:57182 home, 7878:44195
  * language, 7878:44658 / 45935 / 44811 '정이' 뭐하지, 7878:46736 위드마켓). Every other Osan screen is moved down as a
@@ -82,6 +86,7 @@ export function OsanKiosk(): JSX.Element {
   const cur = controller.screen;
   const photoActive = controller.photoActive;
   const hasDonation = useHasDonationTile(controller.kioskId);
+  const menuItems = useOsanMenuItems(controller);
 
   const foreground = photoActive ? (
     <div style={{ position: 'absolute', inset: 0, ...PHOTO_THEME }}>
@@ -98,26 +103,17 @@ export function OsanKiosk(): JSX.Element {
   ) : cur === 'ai_search' ? (
     /* 오산>코스선택 7812:110430 (landing) + 오산>코스카테고리-01 7812:110570
        (builder) — one screen with a step, on the 인사동 course API. */
-    <OsanAiCourse controller={controller} />
+    <CourseBuilder controller={controller} site={OSAN_COURSE} />
   ) : cur === 'ai_result' ? (
     /* 오산>코스 결과-01 7812:110989. */
-    <OsanAiCourseResult controller={controller} />
+    <CourseResult controller={controller} site={OSAN_COURSE} />
   ) : cur === 'ai_detail' ? (
     <OsanAiDetail controller={controller} />
-  ) : cur === 'eat' ? (
-    // key per screen → remount so the shared list resets its selected tab/data
-    // when switching between 뭐먹지 / 뭐사지(식품) / 뭐사지(물품).
-    <OsanListScreen key="eat" title="'정이' 뭐먹지" controller={controller} />
-  ) : cur === 'shop' ? (
-    <OsanListScreen key="shop" title="'정이' 뭐사지(식품)" controller={controller} />
-  ) : cur === 'lodging' ? (
-    <OsanListScreen key="lodging" title="'정이' 뭐사지(물품)" controller={controller} />
+  ) : isOsanList(cur) ? (
+    // key per screen: switching list starts on its own first tab.
+    <OsanListScreen key={cur} screen={cur} controller={controller} />
   ) : cur === 'exchange' ? (
     <OsanExchange controller={controller} />
-  ) : cur === 'help' ? (
-    <OsanHelp controller={controller} />
-  ) : cur === 'restroom' ? (
-    <OsanHelp controller={controller} initialTab="화장실" />
   ) : cur === 'hello' ? (
     <OsanHello controller={controller} />
   ) : cur === 'kdrama' ? (
@@ -132,9 +128,7 @@ export function OsanKiosk(): JSX.Element {
     <OsanLocalpay controller={controller} />
   ) : cur === 'events' ? (
     <OsanEvents controller={controller} />
-  ) : isWebScreen(cur) || cur === 'taxfree' || cur === 'donation' ? (
-    null // handled by pre-warmed layers below
-  ) : (
+  ) : isWebScreen(cur) || cur === 'taxfree' || cur === 'donation' ? null : ( // handled by pre-warmed layers below
     <OsanScreen screen={cur} controller={controller} />
   );
 
@@ -147,92 +141,68 @@ export function OsanKiosk(): JSX.Element {
   const barOn = lowReach && (photoActive || cur !== 'donation');
   const shiftOn = barOn && (photoActive || !MODE_DEDICATED.has(cur));
   const shiftStyle = (
-    shiftOn ? { position: 'absolute', inset: 0, transform: `translateY(${MODE_BAR}px)`, '--osan-mode-push': `${MODE_BAR}px` } : { position: 'absolute', inset: 0 }
+    shiftOn
+      ? {
+          position: 'absolute',
+          inset: 0,
+          transform: `translateY(${MODE_BAR_HEIGHT}px)`,
+          '--osan-mode-push': `${MODE_BAR_HEIGHT}px`,
+        }
+      : { position: 'absolute', inset: 0 }
   ) as CSSProperties;
 
   return (
-    <KioskArtboard>
-      {barOn && (
-        <div
-          style={{ position: 'absolute', top: 0, left: 0, width: 2160, height: MODE_BAR, background: '#1a4d7e', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Pretendard, sans-serif', fontWeight: 700, fontSize: 68, zIndex: 60 }}
-        >
-          {barrierFreeTitle(lang)}
-        </div>
-      )}
-      {/* Persistent background image — stays mounted across screen changes.
+    <SiteMenuProvider menu={{ items: menuItems }}>
+      <KioskArtboard>
+        {barOn && (
+          <ModeBar title={barrierFreeTitle(lang)} layer={60} fontFamily="Pretendard, sans-serif" />
+        )}
+        {/* Persistent background image — stays mounted across screen changes.
           Outside the ♿ shift: every frame keeps the art at y0 (7878:44427). */}
-      {osanIconUrl('page-bg') && (
-        <img
-          src={osanIconUrl('page-bg')}
-          alt=""
-          draggable={false}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            zIndex: 0,
-            pointerEvents: 'none',
-          }}
-        />
-      )}
-      <div style={shiftStyle}>
-      {foreground}
+        {osanIconUrl('page-bg') && (
+          <img
+            src={osanIconUrl('page-bg')}
+            alt=""
+            draggable={false}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              zIndex: 0,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+        {/* Japanese / Chinese: see OsanKiosk.module.css. */}
+        <div style={shiftStyle} className={lang === 'ja' || lang === 'zh' ? styles.cjk : undefined}>
+          {foreground}
 
-      {/* Pre-warmed web screens (위드마켓 · 오산시 이벤트) — collapse to 0×0 when inactive. */}
-      {WEB_SCREENS.map(({ screen, title, url }) => {
-        const active = !photoActive && cur === screen;
-        return (
-          <div
-            key={screen}
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 1 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
-            <OsanWebScreen title={title} url={url} controller={controller} />
-          </div>
-        );
-      })}
+          {/* Always in the DOM: see WarmLayer. */}
+          {WEB_SCREENS.map(({ screen, title, url }) => (
+            <WarmLayer key={screen} active={!photoActive && cur === screen}>
+              <OsanWebScreen title={title} url={url} controller={controller} />
+            </WarmLayer>
+          ))}
 
-      {/* TAX-FREE has its own internal webview — always mount so it pre-warms. */}
-      {(() => {
-        const active = !photoActive && cur === 'taxfree';
-        return (
-          <div
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 1 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
+          {/* TAX-FREE has its own internal webview. */}
+          <WarmLayer active={!photoActive && cur === 'taxfree'}>
             <OsanTaxfree controller={controller} />
-          </div>
-        );
-      })()}
+          </WarmLayer>
 
-      {/* Donation web app — fullscreen embed, pre-warmed so it opens instantly.
+          {/* Donation web app — fullscreen embed, pre-warmed so it opens instantly.
           zIndex 2 so it covers the kiosk chrome and reads as a native page.
           Only mounted where 기부 exists AND is live: the layer loads the remote
           page immediately, so on a kiosk with no 기부 tile — or while 기부 is 준비중
           (unreachable) — it would sit there fetching a page nothing can reach. */}
-      {hasDonation && !DONATION_COMING_SOON && (() => {
-        const active = !photoActive && cur === 'donation';
-        return (
-          <div
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 2 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
-            <DonationWebScreen url={donationUrl(controller.kioskId)} controller={controller} />
-          </div>
-        );
-      })()}
-      </div>
-    </KioskArtboard>
+          {hasDonation && !DONATION_COMING_SOON && (
+            <WarmLayer active={!photoActive && cur === 'donation'} layer={2}>
+              <DonationView controller={controller} active={!photoActive && cur === 'donation'} />
+            </WarmLayer>
+          )}
+        </div>
+      </KioskArtboard>
+    </SiteMenuProvider>
   );
 }

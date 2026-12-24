@@ -10,7 +10,6 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
-import { sheetText } from '@renderer/lib/loc';
 import type { Lang } from '@renderer/lib/i18n';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
@@ -18,18 +17,11 @@ import { JejuHeader } from './JejuHeader';
 import { modeBarVars } from './lowReach';
 import { JejuBgMotion } from './JejuBgMotion';
 import styles from './JejuPageFrame.module.css';
-
-/** Fallback — sheet `BarrierFree_Title`. */
-const BARRIER_FREE: Partial<Record<Lang, string>> = {
-  ko: '지금은 배리어프리 모드입니다.',
-  en: 'Currently in Barrier-Free Mode.',
-  ja: '現在はバリアフリーモードです。',
-  zh: '现在是无障碍模式。',
-  vi: 'Hiện tại là chế độ không rào cản.',
-  th: 'ขณะนี้อยู่ในโหมดไร้อุปสรรค',
-  ru: 'В настоящее время используется безбарьерный режим.',
-  id: 'Saat ini dalam mode bebas hambatan.',
-};
+import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
+import { SideRail } from '@layouts/components/SideRail';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface Props {
   controller: KioskController;
@@ -98,6 +90,8 @@ interface Props {
    * leave this off.
    */
   lowReachBarBanner?: boolean;
+  /** As LottePageFrame's: drop by 573 alone, the banner cropped under the bar. */
+  lowReachTight?: boolean;
   /** Subtitle colour override — see JejuHeader. */
   subtitleColor?: string;
   /** Draw the ★ before the subtitle (WIT Store omits it). */
@@ -132,6 +126,7 @@ export function JejuPageFrame({
   lowReachShift = 0,
   lowReachBodyShift = 0,
   lowReachBarBanner = false,
+  lowReachTight = false,
   subtitleColor,
   subtitleStar,
   subtitleBold,
@@ -144,9 +139,7 @@ export function JejuPageFrame({
   const goHome = (): void => controller.navigate('home', '홈');
 
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
   const lang = useLanguageStore((s) => s.currentLanguage) as Lang;
-  const barrierFreeTitle = sheetText('BarrierFree_Title', lang, BARRIER_FREE);
   /*
    * The variant re-stacks the page around the banner, so it only applies to
    * pages that HAVE one. `showBanner` is exactly the right test and not a
@@ -167,19 +160,15 @@ export function JejuPageFrame({
   /* The other low-reach shape: too tall to re-stack, so the page restarts under
      a hero banner instead. Opt-in per page via `lowReachHero`. */
   const heroSrc = lowReach && lowReachHero ? jejuIconUrl(lowReachHero) : undefined;
-  /* The ♿ toggle swaps to its orange active render while low-reach is on
-     (Figma image 503); fall back to the idle art until the asset lands. */
-  const accessibilityIcon =
-    (lowReach ? jejuIconUrl('ico-accessibility-on') : undefined) ?? jejuIconUrl('ico-accessibility');
 
   return (
     <div
       className={[
         styles.root,
         shifted && !modeBar ? styles.rootLowReach : '',
+        shifted && lowReachTight ? styles.rootLowReachTight : '',
         heroSrc ? styles.rootLowReachHero : '',
         shifted && lowReachSelfLayout ? styles.rootBodyUnshifted : '',
-        lowReach ? styles.lowReachSideControls : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -203,7 +192,9 @@ export function JejuPageFrame({
       {bg && <img src={bg} alt="" className={styles.bgImage} draggable={false} />}
       {bg && <JejuBgMotion />}
 
-      {modeBar && <div className={styles.modeBar}>{barrierFreeTitle}</div>}
+      {(modeBar || shifted) && (
+        <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer="auto" />
+      )}
 
       {heroSrc && (
         <div className={styles.hero}>
@@ -224,47 +215,16 @@ export function JejuPageFrame({
 
       <div className={styles.body}>{children}</div>
 
-      <div className={`${styles.leftNav} ${navDisabled ? styles.leftNavOff : ''}`}>
-        {jejuIconUrl('nav-left') && (
-          <img src={jejuIconUrl('nav-left')} alt="" className={styles.leftNavImg} draggable={false} />
-        )}
-        <button
-          type="button"
-          className={`${styles.leftNavZone} ${styles.leftNavHome}`}
-          onClick={goHome}
-          disabled={navDisabled}
-          aria-label="홈"
-        />
-        <button
-          type="button"
-          className={`${styles.leftNavZone} ${styles.leftNavBack}`}
-          onClick={onBack ?? goHome}
-          disabled={navDisabled}
-          aria-label="뒤로"
-        />
-      </div>
-      {accessibilityIcon && (
-        <button
-          type="button"
-          className={styles.accessibility}
-          onClick={toggleLowReach}
-          aria-label="저상 화면"
-          aria-pressed={lowReach}
-        >
-          <img
-            src={accessibilityIcon}
-            alt=""
-            className={styles.accessibilityImg}
-            draggable={false}
-          />
-        </button>
-      )}
+      {/* Menu · 뒤로 · ♿ · 음성 안내 — the shared rail (공통/좌측네비 10128:21400). */}
+      <SideRail
+        backIcon={jejuIconUrl('rail-back')}
+        onHome={goHome}
+        onBack={onBack ?? goHome}
+        navDisabled={navDisabled}
+        renderVoice={(className) => <VoiceToggle className={className} />}
+      />
 
-      {drawBanner && (
-        <div className={`${styles.banner} ${modeBar ? styles.bannerBelowBar : ''}`}>
-          {banner && <img src={banner} alt="" className={styles.bannerImg} draggable={false} />}
-        </div>
-      )}
+      {drawBanner && <BannerSlot src={banner} cropped={lowReachTight} />}
     </div>
   );
 }

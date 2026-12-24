@@ -42,7 +42,15 @@ import type {
 import type { CachedContent, SupportedLanguage } from '../types/kiosk';
 import type { CameraDeviceInfo, PhotoOption, PhotoWorkflowState } from '../types/photo';
 import type { SpotDiffRound } from '../types/spotDiff';
-import type { FootfallReport, FootfallRuntime, FootfallStats } from '../types/footfall';
+import type {
+  FootfallCameraClaim,
+  FootfallCameraStatus,
+  FootfallReport,
+  FootfallRuntime,
+  FootfallStats,
+} from '../types/footfall';
+import type { AutoShotPlan, AutoShotRunRequest, AutoShotRunResult } from '../types/autoShot';
+import type { SelfTestCameraOutcome, SelfTestCameraPlan } from '../types/selfTest';
 import type { OutfitCatalogue } from '../types/outfit';
 import type {
   JejuCourse,
@@ -52,11 +60,21 @@ import type {
 } from '../types/jejuCourse';
 import type { InsaCourseQuery, InsaCourseSet } from '../types/insaCourse';
 import type { WeatherForecast, WeatherSnapshot } from '../types/weather';
+import type { MapTileSession, MapViewport } from '../types/mapTiles';
 import type { JejuFlightSnapshot } from '../types/jejuFlight';
 import type { JejuSailingSnapshot } from '../types/jejuSailing';
 import type { WeatherPlayKey } from '../config/weatherVideo';
 import type { KioskLocationCode } from '../config/kioskLocations';
+import type { SetupSiteCode } from '../config/kioskSetup';
 import type { ExchangeSnapshot } from '../types/exchange';
+import type {
+  DonationGetRequest,
+  DonationPayRequest,
+  DonationPaymentOutcome,
+  DonationPhoto,
+  DonationSubmitRequest,
+  DonationSubmitResult,
+} from '../types/donation';
 import type { VideoEntry, VideoFilesBySet } from '../types/subtitle';
 import type { Shop } from '../types/shop';
 import type { Attraction } from '../types/attraction';
@@ -71,6 +89,20 @@ import type {
   EventsQuery,
   EventsRecommendQuery,
 } from '../types/events';
+import type { ExpresswayTrafficSnapshot } from '../types/traffic';
+import type {
+  LotteBuildingHotspots,
+  LotteEvent,
+  LotteEventCategory,
+  LotteEventDetail,
+  LotteFloorGuide,
+  LotteMovieShareSummary,
+  LotteShowtimes,
+  LotteCourseRequest,
+  LotteCoursePlan,
+  LotteCourseInterest,
+  LotteStory,
+} from '../types/lotte';
 
 /** Unsubscribe handle returned by every event subscription. */
 export type Unsubscribe = () => void;
@@ -155,7 +187,7 @@ export interface KioskBridge {
     selectStyle(styleKey: string, backgroundId?: number | null): Promise<Result<PhotoWorkflowState>>;
     beginCountdown(): Promise<Result<PhotoWorkflowState>>;
     /**
-     * 제주 (W006): hold the countdown until the visitor shows an open palm.
+     * 제주 (W008): hold the countdown until the visitor shows an open palm.
      *
      * Pressing 등록하기 is the moment they still have to WALK BACK to fit in
      * frame, so counting from that press spends the 10 seconds on the walk.
@@ -168,6 +200,8 @@ export interface KioskBridge {
     holdCountdown(): Promise<Result<PhotoWorkflowState>>;
     /** 손바닥 — continue a held count from where it stopped. */
     resumeCountdown(): Promise<Result<PhotoWorkflowState>>;
+    /** The camera screen could not take the photo: end the capture with an error. */
+    captureFailed(request: { sessionId: string; reason: string }): Promise<Result<PhotoWorkflowState>>;
     captureAndGenerate(request: {
       sessionId: string;
       dataUrl: string;
@@ -232,6 +266,12 @@ export interface KioskBridge {
     /** Multi-day outlook drawn by the 제주 weather panel. */
     getForecast(): Promise<Result<WeatherForecast | null>>;
   };
+  mapTiles: {
+    /** Google Map Tiles session for the map's label language; null → use OpenStreetMap. */
+    session(lang: SupportedLanguage): Promise<Result<MapTileSession | null>>;
+    /** Google's required data-attribution line for the visible area; null → none to show. */
+    copyright(lang: SupportedLanguage, view: MapViewport): Promise<Result<string | null>>;
+  };
   flights: {
     get(): Promise<Result<JejuFlightSnapshot | null>>;
   };
@@ -260,6 +300,15 @@ export interface KioskBridge {
     /** Dev-mode only: persist a new kiosk id and relaunch the app as that
      *  location. On success the process exits, so this never resolves. */
     switchLocation(kioskId: KioskLocationCode): Promise<Result<boolean>>;
+    /** 지점 설정: asks to confirm, then makes this PC `kioskId` and restarts (a packaged build
+     *  never resolves then). `false` = the person chose not to change it.
+     *  `cardTerminal`: the 카드 결제 단말기 switch — dev mode, office PCs only. */
+    applySetup(
+      kioskId: SetupSiteCode,
+      options?: { cardTerminal?: boolean; betaTerminalId?: string },
+    ): Promise<Result<boolean>>;
+    /** 지점 설정 with the app off: start the kiosk as it is (a packaged build restarts). */
+    launchFromSetup(): Promise<Result<boolean>>;
   };
   /** Cached shop catalogue (from the witteria API, refreshed on launch + nightly). */
   shops: {
@@ -312,15 +361,27 @@ export interface KioskBridge {
    * this: it runs the camera pipeline and hands main integers. No frame, image,
    * or identifier ever crosses the bridge.
    */
+  /** 자동 촬영 — whether to take one now, and taking it with a captured frame. */
+  autoShot: {
+    plan(): Promise<Result<AutoShotPlan>>;
+    run(request: AutoShotRunRequest): Promise<Result<AutoShotRunResult>>;
+  };
+  /** 자동 점검 — whether the boot self-test wants a camera frame, and handing it over. */
+  selfTest: {
+    cameraPlan(): Promise<Result<SelfTestCameraPlan>>;
+    cameraResult(outcome: SelfTestCameraOutcome): Promise<Result<boolean>>;
+  };
   footfall: {
     /** What to run, on which camera, and whether to run it at all right now. */
     getRuntime(): Promise<Result<FootfallRuntime>>;
     /** Hand over a batch of line crossings plus the watch time behind them. */
     report(report: FootfallReport): Promise<Result<{ accepted: number }>>;
     /** Tell main whether a camera could actually be opened. */
-    status(status: { available: boolean; deviceId: string | null }): Promise<Result<null>>;
+    status(status: FootfallCameraStatus): Promise<Result<null>>;
     /** Diagnostic snapshot (today's totals, pending uploads). */
     getStats(): Promise<Result<FootfallStats>>;
+    /** A camera flow is opening (or has released) a camera — counting yields. See lib/cameraLease. */
+    claimCamera(claim: FootfallCameraClaim): Promise<Result<null>>;
   };
   /** Live paginated events list (from the witteria API, fetched per interaction). */
   eventsApi: {
@@ -329,6 +390,41 @@ export interface KioskBridge {
     recommend(query: EventsRecommendQuery): Promise<Result<EventRecommendation[]>>;
     /** Full record for one event (GET /api/events/{eventId}). */
     detail(eventId: number): Promise<Result<EventDetail>>;
+  };
+  /** 화성휴게소 home board 도로교통상황 — null until the server has had a value. */
+  traffic: {
+    getExpressway(): Promise<Result<ExpresswayTrafficSnapshot | null>>;
+  };
+  /** 롯데 (W012~W014) kiosk-number endpoints — null until the server has answered once. */
+  lotte: {
+    getShowtimes(): Promise<Result<LotteShowtimes | null>>;
+    getStories(): Promise<Result<LotteStory[] | null>>;
+    getMovieShareSummary(): Promise<Result<LotteMovieShareSummary | null>>;
+    /** 층별안내 plans, maps served from the local cache once mirrored. */
+    getFloorGuide(): Promise<Result<LotteFloorGuide[] | null>>;
+    /** Each building's 핫스팟 (건물 상세's 지금 가장 인기있는 곳은?). */
+    getBuildings(): Promise<Result<LotteBuildingHotspots[] | null>>;
+    /** 롯데 이벤트 of this site for a chip; null when unreachable. */
+    getEvents(category: LotteEventCategory): Promise<Result<LotteEvent[] | null>>;
+    /** One 롯데 이벤트's detail; null when gone or unreachable. */
+    getEventDetail(eventId: number): Promise<Result<LotteEventDetail | null>>;
+    /** 뭐하지 코스 (추천 · 나만의 코스, no film); null when unreachable. */
+    recommendCourse(request: LotteCourseRequest): Promise<Result<LotteCoursePlan | null>>;
+    /** 뭐하지 즐길 거리 tiles open now, in order; null when unreachable. */
+    getCourseInterests(): Promise<Result<LotteCourseInterest[] | null>>;
+  };
+  /** 기부 — the admin-be donation API, called from main (the screens never fetch). */
+  donations: {
+    /** A read on the allow list (campaigns · schools · payment history · outfits). */
+    get(request: DonationGetRequest): Promise<Result<unknown>>;
+    /** Save the donation after payment (data + optional photo); kept and re-sent at night if the server is unreachable. */
+    submit(request: DonationSubmitRequest): Promise<Result<DonationSubmitResult>>;
+    /** Upload a photo for the phone QR; resolves to an absolute URL. */
+    uploadPhoto(photo: DonationPhoto): Promise<Result<string>>;
+    /** Card payment on the terminal (local payment agent, up to 180 s). Declines come back as an outcome. */
+    pay(request: DonationPayRequest): Promise<Result<DonationPaymentOutcome>>;
+    /** Cancel the payment the terminal is waiting on. */
+    cancelPending(merchantUid: string): Promise<Result<DonationPaymentOutcome>>;
   };
   /**
    * Local display-scaling controls for the operator window. These act on the
@@ -349,6 +445,10 @@ export interface KioskBridge {
     onMonitorsChanged(listener: (monitors: MonitorInfo[]) => void): Unsubscribe;
     onSyncStatsChanged(listener: (stats: SyncQueueStats) => void): Unsubscribe;
     onContentChanged(listener: (content: CachedContent[]) => void): Unsubscribe;
+    /** The full synced translation table, after a Localization sheet download. */
+    onTranslationsChanged(
+      listener: (translations: Record<string, Partial<Record<SupportedLanguage, string>>>) => void,
+    ): Unsubscribe;
     onPhotoWorkflowChanged(listener: (state: PhotoWorkflowState) => void): Unsubscribe;
     /** 제주 모션 게임 started, progressed or ended — see MotionGameState. */
     onMotionGameChanged(listener: (state: MotionGameState) => void): Unsubscribe;

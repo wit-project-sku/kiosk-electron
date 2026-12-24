@@ -335,7 +335,12 @@ export function searchShops(
   query: string,
   lang: Lang,
   limit = 60,
-  opts?: { rentcar?: boolean },
+  /**
+   * rentcar: 제주 렌트카 names. english: also match the English name and tags — for screens whose
+   * keyboard types only Korean and Latin, so a visitor in Japanese, Chinese, Thai or Russian can
+   * still find a store by typing its English name (롯데, 2026-12-22).
+   */
+  opts?: { rentcar?: boolean; english?: boolean },
 ): Shop[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
@@ -344,8 +349,9 @@ export function searchShops(
   for (const s of shops) {
     const title = opts?.rentcar
       ? `${shopRentcarName(s, lang)} ${s.shopNameKr ?? ''} ${s.shopNameEn ?? ''}`.toLowerCase()
-      : `${shopName(s, lang)} ${s.shopNameKr}`.toLowerCase();
-    const tag = `${shopHashtag(s, lang)} ${s.hashTagKr}`.toLowerCase();
+      : `${shopName(s, lang)} ${s.shopNameKr}${opts?.english ? ` ${s.shopNameEn ?? ''}` : ''}`.toLowerCase();
+    const tag =
+      `${shopHashtag(s, lang)} ${s.hashTagKr}${opts?.english ? ` ${s.hashTagEn ?? ''}` : ''}`.toLowerCase();
     const rest = opts?.rentcar
       ? `${shopRentcarAddress(s, lang)} ${s.addressKr ?? ''} ${s.addressEn ?? ''}`.toLowerCase()
       : `${shopDescription(s, lang)} ${shopSecondCategory(s, lang)} ${shopAddress(s, lang)} ${s.addressKr}`.toLowerCase();
@@ -402,37 +408,54 @@ export function padImages(urls: string[], noImage: string | undefined, count = 4
   return out;
 }
 
+/** Thumbnails fetched at a time. All at once, 혜화's 1,200 held up the photos on screen for seconds. */
+const PREFETCH_PARALLEL = 4;
+
 /**
  * Warm the browser/disk cache with shop card thumbnails (the first image of each
  * shop) in the background so list pages render instantly after the first launch.
- * Runs deferred and at idle priority.
+ * Runs deferred, a few at a time, so a list the visitor opens meanwhile gets its photos first.
  */
 export function prefetchShopThumbnails(shops: Shop[]): void {
-  const urls: string[] = [];
-  for (const s of shops) {
-    const first = shopImages(s)[0];
-    if (first) urls.push(first);
-  }
+  const urls = shops.map((s) => shopImages(s)[0]).filter((url) => url !== undefined);
+  const queue = urls.values();
+  const next = (): void => {
+    const { value: url, done } = queue.next();
+    if (done) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.fetchPriority = 'low';
+    // A photo that fails is simply not cached; the card loads it again itself.
+    img.onload = next;
+    img.onerror = next;
+    img.src = url;
+  };
   const run = (): void => {
-    for (const url of urls) {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
-    }
+    for (let i = 0; i < PREFETCH_PARALLEL; i += 1) next();
   };
   const ric = (globalThis as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
   if (ric) ric(run);
   else setTimeout(run, 500);
 }
 
-/** Kiosk screen id → API baseCategoryKr. */
-export const SCREEN_BASE_CATEGORY: Record<string, string> = {
-  eat: '인사 뭐먹지',
-  shop: '인사 뭐사지',
-  museum: '인사동 미술관',
-  lodging: '인사동 숙박',
-  help: '인사 도와줘',
-};
+/**
+ * The home boards' 오늘의 상점: from `pool`, the richest tier that has members —
+ * readable hours AND photos, then hours, then anything — sorted by id so the
+ * tier is stable, and indexed by a hash of the date so every restart on the same
+ * day lands on the same shop and the pick changes overnight.
+ */
+export function pickDailyShop(pool: readonly Shop[], now: Date): Shop | null {
+  const sorted = [...pool].sort((a, b) => a.id - b.id);
+  const withHours = sorted.filter((s) => shopOpenNow(s.openTime, now) !== null);
+  const withPhotos = withHours.filter((s) => shopImages(s).length > 0);
+  const tier = [withPhotos, withHours, sorted].find((list) => list.length > 0);
+  if (!tier) return null;
+  let hash = 0;
+  for (const ch of `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`) {
+    hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  }
+  return tier[hash % tier.length] ?? null;
+}
 
 export function shopsForBase(shops: Shop[], baseKr: string): Shop[] {
   return shops.filter((s) => s.baseCategoryKr === baseKr);

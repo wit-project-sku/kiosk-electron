@@ -1,8 +1,6 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { iconUrl } from '@renderer/assets/icons/insadong';
-import iconMarker from '@renderer/assets/photos/insadong/ai/icon-marker.png';
-import iconAlarm from '@renderer/assets/photos/insadong/ai/icon-alarm.png';
 import historyHero from '@renderer/assets/photos/insadong/about/history-hero.jpg';
 import historyThumb1 from '@renderer/assets/photos/insadong/about/history-thumb-1.jpg';
 import historyThumb2 from '@renderer/assets/photos/insadong/about/history-thumb-2.jpg';
@@ -29,14 +27,17 @@ import {
 import { useShopStore } from '@renderer/store/shopStore';
 import { useAttractionStore } from '@renderer/store/attractionStore';
 import { getKioskLocation } from '@shared/config/kioskLocations';
+import { kioskPlaceName } from '@renderer/lib/kioskName';
 import { toLocalizedLang, type LocalizedLang } from '@shared/config/languages';
 import type { Shop } from '@shared/types/shop';
 import { useFitText } from '@layouts/components/fitText';
-import { JejuSpotMap, type MapSpot } from '@layouts/jeju/JejuSpotMap';
+import { AttractionGrid } from '@layouts/components/shops/AttractionGrid';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
 import { InsadongHeader } from './InsadongHeader';
 import { InsadongLeftNav } from './InsadongLeftNav';
-import { SpotDetailCard, type SpotDetailData } from './SpotDetailCard';
+import { SpotDetailCard, type SpotDetailData } from '@layouts/components/shops/SpotDetailCard';
 import styles from './InsadongAbout.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface InsadongAboutProps {
   controller: KioskController;
@@ -45,44 +46,13 @@ interface InsadongAboutProps {
 
 type AboutTab = 'attraction' | 'history' | 'culture';
 
-const INITIALS = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'] as const;
-const CHOSEONG = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
-const CHOSEONG_FOLD: Record<string, string> = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
-/** One row of cards — card 730 + the 60 gap under it (7567:60844 − 60801). */
+/** One tap of the scroll buttons on 역사 / 문화. */
 const SCROLL_STEP = 790;
 
 /** Eat, shop, lodging, and help already have their own screens. Everything
  *  else in the Insadong catalogue (galleries, and any later place category)
  *  is a sight on this page. */
 const RESERVED_BASES = new Set(['인사 뭐먹지', '인사 뭐사지', '인사동 숙박', '인사 도와줘']);
-
-/**
- * A shop's pin position, or null when the row cannot be placed.
- *
- * `latitude` / `longitude` are NOT on the `Shop` type, but the API sends them
- * (84 columns on `/api/shops`) and normalizeShop spreads the raw row, so they
- * reach the renderer untouched — the same read 제주 makes via `Partial<Attraction>`.
- *
- * ⚠ As of this writing every 인사동 row has them NULL (0 of 822 on kiosk 1),
- * while 제주 has 661 of 661 — VERIFIED against production, not inferred from the
- * type. The map is drawn either way: OpenStreetMap tiles are global, so it opens
- * on this kiosk's own coordinates and pans and zooms like 제주's. Only the PINS
- * wait on the data, and they appear with no code change once it lands.
- */
-const spotCoords = (s: Shop): { lat: number; lng: number } | null => {
-  const { latitude, longitude } = s as Shop & { latitude?: unknown; longitude?: unknown };
-  if (typeof latitude !== 'number' || typeof longitude !== 'number') return null;
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
-  if (latitude === 0 && longitude === 0) return null;
-  return { lat: latitude, lng: longitude };
-};
-
-function shopInitial(name: string): string {
-  const code = name.trim().charCodeAt(0);
-  if (code < 0xac00 || code > 0xd7a3) return '';
-  const cho = CHOSEONG[Math.floor((code - 0xac00) / 588)] ?? '';
-  return CHOSEONG_FOLD[cho] ?? cho;
-}
 
 type L8 = Record<LocalizedLang, string>;
 const L = (
@@ -442,55 +412,6 @@ function placeDetail(shop: Shop, lang: ReturnType<typeof useLang>, originName: s
   };
 }
 
-/** Cards drawn up front, and added per step as the visitor nears the end of the grid. */
-const PAGE_SIZE = 24;
-
-interface SpotCardProps {
-  shop: Shop;
-  lang: Lang;
-  noImg: string | undefined;
-  onOpen: (shop: Shop) => void;
-}
-
-/**
- * One 관광명소 card. Memoised because the map reports its viewport on every pan,
- * which re-renders InsadongAbout: without this every card (hundreds on 인사동's
- * shop catalogue) rebuilt its name / address / hours / image on each pan. Props
- * are stable across a pan — `shop` is the store's own object and `onOpen` is a
- * fixed callback — so only cards that newly appear render.
- */
-const SpotCard = memo(function SpotCard({ shop, lang, noImg, onOpen }: SpotCardProps): JSX.Element {
-  const photo = shopImages(shop)[0] || noImg;
-  const address = shopAddress(shop, lang);
-  const hours = shopOpenTime(shop.openTime);
-  return (
-    <button type="button" className={styles.card} data-spot-id={shop.id} onClick={() => onOpen(shop)}>
-      <span className={styles.copy}>
-        {photo && (
-          <img className={styles.photo} src={photo} alt="" draggable={false} loading="lazy" decoding="async" />
-        )}
-        <span className={styles.copyText}>
-          <span className={`${styles.name} ${lang === 'ko' ? '' : styles.nameLong}`}>{shopName(shop, lang)}</span>
-          <span className={styles.metaCol}>
-            {address && (
-              <span className={styles.meta}>
-                <img className={styles.marker} src={iconMarker} alt="" draggable={false} />
-                <span className={styles.addr}>{address}</span>
-              </span>
-            )}
-            {hours && (
-              <span className={`${styles.meta} ${styles.metaHours}`}>
-                <img className={styles.alarm} src={iconAlarm} alt="" draggable={false} />
-                <span className={styles.hours}>{hours}</span>
-              </span>
-            )}
-          </span>
-        </span>
-      </span>
-    </button>
-  );
-});
-
 /** 여기는 인사동 — tabs, consonant index, Insadong map, and place cards.
  *  Tapping a card opens the shared detail under the same chrome. */
 export function InsadongAbout({ controller }: InsadongAboutProps): JSX.Element {
@@ -500,18 +421,11 @@ export function InsadongAbout({ controller }: InsadongAboutProps): JSX.Element {
   const shops = useShopStore((s) => s.shops);
   const attractions = useAttractionStore((s) => s.attractions);
   const [tab, setTab] = useState<AboutTab>('attraction');
-  const [initial, setInitial] = useState('');
   const [spot, setSpot] = useState<Shop | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
-  /** Ids the map is showing, or null for "not filtering" (its opening fit). */
-  const [mapIds, setMapIds] = useState<number[] | null>(null);
-  /** The pin whose callout is open — also the card the list scrolls to. */
-  const [pinned, setPinned] = useState<number | null>(null);
-  /** How many cards of `listed` are in the DOM. Grows a page at a time; see PAGE_SIZE. */
-  const [shown, setShown] = useState(PAGE_SIZE);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const noImg = iconUrl('noimage');
+  /** Bumped by a tap on a tab: the grid starts over, unfiltered and at the top. */
+  const [gridKey, setGridKey] = useState(0);
 
   const goHome = (): void => controller.navigate('home', 'Back');
   const goBack = (): void => {
@@ -552,55 +466,6 @@ export function InsadongAbout({ controller }: InsadongAboutProps): JSX.Element {
     const hasPhoto = (s: (typeof list)[number]): boolean => shopImages(s).length > 0;
     return [...list.filter(hasPhoto), ...list.filter((s) => !hasPhoto(s))];
   }, [attractions, shops, kioskNum]);
-  const visible = useMemo(
-    () => places.filter((s) => !initial || shopInitial(shopName(s, 'ko')) === initial),
-    [places, initial],
-  );
-
-  /* Hidden outside Korean rather than translated — an alphabet index only works
-     for the alphabet the names are written in, and every card shows its name in
-     the visitor's own language. Same call JejuAbout makes. */
-  const showInitials = lang === 'ko';
-
-  /* Leaving Korean must also drop an ACTIVE filter, not just the control.
-     The row above was already hidden outside Korean, but `visible` kept
-     filtering on `initial`, so a visitor who tapped ㅅ and then switched to
-     English stayed on the narrowed list with no visible reason and no way to
-     clear it. Same effect JejuAbout carries for its own 초성 row. */
-  useEffect(() => {
-    if (!showInitials && initial !== '') {
-      setInitial('');
-      setMapIds(null);
-      setPinned(null);
-    }
-  }, [showInitials, initial]);
-
-  /* What the map pins: the 초성-filtered set narrowed to placeable rows.
-     Deliberately NOT the viewport-filtered list — feeding the map its own
-     output would refit it to whatever it last showed and it would walk itself
-     into a corner on every pan. */
-  const mapSpots = useMemo<MapSpot[]>(
-    () =>
-      visible.flatMap((shop) => {
-        const at = spotCoords(shop);
-        if (!at) return [];
-        return [{
-          id: shop.id,
-          lat: at.lat,
-          lng: at.lng,
-          name: shopName(shop, lang),
-          address: shopAddress(shop, lang),
-          photo: shopImages(shop)[0],
-        }];
-      }),
-    [visible, lang],
-  );
-
-  /* Whether this CATALOGUE can be mapped at all — read off the unfiltered set,
-     so "no coordinates anywhere" stays distinct from "this 초성 matched
-     nothing". Gating the map on the filtered set would take it away exactly
-     when the visitor needs it to escape a dead-end filter. */
-  const mappable = useMemo(() => places.some((sh) => spotCoords(sh) !== null), [places]);
   /** This kiosk's own position — where the map opens before it has pins to frame.
    *  Memoised: it is handed to the map as `fallbackCenter`, and that value feeds
    *  the map's refit, so a fresh object each render would reset the view. */
@@ -608,60 +473,6 @@ export function InsadongAbout({ controller }: InsadongAboutProps): JSX.Element {
     const c = getKioskLocation(controller.kioskId).coordinates;
     return { lat: c.lat, lng: c.lon };
   }, [controller.kioskId]);
-
-  /* The cards the map is showing. Until the map is moved off its opening fit,
-     `mapIds` is null and this is `visible` unchanged. */
-  const listed = useMemo(() => {
-    /* Narrow by the viewport only when there is something pinned to narrow BY —
-       an unmapped catalogue would otherwise be filtered down to nothing by a
-       map that is showing no pins at all. */
-    if (!mapIds || !mappable) return visible;
-    const inView = new Set(mapIds);
-    return visible.filter((sh) => inView.has(sh.id));
-  }, [visible, mapIds, mappable]);
-
-  /* A tapped pin's card must be in the DOM to be scrolled to, so the window always
-     reaches at least one page past it. Derived, not state: it is right on the same
-     render the pin changes, so the scroll effect below finds the card. */
-  const pinnedIndex = pinned === null ? -1 : listed.findIndex((sh) => sh.id === pinned);
-  const limit = Math.max(shown, pinnedIndex + PAGE_SIZE);
-  const rendered = useMemo(() => listed.slice(0, limit), [listed, limit]);
-
-  /* A new tab or 초성 starts from the first page again. Map pans do NOT reset it —
-     that would yank a visitor who has scrolled down back to a short list. */
-  useEffect(() => {
-    setShown(PAGE_SIZE);
-  }, [tab, initial, lang]);
-
-  /* Grow the window when the end of the grid comes within a screen of the view. */
-  const more = rendered.length < listed.length;
-  useEffect(() => {
-    const box = listRef.current;
-    const end = sentinelRef.current;
-    if (!more || !box || !end) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) setShown((n) => Math.max(n, limit) + PAGE_SIZE);
-      },
-      { root: box, rootMargin: '0px 0px 1500px 0px' },
-    );
-    io.observe(end);
-    return () => io.disconnect();
-  }, [more, limit]);
-
-  const openSpot = useCallback((shop: Shop): void => setSpot(shop), []);
-
-  /* Tapping a pin brings its card to the middle of the grid. */
-  useEffect(() => {
-    const box = listRef.current;
-    if (pinned === null || !box) return;
-    const card = box.querySelector<HTMLElement>(`[data-spot-id="${pinned}"]`);
-    if (!card) return;
-    box.scrollTo({
-      top: Math.max(0, card.offsetTop - box.clientHeight / 2 + card.offsetHeight / 2),
-      behavior: 'smooth',
-    });
-  }, [pinned, listed]);
 
   const tabs: { id: AboutTab; label: string }[] = [
     { id: 'attraction', label: t('Here_Attraction', lang) },
@@ -675,22 +486,18 @@ export function InsadongAbout({ controller }: InsadongAboutProps): JSX.Element {
     void window.api.kiosk.setScreen(
       id === 'history' ? 'about_history' : id === 'culture' ? 'about_culture' : 'about_attractions',
     );
-    setInitial('');
+    setGridKey((n) => n + 1);
     setSpot(null);
-    setMapIds(null);
-    setPinned(null);
     if (listRef.current) listRef.current.scrollTop = 0;
   };
 
   const detail = spot
-    ? placeDetail(spot, lang, getKioskLocation(controller.kioskId).name)
+    ? placeDetail(spot, lang, kioskPlaceName(controller.kioskId, lang))
     : null;
 
-  /* 관광명소 / 역사 / 문화 sit on fixed 580px plates; their translations do not.
-     One factor for the three so the row keeps a single size, and one for the
-     card names inside their 521 column. */
+  /* 관광명소 / 역사 / 문화 sit on fixed 580px plates; their translations do not: one factor for
+     the three, so the row keeps a single size. */
   useFitText(tabsRef, styles.tabLong, lang !== 'ko', 0.6, `${lang}|tabs`);
-  useFitText(listRef, styles.nameLong, lang !== 'ko', 0.7, `${lang}|${tab}|${visible.length}|${rendered.length}`);
 
   return (
     <>
@@ -711,24 +518,14 @@ export function InsadongAbout({ controller }: InsadongAboutProps): JSX.Element {
         ))}
       </div>
 
-      {tab === 'attraction' && showInitials && !detail && (
-      <div className={styles.initials}>
-        {INITIALS.map((letter) => (
-          <button
-            key={letter}
-            type="button"
-            className={`${styles.initial} ${letter === initial ? styles.initialOn : ''}`}
-            onClick={() => {
-              setInitial((cur) => (cur === letter ? '' : letter));
-              setMapIds(null);
-              setPinned(null);
-            }}
-          >
-            {letter}
-          </button>
-        ))}
-      </div>
-      )}
+      <AttractionGrid
+        key={gridKey}
+        places={places}
+        origin={here}
+        noImage={iconUrl('noimage')}
+        hidden={tab !== 'attraction' || detail !== null}
+        onOpen={setSpot}
+      />
 
       {detail ? (
         <SpotDetailCard
@@ -736,99 +533,23 @@ export function InsadongAbout({ controller }: InsadongAboutProps): JSX.Element {
           className={lowReach ? `${styles.detailEmbed} ${styles.detailEmbedLow}` : styles.detailEmbed}
         />
       ) : (
+        tab !== 'attraction' && (
         <div
           ref={listRef}
-          className={`${styles.body} ${tab === 'attraction' ? '' : styles.storyBody} ${
-            lowReach && tab !== 'attraction' ? styles.storyBodyLow : ''
-          }`}
+          className={`${styles.storyBody} ${lowReach ? styles.storyBodyLow : ''}`}
         >
-          {tab === 'attraction' && (
-            <>
-              <JejuSpotMap
-                className={styles.map}
-                spots={mapSpots}
-                width={1812}
-                height={767}
-                lang={lang}
-                activeId={pinned}
-                onSelect={setPinned}
-                onOpen={(id) => {
-                  const hit = places.find((sh) => sh.id === id);
-                  if (hit) setSpot(hit);
-                }}
-                onViewportChange={setMapIds}
-                /* Where to open when no row can be placed. Without this the map
-                   would fall back to JEJU_CENTER — an island 450km away. */
-                fallbackCenter={here}
-                fallbackZoom={16}
-              />
-              {listed.length > 0 ? (
-                <>
-                  <div className={styles.grid}>
-                    {rendered.map((shop) => (
-                      <SpotCard key={shop.id} shop={shop} lang={lang} noImg={noImg} onOpen={openSpot} />
-                    ))}
-                  </div>
-                  {more && <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />}
-                </>
-              ) : (
-                <div className={styles.emptyWrap}>
-                  <p className={styles.empty}>
-                    {places.length === 0
-                      ? /* Here_AttractionContent left the sheet (2026-09-30) and t() would print the
-                           bare key. Search_NoContent is the sheet's own "no such place" line. */
-                          tExact('Here_AttractionContent', lang) || tExact('Search_NoContent', lang) || '표시할 관광명소가 없습니다'
-                      : visible.length > 0
-                        ? /* The MAP is narrowed, not the filter — 전체 보기 is the way back. */
-                          tExact('Here_NoMatchInView', lang) || '이 지역에는 관광명소가 없습니다'
-                        : tExact('Here_NoMatch', lang) || '해당 초성의 관광명소가 없습니다'}
-                  </p>
-                  {visible.length > 0 && mapIds && (
-                    <button type="button" className={styles.resetView} onClick={() => setMapIds(null)}>
-                      {tExact('Here_ShowAll', lang) || '전체 보기'}
-                    </button>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-
           {tab === 'history' && <HistoryStory lang={lang} />}
           {tab === 'culture' && <CultureStory lang={lang} />}
         </div>
+        )
       )}
 
-      {!detail && (
-        <>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollUp}`}
-            onClick={() => listRef.current?.scrollBy({ top: -SCROLL_STEP, behavior: 'smooth' })}
-            aria-label="위로"
-          >
-            {iconUrl('scroll-arrow') && (
-              <img src={iconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
-            )}
-          </button>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollDown}`}
-            onClick={() => listRef.current?.scrollBy({ top: SCROLL_STEP, behavior: 'smooth' })}
-            aria-label="아래로"
-          >
-            {iconUrl('scroll-arrow') && (
-              <img src={iconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
-            )}
-          </button>
-        </>
-      )}
+      {!detail && tab !== 'attraction' && <ScrollButtons target={listRef} step={SCROLL_STEP} />}
 
       <InsadongLeftNav onHome={goHome} onBack={goBack} />
 
-      {!lowReach && (detail || tab !== 'attraction') && banner && (
-        <button type="button" className={styles.banner} onClick={() => controller.startPhoto()} aria-label="가상 한복 체험">
-          <img src={banner} alt="" draggable={false} />
-        </button>
+      {!lowReach && (detail || tab !== 'attraction') && (
+        <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
       )}
     </>
   );

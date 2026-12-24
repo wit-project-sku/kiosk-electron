@@ -59,11 +59,11 @@
 }
 
 /* Picked: the solid brand plate with white Bold type (6249:32297 / 32360) —
-   NOT JejuPill's pale #ffeac7-with-ring pillActive. This page's frames were the
+   NOT pill's pale #ffeac7-with-ring pillActive. This page's frames were the
    last drawing that old picked look; the re-read replaced it.
 
    Defined inline (not `composes: pill`) so .tabActive always wins — composed
-   JejuPill rules were overriding background/color and the landing tab looked
+   pill rules were overriding background/color and the landing tab looked
    idle even when tab === 'tamna'. */
 .tabActive {
   border: none;

@@ -29,3 +29,11 @@ export const COMING_SOON_SUFFIX: Record<string, string> = {
 export function withComingSoon(label: string, lang: string): string {
   return label + (COMING_SOON_SUFFIX[lang] ?? COMING_SOON_SUFFIX.ko);
 }
+
+/**
+ * 기부 screens drawn by the app itself (true) or the WIT Global donation web app
+ * in a webview (false). The rollback switch for the native screens: flip to
+ * false and every layout shows the web app again. The webview path and its
+ * allowed origin stay for one production release after the switch (D4).
+ */
+export const DONATION_NATIVE = true;

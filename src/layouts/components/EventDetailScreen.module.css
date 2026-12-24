@@ -19,7 +19,7 @@
   transform: translateX(-50%);
   box-sizing: border-box;
   width: 1820px;
-  height: 1825px;
+  height: var(--event-card-height, 1825px);
   background: #ffffff;
   border: none;
   border-radius: 80px;
@@ -242,7 +242,7 @@
   height: 56px;
 }
 
-/* OSM tile usage policy requires visible attribution. */
+/* OSM's and Google's terms require visible attribution. */
 .mapAttribution {
   position: absolute;
   left: 16px;

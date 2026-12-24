@@ -1,12 +1,12 @@
 /*
  * 거문오름 예약 (geomun) — Figma 6935:69555 (거문오름 소개 tab) and 6935:69554
- * (탐방 안내 tab). One page, three 580×170 pills (JejuTabRow's own shape and
+ * (탐방 안내 tab). One page, three 580×170 pills (TabRow's own shape and
  * states, so the row is the shared component); only the content column under
  * the pills changes per tab.
  *
  * Geometry, standard layout (both frames' content sits 8–16px off the artboard
  * origin — the coordinates here are re-based to the standard 170 column):
- *   pill row   y700 (JejuTabRow's own position)
+ *   pill row   y700 (TabRow's own position)
  *   content    one scroll column y920 → y3267 (the 상점 검색 promo banner's top
  *              edge, which both frames draw). 소개 fits (foot 2863); 안내 runs
  *              to 3457 — the frame overlaps its own banner, so the column
@@ -428,30 +428,6 @@
 }
 
 /* Right-hand ▲▼ — same chrome position as the other 제주 content pages. */
-.scrollBtn {
-  position: absolute;
-  left: 2027px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.scrollUp   { top: 2103px; }
-.scrollDown { top: 2223px; }
-
-.scrollBtnImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.scrollUp .scrollBtnImg   { transform: rotate(90deg); }
-.scrollDown .scrollBtnImg { transform: rotate(-90deg); }
 
 /* ────────────────────────────────────────────────────────────────────────────
  * 베리어프리 (♿, mode-bar shape) — Figma 6942:49674 (소개) / 6942:49728 (안내).
@@ -460,7 +436,7 @@
  * the foot. Content foots at 3336, 50 above the y3434 pills.
  * ──────────────────────────────────────────────────────────────────────────── */
 
-/* Doubled class on purpose — `.tabs` (top: 700px) lives in JejuTabRow's own
+/* Doubled class on purpose — `.tabs` (top: 700px) lives in TabRow's own
    module, so a single class in a DIFFERENT file would tie on specificity and
    the bundler's stylesheet order would decide. Same trick as JejuAbout. */
 .tabsLow.tabsLow {
@@ -473,5 +449,3 @@
 }
 
 /* Barrier-free right-hand ▲▼ — the shared 6442:105429 band, as JejuAbout. */
-.scrollUpLow   { top: 2223px; }
-.scrollDownLow { top: 2428px; }

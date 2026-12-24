@@ -1,0 +1,368 @@
+.donation-root {
+  .outfit-page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 모달 열림 시 페이지를 SideNav 위로 올려 딤이 좌측 네비까지 덮게 한다 */
+  .outfit-page--modal {
+    z-index: 100;
+  }
+
+  /* 촬영 안내 팝업 (Figma 5535:18720) — 이 화면 위에 딤 + 중앙 이미지 */
+  .outfit-guide {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  /* Figma 5535:18751: 1173x2382, 라운드 80, 상단 780, 가로 중앙 (좌 494) */
+  .outfit-guide__img {
+    position: absolute;
+    top: 780px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1173px;
+    height: 2382px;
+    border-radius: 80px;
+    object-fit: cover;
+    object-position: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  }
+
+  /* 촬영 실패 — 안내 이미지 위 중앙 카드 + 재시도/닫기 */
+  .outfit-capture__error {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 62;
+    box-sizing: border-box;
+    width: 1100px;
+    max-width: 86%;
+    background: #ffffff;
+    border-radius: 60px;
+    padding: 96px 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 72px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  }
+
+  .outfit-capture__error-text {
+    margin: 0;
+    text-align: center;
+    font-size: 62px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #333333;
+  }
+
+  .outfit-capture__error-actions {
+    display: flex;
+    gap: 40px;
+  }
+
+  .outfit-capture__btn {
+    min-width: 320px;
+    height: 150px;
+    padding: 0 60px;
+    border: none;
+    border-radius: 45px;
+    background: var(--donation-accent);
+    color: #ffffff;
+    font-size: 56px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .outfit-capture__btn--ghost {
+    background: #ffffff;
+    border: 5px solid var(--color-border, #e8e8e8);
+    color: #636363;
+  }
+
+  /* 헤더/푸터 풀블리드 + 한 화면 고정 (PageBody 기본 패딩/gap 제거) */
+  .page-body.outfit-page {
+    padding: 0;
+    gap: 0;
+  }
+
+  /* Figma 좌표 그대로: 헤더(699) 아래 61 여백, 좌우 패딩 170.
+     flex 로 늘이지 않고 고정 흐름 → 카드/간격이 Figma 픽셀과 1:1. */
+  .outfit-body {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 61px 170px 0 170px;
+  }
+
+  /* Intro — 좌측 정렬 (Figma: 헤딩 x=309, 설명 x=172) */
+  .outfit-intro {
+    flex: 0 0 auto;
+    margin-bottom: 134px;
+    text-align: left;
+  }
+
+  /* 학교 흐름은 하단에 모금 현황 블록이 추가되므로 간격을 좁혀 한 화면에 맞춘다 */
+  .outfit-page--school .outfit-intro {
+    margin-bottom: 80px;
+  }
+
+  /* 촬영 안내(학교) — Figma 5535:18466/18468: 테마색 Bold 55, 2줄, 중앙, px40.
+     `.outfit-guide` 는 촬영 팝업 딤 오버레이(위 13행)이므로 이름을 분리한다. */
+  .outfit-shot-guide {
+    flex: 0 0 auto;
+    margin: 0 0 80px;
+    padding: 0 40px;
+    text-align: center;
+    font-size: 55px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .outfit-intro__title {
+    /* Figma 5535:18762: 좌측 x=307 (본문패딩 170 + 137), 박스높이 93 (68*1.37) */
+    margin: 0 0 17px 137px;
+    font-size: 68px;
+    font-weight: 700;
+    line-height: 1.37;
+    white-space: nowrap;
+  }
+
+  .outfit-intro__desc {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    /* Figma: 설명 프레임 내부 별이 x=212 (본문패딩 172 + 40) */
+    margin: 0 0 0 40px;
+    /* Figma 5535:18786 — Noto Sans Bold 50px #999, 한 줄 */
+    font-size: 50px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--color-text-muted, #999999);
+  }
+
+  .outfit-intro__star {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+    line-height: 1;
+    color: var(--color-text-muted, #999999);
+  }
+
+  /* Grid — Figma 5535:18763 프레임: x+71 인셋(폭 1678 = 787*2 + 104),
+     높이 1660 = 806*2 + 48 (고정, 늘이지 않음) */
+  .outfit-swiper-wrap {
+    flex: 0 0 auto;
+    height: 1660px;
+    margin: 0 71px;
+  }
+
+  /* 학교 흐름 또는 아이템 2개 이하(1행) → 높이 축소, 가로 나열 */
+  .outfit-page--school .outfit-swiper-wrap,
+  .outfit-page--school .outfit-swiper,
+  .outfit-page--onerow .outfit-swiper-wrap,
+  .outfit-page--onerow .outfit-swiper {
+    height: 806px;
+  }
+
+  .outfit-swiper {
+    height: 1660px;
+    /* 하단 행 카드의 테두리/그림자/선택 링이 잘리지 않도록:
+       좌우 슬라이드는 계속 클립하되 30px 잉크 블리드 허용 */
+    overflow: clip;
+    overflow-clip-margin: 30px;
+  }
+
+  .outfit-slide {
+    width: 787px !important;
+    height: 806px !important;
+  }
+
+  /* Figma 행 간격 48 — Swiper grid는 spaceBetween(104, 열간격)을
+     하단 행 slide의 inline margin-top으로도 적용하므로 그 값만 48로 덮어씀 */
+  .outfit-swiper .outfit-slide[style*='margin-top'] {
+    margin-top: 48px !important;
+  }
+
+  /* 기본: 평범한 회색 테두리 + 그림자 */
+  .outfit-card {
+    box-sizing: border-box;
+    display: block;
+    width: 787px;
+    height: 806px;
+    padding: 0;
+    border: 10px solid var(--color-border, #e8e8e8);
+    border-radius: 80px;
+    box-shadow: 0 4px 7px 3px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  /* 선택 시: 테두리를 primary 색으로, 그림자는 제거 */
+  .outfit-card--on {
+    border-color: var(--donation-accent);
+    box-shadow: none;
+  }
+
+  .outfit-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* 학교 교복 카드 — 이미지를 고정 세로 비율(59/90) 박스로 중앙 배치 */
+  .outfit-page--school .outfit-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 교복 이미지 — 고정 크기 418.629×638.618 (aspect 59/90), 전체가 보이도록 contain */
+  .outfit-page--school .outfit-card__img {
+    width: 418.629px;
+    height: 638.618px;
+    aspect-ratio: 59 / 90;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .outfit-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 787px;
+    height: 806px;
+    font-size: 44px;
+    color: var(--color-text-muted, #999999);
+  }
+
+  .outfit-status,
+  .outfit-empty {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 50px;
+    color: var(--color-text-muted, #999999);
+  }
+
+  .outfit-status--error {
+    color: #b42318;
+  }
+
+  /* Buttons — Figma 5535:18772/18778: 815x150, gap 190, 좌우 170, 위 171 / 아래 212 */
+  .outfit-actions {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 190px;
+    padding: 171px 170px 212px 170px;
+  }
+
+  /* 학교 흐름은 하단 모금 현황을 위해 버튼 상하 여백 축소 */
+  .outfit-page--school .outfit-actions {
+    padding: 110px 170px 90px 170px;
+  }
+
+  /* 모금 현황 블록 — Figma 5659:96261~96270 (촬영 대기 중 기부 정보) */
+  .outfit-donation {
+    flex: 0 0 auto;
+    padding: 0 170px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Figma 5659:96261: 모금 현황 카드/지표는 하단 검정 바(3267) 바로 위에 붙는다.
+     남는 세로 공간을 이 블록 위쪽이 흡수하도록 auto 밀어내기를 여기로 옮긴다
+     (.app-footer 의 margin-top:auto 와 나눠 가지지 않도록 푸터는 0 으로). */
+  .outfit-page--school .outfit-donation {
+    margin-top: auto;
+    margin-bottom: 120px;
+  }
+
+  .outfit-page--school .app-footer {
+    margin-top: 0;
+  }
+
+  /* 모금 현황 카드 — 흰 배경, border5 #e8e8e8, radius45, h416 */
+  .outfit-funding {
+    box-sizing: border-box;
+    min-height: 416px;
+    border: 5px solid #e8e8e8;
+    border-radius: 45px;
+    padding: 60px 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 44px;
+  }
+
+  .outfit-funding__label {
+    margin: 0;
+    font-size: 76px;
+    font-weight: 700;
+  }
+
+  .outfit-funding__bar {
+    height: 24px;
+    border-radius: 999px;
+    background: #e8e8e8;
+    overflow: hidden;
+  }
+
+  .outfit-funding__fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .outfit-funding__amount {
+    margin: 0;
+    text-align: right;
+    font-size: 76px;
+    font-weight: 700;
+  }
+
+  /* 참여자·수혜자 — Regular 70 #636363 중앙 */
+  .outfit-donation__stats {
+    margin: 46px 0 0;
+    text-align: center;
+    font-size: 70px;
+    font-weight: 400;
+    color: #636363;
+  }
+
+  .outfit-action {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    width: 100%;
+    height: 150px;
+    padding: 40px 50px;
+    border: 5px solid var(--color-border, #e8e8e8);
+    border-radius: 45px;
+    /* 선택 완료 시 활성 = 조직 테마 강조색 */
+    background: var(--donation-accent);
+    color: #fff;
+    font-size: 58px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  /* Figma 5535:18772 — 미선택(기본) 상태 = #999 회색 */
+  .outfit-action:disabled {
+    background: #999999;
+  }
+}

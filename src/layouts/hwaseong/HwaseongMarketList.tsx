@@ -1,55 +1,60 @@
-import { useMemo, useRef, useState } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
+/**
+ * Shared 전국시장 / 전국 휴게소 list — Figma 7956:62204: places from the bundled nationwide sheet,
+ * grouped by region tab, on the shared PlaceList.
+ */
+import { useMemo, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { provinceLabel, useLang } from '@renderer/lib/i18n';
-import { firstTags } from '@renderer/lib/shops';
+import { padImages } from '@renderer/lib/shops';
 import { NATIONWIDE_MARKETS, type NationwideMarket } from '@renderer/data/nationwideMarkets.generated';
 import { pickText } from '@renderer/data/types';
-import { useFitText } from '@layouts/components/fitText';
+import { PlaceList } from '@layouts/components/shops/PlaceList';
 import { HwaseongHeader } from './HwaseongHeader';
-import { HwaseongBanner } from './HwaseongBanner';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
-import styles from './HwaseongMarketScreen.module.css';
+import { HwaseongPageBg } from './HwaseongPageBg';
+import { HWASEONG_LIST_VARS } from './hwaseongLists';
+import { leadingChosung, type Chosung } from '@renderer/lib/chosung';
+
+/** One region tab: the sheet `province.ko` values it holds, and the Korean
+ *  label when it differs from the first of them (서울 → 서울시). */
+export interface RegionTab {
+  provinces: string[];
+  ko?: string;
+}
 
 interface Props {
   controller: KioskController;
-  /** Header title id (e.g. '전국시장' or '전국 휴게소'). */
+  /** Header title id — also the 상세 page's title (e.g. '전국시장', '전국 휴게소'). */
   title: string;
-  /** Province keys (sheet `province.ko` values) that get a tab, in order. */
-  provinces: string[];
+  tabs: RegionTab[];
+  /** The rows to list — 전국시장's markets (default) or 전국휴게소's service areas. */
+  data?: readonly NationwideMarket[];
 }
 
-/**
- * Shared 전국시장/전국휴게소 list — nationwide markets from the bundled sheet,
- * filtered to the given provinces (전국시장 = 시/cities, 전국휴게소 = 도/provinces).
- * Tabs + cards match Figma node 4167-173323. No images in the sheet → shared
- * no-image placeholder; QR only when a market has a real link.
- */
-export function HwaseongMarketList({ controller, title, provinces }: Props): JSX.Element {
+export function HwaseongMarketList({ controller, title, tabs, data = NATIONWIDE_MARKETS }: Props): JSX.Element {
   const lang = useLang();
   const setDetail = useDetailStore((s) => s.setItem);
-  const [activeKr, setActiveKr] = useState(provinces[0] ?? '');
+  const [active, setActive] = useState(0);
+  const [initial, setInitial] = useState<Chosung | ''>('');
 
-  /* Korean province names are three glyphs and fit the 340px tab on one line;
-     every other language is far longer. There the label wraps and the row
-     shrinks together if it still overflows — see "Other languages" in the CSS. */
-  const wide = lang !== 'ko';
-  const tabsRef = useRef<HTMLDivElement>(null);
-  useFitText(tabsRef, styles.tab, wide, 0.72, provinces.map((p) => provinceLabel(p, lang)).join('|'));
+  const tabLabel = (tab: RegionTab): string =>
+    lang === 'ko' && tab.ko ? tab.ko : provinceLabel(tab.provinces[0] ?? '', lang);
 
-  const visible = useMemo(
-    () => NATIONWIDE_MARKETS.filter((m) => m.province.ko.trim() === activeKr),
-    [activeKr],
-  );
+  const visible = useMemo(() => {
+    const provinces = new Set(tabs[active]?.provinces ?? []);
+    return data.filter(
+      (m) => provinces.has(m.province.ko.trim()) && (!initial || leadingChosung(m.name.ko ?? '') === initial),
+    );
+  }, [data, tabs, active, initial]);
 
   const noImg = hwaseongIconUrl('noimage');
 
   const openDetail = (m: NationwideMarket): void => {
     setDetail({
-      from: 'market',
-      title: '전국시장',
+      from: controller.screen,
+      title,
       name: pickText(m.name, lang),
       category: pickText(m.district, lang),
       photos: noImg ? [noImg] : [],
@@ -62,69 +67,34 @@ export function HwaseongMarketList({ controller, title, provinces }: Props): JSX
       instagram: '',
       blogReviews: m.naverLink,
     });
-    controller.navigate('detail', '전국시장 상세');
+    controller.navigate('detail', `${title} 상세`);
   };
 
   return (
-    <div className={styles.root}>
-      <div className={styles.bgBase} />
-      {hwaseongIconUrl('bg') && (
-        <img src={hwaseongIconUrl('bg')} alt="" className={styles.bgImage} draggable={false} />
-      )}
-
+    <>
+      <HwaseongPageBg />
       <HwaseongHeader controller={controller} title={title} />
-
-      <div className={styles.results}>
-        {/* Province tabs (from sheet) */}
-        <div ref={tabsRef} className={styles.tabs}>
-          {provinces.map((prov) => (
-            <button
-              key={prov}
-              type="button"
-              className={`${styles.tab} ${wide ? styles.tabLong : ''} ${prov === activeKr ? styles.tabSelected : ''}`}
-              onClick={() => setActiveKr(prov)}
-            >
-              {provinceLabel(prov, lang)}
-            </button>
-          ))}
-        </div>
-
-        {/* Market cards */}
-        {visible.map((m, i) => {
-          const name = pickText(m.name, lang);
-          return (
-            <button type="button" key={`${name}-${i}`} className={styles.card} onClick={() => openDetail(m)}>
-              <div className={styles.cardInner}>
-                <div className={styles.thumb}>
-                  {noImg ? <img src={noImg} alt="" draggable={false} loading="lazy" /> : <div className={styles.thumbEmpty} />}
-                </div>
-                <div className={styles.info}>
-                  <div className={styles.nameRow}>
-                    <span className={styles.name}>{name}</span>
-                    <span className={`${styles.region} ${wide ? styles.regionLong : ''}`}>
-                      <span className={styles.dot} />
-                      {pickText(m.district, lang) || provinceLabel(activeKr, lang)}
-                    </span>
-                  </div>
-                  <p className={styles.address}>{pickText(m.address, lang)}</p>
-                  <p className={styles.hours}>{pickText(m.openTime, lang)}</p>
-                  <p className={styles.tags}>{firstTags(pickText(m.hashtag, lang))}</p>
-                </div>
-              </div>
-              {/* QR only when the market has a real link (no empty bordered box). */}
-              {m.naverLink && (
-                <div className={styles.qr}>
-                  <QRCodeSVG value={m.naverLink} level="M" style={{ width: '100%', height: '100%' }} />
-                </div>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
+      <PlaceList
+        tabs={tabs.map((tab, i) => ({ id: String(i), label: tabLabel(tab) }))}
+        tab={String(active)}
+        onTab={(id) => setActive(Number(id))}
+        initials={{
+          value: initial,
+          onPick: (letter) => setInitial((cur) => (cur === letter ? '' : letter)),
+        }}
+        rows={visible.map((m, i) => ({
+          key: `${m.name.ko}-${i}`,
+          name: pickText(m.name, lang),
+          category: pickText(m.district, lang) || provinceLabel(m.province.ko.trim(), lang),
+          address: pickText(m.address, lang),
+          line: pickText(m.description, lang),
+          // The sheet carries no photos: both slots show the placeholder.
+          photos: padImages([], noImg, 2),
+          onOpen: () => openDetail(m),
+        }))}
+        vars={HWASEONG_LIST_VARS}
+      />
       <HwaseongLeftNav onHome={() => controller.navigate('home', 'Back')} />
-
-      <HwaseongBanner onClick={() => controller.startPhoto()} />
-    </div>
+    </>
   );
 }

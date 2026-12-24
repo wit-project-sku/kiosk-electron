@@ -35,8 +35,12 @@ const log = createLogger('security');
  * install-directory folders on its own allowlist — see `appResourceProtocol.ts`
  * for why it is a separate scheme from `media:` rather than a reuse of it.
  *
+ * `media:` in connect-src is the customer display's clip warmer
+ * (`lib/clipWarmer.ts`), which fetch()es local clips to get them into the OS
+ * file cache. It reads only what <video> could already load from media://.
+ *
  * The two `https://` origins in `connect-src` are 제주's AI 손톱 건강분석
- * (`layouts/jeju/fillme`) — the ONE screen whose renderer talks to the network
+ * (`layouts/fillme`) — the ONE screen whose renderer talks to the network
  * directly instead of going through main over IPC:
  *   · `admin-v2.fillme.co.kr` — FillMe's own analysis API. A third party's
  *     server, not ours, with no stage twin, so it is a constant on both sides
@@ -70,7 +74,7 @@ const productionCsp = (): string =>
   "media-src 'self' https: media: blob:; " +
   "style-src 'self' 'unsafe-inline'; " +
   "script-src 'self' appres: 'wasm-unsafe-eval'; " +
-  `connect-src 'self' appres: ${FILLME_API_ORIGIN} ${witteriaApiOrigin()}`;
+  `connect-src 'self' appres: media: ${FILLME_API_ORIGIN} ${witteriaApiOrigin()}`;
 
 let cspApplied = false;
 function applyProductionCsp(contents: WebContents): void {
@@ -98,8 +102,8 @@ function applyProductionCsp(contents: WebContents): void {
  * NOTE: `before-input-event` only catches keys delivered to the focused window.
  * Some combos (Ctrl+Alt+Del, and on many systems the ⊞ Win key and Alt+Tab) are
  * intercepted by the Windows shell BEFORE the app sees them, so they can't be
- * blocked here — those require OS-level lockdown (see scripts/lockdown-kiosk.ps1
- * and Windows Assigned Access).
+ * blocked here — those need Windows settings on the kiosk PC (the kiosk PC
+ * setup guide; the PowerShell lockdown script was dropped 2026-12-01).
  */
 function blockReservedShortcuts(contents: WebContents): void {
   if (is.dev) return;
@@ -144,7 +148,7 @@ function isAllowedNavigation(url: string, devServerUrl: string | undefined): boo
 
 /**
  * Suppress Electron's native HTTP-auth dialog for the webview embed session.
- * Without this, sites that return a 401 (e.g. witteria.com) pop up an OS-level
+ * Without this, sites that return a 401 (e.g. witmarket.net) pop up an OS-level
  * login modal. Calling callback() with no args cancels the challenge so the
  * site's own in-page login UI renders inside the webview instead.
  */
@@ -174,9 +178,14 @@ export function applyWebContentsSecurity(
     }
   });
 
-  // Open external links in the OS browser; never spawn in-app windows.
+  // Never spawn in-app windows. In dev, links open in the OS browser; on a
+  // kiosk they must NOT: Chrome would come up over the touch screen and stay
+  // there for the next visitor (인사동 쉼터, 2026-11-24/25). Log the URL so a
+  // stray link can be traced from the kiosk's log.
   contents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://') || url.startsWith('http://')) {
+    if (!is.dev) {
+      log.warn('Blocked external window on kiosk', { url });
+    } else if (url.startsWith('https://') || url.startsWith('http://')) {
       void shell.openExternal(url);
     }
     return { action: 'deny' };
@@ -196,13 +205,15 @@ export function applyWebContentsSecurity(
 /**
  * Enforce a single application instance. A second launch focuses the existing
  * window instead of starting a competing process (kiosks must be singletons).
+ * The second launch's arguments are handed over — the desktop 지점 설정
+ * shortcut is a second launch with `--setup`.
  */
-export function enforceSingleInstance(onSecondInstance: () => void): boolean {
+export function enforceSingleInstance(onSecondInstance: (argv: string[]) => void): boolean {
   const gotLock = app.requestSingleInstanceLock();
   if (!gotLock) {
     app.quit();
     return false;
   }
-  app.on('second-instance', onSecondInstance);
+  app.on('second-instance', (_event, argv) => onSecondInstance(argv));
   return true;
 }

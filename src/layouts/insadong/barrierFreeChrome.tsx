@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 import { useLang, type Lang } from '@renderer/lib/i18n';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { barrierFreeTitle } from './barrierFree';
 import styles from './barrierFree.module.css';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { barrierFreeTitle } from '@layouts/components/barrierFree';
 
 /** Pages that already draw their own ♿ bar, or that are not a header page. */
 const SKIP = new Set(['home', 'language', 'search', 'detail', 'photo', 'exchange']);
 
 /** Promo moves flush under the bar, the way Jeju's lowReachBarBanner pages do. */
-const BANNER = new Set(['events', 'market']);
+const BANNER = new Set(['events', 'market', 'ai_detail']);
 
 /**
  * Coral "지금은 베리어프리 모드입니다." bar plus the header/content drop.
@@ -28,7 +29,7 @@ export function BarrierShell({
     <div
       className={`${styles.lowRoot} ${lowReach ? (BANNER.has(screen) ? styles.shiftBanner : styles.shiftBar) : ''}`}
     >
-      {lowReach && <div className={styles.modeBar}>{barrierFreeTitle(lang as Lang)}</div>}
+      {lowReach && <ModeBar title={barrierFreeTitle(lang as Lang)} />}
       {children}
     </div>
   );

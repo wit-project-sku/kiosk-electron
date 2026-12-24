@@ -15,6 +15,7 @@ import { registerPhotoHandlers } from './handlers/photo.handlers';
 import { registerMotionHandlers } from './handlers/motion.handlers';
 import { registerLanguageHandlers } from './handlers/language.handlers';
 import { registerWeatherHandlers } from './handlers/weather.handlers';
+import { registerMapTilesHandlers } from './handlers/mapTiles.handlers';
 import { registerFlightHandlers } from './handlers/flights.handlers';
 import { registerSailingHandlers } from './handlers/sailings.handlers';
 import { registerExchangeHandlers } from './handlers/exchange.handlers';
@@ -31,8 +32,13 @@ import { registerStatsHandlers } from './handlers/stats.handlers';
 import { registerSubtitleHandlers } from './handlers/subtitle.handlers';
 import { registerVideoHandlers } from './handlers/video.handlers';
 import { registerEventsHandlers } from './handlers/events.handlers';
+import { registerTrafficHandlers } from './handlers/traffic.handlers';
+import { registerLotteHandlers } from './handlers/lotte.handlers';
+import { registerDonationHandlers } from './handlers/donations.handlers';
 import { registerUpdateHandlers } from './handlers/update.handlers';
 import { registerFootfallHandlers } from './handlers/footfall.handlers';
+import { registerAutoShotHandlers } from './handlers/autoShot.handlers';
+import { registerSelfTestHandlers } from './handlers/selfTest.handlers';
 
 const log = createLogger('ipc');
 
@@ -55,6 +61,7 @@ export function registerIpcHandlers(container: AppContainer, windows: WindowMana
   registerMotionHandlers(container);
   registerLanguageHandlers(windows);
   registerWeatherHandlers(container);
+  registerMapTilesHandlers();
   registerFlightHandlers(container);
   registerSailingHandlers(container);
   registerExchangeHandlers(container);
@@ -71,7 +78,12 @@ export function registerIpcHandlers(container: AppContainer, windows: WindowMana
   registerSubtitleHandlers(container);
   registerVideoHandlers(container);
   registerEventsHandlers(container);
+  registerTrafficHandlers(container);
+  registerLotteHandlers(container);
+  registerDonationHandlers(container);
   registerUpdateHandlers(container);
   registerFootfallHandlers(container);
+  registerAutoShotHandlers(container);
+  registerSelfTestHandlers(container);
   log.info('IPC handlers registered');
 }

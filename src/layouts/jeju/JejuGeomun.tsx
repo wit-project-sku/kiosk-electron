@@ -1,9 +1,9 @@
 /**
  * 거문오름 예약 — Figma 6935:69555 (거문오름 소개) / 6935:69554 (탐방 안내).
- * The page behind W008's 거문오름 예약 home tile (2026-09 redesign, home
+ * The page behind W011's 거문오름 예약 home tile (2026-09 redesign, home
  * 6792:126444).
  *
- * Three tabs on the shared JejuTabRow (the frames draw exactly its 580×170
+ * Three tabs on the shared TabRow (the frames draw exactly its 580×170
  * pills): 탐방 예약 · 거문오름 소개 · 탐방 안내. Only the last two have frames;
  * 탐방 예약 shows the 준비중 hold until its state lands — presumably the
  * reservation flow or a QR to the booking site — and the page therefore OPENS on
@@ -28,14 +28,13 @@
  */
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { pick, type Lang } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
 import { trackEvent } from '@renderer/lib/analytics';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuTabRow } from './JejuTabRow';
+import { TabRow } from '@layouts/components/TabRow';
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
 import styles from './JejuGeomun.module.css';
 
@@ -44,6 +43,8 @@ import featureLavatube from '@renderer/assets/photos/jeju/geomun/feature-lavatub
 import featureVolcano from '@renderer/assets/photos/jeju/geomun/feature-volcano.png';
 import featureFlag from '@renderer/assets/photos/jeju/geomun/feature-flag.png';
 import phoneIcon from '@renderer/assets/photos/jeju/geomun/phone.svg';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
+import { SCROLL_LOW_WIDE } from '@layouts/components/shops/scrollPlaces';
 
 type TabId = 'reserve' | 'intro' | 'guide';
 
@@ -279,9 +280,6 @@ export function JejuGeomun({ controller }: Props): JSX.Element {
     setCanScroll(!!el && el.scrollHeight > el.clientHeight + 1);
   }, [tab, lang, lowReach]);
 
-  const scrollBy = (delta: number): void =>
-    scrollRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
-
   const select = (id: TabId): void => {
     trackEvent({
       name: 'button_clicked',
@@ -344,7 +342,7 @@ export function JejuGeomun({ controller }: Props): JSX.Element {
       lowReachBarBanner
       lowReachShift={belowModeBar(LOW_REACH_BANNER_HEIGHT)}
     >
-      <JejuTabRow
+      <TabRow
         tabs={TABS.map(({ id, key, label }) => ({ id, label: sheetText(key, lang, label) }))}
         value={tab}
         onChange={select}
@@ -357,7 +355,7 @@ export function JejuGeomun({ controller }: Props): JSX.Element {
       >
         {tab === 'intro' && (
           <>
-            <div className={styles.introPanel}>
+            <div className={styles.introPanel} data-voice-more>
               <div className={styles.introPhoto}>
                 <img src={geomunPhoto} alt="" draggable={false} />
               </div>
@@ -399,7 +397,7 @@ export function JejuGeomun({ controller }: Props): JSX.Element {
           <>
             {noticeBox}
 
-            <div className={styles.guidePanel}>
+            <div className={styles.guidePanel} data-voice-more>
               <div className={styles.guideBar}>
                 <ul>
                   {GUIDE_BAR.map((c) => (
@@ -501,34 +499,13 @@ export function JejuGeomun({ controller }: Props): JSX.Element {
 
         {tab === 'reserve' && (
           <div className={styles.reserveHold}>
-            <p className={styles.reserveHoldText}>{pick(COMING_SOON, lang)}</p>
+            <p className={styles.reserveHoldText} data-voice-state="preparing">{pick(COMING_SOON, lang)}</p>
           </div>
         )}
       </div>
 
       {canScroll && (
-        <>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollUp} ${lowReach ? styles.scrollUpLow : ''}`}
-            onClick={() => scrollBy(-SCROLL_STEP)}
-            aria-label="위로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img src={jejuIconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
-            )}
-          </button>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollDown} ${lowReach ? styles.scrollDownLow : ''}`}
-            onClick={() => scrollBy(SCROLL_STEP)}
-            aria-label="아래로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img src={jejuIconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
-            )}
-          </button>
-        </>
+        <ScrollButtons target={scrollRef} step={SCROLL_STEP} vars={lowReach ? SCROLL_LOW_WIDE : undefined} />
       )}
     </JejuPageFrame>
   );

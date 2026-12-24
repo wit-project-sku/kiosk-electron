@@ -33,8 +33,7 @@ const UI_TEXT = {
   // ── 고궁안내 detail labels ─────────────────────────────────────────────
   // Palace_History / _Attraction / _OpeningTime / _Fee were Localization_Insa rows
   // until the sheet was restructured (2026-09-30) and were dropped without a
-  // replacement. PalaceDetailCard still asks the sheet first, so an operator who
-  // restores the rows wins; these stop t() printing the bare key in the meantime.
+  // replacement. The card that drew them left with the old 고궁안내 상세 (2026-12-17).
   palaceHistory: {
     ko: '역사', en: 'History', ja: '歴史', zh: '历史',
     vi: 'Lịch sử', th: 'ประวัติ', ru: 'История', id: 'Sejarah',
@@ -358,6 +357,18 @@ const UI_TEXT = {
     ru: 'Посмотрите товары со скидкой, доступной только здесь!',
     id: 'Lihat produk yang diskonnya hanya tersedia di lokasi!',
   },
+  /* 제주큐랑's own page (W008 split it off 탐나오). No sheet row for this line —
+     the site's own tagline: "QR 찍고, 내 주변 여행정보 한 눈에". */
+  jejuQurangSubtitle: {
+    ko: 'QR 찍고, 내 주변 여행정보를 한눈에 확인하세요.',
+    en: 'Scan a QR code and see travel info around you at a glance.',
+    ja: 'QRを読み取って、周辺の旅行情報をひと目で確認しましょう。',
+    zh: '扫一扫二维码，周边旅游信息一目了然。',
+    vi: 'Quét mã QR để xem ngay thông tin du lịch quanh bạn.',
+    th: 'สแกน QR แล้วดูข้อมูลท่องเที่ยวรอบตัวคุณได้ในพริบตา',
+    ru: 'Отсканируйте QR-код — и вся информация о поездке рядом с вами перед глазами.',
+    id: 'Pindai QR dan lihat info wisata di sekitar Anda sekaligus.',
+  },
 
   // ── 제주 page-header descriptions ──────────────────────────────────────
   // The row under a 제주 header title. Sheet copy wins wherever a page HAS a
@@ -366,7 +377,7 @@ const UI_TEXT = {
   // placeholder 페이지 설명문.
 
   /**
-   * 제주 검색 — passed by JejuSearch as a `subtitle` prop rather than mapped in
+   * 제주 검색 — passed by ShopSearch as a `subtitle` prop rather than mapped in
    * i18n, because 검색 is also Insadong's, 오산's and 화성's header id and those
    * pages draw no description row (see EXTRA_SUBTITLE_KEYS).
    *
@@ -402,6 +413,141 @@ const UI_TEXT = {
     th: 'ดูข้อมูลที่คุณต้องการสำหรับการเดินทางในเชจู',
     ru: 'Здесь вы найдёте информацию, нужную для поездки по Чеджу.',
     id: 'Temukan informasi yang Anda perlukan untuk perjalanan ke Jeju.',
+  },
+  // ── 인사동 상세 card: distance from this kiosk + the 도보 pill ──────────────
+  /** `{place}` = this kiosk (kioskPlaceName), `{km}` = "1.6". */
+  distanceFrom: {
+    ko: '{place}에서 {km} km', en: '{km} km from {place}', ja: '{place}から {km} km', zh: '距{place} {km} km',
+    vi: 'Cách {place} {km} km', th: 'ห่างจาก {place} {km} กม.', ru: '{km} км от точки «{place}»', id: '{km} km dari {place}',
+  },
+  walkMode: {
+    ko: '도보', en: 'Walk', ja: '徒歩', zh: '步行', vi: 'Đi bộ', th: 'เดิน', ru: 'Пешком', id: 'Jalan kaki',
+  },
+  /** `{n}` = minutes. */
+  walkAbout: {
+    ko: '약 {n}분', en: 'about {n} min', ja: '約{n}分', zh: '约{n}分钟',
+    vi: 'khoảng {n} phút', th: 'ประมาณ {n} นาที', ru: 'около {n} мин', id: 'sekitar {n} menit',
+  },
+  // ── Monitor 2 camera guide (인사동 / 오산 / 화성, CustomerDisplay) ────────
+  /** The title is split around the '10' countdown, which is drawn in its own
+   *  colour: `camTitleBefore` + '10' + `camTitleAfter`. */
+  camTitleBefore: {
+    ko: '', en: 'Photo in ', ja: '', zh: '', vi: 'Chụp ảnh sau ', th: 'ถ่ายภาพใน ', ru: 'Снимок через ', id: 'Foto dalam ',
+  },
+  camTitleAfter: {
+    ko: ' 초후에 촬영이 됩니다.', en: ' seconds', ja: ' 秒後に撮影します', zh: ' 秒后拍照', vi: ' giây', th: ' วินาที', ru: ' секунд', id: ' detik',
+  },
+  camTipGlasses: {
+    ko: '안경은 벗고 찍어주세요.',
+    en: 'Please take off your glasses.',
+    ja: 'メガネを外して撮影してください。',
+    zh: '请摘下眼镜后拍摄。',
+    vi: 'Vui lòng tháo kính khi chụp.',
+    th: 'กรุณาถอดแว่นตาก่อนถ่ายภาพ',
+    ru: 'Пожалуйста, снимите очки.',
+    id: 'Mohon lepas kacamata saat berfoto.',
+  },
+  camTipCircle: {
+    ko: '원안에 ‘얼굴’과 ‘손’을 넣어주세요.',
+    en: 'Keep your ‘face’ and ‘hands’ inside the circles.',
+    ja: '円の中に「顔」と「手」を入れてください。',
+    zh: '请将“脸”和“手”放进圆圈内。',
+    vi: 'Đặt ‘khuôn mặt’ và ‘bàn tay’ vào trong vòng tròn.',
+    th: 'วาง ‘ใบหน้า’ และ ‘มือ’ ไว้ในวงกลม',
+    ru: 'Держите «лицо» и «руки» внутри кругов.',
+    id: 'Letakkan ‘wajah’ dan ‘tangan’ di dalam lingkaran.',
+  },
+  camTipOutside: {
+    ko: '원 밖으로 나가면 이상하게 합성될 수 있어요.',
+    en: 'Stepping outside the circles can distort the photo.',
+    ja: '円の外に出ると、不自然に合成されることがあります。',
+    zh: '离开圆圈可能导致合成效果不自然。',
+    vi: 'Ra ngoài vòng tròn, ảnh ghép có thể bị lỗi.',
+    th: 'หากออกนอกวงกลม ภาพอาจผสานออกมาผิดเพี้ยน',
+    ru: 'Если выйти за круги, фото может исказиться.',
+    id: 'Keluar dari lingkaran bisa membuat foto tampak aneh.',
+  },
+  camDisclaimer: {
+    ko: '# 날씨가 어둡거나 흐린날은 AI 사진 합성이 어색할 수 있어요',
+    en: '# On dark or cloudy days, the AI photo may look less natural',
+    ja: '# 暗い日や曇りの日は、AI写真の合成が不自然になることがあります',
+    zh: '# 天色昏暗或阴天时，AI照片合成可能不太自然',
+    vi: '# Khi trời tối hoặc nhiều mây, ảnh AI có thể kém tự nhiên',
+    th: '# วันที่มืดหรือมีเมฆมาก ภาพ AI อาจดูไม่เป็นธรรมชาติ',
+    ru: '# В тёмную или пасмурную погоду ИИ-фото может выглядеть неестественно',
+    id: '# Saat gelap atau mendung, hasil foto AI bisa kurang alami',
+  },
+  /** Over the outfit picker when the photo could not be taken or made. Same
+   *  wording as the spoken `shoot.failed` line. */
+  photoFailed: {
+    ko: '사진을 만들지 못했습니다.\n다시 촬영해 주세요.',
+    en: 'We couldn’t create your photo.\nPlease try again.',
+    ja: '写真を作成できませんでした。\nもう一度撮影してください。',
+    zh: '照片制作失败。\n请重新拍摄。',
+    vi: 'Không tạo được ảnh.\nVui lòng chụp lại.',
+    th: 'สร้างภาพไม่สำเร็จ\nกรุณาถ่ายใหม่',
+    ru: 'Не удалось создать фото.\nПопробуйте снова.',
+    id: 'Foto gagal dibuat.\nSilakan ulangi.',
+  },
+  // ── 화성휴게소 home 도로교통상황 board (GET /api/traffic/expressway) ─────
+  // No Localization_Hwaseong rows exist for the board. The server's typeName /
+  // road / direction / location / message are Korean source text; only the
+  // headers and the type labels (현황 outside Korean) are translated here.
+  trafficBoardTitle: {
+    ko: '도로교통상황', en: 'Road Traffic', ja: '道路交通状況', zh: '道路交通状况',
+    vi: 'Giao thông', th: 'สภาพจราจร', ru: 'Дорожная обстановка', id: 'Lalu Lintas Jalan',
+  },
+  trafficHeadRoad: {
+    ko: '노선', en: 'Route', ja: '路線', zh: '路线',
+    vi: 'Tuyến', th: 'เส้นทาง', ru: 'Трасса', id: 'Rute',
+  },
+  trafficHeadDirection: {
+    ko: '방향', en: 'Direction', ja: '方向', zh: '方向',
+    vi: 'Hướng', th: 'ทิศทาง', ru: 'Направление', id: 'Arah',
+  },
+  trafficHeadLocation: {
+    ko: '위치', en: 'Location', ja: '場所', zh: '位置',
+    vi: 'Vị trí', th: 'ตำแหน่ง', ru: 'Место', id: 'Lokasi',
+  },
+  trafficHeadStatus: {
+    ko: '현황', en: 'Status', ja: '状況', zh: '状况',
+    vi: 'Tình trạng', th: 'สถานะ', ru: 'Ситуация', id: 'Status',
+  },
+  trafficNone: {
+    ko: '특이사항 없음', en: 'No incidents', ja: '特になし', zh: '暂无异常',
+    vi: 'Không có sự cố', th: 'ไม่มีเหตุการณ์ผิดปกติ', ru: 'Без происшествий', id: 'Tidak ada gangguan',
+  },
+  trafficMore: {
+    ko: '교통정보 더보기', en: 'More traffic info', ja: '交通情報をもっと見る', zh: '查看更多路况',
+    vi: 'Xem thêm thông tin giao thông', th: 'ดูข้อมูลจราจรเพิ่มเติม', ru: 'Подробнее о дорогах', id: 'Info lalu lintas selengkapnya',
+  },
+  trafficTypeCongestion: {
+    ko: '정체', en: 'Congestion', ja: '渋滞', zh: '拥堵',
+    vi: 'Ùn tắc', th: 'รถติด', ru: 'Пробка', id: 'Kemacetan',
+  },
+  trafficTypeAccident: {
+    ko: '사고', en: 'Accident', ja: '事故', zh: '事故',
+    vi: 'Tai nạn', th: 'อุบัติเหตุ', ru: 'ДТП', id: 'Kecelakaan',
+  },
+  trafficTypeWork: {
+    ko: '작업', en: 'Roadwork', ja: '工事', zh: '施工',
+    vi: 'Thi công', th: 'งานซ่อมถนน', ru: 'Ремонт дороги', id: 'Perbaikan jalan',
+  },
+  trafficTypeObstacle: {
+    ko: '장애물', en: 'Obstacle', ja: '障害物', zh: '障碍物',
+    vi: 'Chướng ngại vật', th: 'สิ่งกีดขวาง', ru: 'Препятствие', id: 'Rintangan',
+  },
+  trafficTypeWeather: {
+    ko: '기상', en: 'Weather', ja: '気象', zh: '天气',
+    vi: 'Thời tiết', th: 'สภาพอากาศ', ru: 'Погода', id: 'Cuaca',
+  },
+  trafficTypeNotice: {
+    ko: '공지', en: 'Notice', ja: 'お知らせ', zh: '公告',
+    vi: 'Thông báo', th: 'ประกาศ', ru: 'Объявление', id: 'Pemberitahuan',
+  },
+  trafficTypeOther: {
+    ko: '교통정보', en: 'Traffic info', ja: '交通情報', zh: '交通信息',
+    vi: 'Giao thông', th: 'ข้อมูลจราจร', ru: 'Дорожная информация', id: 'Info lalu lintas',
   },
 } satisfies Record<string, Record<LocalizedLang, string>>;
 

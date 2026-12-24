@@ -1,0 +1,208 @@
+/*
+ * 안녕 로시 — 소개 card (Figma B-08 8723:6681). One white 1820-wide card: the portrait circle and
+ * the profile facts side by side, a hairline at y1080, the longer rows and the photo grid below
+ * (♿: then the hashtag pills with the SNS logos + QRs). Coordinates are the frame's, card-relative.
+ *
+ * The whole card scrolls with the page (B-08 스크롤 하단 여백확인용 10165:54529): it is as tall as
+ * its content (2935 in the frame) and, scrolled to the end, stops 116 short of the visible foot.
+ */
+.card {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border-radius: 42.9px;
+  background: #fff;
+  box-shadow: 0 21.45px 21.45px rgba(143, 147, 157, 0.1);
+  color: #000;
+}
+/* Card top y950 = tabs (700 + 170) + 80, as 취미생활 · 건강습관 (H-02); the body starts at 920. */
+.cardBelowTabs { margin-top: 30px; }
+
+/* The scroller's foot: 116 under the card (10165:54529). The body runs to y3700, 59 under the
+   red band's top (y3641), so the standing page adds those 59 — the card then ends 116 above the
+   band. ♿'s body already ends above its tab row. */
+.scrollIntro { padding-bottom: 175px; }
+.scrollIntroLow { padding-bottom: 116px; }
+
+.top {
+  flex: none;
+  height: 1080px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  padding: 83px 0 0 44px;
+}
+/* 로시's looping clip in the 903 circle. The clip is square with the circle drawn in; the radius
+   and `cover` keep its corners and any non-square clip inside the circle. */
+.portrait { flex: none; display: block; width: 903px; height: 903px; border-radius: 50%; object-fit: cover; }
+
+/* Facts column x1053 y230 — 106 past the circle, 147 below its top. */
+.facts {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 147px 44px 0 106px;
+  display: flex;
+  flex-direction: column;
+  gap: 45px;
+}
+.fact { display: flex; align-items: center; gap: 50px; min-height: 60px; font-size: 50px; line-height: 60px; }
+.factName { gap: 40px; }
+.key { flex: none; font-weight: 700; }
+.val { min-width: 0; font-weight: 400; overflow-wrap: anywhere; }
+.nameChip {
+  flex: none;
+  height: 85px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 23px;
+  background: #FFEAC7;
+  color: #DC3124;
+  font-weight: 700;
+}
+
+.divider { flex: none; display: block; width: 1731px; height: 2.145px; margin-left: 44px; }
+
+/* Under the hairline: the longer rows from y1146 and the photo grid, which ends 80 above the
+   card's foot (2855 → 2935). */
+.lower {
+  flex: none;
+  padding: 64px 93px 80px 92px;
+}
+
+/* The longer rows: x92 (1635 wide, centred), y1146. */
+/* 10165:54558: rows 30 apart at line-height 1.25, the block at 64% and 64 of air under it. */
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding-bottom: 64px;
+  font-size: 50px;
+  opacity: 0.64;
+}
+
+/* 3 × 2 grid of 530 squares, 44 under the rows (x gap 20, y gap 10 as drawn). */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(3, 530px);
+  column-gap: 20px;
+  row-gap: 10px;
+  margin-top: 44px;
+}
+.photo { display: block; width: 530px; height: 530px; object-fit: cover; background: #D9D9D9; }
+.detail { display: flex; align-items: flex-start; gap: 40px; }
+.detail > .key { line-height: 1.25; }
+.detail > .val { flex: 1 1 0; line-height: 1.25; }
+
+/* Hashtags + SNS: 1582 wide, centred (−2), bottom at y2074. */
+.foot {
+  flex: none;
+  width: 1582px;
+  height: 100px;
+  margin: 0 auto 86px;
+  transform: translateX(-2px);
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+.tag {
+  flex: none;
+  min-width: 322px;
+  height: 100px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 30px;
+  border-radius: 42.9px;
+  background: #DC3124;
+  color: #fff;
+  font-size: 50px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sns { flex: none; margin-left: auto; display: flex; align-items: center; gap: 25px; }
+.snsLogo { flex: none; display: block; width: 100px; height: 100px; object-fit: cover; }
+.snsLogoRound { border-radius: 21.45px; }
+/* B-08 (8723:6681) red band: 2160 × 199 across the foot at y3641, top corners rounded 40, 110 in from each side — the
+   hashtags as white pills with red type, the SNS logos + QRs flush right. */
+.band {
+  position: absolute;
+  left: 0;
+  top: 3641px;
+  z-index: 2;
+  width: 2160px;
+  height: 199px;
+  box-sizing: border-box;
+  padding: 0 110px;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  border-radius: 40px 40px 0 0;
+  background: #DC3124;
+  box-shadow: 0 21.45px 42.9px rgba(143, 147, 157, 0.1);
+}
+.bandTag {
+  flex: none;
+  min-width: 322px;
+  height: 100px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 30px;
+  border-radius: 42.9px;
+  background: #fff;
+  color: #DC3124;
+  font-size: 50px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* LotteQr's red ring at the Figma 100px size: 5px ring, 21.45 corner, art at 66%. */
+.qr { width: 100px; height: 100px; border-width: 5px; border-radius: 21.45px; }
+.qr > img,
+.qr > svg { width: 66px; height: 66px; }
+
+/* H-02 취미생활 (10292:182970) · 건강습관: the list starts at y950 (30 under the tab row's body top).
+   Scrolled to the end, the last panel stops 92 above the red band (y3641) — where 건강습관's banner
+   ends (y3549, its list fits): 151 below it reaches the body's foot (y3700). Panels 36 apart. */
+.storyList { gap: 36px; padding-top: 30px; }
+.storyListBand { padding-bottom: 151px; }
+.story {
+  flex: none; display: flex; align-items: center; gap: 48px;
+  padding: 56px 64px; border-radius: 45px; background: #fff; box-sizing: border-box;
+}
+.storyRev { flex-direction: row-reverse; }
+.storyPhoto {
+  flex: none; position: relative; width: 400px; height: 531.65px; overflow: hidden;
+  border-radius: 45.57px; background: #F3EEE7;
+}
+.storyPhoto > img { position: absolute; display: block; max-width: none; object-fit: cover; pointer-events: none; }
+.storyText { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 44px; }
+.storyTitle { display: flex; flex-direction: column; gap: 18px; }
+.storyName { font-size: 52px; font-weight: 700; line-height: normal; color: #2A2320; }
+.storyHead { font-size: 44px; font-weight: 700; line-height: normal; color: #DA291C; }
+.storyBody { margin: 0; font-size: 42px; font-weight: 400; line-height: 61px; color: #5D544E; }
+
+/* H-02 건강습관's 헬스케어 연결 배너 (10292:183443): 1820 × 560 after the three panels → 필미. */
+.care {
+  flex: none; display: flex; align-items: center; gap: 60px; height: 560px; padding: 64px 80px;
+  border-radius: 45px; background: #F7F9FF; box-shadow: 0 2px 24px rgba(0, 0, 0, 0.06); box-sizing: border-box;
+}
+.careText { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.careBrand { display: flex; align-items: center; gap: 18px; height: 48px; font-size: 40px; font-weight: 700; line-height: 48px; color: #2444DA; }
+.careBadge {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 64.85px; height: 40px;
+  border-radius: 8.51px; background: #2444DA;
+}
+.careBadge > img { display: block; width: 43.74px; height: 21.28px; }
+.careTitle { font-size: 60px; font-weight: 700; line-height: normal; color: #2A2320; }
+.careBody { margin: 0; font-size: 42px; line-height: 61px; color: #5D544E; }
+.careCta {
+  margin-top: 36px; padding: 26px 56px; border: 0; border-radius: 43px; background: #2444DA;
+  font: inherit; font-size: 46px; font-weight: 700; line-height: 55px; color: #fff; white-space: pre; cursor: pointer;
+}
+/* The art is 352 square: the 320 circle plus its shadow, so it sits 16 · 14 out of the 320 slot. */
+.careIcon { flex: none; display: block; width: 352px; height: 352px; margin: -14px -16px -18px; }

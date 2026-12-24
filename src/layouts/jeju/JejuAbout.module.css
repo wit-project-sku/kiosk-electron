@@ -15,7 +15,7 @@
  *   2126  the viewport's own 28px scrollbar (Rectangle 4227)
  */
 
-/* The tab row (6212:59067) lives in JejuTabRow — 안녕 '하영' draws the same one. */
+/* The tab row (6212:59067) lives in TabRow — 안녕 '하영' draws the same one. */
 
 /* ── Panel (legacy — 관광명소 상세 등에서만 쓰이면 유지; 역사는 historyPanel) ── */
 .panel {
@@ -340,17 +340,6 @@
   color: #333;
 }
 
-/* ── Hero + chevrons ── */
-.heroRow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.heroRow > * {
-  pointer-events: auto;
-}
-
 .hero {
   position: absolute;
   left: 497px;
@@ -367,40 +356,6 @@
   object-fit: cover;
   display: block;
 }
-
-/* The chevrons are 74.58×41.58 of art (a #999 stroke, round caps) but sit in a
-   150px touch target — the drawn size is far too small to hit on a kiosk. The
-   two are NOT symmetric about the panel: Figma puts them at x423 and x1682. */
-.navBtn {
-  position: absolute;
-  top: 343px;
-  width: 150px;
-  height: 150px;
-  padding: 0;
-  border: none;
-  background: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.navBtn:first-of-type { left: 194.5px; }
-.navBtn:last-of-type  { left: 1453.5px; }
-
-/* One asset — a down chevron — turned into the left and right ones, the same
-   way the frame composes them (Vector 14 rotate 90, Vector 15 rotate −90). */
-.navPrev,
-.navNext {
-  width: 74.58px;
-  height: 41.58px;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.navPrev { transform: rotate(90deg); }
-.navNext { transform: rotate(-90deg); }
 
 /* ── Filmstrip (6212:59055) ──
    Widths are per-photo (315 / 315 / 361 / 314 / 280) because each is an
@@ -581,34 +536,6 @@
 
 /* ── Right-hand scroll buttons (x2027, y2103 / y2223) ──
    The same single asset the list screens rotate into an up and a down arrow. */
-.scrollBtn {
-  position: absolute;
-  left: 2027px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.scrollUp   { top: 2103px; }
-.scrollDown { top: 2223px; }
-
-/* Barrier-free: Figma 6442:105429 right-hand ▲▼ (same tops as the home frame). */
-.scrollUpLow   { top: 2223px; }
-.scrollDownLow { top: 2428px; }
-
-.scrollBtnImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.scrollUp .scrollBtnImg   { transform: rotate(90deg); }
-.scrollDown .scrollBtnImg { transform: rotate(-90deg); }
 
 /* ────────────────────────────────────────────────────────────────────────────
  * LOW-REACH (♿) — Figma 6289:70215 (역사) · 6289:70264 (문화) ·
@@ -631,7 +558,7 @@
  * The frame is told `lowReachSelfLayout`, so the body stays at 0 — every y
  * below is absolute artboard, as in the standard layout.
  * ──────────────────────────────────────────────────────────────────────────── */
-/* Doubled class on purpose. `.tabs` (top: 700px) lives in JejuTabRow's own
+/* Doubled class on purpose. `.tabs` (top: 700px) lives in TabRow's own
    module, so this override has equal specificity in a DIFFERENT file and which
    one wins would come down to the bundler's stylesheet order. `.tabsLow.tabsLow`
    raises it to 0-2-0 and settles it regardless of order. */

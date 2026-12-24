@@ -1,0 +1,330 @@
+/*
+ * 여기는 롯데 — 역사 (B-06 '볼거리', 8723:6491) and 주변 명소 (B-07, 8723:6598). Every length is the frame's
+ * own (1 CSS px = 1 Figma px), measured from the white panel's top-left corner. The panels flow
+ * rather than sit at the frames' absolute offsets, because their text comes from the sheet and is
+ * longer than the frames' placeholder lines.
+ */
+.panel {
+  flex: none;
+  box-sizing: border-box;
+  width: 1818px;
+  background: #fff;
+  border-radius: 42.905px;
+  font-family: 'Pretendard', var(--kiosk-font, 'Noto Sans KR', sans-serif);
+  color: #333;
+  line-height: 1.3;
+}
+
+/* ── B-06 역사 ───────────────────────────────────────────────────────────── */
+.sights {
+  /* The panel's top edge sits at y979; the tabs' body starts at y920. */
+  margin-top: 59px;
+  min-height: 2099px;
+  padding: 109px 84px 120px 97px;
+}
+.top {
+  display: flex;
+  align-items: flex-start;
+}
+.thumbs {
+  flex: none;
+  width: 183px;
+  height: 590px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.thumb,
+.photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: #ede8e3;
+  color: #8c807a;
+  overflow: hidden;
+}
+.thumb {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  font: inherit;
+}
+button.thumb {
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+button.thumb:active {
+  transform: scale(0.96);
+  opacity: 0.85;
+}
+/* The large photo fades in when a thumbnail is swapped into it. */
+.photoIn {
+  animation: lotte-photo-in 0.25s ease-out;
+}
+@keyframes lotte-photo-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.photo {
+  flex: none;
+  width: 894px;
+  height: 590px;
+  margin-left: 19px;
+  font-size: 44px;
+  font-weight: 700;
+}
+.photo img,
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.intro {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 46px 0 0 41px;
+}
+.intro .heading {
+  margin-bottom: 54px;
+}
+/* ● title — the dot is the frame's red, the words its #333. */
+.heading {
+  display: block;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 65px;
+  white-space: nowrap;
+}
+.heading::before {
+  content: '●';
+  color: #dc3124;
+  margin-right: 0.25em;
+}
+.text {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 49.4px;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+.introText {
+  font-weight: 300;
+}
+.section {
+  margin-top: 126px;
+  padding-left: 1px;
+}
+.section + .section {
+  margin-top: 95px;
+}
+.section > .text {
+  margin-top: 34px;
+}
+
+/*
+ * 걸어온 길 (10387:15182) — the #FBF8F3 box: one column per step (20px in from each side), the
+ * year at 60, a 92px round mark at 148 on a 4px line through the marks' centres (192), and what
+ * happened at 264. The last step — the newest — is drawn in the main red.
+ */
+.history {
+  --pad-x: 20px;
+  position: relative;
+  margin: 31px 0 0 -1px;
+  box-sizing: border-box;
+  width: 1623px;
+  min-height: 401px;
+  /* The steps sit in the middle of the box: 잠실's two-line steps start 60 down, 홍대's
+     one-line ones 79 (10387:15182, 10370:14573). */
+  padding: 40px var(--pad-x);
+  border-radius: 42.905px;
+  background: #fbf8f3;
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  align-content: center;
+  align-items: start;
+}
+.step {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.stepWhen {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+/* 92px white disc in a 3px #D9CFC0 ring, a 78px #F4EDE3 disc inside, the 50px picture on it. */
+/* From this step's mark centre to the next one's: one column across, under both marks. */
+.stepLink {
+  position: absolute;
+  top: 132px; /* 44 × 1.4 + 26.4 + 92 / 2 − 2 */
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: #d9cfc0;
+}
+/* 홍대 10370:14573: the time between two steps, on the line between them. */
+.stepGap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 41px;
+  padding: 0 14px;
+  background: #fbf8f3;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 41px;
+  color: #6b6259;
+  white-space: nowrap;
+}
+.stepMark {
+  position: relative;
+  box-sizing: border-box;
+  width: 92px;
+  height: 92px;
+  margin-top: 26.4px; /* 148 − (60 + 44 × 1.4) */
+  border: 3px solid #d9cfc0;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stepMark::before {
+  content: '';
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: #f4ede3;
+}
+.stepMark img {
+  position: relative;
+  display: block;
+}
+.stepWhat {
+  /* Figma's box is 252, but its lines break as if ~195: '옛 점포 건물 철거' (190.5px here) and
+     '롯데월드몰 개장' (176) stay on one line while '스카이브릿지 투어' (201) and '수퍼플렉스 새 단장'
+     (208) wrap. */
+  max-width: 195px;
+  margin-top: 24px; /* 264 − (148 + 92) */
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #5c5c5c;
+  word-break: keep-all;
+  /* A word longer than the box still breaks rather than running into the next step. */
+  overflow-wrap: anywhere;
+  /* Even lines, as the design breaks them: '수퍼플렉스 / 새 단장', not '수퍼플렉스 새 / 단장'. */
+  text-wrap: balance;
+}
+/* ja · zh have no spaces, so keep-all would never wrap them: break between characters, balanced. */
+.stepWhatCjk {
+  word-break: normal;
+}
+/* A step whose sheet line carries its own break: those lines as written, in Figma's 252 box. */
+.stepWhatBroken {
+  max-width: 252px;
+  white-space: pre-line;
+  text-wrap: wrap;
+}
+/* Three steps (홍대): each line has its column, less 12 — '독립영화관 인디스페이스 입점' on one line. */
+.historyWide .stepWhat {
+  max-width: calc(100% - 12px);
+}
+.stepNow .stepWhen {
+  color: #dc3124;
+}
+.stepNow .stepMark {
+  border-color: #dc3124;
+  background: #dc3124;
+}
+.stepNow .stepMark::before {
+  background: #c8281d;
+}
+/* The picture turns white on the red mark, whichever it is. */
+.stepNow .stepMark img {
+  filter: brightness(0) invert(1);
+}
+
+/* ── B-07 주변 명소 ──────────────────────────────────────────────────────── */
+.nearby {
+  margin-top: 61px;
+  min-height: 2240px;
+  padding: 68px 143px 80px 145px;
+}
+.nearby > .heading {
+  margin-left: 51px;
+}
+.nearby > .text {
+  width: 500px;
+  margin: 54px 0 0 48px;
+  font-weight: 300;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 750px);
+  column-gap: 30px;
+  row-gap: 77px;
+  margin-top: 60px;
+}
+.nearby > .text + .cards {
+  margin-top: 70px;
+}
+.card {
+  box-sizing: border-box;
+  min-height: 890px;
+  padding: 45px 50px 48px 50px;
+  border: 0;
+  border-radius: 42.905px;
+  background: #fff;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+.cardPhoto {
+  flex: none;
+  width: 650px;
+  height: 379px;
+  border-radius: 20px;
+  background: #ede8e3;
+  color: #8c807a;
+  font-size: 40px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.cardPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cardName {
+  margin: 29px 0 0 1px;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 65px;
+}
+.cardText {
+  margin-top: 54px;
+}

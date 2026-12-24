@@ -40,6 +40,23 @@ import numpy as np
 MEASURE_WIDTH = int(os.environ.get("HEIGHT_MEASURE_WIDTH", "1280"))
 MEASURE_HEIGHT = int(os.environ.get("HEIGHT_MEASURE_HEIGHT", "720"))
 
+# Sensor mode. HD720 in service; the others are for accuracy tests
+# (main.py --measure --resolution HD2K). A mode other than HD720 measures at its
+# own native size unless HEIGHT_MEASURE_WIDTH/HEIGHT say otherwise, so the
+# extra pixels actually reach the pose model and the point cloud.
+CAMERA_RESOLUTIONS = {
+    "HD720": (1280, 720),
+    "HD1080": (1920, 1080),
+    "HD2K": (2208, 1242),
+}
+
+
+def camera_resolution() -> str:
+    name = os.environ.get("HEIGHT_CAMERA_RESOLUTION", "HD720").upper()
+    if name not in CAMERA_RESOLUTIONS:
+        raise ValueError(f"HEIGHT_CAMERA_RESOLUTION={name}: expected one of {', '.join(CAMERA_RESOLUTIONS)}")
+    return name
+
 # Nothing at a kiosk is a visitor beyond this, and cutting depth short keeps the
 # cloud small and the stereo matcher honest.
 MAX_DEPTH_M = 5.0
@@ -53,6 +70,10 @@ class ZedUnavailable(RuntimeError):
     """The SDK is missing, or no camera answered."""
 
 
+class RecordingEnded(ZedUnavailable):
+    """A replayed .svo2 file has no more frames."""
+
+
 @dataclass
 class Frame:
     """One grab: a point cloud, and the gravity vector that went with it."""
@@ -62,12 +83,17 @@ class Frame:
 
 
 class ZedCamera:
-    def __init__(self) -> None:
+    def __init__(self, svo_path: str | None = None) -> None:
+        # Replay a recording instead of opening the camera (main --measure --svo).
+        # An SVO holds the raw stereo pair and the IMU, so depth is recomputed on
+        # replay — the same recording can be measured under any DEPTH_MODE.
+        self._svo_path = svo_path
         self._sl = None
         self._cam = None
         self._runtime = None
         self._mat = None
         self._resolution = None
+        self._image = None
 
     def open(self) -> None:
         try:
@@ -79,7 +105,12 @@ class ZedCamera:
             ) from exc
 
         init = sl.InitParameters()
-        init.camera_resolution = sl.RESOLUTION.HD720
+        resolution = camera_resolution()
+        init.camera_resolution = getattr(sl.RESOLUTION, resolution)
+        if self._svo_path:
+            init.set_from_svo_file(self._svo_path)
+            # Every frame, as fast as it can be measured — not the wall clock.
+            init.svo_real_time_mode = False
         init.depth_mode = _depth_mode(sl)
         init.coordinate_units = sl.UNIT.METER
         # IMAGE is the SDK default, set explicitly because the front corridor
@@ -96,13 +127,21 @@ class ZedCamera:
         cam = sl.Camera()
         status = cam.open(init)
         if status != sl.ERROR_CODE.SUCCESS:
+            cam.close()  # release whatever the failed open set up
             raise ZedUnavailable(f"ZED open failed: {status}")
 
         self._sl = sl
         self._cam = cam
         self._runtime = sl.RuntimeParameters()
         self._mat = sl.Mat()
-        self._resolution = sl.Resolution(MEASURE_WIDTH, MEASURE_HEIGHT)
+        # A replayed .svo2 has its own size, whatever HEIGHT_CAMERA_RESOLUTION says.
+        if "HEIGHT_MEASURE_WIDTH" in os.environ or (resolution == "HD720" and not self._svo_path):
+            self.measure_size = (MEASURE_WIDTH, MEASURE_HEIGHT)
+        else:
+            native = self._native_resolution()
+            self.measure_size = (native.width, native.height)
+        self._resolution = sl.Resolution(*self.measure_size)
+        self._image = sl.Mat()
 
     def grab(self) -> Frame | None:
         """Next frame, or None if the camera had nothing ready."""
@@ -110,11 +149,42 @@ class ZedCamera:
         if sl is None or cam is None:
             raise ZedUnavailable("grab() before open()")
 
-        if cam.grab(self._runtime) != sl.ERROR_CODE.SUCCESS:
+        status = cam.grab(self._runtime)
+        if status == getattr(sl.ERROR_CODE, "END_OF_SVOFILE_REACHED", None):
+            raise RecordingEnded("end of the recording")
+        if status != sl.ERROR_CODE.SUCCESS:
             return None
 
         cam.retrieve_measure(self._mat, sl.MEASURE.XYZ, sl.MEM.CPU, self._resolution)
         return Frame(points=self._mat.get_data(), gravity=self._gravity())
+
+    def preview(self, width: int, height: int) -> np.ndarray:
+        """The LEFT lens image of the last grab, downscaled, as (H, W, 3) RGB uint8.
+
+        For the pose model only (body.py), held in memory and never stored.
+        Must be called after grab(), on the same frame the point cloud came from
+        — the two are registered pixel for pixel.
+        """
+        sl = self._sl
+        self._cam.retrieve_image(self._image, sl.VIEW.LEFT, sl.MEM.CPU, sl.Resolution(width, height))
+        bgra = self._image.get_data()
+        return np.ascontiguousarray(bgra[:, :, 2::-1])
+
+    def intrinsics(self) -> tuple[float, float, float, float, int, int]:
+        """(fx, fy, cx, cy, width, height) of the left lens at the point-cloud resolution."""
+        info = self._cam.get_camera_information()
+        config = getattr(info, "camera_configuration", info)
+        left = config.calibration_parameters.left_cam
+        res = self._native_resolution()
+        w, h = self.measure_size
+        sx, sy = w / res.width, h / res.height
+        return left.fx * sx, left.fy * sy, left.cx * sx, left.cy * sy, w, h
+
+    def _native_resolution(self):
+        """The sensor mode's size (a recording's own, when replaying an .svo2)."""
+        info = self._cam.get_camera_information()
+        config = getattr(info, "camera_configuration", info)
+        return getattr(config, "resolution", None) or info.camera_resolution
 
     def _gravity(self) -> np.ndarray | None:
         """IMU acceleration, which at rest is the gravity vector.
@@ -135,6 +205,18 @@ class ZedCamera:
         except Exception:  # pragma: no cover — SDK/model variation, never fatal
             return None
 
+    def start_recording(self, path: str) -> None:
+        """Record the raw stereo stream (+ IMU) to an .svo2 file until close().
+
+        Manual test tool ONLY (main --measure --record). An SVO is video of
+        whoever stands in front of the camera; the service path never records.
+        """
+        sl = self._sl
+        params = sl.RecordingParameters(path, sl.SVO_COMPRESSION_MODE.H265)
+        status = self._cam.enable_recording(params)
+        if status != sl.ERROR_CODE.SUCCESS:
+            raise ZedUnavailable(f"could not start recording to {path}: {status}")
+
     def close(self) -> None:
         if self._cam is not None:
             self._cam.close()
@@ -153,6 +235,11 @@ def _depth_mode(sl):
     The enum has been reorganised across SDK majors, so the preference is
     resolved by name with a fallback rather than hard-coded.
     """
+    # Override: HEIGHT_DEPTH_MODE=NEURAL gives cleaner silhouette edges (so
+    # better widths) at the cost described above — a slow first start.
+    wanted = os.environ.get("HEIGHT_DEPTH_MODE", "").upper()
+    if wanted and getattr(sl.DEPTH_MODE, wanted, None) is not None:
+        return getattr(sl.DEPTH_MODE, wanted)
     for name in ("ULTRA", "QUALITY", "PERFORMANCE"):
         mode = getattr(sl.DEPTH_MODE, name, None)
         if mode is not None:

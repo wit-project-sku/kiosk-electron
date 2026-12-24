@@ -12,7 +12,7 @@
  *
  * The map is not decoration: it FILTERS the grid the way Airbnb's does. It opens
  * fitted to every pin (no filtering), and once the visitor pans or zooms, the
- * cards narrow to what is on screen — see `mapIds` and JejuSpotMap. The frame
+ * cards narrow to what is on screen — see `mapIds` and SpotMap. The frame
  * places it inside the scroller, so it scrolls away as the list is read.
  *
  * 관광명소 drills down IN PLACE (6212:59326): tapping a card swaps the grid for
@@ -22,7 +22,6 @@
  */
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
-import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import type { Shop } from '@shared/types/shop';
 import type { Attraction } from '@shared/types/attraction';
 import { isOk } from '@shared/types/result';
@@ -45,11 +44,11 @@ import {
 import { trackEvent } from '@renderer/lib/analytics';
 import { JejuAttractionCard } from './JejuAttractionCard';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { JejuChosungRow } from './JejuChosungRow';
+import { ChosungRow } from '@layouts/components/ChosungRow';
 import { JejuPageFrame } from './JejuPageFrame';
 import { JejuSpotDetailCard } from './JejuSpotDetailCard';
-import { JejuSpotMap, type MapSpot } from './JejuSpotMap';
-import { JejuTabRow } from './JejuTabRow';
+import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
+import { TabRow } from '@layouts/components/TabRow';
 import styles from './JejuAbout.module.css';
 
 import history1 from '@renderer/assets/photos/jeju/about/history-1.jpg';
@@ -63,8 +62,19 @@ import cultureStone from '@renderer/assets/photos/jeju/about/culture-stone.jpg';
 import cultureLiving from '@renderer/assets/photos/jeju/about/culture-living.jpg';
 import cultureFood from '@renderer/assets/photos/jeju/about/culture-food.jpg';
 import { belowModeBar } from './lowReach';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
+import { SCROLL_LOW_WIDE } from '@layouts/components/shops/scrollPlaces';
 
 type TabId = 'history' | 'culture' | 'attractions';
+
+/** Voice intro per tab — the two long-text tabs offer key 2's full reading. */
+const VOICE_INTROS: Record<TabId, readonly string[]> = {
+  attractions: ['jeju.about.sights'],
+  history: ['jeju.about.history', 'global.more.hint'],
+  culture: ['jeju.about.culture', 'global.more.hint'],
+};
+const VOICE_SPOT = ['jeju.spot.detail'] as const;
 
 /**
  * Tabs — 관광명소 FIRST, then the frames' 역사 / 문화.
@@ -333,6 +343,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
   const [jamo, setJamo] = useState<Chosung | null>(null);
   /** The 관광명소 drill-down; null is the card grid. */
   const [spot, setSpot] = useState<Shop | null>(null);
+  useVoiceIntro(spot ? VOICE_SPOT : VOICE_INTROS[tab]);
   /**
    * The ids the map is showing, or null for "the map is not narrowing anything"
    * — its opening fit-to-all view, and after 전체 보기. The two are different
@@ -561,9 +572,6 @@ export function JejuAbout({ controller }: Props): JSX.Element {
     setCanScroll(!!el && el.scrollHeight > el.clientHeight + 1);
   }, [tab, lang, spot, listedSpots.length, historyEpochs.length, historyFlow.length]);
 
-  const scrollBy = (delta: number): void =>
-    scrollRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
-
   const select = (id: TabId): void => {
     trackEvent({
       name: 'button_clicked',
@@ -626,7 +634,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
       lowReachModeBar
       lowReachShift={belowModeBar()}
     >
-      <JejuTabRow
+      <TabRow
         tabs={TABS.map(({ id, key, label }) => ({ id, label: sheetText(key, lang, label) }))}
         value={tab}
         onChange={select}
@@ -637,6 +645,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
         <div
           ref={scrollRef}
           className={`${styles.culturePanel} ${lowReach ? styles.culturePanelLow : ''}`}
+          data-voice-more
         >
           <header className={styles.cultureHeader}>
             <h2 className={styles.cultureTitle}>
@@ -674,6 +683,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
         <div
           ref={scrollRef}
           className={`${styles.historyPanel} ${lowReach ? styles.historyPanelLow : ''}`}
+          data-voice-more
         >
           <div className={styles.historyIntroRow}>
             <div className={styles.historyGallery}>
@@ -792,7 +802,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
       {tab === 'attractions' && (
         <>
           {showChosung && (
-            <JejuChosungRow
+            <ChosungRow
               className={`${styles.chosung} ${lowReach ? styles.chosungLow : ''}`}
               {...(lowReach ? { cellWidth: LOW_CHOSUNG_CELL } : {})}
               value={jamo}
@@ -849,7 +859,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
                     which fitView already handles by centring on 제주 with no
                     pins rather than fitting to nothing. */}
                 {mappable && (
-                  <JejuSpotMap
+                  <SpotMap
                     spots={mapSpots}
                     activeId={pinned}
                     onSelect={setPinned}
@@ -860,7 +870,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
                 )}
 
                 {listedSpots.length > 0 ? (
-                  <div className={styles.spotGrid}>
+                  <div className={styles.spotGrid} data-voice-list>
                     {listedSpots.map((s) => (
                       <JejuAttractionCard
                         key={s.id}
@@ -878,7 +888,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
                     ))}
                   </div>
                 ) : (
-                  <p className={styles.empty}>
+                  <p className={styles.empty} data-voice-state={spots.length === 0 ? 'preparing' : 'empty'}>
                     {pick(
                       spots.length === 0
                         ? COMING_SOON
@@ -898,28 +908,7 @@ export function JejuAbout({ controller }: Props): JSX.Element {
       )}
 
       {canScroll && (
-        <>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollUp} ${lowReach ? styles.scrollUpLow : ''}`}
-            onClick={() => scrollBy(-SCROLL_STEP[tab])}
-            aria-label="위로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img src={jejuIconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
-            )}
-          </button>
-          <button
-            type="button"
-            className={`${styles.scrollBtn} ${styles.scrollDown} ${lowReach ? styles.scrollDownLow : ''}`}
-            onClick={() => scrollBy(SCROLL_STEP[tab])}
-            aria-label="아래로"
-          >
-            {jejuIconUrl('scroll-arrow') && (
-              <img src={jejuIconUrl('scroll-arrow')} alt="" className={styles.scrollBtnImg} draggable={false} />
-            )}
-          </button>
-        </>
+        <ScrollButtons target={scrollRef} step={SCROLL_STEP[tab]} vars={lowReach ? SCROLL_LOW_WIDE : undefined} />
       )}
     </JejuPageFrame>
   );

@@ -1,5 +1,5 @@
 import { osanIconUrl } from '@renderer/assets/icons/osan';
-import styles from './OsanPageBg.module.css';
+import { PageBg } from '@layouts/components/PageBg';
 
 /**
  * Content-page background of the 2026-10 Osan frames (first seen on 오산>언어선택
@@ -9,10 +9,5 @@ import styles from './OsanPageBg.module.css';
  * Every Osan content page draws the same file (`osanIconUrl('page-bg')`).
  */
 export function OsanPageBg(): JSX.Element {
-  const src = osanIconUrl('page-bg');
-  return (
-    <div className={styles.bg} aria-hidden>
-      {src && <img className={styles.img} src={src} alt="" draggable={false} />}
-    </div>
-  );
+  return <PageBg src={osanIconUrl('page-bg')} />;
 }

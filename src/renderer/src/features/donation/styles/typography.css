@@ -1,0 +1,55 @@
+/* Paperlogy (SIL OFL 1.1, see ../assets/fonts/OFL.txt) ships with the app: the
+   kiosk CSP blocks font CDNs and the kiosk may be offline. Paperlogy has no
+   ja/zh/th/ru glyphs, so every stack falls back to the kiosk font stack. */
+@font-face {
+  font-family: 'Paperlogy';
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  src: url('../assets/fonts/Paperlogy-4Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Paperlogy';
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+  src: url('../assets/fonts/Paperlogy-5Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Paperlogy';
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+  src: url('../assets/fonts/Paperlogy-6SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Paperlogy';
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: block;
+  src: url('../assets/fonts/Paperlogy-7Bold.woff2') format('woff2');
+}
+
+.donation-root {
+  --font-sans: 'Noto Sans', 'Noto Sans KR', var(--kiosk-font, sans-serif);
+  --font-paperlogy: 'Paperlogy', var(--kiosk-font, sans-serif);
+  --font-pretendard: 'Pretendard', var(--kiosk-font, sans-serif);
+  --font-family: var(--font-sans);
+
+  --font-size-xs: 32px;
+  --font-size-sm: 38px;
+  --font-size-md: 44px;
+  --font-size-lg: 52px;
+  --font-size-xl: 60px;
+  --font-size-2xl: 72px;
+  --font-size-3xl: 84px;
+  --font-size-4xl: 100px;
+
+  .kiosk-content {
+    font-size: 30px;
+    font-family: var(--font-sans);
+  }
+}

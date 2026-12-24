@@ -1,5 +1,5 @@
 /*
- * 제주공항 (W006) 틀린그림찾기 — the AR 한복 waiting game. Figma 6258:78631.
+ * 제주공항 (W008) 틀린그림찾기 — the AR 한복 waiting game. Figma 6258:78631.
  *
  * Inside KioskArtboard 1 CSS px = 1 Figma px (2160×3840), so the absolute
  * numbers here are read straight out of the design.
@@ -26,6 +26,8 @@
  */
 
 .root {
+  /* JejuWaitingGames has already taken this shift back; BannerSlot must not do it again. */
+  --osan-mode-push: initial;
   position: absolute;
   inset: 0;
   width: 2160px;
@@ -44,7 +46,7 @@
 }
 
 /* ── ③ 잠시만 기다려주세요! ─────────────────────────────────────────────
-   Same badge+title pair as JejuHanbokSelect's ① and ②, so the three steps of
+   Same badge+title pair as RichHanbokSelect's ① and ②, so the three steps of
    the AR flow read as one series. The frame puts this one at 180, not the 170
    its siblings use. */
 .step {
@@ -101,69 +103,6 @@
   line-height: 1;
   color: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
   text-align: center;
-}
-
-/* ── Left rail: 홈 · 뒤로 · ♿ ─────────────────────────────────────────────
- * 6258:78631 draws Group 1707482734 at x50/y2163 — 85px controls on a 35px gap,
- * 홈 and 뒤로 as one 205-tall pair with the ♿ toggle 35px under it, for 325
- * overall. Every other 제주 page carries the same rail; this screen was the one
- * that had none.
- *
- * 홈 and 뒤로 are DIMMED AND INERT while the photo is generating — the same
- * `navLocked` the header's pair already honours, and for the same reason: a tap
- * there discards a photo the visitor has already posed for. The ♿ toggle is not
- * locked; it throws nothing away.
- */
-.leftNav {
-  position: absolute;
-  left: 50px;
-  top: 2163px;
-  width: 85px;
-  display: flex;
-  flex-direction: column;
-  gap: 35px;
-  /*
-   * ★ ABOVE the board, or the rail is not tappable at all.
-   *
-   * `.board` is `left: 0; width: 2160px` — full-bleed, so its transparent
-   * gutters reach over this rail — and it comes AFTER the rail in the markup.
-   * Two positioned siblings with no z-index between them means the later one
-   * wins, so the board was swallowing every tap on the rail:
-   *
-   *   standing  board 1286…2482 vs rail 2163…2488 → 홈 and 뒤로 fully covered,
-   *             ♿ covered for 79 of its 85px (only 2482…2488 responded)
-   *   ♿        board 2016…3212 → all three buttons covered outright
-   *
-   * It read as a ♿-only bug because 홈 and 뒤로 are deliberately inert while
-   * the photo generates (`navLocked`), so nobody could tell they were dead for
-   * a second reason. 4 keeps the rail over the board and the mode bar (3) and
-   * under the outcome overlay (10), which must still cover it.
-   */
-  z-index: 4;
-}
-
-.leftNavBtn {
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.leftNavBtn img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  pointer-events: none;
-}
-
-/* Matches the header pair's locked look — see `navLocked`. */
-.leftNavBtnLocked {
-  opacity: 0.35;
-  cursor: default;
 }
 
 /* ── Progress line ──────────────────────────────────────────────────────
@@ -521,26 +460,13 @@
   color: #616161;
 }
 
-/* ── Banner ─────────────────────────────────────────────────────────────
-   The frame draws the 가상 한복 착장 banner here, so it is drawn. It is NOT a
-   button, unlike every other 제주 page: the visitor's photo is mid-generation,
-   and a stray tap on the way to a difference would reset the session and lose
-   it. 결과 보기 is the exit. */
-.banner {
-  position: absolute;
-  left: 0;
-  top: 3267px;
-  width: 2160px;
-  height: 573px;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.banner img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+/* 결과 보기 before the photo exists (standalone only, see the TSX): visibly
+   inert until the AI photo lands, then it switches back on by itself. */
+.skipBtn:disabled {
+  border-color: #eeeeee;
+  background: #f5f5f5;
+  color: #bdbdbd;
+  cursor: default;
 }
 
 /* ── ♿ 베리어프리 (Figma 6980:17652) ──────────────────────
@@ -572,35 +498,8 @@
   /* JejuHeader's own `top` reads this, so the header block follows the bar and
      the banner down without this file knowing anything about its internals. */
   --jeju-shift: calc(var(--jeju-mode-bar) + 573px);
-}
-
-.modeBar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 2160px;
-  /* Shared with home, JejuPageFrame and JejuHanbokSelect — see lowReach.ts. */
-  height: var(--jeju-mode-bar);
-  z-index: 3;
-  background: var(--kiosk-primary, var(--kiosk-primary, var(--game-accent, #ff7f0f)));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 68px;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-  /* A translation wider than the board wraps to a centred second line — two
-     68px lines (136) still fit the 146 bar. */
-  text-align: center;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-/* The promo leaves the foot for the band under the bar. It stays inert here for
-   the same reason it is inert in the standing layout — see `.banner`. */
-.rootLowReach .banner {
-  top: var(--jeju-mode-bar);
+  /* 롯데 draws this page with LotteHeader, which reads its own name for the same thing. */
+  --lotte-shift: calc(var(--jeju-mode-bar) + 573px);
 }
 
 .rootLowReach .step {
@@ -627,14 +526,13 @@
  * the top, and low-reach exists to put controls where a seated visitor can
  * reach them — so the row goes LOW in it rather than tucking under the board.
  * 3557 is the one y the fleet has already agreed on for a primary action row in
- * this mode (JejuHanbokSelect's ♿ capture row, 6327:85598), so it is borrowed
+ * this mode (RichHanbokSelect's ♿ capture row, 6327:85598), so it is borrowed
  * rather than invented: 3557…3707, clear of the board by 345 and of the foot
  * by 133. Replace with the real thing if a frame for this state lands.
  */
 .rootLowReach .actions {
   top: 3557px;
 }
-
 
 /* ── Outcome overlay ────────────────────────────────────────────────────
    No frame for this state; built from the same tokens as the rest. */

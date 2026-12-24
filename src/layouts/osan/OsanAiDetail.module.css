@@ -1,0 +1,8 @@
+/* 제주's shared chevron, rotated -90° into a down arrow (49×88 export). */
+.nextChevron {
+  width: 49px;
+  height: 88px;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}

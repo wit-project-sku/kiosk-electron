@@ -1,0 +1,189 @@
+/*
+ * The home's top panel — 공지 + weather — as every site's frame draws it (제주 6439:71456, 오산
+ * 7812:106458, 화성 7904:104689, 롯데 8746:1402). 1 CSS px = 1 Figma px on the 2160×3840 artboard.
+ *
+ * What a frame draws differently is a `--notice-*` variable, set by the site's own class. Never
+ * restate a property there: both classes have the same weight, so the winner would depend on the
+ * order the stylesheets load in.
+ *
+ * The weather card and the board (NoticeBoard) are plain white on every site (2026-12-18): nothing
+ * behind them shows through, so neither needs a blur.
+ */
+.panel {
+  position: absolute;
+  left: 80px;
+  top: var(--notice-top, 297px);
+  width: 2000px;
+  height: var(--notice-height, 750px);
+  border-radius: 45px;
+  background: rgba(108, 90, 70, 0.1);
+  overflow: hidden;
+}
+
+/* ♿ (제주 6442:105429, 오산 7894:57182): the contents sit 12 lower in the taller panel. */
+.panelLow {
+  --notice-top: 998px;
+  --notice-height: 885px;
+  --notice-lead-top: 126px;
+  --notice-weather-top: 81px;
+  --notice-wide-top: 52px;
+  --notice-wide-height: 392px;
+}
+
+/* The rule and the copy share one band, the copy centred on the rule's height. */
+.lead {
+  position: absolute;
+  left: 91px;
+  top: var(--notice-lead-top, 114px);
+  height: 242.383px;
+  display: flex;
+  align-items: center;
+}
+
+.row {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 42.565px;
+}
+
+.rule {
+  flex: none;
+  width: 6.435px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--kiosk-primary);
+}
+
+.text {
+  width: var(--notice-text-width, 977px);
+  margin: 0;
+  font-size: var(--notice-font-size, 60px);
+  font-weight: 400;
+  line-height: var(--notice-line-height, 70px);
+  color: #000;
+  word-break: var(--notice-word-break, keep-all);
+  overflow-wrap: anywhere;
+}
+
+.text b {
+  font-weight: 700;
+}
+
+/* ── With a picture and a title (feature): the picture where the rule was, the title over the text.
+   One layout for every site, on 혜화's measures (2026-12-21): the picture 230 at 75 — the inset of
+   the board's white view — 34 to the text, which runs from 339 to 1229, 30 short of the weather
+   card. Title (bold) and text are both 52, 24 apart. ── */
+/* Two classes, to win over the --notice-text-width of the site's own. */
+.panel.featured {
+  --notice-font-size: 52px;
+  --notice-line-height: 70px;
+  --notice-text-width: 890px;
+  --notice-wide-font-size: 52px;
+  --notice-wide-text-width: 890px;
+  --notice-wide-line-height: 66px;
+}
+
+.featured .lead {
+  left: 75px;
+}
+
+.featured .row {
+  /* The picture's top on the title's top (2026-12-22); the pair stays centred in the band. */
+  height: auto;
+  align-items: flex-start;
+  gap: 34px;
+}
+
+.art {
+  flex: none;
+  width: 230px;
+  height: 230px;
+  pointer-events: none;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.title {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #000;
+}
+
+.featured .text {
+  white-space: pre-line;
+}
+
+/* Other languages: the band the panel really has, 40 under its top to 60 above the board, with the
+   rule following the copy's own height. Copy that still overflows scales by --fit; never clamped. */
+.leadWide {
+  top: var(--notice-wide-top, 40px);
+  height: var(--notice-wide-height, 335px);
+}
+
+.leadWide .row {
+  height: auto;
+  align-items: stretch;
+}
+
+.leadWide .rule {
+  height: auto;
+}
+
+.leadWide .text {
+  width: var(--notice-wide-text-width, 1060px);
+  font-size: calc(var(--notice-wide-font-size, 60px) * var(--fit, 1));
+  line-height: calc(var(--notice-wide-line-height, 70px) * var(--fit, 1));
+  word-break: normal;
+}
+
+/* Long languages scale the title with the text. */
+.leadWide .title {
+  font-size: calc(52px * var(--fit, 1));
+}
+
+.weather {
+  position: absolute;
+  left: 1260px;
+  top: var(--notice-weather-top, 69px);
+  width: 665px;
+  height: var(--notice-weather-height, 332px);
+  padding: 0;
+  border: none;
+  border-radius: 45px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.weather:disabled {
+  cursor: default;
+}
+
+.temp {
+  position: absolute;
+  left: 38px;
+  top: var(--notice-weather-inset, 21px);
+  font-size: 145px;
+  font-weight: 700;
+  line-height: 1;
+  color: #333;
+  white-space: nowrap;
+}
+
+.weatherIcon {
+  position: absolute;
+  left: 207.676px;
+  top: var(--notice-weather-inset, 21px);
+  width: 418.889px;
+  height: 289.998px;
+  object-fit: contain;
+  pointer-events: none;
+}
