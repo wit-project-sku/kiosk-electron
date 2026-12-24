@@ -5,7 +5,7 @@
  * 사진1개 상세 (6212:59326) in place of the grid — the tab and 초성 rows stay,
  * so the drill-down never leaves this page.
  *
- * Distinct from JejuShopCard (which is a wide row: 2×2 photo grid, description
+ * Distinct from ShopCard (which is a wide row: 2×2 photo grid, description
  * and hashtags) and from JejuSpotDetailCard (the 상세 itself). This is the grid
  * tile.
  */

@@ -9,7 +9,7 @@
   /* ♿ photo-game screens (틀린그림찾기 7894:58909, 게임 메뉴 7894:59610) drop
      the header under their bar + promo through --jeju-shift, the variable the
      shared game layouts already set for JejuHeader. Unset everywhere else. */
-  top: var(--jeju-shift, 0px);
+  top: var(--jeju-shift, var(--page-header-shift, 0px));
   left: 0;
   width: 2160px;
   height: 700px;
@@ -36,9 +36,12 @@
   gap: 105px;
 }
 
+/* The home's top bar, to the pixel (84 · 125 · 2000 × 83), so the brand and the date do not move
+   when a page opens (2026-12-16). Wider than the 1820 column under it, which keeps its place. */
 .topRow {
-  width: 1820px;
-  height: 82px;
+  width: 2000px;
+  height: 83px;
+  margin: 0 0 -1px -86px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -47,7 +50,7 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 25.74px;
+  gap: 26px;
   color: #1a4d7e;
   font-weight: 700;
   font-size: 68px;

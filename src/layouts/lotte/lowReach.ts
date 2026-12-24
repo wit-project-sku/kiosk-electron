@@ -23,39 +23,12 @@
  * frame's own number and it survives the artboard scale.
  */
 import type { CSSProperties } from 'react';
-import type { Lang } from '@renderer/lib/i18n';
+import { MODE_BAR_HEIGHT } from '@layouts/components/barrierFree';
 
-/** The bar's line — sheet `BarrierFree_Title` first, this as the fallback. */
-export const BARRIER_FREE: Partial<Record<Lang, string>> = {
-  ko: '지금은 배리어프리 모드입니다.',
-  en: 'Currently in Barrier-Free Mode.',
-  ja: '現在はバリアフリーモードです。',
-  zh: '现在是无障碍模式。',
-  vi: 'Hiện tại là chế độ không rào cản.',
-  th: 'ขณะนี้อยู่ในโหมดไร้อุปสรรค',
-  ru: 'В настоящее время используется безбарьерный режим.',
-  id: 'Saat ini dalam mode bebas hambatan.',
-};
-
-/** Height of the 베리어프리 mode bar. Full-bleed 2160 wide, pinned to y0. */
-export const MODE_BAR_HEIGHT = 145.759;
-
-/** The 573px promo banner some low-reach pages keep, flush under the bar. */
-export const LOW_REACH_BANNER_HEIGHT = 573;
+export { LOW_REACH_BANNER_HEIGHT, belowModeBar } from '@layouts/components/barrierFree';
 
 /** The 959px 제주모하지 hero, flush under the bar on the AI-search shape. */
 export const LOW_REACH_HERO_HEIGHT = 959;
-
-/**
- * A y coordinate `gap` px below the bottom edge of the mode bar.
- *
- * Every low-reach `lowReachShift` / `lowReachBodyShift` that sits ON the bar
- * goes through here, so the offsets stay welded to the bar's height instead of
- * being independently-measured numbers that agree by luck. The `gap` is what
- * the page's own frame draws between the two — usually 0 (flush), and the
- * banner/hero heights for the pages that keep one.
- */
-export const belowModeBar = (gap = 0): number => MODE_BAR_HEIGHT + gap;
 
 /**
  * `--lotte-mode-bar` for a low-reach root, so the CSS modules can size the bar

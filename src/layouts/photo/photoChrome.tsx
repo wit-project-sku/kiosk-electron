@@ -47,7 +47,7 @@ export interface PhotoHeaderProps {
 export interface PhotoChrome {
   isOsan: boolean;
   isHwaseong: boolean;
-  /** 제주 replaces the whole outfit-selection step — see JejuHanbokSelect. */
+  /** 제주 replaces the whole outfit-selection step — see RichHanbokSelect. */
   isJeju: boolean;
   isLotte: boolean;
   /** 인사동 W001–W003 (both INSADONG and NAM_INSADONG layouts). */
@@ -73,7 +73,7 @@ export interface PhotoChrome {
      They travel as a set for a reason: see `gestureCapture`. */
 
   /**
-   * Draw the rich outfit picker (JejuHanbokSelect) instead of the legacy
+   * Draw the rich outfit picker (RichHanbokSelect) instead of the legacy
    * HanbokSelect. API-driven throughout — tabs come from
    * `/api/outfits/categories` and cards from `/api/outfits`, both already
    * filtered by kioskId — so it renders the HOST location's catalogue, not
@@ -146,13 +146,9 @@ export function usePhotoChrome(): PhotoChrome {
       ? (name: string) => hwaseongIconUrl(name) ?? iconUrl(name)
       : isJeju || isLotte
         ? (name: string) =>
-            // 롯데 draws ♿ on every page (기획 2026-12-03), in its own rail's art — inverted while
-            // on, as 인사동's (rail-a11y-on).
-            isLotte && name.startsWith('ico-accessibility')
-              ? lotteIconUrl(name === 'ico-accessibility-on' ? 'rail-a11y-on' : 'rail-a11y')
-              : ((isLotte ? lotteIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) : undefined) ??
-                jejuIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) ??
-                iconUrl(name))
+            (isLotte ? lotteIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) : undefined) ??
+            jejuIconUrl(JEJU_PHOTO_ICON_ALIASES[name] ?? name) ??
+            iconUrl(name)
         : isKada
           ? // KADA ships no AR-screen art of its own — only the home furniture in
             // assets/icons/kada. Everything the capture/result steps ask for

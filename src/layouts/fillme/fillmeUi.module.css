@@ -1,0 +1,84 @@
+/*
+ * 제주 화면 공통 부품 — kiosk-electron JejuAiSearch.module.css 의 값을 그대로 쓴다.
+ * (섹션 라벨 막대, 칩, CTA, 카드 그림자·모서리)
+ */
+
+/* 섹션 라벨: 검은 막대 + 76px */
+.sectionLabel {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  height: 76px;
+  font-size: 76px;
+  font-weight: 600;
+  line-height: 1;
+  color: #000;
+}
+
+.sectionLabel::before {
+  content: '';
+  width: 10.725px;
+  height: 72.929px;
+  border-radius: 21.45px;
+  background: #000;
+  flex: 0 0 auto;
+}
+
+/* 흰 카드 */
+.card {
+  background: #fff;
+  border-radius: 80px;
+  box-shadow: var(--shadow-card);
+}
+
+/* 가로 1820 · 178 CTA */
+.cta {
+  width: 1820px;
+  height: 178px;
+  border: 0;
+  border-radius: 42.9px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  transition: background-color 0.18s ease, transform 0.12s ease;
+}
+
+.cta:active {
+  background: var(--primary-press);
+  transform: scale(0.99);
+}
+
+.cta:disabled {
+  background: #999;
+  cursor: default;
+  transform: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  font-size: 58px;
+  font-weight: 700;
+  color: #c4bdb8;
+}
+
+.stepNo {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 52px;
+  font-weight: 800;
+  background: #fff;
+  color: #c4bdb8;
+  box-shadow: var(--shadow-chip);
+}

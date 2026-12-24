@@ -2,11 +2,10 @@
  * 안녕 '휴' — Figma 7956:72869 ('휴'소개) and 7956:72981 / 73066 / 73150
  * ('휴'취미생활 런닝 / 스키 / 테니스), 7956:73234 / 73319 / 73403 ('휴'건강습관
  * 목·어깨 / 허리 / 기분전환). The frames are 오산's 안녕 '정이'
- * (OsanHello) recoloured to 화성 main 1, so this is the same page:
+ * (OsanHello) recoloured to 화성 main 1, so both sites draw HelloPanel.
  *
- *   '휴'소개      portrait circle + profile + details, one 1820×2160 card
- *   '휴'취미생활   a sub-tab text row over an 853×1515 photo, a caption card
- *   '휴'건강습관   the same panel with an 869×1546 photo
+ * 취미생활 and 건강습관 follow 인사동 and 제주 instead of their frames: all three topics on one card,
+ * where the frames had a sub-tab for each (2026-12-23).
  *
  * The LAYOUT is the frames'. The profile DATA is Localization_Hwaseong's
  * `Greeting_*` rows (the frame's 2005년 9월 30일 / 서울 종로구 휴동 / ENTJ and its
@@ -15,15 +14,13 @@
  * 디자인 / 모델 / 운동), so the frames' captions are authored below — as are
  * 건강습관's.
  */
-import { Fragment, useRef, useState } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
+import { useState, type CSSProperties } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
 import { trackEvent } from '@renderer/lib/analytics';
 import { pick, useLang, type Lang } from '@renderer/lib/i18n';
 import { t } from '@renderer/lib/loc';
 import { ui } from '@renderer/lib/uiText';
-import { useFitText } from '@layouts/components/fitText';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import hobbyRunning from '@renderer/assets/photos/hwaseong/hello/hobby-running.jpg';
 import hobbySkiing from '@renderer/assets/photos/hwaseong/hello/hobby-skiing.jpg';
@@ -38,18 +35,20 @@ import { HwaseongHeader } from './HwaseongHeader';
 import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
 import styles from './HwaseongHello.module.css';
+import { HelloPanel, type HelloTab } from '@layouts/components/hello/HelloPanel';
+import type { HelloTopic } from '@layouts/components/hello/HelloTopics';
+import { hashPill } from '@layouts/components/hashPill';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 const INSTAGRAM_URL = 'https://www.instagram.com/hue_stargram?igsh=YjJqeXBtMTVwbzFr';
 
 type L8 = Partial<Record<Lang, string>>;
-type TabId = 'profile' | 'hobbies' | 'health';
-type TopicTabId = Exclude<TabId, 'profile'>;
 
 /**
  * Tab labels as the frame writes them. Not the sheet's `Greeting_Category1–3`
  * ("휴' 소개", "휴'의 일상생활", "스트레칭 고고~") — the previous page's names.
  */
-const TABS: { id: TabId; label: L8 }[] = [
+const TABS: { id: HelloTab; label: L8 }[] = [
   { id: 'profile', label: { ko: '‘휴’소개', en: 'About HUE', ja: '‘ひゅ’紹介', zh: '‘HUE’介绍', vi: 'Giới thiệu ‘Hyu’', th: 'แนะนำ ‘ฮยู’', ru: 'О ‘Хью’', id: 'Tentang ‘Hyu’' } },
   { id: 'hobbies', label: { ko: '‘휴’취미생활', en: 'HUE’s Hobbies', ja: '‘ひゅ’の趣味', zh: '‘HUE’的爱好', vi: 'Sở thích của ‘Hyu’', th: 'งานอดิเรกของ ‘ฮยู’', ru: 'Хобби ‘Хью’', id: 'Hobi ‘Hyu’' } },
   { id: 'health', label: { ko: '‘휴’건강습관', en: 'HUE’s Health', ja: '‘ひゅ’の健康習慣', zh: '‘HUE’的健康习惯', vi: 'Thói quen của ‘Hyu’', th: 'สุขภาพของ ‘ฮยู’', ru: 'Привычки ‘Хью’', id: 'Kebiasaan ‘Hyu’' } },
@@ -83,9 +82,8 @@ interface Topic {
   id: string;
   label: L8;
   photo: string;
-  /** A caption authored here, or the sheet row it is read from. */
-  title: L8 | string;
-  body: L8 | string;
+  title: L8;
+  body: L8;
 }
 
 /** 취미생활 (7956:72981 런닝, 73066 스키, 73150 테니스). */
@@ -143,63 +141,25 @@ const HEALTH: Topic[] = [
   },
 ];
 
-/**
- * The photo slot and caption offset per tab: 취미생활 draws an 853×1515 photo
- * with its copy 56 into the card, 건강습관 an 869×1546 one with it 60 in.
- */
-const PANEL: Record<TopicTabId, { width: number; height: number; captionTop: number }> = {
-  hobbies: { width: 853, height: 1515, captionTop: 56 },
-  health: { width: 869, height: 1546, captionTop: 60 },
-};
-
-const TOPICS: Record<TopicTabId, Topic[]> = { hobbies: HOBBIES, health: HEALTH };
-
-/** What follows each sub-tab label in the frames' one text node. */
-const SUB_GAPS = ['        ㅣ          ', '        ㅣ          '];
-
 /** The TikTok tile has no 휴 account behind it, so both codes are Instagram. */
 const SOCIAL_LINKS = [
   { id: 'tiktok', icon: tiktokIcon, url: INSTAGRAM_URL },
   { id: 'instagram', icon: instaIcon, url: INSTAGRAM_URL },
 ];
 
-/** Sheet titles carry a leading "> " list marker — drop it for display. */
-const stripArrow = (s: string): string => s.replace(/^\s*>\s*/, '');
+const toTopic = (topic: Topic, lang: Lang): HelloTopic => ({
+  id: topic.id,
+  name: pick(topic.label, lang),
+  title: pick(topic.title, lang),
+  body: pick(topic.body, lang),
+  photo: topic.photo,
+});
 
-function hashPill(raw: string): string {
-  const bare = raw.replace(/^#+/, '').trim();
-  return bare ? `#${bare}` : '';
-}
-
-/** Hashtag pills + the TikTok/Instagram tiles and their codes. */
-function HelloFooter({ lang, className }: { lang: Lang; className: string }): JSX.Element {
-  const tags = ['Greeting_Tag1', 'Greeting_Tag2', 'Greeting_Tag3'].map((k) => hashPill(t(k, lang))).filter(Boolean);
-  /* Three 322 pills fit the row beside the four social tiles in Korean;
-     "#Xin chào Hyu" or "#Привет Хью" is wider than its pill. The pills keep
-     their text whole and the row's hashtag type shrinks together (--fit) until
-     the footer fits its 1582. */
-  const footerRef = useRef<HTMLDivElement>(null);
-  useFitText(footerRef, styles.footer, lang !== 'ko', 0.6, tags.join('|'));
-  return (
-    <div ref={footerRef} className={`${styles.footer} ${className}`}>
-      {tags.map((h, i) => (
-        <span key={i} className={styles.hashtag}>
-          {h}
-        </span>
-      ))}
-      <div className={styles.socials}>
-        {SOCIAL_LINKS.map((s) => (
-          <Fragment key={s.id}>
-            <img className={styles.socialIcon} src={s.icon} alt="" draggable={false} />
-            <div className={styles.socialQr}>
-              <QRCodeSVG value={s.url} level="M" style={{ width: '100%', height: '100%' }} />
-            </div>
-          </Fragment>
-        ))}
-      </div>
-    </div>
-  );
-}
+const PANEL_VARS = {
+  '--hello-mode-push': 'var(--hwaseong-mode-push, 0px)',
+  '--hello-name-tint': '#daecfe',
+  '--hello-tab-font': "'Noto Sans KR', 'Noto Sans', var(--kiosk-font, sans-serif)",
+} as CSSProperties;
 
 interface Props {
   controller: KioskController;
@@ -207,161 +167,52 @@ interface Props {
 
 export function HwaseongHello({ controller }: Props): JSX.Element {
   const lang = useLang();
-  const [tab, setTab] = useState<TabId>('profile');
-  const [topic, setTopic] = useState<Record<TopicTabId, string>>({
-    hobbies: HOBBIES[0]!.id,
-    health: HEALTH[0]!.id,
-  });
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const detailsRef = useRef<HTMLDivElement>(null);
-  const captionRef = useRef<HTMLDivElement>(null);
-  const L = (key: string): string => t(key, lang);
-  const text = (v: L8 | string): string => (typeof v === 'string' ? L(v) : pick(v, lang));
-  const goHome = (): void => controller.navigate('home', 'Back');
-  const banner = hwaseongIconUrl('banner-search');
-  /*
-   * ♿ (안녕 '휴' 7956:73907 소개): HwaseongKiosk moves the page under the mode
-   * bar; the tabs drop to the foot (3430) with the topic row under them
-   * (3650), the promo goes, and the content takes the freed band — the same
-   * marks as 오산's ♿ 안녕 '정이'.
-   */
   const low = useAccessibilityStore((st) => st.lowReach);
+  const [tab, setTab] = useState<HelloTab>('profile');
+  const goHome = (): void => controller.navigate('home', 'Back');
 
-  const topics = tab === 'profile' ? null : TOPICS[tab];
-  const topicId = tab === 'profile' ? '' : topic[tab];
-  const current = topics ? (topics.find((x) => x.id === topicId) ?? topics[0]!) : null;
-
-  const pickTab = (id: TabId): void => {
+  const pickTab = (id: HelloTab): void => {
     trackEvent({ name: 'button_clicked', payload: { screen: 'hello', tab: id, kiosk: 'W005' } });
     setTab(id);
   };
 
-  const wide = lang !== 'ko';
-  useFitText(tabsRef, styles.tab, wide, 0.72, lang);
-  /* The sheet's copy is longer than the frame's, so the detail block and the
-     caption shrink as one when they outgrow their slots. */
-  useFitText(detailsRef, styles.details, true, 0.7, `${lang}|${tab}`, 'height');
-  useFitText(captionRef, styles.topicText, true, 0.7, `${lang}|${tab}|${topicId}`, 'height');
+  const field = ([labelKey, valueKey]: readonly [string, string]) => ({
+    label: t(labelKey, lang),
+    value: t(valueKey, lang),
+  });
 
   return (
-    <div className={low ? `${styles.root} ${styles.low}` : styles.root}>
+    <div className={styles.root}>
       <HwaseongPageBg />
 
       <HwaseongHeader controller={controller} title="안녕 '휴'" onHome={goHome} onBack={goHome} />
 
-      <div ref={tabsRef} className={styles.tabs}>
-        {TABS.map((x) => (
-          <button
-            key={x.id}
-            type="button"
-            className={`${styles.tab} ${wide ? styles.tabLong : ''} ${tab === x.id ? styles.tabSelected : ''}`}
-            onClick={() => pickTab(x.id)}
-          >
-            {pick(x.label, lang)}
-          </button>
-        ))}
-      </div>
-
-      {tab === 'profile' && (
-        <div className={styles.card}>
-          <div className={styles.portrait}>
-            {/* 휴's intro clip, looped and muted like 오산's 정이. No poster: the
-                old still flashed in the circle before the clip's first frame. */}
-            <video
-              src={helloVideo}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              disablePictureInPicture
-            />
-          </div>
-
-          <div className={styles.profile}>
-            <div className={`${styles.row} ${styles.rowName}`}>
-              <p className={styles.label}>{L('Greeting_Name')}</p>
-              <span className={styles.namePlate}>{L('Greeting_NameContent')}</span>
-            </div>
-            {PROFILE_KEYS.map(([labelKey, valueKey]) => (
-              <div key={labelKey} className={styles.row}>
-                <p className={styles.label}>{L(labelKey)}</p>
-                <p className={styles.value}>{L(valueKey)}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className={styles.divider} />
-
-          <div ref={detailsRef} className={styles.details}>
-            {DETAIL_KEYS.map(([labelKey, valueKey]) => {
-              const value = L(valueKey);
-              return value ? (
-                <div key={labelKey} className={styles.detailRow}>
-                  <p className={styles.detailLabel}>{L(labelKey)}</p>
-                  <p className={styles.detailValue}>{value}</p>
-                </div>
-              ) : null;
-            })}
-          </div>
-
-          <HelloFooter lang={lang} className={styles.footerProfile ?? ''} />
-        </div>
-      )}
-
-      {topics && current && tab !== 'profile' && (
-        <>
-          <p className={styles.subTabs}>
-            {topics.map((x, i) => (
-              <Fragment key={x.id}>
-                <button
-                  type="button"
-                  className={`${styles.subTab} ${x.id === current.id ? styles.subTabOn : ''}`}
-                  data-label={pick(x.label, lang)}
-                  onClick={() => setTopic((prev) => ({ ...prev, [tab]: x.id }))}
-                >
-                  <span>{pick(x.label, lang)}</span>
-                </button>
-                {SUB_GAPS[i]}
-              </Fragment>
-            ))}
-          </p>
-
-          <div
-            className={styles.topicPhoto}
-            style={{
-              width: PANEL[tab].width,
-              height: PANEL[tab].height,
-              /* ♿ the photo stays where the normal page draws it (1081), so it
-                 undoes the mode shift. */
-              ...(low ? { top: 'calc(1081px - var(--hwaseong-mode-push, 0px))' } : {}),
-            }}
-          >
-            {current.photo && <img src={current.photo} alt="" draggable={false} />}
-          </div>
-
-          <div className={styles.topicCard}>
-            <div ref={captionRef} className={styles.topicText} style={{ top: PANEL[tab].captionTop }}>
-              <p className={styles.topicTitle}>{stripArrow(text(current.title))}</p>
-              <p className={styles.topicBody}>{text(current.body)}</p>
-            </div>
-            <HelloFooter lang={lang} className={styles.footerTopic ?? ''} />
-          </div>
-        </>
-      )}
+      <HelloPanel
+        tabs={TABS.map(({ id, label }) => ({ id, label: pick(label, lang) }))}
+        tab={tab}
+        onTab={pickTab}
+        video={helloVideo}
+        name={field(['Greeting_Name', 'Greeting_NameContent'])}
+        profile={PROFILE_KEYS.map(field)}
+        details={DETAIL_KEYS.map(field)}
+        hobbies={HOBBIES.map((topic) => toTopic(topic, lang))}
+        health={HEALTH.map((topic) => toTopic(topic, lang))}
+        tags={['Greeting_Tag1', 'Greeting_Tag2', 'Greeting_Tag3']
+          .map((key) => hashPill(t(key, lang)))
+          .filter(Boolean)}
+        socials={SOCIAL_LINKS}
+        vars={PANEL_VARS}
+      />
 
       <HwaseongLeftNav onHome={goHome} onBack={goHome} />
 
       {/* The 상점 검색 promo (orange strip) — opens 검색. */}
-      {banner && !low && (
-        <button
-          type="button"
-          className={styles.banner}
+      {!low && (
+        <BannerSlot
+          src={hwaseongIconUrl('banner-search')}
           onClick={() => controller.navigate('search', '검색')}
-          aria-label={ui('searchShops', lang)}
-        >
-          <img src={banner} alt="" draggable={false} />
-        </button>
+          label={ui('searchShops', lang)}
+        />
       )}
     </div>
   );

@@ -5,7 +5,7 @@
  * secondCategoryKr: 1-시설 소개 · 2-볼거리 · 3-주변 명소 · 4-건물. A tab whose group is empty falls
  * back to the sheet rows below.
  *
- *   시설 소개 (A-04 8723:2486/2606/2697) — the site map (제주's JejuSpotMap: OSM tiles, opened on the
+ *   시설 소개 (A-04 8723:2486/2606/2697) — the site map (제주's SpotMap: OSM tiles, opened on the
  *             venue's own pin, plus any facility row that carries coordinates) over place cards:
  *             1-시설 소개, else the 롯데 sheet's `Here_Sight_n_Name/Desc@W0xx` rows, else the
  *             collected list.
@@ -13,7 +13,8 @@
  *             steps (`Here_History_Title`, `Here_History_1..6@W0xx`, each 'YYYY.MM what'), 시설 안내
  *             (`Here_Facility_Info@W0xx`, shown once the sheet has it), 이용 안내
  *             (`Here_Usage_Info@W0xx`, else the site's opening hours). The 2-볼거리 rows are not
- *             drawn: B-06 has no list, and cards there read as the 주변 명소 tab's.
+ *             drawn: B-06 has no list, and cards there read as the 주변 명소 tab's. The tab reads 역사,
+             not B-06's 볼거리 (2026-12-15).
  *   주변 명소 (B-07 8723:6598) — 3-주변 명소, else the sheet's `Here_Nearby_n_Name/Desc@W0xx` cards.
  *
  * The frames' photos are 인사동/제주 stand-ins and the specs say 사진은 자리 표시, so photos are
@@ -32,14 +33,14 @@ import type { Lang } from '@renderer/lib/i18n';
 import type { Attraction } from '@shared/types/attraction';
 import type { KioskId } from '@shared/types/kiosk';
 import { getKioskLocation } from '@shared/config/kioskLocations';
-import { JejuSpotMap, type MapSpot } from '../jeju/JejuSpotMap';
+import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteTabRow } from './LotteTabRow';
 import { shopDetail } from './lotteDetailItem';
 import { kioskNumOf, LOTTE_KIOSK_NUMS, lotteAbout, lotteSite, type AboutTab } from './lotteSample';
 import { hasLt, lt } from './lotteText';
 import { COPY, siteHours, slot, tc, tcRow } from './lotteCopy';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 import c from './lotteContent.module.css';
 import s from './LotteAbout.module.css';
 import { useReportScreen } from './lotteScreenReport';
@@ -47,7 +48,7 @@ import { useReportScreen } from './lotteScreenReport';
 const TITLE = '여기는 롯데';
 const TABS: ReadonlyArray<{ id: AboutTab; key: string; label: string }> = [
   { id: 'facility', key: 'Here_Tab_Facility', label: '시설 소개' },
-  { id: 'sights', key: 'Here_Tab_Sights', label: '볼거리' },
+  { id: 'sights', key: 'Here_Tab_Sights', label: '역사' },
   { id: 'nearby', key: 'Here_Tab_Nearby', label: '주변 명소' },
 ];
 /*
@@ -57,8 +58,59 @@ const TABS: ReadonlyArray<{ id: AboutTab; key: string; label: string }> = [
  */
 /** The sheet numbers its rows from 1 and stops at the first missing one. */
 const MAX_SHEET_ROWS = 12;
-/** B-06 draws the steps with these marks, in order. */
-const STEP_ICONS = ['📖', '🏺', '🏠', '🎨', '🎪', '✨'];
+/**
+ * B-06 걸어온 길 (10387:15182): each step's picture in its round mark, picked from what the
+ * step's Korean line names — the same row reads the same in every language. First match wins
+ * (스카이브릿지 is a bridge before it is a tower); a step that names none of these is a shop bag.
+ */
+const STEP_ICONS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/브릿지|다리/, 'hist-bridge'],
+  [/인디스페이스|독립영화/, 'hist-reel'],
+  [/수퍼플렉스|상영관|스크린/, 'hist-screen'],
+  [/와이즈파크|쇼핑몰/, 'hist-mall'],
+  [/시네마|영화관|극장/, 'hist-cinema'],
+  // 청량리 걸어온 길 (10376:15037): station · garden · demolish · link · store.
+  [/철거/, 'hist-demolish'],
+  [/민자역사|기차역/, 'hist-station'],
+  [/정원|가든/, 'hist-garden'],
+  [/뮤지엄|미술관|박물관|문화홀|전시/, 'hist-museum'],
+  [/타워|스카이|전망대/, 'hist-tower'],
+  [/연결/, 'hist-link'],
+  [/개점|점포/, 'hist-store'],
+];
+function stepIcon(korean: string): string {
+  return STEP_ICONS.find(([re]) => re.test(korean))?.[1] ?? 'hist-bag';
+}
+/**
+ * 홍대 걸어온 길 (10370:14573): '3년 8개월 뒤' on the line between two steps. Only where the
+ * line has room for it (잠실's six columns leave 171px between marks, the tag is ~190) and both
+ * steps carry a month; a zero or backward gap says nothing.
+ */
+const GAP_MAX_STEPS = 4;
+const GAP_WORDS: Partial<Record<Lang, (y: number, m: number) => string>> & { ko: (y: number, m: number) => string } = {
+  ko: (y, m) => [y && `${y}년`, m && `${m}개월`].filter(Boolean).join(' ') + ' 뒤',
+  en: (y, m) => [y && `${y} yr`, m && `${m} mo`].filter(Boolean).join(' ') + ' later',
+  ja: (y, m) => [y && `${y}年`, m && `${m}か月`].filter(Boolean).join('') + '後',
+  zh: (y, m) => [y && `${y}年`, m && `${m}个月`].filter(Boolean).join('') + '后',
+  zh_cn: (y, m) => [y && `${y}年`, m && `${m}个月`].filter(Boolean).join('') + '后',
+  zh_tw: (y, m) => [y && `${y}年`, m && `${m}個月`].filter(Boolean).join('') + '後',
+  es: (y, m) => [y && `${y} años`, m && `${m} meses`].filter(Boolean).join(' ') + ' después',
+  vi: (y, m) => [y && `${y} năm`, m && `${m} tháng`].filter(Boolean).join(' ') + ' sau',
+  th: (y, m) => [y && `${y} ปี`, m && `${m} เดือน`].filter(Boolean).join(' ') + 'ต่อมา',
+  ru: (y, m) => 'через ' + [y && `${y} г.`, m && `${m} мес.`].filter(Boolean).join(' '),
+  id: (y, m) => [y && `${y} thn`, m && `${m} bln`].filter(Boolean).join(' ') + ' kemudian',
+};
+function monthIndex(when: string): number | null {
+  const m = /^(\d{4})\.(\d{1,2})$/.exec(when);
+  return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null;
+}
+function stepGap(from: string, to: string, lang: Lang): string | null {
+  const a = monthIndex(from);
+  const b = monthIndex(to);
+  if (a === null || b === null || b <= a) return null;
+  const d = b - a;
+  return (GAP_WORDS[lang] ?? GAP_WORDS.ko)(Math.floor(d / 12), d % 12);
+}
 /** B-06 has one large photo and four small ones beside it. */
 const THUMBS = 4;
 /** The 시설 소개 map: A-04's map box (the old 지도 자리 plate), and the zoom it opens the venue at. */
@@ -90,15 +142,17 @@ function sheetPlaces(stem: string, kioskId: KioskId, lang: Lang): Place[] {
 }
 
 /** `Here_History_n@W0xx` rows, 'YYYY.MM what' split into the step's two lines. Empty rows skipped. */
-function historySteps(kioskId: KioskId, lang: Lang): Array<{ when: string; what: string }> {
-  const out: Array<{ when: string; what: string }> = [];
+function historySteps(kioskId: KioskId, lang: Lang): Array<{ when: string; what: string; icon: string }> {
+  const out: Array<{ when: string; what: string; icon: string }> = [];
   for (let n = 1; n <= MAX_SHEET_ROWS; n++) {
     const key = `Here_History_${n}`;
     if (!hasLt(key, kioskId)) break;
-    const row = lt(key, lang, '', kioskId).trim();
+    // A '\n' in the sheet breaks the line where the design does ('청량리역 민자역사 / 새 점포 개점').
+    const row = lt(key, lang, '', kioskId).trim().replace(/\\n/g, '\n');
     if (!row) continue;
     const m = /^(\d{4}(?:\.\d{1,2})?)\s+(.+)$/s.exec(row);
-    out.push(m ? { when: m[1]!, what: m[2]! } : { when: '', what: row });
+    const icon = stepIcon(lt(key, 'ko', '', kioskId));
+    out.push(m ? { when: m[1]!, what: m[2]!, icon } : { when: '', what: row, icon });
   }
   return out;
 }
@@ -220,7 +274,7 @@ export function LotteAbout({ controller }: { controller: KioskController }): JSX
   if (tab === 'facility') {
     content = (
       <>
-        <JejuSpotMap
+        <SpotMap
           className={c.map}
           spots={mapSpots}
           width={MAP_W}
@@ -328,7 +382,6 @@ function SightsPanel({
     : hours
       ? `${lt('Hotspot_Hours', lang, '영업시간')} ${siteHours(hours, lang)}`
       : '';
-  const chevron = lotteIconUrl('ico-history-chevron');
   /*
    * Which photo sits where: order[0] is the large one, order[1..4] the thumbnails. Tapping a
    * thumbnail swaps it with the large photo. Starts over when the site's photos change.
@@ -374,30 +427,35 @@ function SightsPanel({
           <div className={s.section} data-voice-more>
             <span className={s.heading}>{lt('Here_History_Title', lang, COPY.Here_History_Title, kioskId)}</span>
             {/*
-              A grid: steps in the odd columns, chevrons in the even ones. Each step's icon /
-              year / line sit in rows 1 / 2 / 3, and the chevrons in row 2 — level with the
-              step titles whatever the font or the line's length.
+              10387:15182: one column per step — the year, a round mark on the line that joins
+              them, and what happened. The newest step (the last) is drawn in the main red.
             */}
             <div
-              className={s.history}
-              style={{ gridTemplateColumns: steps.map(() => 'minmax(0, 1fr)').join(' auto ') }}
+              className={`${s.history} ${steps.length <= GAP_MAX_STEPS ? s.historyWide : ''}`}
+              style={{ ['--steps' as string]: steps.length }}
             >
-              {steps.flatMap((st, i) => [
-                ...(i > 0
-                  ? [
-                      <span key={`c${i}`} className={s.chevron} style={{ gridColumn: 2 * i }} aria-hidden>
-                        {chevron && <img src={chevron} alt="" width={38} height={22} draggable={false} />}
-                      </span>,
-                    ]
-                  : []),
-                <div key={`s${i}`} className={s.step} style={{ ['--col' as string]: 2 * i + 1 }}>
-                  <span className={s.stepIcon} aria-hidden>
-                    {STEP_ICONS[i % STEP_ICONS.length]}
-                  </span>
-                  <span className={s.stepWhen}>{st.when}</span>
-                  <span className={s.stepWhat}>{st.what}</span>
-                </div>,
-              ])}
+              {steps.map((st, i) => {
+                const icon = lotteIconUrl(st.icon);
+                const next = steps[i + 1];
+                const gap = next && steps.length <= GAP_MAX_STEPS ? stepGap(st.when, next.when, lang) : null;
+                return (
+                  <div key={i} className={`${s.step} ${i === steps.length - 1 ? s.stepNow : ''}`}>
+                    {/* The line runs from this mark to the next one, under both marks. */}
+                    {next && (
+                      <span className={s.stepLink} aria-hidden>
+                        {gap && <span className={s.stepGap}>{gap}</span>}
+                      </span>
+                    )}
+                    <span className={s.stepWhen}>{st.when}</span>
+                    <span className={s.stepMark} aria-hidden>
+                      {icon && <img src={icon} alt="" width={50} height={50} draggable={false} />}
+                    </span>
+                    <span className={`${s.stepWhat} ${st.what.includes('\n') ? s.stepWhatBroken : ''} ${/^(ja|zh)/.test(lang) ? s.stepWhatCjk : ''}`}>
+                      {st.what}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

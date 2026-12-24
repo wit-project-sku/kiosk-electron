@@ -4,30 +4,30 @@
  */
 import { belowModeBar } from './lowReach';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFitText } from '@layouts/components/fitText';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { KioskId, KioskScreenId } from '@shared/types/kiosk';
 import type { Lang } from '@renderer/lib/i18n';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
-import { useShopStore } from '@renderer/store/shopStore';
-import { leadingChosung, type Chosung } from '@renderer/lib/chosung';
-import { shopName, shopSecondCategory, shopsForBase } from '@renderer/lib/shops';
-import { LotteChosungRow } from './LotteChosungRow';
+import type { Chosung } from '@renderer/lib/chosung';
+import type { Shop } from '@shared/types/shop';
+import { useShopList } from '@layouts/components/shops/useShopList';
+import { ChosungRow } from '@layouts/components/ChosungRow';
 import { LottePageFrame } from './LottePageFrame';
 import { LotteShopRow } from './LotteShopRow';
 import { useLotteNav } from './lotteNav';
 import { shopDetail } from './lotteDetailItem';
 import { LOTTE_EAT, LOTTE_FACILITY, LOTTE_SHOP, compareListShops } from './lotteSample';
 import c from './lotteContent.module.css';
-import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 
 /** Figma's ▲▼ (Group 310 — the red disc with a white chevron), turned ±90°. */
-const arrow = lotteIconUrl('scroll-arrow');
 import { lt } from './lotteText';
 import { tc } from './lotteCopy';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
+import { SCROLL_LOW } from '@layouts/components/shops/scrollPlaces';
 
 /**
  * 롯데 시설안내's line. Not a route intro (lotteVoice): only 홍대입구 opens this list today, and its
@@ -54,6 +54,8 @@ const SUBHEADER: Record<LotteListScreenId, string> = {
 };
 const SCROLL_STEP = 760;
 
+const listOrder = (shops: readonly Shop[]): Shop[] => [...shops].sort(compareListShops);
+
 /** The line under a list's title — a site's own row first (`SubHeader_ToHelp@W014`), without its '* '. */
 export const listSubtitle = (screen: LotteListScreenId, lang: Lang, kioskId: KioskId): string =>
   lt(SUBHEADER[screen], lang, { ko: '종류를 골라 찾아보세요', en: 'Filter by category.' }, kioskId).replace(
@@ -70,9 +72,6 @@ export function LotteListScreen({
 }): JSX.Element {
   const lang = useLanguageStore((s) => s.currentLanguage);
   const setDetail = useDetailStore((s) => s.setItem);
-  const shops = useShopStore((s) => s.shops);
-  const [category, setCategory] = useState<string | null>(null);
-  const [jamo, setJamo] = useState<Chosung | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   /* 시설안내 opened from the home's 화장실 is titled 화장실, and one opened from a 건물 상세 goes back
      to it (lotteNav); otherwise it is 롯데 시설안내 and 뒤로 is home. */
@@ -83,46 +82,28 @@ export function LotteListScreen({
   useVoiceIntro(screen === 'help' ? VOICE_HELP : null);
   const showChosung = lang === 'ko';
 
-  useEffect(() => {
-    if (!showChosung && jamo !== null) setJamo(null);
-  }, [showChosung, jamo]);
-  useEffect(() => {
-    void window.api.kiosk.setScreen(category ? `${screen}_category` : screen);
-  }, [category, screen]);
-
-  const base = useMemo(() => shopsForBase(shops, BASE[screen]), [shops, screen]);
-  const categories = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const s of base)
-      if (s.secondCategoryKr && !map.has(s.secondCategoryKr))
-        map.set(s.secondCategoryKr, shopSecondCategory(s, lang));
-    return [...map.entries()].sort(
-      (a, b) => (parseInt(a[0], 10) || 999) - (parseInt(b[0], 10) || 999),
-    );
-  }, [base, lang]);
   /* 뭐먹지 · 뭐사지 open on the whole list with no chip picked, and tapping the picked chip clears it
-     again — as 제주's lists do (JejuListScreen; there is no 전체 chip). 시설안내 keeps its first
-     category picked, as its frames draw it. */
-  const clearable = screen !== 'help';
-  const active = category ?? (clearable ? null : (categories[0]?.[0] ?? null));
-
-  const visible = useMemo(() => {
-    let list = active ? base.filter((s) => s.secondCategoryKr === active) : base;
-    if (jamo) list = list.filter((s) => leadingChosung(shopName(s, 'ko')) === jamo);
-    return [...list].sort(compareListShops);
-  }, [base, active, jamo]);
+     again — as 제주's lists do (there is no 전체 chip). 시설안내 keeps its first category picked, as
+     its frames draw it. */
+  const { tabs, tab, picked, pickTab, initial, pickInitial, visible } = useShopList({
+    baseCategory: BASE[screen],
+    clearable: screen !== 'help',
+    keepInitial: true,
+    order: listOrder,
+  });
+  useEffect(() => {
+    void window.api.kiosk.setScreen(picked ? `${screen}_category` : screen);
+  }, [picked, screen]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
-  }, [active, jamo]);
+  }, [tab, initial]);
 
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const scrollBy = (delta: number): void =>
-    scrollRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
   const en = lang !== 'ko';
   /* Category chips: wrap first, then shrink the row as one ("Culture·Convenience" in a 340 chip). */
   const catsRef = useRef<HTMLDivElement>(null);
-  useFitText(catsRef, c.cat, en, 0.6, `${lang}|${categories.map(([k]) => k).join(',')}`, 'ink');
+  useFitText(catsRef, c.cat, en, 0.6, `${lang}|${tabs.map(({ id }) => id).join(',')}`, 'ink');
 
   return (
     <LottePageFrame
@@ -137,20 +118,25 @@ export function LotteListScreen({
       lowReachShift={belowModeBar()}
     >
       <div className={`${c.body} ${c.bodyFull} ${lowReach ? c.bodyLow : ''}`}>
-        <div className={`${c.catGrid} ${active === null ? c.catsIdle : ''}`} ref={catsRef} lang={lang}>
-          {categories.map(([kr, label]) => (
+        <div className={`${c.catGrid} ${!tab ? c.catsIdle : ''}`} ref={catsRef} lang={lang}>
+          {tabs.map(({ id, label }) => (
             <button
-              key={kr}
+              key={id}
               type="button"
-              className={`${c.cat} ${active === kr ? c.catOn : ''}`}
-              aria-pressed={active === kr}
-              onClick={() => setCategory(clearable && active === kr ? null : kr)}
+              className={`${c.cat} ${tab === id ? c.catOn : ''}`}
+              aria-pressed={tab === id}
+              onClick={() => pickTab(id)}
             >
               {label.replace(/^\d+-/, '')}
             </button>
           ))}
         </div>
-        {showChosung && <LotteChosungRow value={jamo} onChange={setJamo} />}
+        {showChosung && (
+          <ChosungRow
+            value={initial || null}
+            onChange={(next) => pickInitial(next ?? (initial as Chosung))}
+          />
+        )}
         <div className={c.listWrap}>
           {visible.length > 0 ? (
             <div className={c.list1col} ref={scrollRef}>
@@ -173,24 +159,7 @@ export function LotteListScreen({
           )}
         </div>
       </div>
-      <div className={`${c.scrollBtns} ${lowReach ? c.scrollBtnsLow : ''}`}>
-        <button
-          type="button"
-          className={c.scrollBtn}
-          aria-label="위로"
-          onClick={() => scrollBy(-SCROLL_STEP)}
-        >
-          <img src={arrow} alt="" className={`${c.scrollBtnImg} ${c.scrollBtnImgUp}`} draggable={false} />
-        </button>
-        <button
-          type="button"
-          className={c.scrollBtn}
-          aria-label="아래로"
-          onClick={() => scrollBy(SCROLL_STEP)}
-        >
-          <img src={arrow} alt="" className={`${c.scrollBtnImg} ${c.scrollBtnImgDown}`} draggable={false} />
-        </button>
-      </div>
+      <ScrollButtons target={scrollRef} step={SCROLL_STEP} vars={lowReach ? SCROLL_LOW : undefined} />
     </LottePageFrame>
   );
 }

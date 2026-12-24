@@ -1,6 +1,6 @@
 /**
  * 롯데 voice guidance (음성 안내) — what differs from 제주. The engine is 제주's
- * (layouts/jeju/voice: speechSynthesis, the three layers, keys 1 2 3 7 8 9, idle
+ * (layouts/components/voice: speechSynthesis, the three layers, keys 1 2 3 7 8 9, idle
  * reset); LotteKiosk mounts it, and lines.ts reads this file on the LOTTE layout.
  *
  * Lines come from the 롯데 sheet's own Text-to-speech_Script tab: bundled as
@@ -32,7 +32,7 @@ export const LOTTE_SCREEN_INTROS: Partial<Record<KioskScreenId, string>> = {
 };
 
 /**
- * 제주 keys used by the flows both layouts share (PhotoWorkflow, JejuHanbokSelect,
+ * 제주 keys used by the flows both layouts share (PhotoWorkflow, RichHanbokSelect,
  * the photo voice in useJejuVoice) → the 롯데 sheet's line for the same moment.
  * 한복 배경 테마 has no 롯데 row: the 의상 선택 line covers it.
  */

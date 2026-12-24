@@ -16,15 +16,7 @@
  * Plans, names and pins come from GET /api/lotte/floor-guide (LotteService; the SVGs mirrored to
  * disk). Coordinates are ratios of the plan, so everything scales with the drawn size.
  */
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type PointerEvent,
-} from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { Lang } from '@renderer/lib/i18n';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
@@ -34,16 +26,9 @@ import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useShopStore } from '@renderer/store/shopStore';
 import type { KioskScreenId } from '@shared/types/kiosk';
-import type {
-  LotteFloorBuilding,
-  LotteFloorLabel,
-  LotteFloorMap,
-  LotteFloorPin,
-} from '@shared/types/lotte';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { searchIconProps } from '../insadong/keyboard/searchIcon';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import type { LotteFloorBuilding, LotteFloorLabel, LotteFloorMap, LotteFloorPin } from '@shared/types/lotte';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { searchIconProps } from '@layouts/components/keyboard/searchIcon';
 import { LottePageFrame } from './LottePageFrame';
 import { shopDetail } from './lotteDetailItem';
 import {
@@ -74,6 +59,7 @@ import { belowModeBar } from './lowReach';
 import { lt } from './lotteText';
 import { tc } from './lotteCopy';
 import s from './LotteFloorGuide.module.css';
+import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
 
 /** The plan's window inside the card (Figma 25:3393): 30 in, 53 down, 1760 × 1133. */
 const VIEW_W = 1760;
@@ -109,31 +95,15 @@ const HERE_TEXT = {
 /** The screen's words — the sheet's FloorGuide_* rows (Localization_Lotte), these until a row is there. */
 const COPY = {
   title: { key: 'FloorGuide_Title', ko: '층별안내', en: 'Floor Guide' },
-  subtitle: {
-    key: 'FloorGuide_Subtitle',
-    ko: '매장·시설을 찾아 위치를 확인하세요',
-    en: 'Find stores and facilities on the map',
-  },
+  subtitle: { key: 'FloorGuide_Subtitle', ko: '매장·시설을 찾아 위치를 확인하세요', en: 'Find stores and facilities on the map' },
   search: {
     key: 'FloorGuide_Search',
     ko: '매장·시설 이름으로 찾기 (예: 나이키, 화장실)',
     en: 'Find a store or facility (e.g. Nike, restroom)',
   },
-  hint: {
-    key: 'FloorGuide_Hint_Title',
-    ko: '매장이나 아이콘을 눌러 보세요',
-    en: 'Tap a store or an icon',
-  },
-  hintSub: {
-    key: 'FloorGuide_Hint_Sub',
-    ko: '손가락으로 벌리면 확대 · 위 검색으로 바로 찾기',
-    en: 'Pinch to zoom · or search above',
-  },
-  selected: {
-    key: 'FloorGuide_Selected_Title',
-    ko: '{floor} {category}',
-    en: '{floor} {category}',
-  },
+  hint: { key: 'FloorGuide_Hint_Title', ko: '매장이나 아이콘을 눌러 보세요', en: 'Tap a store or an icon' },
+  hintSub: { key: 'FloorGuide_Hint_Sub', ko: '손가락으로 벌리면 확대 · 위 검색으로 바로 찾기', en: 'Pinch to zoom · or search above' },
+  selected: { key: 'FloorGuide_Selected_Title', ko: '{floor} {category}', en: '{floor} {category}' },
   tapOne: {
     key: 'FloorGuide_Selected_TapOne',
     ko: '마커나 목록을 누르면 그곳만 보여요',
@@ -142,22 +112,10 @@ const COPY = {
   showAll: { key: 'FloorGuide_ShowAll', ko: '전체 보기', en: 'Show all' },
   none: { key: 'FloorGuide_None', ko: '이 층에는 없어요', en: 'None on this floor' },
   elsewhere: { key: 'FloorGuide_Elsewhere', ko: '{floors}에 있어요', en: 'on {floors}' },
-  noMatch: {
-    key: 'FloorGuide_NoMatch',
-    ko: '‘{query}’을(를) 찾지 못했어요',
-    en: 'No match for ‘{query}’',
-  },
+  noMatch: { key: 'FloorGuide_NoMatch', ko: '‘{query}’을(를) 찾지 못했어요', en: 'No match for ‘{query}’' },
   details: { key: 'FloorGuide_Detail', ko: '자세히 보기', en: 'Details' },
-  loading: {
-    key: 'FloorGuide_Loading',
-    ko: '층별 안내도를 불러오는 중이에요',
-    en: 'Loading the floor plans…',
-  },
-  notReady: {
-    key: 'FloorGuide_NotReady',
-    ko: '층별 안내도를 준비 중입니다',
-    en: 'Floor plans are on the way',
-  },
+  loading: { key: 'FloorGuide_Loading', ko: '층별 안내도를 불러오는 중이에요', en: 'Loading the floor plans…' },
+  notReady: { key: 'FloorGuide_NotReady', ko: '층별 안내도를 준비 중입니다', en: 'Floor plans are on the way' },
   /** The 현위치 mark — authored in all 8 languages (as the 제주 시설안내's) until the sheet row is in. */
   here: { key: 'FloorGuide_Here', ko: '현위치', en: 'You are here' },
 } as const satisfies Record<string, SheetCopy>;
@@ -194,15 +152,7 @@ function clampPan(pan: Pan, w: number, h: number): Pan {
   };
 }
 
-function LabelText({
-  label,
-  lang,
-  w,
-}: {
-  label: LotteFloorLabel;
-  lang: string;
-  w: number;
-}): JSX.Element {
+function LabelText({ label, lang, w }: { label: LotteFloorLabel; lang: string; w: number }): JSX.Element {
   const size = Math.max(10, label.size * w);
   const width = label.box ? (label.box[2] - label.box[0]) * w : undefined;
   const lines = lang === 'ko' ? label.krText.split('\n') : [floorText(label.name, lang)];
@@ -240,9 +190,7 @@ export function LotteFloorGuide({
   /** The screen's words in this language (sheet row, else the authored ko/en). */
   const say = (c: SheetCopy): string => sx(c, rawLang);
   const selectedTitle = (f: string, category: string): string =>
-    say(COPY.selected)
-      .replace('{floor}', floorName(f, rawLang))
-      .replace('{category}', categoryName(category, rawLang));
+    say(COPY.selected).replace('{floor}', floorName(f, rawLang)).replace('{category}', categoryName(category, rawLang));
   const lowReach = useAccessibilityStore((st) => st.lowReach);
   const shops = useShopStore((st) => st.shops);
   const setDetail = useDetailStore((st) => st.setItem);
@@ -311,11 +259,7 @@ export function LotteFloorGuide({
     const z = clamp(next, 1, MAX_ZOOM);
     const mx = (anchor.x - cur.pan.x) / (fit * cur.zoom);
     const my = (anchor.y - cur.pan.y) / (fit * cur.zoom);
-    const p = clampPan(
-      { x: anchor.x - mx * fit * z, y: anchor.y - my * fit * z },
-      floor.width * fit * z,
-      floor.height * fit * z,
-    );
+    const p = clampPan({ x: anchor.x - mx * fit * z, y: anchor.y - my * fit * z }, floor.width * fit * z, floor.height * fit * z);
     live.current = { zoom: z, pan: p };
     /* The stage is laid out at the rendered `zoom`; the scale makes up the difference. */
     el.style.transform = `translate(${p.x}px, ${p.y}px) scale(${z / zoom})`;
@@ -336,19 +280,10 @@ export function LotteFloorGuide({
     const mx = (anchor.x - at.x) / (fit * zoom);
     const my = (anchor.y - at.y) / (fit * zoom);
     setZoom(z);
-    setPan(
-      clampPan(
-        { x: anchor.x - mx * fit * z, y: anchor.y - my * fit * z },
-        floor.width * fit * z,
-        floor.height * fit * z,
-      ),
-    );
+    setPan(clampPan({ x: anchor.x - mx * fit * z, y: anchor.y - my * fit * z }, floor.width * fit * z, floor.height * fit * z));
   };
   const step = (dir: 1 | -1): void => {
-    const next =
-      dir > 0
-        ? ZOOMS.find((z) => z > zoom + 0.01)
-        : [...ZOOMS].reverse().find((z) => z < zoom - 0.01);
+    const next = dir > 0 ? ZOOMS.find((z) => z > zoom + 0.01) : [...ZOOMS].reverse().find((z) => z < zoom - 0.01);
     zoomTo(next ?? (dir > 0 ? MAX_ZOOM : 1));
   };
   /** Centre a plan point (in drawn px at the current zoom) when zoomed in. */
@@ -360,13 +295,7 @@ export function LotteFloorGuide({
   /* Pointer gestures on the window: one finger pans past DRAG_SLOP, two pinch. */
   const viewRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Pan>());
-  const gesture = useRef<{
-    start: Pan;
-    pan: Pan;
-    dist: number;
-    zoom: number;
-    moved: boolean;
-  } | null>(null);
+  const gesture = useRef<{ start: Pan; pan: Pan; dist: number; zoom: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const toView = (e: PointerEvent): Pan => {
     const box = viewRef.current!.getBoundingClientRect();
@@ -382,13 +311,7 @@ export function LotteFloorGuide({
     /* A fresh touch: a drag that ended off the plan left no click behind to swallow. */
     if (pointers.current.size === 1) suppressClick.current = false;
     const cur = live.current ?? viewNow.current;
-    gesture.current = {
-      start: toView(e),
-      pan: cur.pan,
-      dist: spread(),
-      zoom: cur.zoom,
-      moved: false,
-    };
+    gesture.current = { start: toView(e), pan: cur.pan, dist: spread(), zoom: cur.zoom, moved: false };
   };
   const onPointerMove = (e: PointerEvent): void => {
     const g = gesture.current;
@@ -406,13 +329,7 @@ export function LotteFloorGuide({
     if (!g.moved && Math.hypot(dx, dy) < DRAG_SLOP) return;
     g.moved = true;
     /* Sized by the gesture's own zoom: after a pinch, this can run before its layout has rendered. */
-    setPan(
-      clampPan(
-        { x: g.pan.x + dx, y: g.pan.y + dy },
-        floor.width * fit * g.zoom,
-        floor.height * fit * g.zoom,
-      ),
-    );
+    setPan(clampPan({ x: g.pan.x + dx, y: g.pan.y + dy }, floor.width * fit * g.zoom, floor.height * fit * g.zoom));
   };
   /** A finger is gone. Fewer than two left ends the pinch; one left carries on as a drag from there. */
   const release = (pointerId: number): void => {
@@ -424,13 +341,7 @@ export function LotteFloorGuide({
       return;
     }
     const cur = live.current ?? viewNow.current;
-    gesture.current = {
-      start: [...pointers.current.values()][0]!,
-      pan: cur.pan,
-      dist: spread(),
-      zoom: cur.zoom,
-      moved: true,
-    };
+    gesture.current = { start: [...pointers.current.values()][0]!, pan: cur.pan, dist: spread(), zoom: cur.zoom, moved: true };
   };
   const onPointerUp = (e: PointerEvent): void => release(e.pointerId);
   /* A finger lifted OUTSIDE the plan never sends it a pointerup (no capture is taken, so the
@@ -470,16 +381,12 @@ export function LotteFloorGuide({
 
   const labels = floor?.labels ?? [];
   const sel = ui.selected;
-  const selectedLabel =
-    sel?.kind === 'label' ? (labels.find((l) => l.id === sel.id) ?? null) : null;
-  const selectedPin = sel?.kind === 'pin' ? (floor?.pins[sel.index] ?? null) : null;
+  const selectedLabel = sel?.kind === 'label' ? labels.find((l) => l.id === sel.id) ?? null : null;
+  const selectedPin = sel?.kind === 'pin' ? floor?.pins[sel.index] ?? null : null;
   const lit = floor && ui.category ? categoryPins(floor, ui.category) : [];
-  const shopOf = (no: string | null) => (no ? (shops.find((x) => x.no === no) ?? null) : null);
+  const shopOf = (no: string | null) => (no ? shops.find((x) => x.no === no) ?? null : null);
 
   /* ── Search ───────────────────────────────────────────────────────────────────────────── */
-  const composer = useRef(new HangulComposer());
-  const [query, setQuery] = useState('');
-  const [searching, setSearching] = useState(false);
   const runSearch = (q: string): void => {
     if (!guide || !floor) return;
     const hit = searchFloorGuide(usable, q, { building: guide.building, floor: floor.floor });
@@ -487,54 +394,24 @@ export function LotteFloorGuide({
       set({ category: hit.code, selected: null, missed: null });
     } else if (hit.kind === 'label') {
       if (hit.building !== guide.building || hit.floor !== floor.floor) resetView();
-      set({
-        building: hit.building,
-        floor: hit.floor,
-        category: null,
-        selected: { kind: 'label', id: hit.label.id },
-        missed: null,
-      });
+      set({ building: hit.building, floor: hit.floor, category: null, selected: { kind: 'label', id: hit.label.id }, missed: null });
     } else {
       set({ selected: null, missed: q });
     }
   };
-  const applyKey = (action: KeyAction): void => {
-    const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter':
-        setSearching(false);
-        runSearch(c.value.trim());
-        return;
-    }
-    setQuery(c.value);
-  };
+  const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping('', runSearch);
   const openSearch = (): void => {
     pageRef.current?.scrollTo({ top: 0 });
-    setSearching(true);
+    openKeyboard();
   };
 
   /* ── Places: what a chip marks (markers + the list under the map), or the one picked ────── */
   const hereText = lt(COPY.here.key, rawLang as Lang, HERE_TEXT);
-  const place =
-    guide && floor
-      ? `${buildingName(guide.building, rawLang)} ${floorName(floor.floor, rawLang)}`
-      : '';
+  const place = guide && floor ? `${buildingName(guide.building, rawLang)} ${floorName(floor.floor, rawLang)}` : '';
   /** The map's badge also says when this is the kiosk's own floor (월드타워 5F has no pin to show it). */
   const badge = floor && floor.floor === hereFloor ? `${place} · ${hereText}` : place;
   const placeOfPin = (p: LotteFloorPin, index: number): Place => {
-    const label = p.labelId ? (labels.find((l) => l.id === p.labelId) ?? null) : null;
+    const label = p.labelId ? labels.find((l) => l.id === p.labelId) ?? null : null;
     return label
       ? { key: `l:${label.id}`, label, pin: p, select: { kind: 'label', id: label.id } }
       : { key: `p:${index}`, label: null, pin: p, select: { kind: 'pin', index } };
@@ -561,15 +438,13 @@ export function LotteFloorGuide({
    * has no cells, its name's box is only the lettering, and the 도면 gives it no picked look — the
    * 위치 핀 over its circle and the one card left below say which it is (2026-12-08).
    */
-  const redCell =
-    selectedLabel?.box && !(picked?.pin && isNumberPin(picked.pin)) ? selectedLabel : null;
+  const redCell = selectedLabel?.box && !(picked?.pin && isNumberPin(picked.pin)) ? selectedLabel : null;
 
   const pickPlace = (pl: Place): void => {
     set({ selected: pl.select, missed: null });
     // Picked from the list far down the page: bring the plan back into view.
     const page = pageRef.current;
-    if (page && page.scrollTop > PLAN_TOP)
-      page.scrollTo({ top: PLAN_TOP - 40, behavior: 'smooth' });
+    if (page && page.scrollTop > PLAN_TOP) page.scrollTo({ top: PLAN_TOP - 40, behavior: 'smooth' });
     const at2 = pl.label ?? pl.pin;
     if (at2) centreOn(at2.x * w, at2.y * h);
   };
@@ -577,20 +452,11 @@ export function LotteFloorGuide({
   const card = (pl: Place, on: boolean): JSX.Element => {
     const shop = shopOf(pl.label?.shopNo ?? pl.pin?.shopNo ?? null);
     const named = pl.label ?? pl.pin;
-    const name = shop
-      ? shopName(shop, rawLang as Lang)
-      : named
-        ? floorText(named.name, rawLang)
-        : '';
-    const meta1 = [
-      place,
-      shop ? shopSecondCategory(shop, rawLang as Lang).replace(/^\d+-/, '') : '',
-    ]
+    const name = shop ? shopName(shop, rawLang as Lang) : named ? floorText(named.name, rawLang) : '';
+    const meta1 = [place, shop ? shopSecondCategory(shop, rawLang as Lang).replace(/^\d+-/, '') : '']
       .filter(Boolean)
       .join(' · ');
-    const meta2 = shop
-      ? [shopOpenTime(shop.openTime), shop.tel ?? ''].filter(Boolean).join(' · ')
-      : '';
+    const meta2 = shop ? [shopOpenTime(shop.openTime), shop.tel ?? ''].filter(Boolean).join(' · ') : '';
     return (
       <div
         key={pl.key}
@@ -633,11 +499,7 @@ export function LotteFloorGuide({
           <div className={s.listHead}>
             <span className={s.listTitle}>{selectedTitle(floor!.floor, ui.category)}</span>
             {picked ? (
-              <button
-                type="button"
-                className={s.listAll}
-                onClick={() => set({ selected: null, missed: null })}
-              >
+              <button type="button" className={s.listAll} onClick={() => set({ selected: null, missed: null })}>
                 {say(COPY.showAll)}
               </button>
             ) : (
@@ -650,9 +512,7 @@ export function LotteFloorGuide({
     );
   } else if (ui.category && floor) {
     const elsewhere = guide
-      ? guide.floors.filter(
-          (f) => f.floor !== floor.floor && categoryPins(f, ui.category!).length > 0,
-        )
+      ? guide.floors.filter((f) => f.floor !== floor.floor && categoryPins(f, ui.category!).length > 0)
       : [];
     const where = elsewhere.map((f) => floorChip(f.floor, rawLang)).join(' · ');
     bottom = (
@@ -689,9 +549,7 @@ export function LotteFloorGuide({
 
   /* ── Layout helpers ───────────────────────────────────────────────────────────────────── */
   const tabW = Math.min(565, (1820 - 30 * (usable.length - 1)) / Math.max(1, usable.length));
-  const floorW = guide
-    ? Math.min(144, (1820 - 8 * (guide.floors.length - 1)) / guide.floors.length)
-    : 144;
+  const floorW = guide ? Math.min(144, (1820 - 8 * (guide.floors.length - 1)) / guide.floors.length) : 144;
   const keyboardTop = KEYBOARD_TOP + (lowReach ? belowModeBar() : 0);
   const showZoomNames = zoom >= ZOOM_NAMES || namesAtEveryZoom(guide?.building);
 
@@ -707,322 +565,289 @@ export function LotteFloorGuide({
     >
       <div className={`${s.body} ${lowReach ? s.bodyLow : ''}`} lang={rawLang} ref={pageRef}>
         <div className={s.content}>
-          {/* 검색 (25:3308 · 25:3313) */}
-          <div
-            className={`${s.search} ${query ? s.searchOn : ''}`}
-            role="button"
-            onClick={openSearch}
-          >
-            <img
-              src={lotteIconUrl(query ? 'fg-search-on' : 'fg-search')}
-              alt=""
-              className={s.searchIcon}
-              draggable={false}
-              {...searchIconProps(query, applyKey, openSearch)}
-            />
-            <span className={query ? s.searchValue : s.searchPlaceholder}>
-              {query || say(COPY.search)}
-              {searching && <span className={s.caret} />}
-            </span>
-          </div>
+        {/* 검색 (25:3308 · 25:3313) */}
+        <div
+          className={`${s.search} ${query ? s.searchOn : ''}`}
+          role="button"
+          onClick={openSearch}
+        >
+          <img
+            src={lotteIconUrl(query ? 'fg-search-on' : 'fg-search')}
+            alt=""
+            className={s.searchIcon}
+            draggable={false}
+            {...searchIconProps(query, applyKey, openSearch)}
+          />
+          <span className={query ? s.searchValue : s.searchPlaceholder}>
+            {query || say(COPY.search)}
+            {typing && <span className={s.caret} />}
+          </span>
+        </div>
 
-          {!guide || !floor ? (
-            <div className={s.empty}>{say(loaded ? COPY.notReady : COPY.loading)}</div>
-          ) : (
-            <>
-              {/* 건물 탭 (25:3300 · 25:3302) */}
-              <div className={s.tabs}>
-                {usable.map((g) => (
-                  <button
-                    key={g.building}
-                    type="button"
-                    className={`${s.tab} ${g.building === guide.building ? s.tabOn : ''}`}
-                    style={{ width: tabW }}
-                    onClick={() => pickBuilding(g.building)}
-                  >
-                    {buildingName(g.building, rawLang)}
-                  </button>
-                ))}
-              </div>
-
-              {/* 층 (25:3304 · 25:3306) */}
-              <div className={s.floors}>
-                {guide.floors.map((f) => (
-                  <button
-                    key={f.floor}
-                    type="button"
-                    className={`${s.floor} ${f.floor === floor.floor ? s.floorOn : ''} ${
-                      floorChip(f.floor, rawLang).length > 3 ? s.floorLong : ''
-                    } ${f.floor === hereFloor ? s.floorHere : ''}`}
-                    style={{ width: floorW }}
-                    aria-label={
-                      f.floor === hereFloor
-                        ? `${floorChip(f.floor, rawLang)} ${hereText}`
-                        : undefined
-                    }
-                    onClick={() => pickFloor(f.floor)}
-                  >
-                    {floorChip(f.floor, rawLang)}
-                    {f.floor === hereFloor && <span className={s.floorHereDot} aria-hidden />}
-                  </button>
-                ))}
-              </div>
-
-              {/* 분류 칩 (25:3296 · 25:3298) */}
-              <div className={s.chips}>
-                {chips.map((c) => (
-                  <button
-                    key={c.code}
-                    type="button"
-                    className={`${s.chip} ${c.code === ui.category ? s.chipOn : ''}`}
-                    onClick={() => pickCategory(c.code)}
-                  >
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* 도면 카드 (25:3392) */}
-              <div className={s.card}>
-                <div
-                  ref={viewRef}
-                  className={s.view}
-                  onPointerDown={onPointerDown}
-                  onPointerMove={onPointerMove}
-                  onPointerUp={onPointerUp}
-                  onPointerCancel={onPointerUp}
-                  onClickCapture={(e) => {
-                    if (suppressClick.current) {
-                      suppressClick.current = false;
-                      e.stopPropagation();
-                      e.preventDefault();
-                    }
-                  }}
+        {!guide || !floor ? (
+          <div className={s.empty}>{say(loaded ? COPY.notReady : COPY.loading)}</div>
+        ) : (
+          <>
+            {/* 건물 탭 (25:3300 · 25:3302) */}
+            <div className={s.tabs}>
+              {usable.map((g) => (
+                <button
+                  key={g.building}
+                  type="button"
+                  className={`${s.tab} ${g.building === guide.building ? s.tabOn : ''}`}
+                  style={{ width: tabW }}
+                  onClick={() => pickBuilding(g.building)}
                 >
-                  <div ref={stageRef} className={s.stage} style={{ width: w, height: h }}>
-                    <img
-                      src={floor.mapUrl}
-                      alt=""
-                      className={s.plan}
-                      style={{ width: w, height: h }}
-                      draggable={false}
-                    />
+                  {buildingName(g.building, rawLang)}
+                </button>
+              ))}
+            </div>
 
-                    {/* Names, then a tap target over every named cell. */}
-                    {labels.map((l) =>
-                      (l.zoomOnly && !showZoomNames) || l.id === redCell?.id ? null : (
-                        <span
-                          key={l.id}
-                          className={`${s.label} ${l.kind === 'closed' ? s.labelClosed : ''}`}
-                          style={{ left: l.x * w, top: l.y * h }}
-                        >
-                          <LabelText label={l} lang={rawLang} w={w} />
-                        </span>
-                      ),
-                    )}
-                    {labels.map((l) =>
-                      l.box ? (
-                        <button
-                          key={`hit-${l.id}`}
-                          type="button"
-                          aria-label={floorText(l.name, rawLang)}
-                          className={s.hit}
-                          style={boxStyle(l.box, w, h)}
-                          onClick={() => {
-                            set({ selected: { kind: 'label', id: l.id }, missed: null });
-                            centreOn(l.x * w, l.y * h);
-                          }}
-                        />
-                      ) : null,
-                    )}
+            {/* 층 (25:3304 · 25:3306) */}
+            <div className={s.floors}>
+              {guide.floors.map((f) => (
+                <button
+                  key={f.floor}
+                  type="button"
+                  className={`${s.floor} ${f.floor === floor.floor ? s.floorOn : ''} ${
+                    floorChip(f.floor, rawLang).length > 3 ? s.floorLong : ''
+                  } ${f.floor === hereFloor ? s.floorHere : ''}`}
+                  style={{ width: floorW }}
+                  aria-label={f.floor === hereFloor ? `${floorChip(f.floor, rawLang)} ${hereText}` : undefined}
+                  onClick={() => pickFloor(f.floor)}
+                >
+                  {floorChip(f.floor, rawLang)}
+                  {f.floor === hereFloor && <span className={s.floorHereDot} aria-hidden />}
+                </button>
+              ))}
+            </div>
 
-                    {/* Every facility icon is a tap target of its own. */}
-                    {floor.pins.map((p, index) =>
-                      p.size != null ? (
-                        <button
-                          key={`icon-${index}`}
-                          type="button"
-                          aria-label={floorText(p.name, rawLang)}
-                          className={s.hit}
-                          style={iconBox(p.x, p.y, p.size, w, h)}
-                          onClick={() => set({ selected: { kind: 'pin', index }, missed: null })}
-                        />
-                      ) : null,
-                    )}
+            {/* 분류 칩 (25:3296 · 25:3298) */}
+            <div className={s.chips}>
+              {chips.map((c) => (
+                <button
+                  key={c.code}
+                  type="button"
+                  className={`${s.chip} ${c.code === ui.category ? s.chipOn : ''}`}
+                  onClick={() => pickCategory(c.code)}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
 
-                    {/* 번호 핀 (도면핀/어트랙션 · 푸드 · 기프트) over their names; a tap picks the
+            {/* 도면 카드 (25:3392) */}
+            <div className={s.card}>
+              <div
+                ref={viewRef}
+                className={s.view}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
+                onClickCapture={(e) => {
+                  if (suppressClick.current) {
+                    suppressClick.current = false;
+                    e.stopPropagation();
+                    e.preventDefault();
+                  }
+                }}
+              >
+                <div ref={stageRef} className={s.stage} style={{ width: w, height: h }}>
+                  <img src={floor.mapUrl} alt="" className={s.plan} style={{ width: w, height: h }} draggable={false} />
+
+                  {/* Names, then a tap target over every named cell. */}
+                  {labels.map((l) =>
+                    (l.zoomOnly && !showZoomNames) || l.id === redCell?.id ? null : (
+                      <span
+                        key={l.id}
+                        className={`${s.label} ${l.kind === 'closed' ? s.labelClosed : ''}`}
+                        style={{ left: l.x * w, top: l.y * h }}
+                      >
+                        <LabelText label={l} lang={rawLang} w={w} />
+                      </span>
+                    ),
+                  )}
+                  {labels.map((l) =>
+                    l.box ? (
+                      <button
+                        key={`hit-${l.id}`}
+                        type="button"
+                        aria-label={floorText(l.name, rawLang)}
+                        className={s.hit}
+                        style={boxStyle(l.box, w, h)}
+                        onClick={() => {
+                          set({ selected: { kind: 'label', id: l.id }, missed: null });
+                          centreOn(l.x * w, l.y * h);
+                        }}
+                      />
+                    ) : null,
+                  )}
+
+                  {/* Every facility icon is a tap target of its own. */}
+                  {floor.pins.map((p, index) =>
+                    p.size != null ? (
+                      <button
+                        key={`icon-${index}`}
+                        type="button"
+                        aria-label={floorText(p.name, rawLang)}
+                        className={s.hit}
+                        style={iconBox(p.x, p.y, p.size, w, h)}
+                        onClick={() => set({ selected: { kind: 'pin', index }, missed: null })}
+                      />
+                    ) : null,
+                  )}
+
+                  {/* 번호 핀 (도면핀/어트랙션 · 푸드 · 기프트) over their names; a tap picks the
                       place, as its name does. */}
-                    {floor.pins.map((p, index) => {
-                      if (!isNumberPin(p)) return null;
-                      const d = pinR * 2;
-                      const hit = Math.max(d, NUMBER_PIN_HIT);
-                      return (
-                        <button
-                          key={`num-${index}`}
-                          type="button"
-                          aria-label={`${p.number} ${floorText(p.name, rawLang)}`}
-                          className={s.numPin}
-                          style={{ left: p.x * w, top: p.y * h, width: hit, height: hit }}
-                          onClick={() => {
-                            set({ selected: placeOfPin(p, index).select, missed: null });
-                            centreOn(p.x * w, p.y * h);
+                  {floor.pins.map((p, index) => {
+                    if (!isNumberPin(p)) return null;
+                    const d = pinR * 2;
+                    const hit = Math.max(d, NUMBER_PIN_HIT);
+                    return (
+                      <button
+                        key={`num-${index}`}
+                        type="button"
+                        aria-label={`${p.number} ${floorText(p.name, rawLang)}`}
+                        className={s.numPin}
+                        style={{ left: p.x * w, top: p.y * h, width: hit, height: hit }}
+                        onClick={() => {
+                          set({ selected: placeOfPin(p, index).select, missed: null });
+                          centreOn(p.x * w, p.y * h);
+                        }}
+                      >
+                        <span
+                          className={s.numPinDot}
+                          style={{
+                            width: d,
+                            height: d,
+                            borderWidth: (d * 3) / 64,
+                            fontSize: (d * 28) / 64,
+                            background: numberPinFill(p.category),
                           }}
                         >
-                          <span
-                            className={s.numPinDot}
-                            style={{
-                              width: d,
-                              height: d,
-                              borderWidth: (d * 3) / 64,
-                              fontSize: (d * 28) / 64,
-                              background: numberPinFill(p.category),
-                            }}
-                          >
-                            {p.number}
-                          </span>
-                        </button>
-                      );
-                    })}
+                          {p.number}
+                        </span>
+                      </button>
+                    );
+                  })}
 
-                    {/* What was picked turns red: a store's cell with its name in white, or a
+                  {/* What was picked turns red: a store's cell with its name in white, or a
                       facility icon (a clipped copy of the plan, its dark plate forced to black
                       then lightened over red, so the white glyph stays). A 번호 핀's place
                       does not (redCell). The cell is its own outline on the plan (shape) —
                       its box ran red over the corridor around any cell that is not a
                       rectangle; the box stands in only until the plan is mirrored. */}
-                    {redCell?.box &&
-                      (redCell.shape ? (
-                        <>
-                          <svg
-                            className={s.cellShape}
-                            viewBox={`0 0 ${floor.width} ${floor.height}`}
-                            style={{ width: w, height: h }}
-                            aria-hidden
-                          >
-                            <path d={redCell.shape} />
-                          </svg>
-                          <span
-                            className={`${s.label} ${s.labelPicked}`}
-                            style={{ left: redCell.x * w, top: redCell.y * h }}
-                          >
-                            <LabelText label={redCell} lang={rawLang} w={w} />
-                          </span>
-                        </>
-                      ) : (
-                        <span className={s.cellPicked} style={boxStyle(redCell.box, w, h)}>
+                  {redCell?.box &&
+                    (redCell.shape ? (
+                      <>
+                        <svg
+                          className={s.cellShape}
+                          viewBox={`0 0 ${floor.width} ${floor.height}`}
+                          style={{ width: w, height: h }}
+                          aria-hidden
+                        >
+                          <path d={redCell.shape} />
+                        </svg>
+                        <span
+                          className={`${s.label} ${s.labelPicked}`}
+                          style={{ left: redCell.x * w, top: redCell.y * h }}
+                        >
                           <LabelText label={redCell} lang={rawLang} w={w} />
                         </span>
-                      ))}
-                    {selectedPin?.size != null &&
-                      ((): JSX.Element => {
-                        const b = iconBox(selectedPin.x, selectedPin.y, selectedPin.size, w, h);
-                        return (
-                          <span className={s.pinMark} style={b}>
-                            <img
-                              src={floor.mapUrl}
-                              alt=""
-                              className={s.pinMarkPlan}
-                              style={{ left: -b.left, top: -b.top, width: w, height: h }}
-                              draggable={false}
-                            />
-                          </span>
-                        );
-                      })()}
-
-                    {/* 현위치 — where the kiosk stands (V255). Still, unlike the 제주 one: no hop. */}
-                    {here && (
-                      <div className={s.here} style={{ left: here.x * w, top: here.y * h }}>
-                        <span className={s.hereRing} aria-hidden />
-                        <img
-                          src={lotteIconUrl('fg-here')}
-                          alt=""
-                          className={s.hereIcon}
-                          draggable={false}
-                        />
-                        <span className={s.hereLabel}>{hereText}</span>
-                      </div>
-                    )}
-
-                    {/* A chip drops a marker on each of its places, as the 제주 시설안내 does;
-                      tapping one (or its card below) leaves only that one, red under the 위치 핀. */}
-                    {!picked &&
-                      places.map((pl, i) => {
-                        const tip = markerTip(pl.pin!, pl.label ?? undefined, w, h, pinR);
-                        return (
-                          <button
-                            key={`${ui.category}-${pl.key}`}
-                            type="button"
-                            aria-label={floorText((pl.label ?? pl.pin!).name, rawLang)}
-                            className={s.marker}
-                            style={{ left: tip.x, top: tip.y, '--pin-i': i } as CSSProperties}
-                            onClick={() => pickPlace(pl)}
-                          >
-                            <img
-                              src={lotteIconUrl('fg-pin')}
-                              alt=""
-                              className={s.markerImg}
-                              draggable={false}
-                            />
-                          </button>
-                        );
-                      })}
-
-                    {/* The 위치 핀 on what was picked. */}
-                    {(selectedLabel || selectedPin) &&
-                      ((): JSX.Element | null => {
-                        const tip =
-                          picked?.pin && isNumberPin(picked.pin)
-                            ? markerTip(picked.pin, undefined, w, h, pinR)
-                            : selectedLabel?.box
-                              ? {
-                                  x: ((selectedLabel.box[0] + selectedLabel.box[2]) / 2) * w,
-                                  y: selectedLabel.box[1] * h,
-                                }
-                              : selectedPin
-                                ? markerTip(selectedPin, undefined, w, h, pinR)
-                                : null;
-                        return tip ? (
+                      </>
+                    ) : (
+                      <span className={s.cellPicked} style={boxStyle(redCell.box, w, h)}>
+                        <LabelText label={redCell} lang={rawLang} w={w} />
+                      </span>
+                    ))}
+                  {selectedPin?.size != null &&
+                    ((): JSX.Element => {
+                      const b = iconBox(selectedPin.x, selectedPin.y, selectedPin.size, w, h);
+                      return (
+                        <span className={s.pinMark} style={b}>
                           <img
-                            src={lotteIconUrl('fg-pin')}
+                            src={floor.mapUrl}
                             alt=""
-                            className={s.locationPin}
-                            style={{ left: tip.x - PIN_W / 2, top: tip.y - PIN_H + 12 }}
+                            className={s.pinMarkPlan}
+                            style={{ left: -b.left, top: -b.top, width: w, height: h }}
                             draggable={false}
                           />
-                        ) : null;
-                      })()}
-                  </div>
-                </div>
+                        </span>
+                      );
+                    })()}
 
-                <span className={s.badge}>{badge}</span>
-                <button
-                  type="button"
-                  className={`${s.zoom} ${s.zoomIn}`}
-                  aria-label="+"
-                  onClick={() => step(1)}
-                >
-                  <img src={lotteIconUrl('fg-zoom-in')} alt="" draggable={false} />
-                </button>
-                <button
-                  type="button"
-                  className={`${s.zoom} ${s.zoomOut}`}
-                  aria-label="−"
-                  onClick={() => step(-1)}
-                >
-                  <img src={lotteIconUrl('fg-zoom-out')} alt="" draggable={false} />
-                </button>
+                  {/* 현위치 — where the kiosk stands (V255). Still, unlike the 제주 one: no hop. */}
+                  {here && (
+                    <div className={s.here} style={{ left: here.x * w, top: here.y * h }}>
+                      <span className={s.hereRing} aria-hidden />
+                      <img src={lotteIconUrl('fg-here')} alt="" className={s.hereIcon} draggable={false} />
+                      <span className={s.hereLabel}>{hereText}</span>
+                    </div>
+                  )}
+
+                  {/* A chip drops a marker on each of its places, as the 제주 시설안내 does;
+                      tapping one (or its card below) leaves only that one, red under the 위치 핀. */}
+                  {!picked &&
+                    places.map((pl, i) => {
+                      const tip = markerTip(pl.pin!, pl.label ?? undefined, w, h, pinR);
+                      return (
+                        <button
+                          key={`${ui.category}-${pl.key}`}
+                          type="button"
+                          aria-label={floorText((pl.label ?? pl.pin!).name, rawLang)}
+                          className={s.marker}
+                          style={{ left: tip.x, top: tip.y, '--pin-i': i } as CSSProperties}
+                          onClick={() => pickPlace(pl)}
+                        >
+                          <img src={lotteIconUrl('fg-pin')} alt="" className={s.markerImg} draggable={false} />
+                        </button>
+                      );
+                    })}
+
+                  {/* The 위치 핀 on what was picked. */}
+                  {(selectedLabel || selectedPin) &&
+                    ((): JSX.Element | null => {
+                      const tip =
+                        picked?.pin && isNumberPin(picked.pin)
+                          ? markerTip(picked.pin, undefined, w, h, pinR)
+                          : selectedLabel?.box
+                            ? { x: ((selectedLabel.box[0] + selectedLabel.box[2]) / 2) * w, y: selectedLabel.box[1] * h }
+                            : selectedPin
+                              ? markerTip(selectedPin, undefined, w, h, pinR)
+                              : null;
+                      return tip ? (
+                        <img
+                          src={lotteIconUrl('fg-pin')}
+                          alt=""
+                          className={s.locationPin}
+                          style={{ left: tip.x - PIN_W / 2, top: tip.y - PIN_H + 12 }}
+                          draggable={false}
+                        />
+                      ) : null;
+                    })()}
+                </div>
               </div>
 
-              {/* 안내 카드 (25:3495) — or, under a chip, the list of its places (제주 시설안내). */}
-              {bottom}
-            </>
-          )}
+              <span className={s.badge}>{badge}</span>
+              <button type="button" className={`${s.zoom} ${s.zoomIn}`} aria-label="+" onClick={() => step(1)}>
+                <img src={lotteIconUrl('fg-zoom-in')} alt="" draggable={false} />
+              </button>
+              <button type="button" className={`${s.zoom} ${s.zoomOut}`} aria-label="−" onClick={() => step(-1)}>
+                <img src={lotteIconUrl('fg-zoom-out')} alt="" draggable={false} />
+              </button>
+            </div>
+
+            {/* 안내 카드 (25:3495) — or, under a chip, the list of its places (제주 시설안내). */}
+            {bottom}
+          </>
+        )}
         </div>
       </div>
       <FloatingKeyboard
-        open={searching}
+        open={typing}
         onKey={applyKey}
-        onClose={() => setSearching(false)}
+        onClose={closeKeyboard}
         lang={rawLang}
         top={keyboardTop}
       />
@@ -1030,27 +855,12 @@ export function LotteFloorGuide({
   );
 }
 
-function boxStyle(
-  box: readonly [number, number, number, number],
-  w: number,
-  h: number,
-): CSSProperties {
-  return {
-    left: box[0] * w,
-    top: box[1] * h,
-    width: (box[2] - box[0]) * w,
-    height: (box[3] - box[1]) * h,
-  };
+function boxStyle(box: readonly [number, number, number, number], w: number, h: number): CSSProperties {
+  return { left: box[0] * w, top: box[1] * h, width: (box[2] - box[0]) * w, height: (box[3] - box[1]) * h };
 }
 
 /** A facility icon's square on the drawn plan (the pin is its centre, `size` its side). */
-function iconBox(
-  x: number,
-  y: number,
-  size: number,
-  w: number,
-  h: number,
-): { left: number; top: number; width: number; height: number } {
+function iconBox(x: number, y: number, size: number, w: number, h: number): { left: number; top: number; width: number; height: number } {
   const side = size * w;
   return { left: x * w - side / 2, top: y * h - side / 2, width: side, height: side };
 }

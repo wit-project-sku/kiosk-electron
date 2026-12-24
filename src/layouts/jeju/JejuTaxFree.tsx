@@ -30,7 +30,7 @@ import { useHideEmbedScrollbars } from '../components/useHideEmbedScrollbars';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
 import { belowModeBar } from './lowReach';
-import { useVoiceIntro } from './voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 import styles from './JejuTaxFree.module.css';
 
 type TabId = 'refund' | 'intro' | 'merchant';

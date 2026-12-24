@@ -5,9 +5,10 @@ import { useDetailStore } from '@renderer/store/detailStore';
 import { useLang } from '@renderer/lib/i18n';
 import { kioskPlaceName } from '@renderer/lib/kioskName';
 import { InsadongHeader } from './InsadongHeader';
-import { SpotDetailCard, type SpotDetailData } from './SpotDetailCard';
+import { SpotDetailCard, type SpotDetailData } from '@layouts/components/shops/SpotDetailCard';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongAiDetail.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /**
  * '인사' 뭐하지 — AI course spot DETAIL (Figma 7519:76755).
@@ -70,11 +71,7 @@ export function InsadongAiDetail({ controller }: { controller: KioskController; 
 
       <InsadongLeftNav onHome={goHome} onBack={goBack} />
 
-      {banner && (
-        <button type="button" className={styles.banner} onClick={() => controller.startPhoto()} aria-label="가상 한복 체험">
-          <img src={banner} alt="" draggable={false} />
-        </button>
-      )}
+      <BannerSlot src={banner} onClick={() => controller.startPhoto()} label="가상 한복 체험" />
     </>
   );
 }

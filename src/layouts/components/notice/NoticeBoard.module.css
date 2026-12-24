@@ -1,0 +1,95 @@
+/*
+ * The plate in the home's top panel (1850×206 at 155, 732) and its 더보기 (910, 963), the same on
+ * every frame that has one. As in NoticePanel.module.css, a site changes a value through the
+ * `--board-*` / `--more-*` variables, never by restating the property.
+ */
+.board {
+  position: absolute;
+  left: var(--board-left, 155px);
+  top: var(--board-top, 732px);
+  width: 1850px;
+  height: var(--board-height, 206px);
+  border-radius: 45px;
+  background: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.board[role='group'] {
+  cursor: default;
+}
+
+.boardLow {
+  --board-left: 166px;
+  --board-top: 1508px;
+}
+
+/* One group, centred on x1080.5: a longer language grows it evenly. The strip itself takes no taps. */
+.more {
+  position: absolute;
+  left: var(--more-left, 1px);
+  top: var(--more-top, 963px);
+  width: var(--more-width, 2159px);
+  height: 51px;
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.moreLow {
+  --more-top: 1766px;
+}
+
+.moreHit {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: auto;
+}
+
+/* The tap area: 78 tall, and 60 past the text on both sides. */
+.moreHit::after {
+  content: '';
+  position: absolute;
+  inset: -8px -60px -19px;
+}
+
+.more:disabled .moreHit {
+  pointer-events: none;
+}
+
+.moreArrow {
+  position: relative;
+  flex: none;
+  width: 81px;
+  height: 51px;
+}
+
+/* One picture for every site (2026-12-18); only its colour is the site's. */
+.triangle {
+  position: absolute;
+  /* 16 before the text, centred on its line. */
+  left: 23px;
+  top: calc(var(--more-text-top, 11px) + 2px);
+  width: 42px;
+  height: 34px;
+  fill: var(--kiosk-primary);
+}
+
+.moreText {
+  flex: none;
+  min-width: 260px;
+  margin-top: var(--more-text-top, 11px);
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--more-color, var(--kiosk-primary));
+  text-align: left;
+  white-space: nowrap;
+}

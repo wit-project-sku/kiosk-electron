@@ -60,6 +60,7 @@ const SERVER_KIOSK_NAMES: Partial<Record<SetupSiteCode, string>> = {
   W012: '#W012-송파구=롯데월드몰',
   W013: '#W013-동대문구=롯데백화점 청량리점',
   W014: '#W014-마포구=롯데시네마 홍대입구',
+  W015: '#W015-종로구=혜화역',
   W201: '#P001-HQ=3개모니터',
 };
 
@@ -67,7 +68,7 @@ const SERVER_KIOSK_NAMES: Partial<Record<SetupSiteCode, string>> = {
  * Every kiosk number a PC can be set to — the venues and the office PCs
  * (OFFICE_PCS) — in number order, so the window shows each number the server
  * has. One the production server does not have yet (`setupStageOnly` 롯데
- * W012~W014, the HQ PC W010) is offered only when this build talks to a stage
+ * W012~W014, 혜화 W015, the HQ PC W010) is offered only when this build talks to a stage
  * server, and one the stage server no longer has (`prodOnly` W201) only on
  * production — saving checks the same list, so a PC cannot be set to either.
  */

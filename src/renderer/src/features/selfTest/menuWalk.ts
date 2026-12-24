@@ -61,7 +61,21 @@ const LANGUAGE_CODES = new Set([
 ]);
 
 export function skipLabel(label: string): boolean {
-  return LANGUAGE_CODES.has(label) || ['저상 화면', '홈', '홈으로', '뒤로'].includes(label);
+  /* The side rail's own buttons: Menu opens a panel, ♿ and 음성 toggle a mode — none is a screen.
+     '저상 화면' / '낮은 화면' / '홈으로' are the labels older rails used. */
+  return (
+    LANGUAGE_CODES.has(label) ||
+    [
+      '메뉴',
+      '베리어프리 모드',
+      '음성 안내',
+      '저상 화면',
+      '낮은 화면',
+      '홈',
+      '홈으로',
+      '뒤로',
+    ].includes(label)
+  );
 }
 
 const OPEN_WAIT_MS = 700;

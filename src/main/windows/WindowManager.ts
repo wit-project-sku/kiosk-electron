@@ -8,19 +8,15 @@ import { buildBootstrapData } from '@main/bootstrap';
 import { createMainWindow } from './MainWindow';
 import { createDisplayWindow, pickDisplay } from './DisplayWindow';
 import { createSetupWindow } from './SetupWindow';
-import { e2eForcesDisplayWindow } from '../core/e2e';
+import { e2eBlocksDisplayWindow, e2eForcesDisplayWindow } from '../core/e2e';
+import { CrashReloadPolicy } from './crashReload';
 
 const log = createLogger('window-manager');
 
 /** Wait this long before bringing the customer display back (a monitor re-plug settles first). */
 const DISPLAY_REOPEN_DELAY_MS = 5_000;
-/** Reload a window whose renderer died after this long… */
-const CRASH_RELOAD_DELAY_MS = 3_000;
 /** A photo session holds the customer display; look again this often until it ends. */
 const DISPLAY_REMOVAL_RETRY_MS = 30_000;
-/** …but at most this many times per window in CRASH_RELOAD_WINDOW_MS (a crash loop must not spin). */
-const CRASH_RELOAD_MAX = 3;
-const CRASH_RELOAD_WINDOW_MS = 10 * 60_000;
 
 /**
  * Owns the lifecycle of both application windows and all main->renderer
@@ -192,6 +188,7 @@ export class WindowManager {
 
   /** Open (or focus) the customer display window. Returns true if open. */
   openDisplayWindow(): boolean {
+    if (e2eBlocksDisplayWindow()) return false;
     if (this.displayWindow && !this.displayWindow.isDestroyed()) {
       this.displayWindow.focus();
       return true;
@@ -243,26 +240,28 @@ export class WindowManager {
     }, DISPLAY_REOPEN_DELAY_MS);
   }
 
-  /** A dead renderer leaves a blank window; reload it (bounded, so a crash loop cannot spin). */
+  /**
+   * A dead renderer leaves a blank window; reload it. A window that keeps dying
+   * is reloaded only once a minute (see CrashReloadPolicy), so it neither spins
+   * nor stays blank until someone restarts the kiosk.
+   */
   private reloadOnCrash(win: BrowserWindow, role: string): void {
-    const reloads: number[] = [];
+    const policy = new CrashReloadPolicy();
+    let timer: NodeJS.Timeout | undefined;
     win.webContents.on('render-process-gone', (_e, details) => {
       if (details.reason === 'clean-exit' || this.quitting) return;
-      const now = Date.now();
-      while (reloads.length && now - reloads[0]! > CRASH_RELOAD_WINDOW_MS) reloads.shift();
-      if (reloads.length >= CRASH_RELOAD_MAX) {
-        log.error('Window renderer keeps dying; not reloading again', {
-          role,
-          reason: details.reason,
-        });
-        return;
-      }
-      reloads.push(now);
-      log.warn('Window renderer gone; reloading', { role, reason: details.reason });
-      setTimeout(() => {
+      const { delayMs, slow } = policy.next(Date.now());
+      const context = { role, reason: details.reason, delayMs };
+      if (slow) log.error('Window renderer keeps dying; reloading slowly', context);
+      else log.warn('Window renderer gone; reloading', context);
+      clearTimeout(timer);
+      timer = setTimeout(() => {
         if (!win.isDestroyed() && !this.quitting) win.webContents.reload();
-      }, CRASH_RELOAD_DELAY_MS);
+      }, delayMs);
     });
+    // Back already (something else reloaded it): do not reload a working window.
+    win.webContents.on('did-finish-load', () => clearTimeout(timer));
+    win.on('closed', () => clearTimeout(timer));
   }
 
   closeDisplayWindow(): boolean {
@@ -374,6 +373,7 @@ export class WindowManager {
   }
 
   private hasSecondaryDisplay(): boolean {
+    if (e2eBlocksDisplayWindow()) return false;
     return screen.getAllDisplays().length > 1 || e2eForcesDisplayWindow();
   }
 

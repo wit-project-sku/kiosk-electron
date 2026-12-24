@@ -12,12 +12,9 @@
  * 1080…1230  orange column-header plate (1880 wide, centred)
  *   1330     first row's text; rows repeat every 255, rule at row+155
  *
- * Almost all of this is the airport's JejuFlights.module.css to the pixel — the
- * two boards were drawn from one master. They are NOT shared because the six
- * columns differ (소요시간·선박명·항로 here against 항공사/편명·구분·탑승구
- * there) and this page carries a 국제항/연안항 sub-tab the airport has no
- * equivalent of, so a shared table would be a spec with two disjoint halves.
- * Keep them in step by hand; a change to one is usually a change to both.
+ * The airport's board (JejuFlights) was drawn from the same master: what the two share is
+ * jejuTimetable.module.css, and this sheet adds the tops and the 국제항/연안항 band. The six columns
+ * differ (소요시간·선박명·항로 here against 항공사/편명·구분·탑승구 there), so each page has its own.
  *
  * ── LOW-REACH (♿) ─────────────────────────────────────────────────────
  * Figma 6420:23158 (출발) / 6420:23243 (도착). This page takes the fourth
@@ -51,19 +48,12 @@
  * Chrome's UA outset bevel (see JejuHome's card note).
  */
 .tabs {
-  position: absolute;
-  left: 400px;
   top: 701px;
-  width: 1360px;
-  height: 170px;
-  display: flex;
-  align-items: center;
-  gap: 200px;
 }
 
 /* Same 1360×170 row, same 200 gutter — only the y moves. `.tabs` is local to
    this file, so plain source order settles it (unlike JejuAbout's `.tabsLow`,
-   which had to be doubled to beat JejuTabRow's `.tabs` from another module). */
+   which had to be doubled to beat TabRow's `.tabs` from another module). */
 .tabsLow {
   top: 3467.5px;
 }
@@ -73,28 +63,10 @@
    take 110 of it and the button centres them. The 30px side padding only
    shows once a label wraps. */
 .tab {
-  flex: 0 0 580px;
-  width: 580px;
-  height: 170px;
-  box-sizing: border-box;
-  padding: 0 30px;
-  border: none;
-  border-radius: 42.9px;
-  background: #fff;
-  font-size: 50px;
-  font-weight: 500;
-  line-height: 1.1;
   color: #999;
-  text-align: center;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .tabActive {
-  background: var(--kiosk-primary, #ff7f0f);
   font-weight: 700;
   color: #fff;
 }
@@ -142,16 +114,7 @@
    capped per column (`headMax` in the TSX). The transform lives on
    `.head.cellCentred` below. */
 .head {
-  position: absolute;
   top: 1152.5px;
-  font-size: 45px;
-  font-weight: 600;
-  line-height: 1.1;
-  color: #fff;
-  text-align: center;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
 /* Rides the plate: text top 50 below its top, exactly as at 1080/1130 — i.e.
@@ -170,13 +133,7 @@
  * those resolve against the padding box, not the content box.
  */
 .scroll {
-  position: absolute;
-  left: 0;
-  right: 0;
   top: 1230px;
-  bottom: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
 }
 
 /*
@@ -189,96 +146,6 @@
 .scrollLow {
   top: 1071px;
   bottom: 372.5px;
-}
-
-.rows {
-  padding-top: 100px;
-  padding-bottom: 120px;
-}
-
-/* House scrollbar — identical to JejuFlights / JejuListScreen / JejuAbout. */
-.scroll::-webkit-scrollbar {
-  width: 28px;
-}
-
-.scroll::-webkit-scrollbar-thumb {
-  background: var(--kiosk-primary, #ff7f0f);
-  border-radius: 14px;
-}
-
-.scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* Figma repeats the row group every 255 with its rule 155 in — so the block is
-   255 tall and the rule is NOT centred in it.
-
-   255 is a MINIMUM, not a fixed pitch: the cells stack in one grid area
-   (instead of being absolutely positioned) so the row takes its height from
-   them. Anything up to 119 tall — one line, the struck time or the 결항 note
-   under it, or a name wrapped to two lines (100) — leaves the row at exactly
-   255 with the rule at 155; more pushes the row, and its rule, down rather
-   than running over them. padding-bottom 136 = 255 − 119, so the rule always
-   clears the tallest cell by at least the 36 the note clears it by today. */
-.row {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 255px;
-  box-sizing: border-box;
-  padding-bottom: 136px;
-}
-
-/* Hung off the row's foot so it rides down with a taller row: 255 − 155 − 3. */
-.rowRule {
-  position: absolute;
-  left: 170px;
-  bottom: 97px;
-  width: 1820px;
-  height: 3px;
-  background: #c8bda9;
-}
-
-/* In flow (grid area 1/1, shrink-wrapped to the start) so the row can size to
-   it; `position: relative` plus the inline `left` then slides it onto its axis
-   exactly where the absolute version sat. */
-.cell {
-  position: relative;
-  grid-area: 1 / 1;
-  justify-self: start;
-  align-self: start;
-  font-size: 50px;
-  font-weight: 600;
-  line-height: 1;
-  color: #333;
-  white-space: nowrap;
-}
-
-/* Text columns (선박명 · 항로 · 장소 · 현황): wrap inside the column's
-   `cellMax` (TSX) instead of running into the next column. The two `HH:mm`
-   columns keep `.cell`'s nowrap. */
-.cellWrap {
-  text-align: center;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-/* Every column is centred; the axis rides in `left`. See COLUMNS in the TSX for
-   how each axis was measured. */
-.cellCentred {
-  transform: translateX(-50%);
-}
-
-/* Heads are also hung from their vertical centre (see `.head`). */
-.head.cellCentred {
-  transform: translate(-50%, -50%);
-}
-
-/* 현황 is the one cell drawn full Bold (6420:23848) — its colour comes from
-   sailingStatusColor(), so only the weight lives here. */
-.cellStatus {
-  font-weight: 700;
 }
 
 /* Why a sailing is 결항 — 기상악화 at 1853/1411 on the 1330 row, i.e. 81 below
@@ -299,28 +166,8 @@
    struck one simply hangs below it on the time column's axis (16:05 at 241/1664
    on the 1585 row: 79 below, centring on ≈285.5). In flow like `.cell`. */
 .timeWas {
-  position: relative;
-  grid-area: 1 / 1;
-  justify-self: start;
-  align-self: start;
   left: 285.5px;
   margin-top: 79px;
   transform: translateX(-50%);
   font-size: 38px;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--kiosk-primary, #ff7f0f);
-  text-decoration: line-through;
-  text-decoration-skip-ink: none;
-  white-space: nowrap;
-}
-
-.empty {
-  margin: 0;
-  padding: 180px 0;
-  font-size: 55px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: #909090;
-  text-align: center;
 }

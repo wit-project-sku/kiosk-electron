@@ -38,7 +38,7 @@ import tamnaPaper from '@renderer/assets/photos/jeju/localpay/tamna-paper.png';
 import tamnaAndroid from '@renderer/assets/photos/jeju/localpay/tamna-android.png';
 import tamnaIos from '@renderer/assets/photos/jeju/localpay/tamna-ios.png';
 import { belowModeBar } from './lowReach';
-import { useVoiceIntro } from './voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 
 type TabId = 'onnuri' | 'tamna';
 

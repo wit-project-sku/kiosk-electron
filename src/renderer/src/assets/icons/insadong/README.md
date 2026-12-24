@@ -51,17 +51,17 @@ All sixteen are 300×300 squares — since `인사>홈-01/02` no tile spans two 
 ## 인사동 리뉴얼 홈 (W001 · W002 only)
 
 `InsadongHomeRenewal` draws Figma page `인사동 리뉴얼` (7516:63421 / 7574:68827) and
-uses its OWN copies of the tile art, because W003 still runs the pre-renewal
-`InsadongHome` out of this same folder. Never overwrite a bare name with a
+uses its OWN copies of the tile art, because the pre-renewal home (removed 2026-12-17) drew the bare names,
+and other screens still do. Never overwrite a bare name with a
 renewal export — add/patch the `renewal-` twin instead.
 
 ### Grid tiles — `renewal-*` (300×300, rx 85.7994)
 Same illustrations as the bare names, squircle repainted in the lighter palette:
 `renewal-eat` #FFF3CB · `renewal-shop` #E5F2FC · `renewal-lodging` #E5E5E5 ·
 `renewal-palace` #F9E9D6 · `renewal-about` #EFEFEF · `renewal-hello` #FFE1E4 ·
-`renewal-help` #FFDFBF · `renewal-museum` #D2F1DA · `renewal-exchange` #FFEFD9 ·
-`renewal-map` #FFEDD3 · `renewal-donation` #E5F7F4 · `renewal-transport` #F1FBD5 ·
-`renewal-taxfree` #EFEFEF. Slot 10 is `renewal-map` OR `renewal-donation`
+`renewal-help` #FFDFBF · `renewal-museum` #D2F1DA · `renewal-donation` #E5F7F4.
+환율 · 지도 · 교통안내 · TAX-FREE are `common-*` in `../common`, shared by every site —
+never add a copy here. Slot 10 is `common-map` OR `renewal-donation`
 (`useHasDonationTile`), never both — the renewal restored them as alternatives.
 
 ### Quick cards — bare art, no squircle
@@ -80,12 +80,10 @@ screens that load it share one plate and need no extra CSS.
 
 ## Left nav + scroll rail
 - The ♿ low-reach toggle (3rd button on `InsadongLeftNav`) has NO asset — it is
-  drawn inline in InsadongLeftNav.tsx so it can take `--kiosk-primary`. 제주's
+  drawn inline in components/SideRail.tsx so it can take `--kiosk-primary`. 제주's
   `ico-accessibility` is baked at its own #FF7F0F and embeds the figure as a
   raster pattern, so it cannot be recoloured; beside 인사동's #FE6C50 home/back it
   was visibly the wrong orange. NOT in the 인사동 frames — added for 제주 parity.
-- `scroll-arrow.svg` — 85×85, ONE asset the pages rotate ±90° into the ▲ / ▼
-  pair at x2027, y2103 / y2223 (Figma 7574:70001 / 70002, same tops as 제주).
 - `quick-market.svg` — bare 위드마켓 art for W003's 2nd quick card, made from
   `market.svg` with the squircle plate and its backdrop-blur stripped so it
   matches `quick-insarang.svg` / `quick-events.svg`.

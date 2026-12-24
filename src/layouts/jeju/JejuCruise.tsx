@@ -55,10 +55,8 @@ import {
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
 import { JejuSubTabRow } from './JejuSubTabRow';
+import table from './jejuTimetable.module.css';
 import styles from './JejuCruise.module.css';
-
-const opText = (key: string, lang: Lang, fallback: Partial<Record<Lang, string>>): string =>
-  sheetText(key, lang, fallback);
 
 interface Props {
   controller: KioskController;
@@ -266,16 +264,16 @@ export function JejuCruise({ controller }: Props): JSX.Element {
       showBanner={false}
       onBack={() => controller.navigate('home', '뒤로')}
     >
-      <div className={low(styles.tabs, styles.tabsLow)}>
+      <div className={low(`${table.tabs} ${styles.tabs}`, styles.tabsLow)}>
         {TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            className={`${styles.tab} ${direction === tab.id ? styles.tabActive : ''}`}
+            className={`${table.tab} ${styles.tab} ${direction === tab.id ? `${table.tabActive} ${styles.tabActive}` : ''}`}
             aria-pressed={direction === tab.id}
             onClick={() => setDirection(tab.id)}
           >
-            {opText(tab.sheetKey, lang, tab.label)}
+            {sheetText(tab.sheetKey, lang, tab.label)}
           </button>
         ))}
       </div>
@@ -291,28 +289,28 @@ export function JejuCruise({ controller }: Props): JSX.Element {
       {columns.map((col) => (
         <span
           key={col.key}
-          className={`${low(styles.head, styles.headLow)} ${styles.cellCentred}`}
+          className={`${low(`${table.head} ${styles.head}`, styles.headLow)} ${table.cellCentred}`}
           style={{ left: col.x, maxWidth: col.headMax }}
         >
-          {opText(col.sheetKey, boardLang, col.head)}
+          {sheetText(col.sheetKey, boardLang, col.head)}
         </span>
       ))}
 
-      <div className={low(styles.scroll, styles.scrollLow)}>
-        <div className={styles.rows}>
+      <div className={low(`${table.scroll} ${styles.scroll}`, styles.scrollLow)}>
+        <div className={table.rows}>
           {rows.length === 0 ? (
-            <p className={styles.empty} data-voice-state="empty">
-              {opText('OP_Schedule_Result', boardLang, EMPTY)}
+            <p className={table.empty} data-voice-state="empty">
+              {sheetText('OP_Schedule_Result', boardLang, EMPTY)}
             </p>
           ) : (
             rows.map((row) => (
-              <div key={row.id} className={styles.row}>
+              <div key={row.id} className={table.row}>
                 {columns.map((col) => (
                   <span
                     key={col.key}
-                    className={`${styles.cell} ${styles.cellCentred} ${
-                      col.cellMax ? styles.cellWrap : ''
-                    } ${col.key === 'status' ? styles.cellStatus : ''}`}
+                    className={`${table.cell} ${table.cellCentred} ${
+                      col.cellMax ? table.cellWrap : ''
+                    } ${col.key === 'status' ? table.cellStatus : ''}`}
                     style={{
                       left: col.x,
                       maxWidth: col.cellMax,
@@ -329,8 +327,8 @@ export function JejuCruise({ controller }: Props): JSX.Element {
                     )}
                   </span>
                 ))}
-                {hasTimeChange(row) && <span className={styles.timeWas}>{row.scheduledTime}</span>}
-                <div className={styles.rowRule} />
+                {hasTimeChange(row) && <span className={`${table.timeWas} ${styles.timeWas}`}>{row.scheduledTime}</span>}
+                <div className={table.rowRule} />
               </div>
             ))
           )}

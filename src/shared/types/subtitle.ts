@@ -21,6 +21,7 @@ export const VIDEO_SETS = [
   'jeju-heritage',
   'kada',
   'lotte',
+  'hyehwa',
 ] as const;
 
 /** Which bundled video set a kiosk plays from (resources/videos/<set>/). */
@@ -100,7 +101,7 @@ export interface VideoEntry {
    */
   noVideo?: boolean;
   /**
-   * The model wears the PARK SUL NYEO hanbok in this row's clip — VideoSubtitle_Insa_v2's
+   * The model wears the PARK SUL NYEO hanbok in this row's clip — VideoSubtitle_Insa's
    * `참고(reference)` column reads `hanbok`. The display shows the 박술녀 logo only then.
    */
   hanbok?: boolean;

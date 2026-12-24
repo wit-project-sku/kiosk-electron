@@ -99,10 +99,11 @@ drifts back and forth across it and must not become a dozen visitors.
 | **The photo session just ended** | A 6-second cool-down before counting resumes. The group that was just photographed walks away across the line together; without the pause they would spike the busiest hours. |
 | **Tracks across a suspend** | Tracker and counted-id set are cleared on every restart. Ids only mean something within one continuous view; carrying them across a gap would let a track "cross" by teleporting. |
 | **Camera unplugged / in use / missing** | Retry with backoff (2s → 60s). Recorded for diagnostics but never used to disable the feature — a blocker there would mean nothing could ever switch it back on. |
-| **Model or GPU unavailable** | GPU delegate falls back to CPU; a total failure leaves counting off and the kiosk otherwise untouched. Nothing here is on the path of anything a visitor waits for. |
+| **Model unavailable** | A load failure leaves counting off and the kiosk otherwise untouched. Nothing here is on the path of anything a visitor waits for. The detector runs on the CPU only: with the GPU delegate EfficientDet-Lite0 returns no people at all in Electron's Chromium (measured 2026-12-16), which is why every hour read 0 before beta.222. |
 | **Camera warm-up** | The first 8 frames after a (re)start are discarded while auto-exposure settles — the detector hallucinates on that noise. |
 | **Nothing is moving** | A 64×48 luma diff gates the detector: it opens on a whole-frame mean change *or* on a few cells changing a lot, so a single distant walker still wakes it. On an empty corridor the loop costs a thumbnail and a subtraction, not a neural network. |
-| **Machine busy** | If a detector pass exceeds 60 ms the loop halves its own rate, and climbs back when the machine frees up. |
+| **Kiosk screen stays smooth** | The motion check and the person detector run in a worker thread (`lib/footfall/detector.worker.ts`) with its own core. The screen's thread only starts an `ImageBitmap` of each frame and hands it over without a pixel copy; it never waits for a detection. If the worker cannot start, detection falls back to the page and the minute line says `detector: 'page'`. |
+| **Machine busy** | The rate follows the measured cost of a detecting frame: at most 40% of the renderer's time, never below 3 fps (fewer sightings than a count needs). The zoomed far-field pass runs only while a frame costs under 45 ms; on CPU it is dropped first. While the orientation is being decided, the two turns alternate frames. |
 | **Only one window counts** | The counter is mounted in the touch-screen window, which always exists. The customer display opens only when a second monitor is present. |
 | **Hour / midnight rollover** | Every crossing is bucketed by its own timestamp, so a batch spanning 14:59:58 → 15:00:01 splits correctly. |
 | **Power loss** | Buffered counts flush to SQLite every 60 s and on shutdown; at most one minute is at risk. |
@@ -175,6 +176,35 @@ Server behaviour and how the kiosk reacts:
    to 3600 before sending. A kiosk that was offline sends several batches.
 
 ---
+
+## Reading the kiosk log
+
+`%APPDATA%\kiosk-app(-beta)\logs\main.log`, all lines tagged `(footfall)`:
+
+- `Footfall camera opened { label, width, height, rotation }`: the camera in use and
+  the upright frame size. Logged again when the orientation probe settles.
+- `Footfall minute { … }`: the counter's own account of the last minute. Logged
+  every minute with movement or an error, else every 10th minute.
+
+| field | a zero here means |
+|---|---|
+| `frames` | the loop is not running on a ready frame (camera dark or not playing) |
+| `motionFrames` | nothing moved in front of the camera, or the picture is a still image |
+| `personFrames` / `bestScore` (per rotation) | the detector found no person: wrong camera, the picture on its side, too dark |
+| `confirmed` | people were seen but never long enough (3 sightings) to become a track |
+| `crossings` | tracks existed but nobody crossed the line (walking toward the camera, standing still) |
+| `detector` | `worker` normally. `page` means the worker could not start (`fallbackReason` says why); counting still works but costs the screen's thread each pass |
+| `mainMsMax` | the longest the kiosk screen's thread spent on one counting frame; a few ms with the worker |
+| `detectMs` / `zoom` | cost of one detecting frame and whether the far-field pass runs; `fps` follows from `detectMs` |
+| `errors` / `lastError` | (non-zero) the detector fails on frames; the message says why |
+
+`rotation: 'deciding'` with `probe: { '270': n, '0': m }` means the frame is landscape where a
+rotated camera was expected. Both turns run until one finds people clearly more often
+(6 frames at tracking strength, at least twice the other). Crossings are held back
+until then and only the winner's are kept.
+
+Virtual cameras (Elgato Camera Hub's "EƖgato Virtual Camera", OBS, …) are never used:
+they show a still picture whenever their program is not feeding them.
 
 ## Tuning a site
 

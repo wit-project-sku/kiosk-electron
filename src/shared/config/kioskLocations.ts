@@ -13,7 +13,7 @@ import type { KioskId, KioskLayoutId, KioskScreenId } from '../types/kiosk';
  * is electron-store (see KioskConfigStore), set per machine via provision-kiosk.ps1.
  * There is NO env override; one build serves every location.
  */
-export type KioskLocationCode = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014';
+export type KioskLocationCode = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W015';
 
 /**
  * Content-branch code the v2 witteria endpoints are keyed by
@@ -36,7 +36,9 @@ export type ContentRegion =
   | 'LOTTE_WORLD_MALL'
   | 'LOTTE_CHEONGNYANGNI'
   | 'LOTTE_STARCITY'
-  | 'LOTTE_HONGDAE';
+  | 'LOTTE_HONGDAE'
+  // 혜화 — stage only (checked 2026-12-16); production still answers 400.
+  | 'HYEHWA';
 
 export interface KioskLocationTile {
   screen: KioskScreenId;
@@ -75,7 +77,7 @@ export interface KioskLocation {
    * The 2nd home-grid tile (the only home difference between locations).
    *
    * Optional because not every venue HAS a home grid (the 제주 and 롯데 homes
-   * are their own screens). Only InsadongHome consumes it.
+   * are their own screens). Nothing draws it since the old 인사동 home left (2026-12-17).
    */
   secondTile?: KioskLocationTile;
   /** Has a physical card-payment terminal (남인사마당 W003, 오색시장 W004). */
@@ -145,7 +147,7 @@ export interface KioskLocation {
   cameraDriverRotation?: 90 | 180 | 270;
   /**
    * Offer this site in the 지점 설정 window only on a build that talks to a STAGE
-   * server (2026-11-26, 롯데 W012~W014): the stage server has these kiosks
+   * server (2026-11-26, 롯데 W012~W014; 2026-12-16, 혜화 W015): the stage server has these kiosks
    * (V224) and the production server does not yet, so a production PC set to one
    * would send every shot and touch to an id the server rejects. The office test
    * kiosk previews it with its pin either way (testRig.ts).
@@ -223,6 +225,9 @@ const LOTTE_CHEONGNYANGNI_COORDS: GeoCoordinates = { lat: 37.5803, lon: 127.0469
 /** 롯데시네마 홍대입구점 (와이즈파크, 서울 마포구 양화로 176) — W014. Weather-grade precision. */
 const LOTTE_HONGDAE_COORDS: GeoCoordinates = { lat: 37.5563, lon: 126.9234 };
 
+/** 혜화역 (서울 종로구 대학로) — W015. Weather-grade precision. */
+const HYEHWA_COORDS: GeoCoordinates = { lat: 37.5822, lon: 127.0019 };
+
 const INSARANG_TILE: KioskLocationTile = { screen: 'insarang', label: '인사랑(준비중)', icon: 'insarang' };
 const MARKET_TILE: KioskLocationTile = { screen: 'market', label: '위드마켓', icon: 'market' };
 
@@ -231,7 +236,7 @@ const MARKET_TILE: KioskLocationTile = { screen: 'market', label: '위드마켓'
 // 인사동 지도 side by side (they used to share one slot). The `buttons` CMS has not
 // caught up — it still carries a 기부 row only for kiosks 3/4/5 (line 6 position 2),
 // with 지도 dropped there and the reverse on 1/2 — so on Insadong this flag, not the
-// CMS, is what puts the tile on screen (see InsadongHome).
+// CMS, is what puts the tile on screen (see InsadongHomeRenewal).
 //
 // CAUTION for W001/W002: hasCardTerminal is still false there. The donation webview
 // loads and the tile works, but card payment posts to the embedded loopback agent
@@ -312,6 +317,14 @@ export const KIOSK_LOCATIONS: Record<KioskLocationCode, KioskLocation> = {
   // 롯데백화점 건대스타시티점 (the old W014, not installed) left the table and this site took its number.
   // Its content is still largely 건대스타시티점's copy (2026-12-07); region LOTTE_HONGDAE is its own.
   W014: { code: 'W014', name: '롯데시네마 홍대입구점', region: 'LOTTE_HONGDAE', layout: 'LOTTE', hasCardTerminal: true, hasDonation: false, aiCompanion: '2', coordinates: LOTTE_HONGDAE_COORDS, cameraRotation: 0, setupStageOnly: true },
+  // 혜화 W015 — server kiosk 15 `#W015-종로구=혜화역`. The number was 홍대입구's until the
+  // 2026-12-11 renumber, so a config without `lotteIdShift202612` still turns W015 into W014:
+  // everything that writes a site must write that flag (kioskRenumber.ts).
+  // 기부 took 환율's place on the home (2026-12-18). TODO(혜화): a card terminal is coming but not
+  // fitted, so it cannot take a payment yet — then turn hasCardTerminal on (TAX-FREE and the photo
+  // result follow it too) and record the terminal's ID in paymentTerminals.ts.
+  // TODO(혜화): `aiCompanion` is the API's default; no 혜화 mascot has been named.
+  W015: { code: 'W015', name: '혜화', region: 'HYEHWA', layout: 'HYEHWA', hasCardTerminal: false, hasDonation: true, aiCompanion: '2', coordinates: HYEHWA_COORDS, cameraRotation: 0, setupStageOnly: true },
 };
 
 /**
@@ -414,6 +427,7 @@ const LAYOUT_TITLES: Record<KioskLayoutId, string> = {
   JEJU_HERITAGE: 'JEJU',
   KADA: 'KADA',
   LOTTE: 'LOTTE',
+  HYEHWA: 'HYEHWA',
 };
 
 /** English site title for a kiosk's header — see {@link LAYOUT_TITLES}. */

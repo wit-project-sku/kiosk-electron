@@ -7,7 +7,7 @@
  * (`GENERATING_MIN_MS`) so the customer display's countdown can run out. Until
  * now the touch screen spent that whole minute showing a static camera-direction
  * popup. This fills it with something to do. The frame draws it as step ③ of
- * the AR flow, after ① 의상 선택 and ② 배경 테마 in JejuHanbokSelect.
+ * the AR flow, after ① 의상 선택 and ② 배경 테마 in RichHanbokSelect.
  *
  * ── The one rule that shapes everything here ──────────────────────────
  * The game OUTLIVES the AI wait when it needs to. The 60s hold is a MINIMUM,
@@ -75,23 +75,11 @@ import { usePhotoChrome } from '../photo/photoChrome';
 import { modeBarVars } from './lowReach';
 import { JejuBgMotion } from './JejuBgMotion';
 import styles from './JejuSpotDiffGame.module.css';
-import { VoiceToggle } from './voice/VoiceToggle';
-
-/**
- * The ♿ bar's copy. Sheet-first (`BarrierFree_Title`) with this as the
- * fallback, exactly as JejuHanbokSelect does it — the same one string on every
- * 제주 low-reach screen, so it must not drift between them.
- */
-const BARRIER_FREE: Partial<Record<Lang, string>> = {
-  ko: '지금은 배리어프리 모드입니다.',
-  en: 'Currently in Barrier-Free Mode.',
-  ja: '現在はバリアフリーモードです。',
-  zh: '现在是无障碍模式。',
-  vi: 'Hiện tại là chế độ không rào cản.',
-  th: 'ขณะนี้อยู่ในโหมดไร้อุปสรรค',
-  ru: 'В настоящее время используется безбарьерный режим.',
-  id: 'Saat ini dalam mode bebas hambatan.',
-};
+import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
+import { SideRail } from '@layouts/components/SideRail';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** Wrong taps allowed before the round is lost. */
 const MAX_LIVES = 5;
@@ -429,9 +417,6 @@ export function JejuSpotDiffGame({
   /* The rail's ♿ control — see the rail markup for what it does and does not
      affect on this screen. */
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
-  const accessibilityIcon =
-    (lowReach ? icon('ico-accessibility-on') : undefined) ?? icon('ico-accessibility');
   const pageBg = icon('bg-page') || icon('bg');
 
   /** Which board of `rounds` is in play; a replay advances it. */
@@ -745,7 +730,7 @@ export function JejuSpotDiffGame({
       {/* `bg-page` is the illustrated 제주 plate 6258:78631 draws; `bg` is the
           BLANK #faf7f2 one the home screen uses. Both resolve and both are
           2160×3840, so asking for the wrong one loses the artwork silently —
-          same slip as JejuHanbokSelect had. `bg` stays as the fallback. */}
+          same slip as RichHanbokSelect had. `bg` stays as the fallback. */}
       {pageBg && <img className={styles.bg} src={pageBg} alt="" draggable={false} />}
       {/* 제주's moving pieces are cut from 제주's bg-page; 롯데 has its own (still) bg-page. */}
       {icon('bg-page') && !isLotte && <JejuBgMotion />}
@@ -754,7 +739,7 @@ export function JejuSpotDiffGame({
           follows it down through `--jeju-shift` (see .rootLowReach in the CSS);
           everything else is re-placed there against the frame's own y map. */}
       {lowReach && (
-        <div className={styles.modeBar}>{sheetText('BarrierFree_Title', lang, BARRIER_FREE)}</div>
+        <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={3} />
       )}
 
       {/* Same title as the AR 한복 steps before it: Localization_Jeju's
@@ -768,51 +753,18 @@ export function JejuSpotDiffGame({
         navDisabled={navLocked}
       />
 
-      {/* ── Left rail: 홈 · 뒤로 · ♿ (6258:78631, x50/y2163) ──
-          홈 and 뒤로 carry `navLocked` exactly as the header's pair does — while
-          the photo is generating a tap there would discard it. Both the
-          `disabled` attribute AND a nulled `onClick`: a disabled button
-          dispatches no click at all, so the lock does not depend on anything
-          sitting over the rail. (It briefly LOOKED like it did — `.board` was
-          covering all three buttons until `.leftNav` got its z-index; see the
-          CSS. That covered the ♿ toggle too, which is the one control here
-          that is never locked, because it throws nothing away.)
-
-          The toggle now reflows this screen — 6980:17652, see `.rootLowReach`.
-          It used to only swap its own icon, which is what the 위드마켓 result
-          still does. */}
-      <div className={styles.leftNav}>
-        <button
-          type="button"
-          className={`${styles.leftNavBtn} ${navLocked ? styles.leftNavBtnLocked : ''}`}
-          onClick={navLocked ? undefined : (onExit ?? onHome)}
-          disabled={navLocked}
-          aria-label="홈으로"
-        >
-          {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
-        </button>
-        <button
-          type="button"
-          className={`${styles.leftNavBtn} ${navLocked ? styles.leftNavBtnLocked : ''}`}
-          onClick={navLocked ? undefined : (onExit ?? onHome)}
-          disabled={navLocked}
-          aria-label="뒤로"
-        >
-          {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
-        </button>
-        {accessibilityIcon && (
-          <button
-            type="button"
-            className={styles.leftNavBtn}
-            onClick={toggleLowReach}
-            aria-label="저상 화면"
-            aria-pressed={lowReach}
-          >
-            <img src={accessibilityIcon} alt="" draggable={false} />
-          </button>
-        )}
-        <VoiceToggle className={styles.leftNavBtn} />
-      </div>
+      {/* ── Left rail: the shared SideRail (공통/좌측네비 10128:21400) — Menu · 뒤로 · ♿ · 음성 ──
+          Menu and 뒤로 carry `navLocked` exactly as the header's pair does — while the photo is
+          generating a tap there would discard it (SideRail disables them, so no click is
+          dispatched). ♿ is never locked: it throws nothing away, and it reflows this screen —
+          6980:17652, see `.rootLowReach`. */}
+      <SideRail
+        backIcon={icon('rail-back') ?? icon('back-arrow')}
+        onHome={onExit ?? onHome}
+        onBack={onExit ?? onHome}
+        navDisabled={navLocked}
+        renderVoice={(className) => <VoiceToggle className={className} />}
+      />
 
       {/* ── ③ 잠시만 기다려주세요! ── */}
       <div className={styles.step}>
@@ -887,11 +839,7 @@ export function JejuSpotDiffGame({
         </button>
       </div>
 
-      {banner && (
-        <div className={styles.banner}>
-          <img src={banner} alt="" draggable={false} />
-        </div>
-      )}
+      <BannerSlot src={banner} />
 
       {/* ── Round over ──
           Three shapes, decided by whether the photo has landed:

@@ -171,6 +171,8 @@ const VIDEO_SET_BY_LAYOUT: Record<KioskLayoutId, VideoSet> = {
   // 롯데 (W012–W014) — one set for every branch: the 로시 (LOCI) clips are the
   // same at each one (VideoSubtitle_LOCI, files `LOCI=<Key>.mp4`).
   LOTTE: 'lotte',
+  // 혜화 (W015) — its own set, empty until its footage exists (as KADA's).
+  HYEHWA: 'hyehwa',
 };
 
 /**
@@ -299,6 +301,14 @@ const JEJU_API_KEY_ALIASES: Record<string, string> = {
   'ToStay-3': 'ToStay_Detail',
 };
 
+/**
+ * A 제주 home-cycle row: `Default-3`, or a seasonal clip slotted among them as
+ * `Default-<name>-N` (`Default-Christmas-1`). Both belong to the one `Default`
+ * cycle; the generic `-N` strip alone would file the seasonal ones under
+ * `Default-Christmas`, a key no screen asks for.
+ */
+const JEJU_HOME_KEY = /^Default(?:-.+)?$/;
+
 /** Layouts whose sheet writes `Key-N` for the N-th clip of one key (see below). */
 function usesClipIndexKeys(layout: KioskLayoutId): boolean {
   return isJejuLayout(layout) || layout === 'LOTTE';
@@ -322,6 +332,12 @@ function usesClipIndexKeys(layout: KioskLayoutId): boolean {
  * the kiosk reports the TAB, not the sub-tab, so a tab's clips cycle on it),
  * then the generic clip-index strip.
  *
+ * 제주's home cycle is the one exception to number order: it plays the sheet's
+ * `Default…` rows TOP TO BOTTOM. The operators slot seasonal clips between the
+ * numbered ones there (`Default-2`, `Default-Christmas-1`, `Default-3`, …, the
+ * same clip on several rows), so the row order is the only thing that says where
+ * each one goes — see {@link JEJU_HOME_KEY}.
+ *
  * 제주 and 롯데 only: the `-N` convention is VideoSubtitle_귤이's (and
  * VideoSubtitle_LOCI's, which copied it), and other venues' live keys must not be
  * rewritten on the chance one ends in a dash-number.
@@ -330,9 +346,8 @@ export function normalizeClipIndexKeys(entries: VideoEntry[], kioskId?: KioskId)
   if (kioskId == null || !usesClipIndexKeys(getKioskLocation(kioskId).layout)) return entries;
   // The aliases fix 귤이 sheet keys only (`AISearch-2` is 제주's 관심사 단계; 롯데's
   // AISearch-2 is the 코스 결과 clip and must stay an index).
-  const aliases: Record<string, string> = isJejuLayout(getKioskLocation(kioskId).layout)
-    ? JEJU_API_KEY_ALIASES
-    : {};
+  const isJeju = isJejuLayout(getKioskLocation(kioskId).layout);
+  const aliases: Record<string, string> = isJeju ? JEJU_API_KEY_ALIASES : {};
 
   const normalizeOne = (e: VideoEntry): VideoEntry => {
     const trimmed = e.key.trim();
@@ -352,13 +367,21 @@ export function normalizeClipIndexKeys(entries: VideoEntry[], kioskId?: KioskId)
   // by their index. Cross-key order is irrelevant (buildByKey regroups), but
   // within-key order is what the home cycle and `Key#N` addressing read.
   const groups = new Map<string, VideoEntry[]>();
+  const home: { entry: VideoEntry; row: number }[] = [];
   for (const e of entries) {
     const n = normalizeOne(e);
+    if (isJeju && JEJU_HOME_KEY.test(e.key.trim())) {
+      home.push({ entry: { ...n, key: 'Default' }, row: e.sortOrder ?? 0 });
+      continue;
+    }
     const list = groups.get(n.key) ?? [];
     list.push(n);
     groups.set(n.key, list);
   }
-  const out: VideoEntry[] = [];
+  // A sheet row's sortOrder is its position in the tab. The CMS has 0 on every row
+  // (and lists them alphabetically), so there the clip number still decides.
+  home.sort((a, b) => a.row - b.row || (a.entry.sortOrder ?? 0) - (b.entry.sortOrder ?? 0));
+  const out: VideoEntry[] = home.map((h, i) => ({ ...h.entry, sortOrder: i + 1 }));
   for (const list of groups.values()) {
     list.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
     out.push(...list);
@@ -558,7 +581,7 @@ const INSADONG_SCREEN_TO_VIDEO_KEY: Record<string, string> = {
 const JEJU_SCREEN_TO_VIDEO_KEY: Record<string, string> = {
   home:             'Default',
   search:           'Search',
-  // 결과 목록이 뜼 상태 — the sheet's own 재생조건 for this row. JejuSearch
+  // 결과 목록이 뜼 상태 — the sheet's own 재생조건 for this row. ShopSearch
   // reports it from the keyboard's Enter, and drops back to `search` when the
   // query is cleared, so both clips stay reachable.
   search_enter:     'Search_Enter',
@@ -749,7 +772,7 @@ const LOTTE_SCREEN_TO_VIDEO_KEY: Record<string, string> = {
   movie_share:       'FilmShare',
   stories:           'Story',
 
-  // 여기는 롯데 tabs: 시설 소개 · 볼거리 · 주변 명소.
+  // 여기는 롯데 tabs: 시설 소개 · 역사 · 주변 명소.
   about:             'Here#1',
   about_facility:    'Here#1',
   about_sights:      'Here#2',
@@ -796,6 +819,7 @@ const SCREEN_KEYS_BY_LAYOUT: Record<KioskLayoutId, LayoutScreenKeys> = {
   // nothing worth inheriting — Insadong's screen names do not exist here.
   KADA: { map: {}, inherit: false },
   LOTTE: { map: LOTTE_SCREEN_TO_VIDEO_KEY, inherit: false },
+  HYEHWA: { map: {}, inherit: false },
 };
 
 // Every kiosk carries a dedicated ChangeLanguage_* clip per UI language (all 8),

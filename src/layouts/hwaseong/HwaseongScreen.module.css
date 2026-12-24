@@ -11,7 +11,7 @@
 /* Body area — between header (699) and banner (573) */
 .body {
   position: absolute;
-  top: calc(699px + var(--header-push, 0px));
+  top: calc(699px + var(--header-push, 0px) + var(--page-header-shift, 0px));
   left: 0;
   width: 2160px;
   height: calc(2568px - var(--header-push, 0px));
@@ -26,22 +26,4 @@
   color: #909090;
   line-height: 1;
   font-variation-settings: 'CTGR' 0, 'wdth' 100;
-}
-
-/* Bottom banner */
-.banner {
-  position: absolute;
-  top: 3267px;
-  left: 0;
-  width: 2160px;
-  height: 573px;
-  transform: translateY(calc(-1 * var(--hwaseong-mode-push, 0px)));
-}
-
-.bannerImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  pointer-events: none;
 }

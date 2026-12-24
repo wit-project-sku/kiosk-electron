@@ -35,12 +35,6 @@
   justify-content: center;
 }
 
-.waitPopup {
-  max-height: 100%;
-  max-width: 100%;
-  object-fit: contain;
-}
-
 /* ── Result: WIT Store webview ─────────────────────────────────────────── */
 /* Header is provided by InsadongHeader (top 0 → 699px).                  */
 /*
@@ -134,26 +128,6 @@
   background: #616161;
 }
 
-.banner {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 2160px;
-  height: 573px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  overflow: hidden;
-}
-
-.banner img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 .marketPlaceholder {
   width: 100%;
   height: 100%;
@@ -164,44 +138,6 @@
   font-size: 60px;
   font-weight: 700;
   color: #909090;
-}
-
-/* Left nav (home + back buttons) — same position as all content screens. */
-.leftNav {
-  position: absolute;
-  left: 21px;
-  top: 1995px;
-  display: flex;
-  flex-direction: column;
-  gap: 35px;
-}
-
-/*
- * 제주 — and 롯데, whose rail sits at the same x50/y2163 on every page (LotteSideRail).
- * 6980:17803 puts the rail at x50/y2163 with a THIRD control (the ♿
- * toggle) under 홈 and 뒤로, which is where every other 제주 page draws it; the
- * shared x21/y1995 pair above stays for W003/W004, whose own frames put it
- * there. Doubled so it beats `.leftNav` regardless of the order CSS modules
- * emit the two rules in.
- */
-.leftNavJeju.leftNavJeju {
-  left: 50px;
-  top: 2163px;
-}
-
-.leftNavBtn {
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
-
-.leftNavBtn img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 
 .error {
@@ -434,6 +370,54 @@
   color: #1a1a1a;
 }
 
+/* ── "사진을 만들지 못했습니다" over the outfit picker ─────────────────────── */
+.failOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.failModal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 80px;
+  width: 1450px;
+  padding: 130px 90px 100px;
+  background: #ffffff;
+  border-radius: 75px;
+  box-shadow: var(--photo-modal-shadow, 0 30px 90px rgba(0, 0, 0, 0.3));
+}
+
+.failText {
+  margin: 0;
+  font-family: var(--kiosk-font, sans-serif);
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  white-space: pre-line;
+  word-break: keep-all;
+  color: #1a1a1a;
+}
+
+.failBtn {
+  min-width: 620px;
+  padding: 44px 80px;
+  border: none;
+  border-radius: 60px;
+  background: var(--photo-accent, #fe6c50);
+  font-family: var(--kiosk-font, sans-serif);
+  font-size: 68px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+}
+
 /* ── KADA (W202) result furniture — Figma 4649:6069 ────────────────────────
  * Group 1000004486 at (170,3535), 1820×141 — the same partner bar the 한복 설명
  * screen carries, closing the page where the other venues float a home/back
@@ -455,8 +439,44 @@
    so this is a no-op there. */
 .bg,
 .bgBase,
-.bgHw,
-.banner,
-.leftNav {
-  transform: translateY(calc(-1 * var(--osan-mode-push, 0px)));
+.bgHw {
+  transform: translateY(calc(-1 * var(--osan-mode-push, var(--hwaseong-mode-push, 0px))));
+}
+
+/* ── Result under ♿ (제주 · 롯데 · 인사동): the bar, the banner, then the page ── */
+/* No box: it only carries variables, and the header publishes --header-push on it. */
+.resultPage,
+.resultLow {
+  display: contents;
+}
+
+.resultLow {
+  --result-drop: calc(var(--jeju-mode-bar) + 573px);
+  /* Each site's header reads its own name for the same thing. */
+  --jeju-shift: var(--result-drop);
+  --lotte-shift: var(--result-drop);
+  --insa-header-shift: var(--result-drop);
+}
+
+.resultLow .resultContent {
+  top: calc(699px + var(--result-drop));
+  bottom: 0;
+}
+
+.resultLow .marketSubtitle {
+  top: calc(559px + var(--result-drop));
+}
+
+/* The store gives up the 146 the buttons cannot drop by: they end 65 above the foot. */
+.resultLow .marketBody {
+  top: calc(699px + var(--result-drop));
+  bottom: 330px;
+}
+
+.resultLow .payActions {
+  top: 3560px;
+}
+
+.resultLow .error {
+  bottom: 20px;
 }

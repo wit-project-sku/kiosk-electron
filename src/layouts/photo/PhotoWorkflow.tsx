@@ -15,14 +15,20 @@ import { ui } from '@renderer/lib/uiText';
 import { localIso, recordMenuTouch, trackEvent } from '@renderer/lib/analytics';
 import { photoModeTouch, resolveButton } from '@renderer/lib/buttonCatalog';
 import { HanbokSelect, type CaptureMode } from './HanbokSelect';
-import { JejuHanbokSelect } from '../jeju/JejuHanbokSelect';
+import { PhotoFailedNotice } from './PhotoFailedNotice';
+import { RichHanbokSelect } from './RichHanbokSelect';
 import { JejuWaitingGames } from '../jeju/games/JejuWaitingGames';
 import { usePhotoChrome } from './photoChrome';
 import { OsanLeftNav } from '@layouts/osan/OsanLeftNav';
 import { MARKET_SUBTITLE, RESULT_KADA, resultFromSheet } from './photoTexts';
 import styles from './PhotoWorkflow.module.css';
-import { VoiceIntro } from '../jeju/voice/intro';
-import { VoiceToggle } from '../jeju/voice/VoiceToggle';
+import { VoiceIntro } from '@layouts/components/voice/intro';
+import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
+import { SideRail } from '@layouts/components/SideRail';
+import { BannerSlot } from '@layouts/components/BannerSlot';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { modeBarVars } from '@layouts/jeju/lowReach';
 
 /** 제주 voice guidance on the result page (the sheet's W008 row differs — no WIT Store). */
 const VOICE_RESULT = ['hanbok.result'] as const;
@@ -91,9 +97,6 @@ export function PhotoWorkflow(): JSX.Element {
   // The 위드마켓 rail's ♿ toggle (제주 · 롯데) — see the button for what it does
   // and does not affect on this screen.
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
-  const accessibilityIcon =
-    (lowReach ? icon('ico-accessibility-on') : undefined) ?? icon('ico-accessibility');
   // 위드마켓 result gate. `hasCardTerminal` alone is the wrong test:
   //  - 화성휴게소 W005's TL-3800 is for the 기부 (donation) app, not the store
   //  - 제주공항 W008 keeps its terminal for 기부 too, but the finished photo
@@ -210,7 +213,7 @@ export function PhotoWorkflow(): JSX.Element {
 
   /**
    * `backgroundId` — the 배경 테마 plate the visitor tapped. Only 제주 offers the
-   * choice (JejuHanbokSelect step ②); every other layout passes nothing, which
+   * choice (RichHanbokSelect step ②); every other layout passes nothing, which
    * makes the AR request skip the change-background template set entirely.
    */
   const handleCapture = async (
@@ -286,22 +289,38 @@ export function PhotoWorkflow(): JSX.Element {
   // Keep the AR 한복체험 screen on Monitor 1 throughout; during capture overlay
   // the camera-direction popup ("look at the camera between the screens").
   if (phase === 'clothing' || phase === 'style' || phase === 'preview' || phase === 'countdown' || phase === 'generating') {
-    const capturing = phase === 'preview' || phase === 'countdown' || phase === 'generating';
+    // A failed photo is no longer being taken, whatever the phase says (an AI
+    // failure leaves it on 'generating'): give the picker back, with the reason.
+    const capturing =
+      !errorMessage && (phase === 'preview' || phase === 'countdown' || phase === 'generating');
     // The rich picker redraws this step entirely (API-driven taxonomy,
     // background-theme row, its own layout) — same contract, different screen.
-    if (chrome.richOutfit) {
-      return <JejuHanbokSelect onHome={handleReset} onCapture={handleCapture} countdownActive={capturing} />;
-    }
-    return <HanbokSelect onHome={handleReset} onCapture={handleCapture} countdownActive={capturing} />;
+    const Picker = chrome.richOutfit ? RichHanbokSelect : HanbokSelect;
+    return (
+      <>
+        <Picker onHome={handleReset} onCapture={handleCapture} countdownActive={capturing} />
+        {errorMessage && <PhotoFailedNotice />}
+      </>
+    );
   }
+
+  /* ♿ on the result: the bar, the banner, then the page (.resultLow). 오산's frame (7894:56717) keeps
+     the promo at the foot and its Kiosk draws the bar; 화성 follows it. */
+  const lowResult = lowReach && (isJeju || isLotte || chrome.isInsadong);
+  const resultBar = lowResult && (
+    <ModeBar
+      title={barrierFreeTitle(lang, chrome.isInsadong ? undefined : BARRIER_FREE_KO_JEJU_LOTTE)}
+    />
+  );
 
   // ── Result (MARKET kiosks W003/W004, and 제주 except 제주공항 / 여객터미널): WIT Store on Monitor 1; result image big on Monitor 2 ──
   if (phase === 'result' && showsMarketResult) {
     const imageUrl = resultUrl ?? (resultFileName ? generatedUrl(resultFileName) : '');
     const saveUrl = saveQrUrl(resultShareUrl, imageUrl, lang);
     return (
-      <>
+      <div className={lowResult ? styles.resultLow : styles.resultPage} style={modeBarVars}>
         <VoiceIntro keys={VOICE_RESULT} />
+        {resultBar}
         {isHwaseong ? (
           <>
             <div className={styles.bgBase} />
@@ -321,7 +340,7 @@ export function PhotoWorkflow(): JSX.Element {
             `.marketSubtitle` are both absolute at top 559 — so without it the
             two descriptions render on the same line, on top of each other. The
             한복 picker already passes it for the same reason
-            (JejuHanbokSelect). A no-op on the other locations' headers. */}
+            (RichHanbokSelect). A no-op on the other locations' headers. */}
         <Header title={photoTitle} onHome={handleReset} subtitleHidden />
 
         {/* 제주 only for now: the 남인사마당 / 오색시장 result pages are on hold. */}
@@ -362,41 +381,16 @@ export function PhotoWorkflow(): JSX.Element {
           /* 오산: the shared rail (home · back · ♿), as on every other 오산 page. */
           <OsanLeftNav onHome={handleReset} onBack={handleReset} />
         ) : (
-        <div className={`${styles.leftNav} ${isJeju || isLotte ? styles.leftNavJeju : ''}`}>
-          <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="홈으로">
-            {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
-          </button>
-          <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="뒤로">
-            {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
-          </button>
-          {/* The rail's third control, which 6980:17803 draws and this screen
-              did not have. 제주 and 롯데 — W003/W004 have no ♿ mode at all.
-
-              NOTE it changes nothing on THIS page: the market result has no
-              low-reach layout of its own. It is still worth drawing, because
-              the flag is global and 다시찍기 goes back to the picker, which does
-              have one — and the icon swaps to its active art either way, so the
-              press is acknowledged. */}
-          {(isJeju || isLotte) && accessibilityIcon && (
-            <button
-              type="button"
-              className={styles.leftNavBtn}
-              onClick={toggleLowReach}
-              aria-label="저상 화면"
-              aria-pressed={lowReach}
-            >
-              <img src={accessibilityIcon} alt="" draggable={false} />
-            </button>
-          )}
-          <VoiceToggle className={styles.leftNavBtn} />
-        </div>
+          /* Everyone else: the shared rail (공통/좌측네비 10128:21400). */
+          <SideRail
+            backIcon={icon('rail-back') ?? icon('back-arrow') ?? icon('home-nav-back')}
+            onHome={handleReset}
+            onBack={handleReset}
+            renderVoice={(className) => <VoiceToggle className={className} />}
+          />
         )}
 
-        {banner && (
-          <button type="button" className={styles.banner} onClick={handleReset} aria-label="가상 한복 체험">
-            <img src={banner} alt="" draggable={false} />
-          </button>
-        )}
+        <BannerSlot src={banner} onClick={handleReset} label="가상 한복 체험" atFoot={!lowResult} />
 
         {/* 저장하기 → bigger QR popup so the user can scan it comfortably. */}
         {saveQrOpen && (
@@ -411,7 +405,7 @@ export function PhotoWorkflow(): JSX.Element {
         )}
 
         {errorMessage && <p className={styles.error}>{errorMessage}</p>}
-      </>
+      </div>
     );
   }
 
@@ -425,8 +419,9 @@ export function PhotoWorkflow(): JSX.Element {
     const saveUrl = saveQrUrl(resultShareUrl, imageUrl, lang);
 
     return (
-      <>
+      <div className={lowResult ? styles.resultLow : styles.resultPage} style={modeBarVars}>
         <VoiceIntro keys={VOICE_RESULT_PLAIN} />
+        {resultBar}
         {isHwaseong ? (
           <>
             <div className={styles.bgBase} />
@@ -516,33 +511,16 @@ export function PhotoWorkflow(): JSX.Element {
           /* 오산: the shared rail (home · back · ♿), as on every other 오산 page. */
           <OsanLeftNav onHome={handleReset} onBack={handleReset} />
         ) : (
-          <div className={`${styles.leftNav} ${isJeju || isLotte ? styles.leftNavJeju : ''}`}>
-            <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="홈으로">
-              {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
-            </button>
-            <button type="button" className={styles.leftNavBtn} onClick={handleReset} aria-label="뒤로">
-              {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
-            </button>
-            {(isJeju || isLotte) && accessibilityIcon && (
-              <button
-                type="button"
-                className={styles.leftNavBtn}
-                onClick={toggleLowReach}
-                aria-label="저상 화면"
-                aria-pressed={lowReach}
-              >
-                <img src={accessibilityIcon} alt="" draggable={false} />
-              </button>
-            )}
-            <VoiceToggle className={styles.leftNavBtn} />
-          </div>
+          /* Everyone else: the shared rail (공통/좌측네비 10128:21400). */
+          <SideRail
+            backIcon={icon('rail-back') ?? icon('back-arrow') ?? icon('home-nav-back')}
+            onHome={handleReset}
+            onBack={handleReset}
+            renderVoice={(className) => <VoiceToggle className={className} />}
+          />
         )}
 
-        {banner && (
-          <button type="button" className={styles.banner} onClick={handleReset} aria-label="가상 한복 체험">
-            <img src={banner} alt="" draggable={false} />
-          </button>
-        )}
+        <BannerSlot src={banner} onClick={handleReset} label="가상 한복 체험" atFoot={!lowResult} />
 
         {/* 저장하기 → bigger QR popup (save to phone) so the user can scan it comfortably. */}
         {saveQrOpen && (
@@ -570,7 +548,7 @@ export function PhotoWorkflow(): JSX.Element {
         )}
 
         {errorMessage && <p className={styles.error}>{errorMessage}</p>}
-      </>
+      </div>
     );
   }
 

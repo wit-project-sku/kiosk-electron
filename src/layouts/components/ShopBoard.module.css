@@ -1,0 +1,128 @@
+/* 오늘의 상점 — Pretendard Bold 55, vertically centred (calc(50% − 27.5)). */
+.title {
+  position: absolute;
+  left: 57px;
+  top: 76px;
+  width: 257px;
+  margin: 0;
+  font-size: 55px;
+  font-weight: 700;
+  line-height: 1;
+  color: #000;
+  white-space: nowrap;
+}
+
+/* Line 104: 1376 long from x422, 3px #C8BDA9 centred on y95.5. */
+.rule {
+  position: absolute;
+  left: 422px;
+  top: 94px;
+  width: 1376px;
+  height: 3px;
+  background: #c8bda9;
+}
+
+/*
+ * Heads (SemiBold 38 #C8BDA9 at y38) and values (Regular 45 #333 at y118) are
+ * centred on one axis per column: 상점명 563, 카테고리 858, 위치 1306, 현황 1697. The
+ * frame has 532, 778 and 1241; moved right and widened on request (2026-12-17). The widths
+ * are the room between neighbouring columns, so a long name or address ellipsises instead of
+ * running into the next cell.
+ */
+.head,
+.value {
+  position: absolute;
+  transform: translateX(-50%);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.head {
+  top: 38px;
+  font-size: 38px;
+  font-weight: 600;
+  color: #c8bda9;
+}
+
+.value {
+  top: 118px;
+  font-size: 45px;
+  font-weight: 400;
+  color: #333;
+}
+
+.colName     { left: 563px;  width: 282px; }
+.colCategory { left: 858px;  width: 288px; }
+.colLocation { left: 1306px; width: 578px; }
+.colStatus   { left: 1697px; width: 200px; }
+
+/* 영업중 — SemiBold 45, main 01. Closed reads in the 글씨-main grey. */
+.statusOpen {
+  font-weight: 600;
+  color: var(--kiosk-primary);
+}
+
+.statusClosed {
+  font-weight: 600;
+  color: #999;
+}
+
+/* Other languages: the title gets the whole band left of the rule and wraps
+   there at a smaller size ("Cửa hàng hôm nay" is ~430px at 55). */
+.boardWide .title {
+  top: 0;
+  bottom: 0;
+  width: 340px;
+  display: flex;
+  align-items: center;
+  font-size: 44px;
+  line-height: 1.1;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+/* …and the columns step down a size on the same centre lines (head 57, value
+   140.5), so "Tên cửa hàng" or "営業時間外" fits its column instead of
+   ellipsising. Long names and addresses still ellipsise — they are data. */
+.boardWide .head {
+  top: 41px;
+  font-size: 32px;
+}
+
+.boardWide .value {
+  top: 121.5px;
+  font-size: 38px;
+}
+
+/* The translated name / category / address cut off with "…" after a few
+   letters ("Модные …"). Under the rule the board has ~110px; two 34px lines
+   (75) fit there, so those three columns wrap to two lines instead — the
+   one-word status stays on its line. */
+.boardWide .value:is(.colName, .colCategory, .colLocation) {
+  top: 112px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 34px;
+  line-height: 1.1;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.boardLow .rule {
+  left: 422px;
+  top: 97px;
+}
+
+.boardLow .colName     { left: 486px;  width: 304px; }
+.boardLow .colCategory { left: 792px;  width: 288px; }
+.boardLow .colLocation { left: 1245px; width: 582px; }
+.boardLow .colStatus   { left: 1638px; width: 200px; }
+
+/* The frame centres 위치 on 946 (606–1286), across 카테고리 (612–812), and an ordinary Korean
+   address already ran into it. 1245 keeps it clear of both 카테고리 and 현황 (954–1536). */
+

@@ -51,6 +51,16 @@ export default defineConfig({
       },
     },
     plugins: [react()],
+    // The 유동인구 person detector's worker (lib/footfall/detector.worker.ts).
+    // It must be ONE classic script: MediaPipe loads its runtime with
+    // importScripts(), which only classic workers have, and a classic (iife)
+    // bundle cannot be split, so the detector's lazy MediaPipe import is inlined.
+    worker: {
+      format: 'iife',
+      rollupOptions: {
+        output: { inlineDynamicImports: true },
+      },
+    },
     build: {
       rollupOptions: {
         input: {

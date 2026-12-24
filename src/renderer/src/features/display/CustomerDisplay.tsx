@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS } from '@shared/constants';
 import { assetUrl, generatedUrl } from '@renderer/lib/media';
 import { useKioskCamera } from '@renderer/hooks/useKioskCamera';
 import { useHandGesture } from '@renderer/hooks/useHandGesture';
+import { useStandPosition } from '@renderer/hooks/useStandPosition';
 import { usePhotoWorkflow } from '@renderer/hooks/usePhotoWorkflow';
 import { usePhotoStore } from '@renderer/store/photoStore';
 import { trackEvent } from '@renderer/lib/analytics';
@@ -180,7 +181,7 @@ export function CustomerDisplay(): JSX.Element {
   // "video changes a beat after the touch screen" delay — reported on 제주,
   // whose sheet gives every tab its own clip, so every tap is a real file
   // switch). Two tiers, both derived from the same screen map the wall resolves
-  // through: the current screen's one-tap neighbours fully buffered, and every
+  // through: the start of the current screen's one-tap neighbours, and every
   // screen's entry clip header-read. See ClipPrefetch for the mechanics.
   //
   // DEFERRED, never eager: warming that starts at the moment of the switch
@@ -302,7 +303,11 @@ export function CustomerDisplay(): JSX.Element {
   // the first one's negotiated format.
   const cameraEnabled =
     (state.mode === 'camera' || state.mode === 'countdown') && motion.game === null;
-  const { videoRef, capture } = useKioskCamera({
+  const {
+    videoRef,
+    capture,
+    error: cameraError,
+  } = useKioskCamera({
     deviceId: state.cameraDeviceId,
     enabled: cameraEnabled,
     rotation: cameraRotation,
@@ -312,13 +317,34 @@ export function CustomerDisplay(): JSX.Element {
   const clothingKey = usePhotoStore((s) => s.clothingKey);
   const styleKey = usePhotoStore((s) => s.styleKey);
 
+  // Main ends the capture and the touch screen says so. Never return silently
+  // from here: the count would sit at 0 with the visitor still posing.
+  const reportCaptureFailed = useCallback(
+    (reason: string): void => {
+      if (sessionId) void window.api.photo.captureFailed({ sessionId, reason });
+    },
+    [sessionId],
+  );
+
+  // The camera could not be opened, and the hook has stopped trying: say so now
+  // rather than after counting down to a photo that cannot be taken.
+  useEffect(() => {
+    if (cameraEnabled && cameraError) reportCaptureFailed(cameraError);
+  }, [cameraEnabled, cameraError, reportCaptureFailed]);
+
   const captureAndGenerate = useCallback(async () => {
-    if (!sessionId || !clothingKey || !styleKey) return;
+    if (!sessionId || !clothingKey || !styleKey) {
+      reportCaptureFailed('No outfit or capture mode was selected.');
+      return;
+    }
     const dataUrl = capture();
-    if (!dataUrl) return;
+    if (!dataUrl) {
+      reportCaptureFailed(cameraError ?? 'The camera gave no picture.');
+      return;
+    }
     const result = await window.api.photo.captureAndGenerate({ sessionId, dataUrl, clothingKey, styleKey });
     if (!isOk(result)) void trackEvent({ name: 'ai_request_failed', payload: { sessionId } });
-  }, [sessionId, clothingKey, styleKey, capture]);
+  }, [sessionId, clothingKey, styleKey, capture, cameraError, reportCaptureFailed]);
 
   usePhotoWorkflow(() => {
     void captureAndGenerate();
@@ -334,6 +360,15 @@ export function CustomerDisplay(): JSX.Element {
   const { gesture, status: gestureStatus } = useHandGesture({
     video: videoRef,
     enabled: gated && cameraEnabled,
+  });
+
+  // 제주 only: where is the visitor standing relative to the footprint arc?
+  // Drives the green/red corner brackets on the guide. Null (no brackets) until
+  // the pose model answers, and for good if it never does.
+  const standCheck = useStandPosition({
+    video: videoRef,
+    enabled: cameraEnabled && gestureScreen,
+    rotation: cameraRotation,
   });
 
   // Only the open palm starts the count, and only while the gate is still
@@ -431,6 +466,7 @@ export function CustomerDisplay(): JSX.Element {
           rotation={cameraRotation}
           gestureGate={gestureGate}
           detectionUnavailable={gestureStatus === 'unavailable'}
+          standCheck={standCheck}
           onHandClick={() => {
             // Same rule as the palm: only a gate still waiting starts the count,
             // so a click mid-count or while held never restarts it at 10.

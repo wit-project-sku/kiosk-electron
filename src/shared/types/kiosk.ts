@@ -57,10 +57,12 @@ export type KioskLayoutId =
   | 'JEJU_HERITAGE'
   | 'KADA'
   // 롯데 W012~W014 — one design for all three venues.
-  | 'LOTTE';
+  | 'LOTTE'
+  // 혜화 W015 — its own design family; a skeleton until the 시안 arrives.
+  | 'HYEHWA';
 
 /** Well-known kiosk deployment IDs. */
-export type KioskId = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | (string & {});
+export type KioskId = 'W001' | 'W002' | 'W003' | 'W004' | 'W005' | 'W008' | 'W009' | 'W011' | 'W012' | 'W013' | 'W014' | 'W015' | (string & {});
 
 export interface KioskConfig {
   /** Location-derived id — on the test rig this is the preview site (see shared/config/testRig). */
@@ -151,7 +153,8 @@ export type KioskScreenId =
   | 'events' // 인사동 이벤트
   | 'eat' // 인사 뭐먹지
   | 'shop' // 인사 뭐사지
-  | 'museum' // 인사동미술관
+  | 'museum' // 인사동미술관 · 혜화 미술관
+  | 'theater' // 극장안내 (혜화)
   | 'taxfree' // TAX-FREE
   | 'about' // 여기는 인사동
   | 'hello' // 안녕 인사
@@ -190,7 +193,7 @@ export type KioskScreenId =
   | 'rentcar'      // 렌트카 (간편 예약) — 제주공항 W008 only
   // AI 손톱 건강분석 (FillMe). Not a grid tile: it is the bottom-row 필미 button
   // on the 제주 home (the slot JEJU ISLAND held before it).
-  // See layouts/jeju/fillme/JejuFillme.tsx.
+  // See layouts/fillme/FillmeFlow.tsx.
   | 'fillme'
   | 'tamnao'       // 탐나오 (제주공공플랫폼)
   // 제주공항 W008 split 제주큐랑 off 탐나오's two-tab page into its own tile and

@@ -7,8 +7,11 @@
  *   GET /api/movie-share/summary         영화 나눔 누적 편수 (all sites together)
  *   GET /api/lotte/floor-guide?kioskId=  층별안내 도면
  *   GET /api/lotte/buildings?kioskId=    건물별 핫스팟 (건물 상세의 지금 가장 인기있는 곳은?)
+ *   GET /api/lotte/events?kioskId=       롯데 이벤트 목록 (진행 중·예정, 관리자 웹 [건물 이벤트])
+ *   GET /api/lotte/events/{id}?kioskId=  롯데 이벤트 상세
  */
 import type { Attraction } from './attraction';
+import type { EventDetail } from './events';
 
 export interface LotteShowing {
   /** KST local ISO without offset, '2026-11-18T16:00:00'. */
@@ -27,6 +30,69 @@ export interface LotteMovie {
   runtimeMin: number | null;
   posterUrl: string | null;
   showings: LotteShowing[];
+}
+
+/**
+ * 롯데 '뭐하지' 코스 추천 — `POST /api/lotte/courses/recommend` (stage Swagger 2026-12-22): 롯데 추천
+ * 코스 (RECOMMENDED), 나만의 코스 without a film (CUSTOM), and with one (MOVIE).
+ */
+export type LotteCourseMode = 'RECOMMENDED' | 'CUSTOM' | 'MOVIE';
+export type LotteCourseDuration = '0-1' | '1-2' | '2-3' | '3+';
+export type LotteCourseWhen = 'BEFORE' | 'AFTER' | 'BOTH';
+
+export interface LotteCourseRequest {
+  mode: LotteCourseMode;
+  numberOfPeople: number;
+  /** RECOMMENDED · CUSTOM. */
+  duration?: LotteCourseDuration;
+  /** 즐길 거리 in the order picked (CUSTOM · MOVIE), the 롯데 sheet's names. */
+  interests?: string[];
+  /** MOVIE: 둘러볼 때. */
+  when?: LotteCourseWhen;
+  /** MOVIE: the session picked, as GET /api/cinema/showtimes gave it. */
+  showing?: { movieTitle: string; startAt: string; screenName: string };
+  /** 다시 짜기: the shopIds of the course on screen, so the server picks other shops. */
+  excludeShopIds?: number[];
+}
+
+export interface LotteCourseStop {
+  kind: 'HERE' | 'PLACE' | 'ENTER' | 'MOVIE';
+  /** PLACE only. */
+  shopId: number | null;
+  /** Korean, PLACE only — the screen puts the shop's own 8-language name on it by `shopId`. */
+  name: string;
+  secondCategory: string | null;
+  floor: string | null;
+  interest: string | null;
+  /** HH:mm */
+  arriveAt: string;
+  leaveAt: string;
+  stayMinutes: number;
+  moveMinutes: number;
+  moveMeters: number;
+}
+
+export interface LotteCoursePlan {
+  available: boolean;
+  reason: string | null;
+  totalMinutes: number;
+  totalMeters: number;
+  unmetInterests: string[];
+  /** MOVIE: a half the visitor wanted that got no place. */
+  noPlaceBefore: boolean;
+  noPlaceAfter: boolean;
+  /** First row is always HERE. */
+  stops: LotteCourseStop[];
+}
+
+/**
+ * One 즐길 거리 tile's state — `GET /api/lotte/courses/interests` (stage Swagger 2026-12-18): whether
+ * this kiosk has a shop for it open now. `interest` is the 롯데 sheet's name, sent back as is.
+ */
+export interface LotteCourseInterest {
+  interest: string;
+  /** false: no shop, or every one closed now — the tile is dimmed and cannot be picked. */
+  enabled: boolean;
 }
 
 export interface LotteShowtimes {
@@ -167,3 +233,25 @@ export interface LotteBuildingHotspots {
   /** '여기는 롯데' sights rows of the building's area, in the server's order (= the shop shape). */
   hotspots: Attraction[];
 }
+
+/** 롯데 이벤트's chips. ETC = everything but 공연·전시 (축제·교육/체험 too) — the server's rule. */
+export type LotteEventCategory = 'ALL' | 'SHOW' | 'EXHIBITION' | 'ETC';
+
+/** GET /api/lotte/events — one row; the other kiosks' event row plus 롯데's `kind`. */
+export interface LotteEvent {
+  eventId: number;
+  title: string;
+  /** The building's name when the admin left it empty (server fills it). */
+  location: string;
+  startDate: string | null;
+  endDate: string | null;
+  /** SHOW · EXHIBITION · FESTIVAL · EDUEXP · … (raw). */
+  eventCategory: string;
+  /** Absolute image url, '' when the event has none. */
+  mainImage: string;
+  /** 롯데 종류 (e.g. MAIN_EVENT), null when absent. */
+  kind: string | null;
+}
+
+/** GET /api/lotte/events/{id} — the shared event detail record (EventDetailScreen) plus `kind`. */
+export type LotteEventDetail = EventDetail & { kind: string | null };

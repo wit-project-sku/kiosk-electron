@@ -12,129 +12,42 @@
  * The left rail carries ♿ and 음성 안내 as the frame draws them. 음성 안내 turns voice guidance on
  * and off (LotteVoiceButton; lines from the 롯데 sheet's Text-to-speech_Script).
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import type { Lang } from '@renderer/lib/i18n';
-import { sheetText } from '@renderer/lib/loc';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
-import { weatherIconName, weatherIconUrl } from '@renderer/assets/weather';
 import { useWeatherVideo } from '@renderer/hooks/useWeatherVideo';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useSearchStore } from '@renderer/store/searchStore';
-import { useWeatherStore } from '@renderer/store/weatherStore';
+import { NoticePanel } from '@layouts/components/notice/NoticePanel';
 import { useFitText } from '@layouts/components/fitText';
-import { FloatingKeyboard } from '../insadong/keyboard/FloatingKeyboard';
-import { searchIconProps } from '../insadong/keyboard/searchIcon';
-import { HangulComposer } from '../insadong/keyboard/hangul';
-import type { KeyAction } from '../insadong/keyboard/VirtualKeyboard';
+import { FloatingKeyboard } from '@layouts/components/keyboard/FloatingKeyboard';
+import { useSearchTyping } from '@layouts/components/search/useSearchTyping';
 import { LotteCinemaBoard } from './LotteCinemaBoard';
 import { LotteVoiceButton } from './LotteVoiceButton';
 import { LotteWeatherPanel } from './LotteWeatherPanel';
 import { guideIndexFor } from './lotteBuildingData';
 import { useLotteNav } from './lotteNav';
-import { useFloorGuideUi } from './lotteFloorGuideData';
 import { lt } from './lotteText';
-import { parseNotice } from './lotteNotice';
+import { COPY, LOTTE_SEARCH_HINT, SHEET_KEYS, openLotteRestroom } from './lotteHomeCopy';
+import { SideRail } from '@layouts/components/SideRail';
 import { lotteSite } from './lotteSample';
-import { useVoiceIntro } from '../jeju/voice/intro';
-import { BARRIER_FREE, modeBarVars } from './lowReach';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { formatDateTime } from '@layouts/components/kioskDate';
+import { modeBarVars } from './lowReach';
 import styles from './LotteHome.module.css';
+import restroomIcon from '@renderer/assets/icons/common/restroom.png';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { HomeCard } from '@layouts/components/HomeCard';
 
-type Copy = { ko: string; en: string; ja: string; zh: string };
-
-const LANG_CODE: Record<string, string> = {
-  ko: 'KR',
-  en: 'EN',
-  ja: 'JP',
-  zh: 'CN',
-  vi: 'VN',
-  th: 'TH',
-  ru: 'RU',
-  id: 'ID',
-};
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const pad = (n: number): string => String(n).padStart(2, '0');
-const formatDateTime = (d: Date): string =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}(${DAY_NAMES[d.getDay()]})  ㅣ  ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-
-/** Stand-in for the sheet's Main_Search row (the search page shows the same line). */
-const SEARCH_PLACEHOLDER: Copy = {
-  ko: '매장·시설 이름으로 찾기 (예: 나이키, 화장실)',
-  en: 'Find a store or facility (e.g. Nike, restroom)',
-  ja: '店舗・施設名で検索（例：Nike、restroom）',
-  zh: '按店铺或设施名称搜索（例：Nike、restroom）',
-};
-
-const COPY: Record<string, { title: Copy; sub: Copy }> = {
-  ai_search: {
-    title: { ko: "'롯데' 뭐하지", en: 'LOTTE To Do', ja: 'ロッテで何する', zh: '在乐天做什么' },
-    sub: {
-      ko: '영화 전후 코스',
-      en: 'Before & after the movie',
-      ja: '映画の前後コース',
-      zh: '观影前后路线',
-    },
-  },
-  market: {
-    title: { ko: '위드마켓', en: 'With Market', ja: 'ウィズマーケット', zh: 'With Market' },
-    sub: { ko: '굿즈 만들기', en: 'Make goods', ja: 'グッズ作り', zh: '制作周边' },
-  },
-  events: {
-    title: { ko: '롯데 이벤트', en: 'LOTTE Events', ja: 'ロッテイベント', zh: '乐天活动' },
-    sub: { ko: '롯데 행사', en: 'Events & offers', ja: '催事・特典', zh: '活动与优惠' },
-  },
-  eat: {
-    title: { ko: "'롯데' 뭐먹지", en: 'LOTTE To Eat', ja: 'ロッテで何食べる', zh: '在乐天吃什么' },
-    sub: { ko: '맛집 추천', en: 'Restaurants', ja: 'グルメ', zh: '美食推荐' },
-  },
-  shop: {
-    title: { ko: "'롯데' 뭐사지", en: 'LOTTE To Buy', ja: 'ロッテで何買う', zh: '在乐天买什么' },
-    sub: { ko: '쇼핑 추천', en: 'Shopping', ja: 'ショッピング', zh: '购物推荐' },
-  },
-  cinema: {
-    title: { ko: '롯데시네마', en: 'LOTTE Cinema', ja: 'ロッテシネマ', zh: '乐天影城' },
-    sub: { ko: '상영 시간표', en: 'Showtimes', ja: '上映時間', zh: '放映时间' },
-  },
-  about: {
-    title: { ko: '여기는 롯데', en: 'This is LOTTE', ja: 'ここはロッテ', zh: '这里是乐天' },
-    sub: { ko: '시설 소개', en: 'About this place', ja: '施設紹介', zh: '设施介绍' },
-  },
-  hello: {
-    title: { ko: '안녕 롯데', en: 'Hello LOTTE', ja: 'こんにちはロッテ', zh: '你好乐天' },
-    sub: { ko: '캐릭터 소개', en: 'Meet the character', ja: 'キャラクター紹介', zh: '角色介绍' },
-  },
-  movie_share: {
-    title: { ko: '영화 나눔', en: 'Movie Sharing', ja: '映画シェア', zh: '电影分享' },
-    sub: {
-      ko: '5편 보면 1편 나눔',
-      en: 'Watch 5, share 1',
-      ja: '5本観たら1本シェア',
-      zh: '看5部分享1部',
-    },
-  },
-  stories: {
-    title: { ko: '오늘의 사연', en: "Today's Stories", ja: '今日のストーリー', zh: '今日故事' },
-    sub: { ko: '사연 보기', en: 'View stories', ja: 'ストーリーを見る', zh: '查看故事' },
-  },
-};
-
-/** Localization_Lotte rows for each home entry: [title, subtitle]. COPY is the authored fallback. */
-const SHEET_KEYS: Record<string, readonly [string, string]> = {
-  ai_search: ['MainButton_AI', 'MainButton_AI_Subtext'],
-  market: ['MainButton_Goods', 'MainButton_Goods_Subtext'],
-  events: ['MainButton_Event', 'MainButton_Event_Subtext'],
-  eat: ['MainButton_ToEat', 'MainButton_ToEat_Subtext'],
-  shop: ['MainButton_ToBuy', 'MainButton_ToBuy_SubText'],
-  cinema: ['MainButton_Cinema', 'MainButton_Cinema_Subtext'],
-  about: ['MainButton_Here', 'MainButton_Here_Subtext'],
-  hello: ['MainButton_Greeting', 'MainButton_Greeting_Subtext'],
-  movie_share: ['MainButton_FilmShare', 'MainButton_FilmShare_Subtext'],
-  stories: ['MainButton_Story', 'MainButton_Story_Subtext'],
-};
+import type { Copy } from './lotteHomeCopy';
+import { BannerSlot } from '@layouts/components/BannerSlot';
+import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
+import { useNow } from '@layouts/components/useNow';
 
 /** 건물 단추 rows, in site.buildings order. A one-building site's button is `Building_Btn@W013`. */
 const BUILDING_KEYS: Record<string, readonly string[]> = {
@@ -163,6 +76,10 @@ const MID_CARDS: readonly CardDef[] = [
 const COL_STEP = 480;
 /** ♿: 7 icons of 210 across the low panel's 1780 inner width — (1780 − 210) / 6. */
 const COL_STEP_LOW = 261.67;
+/** ♿ with the 잠실 scene (10128:32606): 7 icons of 180, centres 294 … 1861 — (1861 − 294) / 6. */
+const COL_STEP_SCENE_LOW = 261.2;
+/** ♿ with the square buttons (롯데>홈_청량리,홍대(베리에프리모드) 9935:31277): 230 buttons, lefts 272.4 … 1666.4. */
+const COL_STEP_SQUARE_LOW = 464.67;
 /**
  * `plate` tiles draw their plate in CSS with the art centred on it (the A-01 frame's own build);
  * the others are the bundled 300×300 plate exports.
@@ -171,23 +88,37 @@ const TILES: readonly {
   screen: KioskScreenId;
   label: string;
   icon: string;
-  plate?: 'tilePlateCinema' | 'tilePlateShare' | 'tilePlateCard';
+  plate?: 'tilePlateCinema' | 'tilePlateShare' | 'tilePlateAbout' | 'tilePlateHello' | 'tilePlateStory';
 }[] = [
-  { screen: 'cinema', label: '롯데시네마', icon: 'tile-cinema-logo', plate: 'tilePlateCinema' },
+  { screen: 'cinema', label: '롯데시네마', icon: 'tile-cinema-logo-white', plate: 'tilePlateCinema' },
   { screen: 'movie_share', label: '영화 나눔', icon: 'tile-share', plate: 'tilePlateShare' },
   { screen: 'eat', label: '롯데 뭐먹지', icon: 'tile-eat' },
   { screen: 'shop', label: '롯데 뭐사지', icon: 'tile-shop' },
 ];
-/** ♿: the second card row (여기는 롯데 · 안녕 · 오늘의 사연) joins the tiles — card art on a plate. */
+/** ♿: the second card row (여기는 롯데 · 안녕 · 오늘의 사연) joins the tiles — card art on a plate
+ *  in its card's colour (the art carries that colour as its own background). */
+const CARD_PLATE = { about: 'tilePlateAbout', hello: 'tilePlateHello', stories: 'tilePlateStory' } as const;
 const TILES_LOW: typeof TILES = [
   ...TILES,
   ...MID_CARDS.map((c) => ({
     screen: c.screen,
     label: c.label,
     icon: c.icon,
-    plate: 'tilePlateCard' as const,
+    plate: CARD_PLATE[c.screen as keyof typeof CARD_PLATE],
   })),
 ];
+
+/** site.squareTiles: each button's 300×300 export (plate and art in one picture). 영화 나눔 has none:
+ *  it is drawn from its plate and icon, as on 롯데월드몰 (2026-12-19). */
+/** …whose plate is rounded 60 (btn_02 · btn_06) instead of 85.8. */
+const SQUARE_ART: Partial<Record<KioskScreenId, string>> = {
+  cinema: 'home-btn-cinema',
+  eat: 'home-btn-eat',
+  shop: 'home-btn-shop',
+  about: 'home-btn-about',
+  hello: 'home-btn-hello',
+  stories: 'home-btn-stories',
+};
 
 /** 건물 단추 lefts (A-01 W012, y3194). */
 const BUILDING_X = [306, 805, 1193, 1533];
@@ -200,24 +131,18 @@ const BUILDING_X = [306, 805, 1193, 1533];
  */
 const BUILDING_CX = [420.95, 936.4, 1340.8, 1664.4];
 const buildingMaxWidth = (i: number): number => {
-  const gaps = [
-    BUILDING_CX[i]! - (BUILDING_CX[i - 1] ?? -Infinity),
-    (BUILDING_CX[i + 1] ?? Infinity) - BUILDING_CX[i]!,
-  ];
+  const gaps = [BUILDING_CX[i]! - (BUILDING_CX[i - 1] ?? -Infinity), (BUILDING_CX[i + 1] ?? Infinity) - BUILDING_CX[i]!];
   return Math.min(...gaps, 2 * (BUILDING_CX[i]! - 150)) - 14;
 };
-const SEARCH_ROW_BOTTOM = 1277;
-/** 홈-W011 (8869:21862): the search row sits at y1169. */
-const SEARCH_ROW_BOTTOM_TILES = 1351;
+const SEARCH_ROW_BOTTOM = 1318;
+/** 홈-W011 (8869:21862): the search row sits at y1146 (the frame's 1169 less 23, 2026-12-16). */
+const SEARCH_ROW_BOTTOM_TILES = 1328;
 /** Subtitle under a building tile — sheet row `MainButton_Building`; this is the fallback. */
-const BUILDING_SUB: Copy = {
-  ko: '건물 안내',
-  en: 'Building guide',
-  ja: '館内案内',
-  zh: '建筑指南',
-};
+const BUILDING_SUB: Copy = { ko: '건물 안내', en: 'Building guide', ja: '館内案内', zh: '建筑指南' };
 /** ♿: the search row drops to y1796 (182 tall). */
 const SEARCH_ROW_BOTTOM_LOW = 1978;
+/** ♿ as every 롯데 site draws it (.sceneHomeLow): the search row is at y1964. */
+const SEARCH_ROW_BOTTOM_SCENE_LOW = 2146;
 /** ♿: 건물 단추 tops — the art drops 24 (2663 → 2687), the buttons with it. */
 const BUILDING_TOP_LOW = 3218;
 const FILLME_LABEL: Copy = {
@@ -234,60 +159,49 @@ const VOICE_WEATHER = ['lotte.weather'] as const;
 
 export function LotteHome({ controller }: { controller: KioskController }): JSX.Element {
   const lang = useLanguageStore((s) => s.currentLanguage);
-  const weather = useWeatherStore((s) => s.weather);
   const setStoreQuery = useSearchStore((s) => s.setQuery);
   const playWeatherVideo = useWeatherVideo();
   const site = lotteSite(controller.kioskId);
-  const toggleLowReach = useAccessibilityStore((s) => s.toggleLowReach);
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const openBuilding = useLotteNav((s) => s.openBuilding);
   /** `base` always, plus `alt` while ♿ is on. */
-  const low = (base?: string, alt?: string): string =>
-    `${base ?? ''} ${lowReach ? (alt ?? '') : ''}`;
+  const low = (base?: string, alt?: string): string => `${base ?? ''} ${lowReach ? alt ?? '' : ''}`;
   const promo = useRotatingBanner(lotteIconUrl('banner-page'));
-  const tiles = lowReach ? TILES_LOW : TILES;
+  const tiles = lowReach && !site.squareTiles ? TILES_LOW : TILES;
   /** 홈-W011 (8869:21862): buildings as a third tile row instead of the art. */
   const tileHome = !lowReach && !!site.buildingTiles;
   /** ♿ on such a site: the same building tiles, in the low panel under its icon row (no frame —
    *  the art + small 건물 단추 it used to keep did not match the home it is the low layout of). */
   const buildingTiles = site.buildingTiles;
+  /** ♿ on a site with the night scene (롯데>홈(베리어프리모드) 10128:32606): the scene stays, scaled
+   *  into the low panel, and the page above it is re-laid to that frame (.sceneHomeLow). */
+  const sceneLow = lowReach && !!site.buildingScene;
+  /** ♿ on a square-button site (9935:31277): the same two rows of four, smaller, in the low panel;
+   *  the 영화 예고편 box drops out and the page above is laid like the scene's (.sceneHomeLow). */
+  const squareLow = lowReach && !!site.squareTiles;
+  /** Either ♿ frame of 2026-12 — they share the page above the panel and the bottom row. */
+  const frameLow = sceneLow || squareLow;
+  /** 261215 홈: two rows of four square buttons (site.squareTiles) instead of tiles + wide cards. */
+  const squareTiles = lowReach && !squareLow ? undefined : site.squareTiles;
+  const colStep = squareLow ? COL_STEP_SQUARE_LOW : sceneLow ? COL_STEP_SCENE_LOW : lowReach ? COL_STEP_LOW : COL_STEP;
+  const noticeVars = frameLow
+    ? styles.noticeVarsSceneLow
+    : lowReach
+      ? styles.noticeVarsLow
+      : tileHome
+        ? styles.noticeVarsTall
+        : '';
   const homeBg = site.homeBg ? lotteIconUrl(site.homeBg) : undefined;
 
   const [weatherOpen, setWeatherOpen] = useState(false);
   useVoiceIntro(weatherOpen ? VOICE_WEATHER : null);
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow();
   const clock = useMemo(() => formatDateTime(now), [now]);
 
-  const composer = useRef(new HangulComposer());
-  const [query, setQuery] = useState('');
-  const [searching, setSearching] = useState(false);
-  const applyKey = (action: KeyAction): void => {
-    const c = composer.current;
-    switch (action.type) {
-      case 'jamo':
-        c.inputJamo(action.value);
-        break;
-      case 'literal':
-        c.inputLiteral(action.value);
-        break;
-      case 'space':
-        c.inputLiteral(' ');
-        break;
-      case 'backspace':
-        c.backspace();
-        break;
-      case 'enter':
-        setStoreQuery(c.value.trim());
-        setSearching(false);
-        controller.navigate('search', '검색');
-        return;
-    }
-    setQuery(c.value);
-  };
+  const search = useSearchTyping('', (entered) => {
+    setStoreQuery(entered);
+    controller.navigate('search', '검색');
+  });
 
   const go = (screen: KioskScreenId, label: string): void => controller.navigate(screen, label);
   const wide = lang !== 'ko';
@@ -296,6 +210,8 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   /* The 건물 단추 share one --fit: four labels at four sizes would read as broken. */
   const buildingsRef = useRef<HTMLDivElement>(null);
   const buildingGridRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const squareRowRef = useRef<HTMLDivElement>(null);
   useFitText(cardsRef, styles.cardText, wide, 0.75, lang);
   /* lowReach is in the key: ♿ swaps the 4-tile grid for the 7-icon row, a different column. */
   useFitText(gridRef, styles.tileText, wide, 0.7, `${lang}|${lowReach}`);
@@ -303,68 +219,45 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
      wider than its button reads as overflow and the group shrinks. */
   useFitText(buildingsRef, styles.buildingLabel, wide, 0.7, `${lang}|${lowReach}`);
   useFitText(buildingGridRef, styles.tileText, wide, 0.7, `${lang}|${lowReach}`);
+  useFitText(sceneRef, styles.sceneLabel, wide, 0.6, `${lang}|${lowReach}`);
+  useFitText(squareRowRef, styles.tileText, wide, 0.7, `${lang}|${lowReach}`);
 
   const kioskId = controller.kioskId;
   const titleOf = (screen: string): string =>
-    lt(
-      SHEET_KEYS[screen]![0],
-      lang,
-      screen === 'hello' ? { ...COPY.hello!.title, ko: site.helloTitle } : COPY[screen]!.title,
-      kioskId,
-    );
-  const subOf = (screen: string): string =>
-    lt(SHEET_KEYS[screen]![1], lang, COPY[screen]!.sub, kioskId);
+    lt(SHEET_KEYS[screen]![0], lang, screen === 'hello' ? { ...COPY.hello!.title, ko: site.helloTitle } : COPY[screen]!.title, kioskId);
+  const subOf = (screen: string): string => lt(SHEET_KEYS[screen]![1], lang, COPY[screen]!.sub, kioskId);
   const buildingLabel = (b: string, i: number): string =>
     lt(BUILDING_KEYS[kioskId]?.[i] ?? 'Building_Btn', lang, b, kioskId);
 
   const renderCard = (c: CardDef): ReactElement => {
-    const title = <span className={styles.cardTitle}>{titleOf(c.screen)}</span>;
-    const sub = <span className={styles.cardSub}>{subOf(c.screen)}</span>;
     const art = lotteIconUrl(c.icon);
     return (
-      <button
+      <HomeCard
         key={c.screen}
-        type="button"
-        className={`${styles.card} ${styles[c.variant]}`}
+        styles={styles}
+        variant={c.variant}
+        title={titleOf(c.screen)}
+        sub={subOf(c.screen)}
+        wide={wide}
         onClick={() => go(c.screen, c.label)}
-      >
-        {wide ? (
-          <span className={styles.cardText}>
-            {title}
-            {sub}
-          </span>
-        ) : (
-          <>
-            {title}
-            {sub}
-          </>
-        )}
-        {art && <img src={art} alt="" className={styles.cardArt} draggable={false} />}
-      </button>
+        art={art && <img src={art} alt="" className={styles.cardArt} draggable={false} />}
+      />
     );
   };
-
-  const weatherIcon = weather
-    ? weatherIconUrl(weatherIconName(weather.icon, weather.main))
-    : lotteIconUrl('weather-sun');
 
   return (
     /* --lotte-mode-bar sizes the ♿ bar and places the promo flush under it (lowReach.ts). */
     <div
-      className={`${styles.root} ${homeBg ? styles.rootPhoto : ''} ${tileHome ? styles.tileHome : ''}`}
+      className={`${styles.root} ${homeBg ? styles.rootPhoto : ''} ${tileHome ? styles.tileHome : ''} ${frameLow ? styles.sceneHomeLow : ''} ${squareLow ? styles.squareHomeLow : ''}`}
       style={modeBarVars}
       lang={lang}
     >
       {homeBg && <img src={homeBg} alt="" className={styles.homeBg} draggable={false} />}
       {lowReach && (
-        <div className={styles.modeBar}>
-          {sheetText('BarrierFree_Title', lang as Lang, BARRIER_FREE)}
-        </div>
+        <ModeBar title={barrierFreeTitle(lang as Lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={2} />
       )}
       {lowReach && promo && (
-        <div className={styles.hero}>
-          <img src={promo} alt="" className={styles.heroImg} draggable={false} />
-        </div>
+        <BannerSlot src={promo} />
       )}
 
       <div className={low(styles.topBar, styles.topBarLow)}>
@@ -387,89 +280,36 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           weatherOpen ? `${styles.noticeGroup} ${styles.noticeGroupBehind}` : styles.noticeGroup
         }
       >
-        <div className={low(styles.notice, styles.noticeLow)}>
-          <div className={styles.noticeLead}>
-            <div className={styles.noticeRule} />
-            <p className={styles.noticeText}>
-              {parseNotice(lt('Home_Notice', lang, site.notice, kioskId)).map((run, i) =>
-                run.bold ? <b key={i}>{run.text}</b> : <span key={i}>{run.text}</span>,
-              )}
-            </p>
-          </div>
-          <div
-            className={styles.weather}
-            role="button"
-            aria-label={lt('Weather_Title', lang, '날씨')}
-            aria-expanded={weatherOpen}
-            onClick={() => {
+        {/* The notice keeps one size in every language: at 48px the translations fit as they are. */}
+        <NoticePanel
+          text={lt('Home_Notice', lang, site.notice, kioskId)}
+          className={`${styles.noticeVars} ${noticeVars}`}
+          weather={{
+            label: lt('Weather_Title', lang, '날씨'),
+            expanded: weatherOpen,
+            fallbackIcon: lotteIconUrl('weather-sun'),
+            onClick: () => {
               playWeatherVideo();
               setWeatherOpen((open) => !open);
-            }}
-          >
-            <span className={styles.weatherTemp}>
-              {weather ? `${Math.round(weather.tempC)}˚` : '--˚'}
-            </span>
-            {weatherIcon && (
-              <img src={weatherIcon} alt="" className={styles.weatherIcon} draggable={false} />
-            )}
-          </div>
-        </div>
-        <LotteCinemaBoard controller={controller} lang={lang} tall={tileHome} />
+            },
+          }}
+        />
+        <LotteCinemaBoard controller={controller} lang={lang} tall={tileHome || frameLow} />
       </div>
 
-      <div className={low(styles.searchRow, styles.searchRowLow)}>
-        <button
-          type="button"
-          className={styles.searchHome}
-          onClick={() => go('home', '홈')}
-          aria-label="홈"
-        >
-          {lotteIconUrl('ico-home-search') && (
-            <img
-              src={lotteIconUrl('ico-home-search')}
-              alt=""
-              className={styles.searchHomeImg}
-              draggable={false}
-            />
-          )}
-        </button>
-        <div
-          className={low(styles.searchField, styles.searchFieldLow)}
-          onClick={() => setSearching(true)}
-          role="button"
-        >
-          <span
-            className={`${styles.searchText} ${query ? styles.searchValue : styles.searchPlaceholder}`}
-          >
-            {query || lt('Main_Search', lang, SEARCH_PLACEHOLDER)}
-            {searching && <span className={styles.searchCaret} />}
-          </span>
-          {lotteIconUrl('ico-search') && (
-            <img
-              src={lotteIconUrl('ico-search')}
-              alt=""
-              className={styles.searchIcon}
-              draggable={false}
-              {...searchIconProps(query, applyKey, () => setSearching(true))}
-            />
-          )}
-        </div>
-        <button
-          type="button"
-          className={low(styles.langBtn, styles.langBtnLow)}
-          onClick={() => go('language', '언어선택')}
-          aria-label="언어선택"
-        >
-          {LANG_CODE[lang] ?? 'KR'}
-        </button>
-      </div>
+      <HomeSearchRow
+        search={search}
+        placeholder={lt('Main_Search', lang, LOTTE_SEARCH_HINT)}
+        homeIcon={lotteIconUrl('ico-home-search')}
+        onHome={() => go('home', '홈')}
+        onLanguage={() => go('language', '언어선택')}
+        low={lowReach}
+      />
 
       <div className={styles.cardRows} ref={cardsRef}>
         <div className={low(styles.cards, styles.cardsLow)}>{TOP_CARDS.map(renderCard)}</div>
         {/* ♿: these three sit in the icon row instead (TILES_LOW). */}
-        {!lowReach && (
-          <div className={`${styles.cards} ${styles.cardsMid}`}>{MID_CARDS.map(renderCard)}</div>
-        )}
+        {!lowReach && !squareTiles && <div className={`${styles.cards} ${styles.cardsMid}`}>{MID_CARDS.map(renderCard)}</div>}
       </div>
 
       <div className={low(styles.panel, styles.panelLow)} />
@@ -479,18 +319,21 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
             key={tile.screen}
             type="button"
             className={low(styles.tile, styles.tileLow)}
-            style={{ left: i * (lowReach ? COL_STEP_LOW : COL_STEP), top: 0 }}
+            style={{ left: i * colStep, top: 0 }}
             onClick={() => go(tile.screen, tile.label)}
           >
-            {tile.plate ? (
-              <span
-                className={`${styles.tilePlate} ${styles[tile.plate]} ${lowReach ? styles.tilePlateLow : ''}`}
-              >
-                {/* 홈-W011 draws 영화 나눔's icon 260 on the full squircle (A-01: 190 on a 60 radius). */}
+            {squareTiles && SQUARE_ART[tile.screen] ? (
+              <img
+                src={lotteIconUrl(SQUARE_ART[tile.screen]!)}
+                alt=""
+                className={`${styles.tileArt} ${styles.tileArtSquare}`}
+                draggable={false}
+              />
+            ) : tile.plate ? (
+              <span className={`${styles.tilePlate} ${styles[tile.plate]} ${lowReach ? styles.tilePlateLow : ''}`}>
+                {/* 영화 나눔's icon is 260 on the full squircle (홈-W011); ♿ has its own, smaller one. */}
                 <img
-                  src={lotteIconUrl(
-                    tileHome && tile.icon === 'tile-share' ? 'tile-share-a02' : tile.icon,
-                  )}
+                  src={lotteIconUrl(!lowReach && tile.icon === 'tile-share' ? 'tile-share-a02' : tile.icon)}
                   alt=""
                   draggable={false}
                 />
@@ -504,7 +347,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
               />
             )}
             <span
-              className={`${styles.tileText} ${tile.plate ? styles[`${tile.plate}Text`] : ''} ${wide ? styles.tileTextFit : ''} ${lowReach ? styles.tileTextLow : ''}`}
+              className={`${styles.tileText} ${tile.plate && !squareTiles ? styles[`${tile.plate}Text`] : ''} ${wide ? styles.tileTextFit : ''} ${lowReach ? styles.tileTextLow : ''}`}
             >
               <span className={styles.tileTitle}>{titleOf(tile.screen)}</span>
               <span className={styles.tileSub}>{subOf(tile.screen)}</span>
@@ -513,10 +356,114 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         ))}
       </div>
 
+      {/* 261215 홈: the second row of square buttons — 여기는 롯데 · 안녕 · 오늘의 사연 · the building. */}
+      {squareTiles && (
+        <div className={`${styles.grid} ${styles.gridSquareRow2}`} ref={squareRowRef}>
+          {MID_CARDS.map((c, i) => (
+            <button
+              key={c.screen}
+              type="button"
+              className={styles.tile}
+              style={{ left: i * colStep, top: 0 }}
+              onClick={() => go(c.screen, c.label)}
+            >
+              <img
+                src={lotteIconUrl(SQUARE_ART[c.screen]!)}
+                alt=""
+                className={`${styles.tileArt} ${styles.tileArtSquare}`}
+                draggable={false}
+              />
+              <span className={`${styles.tileText} ${wide ? styles.tileTextFit : ''}`}>
+                <span className={styles.tileTitle}>{titleOf(c.screen)}</span>
+                <span className={styles.tileSub}>{subOf(c.screen)}</span>
+              </span>
+            </button>
+          ))}
+          {site.buildings[0] && (
+            <button
+              type="button"
+              className={styles.tile}
+              style={{ left: 3 * colStep, top: 0 }}
+              onClick={() => {
+                openBuilding(guideIndexFor(controller.kioskId, site.buildings[0]!));
+                go('building', `건물 안내-${site.buildings[0]!}`);
+              }}
+            >
+              <img
+                src={lotteIconUrl(squareTiles.building)}
+                alt=""
+                className={`${styles.tileArt} ${styles.tileArtSquare}`}
+                draggable={false}
+              />
+              <span className={`${styles.tileText} ${wide ? styles.tileTextFit : ''}`}>
+                {/* Rows Home_BuildingTile_*@<site> carry the design's short words (청량리점 / 백화점 안내);
+                    a site without them keeps the building name and 건물 안내. */}
+                <span className={styles.tileTitle}>
+                  {lt('Home_BuildingTile_Title', lang, buildingLabel(site.buildings[0]!, 0), kioskId)}
+                </span>
+                <span className={styles.tileSub}>
+                  {lt('Home_BuildingTile_Sub', lang, lt('MainButton_Building', lang, BUILDING_SUB, kioskId), kioskId)}
+                </span>
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* 청량리 · 홍대: the foot waits for its 영화 예고편 — a placeholder until the video comes. */}
       {site.trailerFoot ? (
+        squareLow ? null : (
         <div className={low(styles.trailerSlot, styles.trailerSlotLow)} aria-hidden="true">
           영화 예고편 자리
+        </div>
+        )
+      ) : site.buildingScene ? (
+        /* 홈-W011 (10128:27168): the 잠실 night scene across the panel's foot, one tap zone per
+           building; the names are live text so they follow the language. */
+        <div className={low(styles.scene, styles.sceneLow)} ref={sceneRef}>
+          {lotteIconUrl(site.buildingScene.art) && (
+            <img src={lotteIconUrl(site.buildingScene.art)} alt="" className={styles.sceneArt} draggable={false} />
+          )}
+          {lotteIconUrl(site.buildingScene.buildings.art) && (
+            <img
+              src={lotteIconUrl(site.buildingScene.buildings.art)}
+              alt=""
+              className={styles.sceneBuildings}
+              style={{
+                left: site.buildingScene.buildings.x,
+                top: site.buildingScene.buildings.y,
+                width: site.buildingScene.buildings.w,
+                height: site.buildingScene.buildings.h,
+              }}
+              draggable={false}
+            />
+          )}
+          {site.buildingScene.spots.map((s) => {
+            const i = site.buildings.indexOf(s.building);
+            const label = buildingLabel(s.building, i);
+            return (
+              <button
+                key={s.building}
+                type="button"
+                className={styles.sceneSpot}
+                style={{ left: s.x, top: s.y, width: s.w, height: s.h }}
+                aria-label={label}
+                onClick={() => {
+                  openBuilding(guideIndexFor(controller.kioskId, s.building));
+                  go('building', `건물 안내-${s.building}`);
+                }}
+              />
+            );
+          })}
+          {site.buildingScene.spots.map((s) => (
+            <span
+              key={s.building}
+              className={`${styles.sceneLabel} ${wide ? styles.sceneLabelFit : ''}`}
+              style={{ left: s.labelX - (s.w - 24) / 2, width: s.w - 24 }}
+            >
+              {buildingLabel(s.building, site.buildings.indexOf(s.building))}
+            </span>
+          ))}
         </div>
       ) : buildingTiles ? (
         <div className={low(styles.buildingGrid, styles.buildingGridLow)} ref={buildingGridRef}>
@@ -534,10 +481,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
                   go('building', `건물 안내-${b}`);
                 }}
               >
-                <span
-                  className={`${styles.tilePlate} ${styles.tilePlateBuilding}`}
-                  style={{ background: t.plate }}
-                >
+                <span className={`${styles.tilePlate} ${styles.tilePlateBuilding}`} style={{ background: t.plate }}>
                   <img
                     src={lotteIconUrl(t.icon)}
                     alt=""
@@ -547,9 +491,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
                 </span>
                 <span className={`${styles.tileText} ${wide ? styles.tileTextFit : ''}`}>
                   <span className={styles.tileTitle}>{buildingLabel(b, i)}</span>
-                  <span className={styles.tileSub}>
-                    {lt('MainButton_Building', lang, BUILDING_SUB, kioskId)}
-                  </span>
+                  <span className={styles.tileSub}>{lt('MainButton_Building', lang, BUILDING_SUB, kioskId)}</span>
                 </span>
               </button>
             );
@@ -563,71 +505,44 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           draggable={false}
         />
       ) : (
-        <div
-          className={`${styles.skyline} ${styles.skylineHold} ${lowReach ? styles.skylineLow : ''}`}
-        >
+        <div className={`${styles.skyline} ${styles.skylineHold} ${lowReach ? styles.skylineLow : ''}`}>
           {site.buildings[0]} 건물 그림 자리
         </div>
       )}
       <div ref={buildingsRef}>
-        {!buildingTiles &&
-          !site.trailerFoot &&
-          site.buildings.map((b, i) => {
-            const pos: CSSProperties = wide
-              ? {
-                  left: BUILDING_CX[i] ?? BUILDING_X[i],
-                  maxWidth: buildingMaxWidth(i),
-                  transform: 'translateX(-50%)',
-                  ...(lowReach ? { top: BUILDING_TOP_LOW } : {}),
-                }
-              : { left: BUILDING_X[i], ...(lowReach ? { top: BUILDING_TOP_LOW } : {}) };
-            return (
-              <button
-                key={b}
-                type="button"
-                className={styles.buildingBtn}
-                style={pos}
-                onClick={() => {
-                  openBuilding(guideIndexFor(controller.kioskId, b));
-                  go('building', `건물 안내-${b}`);
-                }}
-              >
-                <span className={styles.buildingLabel}>{buildingLabel(b, i)}</span>
-                <span className={styles.buildingChevron}>›</span>
-              </button>
-            );
-          })}
+      {!buildingTiles && !site.trailerFoot && site.buildings.map((b, i) => {
+        const pos: CSSProperties = wide
+          ? {
+              left: BUILDING_CX[i] ?? BUILDING_X[i],
+              maxWidth: buildingMaxWidth(i),
+              transform: 'translateX(-50%)',
+              ...(lowReach ? { top: BUILDING_TOP_LOW } : {}),
+            }
+          : { left: BUILDING_X[i], ...(lowReach ? { top: BUILDING_TOP_LOW } : {}) };
+        return (
+          <button
+            key={b}
+            type="button"
+            className={styles.buildingBtn}
+            style={pos}
+            onClick={() => {
+              openBuilding(guideIndexFor(controller.kioskId, b));
+              go('building', `건물 안내-${b}`);
+            }}
+          >
+            <span className={styles.buildingLabel}>{buildingLabel(b, i)}</span>
+            <span className={styles.buildingChevron}>›</span>
+          </button>
+        );
+      })}
       </div>
 
-      <div className={styles.rail}>
-        {lotteIconUrl('nav-left') && (
-          <img src={lotteIconUrl('nav-left')} alt="" className={styles.railImg} draggable={false} />
-        )}
-        <button
-          type="button"
-          className={`${styles.railZone} ${styles.railHome}`}
-          onClick={() => go('home', '홈')}
-          aria-label="홈"
-        />
-        <button
-          type="button"
-          className={`${styles.railZone} ${styles.railBack}`}
-          onClick={() => go('home', '홈')}
-          aria-label="뒤로"
-        />
-      </div>
-      <button
-        type="button"
-        className={`${styles.railBtn} ${styles.railA11y}`}
-        onClick={toggleLowReach}
-        aria-label="낮은 화면"
-        aria-pressed={lowReach}
-      >
-        {/* Inverted while on (white disc, red ring and figure), as 인사동's ♿ — see LotteSideRail. */}
-        <img src={lotteIconUrl(lowReach ? 'rail-a11y-on' : 'rail-a11y')} alt="" draggable={false} />
-      </button>
-      {/* 음성 안내 (the 롯데 sheet's Text-to-speech_Script) — see lotteVoice.ts. */}
-      <LotteVoiceButton className={`${styles.railBtn} ${styles.railVoice}`} />
+      {/* Menu · 뒤로 · ♿ · 음성 안내 — the shared rail (공통/좌측네비 10128:21400), as on every page. */}
+      <SideRail
+        backIcon={lotteIconUrl('rail-back')}
+        onBack={() => go('home', '뒤로')}
+        renderVoice={(className) => <LotteVoiceButton className={className} />}
+      />
 
       <button
         type="button"
@@ -642,9 +557,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
           draggable={false}
         />
       </button>
-      <span
-        className={`${styles.actionLabel} ${styles.labelFillme} ${lowReach ? styles.actionLabelLow : ''}`}
-      >
+      <span className={`${styles.actionLabel} ${styles.labelFillme} ${lowReach ? styles.actionLabelLow : ''}`}>
         {lt('MainButton_SmartHealthCare', lang, FILLME_CAPTION)}
       </span>
 
@@ -665,42 +578,29 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
       <button
         type="button"
         className={low(styles.restroom, styles.restroomLow)}
-        onClick={() => {
-          // 화장실 is the 층별안내 on the kiosk's own building with 화장실 marked (LotteRestroomGuide),
-          // or 롯데 시설안내 — its 화장실 chip first — where the site has no plans (site.restroomList).
-          if (site.restroomList) {
-            useLotteNav.getState().enterList(null, '화장실');
-            go('help', '화장실');
-            return;
-          }
-          useFloorGuideUi.getState().open(null, 'RESTROOM');
-          go('restroom', '화장실');
-        }}
+        onClick={() => openLotteRestroom(controller)}
         aria-label="화장실"
       >
         <img
-          src={lotteIconUrl('ico-restroom-a01')}
+          src={restroomIcon}
           alt=""
           className={styles.actionImg}
           draggable={false}
         />
       </button>
-      <span
-        className={`${styles.actionLabel} ${styles.labelRestroom} ${lowReach ? styles.actionLabelLow : ''}`}
-      >
+      <span className={`${styles.actionLabel} ${styles.labelRestroom} ${lowReach ? styles.actionLabelLow : ''}`}>
         {lt('MainButton_WC', lang, RESTROOM_LABEL)}
       </span>
+
 
       {weatherOpen && <LotteWeatherPanel lang={lang} onClose={() => setWeatherOpen(false)} />}
 
       <FloatingKeyboard
-        open={searching}
-        onKey={applyKey}
-        onClose={() => setSearching(false)}
+        open={search.typing}
+        onKey={search.applyKey}
+        onClose={search.closeKeyboard}
         lang={lang}
-        top={
-          lowReach ? SEARCH_ROW_BOTTOM_LOW : tileHome ? SEARCH_ROW_BOTTOM_TILES : SEARCH_ROW_BOTTOM
-        }
+        top={frameLow ? SEARCH_ROW_BOTTOM_SCENE_LOW : lowReach ? SEARCH_ROW_BOTTOM_LOW : tileHome ? SEARCH_ROW_BOTTOM_TILES : SEARCH_ROW_BOTTOM}
       />
     </div>
   );

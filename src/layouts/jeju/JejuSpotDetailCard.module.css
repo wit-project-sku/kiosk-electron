@@ -5,7 +5,7 @@
  *   · 뭐먹지/뭐사지 > 상세     Figma 6212:55208 / 6212:55257 (card at y864)
  * Diffing Figma's two renders below the header shows them pixel-identical
  * (976 of 4.75M pixels differ, all antialiasing), so they are one component
- * with two headers — mirroring OsanSpotDetailCard.
+ * with two headers — as the shared SpotDetailCard.
  */
 .card {
   position: absolute;
@@ -166,7 +166,7 @@
 }
 
 /* ── 상세 map (6876:62703) ──
-   A full-width slot centring the 1514-wide map; JejuSpotMap sizes itself. */
+   A full-width slot centring the 1514-wide map; SpotMap sizes itself. */
 .spotMap {
   width: 100%;
   display: flex;
@@ -379,7 +379,7 @@
   aspect-ratio: 16 / 9;
 }
 
-/* Airport directions (JejuAirportDirections) — QR lives inside the orange bus card. */
+/* Airport directions (AirportDirections) — QR lives inside the orange bus card. */
 .airportDirections {
   width: 100%;
   box-sizing: border-box;
@@ -398,7 +398,7 @@
   gap: 40px;
 }
 
-/* Same role as JejuAirportDirections `.distance` ("제주공항에서 N km"). */
+/* Same role as AirportDirections `.distance` ("제주공항에서 N km"). */
 .houseMapHeading {
   margin: 0;
   font-size: 50px;

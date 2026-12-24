@@ -6,15 +6,17 @@ import { useRef, type CSSProperties, type ReactNode } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { useRotatingBanner } from '@renderer/hooks/useRotatingBanner';
-import { sheetText } from '@renderer/lib/loc';
 import type { Lang } from '@renderer/lib/i18n';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { LotteHeader } from './LotteHeader';
 import { LotteScrollbar } from './LotteScrollbar';
 import { LotteSideRail } from './LotteSideRail';
-import { BARRIER_FREE, modeBarVars } from './lowReach';
+import { modeBarVars } from './lowReach';
 import styles from './LottePageFrame.module.css';
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** Resolved once: the bundled art never changes at runtime. */
 const pageBg = lotteIconUrl('bg-page');
@@ -87,6 +89,11 @@ interface Props {
    * leave this off.
    */
   lowReachBarBanner?: boolean;
+  /**
+   * ♿ for a page with the banner whose content runs past y3121 and does not scroll: it drops by 573
+   * alone, and the banner is cropped under the bar.
+   */
+  lowReachTight?: boolean;
   /** Subtitle colour override — see LotteHeader. */
   subtitleColor?: string;
   /** Draw the ★ before the subtitle (WIT Store omits it). */
@@ -123,6 +130,7 @@ export function LottePageFrame({
   lowReachShift = 0,
   lowReachBodyShift = 0,
   lowReachBarBanner = false,
+  lowReachTight = false,
   subtitleColor,
   subtitleStar,
   subtitleBold,
@@ -137,7 +145,6 @@ export function LottePageFrame({
 
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const lang = useLanguageStore((s) => s.currentLanguage) as Lang;
-  const barrierFreeTitle = sheetText('BarrierFree_Title', lang, BARRIER_FREE);
   /*
    * The variant re-stacks the page around the banner, so it only applies to
    * pages that HAVE one. `showBanner` is exactly the right test and not a
@@ -152,8 +159,8 @@ export function LottePageFrame({
   /*
    * Every other 롯데 page still gets the bar, so ♿ reads the same everywhere (제주 draws it on
    * every low-reach page). Two generic shapes until a page is laid out by hand:
-   *  - a page WITH the bottom banner keeps the 573 re-stack (header/body +573, content still
-   *    ends at y3840) and the top 573 becomes bar + the banner cropped under it;
+   *  - a page WITH the bottom banner drops header and body by the bar and the banner's 573, which
+   *    leaves the body 2421 under the header (content has to end by y3121 standing, or scroll);
    *  - a page without one moves header and body down by the bar alone (.rootLowReachBar).
    */
   const autoBar = lowReach && !lowReachModeBar;
@@ -173,6 +180,7 @@ export function LottePageFrame({
       className={[
         styles.root,
         shifted && !modeBar ? styles.rootLowReach : '',
+        shifted && lowReachTight ? styles.rootLowReachTight : '',
         autoBar && !shifted && !heroSrc ? styles.rootLowReachBar : '',
         heroSrc ? styles.rootLowReachHero : '',
         shifted && lowReachSelfLayout ? styles.rootBodyUnshifted : '',
@@ -200,7 +208,7 @@ export function LottePageFrame({
           sub-page like 제주's bg-page. The outfit picker reads the same file through photoChrome. */}
       {pageBg && <img src={pageBg} alt="" className={styles.bgImage} draggable={false} />}
 
-      {(modeBar || autoBar) && <div className={styles.modeBar}>{barrierFreeTitle}</div>}
+      {(modeBar || autoBar) && <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={3} />}
 
       {heroSrc && (
         <div className={styles.hero}>
@@ -224,15 +232,11 @@ export function LottePageFrame({
       {/* The Figma scroll bar for whatever this page scrolls (native bars are hidden below). */}
       <LotteScrollbar rootRef={rootRef} />
 
-      {/* 홈 · 뒤로 · ♿ · 음성 안내 — the home rail's four, on every page (LotteSideRail). */}
-      <LotteSideRail onHome={goHome} onBack={onBack ?? goHome} disabled={navDisabled} />
+      {/* Menu · 뒤로 · ♿ · 음성 안내 — the home rail's four, on every page (LotteSideRail). */}
+      <LotteSideRail onBack={onBack ?? goHome} disabled={navDisabled} />
 
       {drawBanner && (
-        <div
-          className={`${styles.banner} ${modeBar ? styles.bannerBelowBar : ''} ${autoBar && shifted ? styles.bannerUnderBar : ''}`}
-        >
-          {banner && <img src={banner} alt="" className={styles.bannerImg} draggable={false} />}
-        </div>
+        <BannerSlot src={banner} cropped={lowReachTight} />
       )}
     </div>
   );

@@ -1,0 +1,21 @@
+/* Height = MODE_BAR_HEIGHT (barrierFree.ts). A translation wider than the board wraps to a centred
+   second line — two 68px lines (136) still fit. */
+.bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2160px;
+  height: 145.759px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--kiosk-primary);
+  color: #ffffff;
+  font-family: var(--kiosk-font, sans-serif);
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

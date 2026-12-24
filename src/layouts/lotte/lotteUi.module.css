@@ -9,7 +9,7 @@
   left: 170px;
   top: 700px;
   width: 1820px;
-  height: 2840px;
+  height: min(2840px, calc(100% - 700px)); /* ♿ drops the page, so its body is shorter */
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -75,8 +75,6 @@
   color: #fff;
 }
 
-.heroInk { background: #2A2320; }
-
 .heroTitle {
   font-size: 62px;
   font-weight: 800;
@@ -87,12 +85,6 @@
   font-size: 42px;
   line-height: 60.9px;
   color: rgba(255, 255, 255, 0.75);
-}
-
-/* Equal-width choice buttons (언제 둘러볼까요 · 함께하는 인원 · 필터). */
-.choices {
-  display: flex;
-  gap: 26px;
 }
 
 .choice {
@@ -111,56 +103,6 @@
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-}
-
-.choiceOn {
-  background: #DA291C;
-  color: #fff;
-  font-weight: 700;
-}
-
-/* Small rounded chips. */
-.chipRose,
-.chipGrey {
-  display: inline-flex;
-  align-items: center;
-  padding: 10px 30px;
-  border-radius: 30px;
-  font-size: 36px;
-  white-space: nowrap;
-}
-
-.chipRose { background: #F6E3E0; color: #A31A12; font-weight: 700; }
-.chipGrey { background: #F3EEE7; color: #5D544E; font-weight: 500; }
-
-/* Full-width pill buttons. */
-.cta,
-.ctaOutline {
-  width: 100%;
-  border-radius: 85px;
-  font-family: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.cta {
-  height: 170px;
-  border: none;
-  background: #DA291C;
-  color: #fff;
-  font-size: 60px;
-}
-
-.cta:disabled { opacity: 0.4; cursor: default; }
-
-.ctaOutline {
-  height: 150px;
-  box-sizing: border-box;
-  border: 4px solid #DA291C;
-  background: #fff;
-  color: #DA291C;
-  font-size: 52px;
 }
 
 /* QR card: 260 box with a 4px red ring, text beside it. */

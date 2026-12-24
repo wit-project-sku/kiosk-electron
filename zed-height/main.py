@@ -68,7 +68,7 @@ from geometry import (
     orient_up,
     plane_is_plausible_floor,
 )
-from zed import MEASURE_HEIGHT, MEASURE_WIDTH, OPTICAL_AXIS, ZedCamera, ZedUnavailable
+from zed import CAMERA_RESOLUTIONS, OPTICAL_AXIS, RecordingEnded, ZedCamera, ZedUnavailable
 from overlay import display_rotation
 from scene import BACKGROUND_FRAMES, Background, heads_in_view, without_objects
 from body import BodyGirths, PoseMeasurer, PoseUnavailable, summarise_girths
@@ -756,7 +756,7 @@ def run_service(camera: ZedCamera) -> int:
             continue
         if now >= next_measure and not measurer.busy:
             # The left image of the SAME grab, for the pose model only (see Measurer).
-            image = camera.preview(MEASURE_WIDTH, MEASURE_HEIGHT) if measurer.wants_image else None
+            image = camera.preview(*camera.measure_size) if measurer.wants_image else None
             measurer.submit(frame.points, image, floor)
             next_measure = now + 1.0 / FPS
 
@@ -794,6 +794,95 @@ def run_selftest(camera: ZedCamera) -> int:
             )
     except KeyboardInterrupt:
         return 0
+
+
+def run_measure(camera: ZedCamera, true_cm: float | None, max_frames: int, record: str | None) -> int:
+    """Accuracy check on the REAL path (pose + mask + floor at the feet), frame by frame.
+
+    Live, or replaying an .svo2 (--svo). With a tape-measured --true-height it
+    reports the error and the head-depth bias that explains it: a camera BELOW
+    the head turns a head read too far into a taller visitor, one ABOVE into a
+    shorter one (body._crown), so the same visitor at two camera heights tells
+    the two apart from a real depth fault.
+    """
+    floor = load_calibration()
+    if floor is None:
+        log("no calibration found — run: python main.py --calibrate")
+        return 1
+    # Same guard as the service: a calibration from the other orientation turns
+    # the picture upside down and every pose is rejected as "not upright".
+    if not calibration_matches_mount(camera, floor):
+        log(f"{CALIBRATION_PATH} was taken with the camera mounted the other way up — "
+            "recalibrate, or point HEIGHT_CALIBRATION at the one that matches")
+        return 1
+    try:
+        pose = PoseMeasurer()
+    except PoseUnavailable as exc:
+        log(f"pose measurement unavailable: {exc}")
+        return 1
+    intrinsics = camera.intrinsics()
+    if record:
+        camera.start_recording(record)
+        log(f"recording to {record} — test volunteers only, delete when done")
+    log(f"camera {floor.offset:.2f} m above the floor; {camera.measure_size[0]}x{camera.measure_size[1]}; depth mode {os.environ.get('HEIGHT_DEPTH_MODE') or 'default'}")
+    log("frame   height   dist   slope   floor@feet   headZ")
+
+    rows: list[tuple[float, float, float | None]] = []
+    seen = 0
+    try:
+        while seen < max_frames:
+            frame = camera.grab()
+            if frame is None:
+                continue
+            seen += 1
+            image = camera.preview(*camera.measure_size)
+            rejected: list[Rejection] = []
+            people = pose.measure(
+                image, frame.points, floor, display_rotation(floor), intrinsics,
+                OPTICAL_AXIS, (ZONE_MIN_M, ZONE_MAX_M), CORRIDOR_M, rejected,
+            )
+            people = in_front(heads_in_view(people, floor, intrinsics, rejected))
+            if len(people) != 1:
+                why = rejected[0].reason if rejected else ("nobody" if not people else f"{len(people)} people")
+                log(f"#{seen:<4}  --       {why}")
+                continue
+            s = people[0]
+            d = s.drawing or {}
+            slope, feet = d.get("crownSlope", 0.0), d.get("floorCm")
+            rows.append((s.height_m * 100, slope, feet))
+            log(
+                f"#{seen:<4} {s.height_m * 100:6.1f}  {s.distance_m:5.2f}  {slope:+6.3f}   "
+                f"{'%+5.1f cm' % feet if feet is not None else '  none  '}   {d.get('headZ', 0):.2f}"
+            )
+    except (KeyboardInterrupt, RecordingEnded):
+        pass
+
+    log("")
+    if not rows:
+        log("no frames with exactly one measurable person")
+        return 1
+    heights = np.array([r[0] for r in rows])
+    slopes = np.array([r[1] for r in rows])
+    with_feet = np.array([r[2] is not None for r in rows])
+    median = float(np.median(heights))
+    spread = float(np.median(np.abs(heights - median)))
+    log(f"{len(rows)} frames: median {median:.1f} cm, spread ±{spread:.1f} cm (MAD), "
+        f"feet in view {with_feet.mean() * 100:.0f}%, crown slope {np.median(slopes):+.3f}")
+    if with_feet.any() and (~with_feet).any():
+        log(f"  with feet {np.median(heights[with_feet]):.1f} cm | without feet {np.median(heights[~with_feet]):.1f} cm")
+    if true_cm is not None:
+        error = median - true_cm
+        log(f"error vs tape: {error:+.1f} cm")
+        slope = float(np.median(slopes))
+        if abs(slope) >= 0.05:
+            # Δh ≈ Δz · slope → the head depth this frame set would need to be off by.
+            dz = error / slope
+            log(f"  = a head-depth bias of {dz:+.1f} cm ({'too far' if dz > 0 else 'too near'}) "
+                f"at this slope. Repeat at another camera height: if the bias agrees, "
+                f"it is the head depth; if the error does not change sign with the slope, it is not.")
+        else:
+            log("  camera is level with the crown, so head depth cannot cause this error")
+    return 0
 
 
 def run_diagnose(camera: ZedCamera) -> int:
@@ -867,16 +956,49 @@ def main() -> int:
         "measure, in metres. Overrides the fitted height; the fitted floor "
         "angle is kept.",
     )
+    parser.add_argument(
+        "--measure",
+        action="store_true",
+        help="accuracy check on the real pose path: per-frame height, crown slope and "
+        "floor source, then the median (and the error, with --true-height)",
+    )
+    parser.add_argument("--true-height", type=float, metavar="CM", help="with --measure: the tape-measured height")
+    parser.add_argument("--frames", type=int, default=150, metavar="N", help="with --measure: frames to take (default 150)")
+    parser.add_argument("--svo", metavar="FILE", help="with --measure: replay this .svo2 instead of the camera")
+    parser.add_argument(
+        "--record",
+        metavar="FILE",
+        help="with --measure, live: also record the raw stereo stream to FILE.svo2. "
+        "VIDEO OF A PERSON — volunteers only, never on a kiosk in service",
+    )
+    parser.add_argument(
+        "--depth-mode",
+        metavar="MODE",
+        help="ZED depth mode for this run, e.g. ULTRA, NEURAL, NEURAL_PLUS (same as HEIGHT_DEPTH_MODE)",
+    )
+    parser.add_argument(
+        "--resolution",
+        choices=list(CAMERA_RESOLUTIONS),
+        type=str.upper,
+        help="ZED sensor mode for this run (default HD720; same as HEIGHT_CAMERA_RESOLUTION). "
+        "Other than HD720 also measures at that size, e.g. HD2K at 2208x1242",
+    )
     args = parser.parse_args()
+    if args.resolution:
+        os.environ["HEIGHT_CAMERA_RESOLUTION"] = args.resolution
+    if args.depth_mode:
+        os.environ["HEIGHT_DEPTH_MODE"] = args.depth_mode.upper()
+    if (args.svo or args.record) and not args.measure:
+        parser.error("--svo and --record only go with --measure")
 
-    camera = ZedCamera()
+    camera = ZedCamera(svo_path=args.svo)
     try:
         camera.open()
     except ZedUnavailable as exc:
         # Non-zero so the supervisor's backoff restart applies. On the protocol
         # path the app also gets a machine-readable reason; on the CLI paths
         # stderr is the whole point.
-        if not (args.calibrate or args.selftest or args.diagnose):
+        if not (args.calibrate or args.selftest or args.diagnose or args.measure):
             emit(type="error", message=str(exc))
         log(f"ZED unavailable: {exc}")
         return 1
@@ -908,6 +1030,8 @@ def main() -> int:
             log("")
             log(f"saved to {CALIBRATION_PATH.resolve()}")
             return 0
+        if args.measure:
+            return run_measure(camera, args.true_height, args.frames, args.record)
         if args.diagnose:
             return run_diagnose(camera)
         if args.selftest:

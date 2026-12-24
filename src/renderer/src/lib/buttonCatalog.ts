@@ -84,7 +84,7 @@ const SLOTS: Record<string, Slot> = {
   hello: { position: 12, type: '안녕 인사' },
   help: { position: 13, type: '도와줘 인사' },
   // Slot 14 is the 지도 slot. It used to be shared with 기부, but the Insadong home
-  // now draws BOTH (see InsadongHome) — 기부 has its own row anyway, so only the
+  // now draws BOTH (see InsadongHomeRenewal) — 기부 has its own row anyway, so only the
   // other layouts (Osan/Hwaseong) still swap `map`/`parking` for `donation` here.
   // Note the CMS has not caught up: kiosks 3/4/5 have no 지도 row and 1/2 no 기부
   // row, so on Insadong one of the two never joins and the grid keeps its

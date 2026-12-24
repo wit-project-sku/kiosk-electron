@@ -6,7 +6,7 @@
  * build never breaks if some are missing — components fall back to a labelled
  * placeholder until the asset is added.
  */
-const modules = import.meta.glob('./*.{png,svg}', {
+const modules = import.meta.glob('./*.{png,svg,webp}', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -14,5 +14,5 @@ const modules = import.meta.glob('./*.{png,svg}', {
 
 /** Returns the URL for an exported icon by base name, or undefined if absent. */
 export function iconUrl(name: string): string | undefined {
-  return modules[`./${name}.png`] ?? modules[`./${name}.svg`];
+  return modules[`./${name}.png`] ?? modules[`./${name}.svg`] ?? modules[`./${name}.webp`];
 }

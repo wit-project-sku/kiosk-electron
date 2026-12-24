@@ -4,6 +4,7 @@ import type { KioskController } from '@renderer/hooks/useKioskController';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { sheetText, tExact } from '@renderer/lib/loc';
+import { pick } from '@renderer/lib/i18n';
 import transitMap from '@renderer/assets/photos/osan/transport/transit-map.png';
 import marketMap from '@renderer/assets/photos/osan/transport/market-map.png';
 import streetRed from '@renderer/assets/photos/osan/transport/street-red.png';
@@ -17,16 +18,13 @@ import transitDot from '@renderer/assets/photos/osan/transport/transit-dot.svg';
 import transitMarker from '@renderer/assets/photos/osan/transport/transit-marker.svg';
 import { OsanHeader } from './OsanHeader';
 import { OsanBanner } from './OsanBanner';
-import { ZoomableImage } from '../insadong/ZoomableImage';
+import { ZoomableImage } from '@layouts/components/ZoomableImage';
 import { OsanLeftNav } from './OsanLeftNav';
 import styles from './OsanTransport.module.css';
 import { useFitText } from '@layouts/components/fitText';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 
 type Lang = SupportedLanguage;
-function pick<T>(map: Partial<Record<Lang, T>>, lang: Lang): T {
-  return (map[lang] ?? map.ko ?? (Object.values(map)[0] as T)) as T;
-}
 
 interface Badge { badge: string; color: string; text: string; /** Badge circle key (defaults to `badge`). */ icon?: string }
 
@@ -452,7 +450,7 @@ export function OsanTransport({ controller, initialTab = 0 }: OsanTransportProps
 
       <OsanLeftNav onHome={goHome} />
 
-      {(!low || lowPromo) && <OsanBanner onClick={() => controller.startPhoto()} top={lowPromo ? 146 : undefined} />}
+      {(!low || lowPromo) && <OsanBanner onClick={() => controller.startPhoto()} />}
     </div>
   );
 }

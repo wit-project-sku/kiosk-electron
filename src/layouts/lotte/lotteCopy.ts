@@ -50,7 +50,7 @@ export const COPY = {
   // ── 롯데 이벤트 · 여기는 롯데 ──
   Event_Subtitle: L('진행 중인 행사와 혜택을 확인하세요', 'See current events and offers.', '開催中のイベントと特典をご確認ください', '查看正在进行的活动和优惠', 'Xem sự kiện và ưu đãi đang diễn ra.', 'ดูกิจกรรมและสิทธิพิเศษที่กำลังจัด', 'Текущие события и предложения.', 'Lihat acara dan promo yang sedang berlangsung.'),
   Event_DescPending: L('이벤트 소개는 등록 후 표시합니다. 지금은 화면 확인용 예시 문구입니다.', 'The event description will appear once it is registered.', 'イベント紹介は登録後に表示されます。', '活动介绍将在登记后显示。', 'Mô tả sự kiện sẽ hiển thị sau khi được đăng ký.', 'รายละเอียดกิจกรรมจะแสดงหลังลงทะเบียน', 'Описание появится после регистрации события.', 'Deskripsi acara akan tampil setelah didaftarkan.'),
-  // 볼거리 (B-06) section titles — rows the sheet does not carry yet (Here_History_Title it does).
+  // 역사 tab (B-06) section titles — rows the sheet does not carry yet (Here_History_Title it does).
   Here_About_Title: L('롯데 소개', 'About LOTTE', 'ロッテ紹介', '乐天介绍', 'Giới thiệu LOTTE', 'เกี่ยวกับล็อตเต้', 'О LOTTE', 'Tentang LOTTE'),
   Here_History_Title: L('롯데의 역사 흐름', 'Our story', 'あゆみ', '发展历程', 'Chặng đường', 'เส้นทางของเรา', 'История', 'Perjalanan kami'),
   Here_Facility_Title: L('시설 안내', 'Facility guide', '施設案内', '设施指南', 'Hướng dẫn tiện ích', 'ข้อมูลสิ่งอำนวยความสะดวก', 'Объекты', 'Panduan fasilitas'),
@@ -70,17 +70,6 @@ export const COPY = {
   Hello_Tab_Intro: L('소개', 'About', '紹介', '介绍', 'Giới thiệu', 'แนะนำ', 'О себе', 'Profil'),
   Hello_Tab_Hobby: L('취미생활', 'Hobbies', '趣味', '爱好', 'Sở thích', 'งานอดิเรก', 'Хобби', 'Hobi'),
   Hello_Tab_Health: L('건강습관', 'Health habits', '健康習慣', '健康习惯', 'Thói quen sức khỏe', 'นิสัยสุขภาพ', 'Здоровье', 'Kebiasaan sehat'),
-
-  // ── 오늘의 사연 ──
-  Story_QR_Sub: L('WITS 앱에서 보낼 수 있어요. 검수를 거쳐 이 화면에 올라옵니다.', 'Send one from the WITS app. After review it appears on this screen.', 'WITSアプリから送れます。確認後、この画面に表示されます。', '可在WITS应用中发送，审核后显示在此屏幕上。', 'Gửi từ ứng dụng WITS. Sau khi duyệt sẽ hiển thị trên màn hình này.', 'ส่งได้จากแอป WITS หลังตรวจสอบแล้วจะแสดงบนหน้าจอนี้', 'Отправьте через приложение WITS. После проверки история появится здесь.', 'Kirim dari aplikasi WITS. Setelah ditinjau, akan tampil di layar ini.'),
-  Story_Empty_Sub: L('첫 사연을 보내 보세요.', 'Be the first to send a story.', '最初のストーリーを送ってみましょう。', '来发送第一个故事吧。', 'Hãy gửi câu chuyện đầu tiên.', 'ส่งเรื่องราวแรกกันเลย', 'Отправьте первую историю.', 'Kirim cerita pertama.'),
-  Story_Count: L('사연 {n}개', '{n} stories', 'ストーリー {n}件', '{n}个故事', '{n} câu chuyện', '{n} เรื่องราว', 'Историй: {n}', '{n} cerita'),
-  Story_Order: L('최근 순', 'Newest first', '新しい順', '最新优先', 'Mới nhất', 'ล่าสุด', 'Сначала новые', 'Terbaru'),
-  Story_View: L('보기 ›', 'View ›', '見る ›', '查看 ›', 'Xem ›', 'ดู ›', 'Открыть ›', 'Lihat ›'),
-  Story_Media: L('사연 사진 · 영상 (30초)', 'Story photo · video (30 s)', '写真・動画（30秒）', '照片·视频（30秒）', 'Ảnh · video (30 giây)', 'รูปภาพ · วิดีโอ (30 วินาที)', 'Фото · видео (30 с)', 'Foto · video (30 dtk)'),
-  Story_Author: L('— {name} 님', '— {name}', '— {name} さん', '— {name}', '— {name}', '— คุณ{name}', '— {name}', '— {name}'),
-  Story_SendMine: L('내 사연도 보내기', 'Send your story too', '私のストーリーも送る', '也发送我的故事', 'Gửi câu chuyện của bạn', 'ส่งเรื่องราวของฉัน', 'Отправить свою историю', 'Kirim ceritamu juga'),
-  Story_SendSub: L('WITS 앱에서 보낼 수 있어요', 'Send it from the WITS app', 'WITSアプリから送れます', '可在WITS应用中发送', 'Gửi từ ứng dụng WITS', 'ส่งได้จากแอป WITS', 'Через приложение WITS', 'Kirim dari aplikasi WITS'),
 
   // ── 영화 나눔 ──
   FilmShare_Cinemas: L('월드타워 · 청량리 · 홍대입구', 'World Tower · Cheongnyangni · Hongdae', 'ワールドタワー・清凉里・弘大入口', '世界塔 · 清凉里 · 弘大入口', 'World Tower · Cheongnyangni · Hongdae', 'เวิลด์ทาวเวอร์ · ชองนยังนี · ฮงแด', 'World Tower · Cheongnyangni · Hongdae', 'World Tower · Cheongnyangni · Hongdae'),
@@ -110,10 +99,6 @@ export const COPY = {
   Course_EnterName: L('상영관 입장', 'Enter the theater', '入場', '入场', 'Vào rạp', 'เข้าโรงภาพยนตร์', 'Вход в зал', 'Masuk teater'),
   Course_EnterShort: L('입장', 'In', '入場', '入场', 'Vào', 'เข้า', 'Вход', 'Masuk'),
   Course_ArriveEarly: L('상영 {n}분 전 도착', 'Arrive {n} min early', '上映{n}分前に到着', '开映前{n}分钟到达', 'Đến trước {n} phút', 'มาถึงก่อนฉาย {n} นาที', 'Приходите за {n} мин', 'Tiba {n} menit lebih awal'),
-  Course_Meal: L('식사', 'Meal', '食事', '用餐', 'Bữa ăn', 'มื้ออาหาร', 'Еда', 'Makan'),
-  Course_Dinner: L('저녁', 'Dinner', '夕食', '晚餐', 'Bữa tối', 'มื้อเย็น', 'Ужин', 'Makan malam'),
-  Course_OpenUntil: L('영업 중 · {t} 까지', 'Open until {t}', '営業中・{t}まで', '营业中 · 至{t}', 'Mở cửa đến {t}', 'เปิดถึง {t}', 'Открыто до {t}', 'Buka hingga {t}'),
-  Course_OpenAfterUntil: L('상영 후에도 영업 · {t} 까지', 'Still open after the movie · until {t}', '上映後も営業・{t}まで', '观影后仍营业 · 至{t}', 'Vẫn mở sau phim · đến {t}', 'ยังเปิดหลังหนัง · ถึง {t}', 'Открыто и после сеанса · до {t}', 'Masih buka setelah film · hingga {t}'),
 
   // ── 안녕 로시 · 시네마 ──
   Hello_Label_Role: L('역할', 'Role', '役割', '角色', 'Vai trò', 'บทบาท', 'Роль', 'Peran'),

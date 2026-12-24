@@ -150,6 +150,7 @@ const api: KioskBridge = {
     armGestureGate: () => invoke(IpcChannels.PhotoArmGestureGate),
     holdCountdown: () => invoke(IpcChannels.PhotoHoldCountdown),
     resumeCountdown: () => invoke(IpcChannels.PhotoResumeCountdown),
+    captureFailed: (request) => invoke(IpcChannels.PhotoCaptureFailed, request),
     captureAndGenerate: (request) => invoke(IpcChannels.PhotoCaptureAndGenerate, request),
     getResultDataUrl: (fileName) => invoke(IpcChannels.PhotoGetResultDataUrl, { fileName }),
     setHoldResult: (hold) => invoke(IpcChannels.PhotoSetHoldResult, { hold }),
@@ -188,6 +189,10 @@ const api: KioskBridge = {
   weather: {
     get: () => invoke(IpcChannels.WeatherGet),
     getForecast: () => invoke(IpcChannels.WeatherForecastGet),
+  },
+  mapTiles: {
+    session: (lang) => invoke(IpcChannels.MapTilesSession, { lang }),
+    copyright: (lang, view) => invoke(IpcChannels.MapTilesCopyright, { lang, view }),
   },
   flights: {
     get: () => invoke(IpcChannels.FlightsGet),
@@ -267,7 +272,9 @@ const api: KioskBridge = {
     getFloorGuide: () => invoke(IpcChannels.LotteFloorGuideGet),
     getBuildings: () => invoke(IpcChannels.LotteBuildingsGet),
     getEvents: (category) => invoke(IpcChannels.LotteEventsGet, { category }),
-    getEvent: (eventId) => invoke(IpcChannels.LotteEventGet, { eventId }),
+    getEventDetail: (eventId) => invoke(IpcChannels.LotteEventDetailGet, { eventId }),
+    recommendCourse: (request) => invoke(IpcChannels.LotteCourseRecommend, request),
+    getCourseInterests: () => invoke(IpcChannels.LotteCourseInterestsGet),
   },
   donations: {
     get: (request) => invoke(IpcChannels.DonationsGet, request),

@@ -60,6 +60,7 @@ import type {
 } from '../types/jejuCourse';
 import type { InsaCourseQuery, InsaCourseSet } from '../types/insaCourse';
 import type { WeatherForecast, WeatherSnapshot } from '../types/weather';
+import type { MapTileSession, MapViewport } from '../types/mapTiles';
 import type { JejuFlightSnapshot } from '../types/jejuFlight';
 import type { JejuSailingSnapshot } from '../types/jejuSailing';
 import type { WeatherPlayKey } from '../config/weatherVideo';
@@ -82,9 +83,7 @@ import type { KioskBanner } from '../types/banner';
 import type { KioskBackground } from '../types/background';
 import type { UpdateStatus } from '../types/update';
 import type {
-  EventCategory,
   EventDetail,
-  EventItem,
   EventRecommendation,
   EventsPage,
   EventsQuery,
@@ -93,9 +92,15 @@ import type {
 import type { ExpresswayTrafficSnapshot } from '../types/traffic';
 import type {
   LotteBuildingHotspots,
+  LotteEvent,
+  LotteEventCategory,
+  LotteEventDetail,
   LotteFloorGuide,
   LotteMovieShareSummary,
   LotteShowtimes,
+  LotteCourseRequest,
+  LotteCoursePlan,
+  LotteCourseInterest,
   LotteStory,
 } from '../types/lotte';
 
@@ -195,6 +200,8 @@ export interface KioskBridge {
     holdCountdown(): Promise<Result<PhotoWorkflowState>>;
     /** 손바닥 — continue a held count from where it stopped. */
     resumeCountdown(): Promise<Result<PhotoWorkflowState>>;
+    /** The camera screen could not take the photo: end the capture with an error. */
+    captureFailed(request: { sessionId: string; reason: string }): Promise<Result<PhotoWorkflowState>>;
     captureAndGenerate(request: {
       sessionId: string;
       dataUrl: string;
@@ -258,6 +265,12 @@ export interface KioskBridge {
     get(): Promise<Result<WeatherSnapshot | null>>;
     /** Multi-day outlook drawn by the 제주 weather panel. */
     getForecast(): Promise<Result<WeatherForecast | null>>;
+  };
+  mapTiles: {
+    /** Google Map Tiles session for the map's label language; null → use OpenStreetMap. */
+    session(lang: SupportedLanguage): Promise<Result<MapTileSession | null>>;
+    /** Google's required data-attribution line for the visible area; null → none to show. */
+    copyright(lang: SupportedLanguage, view: MapViewport): Promise<Result<string | null>>;
   };
   flights: {
     get(): Promise<Result<JejuFlightSnapshot | null>>;
@@ -391,10 +404,14 @@ export interface KioskBridge {
     getFloorGuide(): Promise<Result<LotteFloorGuide[] | null>>;
     /** Each building's 핫스팟 (건물 상세's 지금 가장 인기있는 곳은?). */
     getBuildings(): Promise<Result<LotteBuildingHotspots[] | null>>;
-    /** 롯데 이벤트 — the same rows as eventsApi.list, for this kiosk; null when unreachable. */
-    getEvents(category: EventCategory): Promise<Result<EventItem[] | null>>;
-    /** One 롯데 이벤트 — the same record as eventsApi.detail; null when unreachable or gone. */
-    getEvent(eventId: number): Promise<Result<EventDetail | null>>;
+    /** 롯데 이벤트 of this site for a chip; null when unreachable. */
+    getEvents(category: LotteEventCategory): Promise<Result<LotteEvent[] | null>>;
+    /** One 롯데 이벤트's detail; null when gone or unreachable. */
+    getEventDetail(eventId: number): Promise<Result<LotteEventDetail | null>>;
+    /** 뭐하지 코스 (추천 · 나만의 코스, no film); null when unreachable. */
+    recommendCourse(request: LotteCourseRequest): Promise<Result<LotteCoursePlan | null>>;
+    /** 뭐하지 즐길 거리 tiles open now, in order; null when unreachable. */
+    getCourseInterests(): Promise<Result<LotteCourseInterest[] | null>>;
   };
   /** 기부 — the admin-be donation API, called from main (the screens never fetch). */
   donations: {

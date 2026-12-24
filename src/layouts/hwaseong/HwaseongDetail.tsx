@@ -29,21 +29,11 @@ import { HwaseongLeftNav } from './HwaseongLeftNav';
 import { HwaseongPageBg } from './HwaseongPageBg';
 import { FloorLegend, FloorMap, ROUTES } from './HwaseongFloorMap';
 import styles from './HwaseongDetail.module.css';
+import { RatingStar } from '@layouts/components/RatingStar';
 
 
 interface Props {
   controller: KioskController;
-}
-
-function RatingStar({ filled }: { filled: boolean }): JSX.Element {
-  return (
-    <svg className={styles.star} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path
-        d="M12 2.4l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 18.06l-5.88 3.09 1.12-6.55L2.48 9.96l6.58-.96z"
-        fill={filled ? '#FECF45' : '#DADADA'}
-      />
-    </svg>
-  );
 }
 
 const str = (v: string | null | undefined): string => (typeof v === 'string' ? v : '');
@@ -80,7 +70,7 @@ export function HwaseongDetail({ controller }: Props): JSX.Element {
   const shopNameKr = item?.shopId != null ? shops.find((s) => s.id === item.shopId)?.shopNameKr : undefined;
   const route = shopNameKr ? ROUTES[shopNameKr.trim()] : undefined;
   /** A shop at this rest area (not a 전국시장 / 전국 휴게소 row). */
-  const onSite = item?.from !== 'market';
+  const onSite = item?.from !== 'market' && item?.from !== 'convenience';
 
   const icon = hwaseongIconUrl;
 
@@ -194,7 +184,7 @@ export function HwaseongDetail({ controller }: Props): JSX.Element {
                 {icon('detail-naver') && <img className={styles.ratingIcon} src={icon('detail-naver')} alt="" draggable={false} />}
                 <span className={styles.stars}>
                   {[0, 1, 2, 3, 4].map((i) => (
-                    <RatingStar key={i} filled={i < Math.round(ratingValue)} />
+                    <RatingStar className={styles.star} key={i} filled={i < Math.round(ratingValue)} />
                   ))}
                 </span>
                 <span className={styles.ratingText}>{item!.rating}</span>
@@ -207,7 +197,7 @@ export function HwaseongDetail({ controller }: Props): JSX.Element {
       <HwaseongLeftNav onHome={() => controller.navigate('home', 'Back')} onBack={goBack} />
 
       {/* The frame's banner is the 제주 placeholder; the live 화성 banner stays. */}
-      <HwaseongBanner onClick={() => controller.startPhoto()} top={low ? 146 : undefined} />
+      <HwaseongBanner onClick={() => controller.startPhoto()} />
 
       {lightbox !== null && (
         <ImageLightbox images={real} initialIndex={lightbox} accent="#005ab4" onClose={() => setLightbox(null)} />

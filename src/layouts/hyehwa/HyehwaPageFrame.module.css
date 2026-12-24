@@ -1,0 +1,41 @@
+/* 혜화 sub-page chrome, 2160×3840. Coordinates are 롯데's LottePageFrame / LotteHeader. */
+.root {
+  --page-shift: 0px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--kiosk-bg);
+  font-family: var(--kiosk-font, sans-serif);
+}
+
+/* The 혜화 illustration, over the flat colour that shows until it has loaded. */
+.bgImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* ♿: the bar, then the banner's 573 under it, and the page drops by both. */
+.rootLow {
+  --page-shift: calc(145.759px + 573px);
+}
+
+/* No room to drop by the bar too: the banner is cropped under it. */
+.rootLow.rootLowTight {
+  --page-shift: 573px;
+}
+
+.rootLowBar {
+  --page-shift: 145.759px;
+}
+
+.body {
+  position: absolute;
+  left: 0;
+  top: var(--page-shift);
+  width: 2160px;
+  height: calc(3840px - var(--page-shift));
+}

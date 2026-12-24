@@ -22,8 +22,7 @@ import type {
 
 export type FloorLang = 'ko' | 'en';
 export const floorLang = (lang: string): FloorLang => (lang === 'ko' ? 'ko' : 'en');
-export const pick = (t: LotteFloorText, lang: FloorLang): string =>
-  lang === 'ko' ? t.kr : t.en || t.kr;
+export const pick = (t: LotteFloorText, lang: FloorLang): string => (lang === 'ko' ? t.kr : t.en || t.kr);
 
 /** The app language → the plan name's column (the shop table's suffixes). */
 const FLOOR_TEXT_KEY: Record<string, keyof LotteFloorText> = {
@@ -57,38 +56,22 @@ const BUILDING_NAME: Record<LotteFloorBuilding, SheetCopy> = {
   LOTTE_TOWER: { key: 'FloorGuide_Building_Tower', ko: '롯데월드타워', en: 'LOTTE WORLD TOWER' },
   DEPT_JAMSIL: { key: 'FloorGuide_Building_Jamsil', ko: '잠실점', en: 'JAMSIL' },
   LOTTE_WORLD: { key: 'FloorGuide_Building_LotteWorld', ko: '롯데월드', en: 'LOTTE WORLD' },
-  DEPT_CHEONGNYANGNI: {
-    key: 'FloorGuide_Building_Cheongnyangni',
-    ko: '청량리점',
-    en: 'CHEONGNYANGNI',
-  },
-  DEPT_KONDAE: {
-    key: 'FloorGuide_Building_StarCity',
-    ko: '건대스타시티점',
-    en: 'KONKUK STAR CITY',
-  },
+  DEPT_CHEONGNYANGNI: { key: 'FloorGuide_Building_Cheongnyangni', ko: '청량리점', en: 'CHEONGNYANGNI' },
+  DEPT_KONDAE: { key: 'FloorGuide_Building_StarCity', ko: '건대스타시티점', en: 'KONKUK STAR CITY' },
   CINEMA_HONGDAE: { key: 'FloorGuide_Building_Hongdae', ko: '홍대입구점', en: 'HONGDAE' },
 };
-export const buildingName = (b: LotteFloorBuilding, lang: string): string =>
-  sx(BUILDING_NAME[b], lang);
+export const buildingName = (b: LotteFloorBuilding, lang: string): string => sx(BUILDING_NAME[b], lang);
 
 /**
  * Buildings whose `zoomOnly` names show at every zoom (2026-12-07). 롯데월드's plans mark 115 of
  * their 125 names zoomOnly — every ride and restaurant — so at 1× its floors read blank. 월드몰 and
  * 잠실점 keep the rule: their ~500 / ~100 zoomOnly names are small store cells that overlap at 1×.
  */
-const NAMES_AT_EVERY_ZOOM: ReadonlySet<LotteFloorBuilding> = new Set<LotteFloorBuilding>([
-  'LOTTE_WORLD',
-]);
-export const namesAtEveryZoom = (b: LotteFloorBuilding | undefined): boolean =>
-  !!b && NAMES_AT_EVERY_ZOOM.has(b);
+const NAMES_AT_EVERY_ZOOM: ReadonlySet<LotteFloorBuilding> = new Set<LotteFloorBuilding>(['LOTTE_WORLD']);
+export const namesAtEveryZoom = (b: LotteFloorBuilding | undefined): boolean => !!b && NAMES_AT_EVERY_ZOOM.has(b);
 
 const MAGIC_CHIP: SheetCopy = { key: 'FloorGuide_Floor_Magic', ko: '매직', en: 'MAGIC' };
-const MAGIC_NAME: SheetCopy = {
-  key: 'FloorGuide_Floor_MagicIsland',
-  ko: '매직아일랜드',
-  en: 'MAGIC ISLAND',
-};
+const MAGIC_NAME: SheetCopy = { key: 'FloorGuide_Floor_MagicIsland', ko: '매직아일랜드', en: 'MAGIC ISLAND' };
 
 /** The floor row's chip: 'B1F' → 'B1' as the frames write basements; 롯데월드's MAGIC → 매직. */
 export function floorChip(floor: string, lang: string): string {
@@ -108,25 +91,13 @@ export function floorName(floor: string, lang: string): string {
 const CATEGORIES: readonly { code: string; name: SheetCopy }[] = [
   { code: 'RESTROOM', name: { key: 'FloorGuide_Cat_Restroom', ko: '화장실', en: 'Restrooms' } },
   { code: 'ELEVATOR', name: { key: 'FloorGuide_Cat_Elevator', ko: '엘리베이터', en: 'Elevators' } },
-  {
-    code: 'ESCALATOR',
-    name: { key: 'FloorGuide_Cat_Escalator', ko: '에스컬레이터', en: 'Escalators' },
-  },
+  { code: 'ESCALATOR', name: { key: 'FloorGuide_Cat_Escalator', ko: '에스컬레이터', en: 'Escalators' } },
   { code: 'INFO', name: { key: 'FloorGuide_Cat_Info', ko: '안내·분실물', en: 'Info · Lost' } },
-  {
-    code: 'NURSING',
-    name: { key: 'FloorGuide_Cat_Nursing', ko: '유아휴게실', en: 'Nursing room' },
-  },
+  { code: 'NURSING', name: { key: 'FloorGuide_Cat_Nursing', ko: '유아휴게실', en: 'Nursing room' } },
   { code: 'LOCKER', name: { key: 'FloorGuide_Cat_Locker', ko: '물품보관', en: 'Lockers' } },
   { code: 'ATM', name: { key: 'FloorGuide_Cat_Atm', ko: 'ATM·환전', en: 'ATM · Exchange' } },
-  {
-    code: 'TAX_REFUND',
-    name: { key: 'FloorGuide_Cat_TaxRefund', ko: '택스리펀드', en: 'Tax refund' },
-  },
-  {
-    code: 'ATTRACTION',
-    name: { key: 'FloorGuide_Cat_Attraction', ko: '어트랙션', en: 'Attractions' },
-  },
+  { code: 'TAX_REFUND', name: { key: 'FloorGuide_Cat_TaxRefund', ko: '택스리펀드', en: 'Tax refund' } },
+  { code: 'ATTRACTION', name: { key: 'FloorGuide_Cat_Attraction', ko: '어트랙션', en: 'Attractions' } },
   { code: 'FOOD', name: { key: 'FloorGuide_Cat_Food', ko: '식당·카페', en: 'Food · Cafe' } },
   { code: 'GIFT', name: { key: 'FloorGuide_Cat_Gift', ko: '기프트샵', en: 'Gift shops' } },
   { code: 'SHOPPING', name: { key: 'FloorGuide_Cat_Shopping', ko: '쇼핑', en: 'Shopping' } },
@@ -151,11 +122,7 @@ export const categoryName = (code: string, lang: string): string => {
 };
 
 /** '화장실 2곳' — the sheet's count line. */
-const COUNT: SheetCopy = {
-  key: 'FloorGuide_Selected_Count',
-  ko: '{name} {count}곳',
-  en: '{name} {count}',
-};
+const COUNT: SheetCopy = { key: 'FloorGuide_Selected_Count', ko: '{name} {count}곳', en: '{name} {count}' };
 export const countLine = (name: string, n: number, lang: string): string =>
   sx(COUNT, lang).replace('{name}', name).replace('{count}', String(n));
 
@@ -180,11 +147,7 @@ export function countByName(pins: readonly LotteFloorPin[], lang: string): strin
  * the pins' `number`. Facility icons (`size` set) are in the SVG already.
  */
 export const isNumberPin = (p: LotteFloorPin): boolean => p.number != null && p.size == null;
-const NUMBER_PIN_FILL: Record<string, string> = {
-  ATTRACTION: '#E0483E',
-  FOOD: '#D6409F',
-  GIFT: '#6E56CF',
-};
+const NUMBER_PIN_FILL: Record<string, string> = { ATTRACTION: '#E0483E', FOOD: '#D6409F', GIFT: '#6E56CF' };
 export const numberPinFill = (category: string | null): string =>
   (category && NUMBER_PIN_FILL[category]) || '#5E5955';
 /** ~22 px of an 1820 plan — what most 롯데월드 floors draw. */
@@ -216,9 +179,7 @@ export const defaultFloor = (guide: LotteFloorGuide): string =>
 
 /** The building that opens first: the one the kiosk stands in, else the first. */
 export const defaultGuide = (guides: LotteFloorGuide[]): LotteFloorGuide | null =>
-  guides.find((g) => g.here && g.floors.some((f) => f.floor === g.here!.floor)) ??
-  guides[0] ??
-  null;
+  guides.find((g) => g.here && g.floors.some((f) => f.floor === g.here!.floor)) ?? guides[0] ?? null;
 
 /** The 현위치 pin on this floor — only on the kiosk's own floor, and only once its spot is set. */
 export const herePin = (guide: LotteFloorGuide, floor: string): { x: number; y: number } | null =>
@@ -260,11 +221,8 @@ export function searchFloorGuide(
         const exact = names.includes(q);
         if (!exact && !names.some((n) => n.includes(q))) continue;
         const score =
-          (exact ? 100 : 0) +
-          (g.building === here.building ? 10 : 0) +
-          (f.floor === here.floor ? 1 : 0);
-        if (!best || score > best.score)
-          best = { score, hit: { kind: 'label', building: g.building, floor: f.floor, label } };
+          (exact ? 100 : 0) + (g.building === here.building ? 10 : 0) + (f.floor === here.floor ? 1 : 0);
+        if (!best || score > best.score) best = { score, hit: { kind: 'label', building: g.building, floor: f.floor, label } };
       }
     }
   }
@@ -321,7 +279,10 @@ export function useFloorGuides(): FloorGuideState {
 
 /* ── What the visitor picked — kept across a trip to a shop's 상세 and back ─────────────────── */
 
-export type FloorSelection = { kind: 'label'; id: string } | { kind: 'pin'; index: number } | null;
+export type FloorSelection =
+  | { kind: 'label'; id: string }
+  | { kind: 'pin'; index: number }
+  | null;
 
 interface FloorGuideUi {
   building: LotteFloorBuilding | null;
@@ -343,6 +304,5 @@ export const useFloorGuideUi = create<FloorGuideUi>((set) => ({
   category: null,
   selected: null,
   missed: null,
-  open: (building, category = null) =>
-    set({ building, floor: null, category, selected: null, missed: null }),
+  open: (building, category = null) => set({ building, floor: null, category, selected: null, missed: null }),
 }));

@@ -16,7 +16,7 @@
  *
  * 음성 안내: lotte.building.detail · lotte.building.intro (key 2 reads the 소개 copy) · lotte.floors.
  */
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { useFitText } from '@layouts/components/fitText';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
@@ -35,9 +35,10 @@ import { lotteSite } from './lotteSample';
 import { lt, ltLines } from './lotteText';
 import { useLotteNav } from './lotteNav';
 import { LotteBuilding } from './LotteBuilding';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { formatDate } from '@layouts/components/kioskDate';
 import { LotteSideRail } from './LotteSideRail';
-import { BARRIER_FREE, modeBarVars } from './lowReach';
+import { modeBarVars } from './lowReach';
 import { LotteFloorGuide } from './LotteFloorGuide';
 import { useFloorGuideUi } from './lotteFloorGuideData';
 import { useLotteBuildings } from './lotteLive';
@@ -45,20 +46,17 @@ import { shopDetail } from './lotteDetailItem';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
-import { sheetText } from '@renderer/lib/loc';
 import { shopAddress, shopDescription, shopImages, shopName } from '@renderer/lib/shops';
 import type { Lang } from '@renderer/lib/i18n';
 import type { Attraction } from '@shared/types/attraction';
+import { QRCodeSVG } from 'qrcode.react';
+import { LOTTE_QR } from './LotteQr';
+import { BUILDING_HOMEPAGE } from './lotteLinks';
 import styles from './LotteBuildingDetail.module.css';
 import { useReportScreen } from './lotteScreenReport';
-/* The ♿ mode bar is the shared frame's (one rule, sized by --lotte-mode-bar). */
-import frame from './LottePageFrame.module.css';
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const pad = (n: number): string => String(n).padStart(2, '0');
-/** The frames' top bar: the date alone, '2026-11-09(Mon)'. */
-const formatDate = (d: Date): string =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}(${DAY_NAMES[d.getDay()]})`;
+import { ModeBar } from '@layouts/components/ModeBar';
+import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
+import { useNow } from '@layouts/components/useNow';
 
 /** Card tops: 2454, then every 460 (390 card + 70 gap). */
 const SPOT_TOP = 2454;
@@ -115,11 +113,7 @@ const unbroken = (text: string): string => text.replace(/(?<=\p{L})-(?=\p{L})/gu
 const sayLines = (key: string, lang: Lang, ko: readonly string[]): string[] => ltLines(key, lang, ko.join('\n'));
 
 function useDate(): string {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow(60_000);
   return formatDate(now);
 }
 
@@ -127,11 +121,11 @@ function useDate(): string {
  * ♿ low layout, as on the 롯데 pages that have no layout of their own: the mode bar over the top and
  * the page (photo, header, the window it scrolls) starting under it — `.rootLow` moves the stage.
  */
-function ModeBar(): JSX.Element | null {
+function DetailModeBar(): JSX.Element | null {
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const lang = useLanguageStore((st) => st.currentLanguage) as Lang;
   if (!lowReach) return null;
-  return <div className={frame.modeBar}>{sheetText('BarrierFree_Title', lang, BARRIER_FREE)}</div>;
+  return <ModeBar title={barrierFreeTitle(lang, BARRIER_FREE_KO_JEJU_LOTTE)} layer={3} />;
 }
 const useRootClass = (): string => {
   const lowReach = useAccessibilityStore((s) => s.lowReach);
@@ -224,7 +218,7 @@ function DetailPage({
 
   return (
     <div className={rootClass} lang={lang} style={modeBarVars}>
-      <ModeBar />
+      <DetailModeBar />
       <div className={styles.stage}>
         <div className={styles.detailPage}>
           <img
@@ -311,12 +305,17 @@ function DetailPage({
                       <span className={styles.spotDesc}>
                         <span className={styles.spotDescText}>{shopDescription(row, lang)}</span>
                       </span>
-                      <img
-                        src={shopImages(row)[0] ?? lotteIconUrl('bldg-thumb-sample')}
-                        alt=""
-                        className={styles.spotThumb}
-                        draggable={false}
-                      />
+                      {/* A shop with no photo shows the 상세's no-image picture (LotteDetail · LotteShopRow). */}
+                      {shopImages(row)[0] ? (
+                        <img src={shopImages(row)[0]} alt="" className={styles.spotThumb} draggable={false} />
+                      ) : (
+                        <img
+                          src={lotteIconUrl('noimage')}
+                          alt=""
+                          className={`${styles.spotThumb} ${styles.spotThumbNone}`}
+                          draggable={false}
+                        />
+                      )}
                     </button>
                   ))
                 : detail.spots.map((s, i) => (
@@ -326,17 +325,34 @@ function DetailPage({
                       <span className={styles.spotDesc}>
                         <span className={styles.spotDescText}>{s.desc}</span>
                       </span>
-                      <img src={lotteIconUrl('bldg-thumb-sample')} alt="" className={styles.spotThumb} draggable={false} />
+                      <img
+                        src={lotteIconUrl('noimage')}
+                        alt=""
+                        className={`${styles.spotThumb} ${styles.spotThumbNone}`}
+                        draggable={false}
+                      />
                     </div>
                   ))}
             </div>
           </div>
         </div>
       </div>
-      <LotteSideRail onHome={goHome} onBack={goHome} />
+      <LotteSideRail onBack={goHome} />
     </div>
   );
 }
+
+/** The 소개 page's QR caption (sheet row BuildingIntro_HomeQr when it is added). */
+const QR_LABEL = {
+  ko: '공식홈 보기',
+  en: 'Official site',
+  ja: '公式サイト',
+  zh: '官方网站',
+  vi: 'Trang chính thức',
+  th: 'เว็บไซต์ทางการ',
+  ru: 'Официальный сайт',
+  id: 'Situs resmi',
+};
 
 /** The building's 소개 page — Figma 잠실-롯데백화점상세 (14:1105), 2160 × 4375, scrolled. */
 function IntroPage({
@@ -359,10 +375,14 @@ function IntroPage({
   /* The photo rows' window: from just above the first row (photo or copy, whichever is higher) to the
      page's foot. Rows keep the frame's tops, measured from the window's own top. */
   const lowerTop = Math.min(...intro.features.map((f) => Math.min(f.box?.top ?? f.tops[0], f.tops[0]))) - LOWER_FADE;
+  const homepage = BUILDING_HOMEPAGE[detail.code];
+  /* '공식홈 보기' keeps one line in the card; a longer language shrinks to it. */
+  const qrLabelRef = useRef<HTMLSpanElement>(null);
+  useFitText(qrLabelRef, styles.introQrLabel, lang !== 'ko', 0.5, `${lang}|qr`);
 
   return (
     <div className={rootClass} lang={lang} style={modeBarVars}>
-      <ModeBar />
+      <DetailModeBar />
       <div className={styles.stage}>
         <div className={styles.introPage}>
           <img
@@ -406,6 +426,19 @@ function IntroPage({
               <span key={l}>{l}</span>
             ))}
           </p>
+
+          {/* 261215 수정: the building's official site, its card 270 in from the right, top 1114 on every
+              building (9882:12606). */}
+          {homepage && (
+            <div className={styles.introQr}>
+              <div className={styles.introQrCode}>
+                <QRCodeSVG value={homepage} {...LOTTE_QR} />
+              </div>
+              <span className={styles.introQrLabel} ref={qrLabelRef}>
+                {lt('BuildingIntro_HomeQr', lang, QR_LABEL)}
+              </span>
+            </div>
+          )}
 
           {/* Everything above stays put; the photo rows and the closing line scroll in this window. */}
           <div className={styles.lower} style={{ top: lowerTop }}>
@@ -466,7 +499,7 @@ function IntroPage({
           </div>
         </div>
       </div>
-      <LotteSideRail onHome={goHome} onBack={onBack} />
+      <LotteSideRail onBack={onBack} />
     </div>
   );
 }

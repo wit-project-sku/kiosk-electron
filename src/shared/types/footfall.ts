@@ -179,6 +179,57 @@ export interface FootfallReport {
   crossings: FootfallCrossing[];
   /** Milliseconds the loop spent actually watching since the last report. */
   activeMs: number;
+  /** About once a minute: what the pipeline saw. Main writes it to the kiosk log. */
+  diag?: FootfallDiagnostics;
+}
+
+/** What one candidate turn of the frame found in the period. */
+export interface FootfallRotationDiagnostics {
+  rotation: FootfallRotation;
+  /** Detector runs in which at least one person box survived the filters. */
+  personFrames: number;
+  /** Most people boxes in one frame. */
+  maxPeople: number;
+  /** Strongest person score seen (0–1). */
+  bestScore: number;
+  /** Tracks that reached `minTrackHits` (a person the counter would accept). */
+  confirmedTracks: number;
+  crossings: number;
+}
+
+/**
+ * The counter's own account of a period, so a day of zeros can be explained
+ * from the log: wrong camera, nothing moving, nobody detected, nobody crossing,
+ * or a failing detector. Integers and one error string only; no image data.
+ */
+export interface FootfallDiagnostics {
+  seconds: number;
+  label: string;
+  /** Raw frame size from the camera. */
+  width: number;
+  height: number;
+  fps: number;
+  /** Loop passes on a ready frame. */
+  frames: number;
+  /** Passes the motion gate let through to the detector. */
+  motionFrames: number;
+  /** The turn in use, or null while the probe is still deciding. */
+  rotation: FootfallRotation | null;
+  /** Probe points per candidate turn, while deciding. */
+  probe?: Record<string, number>;
+  perRotation: FootfallRotationDiagnostics[];
+  /** Whether the zoomed second pass is running. */
+  zoom?: boolean;
+  /** Smoothed cost of one detecting frame, ms. */
+  detectMs?: number;
+  /** Where the detector runs: its own worker thread, or (fallback) the page. */
+  detector?: 'worker' | 'page' | 'loading';
+  /** Why the worker is not used, when `detector` is 'page'. */
+  fallbackReason?: string;
+  /** Longest time the page's thread spent on one counting frame, ms. */
+  mainMsMax?: number;
+  errors: number;
+  lastError?: string;
 }
 
 /** One hour of counting for one kiosk — the durable unit, and the upload unit. */

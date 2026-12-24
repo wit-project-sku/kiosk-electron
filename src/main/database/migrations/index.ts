@@ -12,6 +12,7 @@ import { migration008 } from './008_height_measurements';
 import { migration009 } from './009_height_measurement_id';
 import { migration010 } from './010_height_body_widths';
 import { migration011 } from './011_photo_archive';
+import { migration012 } from './012_height_diagnostics';
 
 const log = createLogger('migrations');
 
@@ -31,6 +32,7 @@ const MIGRATIONS: Migration[] = [
   migration009,
   migration010,
   migration011,
+  migration012,
 ];
 
 function getCurrentVersion(db: BetterSqlite3.Database): number {

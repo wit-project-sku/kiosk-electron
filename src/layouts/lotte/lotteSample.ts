@@ -116,6 +116,9 @@ export const compareListShops = (a: Shop, b: Shop): number => {
 export interface CinemaSession {
   /** 'HH:MM' */
   start: string;
+  /** The feed's own start ('2026-12-22T16:15:00', KST) — what the course request sends back.
+   *  Absent on the sample timetable and the sample halls. */
+  startAt?: string;
   end: string;
   screen: string;
   /** '2D' · 'IMAX' … — '' when the feed does not say (the 롯데시네마 API does not). */
@@ -238,6 +241,26 @@ export interface LotteSiteInfo {
    * `size` square on it). null keeps the art + 건물 단추 (the A-01 home). ♿ draws the same tiles in its panel.
    */
   buildingTiles: readonly { icon: string; plate: string; size: number }[] | null;
+  /**
+   * Figma 홈-W011 (10128:27168, 2026-12-16): the building tile row becomes one night-scene picture
+   * across the panel's foot (1889 × 489), each building a tap zone with its name under it. `art` is
+   * the night sky (scene_…_v4); `buildings` is the one drawing of all four (the hotspots' shared
+   * graphic), laid over it whole so no seam shows where the tap zones meet. Boxes are
+   * frame-relative; spots run left to right and `labelX` is the name's centre. ♿ keeps the
+   * buildingTiles.
+   */
+  buildingScene?: {
+    art: string;
+    buildings: { art: string; x: number; y: number; w: number; h: number };
+    spots: readonly { building: string; x: number; y: number; w: number; h: number; labelX: number }[];
+  };
+  /**
+   * WIT-WITH 화면정의서 홈 (9882:2089, '261215 수정 메인 홈 버튼'): the panel is two rows of four
+   * square buttons — 롯데시네마 · 영화 나눔 · 뭐먹지 · 뭐사지 / 여기는 롯데 · 안녕 · 오늘의 사연 · this
+   * site's building — each the designer's 300×300 export (home-btn-*), over the 영화 예고편 foot.
+   * `building` is the 8th button's picture. ♿ keeps its own icon row.
+   */
+  squareTiles?: { building: string };
   /** Full-page home picture, drawn at 70% over white (the same frame). null keeps the flat field. */
   homeBg: string | null;
   /** Title of the home's 안녕 card — the A-01 frames name it per site (W012 '안녕 로시'). */
@@ -266,6 +289,17 @@ const SITE: Record<string, LotteSiteInfo> = {
       { icon: 'bldg-tower', plate: '#DCDFFF', size: 300 },
       { icon: 'bldg-mall', plate: '#DAFFF0', size: 280 },
     ],
+    // hotspot/* and label/* of 잠실 롯데 단지_일러스트 (10128:27220).
+    buildingScene: {
+      art: 'home-scene-jamsil',
+      buildings: { art: 'home-scene-jamsil-buildings', x: 41.688, y: 51.751, w: 1875.972, h: 381.056 },
+      spots: [
+        { building: '롯데타워', x: 0, y: 20, w: 269.15, h: 454.86, labelX: 150 },
+        { building: '롯데월드몰', x: 269.15, y: 212.38, w: 670.66, h: 262.48, labelX: 604.5 },
+        { building: '롯데백화점 잠실점', x: 939.81, y: 123.27, w: 529.96, h: 351.59, labelX: 1205 },
+        { building: '롯데월드', x: 1469.77, y: 39.42, w: 419.23, h: 435.45, labelX: 1671.5 },
+      ],
+    },
     homeBg: 'home-bg-lwm',
     helloTitle: '안녕 로시',
     hours: '10:30 ~ 22:00',
@@ -280,6 +314,7 @@ const SITE: Record<string, LotteSiteInfo> = {
     art: null,
     trailerFoot: true,
     buildingTiles: null,
+    squareTiles: { building: 'home-btn-bldg-w013' },
     homeBg: null,
     helloTitle: '안녕 롯데',
     hours: '',
@@ -298,6 +333,8 @@ const SITE: Record<string, LotteSiteInfo> = {
     trailerFoot: true,
     restroomList: true,
     buildingTiles: null,
+    // 261215 홈 for 홍대 too (WIT-WITH 9966:20681): btn_08 is the 홍대입구점 building (9966:20985).
+    squareTiles: { building: 'home-btn-bldg-w014' },
     homeBg: null,
     helloTitle: '안녕 롯데',
     hours: '',

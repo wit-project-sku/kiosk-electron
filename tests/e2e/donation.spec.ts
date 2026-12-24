@@ -12,7 +12,7 @@ import {
 } from '../../src/renderer/src/features/donation/i18n/donationStrings';
 
 /** One site per layout that runs 기부 (제주: 유산본부 — its button set has the tile). */
-const SITES_WITH_DONATION: Site[] = ['W003', 'W004', 'W005', 'W011'];
+const SITES_WITH_DONATION: Site[] = ['W003', 'W004', 'W005', 'W011', 'W015'];
 
 const LANGS: DonationLang[] = ['ko', 'en', 'ja', 'zh', 'vi', 'th', 'ru', 'id'];
 const entryTitle = (lang: DonationLang): string =>

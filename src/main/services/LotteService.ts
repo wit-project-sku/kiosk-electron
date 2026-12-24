@@ -1,8 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { createLogger } from '@main/core/logger';
 import { witteriaApiBase } from '@main/core/apiBase';
+import { STORY_KIOSK_NUMS } from '@shared/config/stories';
 import type {
   LotteBuildingHotspots,
+  LotteCourseInterest,
+  LotteCoursePlan,
+  LotteCourseRequest,
+  LotteCourseStop,
+  LotteEvent,
+  LotteEventCategory,
+  LotteEventDetail,
   LotteFloorBuilding,
   LotteFloorGuide,
   LotteFloorHere,
@@ -21,7 +29,7 @@ import type { KioskService } from './KioskService';
 import type { RemoteImageCache } from './RemoteImageCache';
 import { normalizeShops } from './normalizeShop';
 import type { Attraction } from '@shared/types/attraction';
-import type { EventCategory, EventDetail, EventItem } from '@shared/types/events';
+import { decodeEntities } from './EventsService';
 
 const log = createLogger('lotte-service');
 /** Give up on a slow/offline network rather than hold a screen. */
@@ -62,62 +70,6 @@ const numOrNull = (v: unknown): number | null =>
 const rec = (v: unknown): Record<string, unknown> | null =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 
-/** Categories the events endpoint knows — anything else arrives as ETC (a chip must not lose a row). */
-const EVENT_CATEGORIES: ReadonlySet<string> = new Set([
-  'SHOW',
-  'EXHIBITION',
-  'FESTIVAL',
-  'EDUEXP',
-  'ETC',
-]);
-const eventCategory = (v: unknown): Exclude<EventCategory, 'ALL'> =>
-  (typeof v === 'string' && EVENT_CATEGORIES.has(v) ? v : 'ETC') as Exclude<EventCategory, 'ALL'>;
-
-/**
- * One row of GET /api/lotte/events — the same shape as GET /api/events (plus `kind`, unused here),
- * so it lands in the shared EventItem and every events screen can draw it.
- */
-export function normalizeLotteEventItem(raw: unknown): EventItem | null {
-  const r = rec(raw);
-  const id = r ? numOrNull(r['eventId']) : null;
-  if (!r || id === null || !str(r['title'])) return null;
-  return {
-    eventId: id,
-    title: str(r['title']),
-    location: str(r['location']),
-    startDate: str(r['startDate']),
-    endDate: str(r['endDate']),
-    eventCategory: eventCategory(r['eventCategory']),
-    mainImage: str(r['mainImage']),
-  };
-}
-
-/** GET /api/lotte/events/{id} — the shared EventDetail (the same shape as GET /api/events/{id}). */
-export function normalizeLotteEventDetail(raw: unknown): EventDetail | null {
-  const r = rec(raw);
-  const id = r ? numOrNull(r['eventId']) : null;
-  if (!r || id === null || !str(r['title'])) return null;
-  return {
-    eventId: id,
-    title: str(r['title']),
-    location: str(r['location']),
-    startDate: strOrNull(r['startDate']),
-    endDate: strOrNull(r['endDate']),
-    eventTime: strOrNull(r['eventTime']),
-    eventCategory: eventCategory(r['eventCategory']),
-    orgName: strOrNull(r['orgName']),
-    recruitTarget: strOrNull(r['recruitTarget']),
-    price: strOrNull(r['price']),
-    inquiry: strOrNull(r['inquiry']),
-    description: strOrNull(r['description']),
-    orgLink: strOrNull(r['orgLink']),
-    mainImage: str(r['mainImage']),
-    latitude: numOrNull(r['latitude']),
-    longitude: numOrNull(r['longitude']),
-    isFree: typeof r['isFree'] === 'boolean' ? r['isFree'] : null,
-  };
-}
-
 function normalizeShowing(raw: unknown): LotteShowing | null {
   const r = rec(raw);
   if (!r || !str(r['startAt'])) return null;
@@ -146,6 +98,51 @@ function normalizeMovie(raw: unknown): LotteMovie | null {
   };
 }
 
+const STOP_KINDS: readonly LotteCourseStop['kind'][] = ['HERE', 'PLACE', 'ENTER', 'MOVIE'];
+const HM = /^\d{2}:\d{2}$/;
+
+function normalizeCourseStop(raw: unknown): LotteCourseStop | null {
+  const r = rec(raw);
+  const kind = r ? STOP_KINDS.find((k) => k === r['kind']) : undefined;
+  if (!r || !kind || !HM.test(str(r['arriveAt']))) return null;
+  const shopId = numOrNull(r['shopId']);
+  if (kind === 'PLACE' && shopId === null) return null;
+  const arriveAt = str(r['arriveAt']);
+  return {
+    kind,
+    shopId,
+    name: str(r['name']),
+    secondCategory: strOrNull(r['secondCategory']),
+    floor: strOrNull(r['floor']),
+    interest: strOrNull(r['interest']),
+    arriveAt,
+    leaveAt: HM.test(str(r['leaveAt'])) ? str(r['leaveAt']) : arriveAt,
+    stayMinutes: numOrNull(r['stayMinutes']) ?? 0,
+    moveMinutes: numOrNull(r['moveMinutes']) ?? 0,
+    moveMeters: numOrNull(r['moveMeters']) ?? 0,
+  };
+}
+
+/** The course answer, or null when it is not one (the screen then says it could not make one). */
+export function normalizeCoursePlan(raw: unknown): LotteCoursePlan | null {
+  const r = rec(raw);
+  if (!r || !Array.isArray(r['stops'])) return null;
+  const stops = r['stops'].map(normalizeCourseStop).filter((s): s is LotteCourseStop => s !== null);
+  if (stops[0]?.kind !== 'HERE') return null;
+  return {
+    available: r['available'] !== false,
+    reason: strOrNull(r['reason']),
+    totalMinutes: numOrNull(r['totalMinutes']) ?? 0,
+    totalMeters: numOrNull(r['totalMeters']) ?? 0,
+    unmetInterests: Array.isArray(r['unmetInterests'])
+      ? r['unmetInterests'].filter((v): v is string => typeof v === 'string')
+      : [],
+    noPlaceBefore: r['noPlaceBefore'] === true,
+    noPlaceAfter: r['noPlaceAfter'] === true,
+    stops,
+  };
+}
+
 const STORY_TYPES: readonly LotteStoryType[] = ['TEXT', 'PHOTO', 'VIDEO'];
 
 function normalizeStory(raw: unknown): LotteStory | null {
@@ -167,7 +164,7 @@ function normalizeStory(raw: unknown): LotteStory | null {
 
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
-/** The 6 languages the plan names carry since 2026-12-22 (V270) — absent on an older server. */
+/** The 6 languages the plan names carry since 2026-12-22 — absent on an older server. */
 const FLOOR_TEXT_EXTRA = ['jp', 'ch', 'vn', 'id', 'th', 'ru'] as const;
 
 function normalizeText(raw: unknown): LotteFloorText {
@@ -182,8 +179,7 @@ function normalizeText(raw: unknown): LotteFloorText {
 }
 
 function normalizeBox(raw: unknown): LotteFloorLabel['box'] {
-  if (!Array.isArray(raw) || raw.length !== 4 || !raw.every((v) => typeof v === 'number'))
-    return null;
+  if (!Array.isArray(raw) || raw.length !== 4 || !raw.every((v) => typeof v === 'number')) return null;
   const [l, t, r, b] = raw as [number, number, number, number];
   return [l, t, r, b] as const;
 }
@@ -288,6 +284,62 @@ function normalizeBuildingHotspots(raw: unknown): LotteBuildingHotspots | null {
   return { building, hotspots: shops as Attraction[] };
 }
 
+/** An event picture as an absolute url ('' when none) — stage already sends absolute ones. */
+const eventImage = (v: unknown): string => {
+  const u = str(v).trim();
+  if (!u) return '';
+  return /^https?:\/\//i.test(u) ? u : `${witteriaApiBase()}/${u.replace(/^\/+/, '')}`;
+};
+const text = (v: unknown): string => decodeEntities(str(v));
+const textOrNull = (v: unknown): string | null => {
+  const t = strOrNull(v);
+  return t === null ? null : decodeEntities(t);
+};
+
+/** GET /api/lotte/events row; a row with no id is dropped. */
+export function normalizeLotteEvent(raw: unknown): LotteEvent | null {
+  const r = rec(raw);
+  const id = r ? numOrNull(r['eventId']) : null;
+  if (!r || id === null) return null;
+  return {
+    eventId: id,
+    title: text(r['title']),
+    location: text(r['location']),
+    startDate: strOrNull(r['startDate']),
+    endDate: strOrNull(r['endDate']),
+    eventCategory: str(r['eventCategory']),
+    mainImage: eventImage(r['mainImage']),
+    kind: strOrNull(r['kind']),
+  };
+}
+
+/** GET /api/lotte/events/{id} as the shared event detail's record. */
+export function normalizeLotteEventDetail(raw: unknown): LotteEventDetail | null {
+  const r = rec(raw);
+  const id = r ? numOrNull(r['eventId']) : null;
+  if (!r || id === null) return null;
+  return {
+    eventId: id,
+    title: text(r['title']),
+    location: text(r['location']),
+    startDate: strOrNull(r['startDate']),
+    endDate: strOrNull(r['endDate']),
+    eventTime: textOrNull(r['eventTime']),
+    eventCategory: str(r['eventCategory']),
+    orgName: textOrNull(r['orgName']),
+    recruitTarget: textOrNull(r['recruitTarget']),
+    price: textOrNull(r['price']),
+    inquiry: textOrNull(r['inquiry']),
+    description: textOrNull(r['description']),
+    orgLink: strOrNull(r['orgLink']),
+    mainImage: eventImage(r['mainImage']),
+    latitude: numOrNull(r['latitude']),
+    longitude: numOrNull(r['longitude']),
+    isFree: typeof r['isFree'] === 'boolean' ? r['isFree'] : null,
+    kind: strOrNull(r['kind']),
+  };
+}
+
 /**
  * The 롯데-only kiosk endpoints. The shared content (shops, banners, backgrounds, subtitles …)
  * comes through the region-keyed services like every other kiosk; these three are keyed by the
@@ -367,8 +419,8 @@ export class LotteService {
   }
 
   async getStories(): Promise<LotteStory[] | null> {
-    const n = this.lotteNum();
-    if (n === null) return null;
+    const n = this.kiosk.kioskNum();
+    if (!STORY_KIOSK_NUMS.has(n)) return null;
     if (n !== this.storiesKiosk) {
       this.stories = null;
       this.storiesKiosk = n;
@@ -430,8 +482,7 @@ export class LotteService {
       this.buildings = null;
       this.buildingsKiosk = n;
     }
-    if (this.buildings && Date.now() - this.buildingsAt < BUILDINGS_MIN_REFETCH_MS)
-      return this.buildings;
+    if (this.buildings && Date.now() - this.buildingsAt < BUILDINGS_MIN_REFETCH_MS) return this.buildings;
     this.buildingsInflight ??= this.fetchBuildings(n).finally(() => {
       this.buildingsInflight = null;
     });
@@ -441,9 +492,7 @@ export class LotteService {
   private async fetchBuildings(n: number): Promise<LotteBuildingHotspots[] | null> {
     const data = await this.get(`/api/lotte/buildings?kioskId=${n}`);
     if (!Array.isArray(data)) return this.buildings;
-    this.buildings = data
-      .map(normalizeBuildingHotspots)
-      .filter((b): b is LotteBuildingHotspots => b !== null);
+    this.buildings = data.map(normalizeBuildingHotspots).filter((b): b is LotteBuildingHotspots => b !== null);
     this.buildingsAt = Date.now();
     return this.buildings;
   }
@@ -462,9 +511,7 @@ export class LotteService {
         return {
           ...f,
           mapUrl: maps.localize(f.mapUrl),
-          labels: shapes
-            ? f.labels.map((l) => (shapes[l.id] ? { ...l, shape: shapes[l.id] } : l))
-            : f.labels,
+          labels: shapes ? f.labels.map((l) => (shapes[l.id] ? { ...l, shape: shapes[l.id] } : l)) : f.labels,
         };
       }),
     }));
@@ -485,33 +532,91 @@ export class LotteService {
   }
 
   /**
-   * 롯데 이벤트 — this kiosk's ongoing and upcoming events, registered on the admin web. Live like
-   * the other venues' events (no cache): null when the server could not be reached.
+   * 롯데 이벤트 for one chip — live per tap, like the other kiosks' events (the list is short and
+   * changes in the admin). null when the server could not be reached.
    */
-  async getEvents(category: EventCategory): Promise<EventItem[] | null> {
+  async getEvents(category: LotteEventCategory): Promise<LotteEvent[] | null> {
     const n = this.lotteNum();
     if (n === null) return null;
-    const query = category === 'ALL' ? '' : `&eventCategory=${encodeURIComponent(category)}`;
-    const data = await this.get(`/api/lotte/events?kioskId=${n}${query}`);
+    const q = category === 'ALL' ? '' : `&eventCategory=${encodeURIComponent(category)}`;
+    const data = await this.get(`/api/lotte/events?kioskId=${n}${q}`);
     if (!Array.isArray(data)) return null;
-    return data.map(normalizeLotteEventItem).filter((e): e is EventItem => e !== null);
+    return data.map(normalizeLotteEvent).filter((e): e is LotteEvent => e !== null);
   }
 
-  /** One 롯데 이벤트 in full (photo · description · map point), or null. */
-  async getEvent(eventId: number): Promise<EventDetail | null> {
+  /** One 롯데 이벤트 — null when it is gone (ended, deleted, another site's: 404) or unreachable. */
+  async getEventDetail(eventId: number): Promise<LotteEventDetail | null> {
     const n = this.lotteNum();
     if (n === null || !Number.isInteger(eventId)) return null;
-    // kioskId is required: the server answers 404 for another branch's event.
     return normalizeLotteEventDetail(await this.get(`/api/lotte/events/${eventId}?kioskId=${n}`));
+  }
+
+  /**
+   * 뭐하지 코스 — POST /api/lotte/courses/recommend for this kiosk, from the server's own clock
+   * (KST). null on a non-롯데 kiosk or any failure; the screen then says it could not make one.
+   */
+  async recommendCourse(request: LotteCourseRequest): Promise<LotteCoursePlan | null> {
+    const n = this.lotteNum();
+    if (n === null) return null;
+    const { mode } = request;
+    const body = {
+      kioskId: n,
+      mode,
+      numberOfPeople: request.numberOfPeople,
+      ...(mode !== 'MOVIE' ? { duration: request.duration } : {}),
+      ...(mode !== 'RECOMMENDED' ? { interests: (request.interests ?? []).slice(0, 3) } : {}),
+      ...(mode === 'MOVIE' ? { when: request.when, showing: request.showing } : {}),
+      ...(request.excludeShopIds && request.excludeShopIds.length > 0
+        ? { excludeShopIds: request.excludeShopIds }
+        : {}),
+    };
+    return normalizeCoursePlan(await this.send('/api/lotte/courses/recommend', body));
+  }
+
+  /**
+   * 뭐하지 즐길 거리 — which tiles have a shop open now near this kiosk, in the server's order. Asked
+   * each time the custom screen opens (no cache: it follows the hour). null on a non-롯데 kiosk or
+   * any failure, and the screen then keeps every tile on.
+   */
+  async getCourseInterests(): Promise<LotteCourseInterest[] | null> {
+    const n = this.lotteNum();
+    if (n === null) return null;
+    const data = rec(await this.get(`/api/lotte/courses/interests?kioskId=${n}`));
+    if (!data || !Array.isArray(data['interests'])) return null;
+    const rows = data['interests']
+      .map((raw): LotteCourseInterest | null => {
+        const r = rec(raw);
+        const interest = r ? str(r['interest']).trim() : '';
+        // Only an explicit false turns a tile off: a missing flag keeps it on.
+        return interest ? { interest, enabled: r!['enabled'] !== false } : null;
+      })
+      .filter((x): x is LotteCourseInterest => x !== null);
+    return rows.length > 0 ? rows : null;
   }
 
   /** GET the envelope's `data`, or undefined on any failure (logged). */
   private async get(path: string): Promise<unknown> {
+    return this.send(path);
+  }
+
+  /** GET, or POST `body` as JSON; the envelope's `data`, or undefined on any failure (logged). */
+  private async send(path: string, body?: unknown): Promise<unknown> {
     const url = `${witteriaApiBase()}${path}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
-      const res = await fetch(url, { signal: controller.signal });
+      const res = await fetch(
+        url,
+        body === undefined
+          ? { signal: controller.signal }
+          : {
+              method: 'POST',
+              // charset spelled out: the 즐길 거리 are Korean and travel in the body.
+              headers: { 'Content-Type': 'application/json; charset=utf-8' },
+              body: JSON.stringify(body),
+              signal: controller.signal,
+            },
+      );
       const json = (await res.json().catch(() => null)) as ApiEnvelope | null;
       if (!res.ok || !json?.success) {
         log.warn('롯데 API returned no data', { url, status: res.status, code: json?.code });

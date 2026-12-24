@@ -13,10 +13,12 @@ import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { useShopStore } from '@renderer/store/shopStore';
 import { WEB_EMBED_URLS } from '@shared/constants/webEmbeds';
 import { KioskArtboard } from '../components/KioskScreenImage';
-import { useJejuKeypad } from '../jeju/keypad/useJejuKeypad';
-import { useJejuVoice } from '../jeju/voice/useJejuVoice';
+import { useJejuKeypad } from '@layouts/components/keypad/useJejuKeypad';
+import { useJejuVoice } from '@layouts/components/voice/useJejuVoice';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
-import { LotteFillme } from './fillme/LotteFillme';
+import { LotteFillme } from './LotteFillme';
+import { LOTTE_MENU_RED, useLotteMenuItems } from './lotteMenu';
+import { SiteMenuProvider } from '@layouts/components/navMenu/siteMenu';
 import { LotteAbout } from './LotteAbout';
 import { LotteBuildingScreen } from './LotteBuildingDetail';
 import { LotteCinema } from './LotteCinema';
@@ -30,9 +32,11 @@ import { LotteListScreen } from './LotteListScreen';
 import { LotteMovieCourse } from './LotteMovieCourse';
 import { useLotteNav } from './lotteNav';
 import { LotteMovieShare } from './LotteMovieShare';
-import { LotteSearch } from './LotteSearch';
+import { ShopSearch } from '@layouts/components/search/ShopSearch';
+import { LOTTE_SEARCH } from './lotteSearch';
 import { LotteStories } from './LotteStories';
-import { LotteWebScreen } from './LotteWebScreen';
+import { LottePageFrame } from './LottePageFrame';
+import { WebScreen } from '@layouts/components/web/WebScreen';
 import { withLotteFallback } from './lotteFacilities';
 
 const PHOTO_THEME = {
@@ -41,6 +45,7 @@ const PHOTO_THEME = {
 
 export function LotteKiosk(): JSX.Element {
   const controller = useKioskController();
+  const menuItems = useLotteMenuItems(controller);
   useWeatherSync();
   // 음성 안내 (the 롯데 sheet's Text-to-speech_Script): 제주's engine on 롯데's lines — see
   // lotteVoice.ts. Off until the 🔊 button or a keypad press turns it on. The keypad hook is
@@ -69,6 +74,7 @@ export function LotteKiosk(): JSX.Element {
 
   const foreground = controller.photoActive ? (
     <div style={{ position: 'absolute', inset: 0, ...PHOTO_THEME }}>
+      {/* The rail's "Menu" opens 롯데's 네비게이션 메뉴 from the SiteMenuProvider below. */}
       <PhotoWorkflow />
     </div>
   ) : cur === 'home' ? (
@@ -78,7 +84,7 @@ export function LotteKiosk(): JSX.Element {
   ) : cur === 'ai_search' ? (
     <LotteMovieCourse controller={controller} />
   ) : cur === 'search' ? (
-    <LotteSearch controller={controller} />
+    <ShopSearch controller={controller} site={LOTTE_SEARCH} />
   ) : cur === 'detail' ? (
     <LotteDetail controller={controller} />
   ) : cur === 'eat' || cur === 'shop' || cur === 'help' ? (
@@ -93,7 +99,6 @@ export function LotteKiosk(): JSX.Element {
     <LotteStories controller={controller} />
   ) : cur === 'building' ? (
     <LotteBuildingScreen controller={controller} />
-
   ) : cur === 'fillme' ? (
     <LotteFillme controller={controller} />
   ) : cur === 'about' ? (
@@ -103,8 +108,10 @@ export function LotteKiosk(): JSX.Element {
   ) : cur === 'restroom' ? (
     <LotteRestroomGuide controller={controller} />
   ) : cur === 'market' ? (
-    <LotteWebScreen
+    <WebScreen
       controller={controller}
+      Frame={LottePageFrame}
+      scrollbarColor="#DA291C"
       title="위드마켓"
       subtitleKey="withMarketSubtitle"
       url={WEB_EMBED_URLS.market}
@@ -113,5 +120,9 @@ export function LotteKiosk(): JSX.Element {
     <LotteHome controller={controller} />
   );
 
-  return <KioskArtboard>{foreground}</KioskArtboard>;
+  return (
+    <SiteMenuProvider menu={{ items: menuItems, panelColor: LOTTE_MENU_RED }}>
+      <KioskArtboard>{foreground}</KioskArtboard>
+    </SiteMenuProvider>
+  );
 }

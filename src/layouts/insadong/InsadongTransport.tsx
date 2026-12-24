@@ -13,7 +13,7 @@ import parkingQrAndroid from '@renderer/assets/photos/insadong/transport/parking
 import parkingQrIos from '@renderer/assets/photos/insadong/transport/parking/qr-ios.png';
 import parkingScreens from '@renderer/assets/photos/insadong/transport/parking/screens.png';
 import { InsadongHeader } from './InsadongHeader';
-import { ZoomableImage } from './ZoomableImage';
+import { ZoomableImage } from '@layouts/components/ZoomableImage';
 import { InsadongLeftNav } from './InsadongLeftNav';
 import styles from './InsadongTransport.module.css';
 import { useFitText } from '@layouts/components/fitText';

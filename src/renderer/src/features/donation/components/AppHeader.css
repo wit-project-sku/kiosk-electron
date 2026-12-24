@@ -5,7 +5,10 @@
     padding: 125px 170px 80px;
   }
 
+  /* 홈 상단 바와 같은 자리(84 ~ 2084) — 화면이 바뀌어도 지점명·날짜가 움직이지 않게 (2026-12-16) */
   .app-header__meta {
+    height: 83px;
+    margin: 0 -94px -1px -86px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -18,7 +21,6 @@
     font-family: var(--font-pretendard);
     font-size: 68px;
     font-weight: 700;
-    letter-spacing: 0.02em;
   }
 
   /* 위치 핀 63×82 — SVG, fill=theme.primary (동적 채색) */
@@ -40,6 +42,7 @@
     align-items: center;
     /* Figma 5535:18545 위치/날짜행 → 타이틀행 간격 105 */
     margin-top: 105px;
+    min-height: 182px;
   }
 
   /* Figma 5535:18545 홈/뒤로 아이콘 175×175 */

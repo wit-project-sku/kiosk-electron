@@ -20,16 +20,14 @@
  * this screen's base category, derive the second-category chips from what the
  * data actually contains, and open the shared detail on tap.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { Shop } from '@shared/types/shop';
-import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import { useDetailStore } from '@renderer/store/detailStore';
-import { useShopStore } from '@renderer/store/shopStore';
 import { catLabel } from '@renderer/lib/i18n';
-import { leadingChosung, type Chosung } from '@renderer/lib/chosung';
+import type { Chosung } from '@renderer/lib/chosung';
 import {
   shopAddress,
   shopDescription,
@@ -38,14 +36,16 @@ import {
   shopName,
   shopOpenTime,
   shopSecondCategory,
-  shopsForBase,
 } from '@renderer/lib/shops';
-import { JejuChosungRow } from './JejuChosungRow';
+import { ChosungRow } from '@layouts/components/ChosungRow';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
-import { JejuShopCard } from './JejuShopCard';
+import { ShopCard } from '@layouts/components/ShopCard';
+import { useShopList } from '@layouts/components/shops/useShopList';
 import styles from './JejuListScreen.module.css';
 import { belowModeBar } from './lowReach';
+import { ScrollButtons } from '@layouts/components/shops/ScrollButtons';
+import { SCROLL_LOW_WIDE } from '@layouts/components/shops/scrollPlaces';
 
 /** The screens this one file serves. */
 export type JejuListScreenId = Extract<KioskScreenId, 'eat' | 'shop' | 'lodging'>;
@@ -132,51 +132,37 @@ const DEFAULT_TABS: Record<JejuListScreenId, string[]> = {
 /** One scroll-button press moves by a card + its gap. */
 const SCROLL_STEP = 590;
 
+/**
+ * Association members first, then more photos. The row shows two (7212:65355), so a shop is ranked
+ * by the photos it can actually SHOW — 2 → 1 → 0. Stable, so catalogue order holds within a rank.
+ */
+const associationFirst = (shops: readonly Shop[]): Shop[] => {
+  const shown = (s: Shop): number => Math.min(shopImages(s).length, 2);
+  return [...shops].sort(
+    (a, b) =>
+      Number(!!b.fromAssociation) - Number(!!a.fromAssociation) || shown(b) - shown(a),
+  );
+};
+
 export function JejuListScreen({ screen, controller }: Props): JSX.Element {
   const lang = useLanguageStore((s) => s.currentLanguage);
   const setDetail = useDetailStore((s) => s.setItem);
-  const shops = useShopStore((s) => s.shops);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const [activeKr, setActiveKr] = useState<string | null>(null);
-  const [jamo, setJamo] = useState<Chosung | null>(null);
-  /**
-   * The 초성 row is a KOREAN-only control: it filters on the leading jamo of the
-   * shop's Korean name, so on any other language it is a row of glyphs the
-   * visitor cannot read filtering on a name they are not being shown. Hidden
-   * outside Korean, exactly as JejuAbout's 관광명소 grid does it.
-   */
+  // The 초성 index is Korean-only: the names are shown in the visitor's own language.
   const showChosung = lang === 'ko';
-
-  /**
-   * Leaving Korean must also drop an ACTIVE filter, not just the control —
-   * otherwise a visitor who taps ㅅ and then switches to English is left on a
-   * short list with no visible reason and no way to clear it.
-   */
-  useEffect(() => {
-    if (!showChosung && jamo !== null) setJamo(null);
-  }, [showChosung, jamo]);
-
-  const baseShops = useMemo(() => shopsForBase(shops, BASE_CATEGORY[screen]), [shops, screen]);
-
-  // Distinct second categories present in the data, ordered by the sheet's "N-"
-  // prefix and labelled in the current language.
-  const tabs = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const s of baseShops) {
-      const kr = s.secondCategoryKr;
-      if (kr && !map.has(kr)) map.set(kr, shopSecondCategory(s, lang));
-    }
-    return [...map.entries()]
-      .map(([kr, label]) => ({ kr, label }))
-      .sort((a, b) => (parseInt(a.kr, 10) || 999) - (parseInt(b.kr, 10) || 999));
-  }, [baseShops, lang]);
+  const { all, tabs, picked, pickTab, initial, pickInitial, visible } = useShopList({
+    baseCategory: BASE_CATEGORY[screen],
+    clearable: true,
+    keepInitial: true,
+    order: associationFirst,
+  });
 
   const chips =
     tabs.length > 0
       ? tabs
-      : DEFAULT_TABS[screen].map((label) => ({ kr: label, label: catLabel(label, lang) }));
+      : DEFAULT_TABS[screen].map((label) => ({ id: label, label: catLabel(label, lang) }));
 
   // Tell the customer display a category is open, so it plays the drill-in clip
   // (`shop_category` → ToBuy_Category) instead of staying on the tile's own.
@@ -185,8 +171,8 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
   useEffect(() => {
     // Clearing the chip (tap it again — there is no 전체 chip) shows the whole list
     // again, so the display goes back to the page's own clip.
-    void window.api.kiosk.setScreen(activeKr ? `${screen}_category` : screen);
-  }, [activeKr, screen]);
+    void window.api.kiosk.setScreen(picked ? `${screen}_category` : screen);
+  }, [picked, screen]);
 
   /*
    * Low-reach geometry follows the chip ROW COUNT, because the controls sit at
@@ -205,27 +191,6 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
   const chipRows = Math.ceil(chips.length / CHIP_COLS);
   const lowListHeight = chipRows >= 2 ? 2296 : 2501;
   const lowControlsTop = LIST_TOP_LOW + lowListHeight + LOW_CONTROLS_GAP;
-
-  const visible = useMemo(() => {
-    let list = activeKr ? baseShops.filter((s) => s.secondCategoryKr === activeKr) : baseShops;
-    // The 초성 row indexes the shop NAME, and always the Korean one: the buckets
-    // are Korean consonants, so filtering a translated name would empty the list
-    // for every non-Korean visitor.
-    if (jamo) list = list.filter((s) => leadingChosung(shopName(s, 'ko')) === jamo);
-    // Association members float to the top (filter chips / 초성 included), then
-    // more photos first. The row shows two photos (7212:65355), so a shop is
-    // ranked by the photos it can actually SHOW — 2 → 1 → 0; three or four rank
-    // like two. Stable within the same rank so catalogue order holds.
-    const shown = (s: Shop): number => Math.min(shopImages(s).length, 2);
-    return [...list].sort((a, b) => {
-      const assoc = Number(!!b.fromAssociation) - Number(!!a.fromAssociation);
-      if (assoc !== 0) return assoc;
-      return shown(b) - shown(a);
-    });
-  }, [baseShops, activeKr, jamo]);
-
-  const scrollBy = (delta: number): void =>
-    scrollRef.current?.scrollBy({ top: delta, behavior: 'smooth' });
 
   // Re-filtering leaves the view scrolled into a list that no longer exists.
   const resetScroll = (): void => scrollRef.current?.scrollTo({ top: 0 });
@@ -258,7 +223,7 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
     visible.length > 0 ? (
       <div className={styles.list} data-voice-list>
         {visible.map((shop) => (
-          <JejuShopCard
+          <ShopCard
             key={shop.id}
             shop={shop}
             lang={lang}
@@ -270,8 +235,8 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
         ))}
       </div>
     ) : (
-      <p className={styles.empty} data-voice-state={baseShops.length === 0 ? 'preparing' : 'empty'}>
-        {baseShops.length === 0 ? '준비중입니다' : '조건에 맞는 상점이 없습니다'}
+      <p className={styles.empty} data-voice-state={all.length === 0 ? 'preparing' : 'empty'}>
+        {all.length === 0 ? '준비중입니다' : '조건에 맞는 상점이 없습니다'}
       </p>
     );
 
@@ -283,15 +248,15 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
       {/* `catsIdle` while nothing is picked — the whole row is drawn in the
             brand colour then, and only falls back to grey once one chip takes
             the solid plate. See the note above .catsIdle. */}
-      <div className={`${styles.cats} ${activeKr === null ? styles.catsIdle : ''}`}>
+      <div className={`${styles.cats} ${!picked ? styles.catsIdle : ''}`}>
         {chips.map((c) => (
           <button
-            key={c.kr}
+            key={c.id}
             type="button"
-            className={`${styles.chip} ${c.kr === activeKr ? styles.chipActive : ''}`}
+            className={`${styles.chip} ${c.id === picked ? styles.chipActive : ''}`}
             onClick={() => {
               // Tapping the active chip clears it — there is no "전체" chip.
-              setActiveKr((prev) => (prev === c.kr ? null : c.kr));
+              pickTab(c.id);
               resetScroll();
             }}
           >
@@ -301,7 +266,7 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
       </div>
 
       {showChosung && (
-        <JejuChosungRow
+        <ChosungRow
           className={styles.chosung}
           /* 14 × 120.43 = 1686, Figma's x237–1923 for the ㄱ…ㅎ run. The
              low-reach frames set the row wider — their text box is x208–1952
@@ -309,9 +274,9 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
              than leaving the run narrow against a wider slot. Both centre on
              x1080. */
           cellWidth={lowReach ? 124.57 : 120.43}
-          value={jamo}
+          value={initial || null}
           onChange={(next) => {
-            setJamo(next);
+            pickInitial(next ?? (initial as Chosung));
             resetScroll();
           }}
         />
@@ -355,45 +320,15 @@ export function JejuListScreen({ screen, controller }: Props): JSX.Element {
         </div>
       )}
 
-      <button
-        type="button"
-        className={`${styles.scrollBtn} ${styles.scrollUp} ${lowReach ? styles.scrollUpLow : ''}`}
-        onClick={() => scrollBy(-SCROLL_STEP)}
-        aria-label="위로"
-      >
-        {jejuIconUrl('scroll-arrow') && (
-          <img
-            src={jejuIconUrl('scroll-arrow')}
-            alt=""
-            className={styles.scrollBtnImg}
-            draggable={false}
-          />
-        )}
-      </button>
-      <button
-        type="button"
-        className={`${styles.scrollBtn} ${styles.scrollDown} ${lowReach ? styles.scrollDownLow : ''}`}
-        onClick={() => scrollBy(SCROLL_STEP)}
-        aria-label="아래로"
-      >
-        {jejuIconUrl('scroll-arrow') && (
-          <img
-            src={jejuIconUrl('scroll-arrow')}
-            alt=""
-            className={styles.scrollBtnImg}
-            draggable={false}
-          />
-        )}
-      </button>
+      <ScrollButtons target={scrollRef} step={SCROLL_STEP} vars={lowReach ? SCROLL_LOW_WIDE : undefined} />
 
       {/* The frames' bottom-right ▲▼ pair (6212:55250 / 6212:55201) used to be
-          drawn here as a second scroll control (JejuScrollHint). Removed
+          drawn here as a second scroll control. Removed
           2026-09-03 by request: these three screens ALSO carry the right-hand
           ▲▼ circles above, at the visitor's own eye level, and two controls
           doing exactly the same thing in two corners is one too many. The
           corner triangles are the further away and the smaller of the pair, so
-          they are the ones that go. JejuScrollHint itself stays — 렌트카 still
-          renders it. */}
+          they are the ones that go. */}
     </JejuPageFrame>
   );
 }

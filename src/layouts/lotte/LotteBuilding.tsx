@@ -14,7 +14,7 @@ import { LottePageFrame } from './LottePageFrame';
 import { buildingGuides, type BuildingEvent, type Hotspot } from './lotteBuildingData';
 import { useLotteNav, type BuildingTab } from './lotteNav';
 import { lotteSite } from './lotteSample';
-import { useVoiceIntro } from '../jeju/voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
 import { useDetailStore } from '@renderer/store/detailStore';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import type { Lang } from '@renderer/lib/i18n';

@@ -4,6 +4,8 @@
    [화성휴게소] main 1 #005AB4); the MBTI workflow keeps its 5494:158615 layout. */
 
 .root {
+  /* ▲/▼ stay at 2103 / 2223 under a description of any length. */
+  --scroll-shift: calc(0px - var(--header-push, 0px));
   position: absolute;
   inset: 0;
   width: 2160px;
@@ -25,21 +27,8 @@
 }
 
 .regionTab {
-  box-sizing: border-box;
-  width: 565px;
-  height: 170px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ffffff;
-  border: none;
-  border-radius: 42.9px;
   font-family: 'Pretendard', var(--kiosk-font, sans-serif);
-  font-weight: 500;
-  font-size: 50px;
-  line-height: 1;
   color: #999999;
-  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -87,14 +76,6 @@
   position: relative;
   display: inline-grid;
   justify-items: center;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  color: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .categoryTab > span,
@@ -148,30 +129,7 @@
 
 /* A card is a <button> (opens the detail page) — reset the button chrome. */
 .card {
-  display: flex;
-  flex-direction: column;
   width: 483.767px;
-  text-align: left;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Placeholder Square — 20% grey under the poster, radius 10. */
-.thumb {
-  width: 483.767px;
-  height: 683.286px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: rgba(147, 147, 147, 0.2);
-}
-
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 /* Title — Noto Sans Bold 35, centred on y1823.99 (52.7 under the poster). */
@@ -201,33 +159,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-/* ▲/▼ (7918:121994 / 121995 — x2027, y2103 / y2223): the 검색 page export. */
-.scrollBtn {
-  position: absolute;
-  left: 2027px;
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  z-index: 5;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.scrollUp   { top: 2103px; }
-.scrollDown { top: 2223px; }
-
-.scrollBtnImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.scrollUp .scrollBtnImg   { transform: rotate(90deg); }
-.scrollDown .scrollBtnImg { transform: rotate(-90deg); }
 
 /* Position pill (7918:121996): 34px main 1 at x2128, its top at y1214 when the
    list is at the top. The track is as tall as the list window. */
@@ -259,26 +190,8 @@
   height: 219px;
 }
 
-.qrDivider {
-  position: absolute;
-  left: 156px;
-  top: 0;
-  width: 1556px;
-  height: 1px;
-  background: #ebebeb;
-  border-radius: 2px;
-}
-
 .qrFrame {
-  position: absolute;
-  left: 1551px;
-  top: 16px;
-  box-sizing: border-box;
-  width: 187px;
-  height: 187px;
   border: 4.29px solid #005ab4;
-  border-radius: 25px;
-  background: #ffffff;
 }
 
 .qrImg {
@@ -297,19 +210,11 @@
 }
 
 .qrSource {
-  position: absolute;
   right: 633px;
   top: 171.5px;
   transform: translateY(-50%);
-  margin: 0;
   font-family: 'Pretendard', var(--kiosk-font, sans-serif);
-  font-weight: 300;
-  font-size: 38px;
-  line-height: normal;
-  letter-spacing: 0.38px;
-  color: #000000;
   text-align: right;
-  white-space: nowrap;
 }
 
 /* Holds the shared detail page (its card at 1090, frame 7918:122043). */
@@ -317,30 +222,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-
-/* 상점 검색 promo (7918:121878): the "WITH 키오스크로!" art under a 15px main 1
-   strip; it opens 검색. */
-.searchBanner {
-  position: absolute;
-  left: 0;
-  top: 3267px;
-  width: 2160px;
-  height: 573px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  overflow: hidden;
-  transform: translateY(calc(-1 * var(--hwaseong-mode-push, 0px)));
-}
-
-.searchBanner img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
+  --event-card-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
 }
 
 .searchBannerStrip {
@@ -357,29 +239,11 @@
 /* 4×2 toggle grid — 5494:158632: 283×283, r50, border5, gap-x113 gap-y90.
    Unselected uses 글씨-main #999 (border + text); selected turns blue. */
 .mbtiGrid {
-  position: absolute;
   top: calc(1088px + var(--header-push, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  display: grid;
-  grid-template-columns: repeat(4, 283px);
-  column-gap: 113px;
-  row-gap: 90px;
 }
 
 .mbtiCell {
-  box-sizing: border-box;
-  width: 283px;
-  height: 283px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: #ffffff;
   border: 5px solid #999999;
-  border-radius: 50px;
-  cursor: pointer;
   font-family: var(--kiosk-font, 'Noto Sans KR', sans-serif);
 }
 
@@ -412,37 +276,10 @@
 
 /* CTA "추천 결과 보기" / "결과 로딩중.." — 5494:158629: 500×120, r30. */
 .mbtiCta {
-  position: absolute;
   top: calc(1875px + var(--header-push, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  box-sizing: border-box;
   /* At least the frame's 500, and wider for a label that needs it — "See
      recommendations" ran out past both sides of a fixed 500. Stays centred. */
-  width: max-content;
-  min-width: 500px;
-  max-width: 1700px;
-  padding: 0 50px;
-  height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background: #ffffff;
-  border: 5px solid var(--kiosk-primary);
-  border-radius: 30px;
   font-family: var(--kiosk-font, 'Noto Sans KR', sans-serif);
-  font-weight: 700;
-  font-size: 50px;
-  color: var(--kiosk-primary);
-  cursor: pointer;
-}
-
-.mbtiCtaLoading {
-  border-color: #999999;
-  font-weight: 600;
-  color: #999999;
-  cursor: default;
 }
 
 .mbtiSpinner {
@@ -462,22 +299,11 @@
 
 /* Description — 5494:158631: centered, 55px bold, "화성시 이벤트" in var(--kiosk-primary). */
 .mbtiDesc {
-  position: absolute;
   top: calc(2141px + var(--header-push, 0px));
-  left: 50%;
   transform: translateX(-50%);
   width: 1036px;
-  margin: 0;
-  text-align: center;
   font-family: var(--kiosk-font, 'Noto Sans KR', sans-serif);
-  font-weight: 700;
-  font-size: 55px;
   line-height: 1.85;
-  color: #000000;
-}
-
-.mbtiAccent {
-  color: var(--kiosk-primary);
 }
 
 /* ── Shared modal overlay (dark scrim, centered content) ── */
@@ -523,7 +349,6 @@
   width: 526px;
   height: 683px;
   border-radius: 11px;
-  background: rgba(142, 142, 142, 0.2);
 }
 
 .resultTitle {
@@ -566,101 +391,16 @@
   color: var(--kiosk-primary);
 }
 
-/* QR zoom modal: 1035×1035, big QR + corner frame. */
-.qrZoomBox {
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 60px;
-  width: 1035px;
-  height: 1035px;
-  background: #ffffff;
-  border: 5px solid #e8e8e8;
-  border-radius: 50px;
-  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
-}
-
-.qrZoomFrame {
-  position: relative;
-  width: 631px;
-  height: 631px;
-}
-
-.qrCorner {
-  position: absolute;
-  color: var(--kiosk-primary);
-  font-size: 130px;
-  line-height: 1;
-}
-
-.qrCornerTL {
-  top: -46px;
-  left: -24px;
-}
-
-.qrCornerTR {
-  top: -46px;
-  right: -24px;
-}
-
-.qrCornerBL {
-  bottom: -46px;
-  left: -24px;
-}
-
-.qrCornerBR {
-  bottom: -46px;
-  right: -24px;
-}
-
 .qrZoomHint {
-  margin: 0;
   font-family: var(--kiosk-font, 'Noto Sans KR', sans-serif);
-  font-weight: 700;
-  font-size: 55px;
-  color: var(--kiosk-primary);
-  letter-spacing: 0.55px;
-}
-
-.qrZoomClose {
-  position: absolute;
-  top: 40px;
-  right: 40px;
-  width: 108px;
-  height: 108px;
-  border: none;
-  background: transparent;
-  color: #555555;
-  font-size: 60px;
-  cursor: pointer;
 }
 
 /* Empty / error state — centred in the two-row list window. */
 .emptyState {
-  position: absolute;
   left: 50%;
   top: calc(1925.6px + var(--header-push, 0px));
   transform: translate(-50%, -50%);
-  margin: 0;
   font-family: 'Pretendard', var(--kiosk-font, sans-serif);
-  font-size: 52px;
-  font-weight: 500;
-  color: #999;
-  text-align: center;
-}
-
-/* MBTI recommendation result thumbnail + empty state. */
-.resultThumb {
-  overflow: hidden;
-}
-.resultThumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 /* No-recommendation popup — small centered card with a message. */
 .noDataBox {
@@ -759,9 +499,4 @@
   width: 992px;
   top: 3157px;
   transform: translateY(-50%);
-}
-
-/* The promo under the mode bar. */
-.lowEvents .searchBanner {
-  top: 146px;
 }

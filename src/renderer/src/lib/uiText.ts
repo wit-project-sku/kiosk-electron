@@ -33,8 +33,7 @@ const UI_TEXT = {
   // ── 고궁안내 detail labels ─────────────────────────────────────────────
   // Palace_History / _Attraction / _OpeningTime / _Fee were Localization_Insa rows
   // until the sheet was restructured (2026-09-30) and were dropped without a
-  // replacement. PalaceDetailCard still asks the sheet first, so an operator who
-  // restores the rows wins; these stop t() printing the bare key in the meantime.
+  // replacement. The card that drew them left with the old 고궁안내 상세 (2026-12-17).
   palaceHistory: {
     ko: '역사', en: 'History', ja: '歴史', zh: '历史',
     vi: 'Lịch sử', th: 'ประวัติ', ru: 'История', id: 'Sejarah',
@@ -320,55 +319,6 @@ const UI_TEXT = {
     ru: ' вон',
     id: ' KRW',
   },
-  /** 환율 page copy for 오산 / 화성, whose sheets carry no 환율 rows — the same
-   *  words 인사동's 환율 page uses. */
-  exchangeTabLive: {
-    ko: '실시간 환율', en: 'Live Rates', ja: 'リアルタイム為替', zh: '实时汇率',
-    vi: 'Tỷ giá trực tiếp', th: 'อัตราเรียลไทม์', ru: 'Курсы валют', id: 'Kurs Terkini',
-  },
-  exchangeTabCalc: {
-    ko: '환율계산기', en: 'Converter', ja: '為替計算機', zh: '汇率计算器',
-    vi: 'Máy tính tỷ giá', th: 'เครื่องคำนวณ', ru: 'Калькулятор', id: 'Kalkulator',
-  },
-  exchangeBaseRate: {
-    ko: '기준 환율', en: 'Base rate', ja: '基準為替レート', zh: '基准汇率',
-    vi: 'Tỷ giá cơ sở', th: 'อัตราอ้างอิง', ru: 'Базовый курс', id: 'Kurs dasar',
-  },
-  exchangeAmountLabel: {
-    ko: '금액:', en: 'Amount:', ja: '金額:', zh: '金额:',
-    vi: 'Số tiền:', th: 'จำนวนเงิน:', ru: 'Сумма:', id: 'Jumlah:',
-  },
-  exchangeResultLabel: {
-    ko: '환전:', en: 'Converted:', ja: '換算:', zh: '兑换:',
-    vi: 'Quy đổi:', th: 'แลกเปลี่ยน:', ru: 'Обмен:', id: 'Konversi:',
-  },
-  /** Rate update stamp — `{t}` is `26.08.30. 19:30`. */
-  exchangeAsOf: {
-    ko: '{t} 기준', en: 'As of {t}', ja: '{t} 時点', zh: '{t} 基准',
-    vi: 'Cập nhật {t}', th: 'ณ {t}', ru: 'На {t}', id: 'Per {t}',
-  },
-  /** 환율계산기 empty-field hints (오산 / 화성) — the same copy 인사동 and 제주
-   *  draw in their calculators. */
-  exchangeAmountPlaceholder: {
-    ko: '금액을 입력하세요',
-    en: 'Enter amount',
-    ja: '金額を入力してください',
-    zh: '请输入金额',
-    vi: 'Nhập số tiền',
-    th: 'กรอกจำนวนเงิน',
-    ru: 'Введите сумму',
-    id: 'Masukkan jumlah',
-  },
-  exchangeResultPlaceholder: {
-    ko: '자동으로 계산됩니다',
-    en: 'Calculated automatically',
-    ja: '自動で計算されます',
-    zh: '自动计算',
-    vi: 'Tự động tính',
-    th: 'คำนวณอัตโนมัติ',
-    ru: 'Рассчитается автоматически',
-    id: 'Dihitung otomatis',
-  },
   /** Generic fallbacks for the AR-한복 nav buttons. Insadong/오색시장 have
    *  location-specific sheet rows (MainButton_Map / MainButton_WC); 화성휴게소
    *  has neither, and this screen is shared, so `t()` alone would print the raw
@@ -427,7 +377,7 @@ const UI_TEXT = {
   // placeholder 페이지 설명문.
 
   /**
-   * 제주 검색 — passed by JejuSearch as a `subtitle` prop rather than mapped in
+   * 제주 검색 — passed by ShopSearch as a `subtitle` prop rather than mapped in
    * i18n, because 검색 is also Insadong's, 오산's and 화성's header id and those
    * pages draw no description row (see EXTRA_SUBTITLE_KEYS).
    *
@@ -526,6 +476,18 @@ const UI_TEXT = {
     th: '# วันที่มืดหรือมีเมฆมาก ภาพ AI อาจดูไม่เป็นธรรมชาติ',
     ru: '# В тёмную или пасмурную погоду ИИ-фото может выглядеть неестественно',
     id: '# Saat gelap atau mendung, hasil foto AI bisa kurang alami',
+  },
+  /** Over the outfit picker when the photo could not be taken or made. Same
+   *  wording as the spoken `shoot.failed` line. */
+  photoFailed: {
+    ko: '사진을 만들지 못했습니다.\n다시 촬영해 주세요.',
+    en: 'We couldn’t create your photo.\nPlease try again.',
+    ja: '写真を作成できませんでした。\nもう一度撮影してください。',
+    zh: '照片制作失败。\n请重新拍摄。',
+    vi: 'Không tạo được ảnh.\nVui lòng chụp lại.',
+    th: 'สร้างภาพไม่สำเร็จ\nกรุณาถ่ายใหม่',
+    ru: 'Не удалось создать фото.\nПопробуйте снова.',
+    id: 'Foto gagal dibuat.\nSilakan ulangi.',
   },
   // ── 화성휴게소 home 도로교통상황 board (GET /api/traffic/expressway) ─────
   // No Localization_Hwaseong rows exist for the board. The server's typeName /

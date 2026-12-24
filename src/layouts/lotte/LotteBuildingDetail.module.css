@@ -129,12 +129,14 @@
 /* ── Top bar ─────────────────────────────────────────────────────────── */
 /* The shared header's row (LotteHeader .topRow: 170 · 125 · 1820 × 82, 제주's), so the pin sits
    over 홈 and the date ends over 뒤로 (2026-12-10), as on every other sub-page. */
+/* The home's top bar, to the pixel (84 · 125 · 2000 × 83), so the brand and the date do not move
+   when a page opens (2026-12-16). Wider than the 1820 column under it, which keeps its place. */
 .topBar {
   position: absolute;
-  left: 170px;
+  left: 84px;
   top: 125px;
-  width: 1820px;
-  height: 82px;
+  width: 2000px;
+  height: 83px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -428,6 +430,9 @@
   object-fit: cover;
   pointer-events: none;
 }
+/* No photo: the no-image picture (700 × 524) whole — the 288 × 160 slot is wider, so it is fitted
+   on the picture's own edge colours (#EDEDED left, #A2A2A2 right), as 여기는 롯데's cards do. */
+.spotThumbNone { object-fit: contain; background: linear-gradient(90deg, #EDEDED 50%, #A2A2A2 50%); }
 
 /* ── 버튼: the one that opens the 소개 page ──────────────────────────────── */
 .infoBtnAction {
@@ -615,6 +620,49 @@
   font-size: calc(70px * var(--fit, 1));
   font-weight: 500;
   line-height: 101.4px;
+}
+
+/* 261215 수정 — the '공식홈 보기' QR card (9882:12527): red #E30413, 232 × 291, its white 200 box and
+   the caption under it. Top 1114, 270 in from the right on every building (9882:12606). */
+.introQr {
+  position: absolute;
+  top: 1114px;
+  right: 164px;
+  z-index: 2;
+  width: 232px;
+  height: 291px;
+  box-sizing: border-box;
+  padding-top: 19px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 22px;
+  background: #E30413;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+.introQrCode {
+  width: 200px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 17px;
+  background: #fff;
+}
+.introQrCode > svg {
+  width: 160px;
+  height: 160px;
+}
+.introQrLabel {
+  /* A box the card's width less its margins, so useFitText sees an overflow. */
+  width: 212px;
+  margin-top: 10px;
+  text-align: center;
+  white-space: nowrap;
+  color: #fff;
+  font-size: calc(40px * var(--fit, 1));
+  font-weight: 500;
+  line-height: 48px;
 }
 
 .featurePhoto {

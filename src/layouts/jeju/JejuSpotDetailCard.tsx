@@ -8,7 +8,7 @@
  *   · 뭐먹지/뭐사지 > 상세     nodes 6212:55208 / 6212:55257 (card 164px lower)
  * (Diffing the two renders below y700: 976 of 4.75M pixels differ, all
  * antialiasing.) Only the page header changes, so the callers own that and
- * share this. Same split Osan uses with OsanSpotDetailCard.
+ * share this. The other sites share shops/SpotDetailCard.
  */
 import { useMemo, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -19,9 +19,10 @@ import { buildDetailCardSaveUrlForQr } from '@renderer/lib/detailCardSave';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
 import mapRentalcarHouse from '@renderer/assets/photos/jeju/help/map-rentalcar-house.png';
 import { ImageLightbox } from '../components/ImageLightbox';
-import { JejuAirportDirections } from './JejuAirportDirections';
-import { JejuSpotMap, type MapSpot } from './JejuSpotMap';
+import { AirportDirections } from '@layouts/components/AirportDirections';
+import { SpotMap, type MapSpot } from '@layouts/components/SpotMap';
 import styles from './JejuSpotDetailCard.module.css';
+import { RatingStar } from '@layouts/components/RatingStar';
 
 /** Photo slots in the gallery — the Figma draws a fixed 2×2. */
 const PHOTOS = 4;
@@ -87,17 +88,6 @@ function InfoIcon({ name, size }: { name: string; size?: string }): JSX.Element 
     <span className={styles.infoIconSlot}>
       <img src={url} alt="" className={`${styles.infoIcon} ${size ?? ''}`} draggable={false} />
     </span>
-  );
-}
-
-function RatingStar({ filled }: { filled: boolean }): JSX.Element {
-  return (
-    <svg className={styles.star} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path
-        d="M12 2.4l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 18.06l-5.88 3.09 1.12-6.55L2.48 9.96l6.58-.96z"
-        fill={filled ? '#FECF45' : '#DADADA'}
-      />
-    </svg>
   );
 }
 
@@ -178,7 +168,7 @@ export function JejuSpotDetailCard({
   const mapPin = jejuIconUrl('ico-map-pin');
 
   /**
-   * The one pin on the 상세 map. Memoised because JejuSpotMap refits whenever
+   * The one pin on the 상세 map. Memoised because SpotMap refits whenever
    * the array's IDENTITY changes — a fresh array each render would snap the map
    * back to its opening view every time the card re-rendered, so a visitor who
    * panned it would never get to keep the pan.
@@ -274,10 +264,10 @@ export function JejuSpotDetailCard({
         {/* ── 상세 map (6876:62703) ──
             Opens the card on 관광명소, above the name. One inert pin on the
             attraction, pannable and zoomable; it drives no list, so it carries
-            neither the count pill nor 전체 보기 — see JejuSpotMap. */}
+            neither the count pill nor 전체 보기 — see SpotMap. */}
         {showSpotMap && (
           <div className={styles.spotMap}>
-            <JejuSpotMap
+            <SpotMap
               spots={spotMapPins}
               width={SPOT_MAP_W}
               height={SPOT_MAP_H}
@@ -436,7 +426,7 @@ export function JejuSpotDetailCard({
                     )}
                     <span className={styles.stars}>
                       {[0, 1, 2, 3, 4].map((i) => (
-                        <RatingStar key={i} filled={i < filledStars} />
+                        <RatingStar className={styles.star} key={i} filled={i < filledStars} />
                       ))}
                     </span>
                     <span className={styles.ratingText}>{item.rating}</span>
@@ -490,7 +480,7 @@ export function JejuSpotDetailCard({
           <>
             <div className={styles.divider} />
             <div className={styles.airportDirections}>
-              <JejuAirportDirections
+              <AirportDirections
                 route={route}
                 destination={item.name}
                 lang={lang}

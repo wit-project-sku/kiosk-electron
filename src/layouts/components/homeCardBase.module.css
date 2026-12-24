@@ -1,0 +1,162 @@
+/* What the homes' three feature cards share, for `composes`: one size, a 30 radius, the 45 / 38
+   type and one background per place in the row. Each home keeps where its picture and text start.
+   The second and third backgrounds on every site (2026-12-21): #F3EAE3, and #E7E6E6 for 이벤트. The first
+   (뭐하지) is #F5F1EF; 롯데 and 혜화 give it their own. */
+
+/* The row itself ends where the white tile panel under it does (135 … 2024; 2026-12-18), and the
+   cards share what is left between them. ♿'s panel is another: there the site moves the row. */
+/* One size on every site, ♿ too (2026-12-18): change it here. The picture is 220 on the first card and
+   200 on the second and third (.narrow; 2026-12-19). */
+.row {
+  --home-card-height: 310px;
+  --home-card-art: 220px;
+  /* .even's width: ♿'s row is shorter, and a site's ♿ row sets 595. */
+  --home-card-even: 610px;
+  /* .even: the text starts this far from the card's left end, the picture ends this far from its right. */
+  --home-card-pad: 50px;
+
+  position: absolute;
+  left: 135px;
+  width: 1889px;
+  height: var(--home-card-height);
+  display: flex;
+  justify-content: space-between;
+}
+
+.card {
+  position: relative;
+  flex: none;
+  height: var(--home-card-height);
+  padding: 0;
+  border: none;
+  border-radius: 30px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The picture: its longer side is --home-card-art, whatever its shape. Each home gives the left. */
+.art {
+  position: absolute;
+  top: calc((var(--home-card-height) - var(--home-card-art)) / 2);
+  width: var(--home-card-art);
+  height: var(--home-card-art);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.title {
+  position: absolute;
+  margin: 0;
+  font-size: 45px;
+  font-weight: 700;
+  line-height: 1;
+  color: #000;
+  white-space: nowrap;
+}
+
+.sub {
+  position: absolute;
+  margin: 0;
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1;
+  color: #999;
+  white-space: nowrap;
+}
+
+/* Other languages — title and subtitle as ONE column centred in the card, so a title that wraps
+   pushes its subtitle down. All the cards scale together (--fit) if one still overflows. */
+.text {
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(29px * var(--fit, 1));
+}
+
+/* Wrap at word boundaries only. `normal`, not `keep-all`: this block is never Korean, and keep-all
+   would turn a Japanese or Chinese title into one unbreakable run. */
+.text .title,
+.text .sub {
+  position: static;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.text .title {
+  font-size: calc(45px * var(--fit, 1));
+  line-height: 1.02;
+}
+
+.text .sub {
+  font-size: calc(38px * var(--fit, 1));
+  line-height: 1.1;
+}
+
+/* 화성's widths (2026-12-19): the first card is the long one, for its 교통상황 layout. ♿'s row is 29
+   shorter, and there the first card gives it up (706). A second row, inside the panel, has its own. */
+.wide {
+  width: 750px;
+}
+
+.narrow {
+  --home-card-art: 200px;
+
+  width: 540px;
+}
+
+/* Every other site: three cards of one width (2026-12-21). Declared after .wide / .narrow so it wins
+   their width when composed with them; .narrow still gives cards 2 and 3 their 200 picture. A
+   picture on the right is placed from the card's right end: calc(var(--home-card-even) - …). */
+.even {
+  width: var(--home-card-even);
+}
+
+/* Text on the left, picture on the right, the same margin outside both (2026-12-21). The picture's
+   size is its card's --home-card-art, so one rule places the second and third cards. */
+.even .art {
+  left: calc(var(--home-card-even) - var(--home-card-pad) - var(--home-card-art));
+}
+
+.even .title,
+.even .sub,
+.even .text {
+  left: var(--home-card-pad);
+}
+
+/* Other languages wrap 20 short of the picture. */
+.even .text {
+  width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);
+}
+
+/* The first card (뭐하지, .wide) the other way round: the picture on the left, the same margin
+   outside it, and the text as far again past it. */
+.even.wide .art {
+  left: var(--home-card-pad);
+}
+
+.even.wide .title,
+.even.wide .sub,
+.even.wide .text {
+  left: calc(2 * var(--home-card-pad) + var(--home-card-art));
+}
+
+.even.wide .text {
+  width: calc(var(--home-card-even) - 2 * var(--home-card-pad) - var(--home-card-art) - 20px);
+}
+
+.first {
+  background: #f5f1ef;
+}
+
+.second {
+  background: #f3eae3;
+}
+
+.third {
+  background: #e7e6e6;
+}

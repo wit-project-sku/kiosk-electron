@@ -37,10 +37,11 @@ function mergeInto(target: LocalizationByLang, extra: LocalizationByLang): void 
  * NOT a single GOOGLE_SHEETS_ID env — so a W005 machine can never read W004's
  * data. Mirrors the build-time sheet IDs in scripts/sync-sheet.mjs; keep in sync.
  */
-const INSADONG_SHEET_ID = '1AVZoyepjrlWIUtwXamGRYU6TWkKKKgVb7fzwEtbRDaw';
-const OSAEK_SHEET_ID = '1_CkWFXfB7ud0sJw-cnIWGvFlTzF12UxDuNylp5HkOiw';
-const HWASEONG_SHEET_ID = '14aWRWrJXPC_J-W4GpZqa_g-3fDjjUsy6BpAhDg8OvVU';
+const INSADONG_SHEET_ID = '1QdAcj8RIcOI9WF9nBjcBd_xAnOQHAYK9pXmwZZ0RN1U';
+const OSAEK_SHEET_ID = '1w5JBggWkaZv5sqkZ6HE0fVRueIx_hSY36IogiIQd51M';
+const HWASEONG_SHEET_ID = '1btS3I0ACO63D2HXXr50FTaRrpnpoVGpP7zNM8HdtaEY';
 const JEJU_SHEET_ID = '1A90MnKneWksKeL2zEcCUn75JKbnMFj7-OBmQsTkI72I';
+const HYEHWA_SHEET_ID = '1Jqq1MvzNCdKvEuWV3D6HyxeDxAjxmFl0wl4d9UN1NRk';
 
 interface ContentSheet {
   sheetId: string;
@@ -64,6 +65,14 @@ const JEJU_VOICE_RANGE = "'Text-to-speech_Script'!A:M";
 /** 제주's data tabs read at launch, and the columns each generator in sync-sheet uses. */
 const JEJU_AI_CATEGORY_RANGE = 'AICategory_Jeju!A:Z';
 const JEJU_FACILITY_RANGE = 'AirportFacilityData_Jeju!A:AJ';
+
+/** FillMe's copy and 개인정보처리방침 — kept in the 제주 tab only, read by every other FillMe venue. */
+const FILLME_ROWS: NonNullable<ContentSheet['borrowedRows']> = {
+  sheetId: JEJU_SHEET_ID,
+  range: 'Localization_Jeju_v3!A:L',
+  sourceLayout: 'JEJU_AIRPORT',
+  keyPrefix: 'Fillme_',
+};
 
 const CONTENT_SHEETS: Record<KioskLayoutId, ContentSheet> = {
   INSADONG: { sheetId: INSADONG_SHEET_ID, localizationRange: 'Localization_Insa!A:L' },
@@ -108,12 +117,12 @@ const CONTENT_SHEETS: Record<KioskLayoutId, ContentSheet> = {
     sheetId: LOTTE_SHEET_ID,
     localizationRange: LOTTE_LOCALIZATION_RANGE,
     voiceRange: JEJU_VOICE_RANGE,
-    borrowedRows: {
-      sheetId: JEJU_SHEET_ID,
-      range: 'Localization_Jeju_v3!A:L',
-      sourceLayout: 'JEJU_AIRPORT',
-      keyPrefix: 'Fillme_',
-    },
+    borrowedRows: FILLME_ROWS,
+  },
+  HYEHWA: {
+    sheetId: HYEHWA_SHEET_ID,
+    localizationRange: 'Localization_Hyehwa!A:L',
+    borrowedRows: FILLME_ROWS,
   },
 };
 
@@ -288,18 +297,23 @@ export class GoogleSheetsSyncTransport implements SyncTransport {
       // have to ride in the same batch or this write would drop them.
       if (voiceRange) mergeInto(byLang, await this.downloadVoice(client, voiceRange));
 
-      let total = 0;
-      for (const [lang, entries] of Object.entries(byLang)) {
-        if (!entries || Object.keys(entries).length === 0) continue;
-        this.translations.replaceLanguage(lang as SupportedLanguage, entries);
-        total += Object.keys(entries).length;
-      }
-      log.info('Translations updated from Google Sheets', { range, total });
+      this.replaceTranslations(byLang, range);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       this.failedRequests.record('sync_content', { range }, message);
       log.warn('Translation download failed', { range, error: message });
     }
+  }
+
+  /** Rewrite each language that has rows; one with none keeps what it had. */
+  private replaceTranslations(byLang: LocalizationByLang, range: string): void {
+    let total = 0;
+    for (const [lang, entries] of Object.entries(byLang)) {
+      if (!entries || Object.keys(entries).length === 0) continue;
+      this.translations.replaceLanguage(lang as SupportedLanguage, entries);
+      total += Object.keys(entries).length;
+    }
+    log.info('Translations updated from Google Sheets', { range, total });
   }
 
   /**

@@ -86,36 +86,18 @@ export function shopHasRentcarFerry(shop: Shop): boolean {
 }
 
 const RENTCAR_GUIDE_SHUTTLE = {
-  ko: '공항 셔틀 이용',
-  en: 'Airport shuttle',
-  ja: '空港シャトル利用',
-  zh: '机场班车',
-  vi: 'Xe đưa sân bay',
-  th: 'รถรับส่งสนามบิน',
-  ru: 'Аэропортный шаттл',
-  id: 'Antar-jemput bandara',
+  ko: '공항 셔틀 이용', en: 'Airport shuttle', ja: '空港シャトル利用', zh: '机场班车',
+  vi: 'Xe đưa sân bay', th: 'รถรับส่งสนามบิน', ru: 'Аэропортный шаттл', id: 'Antar-jemput bandara',
 };
 
 const RENTCAR_GUIDE_WALK = {
-  ko: '도보 이용',
-  en: 'On foot',
-  ja: '徒歩',
-  zh: '步行',
-  vi: 'Đi bộ',
-  th: 'เดิน',
-  ru: 'Пешком',
-  id: 'Jalan kaki',
+  ko: '도보 이용', en: 'On foot', ja: '徒歩', zh: '步行',
+  vi: 'Đi bộ', th: 'เดิน', ru: 'Пешком', id: 'Jalan kaki',
 };
 
 const RENTCAR_GUIDE_FERRY = {
-  ko: '배편 이용',
-  en: 'Ferry access',
-  ja: 'フェリー利用',
-  zh: '渡轮',
-  vi: 'Đi phà',
-  th: 'เรือข้ามฟาก',
-  ru: 'На пароме',
-  id: 'Akses feri',
+  ko: '배편 이용', en: 'Ferry access', ja: 'フェリー利用', zh: '渡轮',
+  vi: 'Đi phà', th: 'เรือข้ามฟาก', ru: 'На пароме', id: 'Akses feri',
 };
 
 /** Rentcar detail route line — how to reach the shop from the kiosk. */
@@ -158,8 +140,7 @@ function rentcarShopField(s: Shop, base: string, lang: Lang): string {
 }
 
 /** Rentcar shop name — API has Kr/En/Jp/Ch; vi/th/ru/id/… fall back to En. */
-export const shopRentcarName = (s: Shop, lang: Lang): string =>
-  rentcarShopField(s, 'shopName', lang);
+export const shopRentcarName = (s: Shop, lang: Lang): string => rentcarShopField(s, 'shopName', lang);
 
 /** Rentcar address — same English-for-non-Korean rule as {@link shopAddress}. */
 export const shopRentcarAddress = (s: Shop, lang: Lang): string =>
@@ -185,12 +166,7 @@ function rentcarNamedField(
 
 /** Localized transit-leg boarding stop — En fallback for unsupported UI langs. */
 export function shopTransitLegBoardStop(leg: ShopTransitLeg, lang: Lang): string {
-  return rentcarNamedField(
-    leg as unknown as Record<string, unknown>,
-    'boardStopName',
-    'boardStopNameKr',
-    lang,
-  );
+  return rentcarNamedField(leg as unknown as Record<string, unknown>, 'boardStopName', 'boardStopNameKr', lang);
 }
 
 /** Localized alighting bus stop — En fallback for unsupported UI langs. */
@@ -260,8 +236,7 @@ const DRIVE_DURATION: Record<Lang, (min: number) => string> = {
   id: (min) => `${min} menit berkendara`,
   es: (min) => `${min} min en coche`,
 };
-export const shopDescription = (s: Shop, lang: Lang): string =>
-  field(s, 'description', lang, s.descriptionKr);
+export const shopDescription = (s: Shop, lang: Lang): string => field(s, 'description', lang, s.descriptionKr);
 
 /**
  * Display-ready opening hours from `Shop.openTime`.
@@ -276,10 +251,7 @@ export function shopOpenTime(openTime: string | null | undefined): string {
   const trimmed = openTime.trim();
   if (!trimmed) return '';
 
-  const sanitized = trimmed
-    .replace(/\bnull\b/gi, '-')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const sanitized = trimmed.replace(/\bnull\b/gi, '-').replace(/\s+/g, ' ').trim();
   if (!/[0-9가-힣a-zA-Z]/.test(sanitized)) return '-';
 
   return sanitized;
@@ -436,38 +408,35 @@ export function padImages(urls: string[], noImage: string | undefined, count = 4
   return out;
 }
 
+/** Thumbnails fetched at a time. All at once, 혜화's 1,200 held up the photos on screen for seconds. */
+const PREFETCH_PARALLEL = 4;
+
 /**
  * Warm the browser/disk cache with shop card thumbnails (the first image of each
  * shop) in the background so list pages render instantly after the first launch.
- * Runs deferred and at idle priority.
+ * Runs deferred, a few at a time, so a list the visitor opens meanwhile gets its photos first.
  */
 export function prefetchShopThumbnails(shops: Shop[]): void {
-  const urls: string[] = [];
-  for (const s of shops) {
-    const first = shopImages(s)[0];
-    if (first) urls.push(first);
-  }
-  const run = (): void => {
-    for (const url of urls) {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
-    }
+  const urls = shops.map((s) => shopImages(s)[0]).filter((url) => url !== undefined);
+  const queue = urls.values();
+  const next = (): void => {
+    const { value: url, done } = queue.next();
+    if (done) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.fetchPriority = 'low';
+    // A photo that fails is simply not cached; the card loads it again itself.
+    img.onload = next;
+    img.onerror = next;
+    img.src = url;
   };
-  const ric = (globalThis as { requestIdleCallback?: (cb: () => void) => void })
-    .requestIdleCallback;
+  const run = (): void => {
+    for (let i = 0; i < PREFETCH_PARALLEL; i += 1) next();
+  };
+  const ric = (globalThis as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
   if (ric) ric(run);
   else setTimeout(run, 500);
 }
-
-/** Kiosk screen id → API baseCategoryKr. */
-export const SCREEN_BASE_CATEGORY: Record<string, string> = {
-  eat: '인사 뭐먹지',
-  shop: '인사 뭐사지',
-  museum: '인사동 미술관',
-  lodging: '인사동 숙박',
-  help: '인사 도와줘',
-};
 
 /**
  * The home boards' 오늘의 상점: from `pool`, the richest tier that has members —

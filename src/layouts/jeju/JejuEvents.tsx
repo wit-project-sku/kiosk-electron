@@ -10,30 +10,36 @@
  *  - the MBTI tab picks up to one letter per axis, then 추천 결과 보기 calls the
  *    recommendation endpoint.
  *
- * Both data paths are the shared ones HwaseongEvents uses (useEvents /
- * eventsApi.recommend / EventDetailScreen); only the presentation is Jeju's.
+ * The behaviour is the other sites' (useEventsScreen, useMbtiPicker); only the
+ * presentation is Jeju's.
  */
-import { Fragment, useMemo, useState } from 'react';
-import { isOk } from '@shared/types/result';
-import type { EventCategory, EventRecommendation, EventRegion } from '@shared/types/events';
+import { Fragment } from 'react';
+import type { EventCategory, EventRegion } from '@shared/types/events';
 import type { KioskController } from '@renderer/hooks/useKioskController';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
-import { useEvents } from '@renderer/hooks/useEvents';
 import { EventDetailScreen } from '@layouts/components/EventDetailScreen';
 import { pick, useLang } from '@renderer/lib/i18n';
-import type { Lang } from '@renderer/lib/i18n';
 import { sheetText, t } from '@renderer/lib/loc';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { JejuPageFrame } from './JejuPageFrame';
+import list from '@layouts/components/events/eventList.module.css';
 import styles from './JejuEvents.module.css';
 import { belowModeBar, LOW_REACH_BANNER_HEIGHT } from './lowReach';
-import { useVoiceIntro } from './voice/intro';
+import { useVoiceIntro } from '@layouts/components/voice/intro';
+import { mbtiLabel, renderSheetLines } from '@layouts/components/events/eventSheetText';
+import { CATEGORY_TABS } from '@layouts/components/events/eventTabs';
+import { useEventsScreen } from '@layouts/components/events/useEventsScreen';
+import {
+  MBTI_GRID,
+  MBTI_LABEL_KEYS,
+  useMbtiPicker,
+} from '@layouts/components/events/useMbtiPicker';
 
 interface Props {
   controller: KioskController;
 }
 
-/** API region for every recommendation call on this kiosk. */
+/** API region of the list and the recommendations. */
 const REGION: EventRegion = 'JEJU';
 
 /**
@@ -52,91 +58,9 @@ const CLOSE_LABEL = {
   id: 'Tutup',
 };
 
-/**
- * Two tabs — 제주도 (API region JEJU) and MBTI. The previous frames drew three
- * (종로구 / 인사동 / MBTI, Insadong districts left over from the source file) and
- * this file cut them down to two; the redesign agrees, and 6212:54808 now draws
- * exactly these two. `.tab` is flex:1, so a third would re-space the row.
- *
- * Region label from Localization_Jeju `Event_Tab_Jeju` (fallback 제주도).
- * MBTI is a loan word with no row of its own and needs none.
- */
-const TABS: Array<{ id: string; key: string | null; label: string }> = [
-  { id: 'REGION', key: 'Event_Tab_Jeju', label: '제주도' },
-  { id: 'MBTI', key: null, label: 'MBTI' },
-];
-
 const VOICE_LIST = ['jeju.event.list'] as const;
 const VOICE_DETAIL = ['jeju.event.detail'] as const;
 const VOICE_MBTI = ['jeju.event.mbti'] as const;
-
-/**
- * Category chips under the region tabs (Figma 6052:46478). Labels come from the
- * localization table by key. Localization_Jeju now carries all four itself, so
- * `t()` answers from the 제주 rows rather than falling through to Insadong's.
- */
-const CATEGORY_TABS: { key: string; value: EventCategory }[] = [
-  { key: 'Event_Category_All', value: 'ALL' },
-  { key: 'Event_Category_performance', value: 'SHOW' },
-  { key: 'Event_Category_exibition', value: 'EXHIBITION' },
-  { key: 'Event_Category_etc', value: 'ETC' },
-];
-
-/**
- * The design draws a SCROLLBAR beside the grid and no page buttons — unlike
- * Hwaseong, which paginates six at a time. So one generous page is fetched and
- * the grid scrolls; six cards (3×2) are visible at rest, exactly as drawn.
- */
-const PAGE_SIZE = 30;
-
-type MbtiAxis = 'E' | 'I' | 'S' | 'N' | 'T' | 'F' | 'J' | 'P';
-
-const MBTI_PAIRS: [MbtiAxis, MbtiAxis][] = [
-  ['E', 'I'],
-  ['S', 'N'],
-  ['T', 'F'],
-  ['J', 'P'],
-];
-
-/** Figma row-major order (6052:45935): E S T J / I N F P. */
-const MBTI_GRID: MbtiAxis[] = ['E', 'S', 'T', 'J', 'I', 'N', 'F', 'P'];
-
-/** Authored Korean, the fallback behind `Event_MBTI_types`. */
-const MBTI_LABELS: Record<MbtiAxis, string> = {
-  E: '외향적', I: '내향적',
-  S: '경험적', N: '상상적',
-  T: '이성적', F: '감성적',
-  J: '계획적', P: '즉흥적',
-};
-
-/**
- * The eight axis words, from Localization_Jeju `Event_MBTI_types`.
- *
- * The sheet stores them as ONE bracketed list — "[외향적, 경험적, …]" — in
- * MBTI_GRID's own row-major order (E S T J / I N F P), which is why this maps
- * positionally onto that array rather than onto MBTI_PAIRS.
- *
- * ★ Split on the IDEOGRAPHIC comma too: ja and zh separate with 、 rather than
- * ",", so a plain `split(',')` returns the whole list as one item and every
- * Japanese tile would read the entire sentence. Anything that does not yield
- * exactly eight parts is discarded and the authored Korean stands.
- */
-const mbtiLabels = (lang: Lang): Record<MbtiAxis, string> => {
-  const raw = sheetText('Event_MBTI_types', lang);
-  const parts = raw
-    .replace(/^\s*\[|\]\s*$/g, '')
-    .split(/[,、，]/)
-    .map((v) => v.trim())
-    .filter(Boolean);
-  if (parts.length !== MBTI_GRID.length) return MBTI_LABELS;
-  return Object.fromEntries(MBTI_GRID.map((a, i) => [a, parts[i]!])) as Record<MbtiAxis, string>;
-};
-
-/**
- * A sheet line that stores its own break as a literal `<br/>`. Rendered as real
- * line breaks rather than injected as HTML — the cell is operator text.
- */
-const brLines = (text: string): string[] => text.split(/<br\s*\/?>/i).map((l) => l.trim());
 
 /*
  * ★ NO QR on this page (removed 2026-08-24 at the user's request). It used to
@@ -155,14 +79,12 @@ const RESULT_SLOTS = 2;
 export function JejuEvents({ controller }: Props): JSX.Element {
   const lang = useLang();
   const closeIcon = jejuIconUrl('ico-close');
-  const [tab, setTab] = useState('REGION');
-  const [category, setCategory] = useState<EventCategory>('ALL');
-  const [detailId, setDetailId] = useState<number | null>(null);
-  useVoiceIntro(tab === 'MBTI' ? VOICE_MBTI : detailId != null ? VOICE_DETAIL : VOICE_LIST);
-  const [selected, setSelected] = useState<Set<MbtiAxis>>(new Set());
-  const axisLabels = useMemo(() => mbtiLabels(lang), [lang]);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'results'>('idle');
-  const [results, setResults] = useState<EventRecommendation[]>([]);
+  const page = useEventsScreen(REGION, 'Event_Tab_Jeju', () =>
+    controller.navigate('home', '뒤로'),
+  );
+  const { isMbti, category, items, loading, error, detailId } = page;
+  const { selected, status, results, toggle, submit, close } = useMbtiPicker(REGION);
+  useVoiceIntro(isMbti ? VOICE_MBTI : detailId != null ? VOICE_DETAIL : VOICE_LIST);
   /* ♿ re-lays this page out rather than shifting it — the tab row moves to the
      foot of the artboard and the MBTI content follows it down — so almost every
      positioned element takes a second class. See the low-reach block at the end
@@ -171,18 +93,8 @@ export function JejuEvents({ controller }: Props): JSX.Element {
   /* Params are optional because CSS Module lookups are typed `string | undefined`. */
   const low = (base?: string, alt?: string): string => `${base ?? ''} ${lowReach ? alt ?? '' : ''}`;
 
-  const isMbti = tab === 'MBTI';
-  // Passing a null region on the MBTI tab skips the fetch entirely.
-  const { items, loading, error } = useEvents(isMbti ? null : REGION, category, 1, PAGE_SIZE);
-
-  const selectTab = (id: string): void => {
-    setTab(id);
-    setDetailId(null);
-  };
-
   const selectCategory = (value: EventCategory): void => {
-    setCategory(value);
-    setDetailId(null);
+    page.selectCategory(value);
     /* VideoSubtitle_귀이, 재생조건 "이벤트 -> 카테고리 선택": Event_Category.
        ALL is the unfiltered list rather than a category, so it hands the display
        back to the screen's own Event clip — otherwise entering the page (which
@@ -190,41 +102,12 @@ export function JejuEvents({ controller }: Props): JSX.Element {
     void window.api.kiosk.setScreen(value === 'ALL' ? 'events' : 'events_category');
   };
 
-  // Back closes an open event detail first; from the list it leaves the screen.
-  const goBack = (): void => {
-    if (detailId !== null) setDetailId(null);
-    else controller.navigate('home', '뒤로');
-  };
-
-  const toggle = (letter: MbtiAxis): void => {
-    if (status === 'loading') return;
-    setSelected((prev) => {
-      const next = new Set(prev);
-      // One pick per axis: choosing E clears I, and tapping again deselects.
-      const pair = MBTI_PAIRS.find((p) => p.includes(letter))!;
-      next.delete(pair[0] === letter ? pair[1] : pair[0]);
-      if (next.has(letter)) next.delete(letter);
-      else next.add(letter);
-      return next;
-    });
-  };
-
-  const getResults = async (): Promise<void> => {
-    setStatus('loading');
-    // Letters in canonical axis order, e.g. "ENFP" — may be partial, which the
-    // copy explicitly tells the visitor is fine.
-    const mbti = MBTI_PAIRS.map(([a, b]) => (selected.has(a) ? a : selected.has(b) ? b : '')).join('');
-    const res = await window.api.eventsApi.recommend({ region: REGION, mbti });
-    setResults(isOk(res) ? res.value : []);
-    setStatus('results');
-  };
-
   return (
     <JejuPageFrame
       controller={controller}
       title="제주도 이벤트"
       bannerFallback="banner-detail"
-      onBack={goBack}
+      onBack={page.goBack}
       /* ♿ 6532:39157: the mode-bar shape with the promo KEPT under the bar, so
          the header lands at bar + 573 (the frame's 686). The body shift stays 0 — this page
          positions its own low-reach body (see the CSS). */
@@ -232,15 +115,15 @@ export function JejuEvents({ controller }: Props): JSX.Element {
       lowReachBarBanner
       lowReachShift={belowModeBar(LOW_REACH_BANNER_HEIGHT)}
     >
-      <div className={low(styles.tabs, styles.tabsLow)}>
-        {TABS.map((tb) => (
+      <div className={low(list.tabs, list.tabsLow)}>
+        {page.tabs.map((tb) => (
           <button
             key={tb.id}
             type="button"
-            className={`${styles.tab} ${tab === tb.id ? styles.tabActive : ''}`}
-            onClick={() => selectTab(tb.id)}
+            className={`${list.tab} ${tb.selected ? list.tabActive : ''}`}
+            onClick={tb.select}
           >
-            {tb.key ? sheetText(tb.key, lang, { ko: tb.label }) : tb.label}
+            {tb.label}
           </button>
         ))}
       </div>
@@ -250,13 +133,13 @@ export function JejuEvents({ controller }: Props): JSX.Element {
           {/* One centred line, "전체 ㅣ 공연 ㅣ 전시 ㅣ 기타" — the ㅣ separators
               are real glyphs in the design, drawn between the labels rather
               than as a border, so they are rendered as inert spans. */}
-          <div className={low(styles.chips, styles.chipsLow)}>
+          <div className={low(list.chips, list.chipsLow)}>
             {CATEGORY_TABS.map((c, i) => (
               <Fragment key={c.value}>
-                {i > 0 && <span className={styles.chipSep}>ㅣ</span>}
+                {i > 0 && <span className={list.chipSep}>ㅣ</span>}
                 <button
                   type="button"
-                  className={`${styles.chip} ${c.value === category ? styles.chipActive : ''}`}
+                  className={`${list.chip} ${c.value === category ? list.chipActive : ''}`}
                   onClick={() => selectCategory(c.value)}
                 >
                   {t(c.key, lang)}
@@ -274,35 +157,35 @@ export function JejuEvents({ controller }: Props): JSX.Element {
             // layer (only the map re-enables), but JejuPageFrame's `.body > *`
             // rule would force it back to `auto` at equal specificity and let it
             // swallow every tap on the header underneath.
-            <div className={low(styles.detailHost, styles.detailHostLow)}>
+            <div className={low(list.detailHost, styles.detailHostLow)}>
               <EventDetailScreen eventId={detailId} accent="#ff7f0f" />
             </div>
           ) : (
             <>
-              <div className={low(styles.listScroll, styles.listScrollLow)}>
-                <div className={styles.list} data-voice-list>
+              <div ref={page.listRef} className={low(`${list.listScroll} ${styles.listScroll}`, styles.listScrollLow)}>
+                <div className={list.list} data-voice-list>
                   {items.map((event) => (
                     <button
                       key={event.eventId}
                       type="button"
-                      className={styles.card}
-                      onClick={() => setDetailId(event.eventId)}
+                      className={list.card}
+                      onClick={() => page.openDetail(event.eventId)}
                     >
                       {/* The plate is always drawn: it is the design's empty-image
                           state and also what shows while a photo loads. */}
-                      <span className={styles.cardThumb}>
+                      <span className={list.cardThumb}>
                         {event.mainImage && (
                           <img src={event.mainImage} alt="" draggable={false} loading="lazy" />
                         )}
                       </span>
-                      <span className={styles.cardTitle}>{event.title}</span>
-                      <span className={styles.cardVenue}>{event.location}</span>
+                      <span className={list.cardTitle}>{event.title}</span>
+                      <span className={list.cardVenue}>{event.location}</span>
                     </button>
                   ))}
                 </div>
 
                 {!loading && items.length === 0 && (
-                  <p className={styles.listEmpty} data-voice-state={error ? 'error' : 'empty'}>
+                  <p className={`${list.listEmpty} ${styles.listEmpty}`} data-voice-state={error ? 'error' : 'empty'}>
                     {error ? '이벤트를 불러오지 못했습니다.' : '등록된 이벤트가 없습니다.'}
                   </p>
                 )}
@@ -329,7 +212,7 @@ export function JejuEvents({ controller }: Props): JSX.Element {
                 onClick={() => toggle(letter)}
               >
                 <span className={styles.letter}>{letter}</span>
-                <span className={styles.axisLabel}>{axisLabels[letter]}</span>
+                <span className={styles.axisLabel}>{mbtiLabel(letter, lang, MBTI_LABEL_KEYS[letter])}</span>
               </button>
             ))}
           </div>
@@ -343,7 +226,7 @@ export function JejuEvents({ controller }: Props): JSX.Element {
             <button
               type="button"
               className={low(styles.cta, styles.ctaLow)}
-              onClick={() => void getResults()}
+              onClick={() => void submit()}
             >
               {sheetText('Event_MBTI_results', lang, { ko: '추천 결과 보기' })}
             </button>
@@ -371,12 +254,7 @@ export function JejuEvents({ controller }: Props): JSX.Element {
                     <br />
                   </>
                 )}
-                {brLines(para).map((line, i) => (
-                  <span key={i}>
-                    {i > 0 && <br />}
-                    {line}
-                  </span>
-                ))}
+                {renderSheetLines(para)}
               </span>
             ))}
           </p>
@@ -390,7 +268,7 @@ export function JejuEvents({ controller }: Props): JSX.Element {
             <div
               className={low(styles.overlay, styles.overlayLow)}
               role="presentation"
-              onClick={() => setStatus('idle')}
+              onClick={close}
             >
               <div
                 className={`${styles.modal} ${lowReach ? styles.modalLow : ''}`}
@@ -401,7 +279,7 @@ export function JejuEvents({ controller }: Props): JSX.Element {
                 <button
                   type="button"
                   className={styles.modalClose}
-                  onClick={() => setStatus('idle')}
+                  onClick={close}
                   aria-label={pick(CLOSE_LABEL, lang)}
                   data-pad-dismiss
                 >

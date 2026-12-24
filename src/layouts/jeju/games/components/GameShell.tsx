@@ -16,6 +16,7 @@
 import type { ReactNode } from 'react';
 import { usePhotoChrome } from '../../../photo/photoChrome';
 import styles from './GameShell.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface Props {
   /** Centre pill of the header. */
@@ -69,7 +70,7 @@ export function GameShell({
     <div className={lowOsan ? `${styles.root} ${styles.rootLowOsan}` : styles.root}>
       {pageBg && <img className={styles.bg} src={pageBg} alt="" draggable={false} />}
 
-      {/* `subtitleHidden` matches steps ① and ② of the AR flow (JejuHanbokSelect):
+      {/* `subtitleHidden` matches steps ① and ② of the AR flow (RichHanbokSelect):
           the 한복체험 header reads title-only by operator request. Without it
           JejuHeader resolves a generic 제주 description from the sheet and the
           game screens would carry a line about travel information over a game. */}
@@ -88,11 +89,7 @@ export function GameShell({
 
       {children && <div className={styles.field}>{children}</div>}
 
-      {banner && (
-        <div className={styles.banner}>
-          <img src={banner} alt="" draggable={false} />
-        </div>
-      )}
+      <BannerSlot src={banner} atFoot={!lowOsan} />
 
       {overlay}
     </div>

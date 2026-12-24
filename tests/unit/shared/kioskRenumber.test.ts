@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { migrateStoredSite } from '@shared/config/kioskRenumber';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import {
+  JEJU_ID_SHIFT_FLAG,
+  LOTTE_ID_SHIFT_FLAG,
+  TEST_RIG_ID_SHIFT_FLAG,
+  V224_ID_SHIFT_FLAG,
+  migrateStoredSite,
+} from '@shared/config/kioskRenumber';
 import { sheetSiteOf } from '@shared/config/kioskLocations';
 
 const fresh = { jejuShifted: true, v224Shifted: true, testRigShifted: true, lotteShifted: true };
@@ -178,6 +186,28 @@ describe('kiosk renumber — 롯데 2026-12-11 (V254): 홍대입구 15 → 14, �
       previewSite: 'W014',
       changed: [],
     });
+  });
+});
+
+describe('kiosk renumber — W015 is 혜화 since 2026-12-16', () => {
+  it('keeps a 혜화 PC (and a preview of it) once the flags are stored', () => {
+    expect(migrateStoredSite({ kioskId: 'W015', previewSite: 'W015', ...fresh })).toEqual({
+      kioskId: 'W015',
+      previewSite: 'W015',
+      changed: [],
+    });
+  });
+
+  // A flagless W015 still reads as the old 홍대입구, so whatever writes a site must write every flag.
+  it.each(['provision-kiosk.ps1', 'scripts/provision-kiosk.mjs'])('%s writes every flag', (file) => {
+    const script = readFileSync(resolve(process.cwd(), file), 'utf-8');
+    for (const flag of [
+      JEJU_ID_SHIFT_FLAG,
+      V224_ID_SHIFT_FLAG,
+      TEST_RIG_ID_SHIFT_FLAG,
+      LOTTE_ID_SHIFT_FLAG,
+    ])
+      expect(script, flag).toContain(flag);
   });
 });
 

@@ -41,6 +41,7 @@ import type {
 } from '../types/photo';
 import type { SupportedLanguage } from '../types/kiosk';
 import type { WeatherForecast, WeatherSnapshot } from '../types/weather';
+import type { MapTileSession, MapViewport } from '../types/mapTiles';
 import type { JejuFlightSnapshot } from '../types/jejuFlight';
 import type { JejuSailingSnapshot } from '../types/jejuSailing';
 import type { WeatherPlayKey } from '../config/weatherVideo';
@@ -71,9 +72,7 @@ import type {
 } from '../types/jejuCourse';
 import type { InsaCourseQuery, InsaCourseSet } from '../types/insaCourse';
 import type {
-  EventCategory,
   EventDetail,
-  EventItem,
   EventRecommendation,
   EventsPage,
   EventsQuery,
@@ -82,9 +81,15 @@ import type {
 import type { ExpresswayTrafficSnapshot } from '../types/traffic';
 import type {
   LotteBuildingHotspots,
+  LotteEvent,
+  LotteEventCategory,
+  LotteEventDetail,
   LotteFloorGuide,
   LotteMovieShareSummary,
   LotteShowtimes,
+  LotteCourseRequest,
+  LotteCoursePlan,
+  LotteCourseInterest,
   LotteStory,
 } from '../types/lotte';
 import type { UpdateStatus } from '../types/update';
@@ -311,6 +316,11 @@ export interface IpcContract {
     request: void;
     response: Result<PhotoWorkflowState>;
   };
+  /** The camera screen could not take the photo (camera missing, busy, no frame). */
+  [IpcChannels.PhotoCaptureFailed]: {
+    request: { sessionId: string; reason: string };
+    response: Result<PhotoWorkflowState>;
+  };
   [IpcChannels.PhotoCaptureAndGenerate]: {
     request: {
       sessionId: string;
@@ -401,6 +411,14 @@ export interface IpcContract {
   [IpcChannels.WeatherForecastGet]: {
     request: void;
     response: Result<WeatherForecast | null>;
+  };
+  [IpcChannels.MapTilesSession]: {
+    request: { lang: SupportedLanguage };
+    response: Result<MapTileSession | null>;
+  };
+  [IpcChannels.MapTilesCopyright]: {
+    request: { lang: SupportedLanguage; view: MapViewport };
+    response: Result<string | null>;
   };
   [IpcChannels.FlightsGet]: {
     request: void;
@@ -524,15 +542,25 @@ export interface IpcContract {
     request: void;
     response: Result<LotteBuildingHotspots[] | null>;
   };
-  /** 롯데 이벤트 — this kiosk's events, the /api/events list shape; null when unreachable. */
+  /** 롯데 이벤트 — null on a non-롯데 kiosk or when the server could not be reached. */
   [IpcChannels.LotteEventsGet]: {
-    request: { category: EventCategory };
-    response: Result<EventItem[] | null>;
+    request: { category: LotteEventCategory };
+    response: Result<LotteEvent[] | null>;
   };
-  /** 롯데 이벤트 상세 — the /api/events detail shape; null when unreachable or gone. */
-  [IpcChannels.LotteEventGet]: {
+  /** null when gone (404 — ended, deleted, another site's) or unreachable. */
+  [IpcChannels.LotteEventDetailGet]: {
     request: { eventId: number };
-    response: Result<EventDetail | null>;
+    response: Result<LotteEventDetail | null>;
+  };
+  /** 롯데 뭐하지 코스 — null on a non-롯데 kiosk or when the server could not be reached. */
+  [IpcChannels.LotteCourseRecommend]: {
+    request: LotteCourseRequest;
+    response: Result<LotteCoursePlan | null>;
+  };
+  /** 뭐하지 즐길 거리 tiles in the server's order — null when unreachable (every tile stays on). */
+  [IpcChannels.LotteCourseInterestsGet]: {
+    request: void;
+    response: Result<LotteCourseInterest[] | null>;
   };
   /** 기부 — a read from the donation API; `data` of the server envelope. */
   [IpcChannels.DonationsGet]: {

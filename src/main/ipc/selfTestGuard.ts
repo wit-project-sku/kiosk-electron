@@ -36,6 +36,7 @@ export const SELF_TEST_BLOCKED_CHANNELS: ReadonlySet<string> = new Set([
   'photo:holdCountdown',
   'photo:resumeCountdown',
   'photo:captureAndGenerate',
+  'photo:captureFailed',
   'photo:setHoldResult',
   'photo:revealResult',
   'photo:deferResultDisplay',

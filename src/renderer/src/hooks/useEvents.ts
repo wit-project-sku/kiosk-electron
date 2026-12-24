@@ -83,10 +83,7 @@ export interface UseEventDetailResult {
  * fetching (modal closed); stale responses are ignored so quickly tapping
  * between cards can't show the wrong event.
  */
-/** Where a detail comes from — the venues' /api/events, or 롯데's own /api/lotte/events (same shape). */
-export type EventDetailSource = 'events' | 'lotte';
-
-export function useEventDetail(eventId: number | null, source: EventDetailSource = 'events'): UseEventDetailResult {
+export function useEventDetail(eventId: number | null): UseEventDetailResult {
   const [state, setState] = useState<UseEventDetailResult>({ detail: null, loading: false, error: false });
 
   useEffect(() => {
@@ -96,12 +93,11 @@ export function useEventDetail(eventId: number | null, source: EventDetailSource
     }
     let cancelled = false;
     setState({ detail: null, loading: true, error: false });
-    const request = source === 'lotte' ? window.api.lotte.getEvent(eventId) : window.api.eventsApi.detail(eventId);
-    void request
+    void window.api.eventsApi
+      .detail(eventId)
       .then((res) => {
         if (cancelled) return;
-        // 롯데 answers null when the server could not be reached or the event is gone.
-        if (isOk(res) && res.value) setState({ detail: res.value, loading: false, error: false });
+        if (isOk(res)) setState({ detail: res.value, loading: false, error: false });
         else setState({ detail: null, loading: false, error: true });
       })
       .catch(() => {
@@ -110,7 +106,7 @@ export function useEventDetail(eventId: number | null, source: EventDetailSource
     return () => {
       cancelled = true;
     };
-  }, [eventId, source]);
+  }, [eventId]);
 
   return state;
 }

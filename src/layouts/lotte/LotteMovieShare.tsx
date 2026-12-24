@@ -12,7 +12,7 @@ import { LotteQr } from './LotteQr';
 import { movieShareLink } from './lotteLinks';
 import { useLotteMovieShareSummary } from './lotteLive';
 import { LotteSteps } from './LotteSteps';
-import { lt } from './lotteText';
+import { lt, ltLines } from './lotteText';
 import { tc } from './lotteCopy';
 import { useLanguageStore } from '@renderer/store/languageStore';
 import ui from './lotteUi.module.css';
@@ -22,6 +22,8 @@ import s from './LotteMovieShare.module.css';
 const tPlainLine = (line: string): string => line.replace(/[.。]\s*$/, '');
 
 /** Perforations along each edge of the strip. */
+/** C-03 9954:69286, for a sheet without the row. */
+const TOTAL_COPY = '지금까지 [{n}편] 의 영화를\\n함께 기부했어요';
 const HOLES = 13;
 /** Films 1–3 drawn as verified in the illustration. */
 const FILLED = 3;
@@ -29,10 +31,11 @@ const FILLED = 3;
 export function LotteMovieShare({ controller }: { controller: KioskController }): JSX.Element {
   const check = lotteIconUrl('ico-film-check');
   const lang = useLanguageStore((st) => st.currentLanguage);
-  // FilmShare_Total is '함께 나눈 영화 {n}편': the label before the number, the unit after it.
-  const [totalLabel = '', totalUnit = ''] = lt('FilmShare_Total', lang, '지금까지 함께 나눈 영화 {n}편')
-    .split('{n}')
-    .map((part) => part.trim());
+  // FilmShare_Total, as C-03 draws it (9954:69286): '지금까지 [{n}편] 의 영화를\n함께 기부했어요' — one
+  // line per `\n`, the [ ] part the big red count. A row without [ ] reddens '{n}' and its unit.
+  const totalLines = ltLines('FilmShare_Total', lang, TOTAL_COPY).map((line) =>
+    line.includes('[') ? line : line.replace(/\{n\}(\S*)/, '[{n}$1]'),
+  );
   /* 함께 나눈 영화 — GET /api/movie-share/summary, all three sites together. Hidden until it has
      answered (spec C-03: 못 받으면 숨김); 0 is a real answer and is shown. */
   const sharedTotal = useLotteMovieShareSummary()?.totalSharedCount ?? null;
@@ -109,11 +112,19 @@ export function LotteMovieShare({ controller }: { controller: KioskController })
 
         {sharedTotal != null && (
           <div className={s.total}>
-            <span className={s.totalLabel}>{totalLabel}</span>
-            <span className={s.totalValue}>
-              {sharedTotal.toLocaleString('ko-KR')}
-              {totalUnit}
-            </span>
+            {totalLines.map((line, i) => (
+              <p key={i} className={s.totalLine}>
+                {line.split(/(\[[^\]]*\])/).map((part, j) =>
+                  part.startsWith('[') ? (
+                    <b key={j} className={s.totalValue}>
+                      {part.slice(1, -1).replace('{n}', sharedTotal.toLocaleString('ko-KR'))}
+                    </b>
+                  ) : (
+                    part
+                  ),
+                )}
+              </p>
+            ))}
           </div>
         )}
       </div>

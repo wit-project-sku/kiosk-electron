@@ -21,8 +21,10 @@ import { SwipeNav, useSwipeNav } from './SwipeNav';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { OsanLeftNav } from '@layouts/osan/OsanLeftNav';
 import { HwaseongLeftNav } from '@layouts/hwaseong/HwaseongLeftNav';
+import { SideRail } from '@layouts/components/SideRail';
 import { HwaseongPageBg } from '@layouts/hwaseong/HwaseongPageBg';
 import styles from './HanbokSelect.module.css';
+import { BannerSlot } from '@layouts/components/BannerSlot';
 
 /** Sheet-backed labels — every location's Localization tab carries these in all
  *  8 languages, so they resolve through t() and need no code change on a copy edit. */
@@ -63,7 +65,7 @@ interface Tab {
  * about 한복, so its carousel shows the 한복 categories whatever tab it was
  * opened from.
  *
- * Matched by SHAPE, like JejuHanbokSelect's `isHanbokCategory`: this used to be
+ * Matched by SHAPE, like RichHanbokSelect's `isHanbokCategory`: this used to be
  * the fixed pair `['w=hannbok', 'm=hanbok']`, and the current catalogue merged
  * them into a single `hanbok` (22 outfits for OSAEK on stage, 2026-10-13), so
  * the strip came up EMPTY on the kiosk. The pattern covers every spelling either
@@ -166,7 +168,7 @@ interface HanbokSelectProps {
    * Fired when a 사진촬영 button is pressed → starts the camera flow.
    *
    * The third argument is the 배경 테마 choice. This screen has no background
-   * plates — only 제주 does (see JejuHanbokSelect) — so it never passes one, and
+   * plates — only 제주 does (see RichHanbokSelect) — so it never passes one, and
    * the AR request skips the change-background template set.
    */
   onCapture: (mode: CaptureMode, category: string, backgroundId?: number | null) => void;
@@ -452,20 +454,13 @@ export function HanbokSelect({ onCapture, onHome, countdownActive = false }: Han
             (48, 2043). Back closes 한복 설명 and returns to the picker. */}
         {osanLook && sideNav(() => setInfoOpen(false))}
         {!isKada && !osanLook && (
-          <div className={styles.leftNav}>
-            <button type="button" className={styles.leftNavBtn} onClick={onHome} aria-label="홈으로">
-              {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
-            </button>
-            <button type="button" className={styles.leftNavBtn} onClick={() => setInfoOpen(false)} aria-label="뒤로">
-              {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
-            </button>
-          </div>
+          <SideRail
+            backIcon={icon('rail-back') ?? icon('back-arrow') ?? icon('home-nav-back')}
+            onHome={onHome}
+            onBack={() => setInfoOpen(false)}
+          />
         )}
-        {banner && (
-          <div className={styles.banner}>
-            <img src={banner} alt="" draggable={false} />
-          </div>
-        )}
+        <BannerSlot src={banner} atFoot />
       </>
     );
   }
@@ -678,20 +673,11 @@ export function HanbokSelect({ onCapture, onHome, countdownActive = false }: Han
           reachable here too, as on every other 오산 page. */}
       {osanLook && sideNav(onHome)}
       {!isKada && !osanLook && (
-        <div className={styles.leftNav}>
-          <button type="button" className={styles.leftNavBtn} onClick={onHome} aria-label="홈으로">
-            {icon('home-btn') && <img src={icon('home-btn')} alt="" draggable={false} />}
-          </button>
-          <button type="button" className={styles.leftNavBtn} onClick={onHome} aria-label="뒤로">
-            {icon('back-arrow') && <img src={icon('back-arrow')} alt="" draggable={false} />}
-          </button>
-        </div>
+        <SideRail backIcon={icon('rail-back') ?? icon('back-arrow') ?? icon('home-nav-back')} onHome={onHome} />
       )}
 
-      {banner && !lowOsan && (
-        <div className={styles.banner}>
-          <img src={banner} alt="" draggable={false} />
-        </div>
+      {!lowOsan && (
+        <BannerSlot src={banner} atFoot />
       )}
 
       {/* Camera direction popup — shown during countdown/preview phase. */}

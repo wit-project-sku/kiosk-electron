@@ -220,8 +220,20 @@ export async function startFakeApi({
   mode = 'replay',
   upstream,
   port = 0,
-}: { mode?: 'replay' | 'record'; upstream?: string; port?: number } = {}): Promise<FakeApi> {
-  const fixtures = loadFixtures();
+  answers = {},
+}: {
+  mode?: 'replay' | 'record';
+  upstream?: string;
+  port?: number;
+  /** `data` by request key, for endpoints the recording run does not visit. {{BASE}} works here too. */
+  answers?: Readonly<Record<string, unknown>>;
+} = {}): Promise<FakeApi> {
+  const fixtures = new Map([
+    ...loadFixtures(),
+    ...Object.entries(answers).map(
+      ([key, data]) => [key, { key, status: 200, body: { ...OK, data } }] as const,
+    ),
+  ]);
   const requests: RecordedRequest[] = [];
   const unmatched: string[] = [];
   let base = '';

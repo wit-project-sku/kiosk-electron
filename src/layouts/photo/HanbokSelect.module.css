@@ -414,46 +414,6 @@
   color: var(--photo-step-title, #333333);
 }
 
-.leftNav {
-  position: absolute;
-  left: 21px;
-  top: 1995px;
-  display: flex;
-  flex-direction: column;
-  gap: 35px;
-}
-
-.leftNavBtn {
-  width: 85px;
-  height: 85px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
-
-.leftNavBtn img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.banner {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 2160px;
-  height: 573px;
-  overflow: hidden;
-}
-
-.banner img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 /* ── Camera direction popup (Figma 한복체험_촬영안내) ───────────────────────── */
 /* Full-screen dim overlay, rgba(0,0,0,0.3). */
 .camBackdrop {
@@ -483,42 +443,6 @@
   object-fit: contain;
   border-radius: 75.074px;
   display: block;
-}
-
-/* Hwaseong camera waiting overlay — full-screen with blue branded style */
-.hwCamOverlay {
-  position: absolute;
-  inset: 0;
-  z-index: 50;
-  background: rgba(255, 255, 255, 0.92);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.hwCamBox {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 40px;
-  padding: 120px 160px;
-  background: var(--kiosk-primary);
-  border-radius: 60px;
-}
-.hwCamTitle {
-  margin: 0;
-  font-size: 100px;
-  font-weight: 700;
-  color: #fff;
-  text-align: center;
-  line-height: 1.2;
-}
-.hwCamSub {
-  margin: 0;
-  font-size: 60px;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.8);
-  text-align: center;
-  line-height: 1.2;
 }
 
 /* ── 한복 설명 page ───────────────────────────────────────────────────────── */
@@ -1501,14 +1425,6 @@
   margin-bottom: 47px;
 }
 
-/* Osan left nav sits at (48, 2043) like the other Osan screens (Figma 7878:42863). */
-.osanRoot.leftNav {
-  left: 48px;
-  top: 2043px;
-  width: 85px;
-  gap: 35px;
-}
-
 /* ── ♿ on 오산 (AR 한복체험 7894:56944) ─────────────────────────────────────
  * OsanKiosk moves the photo flow down under its mode bar (--osan-mode-push;
  * HwaseongKiosk does the same as --hwaseong-mode-push — 화성 takes this layout).
@@ -1517,10 +1433,8 @@
  * 193 under it (badge 1643), and the gaps the frame opens up — tabs +64,
  * 여자/남자 row +35, grid +45, capture row +40 — putting the capture buttons at
  * 3566. Frame y values are written `y − --osan-mode-push`. */
-.bg,
-.leftNav,
-.banner {
-  transform: translateY(calc(-1 * var(--osan-mode-push, 0px)));
+.bg {
+  transform: translateY(calc(-1 * var(--osan-mode-push, var(--hwaseong-mode-push, 0px))));
 }
 
 .osanRoot.content.lowOsan {

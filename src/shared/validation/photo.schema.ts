@@ -17,6 +17,11 @@ export const photoCaptureRequestSchema = z.object({
   // 배경 테마 off the authoritative workflow state, not off this request.
 });
 
+export const photoCaptureFailedSchema = z.object({
+  sessionId: z.string().uuid(),
+  reason: z.string().trim().min(1).max(500),
+});
+
 export const photoSelectionSchema = z.object({
   clothingKey: z.string().min(1).optional(),
   styleKey: z.string().min(1).optional(),

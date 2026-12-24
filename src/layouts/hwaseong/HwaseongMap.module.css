@@ -12,10 +12,10 @@
 /* ── Results scroll area ── */
 .results {
   position: absolute;
-  top: calc(699px + var(--header-push, 0px));
+  top: calc(699px + var(--header-push, 0px) + var(--page-header-shift, 0px));
   left: 0;
   right: 0;
-  bottom: 573px;
+  bottom: var(--insa-banner-reserve, 573px);
   box-sizing: border-box;
   padding: 142px 136px 60px 170px;
   display: flex;
@@ -85,7 +85,3 @@
   font-weight: 600;
   color: #999;
 }
-
-/* ── Bottom banner ── */
-.banner { position: absolute; top: 3267px; left: 0; width: 2160px; height: 573px; pointer-events: none; transform: translateY(calc(-1 * var(--hwaseong-mode-push, 0px))); }
-.bannerImg { width: 100%; height: 100%; object-fit: cover; display: block; }

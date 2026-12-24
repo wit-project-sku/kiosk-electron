@@ -71,6 +71,7 @@ export const IpcChannels = {
   PhotoHoldCountdown: 'photo:holdCountdown',
   PhotoResumeCountdown: 'photo:resumeCountdown',
   PhotoCaptureAndGenerate: 'photo:captureAndGenerate',
+  PhotoCaptureFailed: 'photo:captureFailed',
   PhotoGetResultDataUrl: 'photo:getResultDataUrl',
   PhotoSetHoldResult: 'photo:setHoldResult',
   PhotoRevealResult: 'photo:revealResult',
@@ -97,6 +98,10 @@ export const IpcChannels = {
   WeatherGet: 'weather:get',
   // Multi-day outlook behind the 제주 weather panel; same 30-min refresh tick.
   WeatherForecastGet: 'weather:getForecast',
+  // Google Map Tiles session for the slippy maps (null = no key → OpenStreetMap).
+  MapTilesSession: 'mapTiles:session',
+  // The data-attribution line Google requires under its tiles, for the visible area.
+  MapTilesCopyright: 'mapTiles:copyright',
 
   // 제주공항 운항 (cached; refreshed in main every 2 min)
   FlightsGet: 'flights:get',
@@ -166,7 +171,9 @@ export const IpcChannels = {
   LotteFloorGuideGet: 'lotte:floor-guide', // GET /api/lotte/floor-guide
   LotteBuildingsGet: 'lotte:buildings', // GET /api/lotte/buildings
   LotteEventsGet: 'lotte:events', // GET /api/lotte/events
-  LotteEventGet: 'lotte:event', // GET /api/lotte/events/{eventId}
+  LotteEventDetailGet: 'lotte:event-detail', // GET /api/lotte/events/{id}
+  LotteCourseRecommend: 'lotte:course-recommend', // POST /api/lotte/courses/recommend
+  LotteCourseInterestsGet: 'lotte:course-interests', // GET /api/lotte/courses/interests
 
   // 기부 (in-app donation screens) — admin-be donation API through main (DonationService)
   DonationsGet: 'donations:get', // GET, path held to DonationService's allow list

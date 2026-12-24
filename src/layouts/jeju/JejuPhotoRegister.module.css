@@ -10,7 +10,7 @@
  * and NOTHING of the outfit step behind it. It used to render as a 55%-white
  * scrim over the outfit page, so the tabs, the outfit strip and the capture
  * buttons stayed half-visible through it, which is the "strange UI" this
- * replaces. JejuHanbokSelect now hides its own body while this is up, so this
+ * replaces. RichHanbokSelect now hides its own body while this is up, so this
  * module owns only the card, the consent row and the button; the keyboard is
  * the shared FloatingKeyboard.
  *

@@ -9,19 +9,21 @@ import { kdramaAssetUrls } from '@renderer/assets/icons/insadong/kdrama';
 import { KioskArtboard } from '../components/KioskScreenImage';
 import { PhotoWorkflow } from '../photo/PhotoWorkflow';
 import { InsadongHomeRenewal } from './InsadongHomeRenewal';
+import { useInsadongMenuItems } from './insadongMenu';
+import { SiteMenuProvider } from '@layouts/components/navMenu/siteMenu';
 import { InsadongLanguage } from './InsadongLanguage';
 import { InsadongAbout } from './InsadongAbout';
-import { InsadongMuseum } from './InsadongMuseum';
 import { InsadongListScreen } from './InsadongListScreen';
+import { isInsadongList } from './insadongLists';
 import { InsadongExchange } from './InsadongExchange';
 import { InsadongPalace } from './InsadongPalace';
 import { InsadongTransport } from './InsadongTransport';
-import { InsadongAiCourse } from './InsadongAiCourse';
-import { InsadongAiCourseResult } from './InsadongAiCourseResult';
+import { CourseBuilder } from '@layouts/components/course/CourseBuilder';
+import { CourseResult } from '@layouts/components/course/CourseResult';
+import { INSADONG_COURSE } from './insadongCourse';
 import { InsadongAiDetail } from './InsadongAiDetail';
 import { InsadongSearch } from './InsadongSearch';
 import { InsadongHello } from './InsadongHello';
-import { InsadongHelp } from './InsadongHelp';
 import { InsadongDetail } from './InsadongDetail';
 import { InsadongWebScreen } from './InsadongWebScreen';
 import { DonationView } from '@layouts/components/DonationView';
@@ -31,6 +33,7 @@ import { InsadongKdrama } from './InsadongKdrama';
 import { InsadongScreen } from './InsadongScreen';
 import { BarrierShell } from './barrierFreeChrome';
 import { INSADONG_SCREENS } from './screenAssets';
+import { WarmLayer } from '@layouts/components/web/WarmLayer';
 
 function readDebugFlag(): boolean {
   try {
@@ -64,7 +67,12 @@ function usePreloadScreens(): void {
 
 /** InsadongWebScreen pages always kept mounted for instant load. */
 const WEB_SCREENS = [
-  { screen: 'market' as const, title: '위드마켓', url: WEB_EMBED_URLS.market, bodyHeight: undefined },
+  {
+    screen: 'market' as const,
+    title: '위드마켓',
+    url: WEB_EMBED_URLS.market,
+    bodyHeight: undefined,
+  },
 ] as const;
 
 type WebScreenKey = (typeof WEB_SCREENS)[number]['screen'];
@@ -81,6 +89,7 @@ export function InsadongKiosk(): JSX.Element {
 
   const cur = controller.screen;
   const photoActive = controller.photoActive;
+  const menuItems = useInsadongMenuItems(controller);
 
   // The "foreground" slot — null when a pre-warmed web screen is active.
   const foreground = photoActive ? (
@@ -95,16 +104,10 @@ export function InsadongKiosk(): JSX.Element {
     <InsadongLanguage controller={controller} debug={debug} />
   ) : cur === 'about' ? (
     <InsadongAbout controller={controller} debug={debug} />
-  ) : cur === 'museum' ? (
-    <InsadongMuseum controller={controller} debug={debug} />
-  ) : cur === 'eat' ? (
-    <InsadongListScreen title="'인사' 뭐먹지" controller={controller} />
-  ) : cur === 'shop' ? (
-    <InsadongListScreen title="'인사' 뭐사지" controller={controller} />
+  ) : isInsadongList(cur) ? (
+    <InsadongListScreen key={cur} screen={cur} controller={controller} />
   ) : cur === 'exchange' ? (
     <InsadongExchange controller={controller} debug={debug} />
-  ) : cur === 'lodging' ? (
-    <InsadongListScreen title="숙박안내" controller={controller} />
   ) : cur === 'palace' ? (
     <InsadongPalace controller={controller} debug={debug} />
   ) : cur === 'transport' ? (
@@ -114,119 +117,84 @@ export function InsadongKiosk(): JSX.Element {
   ) : cur === 'ai_search' ? (
     /* 인사동 리뉴얼 7519:74937 (landing) + 76902 / 74960 (커스텀 코스 builder).
        Replaces the pre-renewal questionnaire; one screen holds both steps. */
-    <InsadongAiCourse controller={controller} debug={debug} />
+    <CourseBuilder controller={controller} site={INSADONG_COURSE} />
   ) : cur === 'ai_result' ? (
     /* 인사동 리뉴얼 7519:75267 (76503 is a duplicate of the same frame). */
-    <InsadongAiCourseResult controller={controller} debug={debug} />
+    <CourseResult controller={controller} site={INSADONG_COURSE} />
   ) : cur === 'search' ? (
-    <InsadongSearch controller={controller} debug={debug} />
+    <InsadongSearch controller={controller} />
   ) : cur === 'ai_detail' ? (
     <InsadongAiDetail controller={controller} debug={debug} />
   ) : cur === 'hello' ? (
     <InsadongHello controller={controller} debug={debug} />
-  ) : cur === 'help' ? (
-    <InsadongHelp controller={controller} debug={debug} />
-  ) : cur === 'restroom' ? (
-    <InsadongHelp controller={controller} debug={debug} initialTab="화장실" />
   ) : cur === 'kdrama' ? (
     <InsadongKdrama controller={controller} debug={debug} />
   ) : cur === 'detail' ? (
     <InsadongDetail controller={controller} debug={debug} />
   ) : cur === 'events' ? (
     <InsadongEvents controller={controller} />
-  ) : isWebScreen(cur) || cur === 'taxfree' || cur === 'donation' ? (
-    null  // handled by pre-warmed layer below
-  ) : (
+  ) : isWebScreen(cur) || cur === 'taxfree' || cur === 'donation' ? null : ( // handled by pre-warmed layer below
     <InsadongScreen screen={cur} controller={controller} debug={debug} />
   );
 
   return (
-    <KioskArtboard>
-      {/* Persistent background — stays mounted across navigation so the page
+    <SiteMenuProvider menu={{ items: menuItems }}>
+      <KioskArtboard>
+        {/* Persistent background — stays mounted across navigation so the page
           background never flashes/blinks while the foreground swaps. */}
-      {iconUrl('bg') && (
-        <img
-          src={iconUrl('bg')}
-          alt=""
-          draggable={false}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            zIndex: 0,
-            pointerEvents: 'none',
-          }}
-        />
-      )}
-      {foreground && (
-        <BarrierShell screen={photoActive ? 'photo' : cur}>{foreground}</BarrierShell>
-      )}
+        {iconUrl('bg') && (
+          <img
+            src={iconUrl('bg')}
+            alt=""
+            draggable={false}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              zIndex: 0,
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+        {foreground && (
+          <BarrierShell screen={photoActive ? 'photo' : cur}>{foreground}</BarrierShell>
+        )}
 
-      {/*
-        Pre-warmed web screens — always in the DOM so webview guest processes
-        stay alive and content is loaded before the user navigates here.
-        When inactive we collapse to 0×0 + overflow:hidden instead of
-        visibility:hidden because Electron <webview> elements paint at the OS
-        compositor level and bleed through CSS visibility on their parent.
-      */}
-      {WEB_SCREENS.map(({ screen, title, url, bodyHeight }) => {
-        const active = !photoActive && cur === screen;
-        return (
-          <div
-            key={screen}
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 1 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
+        {/* Always in the DOM: see WarmLayer. */}
+        {WEB_SCREENS.map(({ screen, title, url, bodyHeight }) => (
+          <WarmLayer key={screen} active={!photoActive && cur === screen}>
             <BarrierShell screen={screen}>
-              <InsadongWebScreen title={title} url={url} controller={controller} bodyHeight={bodyHeight} />
+              <InsadongWebScreen
+                title={title}
+                url={url}
+                controller={controller}
+                bodyHeight={bodyHeight}
+              />
             </BarrierShell>
-          </div>
-        );
-      })}
+          </WarmLayer>
+        ))}
 
-      {/* InsadongTaxfree has its own internal webview slots — always mount so they pre-warm. */}
-      {(() => {
-        const active = !photoActive && cur === 'taxfree';
-        return (
-          <div
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 1 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
-            <BarrierShell screen="taxfree">
-              <InsadongTaxfree controller={controller} />
-            </BarrierShell>
-          </div>
-        );
-      })()}
+        {/* InsadongTaxfree has its own internal webview slots. */}
+        <WarmLayer active={!photoActive && cur === 'taxfree'}>
+          <BarrierShell screen="taxfree">
+            <InsadongTaxfree controller={controller} />
+          </BarrierShell>
+        </WarmLayer>
 
-      {/* Donation web app — fullscreen embed, pre-warmed so it opens instantly.
+        {/* Donation web app — fullscreen embed, pre-warmed so it opens instantly.
           zIndex 2 so it covers the kiosk chrome and reads as a native page.
           Every Insadong kiosk draws the 기부 tile since the 4×4 redesign (인사>홈-01
           and -02 both show it), so the only gate left is whether 기부 is live: the
           layer loads the remote page immediately, and while 기부 is 준비중 — i.e.
           unreachable — it would sit there fetching for nothing. */}
-      {!DONATION_COMING_SOON && (() => {
-        const active = !photoActive && cur === 'donation';
-        return (
-          <div
-            style={
-              active
-                ? { position: 'absolute', inset: 0, zIndex: 2 }
-                : { position: 'absolute', top: 0, left: 0, width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }
-            }
-          >
-            <DonationView controller={controller} active={active} />
-          </div>
-        );
-      })()}
-    </KioskArtboard>
+        {!DONATION_COMING_SOON && (
+          <WarmLayer active={!photoActive && cur === 'donation'} layer={2}>
+            <DonationView controller={controller} active={!photoActive && cur === 'donation'} />
+          </WarmLayer>
+        )}
+      </KioskArtboard>
+    </SiteMenuProvider>
   );
 }

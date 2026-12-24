@@ -67,7 +67,7 @@ src/
   preload/         window.api 를 여는 다리
   renderer/        화면 진입점 2개 — index.html(터치 화면, 1번 모니터) · display.html(손님용 화면, 2번 모니터)
     src/           store/(zustand) · hooks/ · lib/ · features/display/(2번 모니터) · data/(시트에서 생성된 기본값)
-  layouts/         지점별 화면 — insadong · osan · hwaseong · jeju · kada · photo(공통 촬영 흐름) · components · fillme(제주·롯데 손톱 촬영 공용 — 손이 들어오면 카운트다운)
+  layouts/         지점별 화면 — insadong · osan · hwaseong · jeju · kada · photo(공통 촬영 흐름) · components(여러 지점 공용 부품 — 목록은 docs/SHARED_COMPONENTS.md) · fillme(제주·롯데·혜화 공용 AI 손톱 건강 분석)
   shared/          main·renderer 가 같이 쓰는 타입·설정·IPC 계약 — config/kioskLocations.ts 가 지점표
 payment-agent/     카드 단말기용 로컬 서버(별도 저장소에서 빌드해 넣은 결과물)
 zed-height/        제주 키·체형 측정(Python, ZED 카메라)
@@ -108,6 +108,7 @@ tests/unit/        단위 테스트(Vitest)
 | W005 | 화성휴게소(`layouts/hwaseong`) | HWASEONG |
 | W008·W009·W011 | 제주(`layouts/jeju`) | JEJU_AIRPORT · JEJU_PORT · JEJU_HERITAGE |
 | W012·W013·W014 | 롯데(`layouts/lotte`) — W014 = 롯데시네마 홍대입구점 | LOTTE_WORLD_MALL · LOTTE_CHEONGNYANGNI · LOTTE_HONGDAE |
+| W015 | 혜화(`layouts/hyehwa`) — 홈 + 스마트 헬스케어(롯데 필미 화면을 혜화 틀·색으로), 스테이지 전용 | HYEHWA |
 
 KADA(`layouts/kada`, 옛 W202) 화면 코드는 남아 있지만 표에 그 지점이 없어 쓰이지 않는다. 옛 번호로 저장된 PC 는 켜질 때 `shared/config/kioskRenumber.ts` 가 새 번호로 옮긴다.
 
@@ -157,7 +158,7 @@ KADA(`layouts/kada`, 옛 W202) 화면 코드는 남아 있지만 표에 그 지�
 | `npm run dev` | 개발 모드로 앱 실행(창 2개, DevTools) |
 | `footfall:selftest` · `camera:selftest` · `height:selftest` · `height:test` | 기존 점검 스크립트(유동인구·카메라 선택·키 측정) |
 
-e2e 는 `src/main/core/e2e.ts` 의 시험용 스위치를 쓴다(포장되지 않은 빌드 + `KIOSK_E2E=1` 일 때만 작동 — 실행마다 새 데이터 폴더, 모니터 하나여도 2번 모니터 창, 실제 결제 에이전트 대신 건너뜀). 서버 API 가 바뀌어 앱이 새 경로를 부르면 '녹화에 없는 요청'으로 실패한다 — 그때 `test:e2e:record` 로 다시 녹화한다.
+e2e 는 `src/main/core/e2e.ts` 의 시험용 스위치를 쓴다(포장되지 않은 빌드 + `KIOSK_E2E=1` 일 때만 작동 — 실행마다 새 데이터 폴더, 2번 모니터 창은 `displayWindow: true` 를 준 시험에서만(모니터가 둘이어도 나머지는 띄우지 않는다), 실제 결제 에이전트 대신 건너뜀). 서버 API 가 바뀌어 앱이 새 경로를 부르면 '녹화에 없는 요청'으로 실패한다 — 그때 `test:e2e:record` 로 다시 녹화한다.
 
 단위 테스트를 쓸 때 main 쪽 모듈이 `@main/core/logger`(Electron 의존)를 불러오면 `vi.mock` 으로 바꿔 끼운다 — `tests/unit/main/normalizeShop.test.ts` 참고.
 

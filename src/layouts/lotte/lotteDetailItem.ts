@@ -73,11 +73,7 @@ export function lotteShopLink(shop: Shop): string {
 export function firstSentence(text: string | null | undefined): string {
   const t = (text ?? '').trim().replace(/^\s*[*•·-]\s*/, '');
   if (!t) return '';
-  const line =
-    t
-      .split(/\r?\n/)
-      .find((l) => l.trim())
-      ?.trim() ?? '';
+  const line = t.split(/\r?\n/).find((l) => l.trim())?.trim() ?? '';
   const m = /^(.*?(?:[.!?](?=\s|$)|[。！？।]))/su.exec(line);
   return (m ? m[1]! : line).trim();
 }
@@ -111,6 +107,8 @@ export const shopDetail = (
   // The 상세 QR's link (as on every venue, the field is not a review count — see JejuDetail).
   blogReviews: lotteShopLink(shop),
   ...(isUrl(shop.homepage) ? { homepageUrl: shop.homepage.trim() } : {}),
+  // 건물 안 길안내 (route.indoor) — LotteIndoorDirections draws it when the server has one.
+  route: shop.route ?? null,
 });
 
 /**
@@ -135,9 +133,7 @@ export const hotspotDetail = (
   from: 'building',
   title,
   name: spot.name,
-  category:
-    spot.category ??
-    (lang === 'ko' ? '핫스팟' : sheetText('Building_Tab_Hotspot', lang, { en: 'Hot spots' })),
+  category: spot.category ?? (lang === 'ko' ? '핫스팟' : sheetText('Building_Tab_Hotspot', lang, { en: 'Hot spots' })),
   photos: photo ? [photo] : [],
   address: spot.place,
   hours: spot.hours ?? '',
