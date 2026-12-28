@@ -86,6 +86,8 @@ interface Props {
   onFinish: () => void;
   /** The kiosk's real home. Abandons the photo session. */
   onHome: () => void;
+  /** The ready popup's 다시찍기: a new photo session from the outfit step. Without it, 다시찍기 goes home. */
+  onRetake?: () => void;
   /**
    * 제주 and 인사동: announce the finished photo with the centred 저장하기 /
    * 다시찍기 popup (Figma 7768:10445) instead of the bottom sheet.
@@ -93,7 +95,7 @@ interface Props {
   readyModal?: boolean;
 }
 
-export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, readyModal = false }: Props): JSX.Element {
+export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, onRetake, readyModal = false }: Props): JSX.Element {
   /* The jump game is off, so every venue opens 틀린그림찾기 already in play.
      No menu to go back to: home/back are the kiosk's until the photo is ready. */
   const { motionGames } = usePhotoChrome();
@@ -325,7 +327,7 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, readyModal
           }}
           onRetake={() => {
             setPromptOpen(false);
-            onHome();
+            (onRetake ?? onHome)();
           }}
         />
       )}

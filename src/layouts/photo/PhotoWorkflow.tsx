@@ -148,9 +148,9 @@ export function PhotoWorkflow(): JSX.Element {
   //
   // 인사동 does NOT hold it: the moment the photo lands (the 60s floor) the
   // 저장하기 / 다시찍기 popup opens on this screen and the photo goes up on
-  // Monitor 2 with it, and it stays there until the visitor leaves — 다시찍기, 홈,
-  // 뒤로, any other page or the idle reset all run `photo:reset`, which puts the
-  // big screen back on its attract video. Never deferring also means there is
+  // Monitor 2 with it, and it stays there until the visitor leaves — 홈, 뒤로, any
+  // other page or the idle reset run `photo:reset`, and 다시찍기 starts a new
+  // session (handleRetake); both put the big screen back on its attract video. Never deferring also means there is
   // nothing to release, so the hand-over below stays a no-op for 인사동.
   useEffect(() => {
     if (!playsWaitingGame || photoReadyModal || phase !== 'generating' || deferredRef.current) return;
@@ -209,6 +209,19 @@ export function PhotoWorkflow(): JSX.Element {
     // The photo flow left the display reporting 'photo'/'hanbok_explain'; re-sync
     // it to the screen we return to so the customer display plays its video again.
     void window.api.kiosk.setScreen(screen);
+  };
+
+  /**
+   * 다시찍기 — a new session from the outfit step, not the home (handleReset). startWorkflow alone
+   * starts it over (new sessionId, Monitor 2 back on its attract video); going through reset() first
+   * would report 'idle' and drop the visitor on the home for a frame.
+   */
+  const handleRetake = (): void => {
+    setSaveQrOpen(false);
+    setGoodsQrOpen(false);
+    void window.api.photo.setDeferResultDisplay(false);
+    void window.api.photo.startWorkflow();
+    void window.api.kiosk.setScreen('photo');
   };
 
   /**
@@ -280,6 +293,7 @@ export function PhotoWorkflow(): JSX.Element {
         aiReady={phase === 'result'}
         onFinish={handleGameFinish}
         onHome={handleReset}
+        onRetake={handleRetake}
         readyModal={photoReadyModal || chrome.isJeju || chrome.isLotte}
       />
     );
@@ -372,7 +386,7 @@ export function PhotoWorkflow(): JSX.Element {
           <button type="button" className={styles.paySaveBtn} onClick={() => setSaveQrOpen(true)}>
             {resultFromSheet(lang).save}
           </button>
-          <button type="button" className={styles.payRetakeBtn} onClick={handleReset}>
+          <button type="button" className={styles.payRetakeBtn} onClick={handleRetake}>
             {resultFromSheet(lang).retake}
           </button>
         </div>
@@ -484,7 +498,7 @@ export function PhotoWorkflow(): JSX.Element {
                   {c.goods}
                 </button>
               )}
-              <button type="button" className={noGoods ? `${styles.resultBtn} ${styles.resultBtnAlt}` : styles.resultBtn} onClick={handleReset}>
+              <button type="button" className={noGoods ? `${styles.resultBtn} ${styles.resultBtnAlt}` : styles.resultBtn} onClick={handleRetake}>
                 {c.retake}
               </button>
             </div>
