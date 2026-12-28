@@ -4,9 +4,9 @@ import { cameraRotation } from './camera';
 import { FILLME_CONFIG } from './config';
 import { fillmeArtUrl } from '@renderer/assets/fillme';
 import { Icon } from './Icon';
-import { useLang } from '@renderer/lib/i18n';
+import { pick, useLang } from '@renderer/lib/i18n';
 import type { Lang } from '@renderer/lib/i18n';
-import { tx, tLines } from './text';
+import { CAMERA_TEXT, tx, tLines } from './text';
 import { HandGateDiag } from '@layouts/fillme/HandGateDiag';
 import type { NailShotDiag } from '@layouts/fillme/waitForNailShot';
 import styles from './FillmeCapture.module.css';
@@ -239,16 +239,16 @@ export function FillmeCapture({
         {phase === 'loading' && (
           <div className={styles.state}>
             <span className={styles.spinner} />
-            <p>카메라를 준비하고 있어요</p>
+            <p>{pick(CAMERA_TEXT.loading, lang)}</p>
           </div>
         )}
         {phase === 'error' && (
           <div className={styles.state}>
-            <p className={styles.stateTitle}>카메라를 사용할 수 없어요</p>
-            <p>카메라 연결을 확인하거나 직원에게 문의해 주세요</p>
+            <p className={styles.stateTitle}>{pick(CAMERA_TEXT.errorTitle, lang)}</p>
+            <p>{pick(CAMERA_TEXT.errorBody, lang)}</p>
             <button type="button" className={styles.retry} onClick={onRetryCamera}>
               <Icon name="retry" size={64} strokeWidth={2.4} />
-              다시 연결하기
+              {pick(CAMERA_TEXT.retry, lang)}
             </button>
           </div>
         )}
