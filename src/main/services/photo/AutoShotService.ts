@@ -76,14 +76,27 @@ export class AutoShotService {
     private readonly generation: PhotoGenerationService,
     private readonly workflow: PhotoWorkflowService,
     private readonly now: () => number = Date.now,
+    /** An installed app, not `npm run dev` (an unprovisioned dev machine is W001). */
+    private readonly installed: () => boolean = () => true,
   ) {}
+
+  /**
+   * Only the venue itself: an office PC previewing 북인사 (W001 is what it shows by
+   * default) or a dev run would otherwise photograph the room and send it out.
+   * `AUTO_SHOT_TIMING=fast` lifts this, so the test kiosk can still try it.
+   */
+  private isVenue(): boolean {
+    if (autoShotTiming() === FAST_TIMING) return true;
+    const { kioskId, identityKioskId } = this.kiosk.getConfig();
+    return this.installed() && (identityKioskId ?? kioskId) === kioskId;
+  }
 
   plan(): AutoShotPlan {
     const location = getKioskLocation(this.kiosk.getConfig().kioskId as KioskId);
     const rotation = location.cameraRotation;
     const timing = autoShotTiming();
     const dailyMin = location.autoShotDailyMin ?? 0;
-    if (dailyMin <= 0)
+    if (dailyMin <= 0 || !this.isVenue())
       return { enabled: false, due: false, reason: 'off', today: 0, target: 0, rotation, timing };
 
     const now = this.now();

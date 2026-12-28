@@ -13,10 +13,20 @@ import type { PhotoWorkflowService } from '@main/services/photo/PhotoWorkflowSer
 /** Local time on 2026-11-13. */
 const at = (hour: number, minute = 0): number => new Date(2026, 10, 13, hour, minute).getTime();
 
-function make(opts: { site: string; today: number; auto?: number; phase?: string; now: number }) {
+function make(opts: {
+  site: string;
+  identity?: string;
+  installed?: boolean;
+  today: number;
+  auto?: number;
+  phase?: string;
+  now: number;
+}) {
   const generate = vi.fn(async () => ({}));
   const service = new AutoShotService(
-    { getConfig: () => ({ kioskId: opts.site }) } as unknown as KioskService,
+    {
+      getConfig: () => ({ kioskId: opts.site, identityKioskId: opts.identity ?? opts.site }),
+    } as unknown as KioskService,
     {
       shotsSince: () => opts.today,
       autoShotsSince: () => opts.auto ?? 0,
@@ -24,6 +34,7 @@ function make(opts: { site: string; today: number; auto?: number; phase?: string
     { generate } as unknown as PhotoGenerationService,
     { getState: () => ({ phase: opts.phase ?? 'idle' }) } as unknown as PhotoWorkflowService,
     () => opts.now,
+    () => opts.installed ?? true,
   );
   return { service, generate };
 }
@@ -87,6 +98,19 @@ describe('자동 촬영 — whether to take one now', () => {
     });
     expect(make({ site: 'W001', today: 30, auto: 9, now: at(19) }).service.plan().due).toBe(true);
     expect(make({ site: 'W001', today: 30, auto: 10, now: at(19) }).service.plan().due).toBe(false);
+  });
+
+  it('never on an office PC previewing the venue or a dev run, except with fast timing', () => {
+    const office = { site: 'W001', identity: 'W007', today: 0, now: at(12) };
+    const dev = { site: 'W001', installed: false, today: 0, now: at(12) };
+    for (const opts of [office, dev]) {
+      expect(make(opts).service.plan()).toMatchObject({ enabled: false, due: false });
+    }
+    vi.stubEnv('AUTO_SHOT_TIMING', 'fast');
+    for (const opts of [office, dev]) {
+      expect(make(opts).service.plan()).toMatchObject({ enabled: true, due: true });
+    }
+    vi.unstubAllEnvs();
   });
 
   it('not outside 10:00–19:59, and not while a visitor is in the photo flow', () => {
