@@ -197,6 +197,13 @@ export class SqliteShotLedger implements ShotLedger {
     return row.n;
   }
 
+  countAutoSince(since: number): number {
+    const row = this.db
+      .prepare('SELECT COUNT(*) AS n FROM shots WHERE auto_shot = 1 AND created_at >= ?')
+      .get(since) as { n: number };
+    return row.n;
+  }
+
   pruneSent(before: number): number {
     return this.db.prepare("DELETE FROM shots WHERE state = 'sent' AND sent_at < ?").run(before)
       .changes;

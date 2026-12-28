@@ -171,6 +171,14 @@ export interface KioskLocation {
    */
   autoShotDailyMin?: number;
   /**
+   * Count only the kiosk's own 자동 촬영 toward `autoShotDailyMin`, so the venue
+   * gets that many on top of whatever visitors take (북인사광장, 2026-12-28).
+   * Without it visitor photos count first and the kiosk only fills the gap (제주).
+   * Not a guarantee: a square with somebody always in frame gets fewer, because
+   * the kiosk never photographs people on its own.
+   */
+  autoShotSeparate?: true;
+  /**
    * `kioskId` to send to the SHOP API (`/api/shops?kioskId=`) when it differs
    * from this kiosk's own W-code number.
    *
@@ -243,7 +251,7 @@ const MARKET_TILE: KioskLocationTile = { screen: 'market', label: '위드마켓'
 // (127.0.0.1:8080) and there is no TL-3800 on those two machines to answer it — the
 // flow cannot complete until terminals are fitted. W003/W004/W005 have one.
 export const KIOSK_LOCATIONS: Record<KioskLocationCode, KioskLocation> = {
-  W001: { code: 'W001', name: '북인사광장', region: 'INSADONG_NORTH', layout: 'INSADONG', secondTile: INSARANG_TILE, hasCardTerminal: false, hasDonation: true, aiCompanion: '2', coordinates: INSADONG_COORDS, cameraRotation: 0 },
+  W001: { code: 'W001', name: '북인사광장', region: 'INSADONG_NORTH', layout: 'INSADONG', secondTile: INSARANG_TILE, hasCardTerminal: false, hasDonation: true, aiCompanion: '2', coordinates: INSADONG_COORDS, cameraRotation: 0, autoShotDailyMin: 10, autoShotSeparate: true },
   W002: { code: 'W002', name: '인사동쉼터', region: 'INSADONG_CENTER', layout: 'INSADONG', secondTile: INSARANG_TILE, hasCardTerminal: false, hasDonation: true, aiCompanion: '2', coordinates: INSADONG_COORDS, cameraRotation: 0 },
   W003: { code: 'W003', name: '남인사광장', region: 'INSADONG_SOUTH', layout: 'NAM_INSADONG', secondTile: MARKET_TILE, hasCardTerminal: true, hasDonation: true, aiCompanion: '2', coordinates: INSADONG_COORDS, cameraRotation: 0 },
   // 오색시장 also has a physical card-payment terminal (like 남인사마당 W003), so it

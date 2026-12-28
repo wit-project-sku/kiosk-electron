@@ -376,5 +376,10 @@ describe('자동 촬영 — the record says it was the kiosk’s own', () => {
     expect(calls[1]?.body).toMatchObject({ eventId: 'e1', autoShot: true });
     expect(ledger.notes.some((line) => line.includes('자동 촬영'))).toBe(true);
     expect(stats.shotsSince(now - 2 * HOUR_MS)).toBe(1);
+    expect(stats.autoShotsSince(now - 2 * HOUR_MS)).toBe(1);
+
+    stats.openShot({ eventId: 'v1', outfitCode: '15.1', shotType: 'SOLO' });
+    expect(stats.shotsSince(now - 2 * HOUR_MS)).toBe(2);
+    expect(stats.autoShotsSince(now - 2 * HOUR_MS)).toBe(1);
   });
 });
