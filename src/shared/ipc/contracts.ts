@@ -34,6 +34,7 @@ import type {
   MotionGameReport,
   MotionGameState,
 } from '../types/motionGame';
+import type { OnAirAction, OnAirState } from '../types/onAirTest';
 import type {
   CameraDeviceInfo,
   PhotoOption,
@@ -384,6 +385,16 @@ export interface IpcContract {
     response: Result<MotionGameState>;
   };
 
+  /** 롯데 On Air 시험 모드. */
+  [IpcChannels.OnAirGet]: {
+    request: void;
+    response: Result<OnAirState>;
+  };
+  [IpcChannels.OnAirAct]: {
+    request: OnAirAction;
+    response: Result<OnAirState>;
+  };
+
   /** AR 한복 outfits + category tabs (cached; bundled fallback when empty). */
   [IpcChannels.OutfitsGet]: {
     request: void;
@@ -697,6 +708,7 @@ export interface IpcEventPayloads {
   [IpcEvents.UpdateStatusChanged]: UpdateStatus;
   [IpcEvents.FootfallRuntimeChanged]: FootfallRuntime;
   [IpcEvents.MotionGameChanged]: MotionGameState;
+  [IpcEvents.OnAirChanged]: OnAirState;
 }
 
 export type EventChannel = keyof IpcEventPayloads;

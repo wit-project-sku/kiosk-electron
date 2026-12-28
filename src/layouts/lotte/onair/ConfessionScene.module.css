@@ -1,0 +1,166 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(
+    153.38deg,
+    rgb(41, 39, 71) 7.16%,
+    rgb(22, 30, 52) 54.91%,
+    rgb(41, 39, 71) 93.98%
+  );
+  font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+  font-size: 50px;
+  line-height: 60px;
+  color: #ccc;
+  white-space: nowrap;
+}
+.root > * {
+  position: absolute;
+  margin: 0;
+}
+
+.onAir {
+  left: 88px;
+  top: 112px;
+  width: 328px;
+  height: 73px;
+}
+.page {
+  right: 88px;
+  top: 137px;
+  font-weight: 500;
+}
+.title {
+  left: 0;
+  width: 100%;
+  top: 336px;
+  font-size: 170px;
+  font-weight: 700;
+  line-height: 203px;
+  text-align: center;
+  color: #fff;
+}
+.leftLabel {
+  left: 94px;
+  top: 688px;
+}
+.leftTime {
+  right: 90px;
+  top: 676px;
+  font-size: 70px;
+  font-weight: 700;
+  line-height: 84px;
+}
+
+.check {
+  left: 88px;
+  top: 916px;
+  width: 86px;
+  height: 86px;
+}
+.past {
+  left: 185px;
+  top: 929px;
+}
+.strip {
+  left: 88px;
+  top: 1044px;
+  width: 1966px;
+  height: 272px;
+  background: linear-gradient(to right, #827ac466, #edf0fa00);
+}
+/* The export lies on its side (272 × 9). */
+.mark {
+  left: 97px;
+  top: 1044px;
+  transform: rotate(90deg);
+  transform-origin: 0 0;
+}
+.current {
+  left: 321px;
+  top: 1142px;
+  font-size: 70px;
+  font-weight: 600;
+  line-height: 84px;
+  color: #fff;
+}
+.next {
+  top: 1400px;
+}
+
+.glow {
+  left: 263px;
+  top: 1740px;
+  width: 1615px;
+  height: 1486px;
+  overflow: hidden;
+}
+.glow img {
+  position: absolute;
+  left: -18.82%;
+  top: -26.24%;
+  width: 131.64%;
+  max-width: none;
+  height: 143.07%;
+}
+
+.middle {
+  left: 557px;
+  top: 2057px;
+  width: 1022px;
+  height: 853px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.middle:focus {
+  outline: none;
+}
+.middle img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+.middle img[data-shown='true'] {
+  opacity: 1;
+}
+.cta {
+  left: 0;
+  width: 2136px;
+  top: 3250px;
+  font-size: 100px;
+  font-weight: 700;
+  line-height: 119px;
+  text-align: center;
+  color: #fff;
+}
+.hint {
+  left: 0;
+  width: 2136px;
+  text-align: center;
+}
+
+.qrText {
+  right: 392px;
+  top: 3599px;
+  font-size: 40px;
+  line-height: 48px;
+  color: #fff;
+}
+.arrow {
+  left: 1797px;
+  top: 3612px;
+}
+.qr {
+  left: 1880px;
+  top: 3510px;
+  width: 192px;
+  height: 192px;
+  padding: 14px;
+  background: #fff;
+}

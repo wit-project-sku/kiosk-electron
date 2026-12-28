@@ -20,6 +20,7 @@ import type {
   MotionGameReport,
   MotionGameState,
 } from '../types/motionGame';
+import type { OnAirAction, OnAirState } from '../types/onAirTest';
 import type {
   AppSettings,
   DisplayState,
@@ -172,6 +173,11 @@ export interface KioskBridge {
     report(report: MotionGameReport): Promise<Result<MotionGameState>>;
     /** Monitor 1: the visitor pressed 그만하기, or the screen went away. */
     stop(): Promise<Result<MotionGameState>>;
+  };
+  /** 롯데 On Air 시험 모드 (stage builds) — see shared/types/onAirTest.ts. */
+  onAir: {
+    get(): Promise<Result<OnAirState>>;
+    act(action: OnAirAction): Promise<Result<OnAirState>>;
   };
   photo: {
     getOptions(): Promise<Result<{ clothing: PhotoOption[]; styles: PhotoOption[] }>>;
@@ -452,6 +458,7 @@ export interface KioskBridge {
     onPhotoWorkflowChanged(listener: (state: PhotoWorkflowState) => void): Unsubscribe;
     /** 제주 모션 게임 started, progressed or ended — see MotionGameState. */
     onMotionGameChanged(listener: (state: MotionGameState) => void): Unsubscribe;
+    onOnAirChanged(listener: (state: OnAirState) => void): Unsubscribe;
     onLanguageChanged(listener: (language: SupportedLanguage) => void): Unsubscribe;
     onWeatherChanged(listener: (weather: WeatherSnapshot) => void): Unsubscribe;
     onWeatherForecastChanged(listener: (forecast: WeatherForecast) => void): Unsubscribe;

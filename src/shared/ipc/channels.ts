@@ -86,6 +86,10 @@ export const IpcChannels = {
   MotionReport: 'motion:report',
   MotionStop: 'motion:stop',
 
+  // 롯데 On Air 시험 모드 — see shared/types/onAirTest.ts.
+  OnAirGet: 'onAir:get',
+  OnAirAct: 'onAir:act',
+
   // 틀린그림찾기 — the mini-game played on the touch screen while the AR 한복
   // photo generates (제주 W008).
   SpotDiffGetRound: 'spotDiff:getRound',
@@ -263,6 +267,7 @@ export const IpcEvents = {
    * game from this; Monitor 1 draws its remote from the same payload.
    */
   MotionGameChanged: 'event:motion:changed',
+  OnAirChanged: 'event:onAir:changed',
 } as const;
 
 export type IpcEventChannel = (typeof IpcEvents)[keyof typeof IpcEvents];

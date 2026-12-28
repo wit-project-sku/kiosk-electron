@@ -169,6 +169,10 @@ const api: KioskBridge = {
     report: (report) => invoke(IpcChannels.MotionReport, report),
     stop: () => invoke(IpcChannels.MotionStop),
   },
+  onAir: {
+    get: () => invoke(IpcChannels.OnAirGet),
+    act: (action) => invoke(IpcChannels.OnAirAct, action),
+  },
   outfits: {
     get: () => invoke(IpcChannels.OutfitsGet),
   },
@@ -301,6 +305,7 @@ const api: KioskBridge = {
     onTranslationsChanged: (listener) => subscribe(IpcEvents.TranslationsChanged, listener),
     onPhotoWorkflowChanged: (listener) => subscribe(IpcEvents.PhotoWorkflowChanged, listener),
     onMotionGameChanged: (listener) => subscribe(IpcEvents.MotionGameChanged, listener),
+    onOnAirChanged: (listener) => subscribe(IpcEvents.OnAirChanged, listener),
     onLanguageChanged: (listener) => subscribe(IpcEvents.LanguageChanged, listener),
     onWeatherChanged: (listener) => subscribe(IpcEvents.WeatherChanged, listener),
     onWeatherForecastChanged: (listener) =>

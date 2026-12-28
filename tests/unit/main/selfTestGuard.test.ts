@@ -24,6 +24,7 @@ const READS = new Set([
   'photo:getWorkflow',
   'photo:getResultDataUrl',
   'motion:get',
+  'onAir:get',
   'spotDiff:getRound',
   'language:get',
   'weather:get',

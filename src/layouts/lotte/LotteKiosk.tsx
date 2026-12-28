@@ -10,6 +10,7 @@
 import { useEffect, type CSSProperties } from 'react';
 import { useKioskController } from '@renderer/hooks/useKioskController';
 import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
+import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { useShopStore } from '@renderer/store/shopStore';
 import { WEB_EMBED_URLS } from '@shared/constants/webEmbeds';
 import { KioskArtboard } from '../components/KioskScreenImage';
@@ -38,6 +39,8 @@ import { LotteStories } from './LotteStories';
 import { LottePageFrame } from './LottePageFrame';
 import { WebScreen } from '@layouts/components/web/WebScreen';
 import { withLotteFallback } from './lotteFacilities';
+import { OnAirTouch } from './onair/OnAirTouch';
+import { onAirAct, useOnAirState } from './onair/useOnAirState';
 
 const PHOTO_THEME = {
   '--photo-accent': '#DA291C',
@@ -53,6 +56,15 @@ export function LotteKiosk(): JSX.Element {
   useJejuKeypad(controller);
   useJejuVoice(controller);
   const cur = controller.screen;
+  const onAir = useOnAirState();
+  /* On Air 시험 모드 (stage builds) lies over the home and ends when the home is left — or re-laid
+     for ♿, which its veils do not fit and which has no 홈 button to leave the test by. */
+  const lowReach = useAccessibilityStore((s) => s.lowReach);
+  const awayFromHome = cur !== 'home' || controller.photoActive || lowReach;
+  const onAirOn = onAir.phase !== 'off';
+  useEffect(() => {
+    if (onAirOn && awayFromHome) onAirAct({ type: 'close' });
+  }, [onAirOn, awayFromHome]);
 
   /* The catalogue is the server's (region-keyed, like every kiosk), topped up with the collected
      rows it does not carry yet — see withLotteFallback. Re-applied whenever the store changes. */
@@ -122,7 +134,10 @@ export function LotteKiosk(): JSX.Element {
 
   return (
     <SiteMenuProvider menu={{ items: menuItems, panelColor: LOTTE_MENU_RED }}>
-      <KioskArtboard>{foreground}</KioskArtboard>
+      <KioskArtboard>
+        {foreground}
+        {onAirOn && !awayFromHome && <OnAirTouch state={onAir} />}
+      </KioskArtboard>
     </SiteMenuProvider>
   );
 }
