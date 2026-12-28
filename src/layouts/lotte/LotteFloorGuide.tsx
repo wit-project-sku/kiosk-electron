@@ -396,7 +396,8 @@ export function LotteFloorGuide({
       if (hit.building !== guide.building || hit.floor !== floor.floor) resetView();
       set({ building: hit.building, floor: hit.floor, category: null, selected: { kind: 'label', id: hit.label.id }, missed: null });
     } else {
-      set({ selected: null, missed: q });
+      /* The chip lets go too: with a category on, the panel shows its list, not "찾지 못했어요". */
+      set({ category: null, selected: null, missed: q });
     }
   };
   const { query, typing, openKeyboard, closeKeyboard, applyKey } = useSearchTyping('', runSearch);
