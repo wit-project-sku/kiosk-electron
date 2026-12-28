@@ -310,6 +310,16 @@ export class StatsService {
     }
   }
 
+  /** Only the 자동 촬영 among {@link shotsSince}; the same "unknown means do not add shots". */
+  autoShotsSince(since: number): number {
+    try {
+      return this.ledger.countAutoSince(since);
+    } catch (error) {
+      log.warn('Could not count the ledger', error);
+      return Number.POSITIVE_INFINITY;
+    }
+  }
+
   /**
    * The original capture is on disk: write the shot to the ledger BEFORE the
    * composite starts, so an app that quits mid-composite still leaves a record.

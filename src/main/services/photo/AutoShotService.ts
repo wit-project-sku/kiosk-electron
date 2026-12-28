@@ -24,7 +24,8 @@ export const AUTO_SHOT_LAST_HOUR = 19;
  * How many shots there should be by `hour`: one more each hour from 10:00, so
  * the day's minimum is reached at 19:00 — spread out rather than in a burst, and
  * every visitor photo earlier in the day means one fewer of the kiosk's own.
- * 0 outside the window.
+ * 0 outside the window. (A venue with `autoShotSeparate` counts only its own
+ * 자동 촬영 toward this, so visitors do not reduce them.)
  */
 export function autoShotTarget(dailyMin: number, hour: number): number {
   if (hour < AUTO_SHOT_FIRST_HOUR || hour > AUTO_SHOT_LAST_HOUR) return 0;
@@ -57,7 +58,7 @@ function startOfDay(now: number): number {
 
 /**
  * 자동 촬영 (2026-11-13): a venue with a daily photo minimum
- * (kioskLocations.autoShotDailyMin — 제주국제공항, 제주국제여객터미널) takes a
+ * (kioskLocations.autoShotDailyMin — 북인사광장, 제주국제공항, 제주국제여객터미널) takes a
  * photo itself while the day's count is short of the hourly target.
  *
  * This service only says WHEN and runs the AR pipeline. Whether the moment is
@@ -75,19 +76,35 @@ export class AutoShotService {
     private readonly generation: PhotoGenerationService,
     private readonly workflow: PhotoWorkflowService,
     private readonly now: () => number = Date.now,
+    /** An installed app, not `npm run dev` (an unprovisioned dev machine is W001). */
+    private readonly installed: () => boolean = () => true,
   ) {}
+
+  /**
+   * Only the venue itself: an office PC previewing 북인사 (W001 is what it shows by
+   * default) or a dev run would otherwise photograph the room and send it out.
+   * `AUTO_SHOT_TIMING=fast` lifts this, so the test kiosk can still try it.
+   */
+  private isVenue(): boolean {
+    if (autoShotTiming() === FAST_TIMING) return true;
+    const { kioskId, identityKioskId } = this.kiosk.getConfig();
+    return this.installed() && (identityKioskId ?? kioskId) === kioskId;
+  }
 
   plan(): AutoShotPlan {
     const location = getKioskLocation(this.kiosk.getConfig().kioskId as KioskId);
     const rotation = location.cameraRotation;
     const timing = autoShotTiming();
     const dailyMin = location.autoShotDailyMin ?? 0;
-    if (dailyMin <= 0)
+    if (dailyMin <= 0 || !this.isVenue())
       return { enabled: false, due: false, reason: 'off', today: 0, target: 0, rotation, timing };
 
     const now = this.now();
     const target = autoShotTarget(dailyMin, new Date(now).getHours());
-    const today = this.stats.shotsSince(startOfDay(now));
+    const since = startOfDay(now);
+    const today = location.autoShotSeparate
+      ? this.stats.autoShotsSince(since)
+      : this.stats.shotsSince(since);
     const base = { enabled: true, today, target, rotation, timing };
     if (target === 0) return { ...base, due: false, reason: 'outside-hours' };
     if (today >= target) return { ...base, due: false, reason: 'met' };

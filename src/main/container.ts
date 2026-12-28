@@ -1,6 +1,7 @@
 /**
  * Composition root — extended with AI photo pipeline services.
  */
+import { app } from 'electron';
 
 import { database, type Database } from './database/Database';
 import { ImageRepository } from './database/repositories/ImageRepository';
@@ -228,7 +229,14 @@ export function createContainer(): AppContainer {
   // open the camera. Subscribing here rather than editing those services keeps
   // the capture pipeline unaware that anything else wants the device.
   const footfall = new FootfallService(footfallRepo, kiosk, camera);
-  const autoShot = new AutoShotService(kiosk, stats, photoGeneration, photoWorkflow);
+  const autoShot = new AutoShotService(
+    kiosk,
+    stats,
+    photoGeneration,
+    photoWorkflow,
+    Date.now,
+    () => app.isPackaged,
+  );
   photoWorkflow.subscribe((state) => footfall.onPhotoWorkflowChanged(state));
   display.subscribe((state) => footfall.onDisplayStateChanged(state));
   // Beta builds upload hourly so test kiosks show their counts within the hour;
