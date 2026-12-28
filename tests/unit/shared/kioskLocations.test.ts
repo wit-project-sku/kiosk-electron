@@ -71,6 +71,19 @@ describe('kioskLocations', () => {
   });
 });
 
+describe('auto shots', () => {
+  it('runs on 제주 (top-up) and 북인사 (10 on top of visitors) only', () => {
+    const auto = Object.values(KIOSK_LOCATIONS)
+      .filter((l) => l.autoShotDailyMin !== undefined)
+      .map((l) => [l.code, l.autoShotDailyMin, l.autoShotSeparate === true]);
+    expect(auto).toEqual([
+      ['W001', 10, true],
+      ['W008', 10, false],
+      ['W009', 10, false],
+    ]);
+  });
+});
+
 describe('usesGestureCapture', () => {
   it('arms the palm gate on 제주 and 롯데 only', () => {
     expect(usesGestureCapture('JEJU_AIRPORT')).toBe(true);

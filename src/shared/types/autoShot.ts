@@ -13,7 +13,7 @@ export interface AutoShotPlan {
   due: boolean;
   /** Why not (or `due`), for the log. */
   reason: 'off' | 'outside-hours' | 'met' | 'busy' | 'session' | 'due';
-  /** Shots this PC recorded today. */
+  /** Shots counted toward the target today — every shot, or only 자동 촬영 (autoShotSeparate). */
   today: number;
   /** How many there should be by now. */
   target: number;

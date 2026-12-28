@@ -13,11 +13,14 @@ import type { PhotoWorkflowService } from '@main/services/photo/PhotoWorkflowSer
 /** Local time on 2026-11-13. */
 const at = (hour: number, minute = 0): number => new Date(2026, 10, 13, hour, minute).getTime();
 
-function make(opts: { site: string; today: number; phase?: string; now: number }) {
+function make(opts: { site: string; today: number; auto?: number; phase?: string; now: number }) {
   const generate = vi.fn(async () => ({}));
   const service = new AutoShotService(
     { getConfig: () => ({ kioskId: opts.site }) } as unknown as KioskService,
-    { shotsSince: () => opts.today } as unknown as StatsService,
+    {
+      shotsSince: () => opts.today,
+      autoShotsSince: () => opts.auto ?? 0,
+    } as unknown as StatsService,
     { generate } as unknown as PhotoGenerationService,
     { getState: () => ({ phase: opts.phase ?? 'idle' }) } as unknown as PhotoWorkflowService,
     () => opts.now,
@@ -37,7 +40,7 @@ describe('자동 촬영 — how many by when', () => {
 });
 
 describe('자동 촬영 — whether to take one now', () => {
-  it('only the venues with a daily minimum (제주국제공항·제주국제여객터미널)', () => {
+  it('only the venues with a daily minimum (북인사광장·제주국제공항·제주국제여객터미널)', () => {
     expect(make({ site: 'W008', today: 0, now: at(12) }).service.plan()).toMatchObject({
       enabled: true,
       due: true,
@@ -46,7 +49,7 @@ describe('자동 촬영 — whether to take one now', () => {
       enabled: true,
       due: true,
     });
-    expect(make({ site: 'W001', today: 0, now: at(12) }).service.plan()).toMatchObject({
+    expect(make({ site: 'W002', today: 0, now: at(12) }).service.plan()).toMatchObject({
       enabled: false,
       due: false,
     });
@@ -69,6 +72,21 @@ describe('자동 촬영 — whether to take one now', () => {
       due: true,
       target: 3,
     });
+  });
+
+  it('북인사광장: its own ten a day — visitor photos do not reduce them', () => {
+    expect(make({ site: 'W001', today: 23, auto: 0, now: at(12) }).service.plan()).toMatchObject({
+      enabled: true,
+      due: true,
+      today: 0,
+      target: 3,
+    });
+    expect(make({ site: 'W001', today: 23, auto: 3, now: at(12) }).service.plan()).toMatchObject({
+      due: false,
+      reason: 'met',
+    });
+    expect(make({ site: 'W001', today: 30, auto: 9, now: at(19) }).service.plan().due).toBe(true);
+    expect(make({ site: 'W001', today: 30, auto: 10, now: at(19) }).service.plan().due).toBe(false);
   });
 
   it('not outside 10:00–19:59, and not while a visitor is in the photo flow', () => {

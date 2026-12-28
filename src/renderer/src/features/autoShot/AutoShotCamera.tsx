@@ -41,7 +41,7 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
  * 혼자찍기 with a random outfit. Any touch while the camera is open cancels it.
  * Nothing is shown on either screen.
  *
- * Only venues with `autoShotDailyMin` (제주국제공항, 제주국제여객터미널) ever open
+ * Only venues with `autoShotDailyMin` (북인사광장, 제주국제공항, 제주국제여객터미널) ever open
  * the camera here; everywhere else `plan()` answers `enabled: false`.
  */
 export function AutoShotCamera(): JSX.Element {

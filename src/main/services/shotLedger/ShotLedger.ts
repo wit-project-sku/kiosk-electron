@@ -9,6 +9,8 @@ export interface ShotLedger {
   due(now: number, limit: number): ShotRow[];
   /** Shots recorded since `since` (epoch ms), whatever their state — the day's count. */
   countSince(since: number): number;
+  /** The same, only the kiosk's own 자동 촬영. */
+  countAutoSince(since: number): number;
   /** Delete `sent` rows acknowledged before `before`; returns how many. */
   pruneSent(before: number): number;
   /** Rows the server has not acknowledged, by state. */
@@ -42,6 +44,10 @@ export class MemoryShotLedger implements ShotLedger {
 
   countSince(since: number): number {
     return [...this.rows.values()].filter((row) => row.createdAt >= since).length;
+  }
+
+  countAutoSince(since: number): number {
+    return [...this.rows.values()].filter((row) => row.autoShot && row.createdAt >= since).length;
   }
 
   pruneSent(before: number): number {
