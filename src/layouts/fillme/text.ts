@@ -85,3 +85,50 @@ export function tPolicy(lang: Lang): PolicyDoc | null {
   );
   return { title, sections };
 }
+
+/**
+ * 카메라 준비 · 오류 상태 문구 — 시트에 `Fillme_*` 줄이 없어 한국어만 박혀 있던 것.
+ * 시트에 줄이 생기면 그쪽으로 옮긴다.
+ */
+export const CAMERA_TEXT: Record<'loading' | 'errorTitle' | 'errorBody' | 'retry', Partial<Record<Lang, string>>> = {
+  loading: {
+    ko: '카메라를 준비하고 있어요',
+    en: 'Getting the camera ready',
+    ja: 'カメラを準備しています',
+    zh: '正在准备摄像头',
+    vi: 'Đang chuẩn bị camera',
+    th: 'กำลังเตรียมกล้อง',
+    ru: 'Готовим камеру',
+    id: 'Menyiapkan kamera',
+  },
+  errorTitle: {
+    ko: '카메라를 사용할 수 없어요',
+    en: 'The camera is unavailable',
+    ja: 'カメラを使用できません',
+    zh: '摄像头无法使用',
+    vi: 'Không dùng được camera',
+    th: 'ใช้กล้องไม่ได้',
+    ru: 'Камера недоступна',
+    id: 'Kamera tidak tersedia',
+  },
+  errorBody: {
+    ko: '카메라 연결을 확인하거나 직원에게 문의해 주세요',
+    en: 'Check the camera connection or ask a staff member',
+    ja: 'カメラの接続を確認するか、スタッフにお問い合わせください',
+    zh: '请检查摄像头连接或咨询工作人员',
+    vi: 'Hãy kiểm tra kết nối camera hoặc hỏi nhân viên',
+    th: 'โปรดตรวจสอบการเชื่อมต่อกล้องหรือสอบถามเจ้าหน้าที่',
+    ru: 'Проверьте подключение камеры или обратитесь к сотруднику',
+    id: 'Periksa sambungan kamera atau tanyakan kepada staf',
+  },
+  retry: {
+    ko: '다시 연결하기',
+    en: 'Reconnect',
+    ja: '再接続する',
+    zh: '重新连接',
+    vi: 'Kết nối lại',
+    th: 'เชื่อมต่ออีกครั้ง',
+    ru: 'Подключить снова',
+    id: 'Hubungkan ulang',
+  },
+};
