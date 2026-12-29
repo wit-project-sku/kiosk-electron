@@ -15,6 +15,7 @@ import { setupStateFor, type KioskSetupState, type SetupSiteCode } from '@shared
 import { isBetaTerminalId } from '@shared/config/betaPaymentTerminals';
 import { witteriaApiBase } from './apiBase';
 import { e2eForcesStageServer } from './e2e';
+import { resolveUpdateChannel } from '../updater/updateChannel';
 import {
   JEJU_ID_SHIFT_FLAG,
   LOTTE_ID_SHIFT_FLAG,
@@ -164,6 +165,7 @@ export const kioskConfigStore = {
       testRigPayment,
       betaTerminalId,
       stageServer,
+      instantPhotoResult: resolveUpdateChannel() === 'kdh',
       setup: setupState ?? undefined,
       layout: getKioskLayout(kioskId),
       shopApiKioskId,

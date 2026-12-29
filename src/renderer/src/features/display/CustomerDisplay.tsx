@@ -91,6 +91,8 @@ export function CustomerDisplay(): JSX.Element {
 
   // Countdown shown on the generating/waiting screen (counts 60 → 0).
   const [genCountdown, setGenCountdown] = useState(GEN_WAIT_SECS);
+  // kdh test builds show the photo when it arrives, so there is nothing to count.
+  const [showGenCount, setShowGenCount] = useState(true);
   const genTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -101,6 +103,7 @@ export function CustomerDisplay(): JSX.Element {
       if (!isOk(r)) return;
       const id = r.value.kioskConfig.kioskId as KioskId;
       setKioskId(id);
+      setShowGenCount(!r.value.kioskConfig.instantPhotoResult);
       // Freshly load, on every launch: (1) the real on-disk video file list,
       // THEN (2) this kiosk's subtitles. Order matters — initSubtitles drops any
       // entry whose video file isn't known, so the file list must be loaded
@@ -575,7 +578,7 @@ export function CustomerDisplay(): JSX.Element {
                   틀린그림찾기 (photo:deferResultDisplay). A frozen '0' reads as a
                   hung kiosk, so the number drops out and the spinner alone
                   carries "still working" for the rest of the wait. */}
-              {genCountdown > 0 && <span className={styles.genSpinnerNum}>{genCountdown}</span>}
+              {showGenCount && genCountdown > 0 && <span className={styles.genSpinnerNum}>{genCountdown}</span>}
             </div>
           </div>
         </div>

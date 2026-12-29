@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { IpcChannels } from '@shared/ipc/channels';
 import type { PhotoOption } from '@shared/types/photo';
+import { kioskConfigStore } from '@main/core/KioskConfigStore';
 import { appPaths } from '@main/core/paths';
 import {
   DEFAULT_CLOTHING_OPTIONS,
@@ -136,8 +137,9 @@ export function registerPhotoHandlers(container: AppContainer): void {
     container.photoWorkflow.setGenerating('AI is creating your image…');
 
     // The customer display counts down 60s while generating; hold the result
-    // until that countdown completes (even if the AI finishes earlier).
-    const GENERATING_MIN_MS = 60_000;
+    // until that countdown completes (even if the AI finishes earlier). A kdh
+    // test build has no countdown and shows the photo as soon as it arrives.
+    const GENERATING_MIN_MS = kioskConfigStore.get().instantPhotoResult ? 0 : 60_000;
     const startedAt = Date.now();
 
     // The workflow is a singleton whose sessionId is nulled by reset() (fired when

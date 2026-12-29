@@ -85,6 +85,12 @@ export interface KioskConfig {
    */
   stageServer?: boolean;
   /**
+   * Derived, not stored: show the AI photo the moment it arrives, with no 60 s
+   * hold and no count on the waiting screen. kdh test builds only (W007) — every
+   * other channel keeps the hold.
+   */
+  instantPhotoResult?: boolean;
+  /**
    * Derived, not stored: the 지점 설정 screen should be open at boot —
    * `required` on a fresh machine (nothing else is shown until a site is picked),
    * `requested` when launched from the desktop shortcut. See shared/config/kioskSetup.
