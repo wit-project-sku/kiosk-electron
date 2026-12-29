@@ -32,6 +32,7 @@ export class WindowManager {
   private unsubscribeContent: (() => void) | null = null;
   private unsubscribePhoto: (() => void) | null = null;
   private unsubscribeMotion: (() => void) | null = null;
+  private unsubscribeOnAir: (() => void) | null = null;
   private unsubscribeWeather: (() => void) | null = null;
   private unsubscribeWeatherForecast: (() => void) | null = null;
   private unsubscribeFlights: (() => void) | null = null;
@@ -94,6 +95,10 @@ export class WindowManager {
     // payload, so both stay in step off one message.
     this.unsubscribeMotion = this.container.motionGame.subscribe((state) => {
       this.broadcast(IpcEvents.MotionGameChanged, state);
+    });
+
+    this.unsubscribeOnAir = this.container.onAirTest.subscribe((state) => {
+      this.broadcast(IpcEvents.OnAirChanged, state);
     });
 
     // Forward weather refreshes so the kiosk header updates without a reload.
@@ -354,6 +359,8 @@ export class WindowManager {
     this.unsubscribePhoto = null;
     this.unsubscribeMotion?.();
     this.unsubscribeMotion = null;
+    this.unsubscribeOnAir?.();
+    this.unsubscribeOnAir = null;
     this.unsubscribeWeather?.();
     this.unsubscribeWeather = null;
     this.unsubscribeWeatherForecast?.();

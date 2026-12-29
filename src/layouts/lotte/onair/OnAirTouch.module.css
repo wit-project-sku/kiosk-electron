@@ -1,0 +1,196 @@
+.over,
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+}
+/* The home under the notice stays usable, its 홈 button (three taps leave the test) included. */
+.over {
+  pointer-events: none;
+}
+.over > * {
+  pointer-events: auto;
+}
+.over p,
+.cover p {
+  margin: 0;
+}
+
+.band {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 294px;
+  background: #dc3124;
+  text-align: center;
+  white-space: pre;
+}
+.bandMain {
+  padding-top: 43px;
+  font-size: 100px;
+  font-weight: 600;
+  line-height: 121px;
+  color: #fff;
+}
+.bandSub {
+  padding-top: 9px;
+  font-size: 70px;
+  font-weight: 600;
+  line-height: 85px;
+  color: #d8deee;
+}
+
+/* 위드 마켓, FillMe and the camera wait for the broadcast to end: veiled, and not to be touched. */
+.dim {
+  position: absolute;
+  background: #f1eef0;
+  opacity: 0.7;
+}
+.dimMarket {
+  left: 774px;
+  top: 1406px;
+  width: 612px;
+  height: 312px;
+  border-radius: 30px;
+}
+.dimFillme {
+  left: 264px;
+  top: 3390px;
+  width: 398px;
+  height: 306px;
+  border-radius: 35px;
+}
+.dimCamera {
+  left: 902px;
+  top: 3335px;
+  width: 382px;
+  height: 367px;
+  border-radius: 200px;
+}
+
+.notice {
+  position: absolute;
+  left: 441px;
+  top: 1248px;
+  width: 1328px;
+  height: 1328px;
+  border: 0;
+  border-radius: 50%;
+  background: #dc3124;
+  font-family: inherit;
+  font-size: 100px;
+  font-weight: 600;
+  line-height: 121px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: #ccccccb3;
+}
+.count {
+  position: absolute;
+  left: 425px;
+  top: 1256px;
+  width: 1328px;
+  height: 1328px;
+  text-align: center;
+}
+.number,
+.countText {
+  position: absolute;
+  left: 16px;
+  width: 100%;
+}
+.number {
+  top: 263px;
+  font-size: 400px;
+  font-weight: 600;
+  line-height: 484px;
+  font-variant-numeric: tabular-nums;
+  color: #dc3124;
+}
+.countText {
+  top: 747px;
+  font-size: 100px;
+  font-weight: 600;
+  line-height: 121px;
+  color: #000;
+}
+.countText em {
+  font-style: normal;
+  color: #dc3124;
+}
+
+.live {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle 2400px at 50% 50%, #51356e, #161d30);
+}
+.sign {
+  position: absolute;
+  left: 435px;
+  top: 1535px;
+  width: 1290px;
+  height: 428px;
+  border: 10px solid #e4d8fa;
+  border-radius: 214px;
+  font-size: 230px;
+  font-weight: 600;
+  line-height: 408px;
+  text-align: center;
+  color: #fff;
+}
+.liveText {
+  position: absolute;
+  left: 50%;
+  top: 2003px;
+  translate: -50% 0;
+  font-size: 100px;
+  font-weight: 600;
+  line-height: 121px;
+  white-space: nowrap;
+  color: #e5def6;
+}
+
+.remote {
+  position: absolute;
+  left: 180px;
+  top: 2760px;
+  width: 1800px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 40px;
+}
+.remoteTitle {
+  grid-column: 1 / -1;
+  font-size: 60px;
+  font-weight: 600;
+  line-height: 72px;
+  text-align: center;
+  color: #e5def6;
+}
+.remote button {
+  height: 182px;
+  border: 4px solid #e4d8fa;
+  border-radius: 91px;
+  background: none;
+  font-family: inherit;
+  font-size: 60px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+.remote button[aria-pressed='true'] {
+  background: #e4d8fa;
+  color: #2a2348;
+}
+.remote button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

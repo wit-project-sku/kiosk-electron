@@ -48,6 +48,7 @@ import type { Copy } from './lotteHomeCopy';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 import { HomeSearchRow } from '@layouts/components/search/HomeSearchRow';
 import { useNow } from '@layouts/components/useNow';
+import { useOnAirHomeTap } from './onair/useOnAirState';
 
 /** 건물 단추 rows, in site.buildings order. A one-building site's button is `Building_Btn@W013`. */
 const BUILDING_KEYS: Record<string, readonly string[]> = {
@@ -204,6 +205,7 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
   });
 
   const go = (screen: KioskScreenId, label: string): void => controller.navigate(screen, label);
+  const onAirHomeTap = useOnAirHomeTap();
   const wide = lang !== 'ko';
   const cardsRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -301,7 +303,10 @@ export function LotteHome({ controller }: { controller: KioskController }): JSX.
         search={search}
         placeholder={lt('Main_Search', lang, LOTTE_SEARCH_HINT)}
         homeIcon={lotteIconUrl('ico-home-search')}
-        onHome={() => go('home', '홈')}
+        onHome={() => {
+          go('home', '홈');
+          onAirHomeTap();
+        }}
         onLanguage={() => go('language', '언어선택')}
         low={lowReach}
       />

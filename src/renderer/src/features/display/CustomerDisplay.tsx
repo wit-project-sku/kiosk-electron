@@ -21,6 +21,8 @@ import spinnerImg from '@renderer/assets/spinner.svg';
 import { KioskArtboard } from '@layouts/components/KioskScreenImage';
 import { JejuMotionDisplay } from '@layouts/jeju/games/motion/JejuMotionDisplay';
 import { useMotionGameState } from '@layouts/jeju/games/motion/useMotionGameState';
+import { OnAirDisplay } from '@layouts/lotte/onair/OnAirDisplay';
+import { useOnAirState } from '@layouts/lotte/onair/useOnAirState';
 import { Slideshow } from './components/Slideshow';
 import { AiModelVideoWall } from './components/AiModelVideoWall';
 import { ClipPrefetch } from './components/ClipPrefetch';
@@ -296,6 +298,7 @@ export function CustomerDisplay(): JSX.Element {
   // the camera faces and the one a visitor standing back can actually see. The
   // touch window only chooses one and then acts as its remote.
   const motion = useMotionGameState();
+  const onAir = useOnAirState();
 
   // Never both. A running motion game has the camera open for pose tracking,
   // and this window opening it a second time is exactly the failure
@@ -399,6 +402,16 @@ export function CustomerDisplay(): JSX.Element {
     return (
       <KioskArtboard>
         <JejuMotionDisplay game={motion.game} runId={motion.runId} />
+      </KioskArtboard>
+    );
+  }
+
+  // 롯데 On Air 시험 모드, from the count on. Only over the idle screen: a photo session wins.
+  const onAirRunning = onAir.phase === 'countdown' || onAir.phase === 'live';
+  if (onAirRunning && (state.mode === 'attract' || state.mode === 'idle') && kioskId) {
+    return (
+      <KioskArtboard>
+        <OnAirDisplay state={onAir} kioskId={kioskId as KioskId} />
       </KioskArtboard>
     );
   }

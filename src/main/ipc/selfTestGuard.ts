@@ -45,6 +45,7 @@ export const SELF_TEST_BLOCKED_CHANNELS: ReadonlySet<string> = new Set([
   'motion:start',
   'motion:report',
   'motion:stop',
+  'onAir:act',
   'language:set',
   'kiosk:setScreen',
   'kiosk:playWeatherVideo',

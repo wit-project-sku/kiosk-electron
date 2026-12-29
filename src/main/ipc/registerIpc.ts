@@ -13,6 +13,7 @@ import { registerSyncHandlers } from './handlers/sync.handlers';
 import { registerCameraHandlers } from './handlers/camera.handlers';
 import { registerPhotoHandlers } from './handlers/photo.handlers';
 import { registerMotionHandlers } from './handlers/motion.handlers';
+import { registerOnAirHandlers } from './handlers/onAir.handlers';
 import { registerLanguageHandlers } from './handlers/language.handlers';
 import { registerWeatherHandlers } from './handlers/weather.handlers';
 import { registerMapTilesHandlers } from './handlers/mapTiles.handlers';
@@ -59,6 +60,7 @@ export function registerIpcHandlers(container: AppContainer, windows: WindowMana
   registerCameraHandlers(container, windows);
   registerPhotoHandlers(container);
   registerMotionHandlers(container);
+  registerOnAirHandlers(container);
   registerLanguageHandlers(windows);
   registerWeatherHandlers(container);
   registerMapTilesHandlers();

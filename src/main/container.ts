@@ -60,6 +60,7 @@ import { PhotoArchiveService } from './services/photoArchive/PhotoArchiveService
 import type { ShotLedger } from './services/shotLedger/ShotLedger';
 import { SqliteShotLedger } from './services/shotLedger/SqliteShotLedger';
 import { MotionGameService } from './services/motion/MotionGameService';
+import { OnAirTestService } from './services/onAir/OnAirTestService';
 import { FootfallService } from './services/footfall/FootfallService';
 import { FootfallUploader, resolveUploadSchedule } from './services/footfall/FootfallUploader';
 import { isBetaChannel } from './core/appIdentity';
@@ -97,6 +98,7 @@ export interface AppContainer {
   photoArchive: PhotoArchiveService;
   /** 제주 모션 게임 — which camera game Monitor 2 is running. */
   motionGame: MotionGameService;
+  onAirTest: OnAirTestService;
   translations: TranslationService;
   weather: WeatherService;
   flights: FlightService;
@@ -256,6 +258,12 @@ export function createContainer(): AppContainer {
   const motionGame = new MotionGameService();
   motionGame.subscribe((state) => footfall.onMotionGameChanged(state));
 
+  // 롯데 On Air 시험 모드: stage builds only.
+  const onAirTest = new OnAirTestService(() => {
+    const { stageServer, layout } = kiosk.getConfig();
+    return stageServer === true && layout === 'LOTTE';
+  });
+
   // 키 측정. Subscribes to the same workflow broadcast 유동인구 does, for the same
   // reason: the capture pipeline stays unaware that anything else is watching,
   // and nothing it does can be delayed or failed by what happens here. Unlike
@@ -307,6 +315,7 @@ export function createContainer(): AppContainer {
     photoWorkflow,
     photoArchive,
     motionGame,
+    onAirTest,
     translations,
     weather,
     flights,
