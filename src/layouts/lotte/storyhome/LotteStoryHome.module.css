@@ -1,0 +1,323 @@
+/* Figma 10773:7687. Exported layers keep their own size; a stroked one sits half its stroke out. */
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(#fffdfb, #fbe8e5);
+  color: #232323;
+  font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+  font-weight: 700;
+  line-height: normal;
+  white-space: nowrap;
+}
+.root p,
+.root h2,
+.root h3 {
+  margin: 0;
+  font-weight: 700;
+  line-height: normal;
+}
+.art {
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
+.top {
+  position: absolute;
+  left: 78px;
+  top: 122px;
+  width: 2000px;
+  height: 83px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 68px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  color: #dc3124;
+}
+.clock {
+  white-space: pre;
+}
+
+.nav {
+  position: absolute;
+  left: 78px;
+  top: 243px;
+  width: 2000px;
+  display: flex;
+  justify-content: space-between;
+}
+.nav button {
+  height: 106px;
+  padding: 0 52px;
+  border: 3px solid #ebc6be;
+  border-radius: 53px;
+  background: #fff8f5;
+  color: #b77167;
+  font: inherit;
+  font-size: 48px;
+  cursor: pointer;
+}
+
+.section {
+  position: absolute;
+  left: 78px;
+  width: 2000px;
+}
+.section > *,
+.row > *,
+.rank > *,
+.replay > * {
+  position: absolute;
+}
+.section > .eyebrow,
+.section > .title,
+.section > .sub {
+  left: 94px;
+}
+.eyebrow {
+  font-size: 50px;
+  color: #b95247;
+}
+.title {
+  font-size: 72px;
+}
+.root .sub {
+  font-size: 48px;
+  font-weight: 400;
+  color: #77635d;
+}
+.shadow {
+  left: 0;
+  top: 15px;
+}
+.card {
+  left: -2.5px;
+  top: -2.5px;
+}
+.heading {
+  left: 0;
+  right: 0;
+  font-size: 50px;
+  text-align: center;
+}
+.note {
+  right: 0;
+  font-size: 39px;
+  font-weight: 400;
+  color: #956f69;
+}
+
+.onAir {
+  top: 386px;
+  height: 438px;
+}
+.onAir .eyebrow {
+  top: 97px;
+}
+.onAir .title {
+  top: 163px;
+}
+.onAir .sub {
+  top: 274px;
+}
+.mic {
+  left: 1638px;
+  top: 94px;
+}
+
+.theme {
+  top: 886px;
+  height: 525px;
+}
+.root .theme .eyebrow {
+  top: 130px;
+  font-weight: 500;
+  color: #a05b54;
+}
+.theme .title {
+  top: 190px;
+  font-size: 116px;
+}
+.theme .sub {
+  top: 361px;
+}
+.letter {
+  left: 1620px;
+  top: 139px;
+}
+
+.upcoming {
+  top: 1479px;
+  height: 711px;
+}
+.line {
+  left: 38px;
+  top: 203px;
+}
+.row {
+  left: 0;
+  width: 2000px;
+  height: 178px;
+}
+.dot {
+  left: 14px;
+  top: 64px;
+}
+.rowShadow {
+  left: 118px;
+  top: 15px;
+}
+.rowCard {
+  left: 115.5px;
+  top: -2.5px;
+}
+.numBox {
+  left: 148px;
+  top: 26px;
+}
+.num {
+  left: 148px;
+  top: 26px;
+  width: 128px;
+  font-size: 63px;
+  line-height: 128px;
+  text-align: center;
+  color: #fff;
+}
+.rowText {
+  left: 307px;
+  top: 0;
+  height: 178px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 40px;
+}
+.emoji {
+  font-size: 59px;
+}
+.alarm {
+  left: 1620.5px;
+  top: 46.5px;
+}
+.alarmText {
+  left: 1622px;
+  top: 48px;
+  width: 330px;
+  font-size: 43px;
+  line-height: 82px;
+  text-align: center;
+  color: #b77167;
+}
+.heart {
+  left: 1871px;
+  top: 65px;
+}
+
+.ranking {
+  top: 2258px;
+  height: 297px;
+}
+.ranking .note {
+  top: 6px;
+}
+.rank {
+  top: 124px;
+  width: 648px;
+  height: 158px;
+}
+.rankText {
+  inset: 0;
+  font-size: 54px;
+  line-height: 158px;
+  text-align: center;
+  white-space: pre;
+}
+
+.replays {
+  top: 2628px;
+  height: 576px;
+}
+.replayHeading {
+  left: 3px;
+  font-size: 66px;
+}
+.replays .note {
+  top: 16px;
+  color: #77635d;
+}
+.replay {
+  top: 124px;
+  width: 648px;
+  height: 452px;
+  color: #fff;
+}
+.disc {
+  left: 254px;
+  top: 93px;
+}
+.play {
+  left: 307px;
+  top: 124px;
+}
+.thumb {
+  left: 0;
+  right: 0;
+  top: 267px;
+  font-size: 44px;
+  font-weight: 400;
+  text-align: center;
+}
+.time,
+.timeText {
+  left: 498px;
+  top: 22px;
+}
+.timeText {
+  width: 113px;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 45px;
+  text-align: center;
+}
+.replayFoot {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 96px;
+  padding: 0 37px 0 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0 0 48px 48px;
+  background: #4e445273;
+  font-size: 30px;
+}
+
+.wits {
+  top: 3296px;
+  height: 450px;
+}
+.wits .title {
+  top: 163px;
+  font-size: 69px;
+}
+.wits .sub {
+  top: 260px;
+}
+.qrBox {
+  left: 1578px;
+  top: 44px;
+}
+.qr {
+  left: 1619px;
+  top: 85px;
+  width: 272px;
+  height: 272px;
+}

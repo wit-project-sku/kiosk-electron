@@ -11,6 +11,7 @@ import { useEffect, type CSSProperties } from 'react';
 import { useKioskController } from '@renderer/hooks/useKioskController';
 import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
+import { useKioskStore } from '@renderer/store/kioskStore';
 import { useShopStore } from '@renderer/store/shopStore';
 import { WEB_EMBED_URLS } from '@shared/constants/webEmbeds';
 import { KioskArtboard } from '../components/KioskScreenImage';
@@ -41,6 +42,7 @@ import { WebScreen } from '@layouts/components/web/WebScreen';
 import { withLotteFallback } from './lotteFacilities';
 import { OnAirTouch } from './onair/OnAirTouch';
 import { onAirAct, useOnAirState } from './onair/useOnAirState';
+import { LotteStoryHome } from './storyhome/LotteStoryHome';
 
 const PHOTO_THEME = {
   '--photo-accent': '#DA291C',
@@ -56,6 +58,8 @@ export function LotteKiosk(): JSX.Element {
   useJejuKeypad(controller);
   useJejuVoice(controller);
   const cur = controller.screen;
+  /* 오늘의 사연 메인 화면 시험 — stage builds only; production keeps LotteStories. */
+  const stageServer = useKioskStore((s) => s.config.stageServer === true);
   const onAir = useOnAirState();
   /* On Air 시험 모드 (stage builds) lies over the home and ends when the home is left — or re-laid
      for ♿, which its veils do not fit and which has no 홈 button to leave the test by. */
@@ -108,7 +112,11 @@ export function LotteKiosk(): JSX.Element {
   ) : cur === 'movie_share' ? (
     <LotteMovieShare controller={controller} />
   ) : cur === 'stories' ? (
-    <LotteStories controller={controller} />
+    stageServer ? (
+      <LotteStoryHome controller={controller} />
+    ) : (
+      <LotteStories controller={controller} />
+    )
   ) : cur === 'building' ? (
     <LotteBuildingScreen controller={controller} />
   ) : cur === 'fillme' ? (
