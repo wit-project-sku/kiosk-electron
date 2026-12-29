@@ -1,0 +1,95 @@
+/* MBTI 추천 결과 of 인사동 and 혜화 (Figma 7525:77309). Artboard px. */
+
+/* ── Results overlay. The dim stops at the banner (y3267) so the promo
+   stays at full brightness. ── */
+.modalOverlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2160px;
+  height: var(--mbti-dim-height, 3267px);
+  background: rgba(0, 0, 0, 0.2);
+  z-index: 10;
+}
+
+/* Results card — 1720×1417 at y916, r80, two columns + a close button. */
+.resultsBox {
+  box-sizing: border-box;
+  position: absolute;
+  left: 220px;
+  top: 916px;
+  width: 1720px;
+  height: 1417px;
+  background: #fffdfa;
+  border: none;
+  border-radius: 80px;
+}
+
+.resultsCards {
+  position: absolute;
+  top: 289px;
+  left: 232px;
+  display: flex;
+  gap: 235px;
+}
+
+.resultCard {
+  width: 526px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.resultThumb {
+  width: 526px;
+  height: 683px;
+  border-radius: 11px;
+}
+
+.resultTitle {
+  margin: 24px 0 0;
+  font-family: var(--kiosk-font, sans-serif);
+  font-weight: 700;
+  font-size: 39.865px;
+  line-height: 1.2;
+  color: #000000;
+}
+
+.modalClose {
+  position: absolute;
+  left: 50%;
+  top: 1207px;
+  width: 125px;
+  height: 125px;
+  transform: translateX(-50%);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--kiosk-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.modalCloseIcon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.modalClose:active .modalCloseIcon {
+  transform: scale(1.08);
+}
+
+.noDataText {
+  position: absolute;
+  left: 0;
+  top: 620px;
+  width: 100%;
+  margin: 0;
+  font-family: var(--kiosk-font, sans-serif);
+  font-weight: 700;
+  font-size: 50px;
+  line-height: 1.4;
+  color: #909090;
+  text-align: center;
+}

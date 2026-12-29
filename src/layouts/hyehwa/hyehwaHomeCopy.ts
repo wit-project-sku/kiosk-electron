@@ -25,7 +25,7 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
   sub,
 });
 
-export type HyehwaTileTarget = HyehwaListId | 'about' | 'donation' | 'stories' | 'taxfree';
+export type HyehwaTileTarget = HyehwaListId | 'about' | 'donation' | 'stories' | 'taxfree' | 'events';
 
 export type HyehwaTile = HomeItem & { opens?: HyehwaTileTarget; art?: string | undefined };
 
@@ -79,6 +79,7 @@ export const GRID_TILES: ReadonlyArray<HyehwaTile> = [
   {
     // 기부 until 2026-12-21; 오늘의 사연 is the third quick card now.
     ...item('MainButton_Event', '혜화 이벤트', '혜화 행사'),
+    opens: 'events',
     art: hyehwaIconUrl('tile-events'),
   },
   {

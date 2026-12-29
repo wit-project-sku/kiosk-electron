@@ -23,17 +23,19 @@ const DETAIL = {
   recruitTarget: '누구나',
   price: null,
   inquiry: null,
-  description: null,
+  description: '긴 작품 소개입니다. '.repeat(60),
   orgLink: null,
   latitude: null,
   longitude: null,
   isFree: true,
 };
 
+/** 혜화 asks for every event at once: KOPIS has over a hundred. */
+const pageSizeOf = (region: string): number => (region === 'HYEHWA' ? 500 : 30);
 const listKey = (region: string, category: string): string =>
   requestKey(
     'GET',
-    `/api/events?eventRegion=${region}&eventCategory=${category}&pageNum=1&pageSize=30`,
+    `/api/events?eventRegion=${region}&eventCategory=${category}&pageNum=1&pageSize=${pageSizeOf(region)}`,
   );
 const picksKey = (region: string, mbti: string): string =>
   requestKey('GET', `/api/events/recommend?region=${region}&mbti=${mbti}`);
@@ -43,6 +45,7 @@ const CASES: readonly { site: Site; region: string }[] = [
   { site: 'W004', region: 'OSAN' },
   { site: 'W005', region: 'HWASEONG' },
   { site: 'W009', region: 'JEJU' },
+  { site: 'W015', region: 'HYEHWA' },
 ];
 
 let api: FakeApi;
@@ -205,6 +208,70 @@ test('W001 ♿ 이벤트 keeps the list and the 상세 between its tabs and its 
     const categories = await edges(shell.locator('[class*="_categoryRow_"]'));
     expect(detail.top).toBeGreaterThanOrEqual(categories.bottom);
     expect(detail.bottom).toBeLessThanOrEqual(footer.top);
+  } finally {
+    await kiosk.close();
+  }
+});
+
+test('W015 이벤트 credits KOPIS on the list, the 상세 and MBTI, in both modes and in English', async () => {
+  const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
+  const { main } = kiosk;
+  const { button, openEvents, card, letter } = parts(kiosk);
+  const credit = main.getByText(
+    '출처 : (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)',
+    { exact: true },
+  );
+  const shot = (name: string) =>
+    main.screenshot({ path: test.info().outputPath(`hyehwa-events-${name}.png`) });
+  const top = (target: Locator) => target.evaluate((el) => el.getBoundingClientRect().top);
+  const bottom = (target: Locator) => target.evaluate((el) => el.getBoundingClientRect().bottom);
+  try {
+    await openEvents();
+    await expect(main.getByRole('heading', { name: '혜화 이벤트' })).toBeVisible();
+    for (const mode of ['standing', 'low']) {
+      if (mode === 'low') await button('베리어프리 모드').click();
+      await expect(card('행사 9')).toHaveCount(1);
+      await expect(credit).toBeVisible();
+      expect(await bottom(main.locator('[class*="_list_"]:not(nav *)'))).toBeLessThanOrEqual(
+        await top(credit),
+      );
+      await shot(mode);
+
+      await card('행사 1').click();
+      await expect(main.getByText('2026-12-01 ~ 2026-12-31')).toBeVisible();
+      await expect(main.getByText('무료', { exact: true })).toBeVisible();
+      await expect(credit).toBeVisible();
+      expect(
+        await bottom(main.locator('[class*="_detailSlot_"] [class*="_card_"]')),
+      ).toBeLessThanOrEqual(await top(credit));
+      // A description of any length stays off the map under it.
+      expect(await bottom(main.locator('[class*="_detailSlot_"] [class*="_info_"]'))).toBeLessThan(
+        await top(main.locator('[class*="_mapHeading_"]')),
+      );
+      await shot(`${mode}-detail`);
+      await button('뒤로').click();
+
+      await button('MBTI').click();
+      await expect(credit).toBeVisible();
+      await shot(`${mode}-mbti`);
+      for (const axis of ['N', 'I']) await letter(axis).click();
+      await button(/결과 보기$/).click();
+      await expect(main.getByText('추천 하나')).toBeVisible();
+      await expect(credit).toBeVisible();
+      await shot(`${mode}-picks`);
+      await button('닫기').click();
+      await button('혜화').click();
+    }
+    await button('베리어프리 모드').click();
+    await button('뒤로').click();
+
+    await button('언어선택').click();
+    await main.getByText('English', { exact: true }).click();
+    await button('홈').click();
+    await button(/^Hyehwa Events/).click();
+    await expect(button('Performance')).toBeVisible();
+    await expect(credit).toBeVisible();
+    await shot('en');
   } finally {
     await kiosk.close();
   }

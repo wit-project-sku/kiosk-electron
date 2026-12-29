@@ -26,11 +26,12 @@ interface EventsScreen {
   goBack: () => void;
 }
 
-/** State of an 이벤트 page with a site tab and an MBTI tab (인사동, 오색시장, 화성휴게소, 제주). */
+/** State of an 이벤트 page with a site tab and an MBTI tab (인사동, 오색시장, 화성휴게소, 제주, 혜화). */
 export function useEventsScreen(
   region: EventRegion,
   tabKey: string,
   goHome: () => void,
+  pageSize: number = PAGE_SIZE,
 ): EventsScreen {
   const lang = useLang();
   const [tab, setTab] = useState<string>(region);
@@ -38,7 +39,7 @@ export function useEventsScreen(
   const [detailId, setDetailId] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const isMbti = tab === MBTI_TAB;
-  const { items, loading, error } = useEvents(isMbti ? null : region, category, 1, PAGE_SIZE);
+  const { items, loading, error } = useEvents(isMbti ? null : region, category, 1, pageSize);
 
   const tabs = [
     { id: region as string, label: t(tabKey, lang) },

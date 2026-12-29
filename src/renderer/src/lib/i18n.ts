@@ -283,6 +283,7 @@ const TITLE_KEYS: Record<string, TitleKeySpec> = {
   "도와줘 '혜화'": { title: 'MainButton_ToHelp', sub: 'SubHeader_ToHelp' },
   극장안내: { title: 'MainButton_Theater', sub: 'SubHeader_Theater' },
   '혜화 미술관': { title: 'MainButton_ToGallery', sub: 'SubHeader_ToGallery' },
+  '혜화 이벤트': { title: 'MainButton_Event', sub: 'Event_SubTitle' },
   '여기는 혜화': { title: 'MainButton_Here', sub: 'Here_IsHyehwa_Subtitle' },
   "'정이' 뭐먹지": { title: 'MainButton_ToEat', sub: 'SubHeader_ToEat' },
   "'정이' 뭐사지(식품)": { title: 'MainButton_ToBuy', sub: 'SubHeader_ToBuy' },

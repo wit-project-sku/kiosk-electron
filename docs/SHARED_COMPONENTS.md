@@ -36,7 +36,7 @@
 | `LanguagePicker` | 언어 선택 | ● | ● | ● | ● | ● | ● |
 | `ExchangePanel` | 환율 | ● | ● | ● | ● | – | – |
 | `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
-| `EventsPage` | 이벤트 | ● | ● | ● | ○ | – | – |
+| `EventsPage` | 이벤트 | ● | ● | ● | ○ | – | ● |
 | `StoriesPage` | 오늘의 사연 | – | – | – | – | ● | ● |
 | `HelloTopics` | 안녕 '…'의 취미생활 · 건강습관 카드 | ● | ● | ● | ● | – | – |
 | `HelloPanel` | 안녕 '…'의 본문 전체 (탭 · 소개 · 해시태그 줄) | – | ● | ● | – | – | – |
@@ -209,18 +209,21 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 고친 뒤에는 `tests/e2e/exchange.spec.ts`로 네 지점을 확인한다.
 
 ### 이벤트 (`components/events`)
-- `EventsPage`(인사동 · 오색 · 화성)는 화면 전체다. 지점마다 다른 값과 MBTI 결과 창은 `site`로 넘긴다.
+- `EventsPage`(인사동 · 오색 · 화성 · 혜화)는 화면 전체다. 지점마다 다른 값과 MBTI 결과 창은 `site`로 넘긴다. MBTI 결과 창 `MbtiResultsCard`는 인사동 · 혜화가 함께 쓴다.
+  - `credit`을 주면 QR 줄 대신 그 출처 문구를 목록 · 상세 · MBTI에 모두 그린다. (혜화: KOPIS 출처, **표시 의무**라 시트로 바꾸지 않는다)
+  - `pageSize`를 주면 목록을 그 수만큼 받는다. 기본은 30건이다. (혜화: 공연이 100건을 넘어 500)
   - `promo`를 주면 상점 검색 배너 대신 그린다. (인사동: 한복 촬영 배너)
   - `zoomsQr`를 켜면 목록의 QR을 눌러 확대할 수 있다. (인사동)
   - 지점 CSS에 `.track`이 없으면 브라우저 스크롤바를 쓴다. `.lowEvents`가 없으면 ♿ 배치를 지점의 화면 틀에 맡긴다. (둘 다 인사동)
   - ▲▼ 버튼은 목록이 화면보다 길 때만 나온다.
 - 제주는 화면 틀 · 음성 안내 · ♿ 배치가 달라 화면을 따로 그린다. 동작은 `useEventsScreen`(목록 · 상세 · 탭)과 `useMbtiPicker`(MBTI), 문구는 `eventSheetText`를 함께 쓴다.
 - CSS도 나눠 쓴다. 공통 파일을 먼저, 지점 파일을 나중에 import하므로 둘이 다르면 지점 값이 이긴다.
-  - `EventsPage.module.css`: 인사동 · 오색 · 화성. 카드, MBTI, QR 확대창의 같은 규칙이 있고, 지점 CSS에는 위치 · 글꼴 · 색만 있다.
+  - `EventsPage.module.css`: 인사동 · 오색 · 화성 · 혜화. 카드, MBTI, QR 확대창의 같은 규칙이 있고, 지점 CSS에는 위치 · 글꼴 · 색만 있다.
   - `eventList.module.css`: 제주 · 롯데의 탭, 분류 줄, 카드 목록.
   - 선택된 상태의 색처럼 기본 규칙을 덮는 값은 기본 규칙과 같은 파일에 둔다. 공통 파일에 두면 지점의 기본 규칙에 진다.
 - 카테고리를 고를 때 고객용 화면 영상을 바꾸는 것은 제주만 한다. 공통 코드에 넣으면 영상이 없는 화성은 기본 영상으로 바뀐다.
-- 고친 뒤에는 `tests/e2e/events.spec.ts`로 네 지점을 확인한다.
+- 상세의 소개글이 길면 포스터 높이 안에서 스크롤된다.
+- 고친 뒤에는 `tests/e2e/events.spec.ts`로 다섯 지점을 확인한다.
 
 ### 오늘의 사연 (`components/stories`)
 - 목록 · 없음 · 보기 화면을 모두 그린다. 지점마다 다른 것은 `StoriesSite`로 넘긴다: 화면 틀, 지점 이름, 보기 화면의 색(`--story-*`), 음성 키.
