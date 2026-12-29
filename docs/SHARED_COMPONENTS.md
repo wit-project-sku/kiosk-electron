@@ -37,6 +37,7 @@
 | `ExchangePanel` | 환율 | ● | ● | ● | ● | – | – |
 | `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
 | `EventsPage` | 이벤트 | ● | ● | ● | ○ | – | ● |
+| `TransportPanel` | 교통안내 (대중교통 · 지도 · 주차장) | ● | – | – | – | – | ● |
 | `StoriesPage` | 오늘의 사연 | – | – | – | – | ● | ● |
 | `HelloTopics` | 안녕 '…'의 취미생활 · 건강습관 카드 | ● | ● | ● | ● | – | – |
 | `HelloPanel` | 안녕 '…'의 본문 전체 (탭 · 소개 · 해시태그 줄) | – | ● | ● | – | – | – |
@@ -224,6 +225,14 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 카테고리를 고를 때 고객용 화면 영상을 바꾸는 것은 제주만 한다. 공통 코드에 넣으면 영상이 없는 화성은 기본 영상으로 바뀐다.
 - 상세의 소개글이 길면 포스터 높이 안에서 스크롤된다.
 - 고친 뒤에는 `tests/e2e/events.spec.ts`로 다섯 지점을 확인한다.
+
+### 교통안내 (`components/transport`)
+- `TransportPanel`(인사동 · 혜화)은 탭 3개와 본문이다. 헤더와 왼쪽 버튼은 지점 화면이 그린다. 지하철 노선도와 종로Pick 안내는 두 지점이 같다.
+- 지점마다 다른 것은 `site`로 넘긴다: 지하철 · 버스 줄, 지도 그림, 설치장소(`mapFooter`), 주변 공영주차장(`parkingLots`).
+- 혜화는 설치 위치가 정해지지 않아 `mapFooter`가 없다. 정해지면 `HyehwaTransport.tsx`에 `mapFooter`를 넣고, 지도에도 표시한다.
+- 혜화 지도는 `npx electron scripts/make-hyehwa-map.mjs`로 만든다. 키오스크 위치는 그 파일의 `KIOSK`에 적는다. 길 정보는 OpenStreetMap이라 **지도 안의 출처 표시를 지우면 안 된다.** 인사동 지도는 변경 금지(CC BY-NC-ND)라 그림을 가져다 쓰지 않는다.
+- 오색 · 화성은 내용이 달라 화면을 따로 그린다.
+- 고친 뒤에는 `tests/e2e/transport.spec.ts`로 두 지점을 확인한다.
 
 ### 오늘의 사연 (`components/stories`)
 - 목록 · 없음 · 보기 화면을 모두 그린다. 지점마다 다른 것은 `StoriesSite`로 넘긴다: 화면 틀, 지점 이름, 보기 화면의 색(`--story-*`), 음성 키.

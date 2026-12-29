@@ -25,7 +25,7 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
   sub,
 });
 
-export type HyehwaTileTarget = HyehwaListId | 'about' | 'donation' | 'stories' | 'taxfree' | 'events';
+export type HyehwaTileTarget = HyehwaListId | 'about' | 'donation' | 'stories' | 'taxfree' | 'events' | 'transport';
 
 export type HyehwaTile = HomeItem & { opens?: HyehwaTileTarget; art?: string | undefined };
 
@@ -84,6 +84,7 @@ export const GRID_TILES: ReadonlyArray<HyehwaTile> = [
   },
   {
     ...item('MainButton_Transport', '교통안내', '대중교통'),
+    opens: 'transport',
     art: commonIconUrl('common-transport'),
   },
   {

@@ -14,6 +14,7 @@ import { HyehwaListScreen } from './HyehwaListScreen';
 import { HyehwaSearch } from './HyehwaSearch';
 import { HyehwaStories } from './HyehwaStories';
 import { HyehwaTaxfree } from './HyehwaTaxfree';
+import { HyehwaTransport } from './HyehwaTransport';
 import { HYEHWA_COURSE } from './hyehwaCourse';
 import { isHyehwaList } from './hyehwaShops';
 import { WarmLayer } from '@layouts/components/web/WarmLayer';
@@ -22,7 +23,7 @@ import { useHyehwaMenuItems } from './hyehwaMenu';
 
 /**
  * 혜화 (W015) screen router. The home, 언어선택, the lists (HYEHWA_LISTS), 여기는 혜화, 뭐하지,
- * 검색, 기부, 오늘의 사연, 혜화 이벤트, TAX-FREE, their 상세 and FillMe exist until the 시안 arrives, so every other screen id
+ * 검색, 기부, 오늘의 사연, 혜화 이벤트, 교통안내, TAX-FREE, their 상세 and FillMe exist until the 시안 arrives, so every other screen id
  * draws the home — a kiosk must never dead-end on a screen it cannot draw.
  */
 export function HyehwaKiosk(): JSX.Element {
@@ -50,6 +51,8 @@ export function HyehwaKiosk(): JSX.Element {
           <HyehwaStories controller={controller} />
         ) : controller.screen === 'events' ? (
           <HyehwaEvents controller={controller} />
+        ) : controller.screen === 'transport' ? (
+          <HyehwaTransport controller={controller} />
         ) : controller.screen === 'donation' ? (
           <DonationView controller={controller} />
         ) : controller.screen === 'about' ? (
