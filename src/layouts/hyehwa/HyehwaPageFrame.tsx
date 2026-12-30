@@ -17,6 +17,8 @@ const BACK_ICON = hyehwaIconUrl('back-arrow');
 const HEADER_STYLE = { '--header-ink': 'var(--kiosk-text)' } as CSSProperties;
 
 interface HyehwaPageFrameProps extends FillmeFrameProps {
+  /** Stands in the banner's place instead of the server's banners. */
+  promo?: { src: string | undefined; label: string; onClick: () => void };
   /** The description in bold and without its star, as 뭐하지's result draws it. */
   strongSubtitle?: boolean;
 }
@@ -37,6 +39,7 @@ export function HyehwaPageFrame({
   strongSubtitle = false,
   onBack,
   showBanner = true,
+  promo,
   lowReachTight = false,
   navDisabled = false,
   children,
@@ -73,7 +76,12 @@ export function HyehwaPageFrame({
       <SideRail backIcon={BACK_ICON} onHome={goHome} onBack={goBack} navDisabled={navDisabled} />
 
       {showBanner && (
-        <BannerSlot src={banner} cropped={lowReachTight} />
+        <BannerSlot
+          src={promo ? promo.src : banner}
+          onClick={promo?.onClick}
+          label={promo?.label}
+          cropped={lowReachTight}
+        />
       )}
     </div>
   );

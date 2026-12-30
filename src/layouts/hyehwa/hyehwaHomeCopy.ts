@@ -8,7 +8,7 @@ import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
 import { screenTitle } from '@renderer/lib/i18n';
 import { sheetText } from '@renderer/lib/loc';
-import { HYEHWA_LISTS, HYEHWA_SIGHTS, isHyehwaList, type HyehwaListId } from './hyehwaShops';
+import { HYEHWA_LISTS, HYEHWA_PICK, HYEHWA_SIGHTS, isHyehwaList, type HyehwaListId } from './hyehwaShops';
 
 /** A button's two lines: sheet keys, and the Korean shown while the sheet has no such row. */
 export interface HomeItem {
@@ -25,7 +25,7 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
   sub,
 });
 
-export type HyehwaTileTarget = HyehwaListId | 'about' | 'donation' | 'stories' | 'taxfree' | 'events' | 'transport';
+export type HyehwaTileTarget = HyehwaListId | 'eat' | 'about' | 'donation' | 'stories' | 'taxfree' | 'events' | 'transport';
 
 export type HyehwaTile = HomeItem & { opens?: HyehwaTileTarget; art?: string | undefined };
 
@@ -40,7 +40,7 @@ export const GRID_TILES: ReadonlyArray<HyehwaTile> = [
     opens: 'theater',
     art: hyehwaIconUrl('tile-theater'),
   },
-  // 뭐먹지 and 뭐사지 in one since 2026-12-23: it opens on 뭐먹지, with 뭐사지 a tab beside it.
+  // 뭐먹지 and 뭐사지 in one since 2026-12-23 (HyehwaPick).
   {
     ...item('MainButton_Pick', "'혜화' 꿀Pick", '맛집·쇼핑 추천'),
     opens: 'eat',
@@ -124,14 +124,12 @@ export function hyehwaText(key: string, ko: string, lang: SupportedLanguage): st
   return sheetText(key, lang, { ko });
 }
 
-/** The Korean screen title a tile opens with, when its screen has one (lists · 여기는 혜화). */
+/** The Korean screen title a tile opens with, when its screen has one (lists · 꿀Pick · 여기는 혜화). */
 export function tileScreenTitle(tile: HyehwaTile): string | undefined {
   const { opens } = tile;
-  return opens === 'about'
-    ? HYEHWA_SIGHTS.title
-    : opens && isHyehwaList(opens)
-      ? HYEHWA_LISTS[opens].title
-      : undefined;
+  if (opens === 'about') return HYEHWA_SIGHTS.title;
+  if (opens === 'eat') return HYEHWA_PICK.title;
+  return opens && isHyehwaList(opens) ? HYEHWA_LISTS[opens].title : undefined;
 }
 
 /** A tile's label line: its screen's title when it has one, else its sheet row. */

@@ -17,8 +17,6 @@ import {
   CUSTOM_SECTION,
   DURATION_CHIPS,
   HOURS_NOTE,
-  MY_COURSE_BODY,
-  MY_COURSE_SUB,
   MY_COURSE_TITLE,
   NEXT_LABEL,
   PARTY_CHIPS,
@@ -34,11 +32,11 @@ import {
   breakAfterSlash,
   courseText,
   localIso,
-  sheetLines,
   transportOf,
   type Chip,
 } from './courseCopy';
-import { ArrowIcon, RefreshIcon } from './CourseIcons';
+import { CourseCard } from './CourseCard';
+import { RefreshIcon } from './CourseIcons';
 import type { CourseSite } from './courseSite';
 import { THEME_CARDS, themeTitle, type ThemeCard, type ThemeKey } from './courseThemes';
 import { useJoyGrow, useThemeGrow } from './useCourseGrow';
@@ -145,6 +143,8 @@ export function CourseBuilder({ controller, site }: Props): JSX.Element {
   const setCourse = useAiStore((s) => s.setCourse);
   const setEntry = useAiStore((s) => s.setEntry);
   const setInsaCourse = useAiStore((s) => s.setInsaCourse);
+  const returnTo = useAiStore((s) => s.returnTo);
+  const setReturnTo = useAiStore((s) => s.setReturnTo);
 
   const partyRef = useRef<HTMLDivElement>(null);
   const stayRef = useRef<HTMLDivElement>(null);
@@ -248,6 +248,7 @@ export function CourseBuilder({ controller, site }: Props): JSX.Element {
   /* A 추천코스 card opens the short builder (7519:76902): the same two
      questions, no 즐길 거리, then the banner. The result comes from the CTA. */
   const openTheme = (card: ThemeCard): void => {
+    setReturnTo(null);
     setThemeKey(card.key);
     setEntry('theme');
     setStep('theme');
@@ -310,6 +311,7 @@ export function CourseBuilder({ controller, site }: Props): JSX.Element {
 
   const goBack = (): void => {
     if (step === 'landing') goHome();
+    else if (step === 'theme' && returnTo) navigate(returnTo, 'Back');
     else if (custom && twoPages && onJoyPage) setOnJoyPage(false);
     else {
       setOnJoyPage(false);
@@ -366,27 +368,16 @@ export function CourseBuilder({ controller, site }: Props): JSX.Element {
             {courseText('My_Course_Section', lang, CUSTOM_SECTION)}
           </div>
 
-          <button type="button" className={styles.customCard} onClick={() => { setEntry('custom'); setStep('custom'); }}>
-            <span className={styles.customLeft}>
-              {iconUrl('course-ai') && (
-                <img className={styles.customArt} src={iconUrl('course-ai')} alt="" draggable={false} />
-              )}
-              <span className={styles.customCopy}>
-                <span className={styles.eyebrow}>{courseText('My_Course_desc1', lang, MY_COURSE_SUB)}</span>
-                <span className={`${styles.customTitle} ${long ? styles.customTitleLong : ''}`}>
-                  {courseText('My_Course_title', lang, MY_COURSE_TITLE)}
-                </span>
-                <span className={styles.customBody}>
-                  {sheetLines(courseText('My_Course_desc2', lang, MY_COURSE_BODY))
-                    .split('\n')
-                    .map((l, i) => (
-                      <span key={i} style={{ display: 'block' }}>{l}</span>
-                    ))}
-                </span>
-              </span>
-            </span>
-            <ArrowIcon className={styles.customArrow} />
-          </button>
+          <CourseCard
+            className={styles.customCard}
+            art={iconUrl('course-ai')}
+            title={courseText('My_Course_title', lang, MY_COURSE_TITLE)}
+            onClick={() => {
+              setReturnTo(null);
+              setEntry('custom');
+              setStep('custom');
+            }}
+          />
 
           <div className={`${styles.label} ${styles.landingLabelTheme}`}>
             <span className={styles.bar} />

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useKioskController } from '@renderer/hooks/useKioskController';
 import { useWeatherSync } from '@renderer/hooks/useWeatherSync';
 import { KioskArtboard } from '../components/KioskScreenImage';
@@ -11,6 +12,7 @@ import { HyehwaFillme } from './HyehwaFillme';
 import { HyehwaHome } from './HyehwaHome';
 import { HyehwaLanguage } from './HyehwaLanguage';
 import { HyehwaListScreen } from './HyehwaListScreen';
+import { HyehwaPick } from './HyehwaPick';
 import { HyehwaSearch } from './HyehwaSearch';
 import { HyehwaStories } from './HyehwaStories';
 import { HyehwaTaxfree } from './HyehwaTaxfree';
@@ -20,9 +22,10 @@ import { isHyehwaList } from './hyehwaShops';
 import { WarmLayer } from '@layouts/components/web/WarmLayer';
 import { SiteMenuProvider } from '@layouts/components/navMenu/siteMenu';
 import { useHyehwaMenuItems } from './hyehwaMenu';
+import { usePickStore } from './hyehwaPicks';
 
 /**
- * 혜화 (W015) screen router. The home, 언어선택, the lists (HYEHWA_LISTS), 여기는 혜화, 뭐하지,
+ * 혜화 (W015) screen router. The home, 언어선택, the lists (HYEHWA_LISTS), 꿀Pick, 여기는 혜화, 뭐하지,
  * 검색, 기부, 오늘의 사연, 혜화 이벤트, 교통안내, TAX-FREE, their 상세 and FillMe exist until the 시안 arrives, so every other screen id
  * draws the home — a kiosk must never dead-end on a screen it cannot draw.
  */
@@ -32,6 +35,12 @@ export function HyehwaKiosk(): JSX.Element {
   const taxfree = controller.screen === 'taxfree';
   const menuItems = useHyehwaMenuItems(controller);
 
+  // The next visitor gets ten other places.
+  const forgetPicks = usePickStore((s) => s.forget);
+  useEffect(() => {
+    if (controller.screen === 'home') forgetPicks();
+  }, [controller.screen, forgetPicks]);
+
   return (
     <SiteMenuProvider menu={{ items: menuItems }}>
       <KioskArtboard>
@@ -39,6 +48,8 @@ export function HyehwaKiosk(): JSX.Element {
           <HyehwaFillme controller={controller} />
         ) : controller.screen === 'language' ? (
           <HyehwaLanguage controller={controller} />
+        ) : controller.screen === 'eat' ? (
+          <HyehwaPick controller={controller} />
         ) : isHyehwaList(controller.screen) ? (
           <HyehwaListScreen
             key={controller.screen}

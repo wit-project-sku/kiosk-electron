@@ -17,7 +17,7 @@ import { ShopBoard } from '@layouts/components/ShopBoard';
 import { useFitText } from '@layouts/components/fitText';
 import { SideRail } from '@layouts/components/SideRail';
 import { formatDateTime } from '@layouts/components/kioskDate';
-import { HYEHWA_LISTS, hyehwaShopDetail } from './hyehwaShops';
+import { HYEHWA_PICK, hyehwaShopDetail } from './hyehwaShops';
 import {
   FILLME_LABEL,
   GRID_TILES,
@@ -46,7 +46,7 @@ const QUICK_CLASS: Record<(typeof QUICK_CARDS)[number]['key'], string | undefine
 const NO_BUNDLED_BANNER: readonly string[] = [];
 
 /** 오늘의 상점 draws from these; 극장 · 숙박 · 도와줘 are not shops to feature. */
-const BOARD_CATEGORIES = [HYEHWA_LISTS.eat.baseCategory, HYEHWA_LISTS.shop.baseCategory];
+const BOARD_CATEGORIES = [HYEHWA_PICK.eat.baseCategory, HYEHWA_PICK.shop.baseCategory];
 
 const RAIL_BACK = hyehwaIconUrl('back-arrow');
 

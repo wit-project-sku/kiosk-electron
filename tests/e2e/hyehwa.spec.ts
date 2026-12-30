@@ -86,49 +86,52 @@ test('W015 home draws the 오색시장 arrangement with its own notice and tiles
   }
 });
 
-test('W015 꿀Pick (뭐먹지 | 뭐사지) and 오늘의 상점 open the 상세, in both modes and in English', async () => {
+test('W015 꿀Pick shows ten places with all their photos, and keeps them behind a 상세', async () => {
   const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
   const { main } = kiosk;
   const shot = (name: string) =>
     main.screenshot({ path: test.info().outputPath(`hyehwa-${name}.png`) });
   const back = () => main.getByRole('button', { name: '뒤로', exact: true }).first().click();
   const lowReach = main.getByRole('button', { name: '베리어프리 모드' });
+  const places = main.locator('button[class*="_stacked_"]');
+  const names = () => places.locator('[class*="_name_"]').allInnerTexts();
   try {
     const heading = main.getByRole('heading', { name: "'혜화' 꿀Pick" });
-    const group = (name: RegExp) => main.getByRole('button', { name });
     await main.getByRole('button', { name: /꿀Pick/ }).click();
     await expect(heading).toBeVisible();
-    // It opens on 뭐먹지; 뭐사지 is the other half.
-    await expect(group(/뭐먹지/)).toHaveAttribute('aria-pressed', 'true');
-    await expect(main.getByRole('button', { name: '한식', exact: true })).toBeVisible();
-    await shot('pick');
-    await group(/뭐사지/).click();
-    await expect(group(/뭐사지/)).toHaveAttribute('aria-pressed', 'true');
-    await expect(main.getByRole('button', { name: '한식', exact: true })).toHaveCount(0);
-    await expect(heading).toBeVisible();
-    // Tabs are the second categories, in their own number order; the first one is open.
-    await expect(main.getByRole('button', { name: '공방/공예', exact: true })).toBeVisible();
-    await expect(main.getByText('끄적끄적작업실')).toBeVisible();
-    await main.getByRole('button', { name: '놀거리', exact: true }).click();
+    await expect(main.getByText('맛집과 쇼핑을 모았어요!')).toBeVisible();
+    await expect(
+      main.getByText('*모든 추천코스는 혜화지역 기준으로 제작되었습니다.'),
+    ).toBeVisible();
+    await expect(main.getByRole('heading', { name: '추천 10 Pick' })).toBeVisible();
+    // Six of the recorded restaurants and shops have four photos; 돼봉삼겹살 and 끄적끄적작업실 have three.
+    await expect(places).toHaveCount(6);
+    await expect(main.getByText('돼봉삼겹살 대학로점')).toHaveCount(0);
     await expect(main.getByText('끄적끄적작업실')).toHaveCount(0);
-    await shot('shop');
-    // 초성: 지르고코인노래연습장 is the only ㅈ.
-    await main.getByRole('button', { name: 'ㅈ', exact: true }).click();
-    await expect(main.getByText(/^홈즈앤루팡24/)).toHaveCount(0);
-    await lowReach.click();
-    await shot('shop-low');
+    for (const place of await places.all()) await expect(place.locator('img')).toHaveCount(2);
+    await shot('pick');
 
-    await main.getByText(/^지르고코인노래연습장/).click();
-    await shot('detail-low');
-    await lowReach.click();
-    await shot('detail');
+    // 뒤로 from a 상세 finds the same places in the same order.
+    const dealt = await names();
+    await places.last().click();
+    await expect(places).toHaveCount(0);
     await expect(heading).toBeVisible();
+    await shot('detail');
+    await lowReach.click();
+    await shot('detail-low');
     await back();
-    // Back to the half it was opened from.
-    await expect(group(/뭐사지/)).toHaveAttribute('aria-pressed', 'true');
+    await expect(places).toHaveCount(6);
+    expect(await names()).toEqual(dealt);
+    await expect(places.last()).toBeInViewport();
+    await shot('pick-low');
+    await lowReach.click();
+
+    // The promo opens 검색.
+    await main.locator('button[data-banner]').first().click();
+    await expect(main.getByRole('heading', { name: '검색' })).toBeVisible();
     await back();
 
-    // 오늘의 상점 returns to the home, not to a list.
+    // 오늘의 상점 returns to the home, not to 꿀Pick.
     await main.getByText('상점 정보 더보기').click();
     await expect(main.getByTestId('notice-board')).toHaveCount(0);
     await back();
@@ -139,9 +142,54 @@ test('W015 꿀Pick (뭐먹지 | 뭐사지) and 오늘의 상점 open the 상세,
     await main.getByRole('button', { name: '홈', exact: true }).click();
     await main.getByRole('button', { name: /^Hyehwa Picks/ }).click();
     await expect(main.getByRole('heading', { name: 'Hyehwa Picks' })).toBeVisible();
-    await expect(main.getByRole('button', { name: 'To buy', exact: true })).toBeVisible();
-    await expect(main.getByRole('button', { name: 'ㄱ', exact: true })).toHaveCount(0);
-    await shot('eat-en');
+    await expect(main.getByRole('heading', { name: 'Top 10 Picks' })).toBeVisible();
+    await shot('pick-en');
+  } finally {
+    await kiosk.close();
+  }
+});
+
+test("W015 꿀Pick's cards open 뭐하지's food and shopping courses, and 뒤로 returns to it", async () => {
+  const kiosk = await launchKiosk({ site: 'W015', apiBase: api.url });
+  const { main } = kiosk;
+  const back = () => main.getByRole('button', { name: '뒤로', exact: true }).first().click();
+  const submit = main.getByRole('button', { name: '코스 추천받기' });
+  const picks = main.getByRole('heading', { name: '추천 10 Pick' });
+  const lastAsked = () =>
+    api.requests.filter((r) => r.key === 'POST /api/courses/recommend').at(-1)?.body;
+  try {
+    await main.getByRole('button', { name: /꿀Pick/ }).click();
+    for (const [card, theme, interest] of [
+      [/뭐먹지/, /맛집·감성/, '2-한식'],
+      [/뭐사지/, /쇼핑·로컬/, '4-공방/공예'],
+    ] as const) {
+      await main.getByRole('button', { name: card }).click();
+      await expect(main.getByRole('heading', { name: "'혜화' 뭐하지", exact: true })).toBeVisible();
+      await submit.click();
+      await expect(main.getByRole('tab', { name: '실시간 코스' })).toBeVisible();
+      const asked = lastAsked();
+      expect(asked).toMatchObject({ interests: expect.arrayContaining([interest]) });
+      // 결과 → 질문 → 꿀Pick.
+      await back();
+      await expect(submit).toBeVisible();
+      await back();
+      await expect(picks).toBeVisible();
+
+      // The same card of 뭐하지 asks the same, and its 뒤로 stays in 뭐하지.
+      await back();
+      await main.getByRole('button', { name: /뭐하지/ }).click();
+      await main.getByRole('button', { name: theme }).click();
+      await submit.click();
+      await expect(main.getByRole('tab', { name: '실시간 코스' })).toBeVisible();
+      expect((lastAsked() as { interests: string[] }).interests).toEqual(
+        (asked as { interests: string[] }).interests,
+      );
+      await back();
+      await back();
+      await expect(main.getByRole('button', { name: theme })).toBeVisible();
+      await back();
+      await main.getByRole('button', { name: /꿀Pick/ }).click();
+    }
   } finally {
     await kiosk.close();
   }
