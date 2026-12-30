@@ -88,6 +88,13 @@ test('W015 AR photo: its outfits, the capture popup, the game and the photo, in 
     await expect(main.getByText(/Photo_|INSADONG|'인사'/)).toHaveCount(0);
     await shot('outfit');
 
+    // 한복설명 is spoken by 혜화's mascot, not 인사동's.
+    await main.locator('button[class*="guideInfo"]').click();
+    await expect(main.getByText(/저 혜화가 한복을 입은/)).toBeVisible();
+    await expect(main.getByText(/저 인사가/)).toHaveCount(0);
+    await shot('hanbok-info');
+    await button('뒤로').click();
+
     await toPhase(kiosk, 'countdown');
     await expect(main.getByText(/왼쪽 화면을 먼저 보시고/)).toBeVisible();
     expect(await colour('_popup_')).toBe(GREEN);

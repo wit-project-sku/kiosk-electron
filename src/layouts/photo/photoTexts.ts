@@ -229,6 +229,26 @@ export const HANBOK_INFO: Partial<Record<Lang, HanbokInfo>> = {
   },
 };
 
+/** The page's last paragraph is spoken by 인사동's mascot; on 혜화 its own says it. */
+const HYEHWA_GREETING: Partial<Record<Lang, string>> = {
+  ko: '바로 지금, 저 혜화가 한복을 입은 여러분들의 예쁜 모습을 화면속에 담아드릴게요! 한복 착장서비스를 시작해보세요~~',
+  en: 'Right now, let me — HYEHWA — capture your lovely moments in hanbok on screen! Start the hanbok dress-up service~~',
+  ja: '今ここで、私ヘファが韓服を着た皆さんの素敵な姿を画面に収めます！韓服着付けサービスを始めてみましょう〜〜',
+  zh: '现在就让我——HYEHWA，把各位穿上韩服的美丽身影留在屏幕里吧！快来开始韩服试穿服务吧～～',
+  vi: 'Ngay bây giờ, hãy để tôi — HYEHWA — lưu lại những khoảnh khắc đáng yêu của bạn trong bộ hanbok lên màn hình! Hãy bắt đầu dịch vụ mặc thử hanbok nào~~',
+  th: 'ตอนนี้เลย ให้ฉัน — HYEHWA — เก็บภาพช่วงเวลาน่ารักของคุณในชุดฮันบกไว้บนหน้าจอ! มาเริ่มบริการสวมใส่ฮันบกกันเลย~~',
+  ru: 'Прямо сейчас позвольте мне — ХЕХВА — запечатлеть на экране ваши прекрасные мгновения в ханбоке! Начните услугу примерки ханбока~~',
+  id: 'Sekarang juga, biarkan saya — HYEHWA — mengabadikan momen indah Anda dalam balutan hanbok di layar! Mari mulai layanan mengenakan hanbok~~',
+};
+
+/** The 한복 설명 page's copy for a site. */
+export function hanbokInfoCopy(lang: Lang, isHyehwa: boolean): HanbokInfo {
+  const info = pick(HANBOK_INFO, lang);
+  return isHyehwa
+    ? { ...info, paragraphs: [...info.paragraphs.slice(0, -1), pick(HYEHWA_GREETING, lang)] }
+    : info;
+}
+
 export interface PrivacySection {
   title: string;
   lines: string[];

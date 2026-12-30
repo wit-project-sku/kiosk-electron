@@ -117,7 +117,7 @@ import 'swiper/css/grid';
 import 'swiper/css/free-mode';
 import { usePhotoChrome } from './photoChrome';
 import { getKioskLocation } from '@shared/config/kioskLocations';
-import { HANBOK_INFO, PRIVACY } from './photoTexts';
+import { PRIVACY, hanbokInfoCopy } from './photoTexts';
 import hanbokInfo from '@renderer/assets/photos/insadong/hanbok/hanbok-info.png';
 import { t, sheetText, tExact } from '@renderer/lib/loc';
 import type { CaptureMode } from './HanbokSelect';
@@ -187,7 +187,7 @@ interface Tab {
 /**
  * The 한복 설명 page's own illustration strip — NOT a tab.
  *
- * That page is specifically about 한복 (its copy is `HANBOK_INFO`), so its
+ * That page is specifically about 한복 (its copy is `hanbokInfoCopy`), so its
  * carousel shows 한복 whatever tab it was opened from. These are the two
  * registered category names the garments live under; if neither is registered
  * the carousel is simply empty and the page still reads.
@@ -446,7 +446,7 @@ export function RichHanbokSelect({
   const lang = useLang();
   const rotating = useRotatingBanner();
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const { icon, Header, photoTitle, banner: chromeBanner, camPhoto } = usePhotoChrome();
+  const { icon, Header, photoTitle, banner: chromeBanner, camPhoto, isHyehwa } = usePhotoChrome();
   /* 롯데 keeps the flat page colour: the drifting petals and trees are 제주's art. */
   const isLotte = getKioskLocation(useKioskStore((s) => s.config.kioskId)).layout === 'LOTTE';
   const banner = chromeBanner ?? rotating;
@@ -795,12 +795,12 @@ export function RichHanbokSelect({
    * uses, both of which fit the 3840 artboard above the banner, so the page does
    * not scroll and its outfit strip is the picker's own two-row grid rather than
    * the shared 478×490 carousel. See the `한복 설명 page` block in the CSS for
-   * the y map. The copy is still the fleet-wide `HANBOK_INFO`, and the privacy
+   * the y map. The copy is still the fleet-wide one (`hanbokInfoCopy`), and the privacy
    * modal and camera popup below still come from the shared sheet; 뒤로 in
    * JejuHeader closes the page.
    */
   if (infoOpen) {
-    const info = pick(HANBOK_INFO, lang);
+    const info = hanbokInfoCopy(lang, isHyehwa);
     // Walk the catalogue's OWN keys rather than probing for names we guessed:
     // whatever the operator registered 한복 under is what gets drawn. Sorted so
     // a catalogue with two 한복 categories (prod's w=/m= pair) keeps a stable
