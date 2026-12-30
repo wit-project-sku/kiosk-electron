@@ -1,5 +1,6 @@
 import { useEffect, type CSSProperties } from 'react';
 import { useLang } from '@renderer/lib/i18n';
+import { shuffled } from '@renderer/lib/shuffled';
 import {
   padImages,
   shopAddress,
@@ -10,7 +11,7 @@ import {
 } from '@renderer/lib/shops';
 import type { KioskScreenId } from '@shared/types/kiosk';
 import type { Shop } from '@shared/types/shop';
-import { PlaceList, type PlaceGroup } from './PlaceList';
+import { PlaceList } from './PlaceList';
 import { useShopList, type ShopListQuery } from './useShopList';
 
 /** What a site chooses about a list, apart from its rows and what a card opens. */
@@ -33,8 +34,6 @@ interface ShopListProps extends ShopListOptions, Pick<ShopListQuery, 'baseCatego
   screen: KioskScreenId | null;
   /** List only this second category (Korean, without its number), and draw no tabs. */
   category?: string;
-  /** Big tabs over the category tabs, one per list the page joins. */
-  groups?: readonly PlaceGroup[];
   /** Stands in for a missing photo. */
   noImage: string | undefined;
   onOpen: (shop: Shop) => void;
@@ -46,15 +45,8 @@ interface ShopListProps extends ShopListOptions, Pick<ShopListQuery, 'baseCatego
 const photosFirst = (shops: readonly Shop[]): Shop[] =>
   [...shops].sort((a, b) => Number(shopImages(b).length > 0) - Number(shopImages(a).length > 0));
 
-/** {@link photosFirst}, each group dealt at random (Fisher–Yates). */
-const shuffledPhotosFirst = (shops: readonly Shop[]): Shop[] => {
-  const dealt = [...shops];
-  for (let i = dealt.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [dealt[i], dealt[j]] = [dealt[j]!, dealt[i]!];
-  }
-  return photosFirst(dealt);
-};
+/** {@link photosFirst}, each group dealt at random. */
+const shuffledPhotosFirst = (shops: readonly Shop[]): Shop[] => photosFirst(shuffled(shops));
 
 /**
  * Body of 인사동, 혜화, 오색시장 and 화성's shop lists (뭐먹지, 뭐사지, 숙박, 미술관, 도와줘): a PlaceList
@@ -72,7 +64,6 @@ export function ShopList({
   largeInitials = false,
   shuffle = true,
   stretchTabs,
-  groups,
   noImage,
   onOpen,
   vars,
@@ -94,7 +85,6 @@ export function ShopList({
 
   return (
     <PlaceList
-      groups={groups}
       tabs={category ? undefined : tabs}
       tab={tab}
       onTab={pickTab}

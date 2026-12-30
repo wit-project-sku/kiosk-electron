@@ -13,6 +13,8 @@ export interface PlaceCardProps {
   onOpen: () => void;
   /** 도와줘 '휴' (7956:75860): one 382×213 photo and a grey third line. */
   facility?: boolean;
+  /** As wide as its place, the photos under the text (혜화 꿀Pick, two to a row). */
+  stacked?: boolean;
 }
 
 /** One place on a PlaceList or in ListSearch's results (Figma 7525:77720), 1820 wide. */
@@ -24,11 +26,13 @@ export function PlaceCard({
   photos,
   onOpen,
   facility = false,
+  stacked = false,
 }: PlaceCardProps): JSX.Element {
   const lang = useLang();
   const cardClass = [
     styles.card,
     facility && styles.facility,
+    stacked && styles.stacked,
     lang !== 'ko' && styles.long,
     (lang === 'ja' || lang === 'zh') && styles.cjk,
   ];

@@ -1,0 +1,83 @@
+/* 7519:74987 — 1678×482 at y333, white, 5px primary, r80. */
+.courseCard {
+  width: 1678px;
+  height: 482px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 370px;
+  padding: 0 var(--course-card-foot, 102px) 0 0;
+  background: #ffffff;
+  border: 5px solid var(--kiosk-primary);
+  border-radius: 80px;
+  box-shadow: 0 21.45px 49.2px rgba(143, 147, 157, 0.1);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+/* 7519:74989 — icon 282×329 then the copy column, gap 86. */
+.left {
+  display: flex;
+  align-items: center;
+  gap: 86px;
+}
+
+.art {
+  flex: none;
+  width: 282px;
+  height: 329px;
+  box-sizing: border-box;
+  /* Art without its own margin is set in from the box. */
+  padding: 0 var(--course-card-art-inset, 0px);
+  object-fit: contain;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: 598px;
+}
+
+/* Eyebrow / body — Pretendard Medium 38, 글씨-main #999. */
+.eyebrow,
+.body {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 500;
+  color: #999999;
+  word-break: keep-all;
+}
+
+.eyebrow {
+  line-height: 1;
+}
+
+.body {
+  line-height: 1.3;
+}
+
+/* 7519:74995 — Pretendard Bold 70 #333. */
+.title {
+  margin: 0;
+  font-size: 70px;
+  font-weight: 700;
+  line-height: 1;
+  color: #333333;
+  word-break: keep-all;
+}
+
+/* 7519:74999 — 90×90, rotated 180 so the chevron points into the card. */
+.arrow {
+  flex: none;
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+}
+
+/* Other languages: with the page's own --fit (useFitText). */
+.titleLong {
+  font-size: calc(70px * var(--fit, 1));
+}

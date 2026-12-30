@@ -8,7 +8,7 @@ import { shopDetailItem } from '@layouts/components/shops/spotDetail';
 
 export type HyehwaListId = Extract<
   KioskScreenId,
-  'eat' | 'shop' | 'lodging' | 'theater' | 'museum' | 'help' | 'restroom'
+  'lodging' | 'theater' | 'museum' | 'help' | 'restroom'
 >;
 
 interface HyehwaList {
@@ -20,17 +20,18 @@ interface HyehwaList {
   firstTab?: string;
   /** The tab open on entry, left in its place. */
   openTab?: string;
-  /** One of PICK_LISTS: the name of its big tab, a title id too. */
-  group?: string;
   /** Title id (lib/i18n TITLE_KEYS). */
   title: string;
   /** Draw the 초성 row. 숙박 goes without, as 인사동's. */
   initials: boolean;
 }
 
-/** 꿀Pick: 뭐먹지 and 뭐사지 as one page, a big tab each (2026-12-23). */
-const PICK = "'혜화' 꿀Pick";
-export const PICK_LISTS = ['eat', 'shop'] as const satisfies readonly HyehwaListId[];
+/** 꿀Pick (HyehwaPick): the restaurants and the shops. */
+export const HYEHWA_PICK = {
+  title: "'혜화' 꿀Pick",
+  eat: { baseCategory: '혜화 뭐먹지' },
+  shop: { baseCategory: '혜화 뭐사지' },
+} as const;
 
 /** The server files theatres, galleries and historic sites together; each has its own screen. */
 const VENUES = '혜화 극장';
@@ -46,8 +47,6 @@ const HELP = {
 
 /** The list screens. */
 export const HYEHWA_LISTS: Record<HyehwaListId, HyehwaList> = {
-  eat: { baseCategory: '혜화 뭐먹지', group: "'혜화' 뭐먹지", title: PICK, initials: true },
-  shop: { baseCategory: '혜화 뭐사지', group: "'혜화' 뭐사지", title: PICK, initials: true },
   lodging: {
     baseCategory: '혜화 숙박',
     // 호텔, the server's first, holds a single row.
@@ -80,7 +79,13 @@ export const isIn = (shop: Shop, list: { baseCategory: string; category?: string
 
 /** 상세 for a shop opened from `from`: its list, or the home's 오늘의 상점. */
 export function hyehwaShopDetail(shop: Shop, lang: Lang, from: KioskScreenId): DetailItem {
-  const list = [...Object.values(HYEHWA_LISTS), HYEHWA_SIGHTS].find((l) => isIn(shop, l));
+  const lists = [
+    ...Object.values(HYEHWA_LISTS),
+    HYEHWA_SIGHTS,
+    { ...HYEHWA_PICK.eat, title: HYEHWA_PICK.title },
+    { ...HYEHWA_PICK.shop, title: HYEHWA_PICK.title },
+  ];
+  const list = lists.find((l) => isIn(shop, l));
   const item = shopDetailItem(shop, lang, from, list?.title ?? '상세', NO_IMAGE);
   // Some rows have no Naver link, and the page promises directions by QR: search the map instead.
   const search = `https://map.naver.com/p/search/${encodeURIComponent(shop.shopNameKr)}`;

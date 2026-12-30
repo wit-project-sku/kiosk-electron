@@ -1,0 +1,9 @@
+/* From the header's foot to the banner. ♿ has the banner at the top: to 80 above the page's foot. */
+.body {
+  top: 700px;
+  bottom: 573px;
+}
+
+.bodyLow {
+  bottom: 80px;
+}

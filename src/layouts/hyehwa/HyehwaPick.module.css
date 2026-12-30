@@ -1,0 +1,81 @@
+/* '혜화' 꿀Pick (시안 2026-12-30), artboard px. Everything under the notice scrolls, down to the promo:
+ * label 889 · cards 1026 and 1558 (1678 × 482) · label 2164 · places from 2304, two to the row. */
+
+.page {
+  --course-card-foot: 0px;
+  --course-card-art-inset: 34px;
+  --card-dot: #ff6c56;
+  position: absolute;
+  left: 0;
+  top: 700px;
+  width: 2160px;
+  /* To the promo, y3267. */
+  height: 2567px;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--kiosk-font, sans-serif);
+}
+
+/* ♿: the promo is at the top, so the list runs to the foot of the page. */
+.pageLow {
+  height: calc(3140px - var(--page-shift));
+}
+
+.notice {
+  flex: none;
+  margin: 0;
+  padding: 0 170px 60px;
+  font-weight: 700;
+  font-size: 60px;
+  line-height: 1;
+  color: var(--kiosk-primary);
+  text-align: center;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 69px 0 80px 256px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.scroll::-webkit-scrollbar {
+  width: 22px;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--kiosk-primary);
+  border-radius: 11px 0 0 11px;
+}
+
+.label {
+  composes: label from '../components/course/CourseBuilder.module.css';
+  margin: 0;
+  color: #1a1a1a;
+}
+
+.bar {
+  composes: bar from '../components/course/CourseBuilder.module.css';
+}
+
+.labelPicks {
+  margin-top: 120px;
+}
+
+.courses {
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+  width: 1678px;
+  margin-top: 61px;
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 66px 62px;
+  width: 1678px;
+  margin-top: 64px;
+}

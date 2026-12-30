@@ -12,6 +12,7 @@ import { iconUrl } from '@renderer/assets/icons/insadong';
 import { osanIconUrl } from '@renderer/assets/icons/osan';
 import { hwaseongIconUrl } from '@renderer/assets/icons/hwaseong';
 import { jejuIconUrl } from '@renderer/assets/icons/jeju';
+import { hyehwaIconUrl } from '@renderer/assets/icons/hyehwa';
 import { kadaIconUrl } from '@renderer/assets/icons/kada';
 import { InsadongHeader } from '@layouts/insadong/InsadongHeader';
 import { OsanHeader } from '@layouts/osan/OsanHeader';
@@ -19,6 +20,7 @@ import { HwaseongHeader } from '@layouts/hwaseong/HwaseongHeader';
 import { JejuHeader } from '@layouts/jeju/JejuHeader';
 import { LotteHeader } from '../lotte/LotteHeader';
 import { lotteIconUrl } from '@renderer/assets/icons/lotte';
+import { HyehwaPhotoHeader } from '@layouts/hyehwa/HyehwaHeader';
 import { KadaHeader } from '@layouts/kada/KadaHeader';
 
 /** Header props common to every location header used by the photo workflow. */
@@ -50,6 +52,8 @@ export interface PhotoChrome {
   /** 제주 replaces the whole outfit-selection step — see RichHanbokSelect. */
   isJeju: boolean;
   isLotte: boolean;
+  /** 혜화 (W015): 인사동's flow in 혜화's header, background and colours. */
+  isHyehwa: boolean;
   /** 인사동 W001–W003 (both INSADONG and NAM_INSADONG layouts). */
   isInsadong: boolean;
   /** KADA (W202) — the venue's K-CULTURE CHALLENGE entry into this same flow. */
@@ -62,6 +66,9 @@ export interface PhotoChrome {
   photoTitle: string;
   /** Single promo banner for this location (undefined → insadong rotates its set). */
   banner: string | undefined;
+
+  /** The model photo of the capture popup (CamPopup); without one, the baked PNG shows. */
+  camPhoto: string | undefined;
 
   /* ── Photo-flow capabilities ──────────────────────────────────────────
      These three used to be spelled `isJeju` at each call site in
@@ -126,6 +133,8 @@ const JEJU_PHOTO_ICON_ALIASES: Record<string, string> = {
   'back-arrow': 'hdr-back',
 };
 
+const NO_BUNDLED_BANNER: readonly string[] = [];
+
 export function usePhotoChrome(): PhotoChrome {
   const kioskId = useKioskStore((s) => s.config.kioskId);
   const layout = getKioskLocation(kioskId).layout;
@@ -138,6 +147,9 @@ export function usePhotoChrome(): PhotoChrome {
      else the bundled stand-in. Asked on every layout — a hook cannot be conditional — and used on 롯데's. */
   const lottePromo = useRotatingBanner(lotteIconUrl('banner-page'));
   const isLotte = layout === 'LOTTE';
+  /* 혜화 has no bundled promo: the server's banners, or none. */
+  const hyehwaPromo = useRotatingBanner(NO_BUNDLED_BANNER);
+  const isHyehwa = layout === 'HYEHWA';
 
   const icon = isOsan
     // Osan's content pages draw page-bg (the 70% 한옥 art), so the picker uses it too.
@@ -157,7 +169,9 @@ export function usePhotoChrome(): PhotoChrome {
             // were drawn. Drop KADA versions into assets/icons/kada under the
             // SAME base names to override one at a time.
             (name: string) => kadaIconUrl(name) ?? iconUrl(name)
-          : iconUrl;
+          : isHyehwa
+            ? (name: string) => hyehwaIconUrl(name) ?? iconUrl(name)
+            : iconUrl;
 
   const Header = (
     isOsan
@@ -170,7 +184,9 @@ export function usePhotoChrome(): PhotoChrome {
           ? JejuHeader
           : isKada
             ? KadaHeader
-            : InsadongHeader
+            : isHyehwa
+              ? HyehwaPhotoHeader
+              : InsadongHeader
   ) as ComponentType<PhotoHeaderProps>;
 
   return {
@@ -180,16 +196,22 @@ export function usePhotoChrome(): PhotoChrome {
     isInsadong,
     isKada,
     isLotte,
+    isHyehwa,
+    camPhoto: isLotte
+      ? lotteIconUrl('camera-popup-photo')
+      : isHyehwa
+        ? hyehwaIconUrl('camera-popup-photo')
+        : undefined,
     // 인사동 joined 제주 on all three 2026-09-28; Osan/Hwaseong/KADA keep the
     // legacy picker and the timer countdown.
-    richOutfit: isJeju || isInsadong || isLotte,
+    richOutfit: isJeju || isInsadong || isLotte || isHyehwa,
     // Shared with the customer display, which draws the chips — see the helper.
     gestureCapture: usesGestureCapture(layout),
     // 화성 joined 2026-10-16 (틀린그림찾기 only, like 오산 / 인사동). Its CMS has no
     // puzzles yet, so SpotDiffService serves its generated placeholder round.
     // 롯데 joined 2026-11-20. Its CMS has no puzzles yet either (stage: 0 for LOTTE_WORLD_MALL),
     // so it plays the placeholder round until some are uploaded for its region.
-    waitingGames: isJeju || isInsadong || isOsan || isHwaseong || isLotte,
+    waitingGames: isJeju || isInsadong || isOsan || isHwaseong || isLotte || isHyehwa,
     // The jump game stays off the wait screen. 틀린그림찾기 is the only game shown.
     motionGames: false,
     icon,
@@ -212,6 +234,8 @@ export function usePhotoChrome(): PhotoChrome {
       : isLotte
         ? // The home's promo (2026-12-08), never insadong's set: '' when there is none.
           (lottePromo ?? '')
+      : isHyehwa
+        ? (hyehwaPromo ?? '')
       : isOsan
         ? osanIconUrl('banner')
         : isHwaseong

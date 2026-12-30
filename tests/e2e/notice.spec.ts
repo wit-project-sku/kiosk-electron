@@ -99,23 +99,35 @@ async function holdMinutes(main: Page): Promise<void> {
 const nextMinute = (main: Page): Promise<void> =>
   main.evaluate(() => (window as unknown as { nextMinute: () => void }).nextMinute());
 
-/** How many places the line and the picture in view pass through while the page rolls once. */
-async function rollPlaces(main: Page): Promise<[text: number, art: number]> {
+/** The roll in NoticeTicker.module.css, in seconds. */
+const ROLL_SECONDS = 0.6;
+
+/**
+ * How long the line and the picture in view take to roll once, by the browser's own account. Not by
+ * counting the places they are drawn in: a busy CI machine draws two or three frames in all.
+ */
+async function rollSeconds(main: Page): Promise<{ text: number; art: number }> {
   const picture = await main.getByTestId('home-notice-art').elementHandle();
   return main.getByTestId('home-notice').evaluate(
     (line, img) =>
-      new Promise<[number, number]>((resolve) => {
-        const texts = new Set<number>();
-        const arts = new Set<number>();
-        const end = performance.now() + 1500; // the roll takes 600 ms
-        (window as unknown as { nextMinute: () => void }).nextMinute();
-        const look = (): void => {
-          texts.add(Math.round(line.getBoundingClientRect().top));
-          if (img) arts.add(Math.round(img.getBoundingClientRect().top));
-          if (performance.now() < end) requestAnimationFrame(look);
-          else resolve([texts.size, arts.size]);
+      new Promise<{ text: number; art: number }>((resolve, reject) => {
+        const took: { text?: number; art?: number } = {};
+        const late = setTimeout(
+          () => reject(new Error(`no roll ended: ${JSON.stringify(took)}`)),
+          10_000,
+        );
+        const ended = (event: TransitionEvent): void => {
+          const track = event.target as Node;
+          if (event.propertyName !== 'transform') return;
+          if (track.contains(line)) took.text = event.elapsedTime;
+          if (img && track.contains(img)) took.art = event.elapsedTime;
+          if (took.text === undefined || took.art === undefined) return;
+          clearTimeout(late);
+          document.removeEventListener('transitionend', ended, true);
+          resolve({ text: took.text, art: took.art });
         };
-        look();
+        document.addEventListener('transitionend', ended, true);
+        (window as unknown as { nextMinute: () => void }).nextMinute();
       }),
     picture,
   );
@@ -136,14 +148,14 @@ for (const { site, title, lines } of CASES)
       await expect(notice).toHaveText(first[0]);
       await expect(art).toHaveAttribute('src', first[1]);
 
-      // A swap has two places, a roll many in between.
-      const [texts, arts] = await rollPlaces(main);
-      expect(texts).toBeGreaterThan(5);
-      expect(arts).toBeGreaterThan(5);
+      // A swap ends at once.
+      const { text, art: picture } = await rollSeconds(main);
+      expect(text).toBeCloseTo(ROLL_SECONDS, 2);
+      expect(picture).toBeCloseTo(ROLL_SECONDS, 2);
 
       // Each line comes with its own picture, and the last goes round to the first.
-      for (const [text, file] of [...lines.slice(1), first]) {
-        await expect(notice).toHaveText(text);
+      for (const [copy, file] of [...lines.slice(1), first]) {
+        await expect(notice).toHaveText(copy);
         await expect(art).toHaveAttribute('src', file);
         await main.waitForTimeout(700); // the roll's end
         await main.screenshot({ path: test.info().outputPath(`${site}${file.source}.png`) });
@@ -188,7 +200,10 @@ for (const { site } of CASES)
       await inside('ko-low');
       await low.click();
       for (const language of ['Русский', 'Tiếng Việt', 'ภาษาไทย']) {
-        await main.getByRole('button', { name: /언어|^[A-Z]{2}$/ }).first().click();
+        await main
+          .getByRole('button', { name: /언어|^[A-Z]{2}$/ })
+          .first()
+          .click();
         await main.getByText(language, { exact: true }).first().click();
         await main.getByRole('button', { name: /^홈/ }).first().click();
         await inside(language.slice(0, 2));

@@ -87,6 +87,7 @@
 }
 
 .title {
+  flex: none;
   margin: 0;
   font-weight: 700;
   font-size: 50px;
@@ -102,9 +103,23 @@
   margin-top: 110.568px;
   display: flex;
   flex-direction: column;
+  /* A description longer than the poster's band scrolls inside it instead of running over the map. */
+  min-height: 0;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+.info::-webkit-scrollbar {
+  width: 10px;
+}
+
+.info::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background: var(--event-accent);
 }
 
 .infoRow {
+  flex: none;
   display: flex;
   align-items: baseline;
 }

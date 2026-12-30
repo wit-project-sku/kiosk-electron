@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { JejuPickerPlan } from '@shared/types/jejuCourse';
 import type { InsaCourseSet } from '@shared/types/insaCourse';
+import type { KioskScreenId } from '@shared/types/kiosk';
 
 interface AiState {
   /** Interest categories the user picked on the questionnaire (max 3, in order). */
@@ -40,6 +41,11 @@ interface AiState {
    */
   resumeQuestions: boolean;
   setResumeQuestions: (resume: boolean) => void;
+  /** The page that opened a 추천코스's questions itself (혜화 꿀Pick): their 뒤로 leads there. */
+  returnTo: KioskScreenId | null;
+  setReturnTo: (returnTo: KioskScreenId | null) => void;
+  /** Have 뭐하지 open on a 추천코스's questions, for a page that links to them; 뒤로 returns to it. */
+  openThemeFrom: (course: string, from: KioskScreenId) => void;
   /**
    * The 지역 picked on the themed questionnaire's map (Figma 7088:24139), as
    * JejuRegionIds — one or two of them, in tap order (2026-09-16: the map takes
@@ -91,6 +97,10 @@ export const useAiStore = create<AiState>((set) => ({
   setEntry: (entry) => set({ entry }),
   resumeQuestions: false,
   setResumeQuestions: (resumeQuestions) => set({ resumeQuestions }),
+  returnTo: null,
+  setReturnTo: (returnTo) => set({ returnTo }),
+  openThemeFrom: (course, from) =>
+    set({ entry: 'theme', course, resumeQuestions: true, returnTo: from }),
   regions: [],
   setRegions: (regions) => set({ regions }),
   pickerPlan: null,
@@ -106,6 +116,7 @@ export const useAiStore = create<AiState>((set) => ({
       transport: '',
       entry: '',
       resumeQuestions: false,
+      returnTo: null,
       regions: [],
       pickerPlan: null,
       insaCourse: null,

@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { screenTitle, useLang } from '@renderer/lib/i18n';
 import type { CourseFrameProps, CourseSite } from '@layouts/components/course/courseSite';
 import { HyehwaPageFrame } from './HyehwaPageFrame';
-import { HYEHWA_LISTS, HYEHWA_SIGHTS, NO_IMAGE, hyehwaShopDetail } from './hyehwaShops';
+import { HYEHWA_PICK, HYEHWA_SIGHTS, NO_IMAGE, hyehwaShopDetail } from './hyehwaShops';
 
 /** Title id (lib/i18n TITLE_KEYS) of 뭐하지 and the 상세 opened from its route. */
 const TITLE = "'혜화' 뭐하지";
@@ -41,9 +41,9 @@ function HyehwaCourseFrame({
 export const HYEHWA_COURSE: CourseSite = {
   Frame: HyehwaCourseFrame,
   joyBases: [
-    { base: HYEHWA_LISTS.eat.baseCategory, color: '#f59993' },
+    { base: HYEHWA_PICK.eat.baseCategory, color: '#f59993' },
     { base: HYEHWA_SIGHTS.baseCategory, color: '#6375bf' },
-    { base: HYEHWA_LISTS.shop.baseCategory, color: '#c89b7b' },
+    { base: HYEHWA_PICK.shop.baseCategory, color: '#c89b7b' },
   ],
   drinks: ['카페/디저트', '술집'],
   themePicks: {

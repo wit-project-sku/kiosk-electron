@@ -36,7 +36,8 @@
 | `LanguagePicker` | 언어 선택 | ● | ● | ● | ● | ● | ● |
 | `ExchangePanel` | 환율 | ● | ● | ● | ● | – | – |
 | `TaxfreePanel` | TAX-FREE 카드와 탭 3개 | ● | ● | ● | – | – | ● |
-| `EventsPage` | 이벤트 | ● | ● | ● | ○ | – | – |
+| `EventsPage` | 이벤트 | ● | ● | ● | ○ | – | ● |
+| `TransportPanel` | 교통안내 (대중교통 · 지도 · 주차장) | ● | – | – | – | – | ● |
 | `StoriesPage` | 오늘의 사연 | – | – | – | – | ● | ● |
 | `HelloTopics` | 안녕 '…'의 취미생활 · 건강습관 카드 | ● | ● | ● | ● | – | – |
 | `HelloPanel` | 안녕 '…'의 본문 전체 (탭 · 소개 · 해시태그 줄) | – | ● | ● | – | – | – |
@@ -133,7 +134,6 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
   - 불러오지 못한 사진은 빈 이미지로 바뀐다.
   - 지점마다 다른 값은 `--detail-*` 변수로 준다. 예: `osan/osanShopDetail.ts`
   - 화성(휴게소 층별 지도) · 제주 · 롯데는 구성이 달라 따로 둔다.
-- **두 목록을 한 화면으로 (`groups`, 혜화 꿀Pick 2026-12-23):** `ShopList` · `PlaceList`에 `groups`를 주면 분류 탭 위에 큰 탭이 한 줄 생긴다. 혜화는 뭐먹지(`eat`)와 뭐사지(`shop`)가 한 화면의 큰 탭 두 개이고, 화면 id는 그대로라 상세에서 뒤로 가면 보던 쪽으로 돌아온다. 분류가 8개씩이라 한꺼번에 늘어놓지 않는다.
 - `ShopList`에 `category`를 주면 그 분류만 보여 주고 탭을 그리지 않는다. (예: 혜화 극장안내)
 - `AttractionGrid`는 여기는 OO의 관광명소다. 지도에 보이는 곳만 카드로 남고, 핀을 누르면 그 카드로 이동한다.
   - 지점마다 다른 값(초성 줄, 카드 높이, 글꼴, ♿ 위치)은 `--sights-*` 변수로 준다. 예: `OsanAbout.module.css`의 `.root` · `.low`
@@ -153,6 +153,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
   - `PlaceList`: 받은 카드를 그린다. 매장 목록이 아니거나 탭을 나누는 방식이 다른 화면(인사동 고궁안내, 화성 도와줘 · 전국시장 · 전국 휴게소)은 이것을 바로 쓴다.
   - `ShopList`: 위의 둘을 합친 것. 매장 목록은 보통 이것을 쓴다.
 - 카드는 `PlaceCard`다. `ListSearch`도 같은 카드를 쓰므로, 고치면 목록과 검색이 함께 바뀐다.
+  - `stacked`를 주면 사진이 글 아래로 가고 폭이 놓인 자리만큼 된다. (혜화 꿀Pick의 추천 10 Pick, 한 줄에 두 장)
 - 지점마다 다른 크기는 `--list-*`, 카드는 `--card-*` 변수로 준다.
 - 외국어에서는 이름을 자르지 않고, 주소와 설명은 두 줄까지 보여 준다. 카드가 그만큼 길어진다.
 - ▲▼ 버튼은 목록이 화면보다 길 때만 나온다.
@@ -180,6 +181,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 크기를 바꿀 때는 `homeCardBase.module.css`의 `row`에 있는 `--home-card-height` · `--home-card-art` · `--home-card-even`을 고친다. 두 번째와 세 번째 카드의 그림 크기는 `narrow`에 있다. 화성 · 둘째 줄의 지점 CSS는 그림의 `left`와 글자 위치를 정한다. 단, 화성 이벤트 그림(`.eventsArt`)은 조각을 겹쳐 그린 것이라 크기를 따로 맞춰야 한다.
 - 높이를 바꾸면 ♿ 화면의 검색창 · 카드 · 흰색 뷰의 위치도 지점마다 다시 맞춰야 한다. 검색창을 옮기면 키보드 위치(각 홈의 `FloatingKeyboard`의 `top`)도 함께 옮긴다.
 - 카드 줄의 위치는 `row` 클래스에 있다. **줄의 양 끝은 아래 흰색 버튼 뷰의 양 끝(135 ~ 2024)과 맞춘다.** 모든 지점이 함께 쓰고, ♿에서는 지점 CSS가 흰색 뷰에 맞춰 옮긴다.
+- 흰색 버튼 뷰의 바탕은 모든 지점이 **흰색 70%(`rgba(255, 255, 255, 0.7)`)**로 같다 (2026-12-28). 색은 각 홈 CSS의 `.panel` · `.gridCard`에 있다.
 - 제주공항 · 여객터미널은 카드가 두 줄이다. 위 줄은 흰색 뷰의 끝에 맞추고, 흰색 뷰 안의 둘째 줄은 안쪽으로 여백을 둔다 (`.cardsMid`).
 - 롯데월드몰도 카드가 두 줄이다. 둘째 줄은 여기는 롯데 · 안녕 롯데 · 오늘의 사연이다.
 - 고친 뒤에는 `tests/e2e/homeCards.spec.ts`로 확인한다.
@@ -208,18 +210,37 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 고친 뒤에는 `tests/e2e/exchange.spec.ts`로 네 지점을 확인한다.
 
 ### 이벤트 (`components/events`)
-- `EventsPage`(인사동 · 오색 · 화성)는 화면 전체다. 지점마다 다른 값과 MBTI 결과 창은 `site`로 넘긴다.
+- `EventsPage`(인사동 · 오색 · 화성 · 혜화)는 화면 전체다. 지점마다 다른 값과 MBTI 결과 창은 `site`로 넘긴다. MBTI 결과 창 `MbtiResultsCard`는 인사동 · 혜화가 함께 쓴다.
+  - `credit`을 주면 QR 줄 대신 그 출처 문구를 목록 · 상세 · MBTI에 모두 그린다. (혜화: KOPIS 출처, **표시 의무**라 시트로 바꾸지 않는다)
+  - `pageSize`를 주면 목록을 그 수만큼 받는다. 기본은 30건이다. (혜화: 공연이 100건을 넘어 500)
   - `promo`를 주면 상점 검색 배너 대신 그린다. (인사동: 한복 촬영 배너)
   - `zoomsQr`를 켜면 목록의 QR을 눌러 확대할 수 있다. (인사동)
   - 지점 CSS에 `.track`이 없으면 브라우저 스크롤바를 쓴다. `.lowEvents`가 없으면 ♿ 배치를 지점의 화면 틀에 맡긴다. (둘 다 인사동)
   - ▲▼ 버튼은 목록이 화면보다 길 때만 나온다.
 - 제주는 화면 틀 · 음성 안내 · ♿ 배치가 달라 화면을 따로 그린다. 동작은 `useEventsScreen`(목록 · 상세 · 탭)과 `useMbtiPicker`(MBTI), 문구는 `eventSheetText`를 함께 쓴다.
 - CSS도 나눠 쓴다. 공통 파일을 먼저, 지점 파일을 나중에 import하므로 둘이 다르면 지점 값이 이긴다.
-  - `EventsPage.module.css`: 인사동 · 오색 · 화성. 카드, MBTI, QR 확대창의 같은 규칙이 있고, 지점 CSS에는 위치 · 글꼴 · 색만 있다.
+  - `EventsPage.module.css`: 인사동 · 오색 · 화성 · 혜화. 카드, MBTI, QR 확대창의 같은 규칙이 있고, 지점 CSS에는 위치 · 글꼴 · 색만 있다.
   - `eventList.module.css`: 제주 · 롯데의 탭, 분류 줄, 카드 목록.
   - 선택된 상태의 색처럼 기본 규칙을 덮는 값은 기본 규칙과 같은 파일에 둔다. 공통 파일에 두면 지점의 기본 규칙에 진다.
 - 카테고리를 고를 때 고객용 화면 영상을 바꾸는 것은 제주만 한다. 공통 코드에 넣으면 영상이 없는 화성은 기본 영상으로 바뀐다.
-- 고친 뒤에는 `tests/e2e/events.spec.ts`로 네 지점을 확인한다.
+- 상세의 소개글이 길면 포스터 높이 안에서 스크롤된다.
+- 고친 뒤에는 `tests/e2e/events.spec.ts`로 다섯 지점을 확인한다.
+
+### 교통안내 (`components/transport`)
+- `TransportPanel`(인사동 · 혜화)은 탭 3개와 본문이다. 헤더와 왼쪽 버튼은 지점 화면이 그린다. 지하철 노선도와 종로Pick 안내는 두 지점이 같다.
+- 지점마다 다른 것은 `site`로 넘긴다: 지하철 · 버스 줄, 지도 그림, 설치장소(`mapFooter`), 주변 공영주차장(`parkingLots`).
+- 혜화는 설치 위치가 정해지지 않아 `mapFooter`가 없다. 정해지면 `HyehwaTransport.tsx`에 `mapFooter`를 넣고, 지도에도 표시한다.
+- 혜화 지도는 `npx electron scripts/make-hyehwa-map.mjs`로 만든다. 키오스크 위치는 그 파일의 `KIOSK`에 적는다. 길 정보는 OpenStreetMap이라 **지도 안의 출처 표시를 지우면 안 된다.** 인사동 지도는 변경 금지(CC BY-NC-ND)라 그림을 가져다 쓰지 않는다.
+- 오색 · 화성은 내용이 달라 화면을 따로 그린다.
+- 고친 뒤에는 `tests/e2e/transport.spec.ts`로 두 지점을 확인한다.
+
+### AR 촬영 (`layouts/photo`)
+- `PhotoWorkflow`를 모든 지점이 함께 쓴다. 지점마다 다른 헤더 · 배경 · 배너 · 기능은 `photoChrome.tsx`에서 정한다.
+- 혜화(2026-12-30)는 인사동과 같은 흐름이다: 의상 선택 → 10초 뒤 촬영 → 틀린그림찾기 → 저장 QR. 다른 점은 굿즈제작 버튼이 없는 것이다 (인사동 상점으로 가는 QR이라서).
+- 색은 `--kiosk-primary`를 따른다. 나머지는 지점의 Kiosk가 변수로 준다: `--photo-accent`(결과 화면), `--photo-pale`(고른 의상의 바탕), `--cam-band`(촬영 안내 팝업의 띠). 예: `HyehwaKiosk`의 `PHOTO_THEME`
+- 촬영 안내 팝업은 롯데 · 혜화가 `CamPopup`(문구가 언어를 따라감), 나머지는 문구가 박힌 그림을 쓴다.
+- ⚠️ 롯데 · 혜화는 같이찍기 캐릭터 코드(`aiCompanion`)가 아직 없다. 롯데는 기본값(인사)으로 합성되고, 혜화는 같이찍기 버튼을 숨긴다. 코드가 나오면 `kioskLocations.ts`에 넣고 `RichHanbokSelect`의 `hidesTogether`에서 혜화를 뺀다.
+- 고친 뒤에는 `tests/e2e/hyehwaPhoto.spec.ts`와 `banner.spec.ts`로 확인한다.
 
 ### 오늘의 사연 (`components/stories`)
 - 목록 · 없음 · 보기 화면을 모두 그린다. 지점마다 다른 것은 `StoriesSite`로 넘긴다: 화면 틀, 지점 이름, 보기 화면의 색(`--story-*`), 음성 키.
@@ -285,7 +306,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 
 - `WebScreen`(`components/web`): 사이트 하나, 또는 탭으로 나뉜 여러 사이트. 사이트 안의 스크롤바 색은 `scrollbarColor`로 준다.
 - `WarmLayer`(`components/web`): 웹 화면을 미리 띄워 두고 숨기는 틀. 인사동 · 오색 · 제주의 위드마켓 · TAX-FREE · 기부 · 탐나오와 혜화의 TAX-FREE가 쓴다. 웹 화면은 CSS로 숨겨도 홈 위에 그려지므로 크기를 0으로 줄인다. 고친 뒤에는 `tests/e2e/warmLayers.spec.ts`로 확인한다.
-- `EmbedBody`(`components/web`): 인사동 · 오색 위드마켓의 웹 본문 (흰 상자, 사이트가 없을 때 안내 문구). 위 · 아래 위치는 `className`으로 지점이 준다. 헤더 · 왼쪽 버튼 · 배너는 지점 화면(`InsadongWebScreen` · `OsanWebScreen`)이 그린다.
+- `EmbedBody`(`components/web`): 인사동 · 오색 · 혜화 위드마켓의 웹 본문 (흰 상자, 사이트가 없을 때 안내 문구). 위 · 아래 위치는 `className`으로 지점이 준다. 헤더 · 왼쪽 버튼 · 배너는 지점 화면(`InsadongWebScreen` · `OsanWebScreen` · `HyehwaMarket`)이 그린다.
 - `ShopSearch`(`components/search`): 문구 · 아이콘 · 상세 링크는 `SearchSite`로 넘긴다. 예: `jeju/jejuSearch.ts`, `lotte/lotteSearch.ts`
 - `ListSearch`(`components/search`): 인사동 · 오색 · 화성 · 혜화의 검색. 본문만 그리고, 헤더와 배경은 지점 화면이 그린다. 지점마다 다른 값은 `--search-*` 변수로 준다.
 - `HomeSearchRow`: 여섯 지점 홈의 검색줄. 색은 `--kiosk-primary`를 따르고, 위치가 다르면 지점 홈 CSS에서 `--search-*` 변수로 준다. **줄을 옮기면 같은 홈의 `FloatingKeyboard`의 `top`도 함께 옮긴다.** 고친 뒤에는 `tests/e2e/homeSearch.spec.ts`로 확인한다.
@@ -314,6 +335,8 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 | `themeRefresh` | 추천코스 결과에 새로고침 버튼을 둔다 |
 | `chainStops` | 장소 상세에서 다음 장소로 이어진다 |
 
+- 커스텀 코스 카드는 `CourseCard`다. 뭐하지의 '나만의 코스'와 혜화 꿀Pick의 뭐먹지 · 뭐사지가 함께 쓴다.
+- 다른 화면에서 추천코스의 질문 화면을 바로 열려면 `aiStore`의 `openThemeFrom(코스, 돌아갈 화면)`을 부르고 `ai_search`로 이동한다. 그 질문 화면의 뒤로는 부른 화면으로 돌아간다. (혜화 꿀Pick: 뭐먹지 → `food`, 뭐사지 → `shop`)
 - 제주와 롯데의 뭐하지는 API와 질문이 달라 따로 둔다.
 
 ### 공용 아이콘 (`assets/icons/common`)

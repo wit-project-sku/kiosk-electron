@@ -47,6 +47,13 @@ export interface EventsSite {
   promo?: ReactNode;
   /** Sheet rows for the 상세's description, first filled one wins. */
   detailSubtitleKeys: readonly string[];
+  /** How many events the list asks for, when not useEventsScreen's own number. */
+  pageSize?: number;
+  /**
+   * The credit the events' licence asks for, word for word. It takes the QR row's place, and stands
+   * on the MBTI tab too: the recommendations are the same events.
+   */
+  credit?: string;
   /** A tap on the list's QR enlarges it. */
   zoomsQr?: boolean;
   /** Shrink the category row to one line in the longer languages. */
@@ -102,7 +109,11 @@ function MbtiSection({ site, onOpenQr }: { site: EventsSite; onOpenQr: () => voi
           {ui('mbtiLoading', lang)}
         </div>
       ) : (
-        <button type="button" className={`${shared.mbtiCta} ${styles.mbtiCta}`} onClick={() => void picker.submit()}>
+        <button
+          type="button"
+          className={`${shared.mbtiCta} ${styles.mbtiCta}`}
+          onClick={() => void picker.submit()}
+        >
           {mbtiSubmitText(lang)}
         </button>
       )}
@@ -129,7 +140,7 @@ function MbtiSection({ site, onOpenQr }: { site: EventsSite; onOpenQr: () => voi
   );
 }
 
-/** 이벤트 of 인사동, 오색시장 and 화성휴게소: the site's events by category, the 상세 in their place, and MBTI. */
+/** 이벤트 of 인사동, 오색시장, 화성휴게소 and 혜화: the site's events by category, the 상세 in their place, and MBTI. */
 export function EventsPage({
   controller,
   site,
@@ -141,7 +152,7 @@ export function EventsPage({
   const goHome = (): void => controller.navigate('home', 'Back');
   const lang = useLang();
   const low = useAccessibilityStore((s) => s.lowReach) && styles.lowEvents !== undefined;
-  const page = useEventsScreen(site.region, site.tabKey, goHome);
+  const page = useEventsScreen(site.region, site.tabKey, goHome, site.pageSize);
   const [qrZoomOpen, setQrZoomOpen] = useState(false);
   const longRow = lang !== 'ko' && site.fitCategoryRow === true;
   const categoryRef = useRef<HTMLParagraphElement>(null);
@@ -244,7 +255,9 @@ export function EventsPage({
                       onClick={() => page.openDetail(event.eventId)}
                     >
                       <div className={shared.thumb}>
-                        {event.mainImage && <img src={event.mainImage} alt="" draggable={false} />}
+                        {event.mainImage && (
+                          <img src={event.mainImage} alt="" loading="lazy" draggable={false} />
+                        )}
                       </div>
                       <p className={styles.cardTitle}>{event.title}</p>
                       <p className={styles.cardVenue}>{event.location}</p>
@@ -269,38 +282,46 @@ export function EventsPage({
                       />
                     </div>
                   )}
-                  <ScrollButtons target={page.listRef} step={EVENT_ROW_PITCH} vars={UNDER_OVERLAYS} />
+                  <ScrollButtons
+                    target={page.listRef}
+                    step={EVENT_ROW_PITCH}
+                    vars={UNDER_OVERLAYS}
+                  />
                 </>
               )}
             </>
           )}
 
           {/* 7918:122003 — rule, the framed QR and the data source. */}
-          <div className={styles.qrFooter}>
-            <div className={shared.qrDivider} />
-            {site.zoomsQr ? (
-              <button
-                type="button"
-                className={`${shared.qrFrame} ${styles.qrFrame}`}
-                onClick={() => setQrZoomOpen(true)}
-                aria-label="QR"
-              >
-                <img src={qrCodeImg} alt="" draggable={false} />
-              </button>
-            ) : (
-              <>
-                <div className={`${shared.qrFrame} ${styles.qrFrame}`} />
-                <div className={styles.qrImg}>
-                  <img src={qrCodeImg} alt="QR" draggable={false} />
-                </div>
-              </>
-            )}
-            <p className={`${shared.qrSource} ${styles.qrSource}`}>
-              {sheetText('Event_Source', lang, { [lang]: ui('eventSource', lang) })}
-            </p>
-          </div>
+          {!site.credit && (
+            <div className={styles.qrFooter}>
+              <div className={shared.qrDivider} />
+              {site.zoomsQr ? (
+                <button
+                  type="button"
+                  className={`${shared.qrFrame} ${styles.qrFrame}`}
+                  onClick={() => setQrZoomOpen(true)}
+                  aria-label="QR"
+                >
+                  <img src={qrCodeImg} alt="" draggable={false} />
+                </button>
+              ) : (
+                <>
+                  <div className={`${shared.qrFrame} ${styles.qrFrame}`} />
+                  <div className={styles.qrImg}>
+                    <img src={qrCodeImg} alt="QR" draggable={false} />
+                  </div>
+                </>
+              )}
+              <p className={`${shared.qrSource} ${styles.qrSource}`}>
+                {sheetText('Event_Source', lang, { [lang]: ui('eventSource', lang) })}
+              </p>
+            </div>
+          )}
         </>
       )}
+
+      {site.credit && <p className={styles.credit}>{site.credit}</p>}
 
       {site.rail(goHome, page.goBack)}
 
