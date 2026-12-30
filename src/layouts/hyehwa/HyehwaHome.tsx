@@ -69,10 +69,10 @@ function Art({
  * and the 오늘의 상점 board, in 오색시장's style with the 혜화 green as accent (2026-12-17).
  *
  * Live: the side rail (홈 · 뒤로 · ♿), the language button, the search field, 오늘의 상점, the tiles and cards with `opens`,
- * FillMe and 화장실. The rest are not buttons yet: the screens behind them do not exist. Give an item its handler when its screen is built.
+ * FillMe, the camera and 화장실. The rest are not buttons yet: the screens behind them do not exist. Give an item its handler when its screen is built.
  */
 export function HyehwaHome({ controller }: { controller: KioskController }): JSX.Element {
-  const { kioskId, navigate } = controller;
+  const { kioskId, navigate, startPhoto } = controller;
   const lowReach = useAccessibilityStore((s) => s.lowReach);
   const lang = useLang();
   const now = useNow();
@@ -212,9 +212,14 @@ export function HyehwaHome({ controller }: { controller: KioskController }): JSX
       >
         <Art src={jejuIconUrl('btn-fillme')} />
       </button>
-      <div className={`${styles.navItem} ${styles.navCamera}`}>
+      <button
+        type="button"
+        className={`${styles.navItem} ${styles.navCamera}`}
+        onClick={startPhoto}
+        aria-label="AI 한복 촬영"
+      >
         <Art src={hyehwaIconUrl('nav-camera')} />
-      </div>
+      </button>
       <button
         type="button"
         className={`${styles.navItem} ${styles.navRestroom}`}

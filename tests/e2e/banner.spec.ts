@@ -146,6 +146,7 @@ const PAGES: readonly { site: Site; visits: readonly Visit[] }[] = [
       { name: '뭐하지', path: [/(뭐|모)하지/] },
       { name: '추천코스', path: [/(뭐|모)하지/, /맛집·감성/] },
       { name: '꿀Pick', path: [/꿀Pick/] },
+      { name: '위드마켓', path: [/위드마켓/] },
       { name: '상세', path: [/꿀Pick/, CARD] },
       { name: '손톱 분석', path: [/스마트 헬스케어/] },
     ],
@@ -231,8 +232,8 @@ const toPhase = async ({ app, main }: LaunchedKiosk, phase: string): Promise<voi
   );
 };
 
-// W001 · W009 show the photo, W011 the store; 롯데 takes 제주's screens in its own header.
-for (const site of ['W001', 'W009', 'W011', 'W012'] as const)
+// W001 · W009 · W015 show the photo, W011 the store; 롯데 takes 제주's screens in its own header.
+for (const site of ['W001', 'W009', 'W011', 'W012', 'W015'] as const)
   test(`${site} 한복 설명 and the photo result stack like every ♿ page`, async () => {
     const kiosk = await launchKiosk({ site, apiBase: api.url });
     const { main } = kiosk;

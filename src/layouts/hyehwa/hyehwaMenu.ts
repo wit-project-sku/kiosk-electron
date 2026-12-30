@@ -1,7 +1,7 @@
 /**
  * 혜화's 네비게이션 메뉴 rows (Figma nav 10518:94898 · 혜화): HOME, then the home's buttons in Figma's
  * order. Each row reads the same sheet rows as its home button (hyehwaHomeCopy.ts) and behaves as it
- * does: a home button that is drawn but inert (연극 안내, 위드마켓, 안녕 '혜화') is a disabled row
+ * does: a home button that is drawn but inert (연극 안내, 안녕 '혜화') is a disabled row
  * until its screen is linked on the home.
  */
 import { useMemo } from 'react';

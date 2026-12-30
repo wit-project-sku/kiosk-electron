@@ -234,6 +234,14 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 - 오색 · 화성은 내용이 달라 화면을 따로 그린다.
 - 고친 뒤에는 `tests/e2e/transport.spec.ts`로 두 지점을 확인한다.
 
+### AR 촬영 (`layouts/photo`)
+- `PhotoWorkflow`를 모든 지점이 함께 쓴다. 지점마다 다른 헤더 · 배경 · 배너 · 기능은 `photoChrome.tsx`에서 정한다.
+- 혜화(2026-12-30)는 인사동과 같은 흐름이다: 의상 선택 → 10초 뒤 촬영 → 틀린그림찾기 → 저장 QR. 다른 점은 굿즈제작 버튼이 없는 것이다 (인사동 상점으로 가는 QR이라서).
+- 색은 `--kiosk-primary`를 따른다. 나머지는 지점의 Kiosk가 변수로 준다: `--photo-accent`(결과 화면), `--photo-pale`(고른 의상의 바탕), `--cam-band`(촬영 안내 팝업의 띠). 예: `HyehwaKiosk`의 `PHOTO_THEME`
+- 촬영 안내 팝업은 롯데 · 혜화가 `CamPopup`(문구가 언어를 따라감), 나머지는 문구가 박힌 그림을 쓴다.
+- ⚠️ 롯데 · 혜화는 같이찍기 캐릭터 코드(`aiCompanion`)가 아직 없다. 롯데는 기본값(인사)으로 합성되고, 혜화는 같이찍기 버튼을 숨긴다. 코드가 나오면 `kioskLocations.ts`에 넣고 `RichHanbokSelect`의 `hidesTogether`에서 혜화를 뺀다.
+- 고친 뒤에는 `tests/e2e/hyehwaPhoto.spec.ts`와 `banner.spec.ts`로 확인한다.
+
 ### 오늘의 사연 (`components/stories`)
 - 목록 · 없음 · 보기 화면을 모두 그린다. 지점마다 다른 것은 `StoriesSite`로 넘긴다: 화면 틀, 지점 이름, 보기 화면의 색(`--story-*`), 음성 키.
 - 목록의 강조색은 테마의 `--kiosk-primary`를 따른다. 보기 화면은 롯데가 먹색 바탕, 혜화가 메인색 바탕이다.
@@ -298,7 +306,7 @@ KADA는 화면 틀(`KioskScreenImage`)과 `photo/`만 쓴다.
 
 - `WebScreen`(`components/web`): 사이트 하나, 또는 탭으로 나뉜 여러 사이트. 사이트 안의 스크롤바 색은 `scrollbarColor`로 준다.
 - `WarmLayer`(`components/web`): 웹 화면을 미리 띄워 두고 숨기는 틀. 인사동 · 오색 · 제주의 위드마켓 · TAX-FREE · 기부 · 탐나오와 혜화의 TAX-FREE가 쓴다. 웹 화면은 CSS로 숨겨도 홈 위에 그려지므로 크기를 0으로 줄인다. 고친 뒤에는 `tests/e2e/warmLayers.spec.ts`로 확인한다.
-- `EmbedBody`(`components/web`): 인사동 · 오색 위드마켓의 웹 본문 (흰 상자, 사이트가 없을 때 안내 문구). 위 · 아래 위치는 `className`으로 지점이 준다. 헤더 · 왼쪽 버튼 · 배너는 지점 화면(`InsadongWebScreen` · `OsanWebScreen`)이 그린다.
+- `EmbedBody`(`components/web`): 인사동 · 오색 · 혜화 위드마켓의 웹 본문 (흰 상자, 사이트가 없을 때 안내 문구). 위 · 아래 위치는 `className`으로 지점이 준다. 헤더 · 왼쪽 버튼 · 배너는 지점 화면(`InsadongWebScreen` · `OsanWebScreen` · `HyehwaMarket`)이 그린다.
 - `ShopSearch`(`components/search`): 문구 · 아이콘 · 상세 링크는 `SearchSite`로 넘긴다. 예: `jeju/jejuSearch.ts`, `lotte/lotteSearch.ts`
 - `ListSearch`(`components/search`): 인사동 · 오색 · 화성 · 혜화의 검색. 본문만 그리고, 헤더와 배경은 지점 화면이 그린다. 지점마다 다른 값은 `--search-*` 변수로 준다.
 - `HomeSearchRow`: 여섯 지점 홈의 검색줄. 색은 `--kiosk-primary`를 따르고, 위치가 다르면 지점 홈 CSS에서 `--search-*` 변수로 준다. **줄을 옮기면 같은 홈의 `FloatingKeyboard`의 `top`도 함께 옮긴다.** 고친 뒤에는 `tests/e2e/homeSearch.spec.ts`로 확인한다.

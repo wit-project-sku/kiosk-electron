@@ -335,7 +335,7 @@
 
 .subcatActive {
   border: 5px solid var(--kiosk-primary, var(--kiosk-primary, #ff7f0f));
-  background: #ffeac7;
+  background: var(--photo-pale, #ffeac7);
   font-weight: 700;
   color: var(--kiosk-primary, var(--kiosk-primary, #ff7f0f));
 }
@@ -708,7 +708,7 @@
 
 .outfitActive {
   border-color: var(--kiosk-primary, var(--kiosk-primary, #ff7f0f));
-  background: #ffeac7;
+  background: var(--photo-pale, #ffeac7);
   border: 5px solid var(--kiosk-primary, var(--kiosk-primary, #ff7f0f));
   box-shadow: none;
 }

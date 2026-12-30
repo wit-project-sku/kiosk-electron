@@ -152,7 +152,7 @@ import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
 import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
 import { SideRail } from '@layouts/components/SideRail';
-import { LotteCamPopup } from '@layouts/lotte/LotteCamPopup';
+import { CamPopup } from './CamPopup';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 
 interface Props {
@@ -374,6 +374,8 @@ const TOGETHER_ON_JEJU_TAB_ONLY: ReadonlySet<string> = new Set(['W008', 'W009'])
  */
 const hidesTogether = (isThemeTab: boolean): boolean => {
   const kioskId = useKioskStore.getState().config.kioskId;
+  // 혜화 has no mascot code either: 혼자 찍기 alone until it has one (2026-12-30 request).
+  if (getKioskLocation(kioskId).layout === 'HYEHWA') return true;
   return !isThemeTab && TOGETHER_ON_JEJU_TAB_ONLY.has(kioskId);
 };
 
@@ -444,7 +446,7 @@ export function RichHanbokSelect({
   const lang = useLang();
   const rotating = useRotatingBanner();
   const lowReach = useAccessibilityStore((s) => s.lowReach);
-  const { icon, Header, photoTitle, banner: chromeBanner } = usePhotoChrome();
+  const { icon, Header, photoTitle, banner: chromeBanner, camPhoto } = usePhotoChrome();
   /* 롯데 keeps the flat page colour: the drifting petals and trees are 제주's art. */
   const isLotte = getKioskLocation(useKioskStore((s) => s.config.kioskId)).layout === 'LOTTE';
   const banner = chromeBanner ?? rotating;
@@ -1185,14 +1187,15 @@ export function RichHanbokSelect({
       {leftNav(onHome)}
 
       {/* Camera-direction popup — shown while capturing / generating. */}
-      {/* 롯데 builds the popup's band in code (LotteCamPopup); the other sites show the baked PNG. */}
-      {countdownActive && isLotte && (
+      {/* A site with its own model photo has the band built in code (CamPopup); the others show the
+          baked PNG. */}
+      {countdownActive && camPhoto && (
         <>
           <div className={shared.camBackdrop} />
-          <LotteCamPopup lang={lang} />
+          <CamPopup lang={lang} photo={camPhoto} />
         </>
       )}
-      {countdownActive && !isLotte && camPopupSrc && (
+      {countdownActive && !camPhoto && camPopupSrc && (
         <>
           <div className={shared.camBackdrop} />
           <div className={shared.camPopup}>

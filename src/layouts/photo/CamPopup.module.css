@@ -1,4 +1,4 @@
-/* 롯데 촬영 대기 팝업 — Figma 15:61 at its own 1778 × 2655, scaled to the 1450-wide slot the PNG
+/* 촬영 대기 팝업 (롯데 · 혜화) — Figma 15:61 at its own 1778 × 2655, scaled to the 1450-wide slot the PNG
    popup uses (1450 / 1778 = 0.8155). The PNG is fitted (contain) into 1450 × 2218 at top 800, which
    leaves it 26.5px lower — the same place this one sits. */
 .popup {
@@ -13,10 +13,10 @@
   overflow: hidden;
   z-index: 50;
   pointer-events: none;
-  background: #6c0002;
+  background: var(--cam-band, #6c0002);
 }
 
-/* The dark-red band above the photo (the photo starts at 367). */
+/* The band above the photo (the photo starts at 367). */
 .band {
   position: relative;
   height: 367px;

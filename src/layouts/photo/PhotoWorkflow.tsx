@@ -91,9 +91,9 @@ export function PhotoWorkflow(): JSX.Element {
   const hasPayment = getKioskLocation(kioskId).hasCardTerminal;
   const rotating = useRotatingBanner();
   const chrome = usePhotoChrome();
-  const { isHwaseong, isJeju, isKada, isLotte, icon, Header, photoTitle, banner: chromeBanner } = chrome;
+  const { isHwaseong, isJeju, isKada, isLotte, isHyehwa, icon, Header, photoTitle, banner: chromeBanner } = chrome;
   /** Result page without 굿즈제작 (Save + Retake only) — see the button. */
-  const noGoods = isKada || isJeju || isLotte;
+  const noGoods = isKada || isJeju || isLotte || isHyehwa;
   // The 위드마켓 rail's ♿ toggle (제주 · 롯데) — see the button for what it does
   // and does not affect on this screen.
   const lowReach = useAccessibilityStore((s) => s.lowReach);
@@ -130,9 +130,10 @@ export function PhotoWorkflow(): JSX.Element {
   // keep the `boolean` annotation either way, so the branches it guards do not
   // narrow to unreachable code.
   const playsWaitingGame: boolean = chrome.waitingGames;
-  /* 인사동 / 오산 / 화성 announce the finished photo with the 저장하기 / 다시찍기
+  /* 인사동 / 오산 / 화성 / 혜화 announce the finished photo with the 저장하기 / 다시찍기
      popup and never hold Monitor 2 back (see below); 제주 does both its own way. */
-  const photoReadyModal = chrome.isInsadong || chrome.isOsan || chrome.isHwaseong;
+  const photoReadyModal =
+    chrome.isInsadong || chrome.isOsan || chrome.isHwaseong || isHyehwa;
   const [gameDone, setGameDone] = useState(false);
   const deferredRef = useRef(false);
 
@@ -320,7 +321,7 @@ export function PhotoWorkflow(): JSX.Element {
 
   /* ♿ on the result: the bar, the banner, then the page (.resultLow). 오산's frame (7894:56717) keeps
      the promo at the foot and its Kiosk draws the bar; 화성 follows it. */
-  const lowResult = lowReach && (isJeju || isLotte || chrome.isInsadong);
+  const lowResult = lowReach && (isJeju || isLotte || isHyehwa || chrome.isInsadong);
   const resultBar = lowResult && (
     <ModeBar
       title={barrierFreeTitle(lang, chrome.isInsadong ? undefined : BARRIER_FREE_KO_JEJU_LOTTE)}

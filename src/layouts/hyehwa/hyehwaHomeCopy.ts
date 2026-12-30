@@ -25,7 +25,7 @@ const item = (key: string, label: string, sub: string, subKey = `${key}_Subtext`
   sub,
 });
 
-export type HyehwaTileTarget = HyehwaListId | 'eat' | 'about' | 'donation' | 'stories' | 'taxfree' | 'events' | 'transport';
+export type HyehwaTileTarget = HyehwaListId | 'eat' | 'about' | 'donation' | 'stories' | 'taxfree' | 'events' | 'transport' | 'market';
 
 export type HyehwaTile = HomeItem & { opens?: HyehwaTileTarget; art?: string | undefined };
 
@@ -74,6 +74,7 @@ export const GRID_TILES: ReadonlyArray<HyehwaTile> = [
   // A quick card until 2026-12-23.
   {
     ...item('MainButton_WITH_Market', '위드마켓', '굿즈 만들기'),
+    opens: 'market',
     art: hyehwaIconUrl('tile-market'),
   },
   {
