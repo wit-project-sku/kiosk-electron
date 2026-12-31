@@ -10,6 +10,8 @@
  *              사진 보기 (VIEW_PHOTO)
  *   다시찍기  → the 한복 picker again, i.e. the kiosk's photo reset
  *
+ * 제주's full-screen game mode adds a third, 게임 계속하기, which only closes the popup.
+ *
  * Both labels are the sheet's own `Photo_Save` / `Photo_Home` rows. The
  * sentence reads `Photo_popup_title_Complete` ("사진이 완성됐어요!") where the
  * location's sheet has it (인사동 / 오색 / 화성 do); `Photo_popup_desc_Complete`
@@ -17,7 +19,7 @@
  * not fit this blocking card, so it is not used. MESSAGE covers languages and
  * sheets without the row.
  */
-import { useLang } from '@renderer/lib/i18n';
+import { pick, useLang } from '@renderer/lib/i18n';
 import type { Lang } from '@renderer/lib/i18n';
 import { sheetText, tExact } from '@renderer/lib/loc';
 import { usePhotoChrome } from '../../../photo/photoChrome';
@@ -56,20 +58,31 @@ const RETAKE: L8 = {
   vi: 'Chụp lại', th: 'ถ่ายใหม่', ru: 'Переснять', id: 'Ulangi Foto',
 };
 
+const KEEP_PLAYING: L8 = {
+  ko: '게임 계속하기', en: 'Keep playing', ja: 'ゲームを続ける', zh: '继续游戏',
+  vi: 'Chơi tiếp', th: 'เล่นต่อ', ru: 'Играть дальше', id: 'Lanjut bermain',
+};
+
 interface Props {
   /** 저장하기 — go to the finished photo. */
   onSave: () => void;
   /** 다시찍기 — abandon this photo and start over. */
   onRetake: () => void;
+  /** 게임 계속하기 — close the popup and play on. Omitted: no such button. */
+  onKeepPlaying?: () => void;
 }
 
-export function PhotoReadyModal({ onSave, onRetake }: Props): JSX.Element {
+export function PhotoReadyModal({ onSave, onRetake, onKeepPlaying }: Props): JSX.Element {
   const lang = useLang();
   const { isJeju, isLotte } = usePhotoChrome();
 
   return (
     <div className={styles.scrim}>
-      <section className={styles.card} role="dialog" aria-modal="true">
+      <section
+        className={`${styles.card} ${onKeepPlaying ? styles.cardTall : ''}`}
+        role="dialog"
+        aria-modal="true"
+      >
         <p className={styles.message}>{tExact('Photo_popup_message_Complete', lang) || sheetText('Photo_popup_title_Complete', lang, MESSAGE)}</p>
         <div className={styles.actions}>
           <button type="button" className={`${styles.btn} ${styles.save}`} onClick={onSave}>
@@ -79,6 +92,11 @@ export function PhotoReadyModal({ onSave, onRetake }: Props): JSX.Element {
             {sheetText('Photo_Home', lang, RETAKE)}
           </button>
         </div>
+        {onKeepPlaying && (
+          <button type="button" className={`${styles.btn} ${styles.keep}`} onClick={onKeepPlaying}>
+            {pick(KEEP_PLAYING, lang)}
+          </button>
+        )}
       </section>
     </div>
   );

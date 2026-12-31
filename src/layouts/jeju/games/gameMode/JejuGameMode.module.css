@@ -1,0 +1,643 @@
+/*
+ * 제주 full-screen game mode. Artboard px on the 2160×3840 board.
+ *
+ * Everything a hand has to reach is in the lower half on every state: the tray and the
+ * tools (y2790…3776), and the cards that rise from the foot. The top only carries status.
+ * Under ♿ the play area itself moves down too.
+ */
+
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  --game-ink: #2b2d31;
+  --game-ground: #1c1d20;
+  --game-tool: #3e4147;
+  --game-accent: var(--kiosk-primary, #ff7f0f);
+  --game-on-accent: #231200;
+  background: var(--game-ground);
+  color: #ffffff;
+  font-family: var(--kiosk-font, 'Noto Sans KR', 'Noto Sans', sans-serif);
+  font-size: 52px;
+  line-height: 1.25;
+  word-break: keep-all;
+  user-select: none;
+  touch-action: none;
+}
+
+/* :where keeps this at no weight, so the shared popup's own button colours win. */
+:where(.root) :where(button) {
+  margin: 0;
+  border: none;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root button:active:not(:disabled) {
+  scale: 0.97;
+}
+
+.root button:disabled {
+  opacity: 0.45;
+}
+
+.screen,
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.picture {
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* ── Jigsaw ── */
+.gaps {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: #fffdf8;
+}
+
+.outlines {
+  position: absolute;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.outlines path {
+  fill: none;
+  stroke: #a9acb1;
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.outlines .outlineLit {
+  fill: #ffd9ae;
+  stroke: var(--game-accent);
+  stroke-width: 14;
+}
+
+.piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 10;
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.25, 1);
+  animation: appear 0.3s;
+}
+
+.pieceLoose {
+  z-index: 20;
+}
+
+.piece[data-held] {
+  z-index: 60;
+  transition: none;
+  filter: drop-shadow(0 34px 30px rgba(0, 0, 0, 0.5));
+}
+
+.pieceHint {
+  animation: wiggle 0.5s 4;
+}
+
+.pieceWon {
+  opacity: 0;
+  transition: opacity 0.7s 0.2s;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wiggle {
+  25% {
+    rotate: -3deg;
+  }
+  75% {
+    rotate: 3deg;
+  }
+}
+
+.slot {
+  position: absolute;
+  z-index: 30;
+  touch-action: none;
+}
+
+.peek {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  animation: appear 0.25s;
+}
+
+.peek p {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  translate: -50% 0;
+  margin: 0;
+  padding: 36px 72px;
+  border-radius: 90px;
+  background: var(--game-ink);
+  font-size: 56px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ── Status ── */
+.top {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 64px;
+  z-index: 25;
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  pointer-events: none;
+}
+
+.topLowJigsaw {
+  top: 964px;
+}
+
+.topLowSpotDiff {
+  top: 330px;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 180px;
+  padding: 0 60px 0 36px;
+  border-radius: 90px;
+  background: var(--game-ink);
+  font-size: 56px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill b {
+  font-size: 80px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pillCount {
+  padding-left: 60px;
+}
+
+.pillHearts {
+  gap: 14px;
+}
+
+.pillHearts b {
+  margin-left: 22px;
+}
+
+.pillHearts svg {
+  width: 72px;
+  height: 72px;
+}
+
+.heart {
+  fill: #ff5a5f;
+}
+
+.heartSpent {
+  fill: #555960;
+}
+
+.ring {
+  flex: none;
+  width: 116px;
+  height: 116px;
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 12;
+}
+
+.ringTrack {
+  stroke: #555960;
+}
+
+.ringFill {
+  stroke: var(--game-accent);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 1s linear;
+}
+
+/* ── Bottom: tray and tools ── */
+.dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 80px 80px 0 0;
+  background: var(--game-ink);
+}
+
+.dockTray {
+  top: 2790px;
+}
+
+.dockTools {
+  top: 3440px;
+}
+
+.tools {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  bottom: 64px;
+  z-index: 40;
+  height: 220px;
+  display: flex;
+  gap: 28px;
+}
+
+.tool {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 48px;
+  background: var(--game-tool);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.tool svg {
+  flex: none;
+  width: 84px;
+  height: 84px;
+}
+
+.root .tool[aria-pressed='true'] {
+  background: #ffffff;
+  color: var(--game-ink);
+}
+
+.root .toolMain,
+.root .main {
+  background: var(--game-accent);
+  color: var(--game-on-accent);
+}
+
+.toolMain {
+  flex-grow: 1.4;
+}
+
+/* ── 틀린그림찾기 ── */
+.spotDiff {
+  background: var(--game-ground);
+}
+
+.spotDiffBody {
+  position: absolute;
+  inset: 0;
+}
+
+.spotDiffBodyLow {
+  top: 330px;
+}
+
+.spotDiffTitle {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 440px;
+  margin: 0;
+  text-align: center;
+  font-size: 128px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* The status pills move down by the same 330, so here the title tucks in under them. */
+.spotDiffBodyLow .spotDiffTitle {
+  top: 250px;
+}
+
+.panels {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 760px;
+  height: 1700px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.panel {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.panel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mark {
+  position: absolute;
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 12px solid var(--game-accent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 6px #ffffff,
+    inset 0 0 0 6px #ffffff;
+  pointer-events: none;
+  animation: pop 0.35s;
+}
+
+.markHint {
+  border-style: dashed;
+  animation: pop 0.5s 6 alternate;
+}
+
+.miss {
+  position: absolute;
+  width: 130px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: 45deg;
+  background:
+    linear-gradient(#e0262c 0 0) 50% / 100% 26px no-repeat,
+    linear-gradient(#e0262c 0 0) 50% / 26px 100% no-repeat;
+  pointer-events: none;
+  animation: pop 0.25s;
+}
+
+@keyframes pop {
+  from {
+    scale: 1.6;
+    opacity: 0;
+  }
+}
+
+.sampleTag {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  padding: 8px 20px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 32px;
+}
+
+.thumbs {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 2560px;
+  display: flex;
+  justify-content: center;
+  gap: 50px;
+}
+
+.thumb {
+  box-sizing: border-box;
+  width: 368px;
+  height: 368px;
+  border: 12px dashed #6d727b;
+  border-radius: 50%;
+  background-color: var(--game-ink);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+
+.thumbFound {
+  border: 12px solid #ffffff;
+  animation: pop 0.4s;
+}
+
+/* ── Cards ── */
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(15, 16, 18, 0.55);
+  animation: appear 0.3s;
+}
+
+.card {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  bottom: 64px;
+  z-index: 55;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding: 88px 80px 80px;
+  border-radius: 80px;
+  background: #ffffff;
+  color: var(--game-ink);
+  animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes rise {
+  from {
+    translate: 0 120%;
+  }
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 120px;
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.cardNote {
+  margin: -20px 0 0;
+  font-size: 58px;
+  line-height: 1.35;
+  color: #55585e;
+}
+
+.cardStatus {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  font-size: 60px;
+  font-weight: 700;
+}
+
+.card .ringTrack {
+  stroke: #dcdde0;
+}
+
+.row {
+  display: flex;
+  gap: 32px;
+}
+
+.button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 200px;
+  padding: 20px;
+  border-radius: 52px;
+  background: #eeeef0;
+  font-size: 58px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.main {
+  flex-grow: 1.35;
+}
+
+.gameCard {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px 28px 44px;
+  border-radius: 52px;
+  background: #eeeef0;
+  text-align: left;
+}
+
+.gameCard b {
+  padding: 10px 16px 0;
+  font-size: 72px;
+  line-height: 1.15;
+}
+
+.gameCard small {
+  padding: 0 16px;
+  font-size: 48px;
+  color: #55585e;
+}
+
+.gameArt {
+  position: relative;
+  height: 560px;
+  display: flex;
+  gap: 12px;
+  overflow: hidden;
+  border-radius: 32px;
+}
+
+.gameArt img {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gameArtPair img {
+  object-position: 50% 45%;
+}
+
+.gameArt svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gameArt path {
+  fill: none;
+  stroke: #1c1d20;
+  stroke-width: 6;
+}
+
+.gameArt .gameArtGap {
+  fill: #fffdf8;
+}
+
+.pictureChoice {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 420px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 52px;
+  background: none;
+}
+
+.pictureChoice img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 12px solid transparent;
+  border-radius: 52px;
+  object-fit: cover;
+}
+
+.pictureChoice[aria-pressed='true'] img {
+  border-color: var(--game-accent);
+}
+
+.levelChoice small {
+  display: block;
+  margin-top: 6px;
+  font-size: 46px;
+  font-weight: 500;
+}
+
+.root .levelChoice[aria-pressed='true'] {
+  background: var(--game-ink);
+  color: #ffffff;
+}
+
+/* ── Win ── */
+.petals {
+  position: absolute;
+  inset: 0;
+  z-index: 52;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petals i {
+  position: absolute;
+  top: -80px;
+  width: 44px;
+  height: 60px;
+  border-radius: 60% 0 60% 40%;
+  animation: fall 3.4s linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translate(140px, 4000px) rotate(900deg);
+  }
+}

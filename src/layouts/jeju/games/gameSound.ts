@@ -225,6 +225,11 @@ export const sfx = {
     if (master) master.gain.value = 0;
   },
 
+  /** Whether {@link sfx.silence} is in force. */
+  isSilenced(): boolean {
+    return muted;
+  },
+
   /** Undo {@link sfx.silence}. The host calls this when the game screen mounts. */
   unsilence(): void {
     muted = false;

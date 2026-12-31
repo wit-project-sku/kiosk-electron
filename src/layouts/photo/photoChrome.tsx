@@ -107,6 +107,12 @@ export interface PhotoChrome {
    * into the find-difference board.
    */
   motionGames: boolean;
+  /**
+   * Play the wait full screen, from a menu of 그림 퍼즐 and 틀린그림찾기
+   * (jeju/games/gameMode), instead of the framed 틀린그림찾기 board.
+   * 제주 only: on trial there since 2026-12-31.
+   */
+  fullScreenGames: boolean;
 }
 
 /**
@@ -214,6 +220,7 @@ export function usePhotoChrome(): PhotoChrome {
     waitingGames: isJeju || isInsadong || isOsan || isHwaseong || isLotte || isHyehwa,
     // The jump game stays off the wait screen. 틀린그림찾기 is the only game shown.
     motionGames: false,
+    fullScreenGames: isJeju,
     icon,
     Header,
     // KADA's audience reads English and Vietnamese, not Korean — this string is
