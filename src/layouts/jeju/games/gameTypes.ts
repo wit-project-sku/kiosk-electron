@@ -15,6 +15,9 @@ import type { MotionGameId } from '@shared/types/motionGame';
 /** The games played with a finger, on the touch screen. */
 export type TouchGameId = 'spotdiff';
 
+/** The games on 제주's full-screen menu (gameMode/JejuGameMode), which the hub does not list. */
+export type FullScreenGameId = 'spotdiff' | 'jigsaw';
+
 /**
  * Every game on the 제주 게임 hub.
  *

@@ -65,7 +65,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { Lightbulb, Heart, Timer } from 'lucide-react';
-import type { SpotDiffRound, SpotDiffSpot } from '@shared/types/spotDiff';
+import type { SpotDiffRound } from '@shared/types/spotDiff';
 import { pick, useLang, type Lang } from '@renderer/lib/i18n';
 import { hasLoc, sheetText, tExact } from '@renderer/lib/loc';
 import { trackEvent } from '@renderer/lib/analytics';
@@ -73,6 +73,7 @@ import { useKioskStore } from '@renderer/store/kioskStore';
 import { useAccessibilityStore } from '@renderer/store/accessibilityStore';
 import { usePhotoChrome } from '../photo/photoChrome';
 import { modeBarVars } from './lowReach';
+import { GAME_SECONDS, HINT_MS, MAX_HINTS, MAX_LIVES, MISS_MS, SPOT_TARGET, hitSpot } from './games/spotDiffRules';
 import { JejuBgMotion } from './JejuBgMotion';
 import styles from './JejuSpotDiffGame.module.css';
 import { VoiceToggle } from '@layouts/components/voice/VoiceToggle';
@@ -81,30 +82,6 @@ import { ModeBar } from '@layouts/components/ModeBar';
 import { BARRIER_FREE_KO_JEJU_LOTTE, barrierFreeTitle } from '@layouts/components/barrierFree';
 import { BannerSlot } from '@layouts/components/BannerSlot';
 
-/** Wrong taps allowed before the round is lost. */
-const MAX_LIVES = 5;
-/**
- * How many differences the visitor has to find to win — the frame's "1/5".
- *
- * ★ A puzzle normally ships ~10 diffs and EVERY one stays a valid target — the
- * player just needs any five. That is what keeps a repeated puzzle interesting:
- * the five they happen to find differ each time, so the same picture plays like
- * a new board. Do not "select five and ignore the rest" — that throws the
- * variety away and makes a real difference read as a wrong tap.
- */
-const SPOT_TARGET = 5;
-/**
- * Game clock. Longer than the 60s AI hold on purpose — a game that always ended
- * first would never actually be the thing the visitor is waiting on, and the
- * screen would just go back to staring at a spinner.
- */
-const GAME_SECONDS = 90;
-/** Free hints per round. */
-const MAX_HINTS = 1;
-/** How long a hint ring stays up. */
-const HINT_MS = 3000;
-/** How long the ✕ stays on a wrong tap. */
-const MISS_MS = 700;
 /** Beat between the win/lose overlay and handing over to the result screen. */
 const OUTCOME_HOLD_MS = 3200;
 /**
@@ -376,32 +353,6 @@ interface Props {
 
 /** JEJU POINTS per difference found — same scale as the hub's other games. */
 const POINTS_PER_SPOT = 100;
-
-/** Distance test in NORMALIZED image space — see the note in shared/types/spotDiff. */
-function hitSpot(spots: SpotDiffSpot[], found: Set<string>, x: number, y: number, aspect: number):
-  | { spot: SpotDiffSpot; alreadyFound: boolean }
-  | null {
-  let best: { spot: SpotDiffSpot; d: number; already: boolean } | null = null;
-  for (const spot of spots) {
-    // y is a fraction of HEIGHT while r is a fraction of WIDTH, so the vertical
-    // delta has to be converted into width-units before the two are compared —
-    // otherwise the hit area is an ellipse and tall images play unfairly.
-    const dx = x - spot.x;
-    const dy = (y - spot.y) / aspect;
-    const d = Math.sqrt(dx * dx + dy * dy);
-    if (d > spot.r) continue;
-    const already = found.has(spot.id);
-    // An UNFOUND difference beats an already-found one no matter which centre is
-    // nearer. Two hit circles can overlap — nothing stops the CMS from placing
-    // them that way — and picking purely by distance would let a found spot
-    // shadow its neighbour, leaving a difference that can never be claimed.
-    const better =
-      best === null || (best.already && !already) || (best.already === already && d < best.d);
-    if (better) best = { spot, d, already };
-  }
-  if (!best) return null;
-  return { spot: best.spot, alreadyFound: best.already };
-}
 
 export function JejuSpotDiffGame({
   rounds,

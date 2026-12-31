@@ -41,10 +41,11 @@ import type { SpotDiffRound } from '@shared/types/spotDiff';
 import { trackEvent } from '@renderer/lib/analytics';
 import { useKioskStore } from '@renderer/store/kioskStore';
 import { JejuSpotDiffGame } from '../JejuSpotDiffGame';
-import type { JejuGameId, JejuGameView } from './gameTypes';
+import type { FullScreenGameId, JejuGameId, JejuGameView } from './gameTypes';
 import { sfx } from './gameSound';
 import { useJejuPointsStore } from './jejuPointsStore';
 import { JejuGameHub } from './JejuGameHub';
+import { JejuGameMode } from './gameMode/JejuGameMode';
 import { isMotionGame } from './gameTypes';
 import { useMotionGameState } from './motion/useMotionGameState';
 import { MotionRemote } from './motion/components/MotionRemote';
@@ -96,7 +97,7 @@ interface Props {
 export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, readyModal = false }: Props): JSX.Element {
   /* The jump game is off, so every venue opens 틀린그림찾기 already in play.
      No menu to go back to: home/back are the kiosk's until the photo is ready. */
-  const { motionGames } = usePhotoChrome();
+  const { motionGames, fullScreenGames } = usePhotoChrome();
   const singleGame = !motionGames;
   const [view, setView] = useState<JejuGameView>(singleGame ? 'spotdiff' : 'hub');
   const kioskId = useKioskStore((s) => s.config.kioskId);
@@ -224,6 +225,16 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, readyModal
     if (motion.game) void window.api.motion.start(motion.game);
   }, [motion.game]);
 
+  const trackOpen = useCallback(
+    (game: JejuGameId | FullScreenGameId) => {
+      void trackEvent({
+        name: 'button_clicked',
+        payload: { screen: 'photo_jeju_games', action: 'open', game, aiReady, kioskId },
+      });
+    },
+    [aiReady, kioskId],
+  );
+
   const pickGame = useCallback(
     (game: JejuGameId) => {
       // A motion game is not opened here — it is REQUESTED. Main broadcasts it,
@@ -234,12 +245,9 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, readyModal
       } else {
         setView(game);
       }
-      void trackEvent({
-        name: 'button_clicked',
-        payload: { screen: 'photo_jeju_games', action: 'open', game, aiReady, kioskId },
-      });
+      trackOpen(game);
     },
-    [aiReady, kioskId],
+    [trackOpen],
   );
 
   /**
@@ -276,7 +284,22 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, readyModal
         lastTouchRef.current = Date.now();
       }}
     >
-      {view === 'hub' && (
+      {/* 제주's full-screen mode has its own menu, boards and popup; every rule above
+          still applies to it. */}
+      {fullScreenGames && (
+        <JejuGameMode
+          rounds={rounds}
+          isPhotoReady={aiReady}
+          isPromptOpen={promptOpen}
+          onPromptClose={() => setPromptOpen(false)}
+          canLeave={navLockExpired}
+          onOpenGame={trackOpen}
+          onSeePhoto={handOver}
+          onHome={onHome}
+        />
+      )}
+
+      {!fullScreenGames && view === 'hub' && (
         <JejuGameHub
           onPick={pickGame}
           onHome={onHome}
@@ -292,7 +315,7 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, readyModal
           at someone standing back from the kiosk, and a body-controlled game is
           useless on a touchscreen the player has just walked away from. This
           window shows the remote instead. */}
-      {view === 'motion' && (
+      {!fullScreenGames && view === 'motion' && (
         <MotionRemote
           state={motion}
           onStop={stopMotion}
@@ -303,7 +326,7 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, readyModal
         />
       )}
 
-      {view === 'spotdiff' && (
+      {!fullScreenGames && view === 'spotdiff' && (
         <JejuSpotDiffGame
           rounds={rounds}
           aiReady={aiReady}
@@ -317,7 +340,7 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, readyModal
         />
       )}
 
-      {promptOpen && readyModal && (
+      {!fullScreenGames && promptOpen && readyModal && (
         <PhotoReadyModal
           onSave={() => {
             setPromptOpen(false);
@@ -330,7 +353,7 @@ export function JejuWaitingGames({ rounds, aiReady, onFinish, onHome, readyModal
         />
       )}
 
-      {promptOpen && !readyModal && (
+      {!fullScreenGames && promptOpen && !readyModal && (
         <PhotoReadyPrompt
           onKeepPlaying={() => setPromptOpen(false)}
           onSeePhoto={() => {

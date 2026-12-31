@@ -99,3 +99,18 @@
 .retake {
   background: #999999;
 }
+
+/* With 게임 계속하기 under the pair: one more 150 row and its 40 gap, still centred. */
+.cardTall {
+  top: 1476px;
+  height: 995px;
+}
+
+.keep {
+  position: absolute;
+  left: 188px;
+  top: 726px;
+  width: 1443px;
+  background: #eeeef0;
+  color: #2b2d31;
+}
